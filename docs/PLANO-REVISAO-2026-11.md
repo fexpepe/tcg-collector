@@ -935,7 +935,7 @@ recomendação por decisão; ela está aqui, com o motivo, e é o que se executa
 | D5 | Português de Portugal com euro como moeda padrão; e-mail de entrada no idioma da interface | Português de Portugal em real é o único caso em que a moeda padrão não é a do país nem a do hobby. O e-mail em português pra quem se cadastrou em inglês parece spam | 4D (moeda) e 4E (e-mail) |
 | D6 | Uma regra só, a do contrato 3 do `docs/CATALOGO.md`: set sem logo próprio mostra o nome; o logo do jogo em todo set é exceção decidida jogo a jogo. Os outros dois textos passam a dizer isso, e o One Piece Carddass para de usar a arte da primeira carta | A regra 3 é a única que o Fernando decidiu; o `LOGOS.md` e o sync do Dragon Ball generalizaram sem decisão. A arte de carta como logo é o que a regra proíbe com todas as letras | 4F |
 | D7 | Set de nome em japonês ganha endereço pelo código mesmo quando sobram letras latinas no nome, com 301 do endereço antigo | A regra do código já vale desde 02/11 pro nome só em japonês; os nove casos são os que escaparam dela, e o 301 já existe (`scripts/data/sets-renomeados.json`) | 4G |
-| D8 | Aposentar o `svpj`, com de-para de id em `data/card-id-merges.json` | São as mesmas 217 cartas do `SV-P` em dois sets. O mecanismo de aposentar set importado com de-para já existe (`scripts/retire-imported-sets.mjs`). **Parado na execução (28/11):** o de-para soma a quantidade de quem marcou nos dois sets; ver 7.1 | 4H |
+| D8 | Aposentar o `svpj`, com de-para de id em `data/card-id-merges.json` | São as mesmas 217 cartas do `SV-P` em dois sets. O mecanismo de aposentar set importado com de-para já existe (`scripts/retire-imported-sets.mjs`). **Parado na execução (28/11):** o de-para soma a quantidade de quem marcou nos dois sets; ver 7.1. **Fernando, 28/11: deixar como está** | 4H |
 | D8b, D8c | Corrigir os nomes de set na origem do dado (SV4a, WCS23) e tirar o espaço do fim (sm11, swsh4.5), com de-para do nome antigo | Erro de dado. O D8c mexe em chave de lista, de conquista e de perfil, por isso o de-para | 4I |
 | D9 | Fica como está | Os dois tins imprimem `BPT` (e os dois de Duelist Pack, `DPCT`), e o cartão mostra o código impresso (`code` do manifesto) nos dois; o id da carta e o endereço do set não mudaram na #353. Trocar agora mudaria de novo o destino dos links `?setId=` que estão no ar desde 22/11 | — |
 | D10 | Fica como aviso | Desde a #353 os oito syncs da TCGCSV separam o código sozinhos; o que sobra vem de dado de fonte que não controlamos (os dois casos do Pokémon japonês, que o 4I conserta). Como erro, um set escondido pararia o build diário de catálogo e preço | — |
@@ -1215,7 +1215,7 @@ português mostra "Sintonia Mental" e "Destinos Brilhantes" (porta 4368).
 | 4E | D5 (e-mail) | `claude/email-no-idioma-4e06` | fexpepe/tcg-collector#394 | aberta, sobre a #392; modelo pro painel do Supabase |
 | 4F | D6 | `claude/logo-set-vintage-regra-4f62` | fexpepe/tcg-collector#388 | aberta |
 | 4G | D7 | `claude/endereco-set-pelo-codigo-4g39` | fexpepe/tcg-collector#391 | aberta |
-| 4H | D8 | — | — | parado antes do commit; espera o Fernando |
+| 4H | D8 | — | — | não feito: o Fernando decidiu em 28/11 deixar como está |
 | 4I | D8b, D8c | `claude/nomes-de-set-pokemon-4i51` | fexpepe/tcg-collector#389 | aberta |
 
 O que a execução da Fase 4 mostrou e o plano não previa:
@@ -1241,7 +1241,9 @@ O que a execução da Fase 4 mostrou e o plano não previa:
   65 das 217 cartas mudam de versão (Holo no `svpj`, Normal no `SV-P`) e o
   preço da PokemonPriceTracker só cai no `SV-P` com uma mudança no `sync-ppt`
   que se valida com a chave da API. Mexe em coleção sem volta: parado, a
-  decisão volta pro Fernando.
+  decisão voltou pro Fernando, que em 28/11 decidiu deixar o `svpj` como está.
+  Se um dia voltar, vem antes uma regra de "fica a maior quantidade, não soma"
+  no de-para de set duplicado e a conferência do preço com a chave.
 - **4I.** A causa dos nomes trocados era a carta congelada pelo
   `preserveMissingCards` no `sync-tcgdex`, não os scripts que o plano apontava.
   O WCS23 fica com o nome japonês, e o endereço `2023` que isso cria entra no 4G.
