@@ -1208,15 +1208,25 @@ português mostra "Sintonia Mental" e "Destinos Brilhantes" (porta 4368).
 
 | Pacote | Decisão | Branch | PR | Estado |
 |---|---|---|---|---|
-| 4A | D1 | `claude/apelidos-jp-no-catalogo-4a17` | fexpepe/tcg-collector#392 | aberta |
-| 4B | D2 | `claude/preco-na-moeda-4b84` | fexpepe/tcg-collector#395 | aberta, sobre a #392; sem efeito até o MYP ser ligado |
-| 4C | D3 | `claude/home-em-ingles-4c28` | fexpepe/tcg-collector#390 | aberta; `/en/` conferido no preview |
-| 4D | D4, D5 (moeda) | `claude/regiao-e-euro-4d95` | fexpepe/tcg-collector#393 | aberta, sobre a #392 |
-| 4E | D5 (e-mail) | `claude/email-no-idioma-4e06` | fexpepe/tcg-collector#394 | aberta, sobre a #392; modelo pro painel do Supabase |
-| 4F | D6 | `claude/logo-set-vintage-regra-4f62` | fexpepe/tcg-collector#388 | aberta |
-| 4G | D7 | `claude/endereco-set-pelo-codigo-4g39` | fexpepe/tcg-collector#391 | aberta |
+| 4A | D1 | `claude/apelidos-jp-no-catalogo-4a17` | fexpepe/tcg-collector#392 | na main (427b16e8, rebase), 28/11 |
+| 4B | D2 | `claude/preco-na-moeda-4b84` | fexpepe/tcg-collector#395 | na main (da900105), 28/11; sem efeito até o MYP ser ligado |
+| 4C | D3 | `claude/home-em-ingles-4c28` | fexpepe/tcg-collector#390 | na main (5cc95c9e), 28/11; `/en/` conferido no preview |
+| 4D | D4, D5 (moeda) | `claude/regiao-e-euro-4d95` | fexpepe/tcg-collector#393 | na main (aa5758c0), 28/11 |
+| 4E | D5 (e-mail) | `claude/email-no-idioma-4e06` | fexpepe/tcg-collector#394 | na main (dcef52bc), 28/11; falta colar o modelo no painel do Supabase |
+| 4F | D6 | `claude/logo-set-vintage-regra-4f62` | fexpepe/tcg-collector#388 | na main (c414899d), 28/11 |
+| 4G | D7 | `claude/endereco-set-pelo-codigo-4g39` | fexpepe/tcg-collector#391 | na main (2a354631), 28/11 |
 | 4H | D8 | — | — | não feito: o Fernando decidiu em 28/11 deixar como está |
-| 4I | D8b, D8c | `claude/nomes-de-set-pokemon-4i51` | fexpepe/tcg-collector#389 | aberta |
+| 4I | D8b, D8c | `claude/nomes-de-set-pokemon-4i51` | fexpepe/tcg-collector#389 | na main (02b3318d), 28/11 |
+
+Merge de 28/11, com o pedido "Pode mesclar tudo": a #392 entrou primeiro por
+rebase; a #393, a #394 e a #395, que estavam em cima dela, trocaram a base pra
+main, receberam a main por merge e entraram por squash. Os dois conflitos de
+dado (`data/onepiece/cards.js` da #388 e `data/sets/ja/SV4a.json` da #389, as
+duas com os apelidos da #392) saíram de um merge de três vias carta a carta,
+campo a campo, sem nenhum campo mudado pelos dois lados. Antes de mesclar, a
+main com as oito juntas passou numa cópia LF por todos os checks do CI (2.309
+testes, `lint-catalog`, `shared.js` em 83,0 KB gz); a árvore da main depois do
+último merge é igual a essa.
 
 O que a execução da Fase 4 mostrou e o plano não previa:
 
