@@ -248,3 +248,46 @@ batem com a NXP-002 levada a 640×894. Sem isso, a tela da carta (cover em
 com o raio medido na NXP-003 (25,5 px a 640), mais uma rampa de alfa pelo
 escuro só ao longo do arco dos dois cantos de cima, onde sobrava um fio do
 fundo. q80, 132 KB.
+
+### Fotos do Suruga-ya (2026-11-28)
+
+Das 1.367 cartas do arcade, 385 continuavam sem imagem: nenhuma leva acima
+cobre a Mission 第1章, 第4章 e 特別任務の章, as promos, os 疾風クリアカード
+(NC), nem a Cross 第3・4章 e as séries à parte. A regra até aqui era que foto
+de loja não é fonte limpa. Para estas cartas o Fernando decidiu usar as fotos
+dos anúncios do Suruga-ya. Elas não têm licença, nem marca d'água. Um scan de
+verdade substitui a foto pela regra do `-v2`.
+
+- **De onde**: a categoria `501080113` (NARUTOデータカードダス) do
+  suruga-ya.jp, lida inteira no navegador (o site pede verificação de
+  navegador; uma página a cada 30 s, o Crawl-delay do robots.txt). De cada
+  anúncio saem o código do produto e o título. A foto é
+  `cdn.suruga-ya.jp/database/pics/game/<código>.jpg`, a maior que a loja tem:
+  345–353×512 na maioria, 690–706×1024 em 60 cartas, 261×384 numa. O webp do
+  site é a mesma imagem recomprimida. As de ~700 px têm detalhe de verdade e
+  não são ampliadas: reduzidas à metade e ampliadas de volta, erram 10,6 de
+  brilho em média.
+- **Qual anúncio**: a mesma régua da raridade (`nomeChave` e `mesmoNome`, em
+  `scripts/naruto-raridade-hinokunian.mjs`). Primeiro, o número da carta e o
+  nome iguais ou parecidos. Quando o mesmo número e nome aparecem com
+  raridades diferentes (a paralela anunciada junto da normal), só vale o
+  anúncio da raridade do catálogo; se o catálogo não tem raridade, a carta
+  fica sem foto. Entre os anúncios que sobram, entra o sem "（Bランク）/
+  （Cランク）" no título, que é o estado do item usado. A foto de catálogo é a
+  mesma nos dois casos: as 23 que só tinham anúncio B/C saíram sem desgaste.
+- **Receita**: a do 術-211. A foto vem recortada rente à carta, de cantos retos
+  e achatada (0,67–0,69, como a NXP-002). Ela é levada a 63:88 na largura que
+  veio, sem ampliar e no máximo 640, com cantos transparentes no raio relativo
+  dos scans (25,5 px a 640) e supersample 4× no arco. Sai em webp sem metadado:
+  as de ~350 px em q90 (~71 KB), as de 640×894 em q80 como os scans (~129 KB).
+- Conferidas carta a carta numa folha de contato contra o número e o nome. Na
+  Cross, a faixa de código de barras no alto faz parte da frente da carta até
+  o 第3章 (como no scan da NXP-003) e some a partir do 第4章 (como na NX-200 do
+  PDF do 第5章). Não é resto de fundo.
+- Entraram **164** cartas: Mission 第1章 31, 第4章 29, 特別任務の章 33, promos 7,
+  NC 5; Cross 第3章 22, 第4章 21, 第5章 1 (NX-SPI), promos 4; Formation
+  promos 10, 疾風クリアカード2 1. Três anúncios casados não têm foto na loja
+  (NM-023, NM-035, NFC-010).
+- **Ficaram sem imagem 221**, que o Suruga-ya não anuncia ou anuncia sem foto.
+  Entre elas, todas as フォーマンセルシート (NFF), as do McDonald's (NX-MAC), as
+  das ポケットファイルダス e as da Vジャンプカードフェスタ.
