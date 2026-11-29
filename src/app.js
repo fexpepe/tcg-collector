@@ -1587,7 +1587,7 @@
   }
 
   function toSetItem(group) {
-    const sortedCards = group.cards.slice().sort((a, b) => shared.compareCardNumbers(a.number, b.number));
+    const sortedCards = group.cards.slice().sort(shared.compareCardOrder);
     const sample = sortedCards[0] || {};
     const serieId = sample.setSerieId || deriveSerieId(sample.setId);
     // Chave do memo = EDIÇÃO (setId + região), não o nome: com sets homônimos o

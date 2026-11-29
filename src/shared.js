@@ -10153,13 +10153,154 @@
     return partes.filter((p) => p != null && String(p).trim() !== "").join(" · ");
   }
 
+  // ── Ordem oficial da carta no set (2026-11-29) ─────────────────────────────
+  // Antes, a comparação lia só o PRIMEIRO número do texto e, no empate, o
+  // texto: "H01" valia 1 e caía entre o 1 e o 2 (o Skyridge saía 1, H01, 2,
+  // H02…), e o mesmo com RC, SH, TG, GG e SV no Pokémon e com os tipos dos
+  // vintage (作-1, 術-1, 忍-1, 作-2… no Naruto). Medido no catálogo nesse dia:
+  // 23 sets do Pokémon em inglês com série de letra, 70 de 112 do Naruto, 63
+  // de 67 do Gundam War. A ordem em que a FONTE lista não serve de régua: o TCGdex
+  // lista BW10, BW100, BW11 e RC1, RC10, RC11; o DBZ vem por raridade, de trás
+  // pra frente.
+  //
+  // A regra, só pelo número:
+  //   1. a série principal (número que começa com dígito) vem antes das
+  //      séries com letra (H, SH, RC, TG, GG, SV…);
+  //   2. as séries com letra, entre si, pelo prefixo;
+  //   3. dentro da série, ordem natural em TODOS os números do texto
+  //      (BW9 < BW10 < BW100, 63 < 63a, 26-07 < 26-10).
+  // O código de set na frente do número (OP01-001, BT3-001, LOB-EN001) é o
+  // mesmo em todas as cartas do set, então os modernos não mudam.
+  const ORDEM_NATURAL = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
+  const textoDoNumero = (n) => String(n == null ? "" : n).trim();
+  const prefixoDoNumero = (n) => n.match(/^\D*/)[0];
   function compareCardNumbers(a, b) {
-    const numA = parseInt(String(a).match(/\d+/), 10);
-    const numB = parseInt(String(b).match(/\d+/), 10);
-    if (!Number.isNaN(numA) && !Number.isNaN(numB) && numA !== numB) {
-      return numA - numB;
+    const na = textoDoNumero(a);
+    const nb = textoDoNumero(b);
+    const pa = prefixoDoNumero(na);
+    const pb = prefixoDoNumero(nb);
+    if (!pa !== !pb) return pa ? 1 : -1;
+    return ORDEM_NATURAL.compare(pa, pb) || ORDEM_NATURAL.compare(na, nb) || (na < nb ? -1 : na > nb ? 1 : 0);
+  }
+
+  // Linhas em que a letra do número é o TIPO da carta (não uma série à parte)
+  // e a ordem dos tipos é a do checklist oficial, que não é a alfabética. No
+  // Gundam War e no Saint Seiya Crusade o número ainda se repete em cada COR
+  // do set (cada cor tem o seu U-1): a cor vem antes do tipo. Linha que não
+  // está aqui segue a regra do compareCardNumbers. Uma linha só entra com a
+  // ordem tirada de uma fonte, e o comentário dela diz qual.
+  //   tipos:  prefixos na ordem oficial. Vale o mais longo que começa o
+  //           número; o que sobra depois dele é uma série da mesma cor (o "Z"
+  //           de U-Z1), que vem depois da série sem letra.
+  //   series: a ordem dessas séries ("" é a sem letra). Série fora da lista
+  //           vem depois, pelo texto.
+  //   depois: prefixos que vêm depois de tudo isso (promos e afins), na ordem
+  //           dada. Prefixo que não está em lista nenhuma fica no fim.
+  //   cores:  o campo `color` da carta, na ordem do jogo. Sem cor, no fim.
+  //   cor:    quando a cor da ordem não é o `color` (a dual do Gundam War).
+  const ORDEM_DOS_TIPOS = [
+    // NARUTO カードゲーム (Bandai, 2002–2006): a lista oficial da Bandai
+    // (data/vintage/naruto-bandai-oficial.json) põe 忍 → 騎 → 術 → 作 → 依 em
+    // todos os volumes. A fonte de fã do catálogo listava ao contrário. As
+    // promos vêm depois, na ordem da página "promo" da mesma lista.
+    {
+      jogo: "naruto", linha: "nrtcg", tipos: ["忍-", "騎-", "術-", "作-", "依-"],
+      depois: ["PR忍-", "OP忍-", "CAN-", "PR騎士-", "PR術-", "PR作-", "PR依-", "COIN-", "あたり-"]
+    },
+    // NARUTO 疾風伝 カードゲーム: os mesmos tipos com 伝, na ordem da fonte, que
+    // é a da lista oficial do jogo de antes.
+    { jogo: "naruto", linha: "nrt-scg", tipos: ["忍伝-", "術伝-", "作伝-"], depois: ["PR忍伝-", "PR-学", "PR作伝-"] },
+    // ガンダムウォー: a cor na régua do jogo (o CORES do sync-gundam-war.mjs) e,
+    // dentro dela, as seções de cada página da lista oficial da Bandai (U, CH,
+    // C, O, G). As séries de letra (U-Z1, U-X1…) vêm depois da sem letra da
+    // mesma cor, que é como a fonte lista em quase todo set; entre elas, só
+    // há duas na mesma cor, e a fonte põe Z antes de OO (4 de 4) e X antes de
+    // G (15 de 16). A carta dual tem numeração própria (o `d` do id) e vem
+    // depois das cores, como a página デュアル da lista, mesmo quando a fonte
+    // dá uma cor a ela.
+    {
+      jogo: "gw", cores: ["Blue", "Green", "Black", "Red", "Brown", "White", "Purple"],
+      cor: (card) => (/^gw-[^-]+-d-/.test(String(card.id || "")) ? "" : card.color),
+      tipos: ["U-", "CH-", "C-", "O-", "G-"], series: ["", "Z", "C", "X", "G", "S", "OO"],
+      depois: ["VU-", "VCH-", "VC-", "VO-", "QG-", "A-", "SP-", "SPC-", "SPO-", "SPG-", "EV-", "EX-"]
+    },
+    // Saint Seiya Crusade: o esquema do Gundam War (cor + U, CH, C), da mesma
+    // Bandai. As cores na ordem do Gundam War, que é a da fonte no 聖闘士星矢Ω e
+    // no 第7弾; só o ～黄金十二宮編～ lista por tipo.
+    { jogo: "seiyacr", cores: ["Blue", "Green", "Black", "Red", "Purple", "White", "Yellow"], tipos: ["U-", "CH-", "C-"] },
+    // Carddass Masters Evangelion, 第壱集 e 第弐集: uma letra por tipo de carta,
+    // na ordem da fonte (animecollection.fr), a mesma nas duas partes.
+    { jogo: "cdm", set: /^cdm-eva-p\d/, tipos: ["TI", "OP", "GR", "CH", "EV", "PH", "IL", "LD", "PP", "EP", "ED", "SP"] },
+    // Saint Seiya Trading Collection (Amada): a coleção do filme (III-, IV-)
+    // e depois as especiais, na ordem em que a fonte (animecollection.fr)
+    // lista em todos os sets. Pela letra, o H- passaria na frente do III-.
+    { jogo: "seiyatc", tipos: ["III-", "IV-"], depois: ["H-", "SP-", "S-", "PR-", "PR", "BOX-"] },
+    // Naruto Trading Cards (Amada): as especiais depois da coleção, na ordem
+    // da fonte (Pa. e V. antes do SP.).
+    { jogo: "narutotc", tipos: [], depois: ["Pa.", "V.", "SP."] }
+  ];
+  const JOGOS_COM_REGRA = new Set(ORDEM_DOS_TIPOS.map((r) => r.jogo));
+  function regraDosTipos(card) {
+    const jogo = card.game || currentGameSlug();
+    if (!JOGOS_COM_REGRA.has(jogo)) return -1;
+    for (let i = 0; i < ORDEM_DOS_TIPOS.length; i++) {
+      const r = ORDEM_DOS_TIPOS[i];
+      if (r.jogo !== jogo) continue;
+      if (r.linha && card.vintageLine !== r.linha) continue;
+      if (r.set && !r.set.test(String(card.setId || ""))) continue;
+      return i;
     }
-    return String(a).localeCompare(String(b));
+    return -1;
+  }
+  // Chave da carta na regra: [cor, bloco, posição da série, texto da série,
+  // posição do tipo]. Bloco: -1 sem prefixo, 0 tipo da lista, 1 `depois`, 2
+  // prefixo desconhecido (aí o "texto da série" é o prefixo inteiro).
+  function chaveDoTipo(regra, card) {
+    const p = prefixoDoNumero(textoDoNumero(card.number));
+    const cores = regra.cores;
+    const c = cores ? cores.indexOf(regra.cor ? regra.cor(card) : card.color) : 0;
+    const cor = c < 0 ? cores.length : c;
+    if (!p) return [cor, -1, 0, "", 0];
+    let tipo = -1;
+    let tam = -1;
+    regra.tipos.forEach((t, i) => { if (t.length > tam && p.startsWith(t)) { tipo = i; tam = t.length; } });
+    if (tipo >= 0) {
+      const serie = p.slice(tam);
+      const s = (regra.series || [""]).indexOf(serie);
+      return [cor, 0, s < 0 ? Infinity : s, serie, tipo];
+    }
+    const d = (regra.depois || []).indexOf(p);
+    return d >= 0 ? [cor, 1, d, "", 0] : [cor, 2, 0, p, 0];
+  }
+  // A mesma régua, pela carta: as linhas de ORDEM_DOS_TIPOS pelo tipo (e
+  // cor), o resto pelo número. Cartas de regras diferentes (dois jogos numa
+  // grade só, ordenada por número) separam pela regra antes do número: sem
+  // isso a comparação deixaria de ser transitiva (Azul U-1 < Verde C-1 pela
+  // cor, mas C-1 < D-1 < U-1 pelo texto) e o sort sairia torto.
+  // A chave do tipo sai uma vez por carta (o objeto é o do catálogo e não
+  // muda): montada a cada comparação, ordenar as 6,5 mil cartas do Gundam War
+  // levava ~90 ms; guardada, ~30 ms. Jogo sem regra nem passa por aqui.
+  const chavesDoTipo = new WeakMap();
+  function chaveGuardada(r, card) {
+    let k = chavesDoTipo.get(card);
+    if (!k) { k = chaveDoTipo(ORDEM_DOS_TIPOS[r], card); chavesDoTipo.set(card, k); }
+    return k;
+  }
+  function compareCardOrder(a, b) {
+    if (!a || !b || typeof a !== "object" || typeof b !== "object") return compareCardNumbers(a && a.number, b && b.number);
+    const ra = regraDosTipos(a);
+    const rb = regraDosTipos(b);
+    if (ra !== rb) return ra - rb;
+    if (ra >= 0) {
+      const ka = chaveGuardada(ra, a);
+      const kb = chaveGuardada(ra, b);
+      for (let i = 0; i < ka.length; i++) {
+        if (ka[i] === kb[i]) continue;
+        const r = typeof ka[i] === "string" ? ORDEM_NATURAL.compare(ka[i], kb[i]) : (ka[i] < kb[i] ? -1 : 1);
+        if (r) return r;
+      }
+    }
+    return compareCardNumbers(a.number, b.number);
   }
 
   function normalize(value) {
@@ -10733,6 +10874,7 @@
     cardShareUrl,
     unique,
     compareCardNumbers,
+    compareCardOrder,
     dotJoin,
     rarityRank,
     sortRarities,

@@ -1312,7 +1312,7 @@
   // dezenas de reimpressões. Critérios e rótulos: o Ordenar de toda grade
   // (src/ordenar.js).
   const EDITOR_SORT_PADRAO = "value-desc";
-  const EDITOR_SORTS = "value num name rarity release";
+  const EDITOR_SORTS = "value set num name rarity release";
 
   function openEditor(binderId, index) {
     const binder = getBinder(binderId);

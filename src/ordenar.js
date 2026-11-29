@@ -30,6 +30,12 @@
     ["value-desc", "sort.k.price", "sort.d.down"],
     ["change-asc", "sort.k.change", "sort.d.up"],
     ["change-desc", "sort.k.change", "sort.d.down"],
+    // Ordem do set (2026-11-29): a de um fichário. Set por set, do mais antigo
+    // pro mais novo, e dentro do set a ordem oficial das cartas
+    // (compareCardOrder: série principal, depois as de letra; nos vintage, o
+    // tipo e a cor na ordem do checklist). Sem sentido, como a relevância: ao
+    // contrário ninguém monta fichário.
+    ["set", "sort.setOrder"],
     ["num-asc", "sort.k.number", "sort.d.up"],
     ["num-desc", "sort.k.number", "sort.d.down"],
     ["name-asc", "sort.k.name", "sort.d.az"],
@@ -74,6 +80,29 @@
     return chaves(familias).map((k) =>
       `<option value="${k}"${k === sel ? " selected" : ""}>${escapeHtml(rotulo(k))}</option>`).join("");
   }
+  // ── A ordem que a grade de um catálogo abre (2026-11-29) ──────────────────
+  // A tela do set e a de Cartas de um jogo: a última escolha FEITA NESTE
+  // APARELHO, guardada à parte pra jogo em atividade e pra jogo vintage; sem
+  // escolha, o padrão do tipo de jogo: Preço (maior pra menor) nos modernos e
+  // Ordem do set nos vintage, que se coleciona pela checklist. Antes a tela do
+  // set sempre abria no Preço: quem passava pra Ordem do set, saía e voltava,
+  // tinha de escolher de novo. Separado por tipo porque quem quer o vintage
+  // na checklist e o moderno pelo preço não deve ter de trocar a cada set.
+  // `tela` dá o nome da chave: tcg-<tela>-sort e tcg-<tela>-sort-vintage (a
+  // de Cartas já existia como tcg-cards-sort e segue valendo pros modernos).
+  const chaveGuardada = (tela, vintage) => `tcg-${tela}-sort${vintage ? "-vintage" : ""}`;
+  function padraoDoTipo(familias, vintage) {
+    return vintage && chaves(familias).includes("set") ? "set" : PADRAO;
+  }
+  function lembrada(tela, familias, vintage) {
+    let v = null;
+    try { v = localStorage.getItem(chaveGuardada(tela, vintage)); } catch (e) { /* storage bloqueado: fica o padrão */ }
+    return valida(v, familias, padraoDoTipo(familias, vintage));
+  }
+  function lembra(tela, valor, vintage) {
+    try { localStorage.setItem(chaveGuardada(tela, vintage), valor); } catch (e) { /* storage cheio ou bloqueado: a troca vale só nesta visita */ }
+  }
+
   // <select data-ordenar="familias"> vazio no HTML estático ganha as opções
   // aqui — antes do script da página, que vem depois e só escolhe o valor.
   function preenche(select) {
@@ -142,7 +171,7 @@
     const preco = shared.memoValue(o.preco || (() => 0));
     const locale = shared.getLocale();
     const nomeDe = (x) => String(carta(x).name || "");
-    const porNum = (a, b) => shared.compareCardNumbers(carta(a).number, carta(b).number);
+    const porNum = (a, b) => shared.compareCardOrder(carta(a), carta(b));
     // UM Collator por ordenação (2026-10-08): o localeCompare com locale e
     // opções monta a regra de comparação a CADA chamada — ordenar o "The List"
     // (5,6 mil cartas) por nome custava 279 ms por render no desktop.
@@ -172,12 +201,30 @@
     if (fam === "release") {
       // Data ISO ordena como texto; sem data vai pro fim. Empate (mesmo dia):
       // o set, e dentro dele o número — o set sai em bloco, não intercalado.
+      // O nome do set compara com número natural (2026-11-29): o "第10弾"
+      // passava na frente do "第2弾" quando os dois tinham o mesmo mês.
       const dia = (x) => String(carta(x).setReleaseDate || "");
       return (a, b) => {
         const da = dia(a), db = dia(b);
         if (!da !== !db) return da ? -1 : 1;
         return (desc ? db.localeCompare(da) : da.localeCompare(db))
-          || String(carta(a).set || "").localeCompare(String(carta(b).set || "")) || desempate(a, b);
+          || colacao.compare(String(carta(a).set || ""), String(carta(b).set || "")) || desempate(a, b);
+      };
+    }
+    if (fam === "set") {
+      // Set sem data (o DBZ inteiro, o Miracle Battle, parte do Duel Masters)
+      // vai pro fim, e entre eles e no empate de data manda o setId, com
+      // número natural: é o código sequencial do sync (nrt-s01…s22, dbz-s1…
+      // s11), o mesmo desempate da página de Sets pra set sem data. O idioma
+      // separa a edição: a mesma carta em inglês e em português não intercala.
+      const dia = (x) => String(carta(x).setReleaseDate || "");
+      const setDe = (x) => String(carta(x).setId || carta(x).set || "");
+      const lingua = (x) => String(carta(x).language || "");
+      return (a, b) => {
+        const da = dia(a), db = dia(b);
+        if (!da !== !db) return da ? -1 : 1;
+        return da.localeCompare(db) || colacao.compare(setDe(a), setDe(b))
+          || lingua(a).localeCompare(lingua(b)) || desempate(a, b);
       };
     }
     if (fam === "added") {
@@ -366,5 +413,5 @@
 
   document.querySelectorAll("select[data-ordenar]").forEach(preenche);
 
-  window.TCGOrdenar = { PADRAO, chaves, valida, rotulo, opcoes, compara };
+  window.TCGOrdenar = { PADRAO, chaves, valida, rotulo, opcoes, compara, padraoDoTipo, lembrada, lembra };
 })();
