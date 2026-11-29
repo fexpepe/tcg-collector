@@ -15,10 +15,16 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
 const ler = (rel) => readFileSync(join(root, rel), "utf8").replace(/\r\n/g, "\n");
 
-function load({ deltas = {}, views = [] } = {}) {
+function load({ deltas = {}, views = [], guardado = {} } = {}) {
   const pedidos = { pct: 0, views: 0 };
+  // guardado null = storage bloqueado (Safari privativo, cota cheia): lança.
+  const store = new Map(Object.entries(guardado || {}));
+  const bloqueado = () => { throw new Error("SecurityError"); };
   const sandbox = {
     console, setTimeout,
+    localStorage: guardado === null
+      ? { getItem: bloqueado, setItem: bloqueado }
+      : { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)) },
     document: { addEventListener() {}, querySelectorAll: () => [] },
     addEventListener() {}
   };
@@ -42,7 +48,7 @@ function load({ deltas = {}, views = [] } = {}) {
   };
   vm.createContext(sandbox);
   vm.runInContext(ler("src/ordenar.js"), sandbox);
-  return { O: sandbox.window.TCGOrdenar, pedidos };
+  return { O: sandbox.window.TCGOrdenar, pedidos, store };
 }
 const { O } = load();
 // Lista do outro realm do vm -> Array daqui (deepEqual compara protótipo).
@@ -127,6 +133,31 @@ test("ordem do set: fichário, do set mais antigo pro mais novo, e o set inteiro
   ];
   assert.deepEqual(ids(itens.slice().sort(O.compara("set"))),
     ["velho2", "velho10", "irmao", "novo1", "novo2", "novo3", "novo1pt", "semData2", "semData"]);
+});
+
+test("a grade abre na escolha deste aparelho; sem ela, Preço no moderno e Ordem do set no vintage", () => {
+  const FAM = "value change set num name";
+  const { O: O2, store } = load();
+  assert.equal(O2.lembrada("detail", FAM, false), "value-desc");
+  assert.equal(O2.lembrada("detail", FAM, true), "set");
+  // A troca fica, e a do vintage não mexe na do moderno (nem o contrário).
+  O2.lembra("detail", "set", false);
+  O2.lembra("detail", "name-asc", true);
+  assert.equal(store.get("tcg-detail-sort"), "set");
+  assert.equal(store.get("tcg-detail-sort-vintage"), "name-asc");
+  assert.equal(O2.lembrada("detail", FAM, false), "set");
+  assert.equal(O2.lembrada("detail", FAM, true), "name-asc");
+  assert.equal(O2.lembrada("cards", FAM, true), "set", "cada tela guarda a sua");
+  // A chave de Cartas de antes (tcg-cards-sort) segue valendo pros modernos.
+  const { O: O3 } = load({ guardado: { "tcg-cards-sort": "num-asc", "tcg-detail-sort-vintage": "lixo" } });
+  assert.equal(O3.lembrada("cards", FAM, false), "num-asc");
+  assert.equal(O3.lembrada("detail", FAM, true), "set", "valor desconhecido cai no padrão do tipo");
+  // Tela sem a Ordem do set no menu: o vintage cai no Preço.
+  assert.equal(O3.lembrada("detail", "value num", true), "value-desc");
+  // Storage bloqueado: abre no padrão do tipo, e a troca não quebra a tela.
+  const { O: O4 } = load({ guardado: null });
+  assert.equal(O4.lembrada("detail", FAM, true), "set");
+  assert.doesNotThrow(() => O4.lembra("detail", "name-asc", false));
 });
 
 test("data de adição e nota: o desconhecido vai pro fim nos dois sentidos", () => {

@@ -143,6 +143,19 @@
     }
     return urlDoJogo(game, "");
   }
+  // O jogo (ou a linha, ou o set) mora no menu Vintage? A posição do endereço
+  // dele no URL_DOS_JOGOS, a mesma régua do SLEEVU.vintage, mas sem depender
+  // do endereço aberto (a tela do set também abre por ?type=set&setId=). As
+  // grades de cartas abrem na Ordem do set nos vintage e no Preço nos outros
+  // (2026-11-29, src/ordenar.js).
+  function vintageDoEndereco(url) {
+    for (var i = 0; i < URL_DOS_JOGOS.length; i++) {
+      if ("/games/" + URL_DOS_JOGOS[i][0] === url) return i >= PRIMEIRO_VINTAGE;
+    }
+    return false;
+  }
+  function vintageDoJogo(game, linha) { return vintageDoEndereco(urlDoJogo(game, linha || "")); }
+  function vintageDoSet(game, setId) { return vintageDoEndereco(urlDoSet(game, setId)); }
   // /games/<url> aberto: [jogo, linha]. null fora da árvore ou em url que não
   // é do registro (apelido já saiu da borda como 301). Vale também pros níveis
   // de baixo, a tela do set e a da carta (/games/<url>/<set>[/<carta>], desde
@@ -584,6 +597,9 @@
     // da tela de Sets, do hub e do "compartilhar" saem daqui.
     urlDoJogo: urlDoJogo,
     urlDoSet: urlDoSet,
+    // O jogo/linha ou o set é vintage (menu Vintage): a ordem padrão da grade.
+    vintageDoJogo: vintageDoJogo,
+    vintageDoSet: vintageDoSet,
     // Origem dos links que saem daqui pra outra pessoa (compartilhar binder,
     // deck, coleção, carta). No site é a própria; no app (Capacitor) a página
     // roda em capacitor://localhost ou https://localhost, e o link copiado

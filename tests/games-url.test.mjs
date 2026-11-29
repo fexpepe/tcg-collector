@@ -144,6 +144,22 @@ test("o game.js sabe quais endereços são de jogo vintage", () => {
   assert.equal(gameJs("/vintage").vintage, false, "a página Vintage acende pelo data-active-page");
 });
 
+// A ordem padrão da grade de cartas (2026-11-29): Ordem do set no jogo
+// vintage, Preço no moderno. O game.js responde pelo jogo/linha e pelo set,
+// sem depender do endereço aberto (a tela do set também abre por ?setId=).
+test("o game.js diz se um jogo, uma linha ou um set é vintage, fora do endereço", () => {
+  const S = gameJs("/hub");
+  for (const j of JOGOS_URL) {
+    assert.equal(S.vintageDoJogo(j.game, j.linha || ""), !!j.vintage, `${j.game} ${j.linha || ""}`);
+    for (const p of j.prefixos || []) assert.equal(S.vintageDoSet(j.game, `${p}01`), !!j.vintage, p);
+  }
+  assert.equal(S.vintageDoSet("onepiece", "OP01"), false, "o One Piece de hoje é moderno");
+  assert.equal(S.vintageDoSet("onepiece", "opcd-1"), true, "o Carddass do One Piece é vintage");
+  assert.equal(S.vintageDoSet("naruto", "nrt-s01"), true);
+  assert.equal(S.vintageDoSet("pokemon", "base1"), false, "o Pokémon é jogo em atividade, Base Set incluído");
+  assert.equal(S.vintageDoJogo("nao-existe", ""), false);
+});
+
 test("apelido leva pro endereço oficial; desconhecido não leva a nada", () => {
   assert.equal(urlOficial("swu"), "star-wars-unlimited");
   assert.equal(urlOficial("SWU"), "star-wars-unlimited");

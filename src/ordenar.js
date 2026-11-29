@@ -80,6 +80,29 @@
     return chaves(familias).map((k) =>
       `<option value="${k}"${k === sel ? " selected" : ""}>${escapeHtml(rotulo(k))}</option>`).join("");
   }
+  // ── A ordem que a grade de um catálogo abre (2026-11-29) ──────────────────
+  // A tela do set e a de Cartas de um jogo: a última escolha FEITA NESTE
+  // APARELHO, guardada à parte pra jogo em atividade e pra jogo vintage; sem
+  // escolha, o padrão do tipo de jogo: Preço (maior pra menor) nos modernos e
+  // Ordem do set nos vintage, que se coleciona pela checklist. Antes a tela do
+  // set sempre abria no Preço: quem passava pra Ordem do set, saía e voltava,
+  // tinha de escolher de novo. Separado por tipo porque quem quer o vintage
+  // na checklist e o moderno pelo preço não deve ter de trocar a cada set.
+  // `tela` dá o nome da chave: tcg-<tela>-sort e tcg-<tela>-sort-vintage (a
+  // de Cartas já existia como tcg-cards-sort e segue valendo pros modernos).
+  const chaveGuardada = (tela, vintage) => `tcg-${tela}-sort${vintage ? "-vintage" : ""}`;
+  function padraoDoTipo(familias, vintage) {
+    return vintage && chaves(familias).includes("set") ? "set" : PADRAO;
+  }
+  function lembrada(tela, familias, vintage) {
+    let v = null;
+    try { v = localStorage.getItem(chaveGuardada(tela, vintage)); } catch (e) { /* storage bloqueado: fica o padrão */ }
+    return valida(v, familias, padraoDoTipo(familias, vintage));
+  }
+  function lembra(tela, valor, vintage) {
+    try { localStorage.setItem(chaveGuardada(tela, vintage), valor); } catch (e) { /* storage cheio ou bloqueado: a troca vale só nesta visita */ }
+  }
+
   // <select data-ordenar="familias"> vazio no HTML estático ganha as opções
   // aqui — antes do script da página, que vem depois e só escolhe o valor.
   function preenche(select) {
@@ -390,5 +413,5 @@
 
   document.querySelectorAll("select[data-ordenar]").forEach(preenche);
 
-  window.TCGOrdenar = { PADRAO, chaves, valida, rotulo, opcoes, compara };
+  window.TCGOrdenar = { PADRAO, chaves, valida, rotulo, opcoes, compara, padraoDoTipo, lembrada, lembra };
 })();

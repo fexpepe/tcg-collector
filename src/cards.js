@@ -16,7 +16,12 @@
   // src/ordenar.js; as famílias oferecidas são o data-ordenar do cards.html.
   const ordenar = window.TCGOrdenar;
   const CARDS_SORTS = (document.getElementById("cardsSortSelect") || document.body).getAttribute("data-ordenar");
-  let cardsSort = ordenar.valida(localStorage.getItem("tcg-cards-sort"), CARDS_SORTS);
+  // A última escolha deste aparelho, à parte pra jogo vintage; sem escolha, a
+  // Ordem do set no vintage e o Preço no moderno (ordenar.lembrada). O
+  // ?sort= do endereço passa por cima só nesta visita (readFiltersFromUrl).
+  const jogoVintage = !!(window.SLEEVU && window.SLEEVU.vintageDoJogo
+    && window.SLEEVU.vintageDoJogo(window.SLEEVU.game || "pokemon", shared.lineParamOf()));
+  let cardsSort = ordenar.lembrada("cards", CARDS_SORTS, jogoVintage);
   let cardsView = shared.gridViewValue(localStorage.getItem("tcg-cards-view"));
 
   const elements = {
@@ -345,7 +350,7 @@
       elements.cardsSortSelect.value = cardsSort;
       elements.cardsSortSelect.addEventListener("change", () => {
         cardsSort = elements.cardsSortSelect.value;
-        try { localStorage.setItem("tcg-cards-sort", cardsSort); } catch (e) { /* storage cheio ou bloqueado: a troca vale só nesta visita */ }
+        ordenar.lembra("cards", cardsSort, jogoVintage);
         writeFiltersToUrl();
         render({ resetCount: true });
       });

@@ -384,7 +384,11 @@
   const pager = shared.createPager({ grid: elements.grid, pageSize: 60 });
   let selectedLanguage = "";
   let selectedOwned = "all";
+  // A ordem que a grade abre sai no init(), quando já se sabe de que set é a
+  // página (ordemDaPagina): a lembrada neste aparelho, ou o padrão do tipo de
+  // jogo (Ordem do set no vintage, Preço no moderno). Até lá, o Preço.
   let selectedSort = "value-desc";
+  let paginaVintage = false;
   let gridView = shared.gridViewValue(localStorage.getItem("tcg-detail-view"));
   let selectedRarity = ""; // "" = todas; senão o nome da raridade no jogo (capsula.nomeRaridade) ou "base" | "special" no Pokémon
   let selectedFinish = ""; // "" = todos; senão o acabamento do tile (Normal, Foil, Prism…)
@@ -783,6 +787,20 @@
     }
   }
 
+  // Vintage é o set (ou, nas páginas de artista e treinador, o jogo e a linha)
+  // que mora no menu Vintage: o One Piece Carddass é vintage, o One Piece não.
+  function ordemDaPagina() {
+    const sl = window.SLEEVU || {};
+    const jogo = sl.game || "pokemon";
+    const setId = detailType === "set" && pageCards[0] ? pageCards[0].setId : "";
+    paginaVintage = setId
+      ? !!(sl.vintageDoSet && sl.vintageDoSet(jogo, setId))
+      : !!(sl.vintageDoJogo && sl.vintageDoJogo(jogo, shared.lineParamOf()));
+    if (!elements.sortSelect) return;
+    selectedSort = window.TCGOrdenar.lembrada("detail", elements.sortSelect.getAttribute("data-ordenar"), paginaVintage);
+    elements.sortSelect.value = selectedSort;
+  }
+
   function init() {
     if (collectionScope) elements.grid.classList.add("scope-collection");
     renderHero();
@@ -808,7 +826,7 @@
     placeSetHero();
     initBackLink();
     hydrateFilters();
-    if (elements.sortSelect) elements.sortSelect.value = selectedSort; // padrão: maior preço
+    ordemDaPagina();
     bindEvents();
     initProgressModes();
     initCollapsibles();
@@ -1824,6 +1842,8 @@
     if (elements.sortSelect) {
       elements.sortSelect.addEventListener("change", () => {
         selectedSort = elements.sortSelect.value;
+        // Fica neste aparelho até a próxima troca (a dos vintage à parte).
+        window.TCGOrdenar.lembra("detail", selectedSort, paginaVintage);
         render({ resetCount: true });
       });
     }
