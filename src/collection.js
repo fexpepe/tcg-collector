@@ -2792,7 +2792,7 @@
     // variação de preço só na coleção (no slab e na venda o valor do item não
     // é o de mercado da carta crua) e a Nota só no Graded. Escolha que não
     // existe na aba atual vale como o padrão, e o seletor mostra isso.
-    const famsPerfil = () => "value num name views rarity release"
+    const famsPerfil = () => "value set num name views rarity release"
       + (mode === "collection" ? " change pct" : "") + (mode === "graded" ? " grade" : "");
     const sortPerfil = () => ordenar.valida(cardSort, famsPerfil());
     function sortItems(arr) {
@@ -3223,7 +3223,7 @@
         if (!langs.has(card.language || "")) return;
         cards.push(card);
       });
-      return cards.sort((a, b) => shared.compareCardNumbers(a.number, b.number));
+      return cards.sort(shared.compareCardOrder);
     }
     // Tile de UMA carta do set (não de um item do payload): a carta tida lista
     // as variantes que o dono tem; a que falta só nome, número e (se o dono

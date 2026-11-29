@@ -590,10 +590,11 @@
     wishlist,
     onOwnedChange: () => refreshOwnership(),
     cardPath: caminhoDaCarta,
-    // No modo página o ‹ › anda pelo set em ordem de número (a grade, que
-    // daria a ordem da tela, nem aparece ali).
+    // No modo página o ‹ › anda pelo set na ordem oficial (compareCardOrder:
+    // a série principal, depois as de letra; a grade, que daria a ordem da
+    // tela, nem aparece ali).
     listaDaTela: () => pageCards.slice()
-      .sort((a, b) => shared.compareCardNumbers(a.number, b.number))
+      .sort(shared.compareCardOrder)
       .map((c) => ({ id: c.id, v: "" })),
     aoAbrir: (card, pagina) => { linkDoSetNoEndereco(card); maisDoSet(card, pagina); },
     // Desktop: o clique numa carta da grade vira a PÁGINA dela aqui mesmo,
@@ -667,7 +668,7 @@
       document.title = `${[card.name, shared.cardCode(card)].filter(Boolean).join(" ")} · ${card.set || detailName} | Sleevu`;
     }
     const tela = document.getElementById("cardPreviewModal");
-    const ordem = pageCards.slice().sort((a, b) => shared.compareCardNumbers(a.number, b.number));
+    const ordem = pageCards.slice().sort(shared.compareCardOrder);
     const i = ordem.findIndex((c) => c.id === card.id);
     if (!tela || i < 0 || ordem.length < 2) return;
     const janela = ordem.slice(Math.max(0, i - 6), i + 7).filter((c) => c.id !== card.id);

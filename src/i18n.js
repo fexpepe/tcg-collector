@@ -1135,6 +1135,7 @@ window.TCG_MESSAGES = window.TCG_MESSAGES || {};
       "sort.progress": "Progresso",
       "sort.releaseDate": "Lançamento",
       "sort.relevance": "Mais relevantes",
+      "sort.setOrder": "Ordem do set",
       // Ordenar (src/ordenar.js): "Critério: sentido", no molde do Collectr.
       "sort.k.price": "Preço",
       "sort.k.change": "Variação de preço",
@@ -2799,6 +2800,7 @@ window.TCG_MESSAGES = window.TCG_MESSAGES || {};
       "sort.progress": "Progress",
       "sort.releaseDate": "Release Date",
       "sort.relevance": "Most relevant",
+      "sort.setOrder": "Set order",
       "sort.k.price": "Price",
       "sort.k.change": "Price Change",
       "sort.k.number": "Card Number",
@@ -4459,6 +4461,7 @@ window.TCG_MESSAGES = window.TCG_MESSAGES || {};
       "sort.progress": "Progreso",
       "sort.releaseDate": "Lanzamiento",
       "sort.relevance": "Más relevantes",
+      "sort.setOrder": "Orden del set",
       "sort.k.price": "Precio",
       "sort.k.change": "Variación de precio",
       "sort.k.number": "Número de carta",

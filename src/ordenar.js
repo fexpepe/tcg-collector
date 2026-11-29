@@ -30,6 +30,12 @@
     ["value-desc", "sort.k.price", "sort.d.down"],
     ["change-asc", "sort.k.change", "sort.d.up"],
     ["change-desc", "sort.k.change", "sort.d.down"],
+    // Ordem do set (2026-11-29): a de um fichário. Set por set, do mais antigo
+    // pro mais novo, e dentro do set a ordem oficial das cartas
+    // (compareCardOrder: série principal, depois as de letra; nos vintage, o
+    // tipo e a cor na ordem do checklist). Sem sentido, como a relevância: ao
+    // contrário ninguém monta fichário.
+    ["set", "sort.setOrder"],
     ["num-asc", "sort.k.number", "sort.d.up"],
     ["num-desc", "sort.k.number", "sort.d.down"],
     ["name-asc", "sort.k.name", "sort.d.az"],
@@ -142,7 +148,7 @@
     const preco = shared.memoValue(o.preco || (() => 0));
     const locale = shared.getLocale();
     const nomeDe = (x) => String(carta(x).name || "");
-    const porNum = (a, b) => shared.compareCardNumbers(carta(a).number, carta(b).number);
+    const porNum = (a, b) => shared.compareCardOrder(carta(a), carta(b));
     // UM Collator por ordenação (2026-10-08): o localeCompare com locale e
     // opções monta a regra de comparação a CADA chamada — ordenar o "The List"
     // (5,6 mil cartas) por nome custava 279 ms por render no desktop.
@@ -172,12 +178,30 @@
     if (fam === "release") {
       // Data ISO ordena como texto; sem data vai pro fim. Empate (mesmo dia):
       // o set, e dentro dele o número — o set sai em bloco, não intercalado.
+      // O nome do set compara com número natural (2026-11-29): o "第10弾"
+      // passava na frente do "第2弾" quando os dois tinham o mesmo mês.
       const dia = (x) => String(carta(x).setReleaseDate || "");
       return (a, b) => {
         const da = dia(a), db = dia(b);
         if (!da !== !db) return da ? -1 : 1;
         return (desc ? db.localeCompare(da) : da.localeCompare(db))
-          || String(carta(a).set || "").localeCompare(String(carta(b).set || "")) || desempate(a, b);
+          || colacao.compare(String(carta(a).set || ""), String(carta(b).set || "")) || desempate(a, b);
+      };
+    }
+    if (fam === "set") {
+      // Set sem data (o DBZ inteiro, o Miracle Battle, parte do Duel Masters)
+      // vai pro fim, e entre eles e no empate de data manda o setId, com
+      // número natural: é o código sequencial do sync (nrt-s01…s22, dbz-s1…
+      // s11), o mesmo desempate da página de Sets pra set sem data. O idioma
+      // separa a edição: a mesma carta em inglês e em português não intercala.
+      const dia = (x) => String(carta(x).setReleaseDate || "");
+      const setDe = (x) => String(carta(x).setId || carta(x).set || "");
+      const lingua = (x) => String(carta(x).language || "");
+      return (a, b) => {
+        const da = dia(a), db = dia(b);
+        if (!da !== !db) return da ? -1 : 1;
+        return da.localeCompare(db) || colacao.compare(setDe(a), setDe(b))
+          || lingua(a).localeCompare(lingua(b)) || desempate(a, b);
       };
     }
     if (fam === "added") {

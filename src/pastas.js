@@ -330,7 +330,7 @@
   // checklist: reordenar por valor sozinha faria a carta recém-adicionada
   // sumir do lugar onde a pessoa acabou de olhar. Critérios e rótulos: o
   // Ordenar de toda grade (src/ordenar.js).
-  const PASTA_SORTS = "value num name added rarity release";
+  const PASTA_SORTS = "value set num name added rarity release";
   let ordem = "added-asc";
   // Fichário: o mesmo módulo do set e da Coleção. `root` é o editor inteiro
   // (a grade é recriada a cada render, os eventos do fichário não podem ser).

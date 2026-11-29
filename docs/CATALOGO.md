@@ -191,6 +191,17 @@ junto. Sem isso, o endereço antigo das cartas movidas dá 404.
   no set, na variante `-en`, nas cartas e no link de compartilhar com o nome
   antigo. Foi assim com os 213 sets que perderam o prefixo em 2026-11-02 (197
   vintage e 16 grupos do TCGplayer).
+- **Ordem das cartas no set** (2026-11-29): abrir o set com Ordenar → "Ordem
+  do set". A régua é o `compareCardOrder` (`src/shared.js`): a série
+  principal (número que começa com dígito) primeiro, depois as séries de
+  letra pelo prefixo (H, RC, TG, GG, SV…), e número natural em todo o texto
+  (BW9 < BW10 < BW100). Quando a letra é o **tipo** da carta e não uma série
+  (忍-/術-/作- do Naruto, U-/CH-/C- do Gundam War), ou quando o mesmo número
+  se repete por **cor** no set, a ordem alfabética não é a oficial: a linha
+  ganha uma entrada em `ORDEM_DOS_TIPOS`, com a fonte da ordem no
+  comentário. Sem fonte, não entra (fica a regra geral). A ordem em que a
+  fonte do sync lista não serve de régua: o TCGdex lista em ordem de texto e
+  o DBZ vem por raridade.
 - **Nome em japonês com sobra de letras latinas**: o slug do set é o `setId`
   quando o nome tem kana ou kanji e o que sobra do nome é só ruído, isto é,
   4 ou mais caracteres sem nenhuma palavra (3 letras seguidas) e sem código

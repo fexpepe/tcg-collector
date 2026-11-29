@@ -31,6 +31,10 @@ function load({ deltas = {}, views = [] } = {}) {
     normalizeGame: (g) => g,
     basePricingId: (id) => String(id).replace(/-(pt|ja)$/, ""),
     compareCardNumbers: (a, b) => (parseInt(a, 10) || 0) - (parseInt(b, 10) || 0),
+    // A régua de verdade (série principal, depois as de letra) mora no
+    // shared.js e tem teste próprio (ordem-oficial.test.mjs); aqui basta o
+    // número, e que a tela passe a CARTA inteira.
+    compareCardOrder: (a, b) => (parseInt(a.number, 10) || 0) - (parseInt(b.number, 10) || 0),
     rarityRank: (r) => ({ c: 10, uc: 20, r: 30 })[r] || 0,
     memoValue: (f) => { const m = new Map(); return (x) => { if (!m.has(x)) m.set(x, f(x)); return m.get(x); }; },
     loadPriceDeltas7d: () => { pedidos.pct++; return Promise.resolve({ c: deltas }); },
@@ -94,6 +98,35 @@ test("lançamento: sem data vai pro fim; mesmo dia sai em bloco por set", () => 
   ];
   assert.deepEqual(ids(itens.slice().sort(O.compara("release-desc"))), ["novo", "x1", "x2", "y1", "semData"]);
   assert.deepEqual(ids(itens.slice().sort(O.compara("release-asc"))), ["x1", "x2", "y1", "novo", "semData"]);
+});
+
+test("lançamento: set do mesmo dia desempata pelo nome com número natural", () => {
+  const itens = [
+    carta("dez", { set: "第10弾", number: "1", setReleaseDate: "1999-02" }),
+    carta("dois", { set: "第2弾", number: "1", setReleaseDate: "1999-02" })
+  ];
+  assert.deepEqual(ids(itens.slice().sort(O.compara("release-asc"))), ["dois", "dez"]);
+});
+
+test("ordem do set: fichário, do set mais antigo pro mais novo, e o set inteiro em bloco", () => {
+  assert.deepEqual(Array.from(O.chaves("value set num")), ["value-asc", "value-desc", "set", "num-asc", "num-desc"]);
+  assert.equal(O.rotulo("set"), "sort.setOrder");
+  assert.equal(O.valida("set", "value set num"), "set");
+  const itens = [
+    carta("novo2", { setId: "sv1", number: "2", setReleaseDate: "2023-03-31", language: "en" }),
+    carta("velho10", { setId: "base1", number: "10", setReleaseDate: "1999-01-09" }),
+    carta("semData", { setId: "dbz-s10", number: "1" }),
+    carta("novo1", { setId: "sv1", number: "1", setReleaseDate: "2023-03-31", language: "en" }),
+    carta("velho2", { setId: "base1", number: "2", setReleaseDate: "1999-01-09" }),
+    carta("semData2", { setId: "dbz-s2", number: "5" }),
+    // Mesmo dia: o setId desempata, com número natural (s2 antes de s10).
+    carta("irmao", { setId: "base2", number: "1", setReleaseDate: "1999-01-09" }),
+    // A mesma carta em português: a edição dela sai em bloco, depois da inglesa.
+    carta("novo1pt", { setId: "sv1", number: "1", setReleaseDate: "2023-03-31", language: "pt" }),
+    carta("novo3", { setId: "sv1", number: "3", setReleaseDate: "2023-03-31", language: "en" })
+  ];
+  assert.deepEqual(ids(itens.slice().sort(O.compara("set"))),
+    ["velho2", "velho10", "irmao", "novo1", "novo2", "novo3", "novo1pt", "semData2", "semData"]);
 });
 
 test("data de adição e nota: o desconhecido vai pro fim nos dois sentidos", () => {

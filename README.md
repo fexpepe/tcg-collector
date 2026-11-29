@@ -677,9 +677,10 @@ primeiro lançamento. Têm fonte carta a carta o HUNTER×HUNTER, o
   (aceito em 2026-11-10 até termos imagem própria): `assets/cards/cdm/<id>.webp`
   substitui o scan carta a carta, sem mexer no sync.
 - **Número do Wide** leva o bloco impresso: `DEATH-12`, `REBIRTH-7` e, no
-  Air, `26-07` (第26話 7, com dois dígitos: a tela desempata o número por
-  texto, e `26-7` cairia depois de `26-10`). Ids: `cdm-eva-w1-death-12`,
-  `cdm-eva-w2-26-07`.
+  Air, `26-07` (第26話 7, com dois dígitos: até 2026-11-29 a tela desempatava
+  o número por texto, e `26-7` cairia depois de `26-10`; hoje a ordem é
+  natural, e os dois dígitos ficam porque estão no id). Ids:
+  `cdm-eva-w1-death-12`, `cdm-eva-w2-26-07`.
 - **Naruto** (2026-11-13): a coleção do segundo filme (劇場版 NARUTO 大激突!
   幻の地底遺跡だってばよ, 2005), 63 cartas: 001–054 e SP1–SP9. A fonte é uma
   LISTA, e não scan nem transcrição nossa: o 火の国庵 (site de fã, parado
@@ -689,10 +690,11 @@ primeiro lançamento. Têm fonte carta a carta o HUNTER×HUNTER, o
   vem do mapa do Naruto (`scripts/data/naruto-names-en.json`). Data: só o ano,
   porque as duas fontes divergem no mês (02/09 no 火の国庵, fim de agosto no
   Card Check Box). Sem imagem em fonte aberta.
-- **Ordem na tela**: a grade ordena pelo primeiro número e intercala os
-  blocos (CH1, ED1, EP1…), como nos sets do Naruto e do Hyper Battle. Agrupar
-  por bloco é mudança no `compareCardNumbers` (shared.js), que mexe em todos
-  os jogos: fora do escopo de uma IP nova.
+- **Ordem na tela** (2026-11-29): os blocos saem agrupados, na ordem da
+  fonte (TI, OP, GR, CH… no 第壱集 e no 第弐集), pela linha do Evangelion em
+  `ORDEM_DOS_TIPOS` (`src/shared.js`). Antes a grade ordenava pelo primeiro
+  número e intercalava os blocos (CH1, ED1, EP1…), como nos sets do Naruto e
+  do Hyper Battle; a régua de hoje está no CATALOGO, seção 3.2.
 
 ### Dragon Ball Carddass (`dbc`)
 
