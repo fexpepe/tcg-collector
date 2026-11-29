@@ -123,7 +123,7 @@ test("catálogo versionado: o jogo inteiro em data/narutotc/, e nada dele no cat
   // igual ao que o sync monta do snapshot — depois do carimbo de `apelidos` que
   // o writeGameCatalog faz em toda gravação (2026-11-28, functions/_lib/apelidos-jp.js)
   const montado = montaCatalogo(snapshot);
-  carimbaApelidos(montado);
+  carimbaApelidos(montado, "narutotc");
   assert.deepEqual(catalogo("narutotc"), montado);
   // nome de set único dentro do jogo (é a chave do set e do endereço)
   const setIdDoNome = new Map();
