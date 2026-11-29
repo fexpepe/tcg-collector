@@ -268,7 +268,10 @@ for (const lang of langs) {
       // JP_NAME_ALIASES do shared.js, agora gravado na carta (functions/_lib/apelidos-jp.js).
       // O sync-tcgdex reescreve o chunk sem o campo a cada rodada, então carimba
       // em TODO merge; roda depois da canonização porque só lê name/nameJp.
-      if (carimbaApelido(card)) changed = true;
+      // Desde 2026-11-29 cada bloco da tabela só vale nos jogos da franquia dele,
+      // e o Pokémon não é de nenhuma: o carimbo tira o campo (リー casava "lee"
+      // em チリーン, ゾロ casava "zoro" em ゾロア).
+      if (carimbaApelido(card, "pokemon")) changed = true;
       // Black Star Promo: força o selo universal como logo do set (todas as eras).
       if (/black star promo/i.test(card.set || "") && card.setLogo !== BLACK_STAR_PROMO_LOGO) {
         card.setLogo = BLACK_STAR_PROMO_LOGO; changed = true;
@@ -332,7 +335,7 @@ for (const [key, news] of Object.entries(newBySet)) {
       if (card.price) { pricing[card.id] = card.price; delete card.price; }
       const canonical = speciesByDex.get(speciesDexId(card));
       if (canonical) card.pokemonName = canonical;
-      carimbaApelido(card); // set que só existe na fonte de preço: mesmo carimbo do laço acima
+      carimbaApelido(card, "pokemon"); // set que só existe na fonte de preço: mesmo carimbo do laço acima
       cards.push(card); have.add(nc.id);
     }
     if (!cards.length) continue;

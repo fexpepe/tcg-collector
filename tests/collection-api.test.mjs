@@ -443,6 +443,24 @@ test("a borda: carta de nome japonês volta com apelidos; a de nome latino, sem 
   assert.equal(matchesCardQuery(j.c.pokemon[0], "sasuke"), false);
 });
 
+// 2026-11-29: cada bloco da tabela só vale nos jogos da franquia dele. A borda
+// calcula com o jogo do pedido, igual ao build: ゾロア (Zorua) não vira "zoro".
+test("a borda: o apelido é da franquia do jogo — nome japonês do Pokémon volta sem o campo", async () => {
+  const db = banco();
+  const ins = db.prepare(`INSERT INTO cards
+    (game,id,name,set_name,number,card_type,cost,rarity,color,set_id,artist,language,image,variants,released)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`);
+  ins.run("pokemon", "BW1-1-ja", "ゾロア", "ブラックコレクション", "1", "", "", "C", "", "BW1", "", "ja", "", "[]", "2010-09-18");
+  ins.run("mbc", "op-mb-op01-1", "モンキー・D・ルフィ", "OP01", "1", "", "", "R", "", "op-mb-op01", "", "ja", "", "[]", "2012-01-01");
+  ins.run("mbc", "mb-db01-49", "フリーザ", "DB01", "49", "", "", "R", "", "mb-db01", "", "ja", "", "[]", "2012-01-01");
+  const r = await pede(d1Falso(db), { pokemon: ["BW1-1-ja"], mbc: ["op-mb-op01-1", "mb-db01-49"] });
+  const j = await r.json();
+  assert.equal("apelidos" in j.c.pokemon[0], false, "Pokémon não é de nenhuma franquia da tabela");
+  const porId = Object.fromEntries(j.c.mbc.map((c) => [c.id, c]));
+  assert.equal(porId["op-mb-op01-1"].apelidos, "luffy monkey", "Miracle Battle: a série One Piece vem do id");
+  assert.equal("apelidos" in porId["mb-db01-49"], false, 'Miracle Battle: o Frieza (Dragon Ball) não ganha o "lee" do Naruto');
+});
+
 test("o cliente manda os lotes JUNTOS e junta as cartas na ordem dos lotes", async () => {
   // 2.300 ids = 3 lotes de 1.000. Em fila eram três idas à borda, uma atrás da
   // outra, antes de a Coleção desenhar.

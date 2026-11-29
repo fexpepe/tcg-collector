@@ -325,6 +325,15 @@ async function repinSetIdsRenomeados(cards, outDirUrl) {
   }
 }
 
+// Slug do jogo pelo diretório do catálogo: "data/<jogo>/", do webDir explícito
+// ou do caminho físico (o mesmo que o manifest usa logo abaixo). "" quando o
+// diretório não é de jogo.
+export function jogoDoDiretorio(outDirUrl, webDir) {
+  const caminho = webDir || decodeURIComponent((outDirUrl && outDirUrl.pathname) || "");
+  const m = String(caminho).match(/(?:^|\/)data\/([^/]+)\/?$/);
+  return m ? m[1] : "";
+}
+
 export async function writeGameCatalog(outDirUrl, { cards, indexes, pricing, webDir }) {
   await mkdir(outDirUrl, { recursive: true });
   // Apelidos em romaji ("sasuke" acha うちはサスケ): o texto sai do name/nameJp e
@@ -333,7 +342,9 @@ export async function writeGameCatalog(outDirUrl, { cards, indexes, pricing, web
   // Aqui porque TODO jogo fora o Pokémon grava por este escritor (o Pokémon
   // grava pelo merge-catalogs.mjs, que faz o mesmo). Recalcula sempre: nome que
   // mudou na fonte leva o campo junto, e carta que deixou de casar o perde.
-  carimbaApelidos(cards);
+  // O jogo é o diretório (data/<jogo>/): cada bloco da tabela só vale nos jogos
+  // da franquia dele (2026-11-29).
+  carimbaApelidos(cards, jogoDoDiretorio(outDirUrl, webDir));
   // setId estável: rename de abreviação na fonte não reescreve o que já foi publicado.
   await repinSetIdsRenomeados(cards, outDirUrl);
   const w = (name, varName, value) => writeFile(new URL(name, outDirUrl), `window.${varName} = ${JSON.stringify(value)};\n`, "utf8");

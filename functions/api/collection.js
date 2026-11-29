@@ -131,7 +131,9 @@ export async function onRequestPost(context) {
         // sair do shared.js (2026-11-28). Só quando casa: carta latina segue
         // com o formato de sempre. Coleção, Portfólio, Painel, Fichários e
         // Explorar filtram por texto com estas cartas, não com as dos chunks.
-        const apelidos = apelidosDaCarta({ name: linha.name });
+        // Com o jogo (e o id, pros jogos de várias séries): cada bloco da tabela
+        // só vale nos jogos da franquia dele, igual ao que o build grava.
+        const apelidos = apelidosDaCarta({ id: linha.id, name: linha.name }, game);
         if (apelidos) carta.apelidos = apelidos;
         lista.push(carta);
       }
