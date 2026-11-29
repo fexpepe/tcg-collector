@@ -295,10 +295,11 @@ export const SETS_EVA = [
 
 // Rótulo do animecollection.fr -> número como está na lista: "CH - 23" ->
 // CH23, "SP-06" -> SP6, "DEATH-001" -> DEATH-1, "25-01" -> 25-01 (第25話 1).
-// No Air o número fica com dois dígitos de propósito: a tela ordena pelo
-// primeiro número e desempata por TEXTO (compareCardNumbers), e "26-7" cairia
-// depois de "26-10". Número puro (o 破 第2章, "101"; as CR, "01") fica como
-// está.
+// No Air o número fica com dois dígitos de propósito: até 2026-11-29 a tela
+// ordenava pelo primeiro número e desempatava por TEXTO (compareCardNumbers),
+// e "26-7" cairia depois de "26-10". Hoje a ordem é natural, mas o número
+// entra no id: os dois dígitos ficam. Número puro (o 破 第2章, "101"; as CR,
+// "01") fica como está.
 // "Puzzle", "Binder", "Booster" (montagens e embalagem) não são carta: null.
 export function numAc(label) {
   const s = String(label).replace(/\s+/g, "").toUpperCase();

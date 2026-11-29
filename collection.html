@@ -314,7 +314,7 @@
           </div>
           <div class="sort-select srt-host">
             <label for="cardsSortSelect" data-i18n="sort.label">Ordenar:</label>
-            <select id="cardsSortSelect" data-ordenar="value change num name added pct views rarity release grade"></select>
+            <select id="cardsSortSelect" data-ordenar="value change set num name added pct views rarity release grade"></select>
           </div>
         </section>
 
@@ -341,6 +341,9 @@
     <script defer src="src/export-liga.js"></script>
     <!-- Modal do export (abas de formato, copiar/baixar), dividido com a wishlist. -->
     <script defer src="src/export-ui.js"></script>
+    <!-- Cópia da última resposta da borda: as cartas pintam sem esperar a rede
+         (2026-11-27). Antes do collection.js, que a usa na carga inicial. -->
+    <script defer src="src/colecao-guardada.js"></script>
     <script defer src="src/collection.js"></script>
   </body>
 </html>

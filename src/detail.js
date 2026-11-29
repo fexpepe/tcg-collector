@@ -189,7 +189,10 @@
   const setIdAposentado = shared.mergedSetId(setIdPedido);
   // `let`: a página de SET aceita URL só com ?setId= (sem ?name=) — o nome é
   // resolvido do catálogo em resolveSetNameFromId(), assim que ele chega.
-  let detailName = setIdAposentado ? "" : (params.get("name") || "");
+  // trim: link compartilhado quando a TCGdex ainda mandava "Sintonia Mental " e
+  // "Destinos Brilhantes " (pt) com espaço no fim (2026-11-28) — o catálogo de
+  // hoje vem aparado e o link velho abria o set com 0 cartas.
+  let detailName = setIdAposentado ? "" : (params.get("name") || "").trim();
   // O nome veio do CATÁLOGO (resolveSetNameFromId), não da URL: quando o
   // manifest é lido de novo (ver manifestFresco), ele é resolvido de novo.
   let nomePeloId = false;
@@ -381,7 +384,11 @@
   const pager = shared.createPager({ grid: elements.grid, pageSize: 60 });
   let selectedLanguage = "";
   let selectedOwned = "all";
+  // A ordem que a grade abre sai no init(), quando já se sabe de que set é a
+  // página (ordemDaPagina): a lembrada neste aparelho, ou o padrão do tipo de
+  // jogo (Ordem do set no vintage, Preço no moderno). Até lá, o Preço.
   let selectedSort = "value-desc";
+  let paginaVintage = false;
   let gridView = shared.gridViewValue(localStorage.getItem("tcg-detail-view"));
   let selectedRarity = ""; // "" = todas; senão o nome da raridade no jogo (capsula.nomeRaridade) ou "base" | "special" no Pokémon
   let selectedFinish = ""; // "" = todos; senão o acabamento do tile (Normal, Foil, Prism…)
@@ -587,10 +594,11 @@
     wishlist,
     onOwnedChange: () => refreshOwnership(),
     cardPath: caminhoDaCarta,
-    // No modo página o ‹ › anda pelo set em ordem de número (a grade, que
-    // daria a ordem da tela, nem aparece ali).
+    // No modo página o ‹ › anda pelo set na ordem oficial (compareCardOrder:
+    // a série principal, depois as de letra; a grade, que daria a ordem da
+    // tela, nem aparece ali).
     listaDaTela: () => pageCards.slice()
-      .sort((a, b) => shared.compareCardNumbers(a.number, b.number))
+      .sort(shared.compareCardOrder)
       .map((c) => ({ id: c.id, v: "" })),
     aoAbrir: (card, pagina) => { linkDoSetNoEndereco(card); maisDoSet(card, pagina); },
     // Desktop: o clique numa carta da grade vira a PÁGINA dela aqui mesmo,
@@ -664,7 +672,7 @@
       document.title = `${[card.name, shared.cardCode(card)].filter(Boolean).join(" ")} · ${card.set || detailName} | Sleevu`;
     }
     const tela = document.getElementById("cardPreviewModal");
-    const ordem = pageCards.slice().sort((a, b) => shared.compareCardNumbers(a.number, b.number));
+    const ordem = pageCards.slice().sort(shared.compareCardOrder);
     const i = ordem.findIndex((c) => c.id === card.id);
     if (!tela || i < 0 || ordem.length < 2) return;
     const janela = ordem.slice(Math.max(0, i - 6), i + 7).filter((c) => c.id !== card.id);
@@ -779,6 +787,20 @@
     }
   }
 
+  // Vintage é o set (ou, nas páginas de artista e treinador, o jogo e a linha)
+  // que mora no menu Vintage: o One Piece Carddass é vintage, o One Piece não.
+  function ordemDaPagina() {
+    const sl = window.SLEEVU || {};
+    const jogo = sl.game || "pokemon";
+    const setId = detailType === "set" && pageCards[0] ? pageCards[0].setId : "";
+    paginaVintage = setId
+      ? !!(sl.vintageDoSet && sl.vintageDoSet(jogo, setId))
+      : !!(sl.vintageDoJogo && sl.vintageDoJogo(jogo, shared.lineParamOf()));
+    if (!elements.sortSelect) return;
+    selectedSort = window.TCGOrdenar.lembrada("detail", elements.sortSelect.getAttribute("data-ordenar"), paginaVintage);
+    elements.sortSelect.value = selectedSort;
+  }
+
   function init() {
     if (collectionScope) elements.grid.classList.add("scope-collection");
     renderHero();
@@ -804,7 +826,7 @@
     placeSetHero();
     initBackLink();
     hydrateFilters();
-    if (elements.sortSelect) elements.sortSelect.value = selectedSort; // padrão: maior preço
+    ordemDaPagina();
     bindEvents();
     initProgressModes();
     initCollapsibles();
@@ -1820,6 +1842,8 @@
     if (elements.sortSelect) {
       elements.sortSelect.addEventListener("change", () => {
         selectedSort = elements.sortSelect.value;
+        // Fica neste aparelho até a próxima troca (a dos vintage à parte).
+        window.TCGOrdenar.lembra("detail", selectedSort, paginaVintage);
         render({ resetCount: true });
       });
     }

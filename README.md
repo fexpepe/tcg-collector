@@ -677,9 +677,10 @@ primeiro lançamento. Têm fonte carta a carta o HUNTER×HUNTER, o
   (aceito em 2026-11-10 até termos imagem própria): `assets/cards/cdm/<id>.webp`
   substitui o scan carta a carta, sem mexer no sync.
 - **Número do Wide** leva o bloco impresso: `DEATH-12`, `REBIRTH-7` e, no
-  Air, `26-07` (第26話 7, com dois dígitos: a tela desempata o número por
-  texto, e `26-7` cairia depois de `26-10`). Ids: `cdm-eva-w1-death-12`,
-  `cdm-eva-w2-26-07`.
+  Air, `26-07` (第26話 7, com dois dígitos: até 2026-11-29 a tela desempatava
+  o número por texto, e `26-7` cairia depois de `26-10`; hoje a ordem é
+  natural, e os dois dígitos ficam porque estão no id). Ids:
+  `cdm-eva-w1-death-12`, `cdm-eva-w2-26-07`.
 - **Naruto** (2026-11-13): a coleção do segundo filme (劇場版 NARUTO 大激突!
   幻の地底遺跡だってばよ, 2005), 63 cartas: 001–054 e SP1–SP9. A fonte é uma
   LISTA, e não scan nem transcrição nossa: o 火の国庵 (site de fã, parado
@@ -689,10 +690,11 @@ primeiro lançamento. Têm fonte carta a carta o HUNTER×HUNTER, o
   vem do mapa do Naruto (`scripts/data/naruto-names-en.json`). Data: só o ano,
   porque as duas fontes divergem no mês (02/09 no 火の国庵, fim de agosto no
   Card Check Box). Sem imagem em fonte aberta.
-- **Ordem na tela**: a grade ordena pelo primeiro número e intercala os
-  blocos (CH1, ED1, EP1…), como nos sets do Naruto e do Hyper Battle. Agrupar
-  por bloco é mudança no `compareCardNumbers` (shared.js), que mexe em todos
-  os jogos: fora do escopo de uma IP nova.
+- **Ordem na tela** (2026-11-29): os blocos saem agrupados, na ordem da
+  fonte (TI, OP, GR, CH… no 第壱集 e no 第弐集), pela linha do Evangelion em
+  `ORDEM_DOS_TIPOS` (`src/shared.js`). Antes a grade ordenava pelo primeiro
+  número e intercalava os blocos (CH1, ED1, EP1…), como nos sets do Naruto e
+  do Hyper Battle; a régua de hoje está no CATALOGO, seção 3.2.
 
 ### Dragon Ball Carddass (`dbc`)
 
@@ -1074,8 +1076,19 @@ graded PSA (PPT). O cliente (`cardValue`) e o manifest (`setValueBuckets`)
 escolhem a impressão da variante do tile em `v` e caem em `u` — a régua vive em
 [scripts/lib/pricing.mjs](scripts/lib/pricing.mjs) e é espelhada no `shared.js`
 (teste cruzado em `tests/pricing-variants.test.mjs`). Entre a entrada da carta
-localizada (-pt/-ja) e a da carta base vale a de melhor fonte (BR > USD > EUR),
-pra mesma impressão não mostrar dois valores conforme a bandeira.
+localizada (-pt/-ja) e a da carta base vale a de melhor fonte, pra mesma
+impressão não mostrar dois valores conforme a bandeira.
+
+**A ordem das fontes segue a moeda de quem lê** (decisão D2, 28/11/2026): em
+real vale BR (MYP) > USD > EUR; em dólar e euro vale USD > EUR > BR, e o MYP
+convertido fica de reserva — assim o valor é o do mercado que a pessoa lê, o
+mesmo dólar do TCGplayer que a borda escreve na página da carta. A régua é uma
+só no `cardValue`, no `pickPricingRef` (cliente e `scripts/lib/pricing.mjs`) e na
+soma do set: o manifest guarda `vb/vu/ve` na ordem do real e, **só no set em que
+a soma de dólar/euro difere**, o `vx` (`{ vb?, vu?, ve? }`) com a outra. Sem `vx`
+(manifest de antes dele, ou set igual nas duas réguas) o `src/app.js` usa
+`vb/vu/ve`. O `enrich-manifest` zera os campos de valor a cada passada, porque o
+manifest do cache do build rápido traz os do build anterior.
 
 **Quem manda em quê (decisão de 19/09/2026).** A pergunta volta sempre que a
 TCGCSV chega na frente num lançamento, então fica escrita: a **TCGdex é o

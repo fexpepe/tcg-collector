@@ -123,6 +123,26 @@ Duas regras de projeto:
   (inclusive o 503 de "API desligada") como sinal pra cair no caminho estático de
   sempre. Por isso a função pode existir em produção antes do banco.
 
+**Cópia no aparelho (2026-11-27).** A resposta do `POST /api/collection` é
+`no-store`, e as telas com as cartas da pessoa a pediam de novo a cada abertura,
+com a tela em esqueleto até ela chegar (0,5 a 1,0 s no desktop, cerca de 2 s num
+celular lento, medido em produção com 1.464 cartas). Coleção, Painel, Explorar,
+Portfólio, Desejos, Badges e os preços dos Fichários passam pelo
+`src/colecao-guardada.js`: a última resposta fica no Cache Storage
+(`tcg-colecao-v1`, que o `sw.js` mantém entre deploys e o "apagar conta e dados"
+apaga), pinta na hora e a rede confere por trás. A cópia vai pra tela marcada
+`guardado` e `parcial`: quem grava o ponto do dia do patrimônio ou republica o
+perfil público espera a resposta da rede. Se ela vier igual à cópia, a página não
+redesenha nada.
+
+São quatro cópias, uma por nome: `colecao` (possuídas + as que estão em slab:
+Coleção, Painel, Badges), `desejos` (as de cima + as desejadas: Portfólio, Lista
+de Desejos), `explorar` (as mais vistas) e `fichario` (o último fichário
+aberto). **Tela que divide um nome tem de fazer o mesmo pedido** (por isso Badges
+e Desejos usam o `collectionLoadIds`): com pedidos diferentes, cada tela pinta
+só um pedaço da cópia da outra e a regrava a cada abertura. Troca, Blog, Sleeves
+e o editor dos Fichários seguem só pela rede.
+
 O D1 é criado e carregado pelo próprio deploy (`build-d1.mjs` + `deploy-d1.mjs`)
 a partir do **mesmo** catálogo do site. Sem permissão de D1 no token, o passo
 explica o que falta e sai com sucesso.
@@ -233,7 +253,8 @@ PokemonPriceTracker (preços JP e graded, por crédito) e AwesomeAPI (câmbio).
 
 **MYP (Brasil) — pendente do token.** `scripts/sync-myp.mjs` já lê
 `MYP_API_TOKEN` e pagina `/{jogo}/precos`; o front já lê `TCG_PRICING.b` e mostra
-a linha "Brasil · MYP", com o BR tendo prioridade no valor. O passo do deploy é
+a linha "Brasil · MYP", com o BR tendo prioridade no valor em real (em dólar e
+euro vale o mercado internacional e o MYP é reserva, desde 28/11/2026). O passo do deploy é
 no-op enquanto o secret não existir. O que falta está no [ROADMAP](../ROADMAP.md).
 
 ---
@@ -457,6 +478,10 @@ teste de deliverability — está em
 
 Pendência: o template de `magic-link.html` está colado no **Confirm signup**, mas
 não na aba **Magic Link** — quem já tem conta ainda recebe o padrão em inglês.
+O modelo agora tem pt, en e es num arquivo só e escolhe pelo `user_metadata.lang`
+(o site grava no pedido do link e, pra quem já tem conta, com a sessão aberta —
+`gravaIdiomaDoEmail` no `shared.js`); o que colar em cada aba e no assunto está
+no README da pasta.
 
 Armadilha conhecida: endereço `@example.com` é **recusado pelo Resend** e vira um
 `500 Error sending confirmation email`, que parece SMTP quebrado e não é. Testar

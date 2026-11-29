@@ -3,6 +3,7 @@
 import { writeFile, readFile, mkdir, rm } from "node:fs/promises";
 import { isBonusCardId } from "./bonus-cards.mjs";
 import { usdForVariant, pickPricingRef } from "./pricing.mjs";
+import { carimbaApelidos } from "../../functions/_lib/apelidos-jp.js";
 
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -186,8 +187,9 @@ export async function writeSplitIndexes(outDirUrl, idx, { only } = {}) {
 //
 // O valor vai SEPARADO POR MOEDA DE ORIGEM (vb=BRL/MYP, vu=USD, ve=EUR) porque
 // é assim que o cliente converte: cada carta escolhe sua fonte pela MESMA
-// precedência do cardValue (BR > USD > EUR) e o câmbio entra depois, na moeda
-// que a pessoa escolheu. `vn` = quantas cartas do set ficaram sem preço nenhum.
+// precedência do cardValue (BR > USD > EUR em real; USD > EUR > BR em dólar e
+// euro, no `vx` — ver setValueBuckets) e o câmbio entra depois, na moeda que a
+// pessoa escolheu. `vn` = quantas cartas do set ficaram sem preço nenhum.
 export const basePricingId = (id) => String(id || "").replace(/-(pt|ja|zh-cn|zh-tw|zh)$/, "");
 
 // ── Número de carta: chave de casamento e número que vai no ID ───────────────
@@ -215,19 +217,28 @@ export function numDoId(s) {
   return String(s || "").split("/")[0].trim().replace(/^(\D*)0+(\d)/, "$1$2");
 }
 
-export function setValueBuckets(cards, pricing) {
-  const table = pricing || {};
+// A soma sai em DUAS réguas, porque a ordem das fontes do cardValue segue a
+// moeda de quem lê (2026-11-28, D2): em real vale BR (MYP) > USD > EUR (é o
+// vb/vu/ve de sempre); em dólar e euro vale USD > EUR > BR, e essa segunda soma
+// vai em `vx` — só no set em que ela DIFERE da primeira, e isso só acontece
+// quando alguma carta do set tem preço MYP (sem `b` as duas réguas dão o mesmo
+// número). Sem MYP no catálogo (o estado de produção hoje) nenhum set ganha
+// byte. O cliente (src/app.js#entryRefValue) usa `vx` fora do real e, sem ele
+// (manifest velho, ou set igual nas duas), cai nos vb/vu/ve de hoje.
+function somaDoSet(cards, table, brPrimeiro) {
   let vb = 0, vu = 0, ve = 0, vn = 0;
   for (const card of cards) {
     // Mesma régua do cardValue (lib/pricing.mjs): própria × base pela melhor
     // fonte, e o USD da impressão padrão da carta (v) antes do principal (u).
-    const ref = pickPricingRef(table[card.id], table[basePricingId(card.id)]);
+    const ref = pickPricingRef(table[card.id], table[basePricingId(card.id)], brPrimeiro);
     if (!ref) { vn++; continue; }
     const variant = (card.variants && card.variants[0]) || "Normal";
     const usd = usdForVariant(ref, variant);
-    if (ref.b && ref.b.md > 0) vb += ref.b.md;
+    const myp = ref.b && ref.b.md > 0 ? ref.b.md : 0;
+    if (brPrimeiro && myp) vb += myp;
     else if (usd > 0) vu += usd;
     else if (ref.e > 0) ve += ref.e;
+    else if (myp) vb += myp;
     else vn++;
   }
   const round = (n) => Math.round(n * 100) / 100;
@@ -236,6 +247,17 @@ export function setValueBuckets(cards, pricing) {
   if (vu) out.vu = round(vu);
   if (ve) out.ve = round(ve);
   if (vn) out.vn = vn;
+  return out;
+}
+
+export function setValueBuckets(cards, pricing) {
+  const table = pricing || {};
+  const out = somaDoSet(cards, table, true);
+  // `vn` (cartas sem preço nenhum) é o mesmo nas duas réguas: carta com alguma
+  // fonte entra numa das somas em ambas.
+  const alt = somaDoSet(cards, table, false);
+  const { vn, ...soma } = alt;
+  if (soma.vb !== out.vb || soma.vu !== out.vu || soma.ve !== out.ve) out.vx = soma;
   return out;
 }
 
@@ -305,6 +327,13 @@ async function repinSetIdsRenomeados(cards, outDirUrl) {
 
 export async function writeGameCatalog(outDirUrl, { cards, indexes, pricing, webDir }) {
   await mkdir(outDirUrl, { recursive: true });
+  // Apelidos em romaji ("sasuke" acha うちはサスケ): o texto sai do name/nameJp e
+  // vai gravado na carta, pra o cliente só juntar `card.apelidos` ao texto de
+  // busca (a tabela saiu do shared.js em 2026-11-28; ver functions/_lib/apelidos-jp.js).
+  // Aqui porque TODO jogo fora o Pokémon grava por este escritor (o Pokémon
+  // grava pelo merge-catalogs.mjs, que faz o mesmo). Recalcula sempre: nome que
+  // mudou na fonte leva o campo junto, e carta que deixou de casar o perde.
+  carimbaApelidos(cards);
   // setId estável: rename de abreviação na fonte não reescreve o que já foi publicado.
   await repinSetIdsRenomeados(cards, outDirUrl);
   const w = (name, varName, value) => writeFile(new URL(name, outDirUrl), `window.${varName} = ${JSON.stringify(value)};\n`, "utf8");
@@ -389,6 +418,40 @@ export async function writeGameCatalog(outDirUrl, { cards, indexes, pricing, web
 
 // União preservadora: cartas do catálogo ANTERIOR que sumiram do novo são
 // mantidas (append no fim). Carta indexada nunca some — API removeu = congela.
+// Carta CONGELADA (a fonte parou de listar) conta a história do set do dia em
+// que foi gravada: o nome do set, em especial. Quando a fonte conserta o nome
+// das cartas que ainda lista, as congeladas ficavam com o antigo e o setId
+// passava a ter DOIS nomes — e a tela de Sets só dá cartão a um deles. Caso
+// real, 2026-11-11: a TCGdex entregava o SV4a com o nome do SV3a
+// (レイジングサーフ) e passou a mandar o certo (シャイニートレジャーex) pras 320
+// cartas que lista; as 40 que ela não lista (as "Mirror Holofoil" que o
+// TCGCSV acrescentou) ficaram com o nome errado. Idem o WCS23 em 2026-11-08
+// (1 carta em japonês, 29 em inglês).
+// Então a congelada adota o nome que as cartas VIVAS do mesmo setId têm (o mais
+// comum, se por acaso divergirem) e sai sem espaço nas pontas. Set sem nenhuma
+// carta viva (a fonte largou o set inteiro) só perde o espaço. Devolve cópias:
+// não mexe nas cartas de quem chamou.
+export function alinhaSetDasCongeladas(congeladas, vivas) {
+  const nomes = new Map();
+  for (const c of vivas || []) {
+    const nome = c && typeof c.set === "string" ? c.set.trim() : "";
+    if (!nome || !c.setId) continue;
+    const conta = nomes.get(c.setId) || new Map();
+    conta.set(nome, (conta.get(nome) || 0) + 1);
+    nomes.set(c.setId, conta);
+  }
+  const doSet = new Map();
+  for (const [setId, conta] of nomes) {
+    // Empate: o que apareceu primeiro (a ordem de inserção do Map).
+    doSet.set(setId, [...conta].reduce((a, b) => (b[1] > a[1] ? b : a))[0]);
+  }
+  return (congeladas || []).map((c) => {
+    if (!c || typeof c.set !== "string") return c;
+    const alvo = doSet.get(c.setId) || c.set.trim();
+    return alvo === c.set ? c : { ...c, set: alvo };
+  });
+}
+
 export function preserveMissingCards(previousCards, newCards) {
   const have = new Set((newCards || []).map((c) => c && c.id).filter(Boolean));
   return (previousCards || []).filter((c) => c && c.id && !have.has(c.id));

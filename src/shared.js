@@ -1394,12 +1394,23 @@
   // cartas (assets da TCGdex levam o idioma na URL; se a imagem não existir no
   // idioma escolhido, um onerror volta para a URL original do catálogo).
   // ---------------------------------------------------------------------------
+  // Idiomas do navegador na ordem de preferência: é a mesma lista que o
+  // theme.js varre pra escolher o idioma da interface, e daqui sai a REGIÃO
+  // (2026-11-28). O texto em espanhol serve a América Latina inteira (a
+  // tradução evita regionalismos de propósito), mas número e data seguem o
+  // costume de cada país: es-MX escreve 1,234.56 e es-AR/es-ES, 1.234,56.
+  const navTags = [].concat(Array.from(navigator.languages || []), navigator.language || "");
+  const navTag = (re) => navTags.find((c) => re.test(c)) || "";
   const UI_LANGUAGES = [
     { code: "pt", label: "Português (BR)", htmlLang: "pt-BR", locale: "pt-BR" },
     { code: "en", label: "English", htmlLang: "en", locale: "en-US" },
-    // es-ES como locale de FORMATO (datas/números); o texto serve LatAm igual —
-    // a tradução evita regionalismos de propósito.
-    { code: "es", label: "Español", htmlLang: "es", locale: "es-ES" }
+    // Locale de FORMATO (datas/números) = o 1º "es-XX" do navegador; "es" puro,
+    // "es-ES" e quem não tem espanhol na lista (escolheu o idioma na mão) ficam
+    // em es-ES. Tag que o Intl recusa também cai em es-ES, senão o shared.js
+    // inteiro morreria no MONEY_DEC. Data e número saem do MESMO getLocale().
+    { code: "es", label: "Español", htmlLang: "es", locale: (function () {
+      try { return Intl.NumberFormat.supportedLocalesOf(navTag(/^es-/i))[0] || "es-ES"; } catch (e) { return "es-ES"; }
+    })() }
   ];
   const languageStorageKey = "tcg-collector-ui-lang-v1";
   const currentLanguage = (function () {
@@ -1467,10 +1478,14 @@
   // em inglês. Só a exibição muda: todo valor guardado leva a própria moeda
   // (cur) e o histórico é gravado em BRL. Como no idioma, o padrão NÃO é
   // gravado: só a escolha explícita (setCurrency).
+  // Exceção (2026-11-28): português de PORTUGAL (o 1º "pt" do navegador é
+  // pt-PT) abre em euro. Era o único caso em que a moeda padrão não era a do
+  // país nem a do hobby. O texto segue o português do site e o formato de
+  // número segue pt-BR; só a moeda muda. Os outros pt seguem em real.
   const currentCurrency = (function () {
     const saved = localStorage.getItem(currencyStorageKey);
     if (CURRENCIES.includes(saved)) return saved;
-    return currentLanguage === "pt" ? "BRL" : "USD";
+    return currentLanguage === "pt" ? (/^pt-pt$/i.test(navTag(/^pt/i)) ? "EUR" : "BRL") : "USD";
   })();
   function getCurrency() {
     return currentCurrency;
@@ -1621,17 +1636,22 @@
     if (/foil/i.test(variant || "") && ref.uf > 0) return ref.uf;
     return ref.u > 0 ? ref.u : 0;
   }
-  function pickPricingRef(own, base) {
+  // A ordem das fontes segue a moeda (2026-11-28): real = MYP > USD > EUR;
+  // dólar e euro = USD > EUR > MYP (reserva). `brFirst` = a moeda é real.
+  function pickPricingRef(own, base, brFirst = true) {
     if (!own) return base || null;
     if (!base || own === base) return own;
-    const rank = (r) => (r.b && r.b.md > 0 ? 3 : (r.u > 0 ? 2 : (r.e > 0 ? 1 : 0)));
+    const rank = (r) => {
+      const b = r.b && r.b.md > 0, u = r.u > 0, e = r.e > 0;
+      return brFirst ? (b ? 3 : u ? 2 : e ? 1 : 0) : (u ? 3 : e ? 2 : b ? 1 : 0);
+    };
     return rank(base) > rank(own) ? base : own;
   }
   // Entrada de preço que vale pra esta carta (própria × base, pela melhor fonte).
   function pricingRefFor(cardId) {
     const table = window.TCG_PRICING;
     if (!table || !cardId) return null;
-    return pickPricingRef(table[cardId], table[basePricingId(cardId)]);
+    return pickPricingRef(table[cardId], table[basePricingId(cardId)], currentCurrency === "BRL");
   }
 
   function cardValue(card, variant, prices, condition) {
@@ -1662,14 +1682,19 @@
         const v = convertMoney(raw * mult, from, cur);
         return v == null ? null : { value: v, currency: cur, source, estimated: true };
       };
-      // Preço BR (MYP) tem prioridade sobre a referência internacional.
-      if (ref.b && ref.b.md > 0) { const r = byCondition(ref.b.md, "BRL", "myp"); if (r) return r; }
+      // Preço BR (MYP): em real vence a referência internacional; em dólar e
+      // euro é a RESERVA (2026-11-28), pra o valor ser o do mercado que a
+      // pessoa lê (o mesmo dólar do TCGplayer que a página da carta escreve).
+      const myp = () => (ref.b && ref.b.md > 0 ? byCondition(ref.b.md, "BRL", "myp") : null);
+      const brFirst = cur === "BRL";
+      if (brFirst) { const r = myp(); if (r) return r; }
       // Impressão: a variante do tile tem cotação própria em `v` (Pokémon:
       // Normal/Holo/Reverse/1st Edition, ver scripts/lib/pricing.mjs); Foil tem
       // `uf` (Lorcana/One Piece/Magic); senão a principal `u`.
       const usd = usdForVariant(ref, variant);
       if (usd > 0) { const r = byCondition(usd, "USD", "ref"); if (r) return r; }
       if (ref.e > 0) { const r = byCondition(ref.e, "EUR", "ref"); if (r) return r; }
+      if (!brFirst) { const r = myp(); if (r) return r; }
     }
     return { value: 0, currency: cur, source: null, estimated: false };
   }
@@ -7906,58 +7931,13 @@
   // raridade, idioma e variantes), normalizado. Memoizado na própria carta — a
   // busca varre o catálogo inteiro (ex.: Sets/Artistas) a cada tecla, então
   // construir o texto uma vez só evita refazer ~48k normalizações por busca.
-  // Busca EN/romaji -> japonês (vintages de Naruto e One Piece): quando o nome
-  // JP da carta contém a forma japonesa, o nome romanizado entra no haystack —
-  // "sasuke" acha うちはサスケ, "luffy" acha モンキー・D・ルフィ, em qualquer
-  // busca do site (coleção, jogo, Explorar). Custo: uma passada por carta,
-  // cacheada no _haystack. Personagens principais + termos icônicos.
-  const JP_NAME_ALIASES = [
-    // NARUTO
-    ["naruto", ["ナルト"]], ["sasuke", ["サスケ"]], ["sakura", ["サクラ", "春野"]],
-    ["kakashi", ["カカシ"]], ["lee", ["リー"]], ["rock", ["ロック"]],
-    ["neji", ["ネジ"]], ["hinata", ["ヒナタ"]], ["gaara", ["我愛羅"]],
-    ["shikamaru", ["シカマル"]], ["ino", ["山中いの"]], ["choji", ["チョウジ"]], ["chouji", ["チョウジ"]],
-    ["kiba", ["キバ", "犬塚"]], ["shino", ["油女", "シノ"]], ["temari", ["テマリ"]],
-    ["kankuro", ["カンクロウ"]], ["tsunade", ["綱手"]], ["jiraiya", ["自来也"]],
-    ["orochimaru", ["大蛇丸"]], ["itachi", ["イタチ"]], ["kisame", ["鬼鮫", "干柿"]],
-    ["zabuza", ["再不斬", "桃地"]], ["haku", ["白"]], ["guy", ["マイト", "ガイ"]], ["gai", ["ガイ"]],
-    ["kabuto", ["薬師", "カブト"]], ["anko", ["アンコ", "みたらし"]], ["shizune", ["シズネ"]],
-    ["kimimaro", ["君麻呂"]], ["tayuya", ["多由也"]], ["asuma", ["アスマ", "猿飛"]],
-    ["tenten", ["テンテン"]], ["hokage", ["火影"]], ["akatsuki", ["暁"]],
-    ["rasengan", ["螺旋丸"]], ["chidori", ["千鳥"]], ["sharingan", ["写輪眼"]], ["byakugan", ["白眼"]],
-    ["kyuubi", ["九尾"]], ["deidara", ["デイダラ"]], ["sai", ["サイ"]], ["yamato", ["ヤマト"]],
-    // ONE PIECE
-    ["luffy", ["ルフィ"]], ["zoro", ["ゾロ", "ロロノア"]], ["nami", ["ナミ"]],
-    ["usopp", ["ウソップ"]], ["sanji", ["サンジ"]], ["chopper", ["チョッパー"]],
-    ["robin", ["ロビン"]], ["franky", ["フランキー"]], ["brook", ["ブルック"]],
-    ["jinbe", ["ジンベエ"]], ["ace", ["エース", "ポートガス"]], ["shanks", ["シャンクス"]],
-    ["buggy", ["バギー"]], ["crocodile", ["クロコダイル"]], ["mihawk", ["ミホーク"]],
-    ["hancock", ["ハンコック"]], ["blackbeard", ["ティーチ", "黒ひげ"]], ["teach", ["ティーチ"]],
-    ["whitebeard", ["白ひげ", "ニューゲート"]], ["marco", ["マルコ"]], ["garp", ["ガープ"]],
-    ["sengoku", ["センゴク"]], ["ivankov", ["イワンコフ"]], ["bonney", ["ボニー"]],
-    ["kidd", ["キッド"]], ["kid", ["キッド"]], ["drake", ["ドレーク"]], ["law", ["トラファルガー", "ロー"]],
-    ["vivi", ["ビビ"]], ["smoker", ["スモーカー"]], ["arlong", ["アーロン"]], ["sabo", ["サボ"]],
-    ["monkey", ["モンキー"]], ["gomu", ["ゴムゴム"]], ["merry", ["メリー"]], ["sunny", ["サニー"]],
-    // HUNTER×HUNTER
-    ["gon", ["ゴン"]], ["freecss", ["フリークス"]], ["killua", ["キルア"]], ["zoldyck", ["ゾルディック"]],
-    ["kurapika", ["クラピカ"]], ["leorio", ["レオリオ"]], ["hisoka", ["ヒソカ"]], ["kuroro", ["クロロ"]],
-    ["chrollo", ["クロロ"]], ["lucilfer", ["ルシルフル"]], ["biscuit", ["ビスケット"]], ["bisky", ["ビスケット"]],
-    ["kruger", ["クルーガー"]], ["shizuku", ["シズク"]], ["shalnark", ["シャルナーク"]], ["feitan", ["フェイタン"]],
-    ["machi", ["マチ"]], ["nobunaga", ["ノブナガ"]], ["uvogin", ["ウボォー"]], ["pakunoda", ["パクノダ"]],
-    ["netero", ["ネテロ"]], ["zushi", ["ズシ"]], ["wing", ["ウイング"]], ["kite", ["カイト"]],
-    ["ging", ["ジン"]], ["illumi", ["イルミ"]], ["genthru", ["ゲンスルー"]], ["meruem", ["メルエム"]],
-    ["nen", ["念"]], ["kurta", ["クルタ"]], ["ryodan", ["旅団"]], ["phantom", ["幻影旅団"]]
-  ];
-  const JP_CHARS = /[぀-ヿ一-鿿]/;
-  function jpNameAliases(jpName) {
-    if (!JP_CHARS.test(jpName)) return "";
-    let out = "";
-    for (const [en, jps] of JP_NAME_ALIASES) {
-      for (const jp of jps) { if (jpName.includes(jp)) { out += " " + en; break; } }
-    }
-    return out;
-  }
-
+  // Busca EN/romaji -> japonês (vintages de Naruto, One Piece e Hunter×Hunter):
+  // "sasuke" acha うちはサスケ, "luffy" acha モンキー・D・ルフィ, em qualquer busca
+  // do site (coleção, jogo, Explorar). A tabela e a função moraram aqui até
+  // 2026-11-28 (~1,8 KB gz no núcleo, varridas em toda carta de todo jogo); agora
+  // vivem em functions/_lib/apelidos-jp.js e o build grava o resultado na própria
+  // carta, no campo `apelidos` (termos em romaji separados por espaço, só nas
+  // cartas que casam). Aqui só se junta o campo ao texto de busca.
   function cardSearchHaystack(card) {
     if (card._haystack) return card._haystack;
     // Número em TODAS as escritas (cardCodeForms): com e sem zeros à esquerda,
@@ -7970,8 +7950,8 @@
     // o `name` delas é o japonês, e "boss's orders" tem que achar a carta.
     card._haystack = " " + normalize([
       card.name, card.nameJp, card.nameEn, card.pokemonName, card.dexId, ...cardCodeForms(card),
-      card.set, card.setJp, card.artist, card.rarity, card.language, card.cardType, ...(card.variants || [])
-    ].join(" ") + jpNameAliases(`${card.name || ""} ${card.nameJp || ""}`)) + " ";
+      card.set, card.setJp, card.artist, card.rarity, card.language, card.cardType, ...(card.variants || []), card.apelidos
+    ].join(" ")) + " ";
     return card._haystack;
   }
 
@@ -9717,7 +9697,9 @@
       // `parcial`: veio menos carta do que se pediu (ver fetchCollectionApi).
       // Quem grava o ponto do dia no histórico deve PULAR nesse caso, senão
       // registra uma queda de patrimônio que não existiu.
-      return { cards: viaApi.cards, indexesByGame: {}, viaApi: true, parcial: !!viaApi.parcial };
+      // `pricing` vai junto (2026-11-27): a cópia que o src/colecao-guardada.js
+      // guarda no aparelho precisa da tabela desta resposta, não da união.
+      return Object.assign(viaApi, { indexesByGame: {}, viaApi: true, parcial: !!viaApi.parcial });
     }
     // O caminho de chunks também devolve `parcial` (ver loadAcrossGames): os
     // dois caminhos falham diferente, mas o contrato pro gravador é um só.
@@ -10171,13 +10153,154 @@
     return partes.filter((p) => p != null && String(p).trim() !== "").join(" · ");
   }
 
+  // ── Ordem oficial da carta no set (2026-11-29) ─────────────────────────────
+  // Antes, a comparação lia só o PRIMEIRO número do texto e, no empate, o
+  // texto: "H01" valia 1 e caía entre o 1 e o 2 (o Skyridge saía 1, H01, 2,
+  // H02…), e o mesmo com RC, SH, TG, GG e SV no Pokémon e com os tipos dos
+  // vintage (作-1, 術-1, 忍-1, 作-2… no Naruto). Medido no catálogo nesse dia:
+  // 23 sets do Pokémon em inglês com série de letra, 70 de 112 do Naruto, 63
+  // de 67 do Gundam War. A ordem em que a FONTE lista não serve de régua: o TCGdex
+  // lista BW10, BW100, BW11 e RC1, RC10, RC11; o DBZ vem por raridade, de trás
+  // pra frente.
+  //
+  // A regra, só pelo número:
+  //   1. a série principal (número que começa com dígito) vem antes das
+  //      séries com letra (H, SH, RC, TG, GG, SV…);
+  //   2. as séries com letra, entre si, pelo prefixo;
+  //   3. dentro da série, ordem natural em TODOS os números do texto
+  //      (BW9 < BW10 < BW100, 63 < 63a, 26-07 < 26-10).
+  // O código de set na frente do número (OP01-001, BT3-001, LOB-EN001) é o
+  // mesmo em todas as cartas do set, então os modernos não mudam.
+  const ORDEM_NATURAL = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
+  const textoDoNumero = (n) => String(n == null ? "" : n).trim();
+  const prefixoDoNumero = (n) => n.match(/^\D*/)[0];
   function compareCardNumbers(a, b) {
-    const numA = parseInt(String(a).match(/\d+/), 10);
-    const numB = parseInt(String(b).match(/\d+/), 10);
-    if (!Number.isNaN(numA) && !Number.isNaN(numB) && numA !== numB) {
-      return numA - numB;
+    const na = textoDoNumero(a);
+    const nb = textoDoNumero(b);
+    const pa = prefixoDoNumero(na);
+    const pb = prefixoDoNumero(nb);
+    if (!pa !== !pb) return pa ? 1 : -1;
+    return ORDEM_NATURAL.compare(pa, pb) || ORDEM_NATURAL.compare(na, nb) || (na < nb ? -1 : na > nb ? 1 : 0);
+  }
+
+  // Linhas em que a letra do número é o TIPO da carta (não uma série à parte)
+  // e a ordem dos tipos é a do checklist oficial, que não é a alfabética. No
+  // Gundam War e no Saint Seiya Crusade o número ainda se repete em cada COR
+  // do set (cada cor tem o seu U-1): a cor vem antes do tipo. Linha que não
+  // está aqui segue a regra do compareCardNumbers. Uma linha só entra com a
+  // ordem tirada de uma fonte, e o comentário dela diz qual.
+  //   tipos:  prefixos na ordem oficial. Vale o mais longo que começa o
+  //           número; o que sobra depois dele é uma série da mesma cor (o "Z"
+  //           de U-Z1), que vem depois da série sem letra.
+  //   series: a ordem dessas séries ("" é a sem letra). Série fora da lista
+  //           vem depois, pelo texto.
+  //   depois: prefixos que vêm depois de tudo isso (promos e afins), na ordem
+  //           dada. Prefixo que não está em lista nenhuma fica no fim.
+  //   cores:  o campo `color` da carta, na ordem do jogo. Sem cor, no fim.
+  //   cor:    quando a cor da ordem não é o `color` (a dual do Gundam War).
+  const ORDEM_DOS_TIPOS = [
+    // NARUTO カードゲーム (Bandai, 2002–2006): a lista oficial da Bandai
+    // (data/vintage/naruto-bandai-oficial.json) põe 忍 → 騎 → 術 → 作 → 依 em
+    // todos os volumes. A fonte de fã do catálogo listava ao contrário. As
+    // promos vêm depois, na ordem da página "promo" da mesma lista.
+    {
+      jogo: "naruto", linha: "nrtcg", tipos: ["忍-", "騎-", "術-", "作-", "依-"],
+      depois: ["PR忍-", "OP忍-", "CAN-", "PR騎士-", "PR術-", "PR作-", "PR依-", "COIN-", "あたり-"]
+    },
+    // NARUTO 疾風伝 カードゲーム: os mesmos tipos com 伝, na ordem da fonte, que
+    // é a da lista oficial do jogo de antes.
+    { jogo: "naruto", linha: "nrt-scg", tipos: ["忍伝-", "術伝-", "作伝-"], depois: ["PR忍伝-", "PR-学", "PR作伝-"] },
+    // ガンダムウォー: a cor na régua do jogo (o CORES do sync-gundam-war.mjs) e,
+    // dentro dela, as seções de cada página da lista oficial da Bandai (U, CH,
+    // C, O, G). As séries de letra (U-Z1, U-X1…) vêm depois da sem letra da
+    // mesma cor, que é como a fonte lista em quase todo set; entre elas, só
+    // há duas na mesma cor, e a fonte põe Z antes de OO (4 de 4) e X antes de
+    // G (15 de 16). A carta dual tem numeração própria (o `d` do id) e vem
+    // depois das cores, como a página デュアル da lista, mesmo quando a fonte
+    // dá uma cor a ela.
+    {
+      jogo: "gw", cores: ["Blue", "Green", "Black", "Red", "Brown", "White", "Purple"],
+      cor: (card) => (/^gw-[^-]+-d-/.test(String(card.id || "")) ? "" : card.color),
+      tipos: ["U-", "CH-", "C-", "O-", "G-"], series: ["", "Z", "C", "X", "G", "S", "OO"],
+      depois: ["VU-", "VCH-", "VC-", "VO-", "QG-", "A-", "SP-", "SPC-", "SPO-", "SPG-", "EV-", "EX-"]
+    },
+    // Saint Seiya Crusade: o esquema do Gundam War (cor + U, CH, C), da mesma
+    // Bandai. As cores na ordem do Gundam War, que é a da fonte no 聖闘士星矢Ω e
+    // no 第7弾; só o ～黄金十二宮編～ lista por tipo.
+    { jogo: "seiyacr", cores: ["Blue", "Green", "Black", "Red", "Purple", "White", "Yellow"], tipos: ["U-", "CH-", "C-"] },
+    // Carddass Masters Evangelion, 第壱集 e 第弐集: uma letra por tipo de carta,
+    // na ordem da fonte (animecollection.fr), a mesma nas duas partes.
+    { jogo: "cdm", set: /^cdm-eva-p\d/, tipos: ["TI", "OP", "GR", "CH", "EV", "PH", "IL", "LD", "PP", "EP", "ED", "SP"] },
+    // Saint Seiya Trading Collection (Amada): a coleção do filme (III-, IV-)
+    // e depois as especiais, na ordem em que a fonte (animecollection.fr)
+    // lista em todos os sets. Pela letra, o H- passaria na frente do III-.
+    { jogo: "seiyatc", tipos: ["III-", "IV-"], depois: ["H-", "SP-", "S-", "PR-", "PR", "BOX-"] },
+    // Naruto Trading Cards (Amada): as especiais depois da coleção, na ordem
+    // da fonte (Pa. e V. antes do SP.).
+    { jogo: "narutotc", tipos: [], depois: ["Pa.", "V.", "SP."] }
+  ];
+  const JOGOS_COM_REGRA = new Set(ORDEM_DOS_TIPOS.map((r) => r.jogo));
+  function regraDosTipos(card) {
+    const jogo = card.game || currentGameSlug();
+    if (!JOGOS_COM_REGRA.has(jogo)) return -1;
+    for (let i = 0; i < ORDEM_DOS_TIPOS.length; i++) {
+      const r = ORDEM_DOS_TIPOS[i];
+      if (r.jogo !== jogo) continue;
+      if (r.linha && card.vintageLine !== r.linha) continue;
+      if (r.set && !r.set.test(String(card.setId || ""))) continue;
+      return i;
     }
-    return String(a).localeCompare(String(b));
+    return -1;
+  }
+  // Chave da carta na regra: [cor, bloco, posição da série, texto da série,
+  // posição do tipo]. Bloco: -1 sem prefixo, 0 tipo da lista, 1 `depois`, 2
+  // prefixo desconhecido (aí o "texto da série" é o prefixo inteiro).
+  function chaveDoTipo(regra, card) {
+    const p = prefixoDoNumero(textoDoNumero(card.number));
+    const cores = regra.cores;
+    const c = cores ? cores.indexOf(regra.cor ? regra.cor(card) : card.color) : 0;
+    const cor = c < 0 ? cores.length : c;
+    if (!p) return [cor, -1, 0, "", 0];
+    let tipo = -1;
+    let tam = -1;
+    regra.tipos.forEach((t, i) => { if (t.length > tam && p.startsWith(t)) { tipo = i; tam = t.length; } });
+    if (tipo >= 0) {
+      const serie = p.slice(tam);
+      const s = (regra.series || [""]).indexOf(serie);
+      return [cor, 0, s < 0 ? Infinity : s, serie, tipo];
+    }
+    const d = (regra.depois || []).indexOf(p);
+    return d >= 0 ? [cor, 1, d, "", 0] : [cor, 2, 0, p, 0];
+  }
+  // A mesma régua, pela carta: as linhas de ORDEM_DOS_TIPOS pelo tipo (e
+  // cor), o resto pelo número. Cartas de regras diferentes (dois jogos numa
+  // grade só, ordenada por número) separam pela regra antes do número: sem
+  // isso a comparação deixaria de ser transitiva (Azul U-1 < Verde C-1 pela
+  // cor, mas C-1 < D-1 < U-1 pelo texto) e o sort sairia torto.
+  // A chave do tipo sai uma vez por carta (o objeto é o do catálogo e não
+  // muda): montada a cada comparação, ordenar as 6,5 mil cartas do Gundam War
+  // levava ~90 ms; guardada, ~30 ms. Jogo sem regra nem passa por aqui.
+  const chavesDoTipo = new WeakMap();
+  function chaveGuardada(r, card) {
+    let k = chavesDoTipo.get(card);
+    if (!k) { k = chaveDoTipo(ORDEM_DOS_TIPOS[r], card); chavesDoTipo.set(card, k); }
+    return k;
+  }
+  function compareCardOrder(a, b) {
+    if (!a || !b || typeof a !== "object" || typeof b !== "object") return compareCardNumbers(a && a.number, b && b.number);
+    const ra = regraDosTipos(a);
+    const rb = regraDosTipos(b);
+    if (ra !== rb) return ra - rb;
+    if (ra >= 0) {
+      const ka = chaveGuardada(ra, a);
+      const kb = chaveGuardada(ra, b);
+      for (let i = 0; i < ka.length; i++) {
+        if (ka[i] === kb[i]) continue;
+        const r = typeof ka[i] === "string" ? ORDEM_NATURAL.compare(ka[i], kb[i]) : (ka[i] < kb[i] ? -1 : 1);
+        if (r) return r;
+      }
+    }
+    return compareCardNumbers(a.number, b.number);
   }
 
   function normalize(value) {
@@ -10751,6 +10874,7 @@
     cardShareUrl,
     unique,
     compareCardNumbers,
+    compareCardOrder,
     dotJoin,
     rarityRank,
     sortRarities,
@@ -10868,10 +10992,13 @@
     const domain = sharedCookieDomain();
     if (s) {
       // Enxuga o user (só id+email são usados) pra o cookie caber com folga.
+      // `lang` é o idioma que o Supabase tem guardado pra esta conta (o e-mail
+      // de entrada sai nele): fica aqui pra saber, sem pedido nenhum, se já
+      // bate com o da interface (ver gravaIdiomaDoEmail).
       const trimmed = {
         access_token: s.access_token,
         refresh_token: s.refresh_token,
-        user: s.user ? { id: s.user.id, email: s.user.email } : s.user,
+        user: s.user ? { id: s.user.id, email: s.user.email, lang: (s.user.user_metadata || s.user).lang } : s.user,
         ts: s.ts || Date.now()
       };
       if (domain) {
@@ -10958,7 +11085,11 @@
     // o token vai em gotrue_meta_security e o Supabase valida no siteverify.
     // Sem token (widget bloqueado/omitido), o campo fica de fora — funciona
     // enquanto a proteção estiver desligada e falha explícito quando ligada.
-    const body = Object.assign({ email, create_user: true }, pkce);
+    // `data.lang` (só o código do idioma, nada mais) vira user_metadata na
+    // CRIAÇÃO da conta e é o que o modelo do e-mail lê pra escolher o texto
+    // (supabase/email-templates). Pra quem já tem conta o GoTrue ignora o
+    // `data` do /otp — nesses casos o idioma vai pelo gravaIdiomaDoEmail.
+    const body = Object.assign({ email, create_user: true, data: { lang: currentLanguage } }, pkce);
     if (captchaToken) body.gotrue_meta_security = { captcha_token: captchaToken };
     const res = await fetch(`${SUPABASE_URL}/auth/v1/otp?redirect_to=${encodeURIComponent(redirect)}`, {
       method: "POST", headers: authHeaders(), body: JSON.stringify(body)
@@ -10999,6 +11130,26 @@
       if (valor) url += `&${encodeURIComponent(chave)}=${encodeURIComponent(valor)}`;
     });
     window.location.href = url;
+  }
+  // O e-mail de entrada sai no idioma da interface (2026-11-28). O modelo do
+  // Supabase lê `user_metadata.lang`, e o `data` do /otp só grava na criação da
+  // conta — quem já existe (e quem entrou pelo Google) precisa gravar por aqui,
+  // com a sessão aberta. Só pede quando o idioma guardado NÃO bate com o da
+  // interface (`user.lang`, que o setSession mantém na sessão, vem do próprio
+  // Supabase), então não é um pedido por página: é um por conta nova e um por
+  // troca de idioma — o setLanguage recarrega, e a página seguinte vê a
+  // diferença. Uma tentativa por aba e idioma (sessionStorage): sem rede ou com
+  // token vencido não vira um laço. PUT /user mescla o `data`, o nome vindo do
+  // Google não se perde, e não manda e-mail nenhum.
+  function gravaIdiomaDoEmail(s) {
+    const k = "sleevu-lang-email";
+    try { if (sessionStorage.getItem(k) === currentLanguage) return; sessionStorage.setItem(k, currentLanguage); } catch (e) { /* sem storage: tenta */ }
+    fetch(`${SUPABASE_URL}/auth/v1/user`, {
+      method: "PUT", headers: authHeaders(s.access_token), body: JSON.stringify({ data: { lang: currentLanguage } })
+    }).then((r) => {
+      const n = r.ok && getSession();
+      if (n && n.user && n.user.id === s.user.id) { n.user.lang = currentLanguage; setSession(n); }
+    }).catch(() => { /* a próxima aba tenta de novo */ });
   }
   async function fetchAuthUser(token) {
     try { const r = await fetch(`${SUPABASE_URL}/auth/v1/user`, { headers: authHeaders(token) }); return r.ok ? r.json() : null; } catch (e) { return null; }
@@ -12672,6 +12823,7 @@
       pendingWrites.clear();
       try { Object.keys(localStorage).filter((k) => /^tcg-/.test(k)).forEach((k) => localStorage.removeItem(k)); } catch (e) { /* ignora */ }
       try { if (window.indexedDB) indexedDB.deleteDatabase("tcg-collector"); } catch (e) { /* fotos de binder */ }
+      try { await caches.delete("tcg-colecao-v1"); } catch (e) { /* cópia das cartas da coleção (src/colecao-guardada.js) */ }
       try { setSession(null); } catch (e) { /* cookie de sessão não pode sobreviver à exclusão da conta */ }
       forgetLastAccount(); // conta que não existe mais não pode seguir sendo oferecida no login
       window.location.replace(window.location.pathname);
@@ -12812,6 +12964,7 @@
       if (Date.now() - (session.ts || 0) > 50 * 60 * 1000) session = await refreshSession() || session;
       if (!getSession()) { renderLoggedOut(); return; }
       renderLoggedIn(session);
+      if (session.user.lang !== currentLanguage) gravaIdiomaDoEmail(session);
       const uid = session.user.id;
       let changed = false;
       const aSubir = {};

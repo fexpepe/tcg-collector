@@ -289,7 +289,7 @@
   // Ordenação da grade da pasta (o Ordenar de toda grade, src/ordenar.js).
   // Persistida. O padrão é a ordem em que as cartas entraram na pasta.
   const ordenar = window.TCGOrdenar;
-  const SALES_SORTS = "value num name added rarity release";
+  const SALES_SORTS = "value set num name added rarity release";
   const lerPref = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   let salesSort = ordenar.valida(lerPref("tcg-sales-sort"), SALES_SORTS, "added-asc");
 
@@ -946,7 +946,7 @@
     let pickGame = "all";
     let pickRarity = "";          // filtro de raridade (vazio = todas)
     let pickSort = ordenar.PADRAO; // o Ordenar de toda grade (src/ordenar.js)
-    const PICK_SORTS = "value num name rarity release";
+    const PICK_SORTS = "value set num name rarity release";
     const updateCount = () => { const n = modal.querySelector(".sales-picker-count"); if (n) n.textContent = t("sales.folders.pickerCount", { n: sales.list(gid).length }); };
     const sortPairs = (pairs) => pairs.sort(ordenar.compara(pickSort, { preco: (p) => priceOf(p.card, p.variant) }));
     const pickHtml = (card, variant) => {

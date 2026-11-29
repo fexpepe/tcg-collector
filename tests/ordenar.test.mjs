@@ -15,10 +15,16 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
 const ler = (rel) => readFileSync(join(root, rel), "utf8").replace(/\r\n/g, "\n");
 
-function load({ deltas = {}, views = [] } = {}) {
+function load({ deltas = {}, views = [], guardado = {} } = {}) {
   const pedidos = { pct: 0, views: 0 };
+  // guardado null = storage bloqueado (Safari privativo, cota cheia): lança.
+  const store = new Map(Object.entries(guardado || {}));
+  const bloqueado = () => { throw new Error("SecurityError"); };
   const sandbox = {
     console, setTimeout,
+    localStorage: guardado === null
+      ? { getItem: bloqueado, setItem: bloqueado }
+      : { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)) },
     document: { addEventListener() {}, querySelectorAll: () => [] },
     addEventListener() {}
   };
@@ -31,6 +37,10 @@ function load({ deltas = {}, views = [] } = {}) {
     normalizeGame: (g) => g,
     basePricingId: (id) => String(id).replace(/-(pt|ja)$/, ""),
     compareCardNumbers: (a, b) => (parseInt(a, 10) || 0) - (parseInt(b, 10) || 0),
+    // A régua de verdade (série principal, depois as de letra) mora no
+    // shared.js e tem teste próprio (ordem-oficial.test.mjs); aqui basta o
+    // número, e que a tela passe a CARTA inteira.
+    compareCardOrder: (a, b) => (parseInt(a.number, 10) || 0) - (parseInt(b.number, 10) || 0),
     rarityRank: (r) => ({ c: 10, uc: 20, r: 30 })[r] || 0,
     memoValue: (f) => { const m = new Map(); return (x) => { if (!m.has(x)) m.set(x, f(x)); return m.get(x); }; },
     loadPriceDeltas7d: () => { pedidos.pct++; return Promise.resolve({ c: deltas }); },
@@ -38,7 +48,7 @@ function load({ deltas = {}, views = [] } = {}) {
   };
   vm.createContext(sandbox);
   vm.runInContext(ler("src/ordenar.js"), sandbox);
-  return { O: sandbox.window.TCGOrdenar, pedidos };
+  return { O: sandbox.window.TCGOrdenar, pedidos, store };
 }
 const { O } = load();
 // Lista do outro realm do vm -> Array daqui (deepEqual compara protótipo).
@@ -94,6 +104,60 @@ test("lançamento: sem data vai pro fim; mesmo dia sai em bloco por set", () => 
   ];
   assert.deepEqual(ids(itens.slice().sort(O.compara("release-desc"))), ["novo", "x1", "x2", "y1", "semData"]);
   assert.deepEqual(ids(itens.slice().sort(O.compara("release-asc"))), ["x1", "x2", "y1", "novo", "semData"]);
+});
+
+test("lançamento: set do mesmo dia desempata pelo nome com número natural", () => {
+  const itens = [
+    carta("dez", { set: "第10弾", number: "1", setReleaseDate: "1999-02" }),
+    carta("dois", { set: "第2弾", number: "1", setReleaseDate: "1999-02" })
+  ];
+  assert.deepEqual(ids(itens.slice().sort(O.compara("release-asc"))), ["dois", "dez"]);
+});
+
+test("ordem do set: fichário, do set mais antigo pro mais novo, e o set inteiro em bloco", () => {
+  assert.deepEqual(Array.from(O.chaves("value set num")), ["value-asc", "value-desc", "set", "num-asc", "num-desc"]);
+  assert.equal(O.rotulo("set"), "sort.setOrder");
+  assert.equal(O.valida("set", "value set num"), "set");
+  const itens = [
+    carta("novo2", { setId: "sv1", number: "2", setReleaseDate: "2023-03-31", language: "en" }),
+    carta("velho10", { setId: "base1", number: "10", setReleaseDate: "1999-01-09" }),
+    carta("semData", { setId: "dbz-s10", number: "1" }),
+    carta("novo1", { setId: "sv1", number: "1", setReleaseDate: "2023-03-31", language: "en" }),
+    carta("velho2", { setId: "base1", number: "2", setReleaseDate: "1999-01-09" }),
+    carta("semData2", { setId: "dbz-s2", number: "5" }),
+    // Mesmo dia: o setId desempata, com número natural (s2 antes de s10).
+    carta("irmao", { setId: "base2", number: "1", setReleaseDate: "1999-01-09" }),
+    // A mesma carta em português: a edição dela sai em bloco, depois da inglesa.
+    carta("novo1pt", { setId: "sv1", number: "1", setReleaseDate: "2023-03-31", language: "pt" }),
+    carta("novo3", { setId: "sv1", number: "3", setReleaseDate: "2023-03-31", language: "en" })
+  ];
+  assert.deepEqual(ids(itens.slice().sort(O.compara("set"))),
+    ["velho2", "velho10", "irmao", "novo1", "novo2", "novo3", "novo1pt", "semData2", "semData"]);
+});
+
+test("a grade abre na escolha deste aparelho; sem ela, Preço no moderno e Ordem do set no vintage", () => {
+  const FAM = "value change set num name";
+  const { O: O2, store } = load();
+  assert.equal(O2.lembrada("detail", FAM, false), "value-desc");
+  assert.equal(O2.lembrada("detail", FAM, true), "set");
+  // A troca fica, e a do vintage não mexe na do moderno (nem o contrário).
+  O2.lembra("detail", "set", false);
+  O2.lembra("detail", "name-asc", true);
+  assert.equal(store.get("tcg-detail-sort"), "set");
+  assert.equal(store.get("tcg-detail-sort-vintage"), "name-asc");
+  assert.equal(O2.lembrada("detail", FAM, false), "set");
+  assert.equal(O2.lembrada("detail", FAM, true), "name-asc");
+  assert.equal(O2.lembrada("cards", FAM, true), "set", "cada tela guarda a sua");
+  // A chave de Cartas de antes (tcg-cards-sort) segue valendo pros modernos.
+  const { O: O3 } = load({ guardado: { "tcg-cards-sort": "num-asc", "tcg-detail-sort-vintage": "lixo" } });
+  assert.equal(O3.lembrada("cards", FAM, false), "num-asc");
+  assert.equal(O3.lembrada("detail", FAM, true), "set", "valor desconhecido cai no padrão do tipo");
+  // Tela sem a Ordem do set no menu: o vintage cai no Preço.
+  assert.equal(O3.lembrada("detail", "value num", true), "value-desc");
+  // Storage bloqueado: abre no padrão do tipo, e a troca não quebra a tela.
+  const { O: O4 } = load({ guardado: null });
+  assert.equal(O4.lembrada("detail", FAM, true), "set");
+  assert.doesNotThrow(() => O4.lembra("detail", "name-asc", false));
 });
 
 test("data de adição e nota: o desconhecido vai pro fim nos dois sentidos", () => {

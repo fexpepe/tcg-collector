@@ -50,12 +50,27 @@ que ordem e como saber que terminou**.
    quando **não regride** (menos cartas é suspeito, e fica o anterior). Set
    aposentado deixa as cartas sem par congeladas, com `retired`.
 3. **Dado que falta não se inventa.** Set sem logo próprio fica com
-   `setLogo: ""` e a tela mostra o **nome** (sem arte da primeira carta, sem
-   logo genérico do jogo). Exceção decidida pelo Fernando, jogo a jogo: os
-   vintage em que nenhum set tem logo e o logo do jogo é a marca impressa
-   (linhas do Naruto; LOTR e WoW desde 2026-10-27; DBZ CCG desde 2026-11-02)
-   levam o `game_<slug>.webp` em
-   todo set, e o nome segue embaixo do tile. Carta sem preço fica sem preço. Nome traduzido só
+   `setLogo: ""` e a tela mostra o **nome** (sem arte de carta, sem logo
+   genérico do jogo). Imagem de carta como `setLogo` é proibida, e o
+   `lint-catalog` reprova (era o que o One Piece Carddass fazia até
+   2026-11-28). Exceção decidida pelo Fernando, jogo a jogo: os vintage em que
+   nenhum set tem logo e o logo do jogo é a marca impressa levam o
+   `game_<slug>.webp` em todo set, e o nome segue embaixo do tile. Os jogos da
+   exceção, como estão no dado em 2026-11-28 (LOTR e WoW desde 2026-10-27; DBZ
+   CCG desde 2026-11-02):
+   - Naruto: `naruto` (cada linha com o logo da linha; os 7 sets do Narutimate
+     Mission não têm logo e mostram o nome), `narutotc`, e os jogos de um set só
+     `narutoboruto` e `narutocg`;
+   - Dragon Ball: `dbc`, `dbsb`, `dbva`, `dbbw` (o logo do jogo de cada uma) e
+     `dbz`;
+   - `lotr`, `wow`, `hxh`, `mbc` e `fma`;
+   - `cdm` (Carddass Masters): o logo é o da franquia (`set_cdm_<ip>.webp`),
+     igual em todos os sets dela.
+
+   Mostram o nome, e só viram exceção por decisão nova: One Piece Carddass
+   (`opcd-`) e 2002 (`op2002-`), Gundam War (`gw`), Gundam Carddass (`gcd`) e as
+   três linhas de Saint Seiya (`seiya`, `seiyatc`, `seiyacr`). Carta sem preço
+   fica sem preço. Nome traduzido só
    com fonte citada, e marcado quando a tradução é nossa (os títulos de cena do
    Naruto). Set fan-made fica fora do catálogo (`skip: true` no snapshot, como o
    "Set 29" do Naruto CCG).
@@ -176,6 +191,28 @@ junto. Sem isso, o endereço antigo das cartas movidas dá 404.
   no set, na variante `-en`, nas cartas e no link de compartilhar com o nome
   antigo. Foi assim com os 213 sets que perderam o prefixo em 2026-11-02 (197
   vintage e 16 grupos do TCGplayer).
+- **Ordem das cartas no set** (2026-11-29): abrir o set com Ordenar → "Ordem
+  do set". A régua é o `compareCardOrder` (`src/shared.js`): a série
+  principal (número que começa com dígito) primeiro, depois as séries de
+  letra pelo prefixo (H, RC, TG, GG, SV…), e número natural em todo o texto
+  (BW9 < BW10 < BW100). Quando a letra é o **tipo** da carta e não uma série
+  (忍-/術-/作- do Naruto, U-/CH-/C- do Gundam War), ou quando o mesmo número
+  se repete por **cor** no set, a ordem alfabética não é a oficial: a linha
+  ganha uma entrada em `ORDEM_DOS_TIPOS`, com a fonte da ordem no
+  comentário. Sem fonte, não entra (fica a regra geral). A ordem em que a
+  fonte do sync lista não serve de régua: o TCGdex lista em ordem de texto e
+  o DBZ vem por raridade.
+- **Nome em japonês com sobra de letras latinas**: o slug do set é o `setId`
+  quando o nome tem kana ou kanji e o que sobra do nome é só ruído, isto é,
+  4 ou mais caracteres sem nenhuma palavra (3 letras seguidas) e sem código
+  (`30-db`, `29-4`, `2000`, `20th` viram `dbc-h30`, `dbc-h29`, `hxh-hb-jf00`,
+  `dmbd-16`). Sobra com palavra (`naruto`, `seed-destiny`) ou com código
+  (`as01-j-1`) fica como está. A regra mora em `baseDoEnderecoDoSet`
+  ([scripts/lib/paginas-de-set.mjs](../scripts/lib/paginas-de-set.mjs)); os 52
+  endereços que ela trocou em 2026-11-28 estão em `games` no
+  `sets-renomeados.json`, e o `tests/endereco-set-pelo-codigo.test.mjs` trava a
+  regra e os 301. Set novo com nome assim ganha o endereço pelo código desde o
+  primeiro build, então não precisa de de-para.
 - O set caiu na **categoria certa**. Lorcana, Naruto, HxH e DBC agrupam pelo
   `setId` (`group<Jogo>Sets` em [src/app.js](../src/app.js)); os modernos da
   Bandai (One Piece, Gundam, Fusion World, Dragon Ball Super Masters, Digimon,
@@ -773,7 +810,8 @@ quando ele é tirado (método em 7.1). Os números desta seção são de
   cada set japonês novo. No CSS, os accents dos 15 jogos de então somam 960 B
   (hoje o `styles.css` tem accent pra 49 jogos, e os da mesma IP dividem o
   bloco, 4.1). Em 2026-10-08 o `VINTAGE_SET_EN` e o `JA_SET_EN` saíram do
-  núcleo pro `src/nomes-sets.js`; ficou o `JP_NAME_ALIASES`.
+  núcleo pro `src/nomes-sets.js`; ficou o `JP_NAME_ALIASES` (que saiu em
+  2026-11-28: ver a F3 na seção 6).
 
 ### 5.5 Cópias que divergem
 
@@ -841,8 +879,10 @@ encolhe o checklist (F4 a F8).
 pula o jogo sem preço, ver 5.3). Pela metade: a **F3**. O `VINTAGE_SET_EN` e o
 `JA_SET_EN` saíram do `shared.js` pro `src/nomes-sets.js` em 2026-10-08, e em
 14/11 os 75 sets japoneses do Naruto vintage passaram a levar o nome em inglês
-no próprio catálogo; o `JP_NAME_ALIASES` segue no `shared.js`, e o
-`setDisplayName` ainda lê os mapas. A **F6** tem dois pedaços feitos: o CSV do
+no próprio catálogo; o `JP_NAME_ALIASES` saiu do `shared.js` em 28/11 (pacote 4A
+da Fase 4 do plano de revisão: a tabela é o `functions/_lib/apelidos-jp.js` (a borda também usa), e o
+escritor grava o texto na carta, campo `apelidos`), e o `setDisplayName` ainda
+lê os mapas. A **F6** tem dois pedaços feitos: o CSV do
 Portfólio lê o nome do `GAMES` (2026-09-30) e o dataDir do `DATA_GAMES` sai do
 slug (B3). Não começaram: a **F1** (não há `tests/registro-jogos.test.mjs`;
 as travas que existem estão na 4.2), a **F4** (não há `scripts/lib/tcgcsv.mjs`),
@@ -885,7 +925,8 @@ flag. Ele passa a olhar, senão vira 404.
 **F3 — Dados de vintage e JA no catálogo.** O sync grava o nome de exibição
 do set no catálogo (chunk e manifest), e o `setDisplayName` lê de lá em vez do
 `JA_SET_EN`/`VINTAGE_SET_EN`. Os apelidos em romaji do `JP_NAME_ALIASES` vão
-pra carta no sync, como texto de busca. Fica a resolver: a borda (a tabela
+pra carta no sync, como texto de busca (feito em 2026-11-28: campo `apelidos`,
+gravado pelo `writeGameCatalog` e pelo `merge-catalogs`). Fica a resolver: a borda (a tabela
 `cards` do D1 não tem essas colunas), o prerender (que hoje mostra o nome
 original do set) e o `tests/set-display-name.test.mjs`, que trava a regra de
 idioma do JA (`neo1` existe no EN e no JA). É a fase que abre espaço de verdade

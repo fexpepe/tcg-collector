@@ -165,7 +165,7 @@
     let pickRarity = "";
     // Ordenar: o mesmo de toda grade (src/ordenar.js).
     const ordenar = window.TCGOrdenar;
-    const PICK_SORTS = "value num name rarity release";
+    const PICK_SORTS = "value set num name rarity release";
     let pickSort = ordenar.PADRAO;
     const cards = ctx.cards();
     const updateCount = () => { const el = modal.querySelector(".sales-picker-count"); if (el) el.textContent = t("graded.pickerCount", { n: graded.list().length }); };
