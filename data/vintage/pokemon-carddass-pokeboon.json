@@ -1,0 +1,1860 @@
+{
+ "source": "https://pokeboon.com/all-of-the-bandai-pokemon-carddass-part-1-and-part-2-its-one-of-oldest-pokemon-card/",
+ "updatedAt": "2026-11-30",
+ "cards": [
+  {
+   "parte": "p1",
+   "num": "001",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Bulbasaur-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "001",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Bulbasaur-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "002",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Ivysaur-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "002",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Ivysaur-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "003",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Venusaur-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "003",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Venusaur-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "004",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Charmander-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "004",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Charmander-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "005",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Charmeleon-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "005",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Charmeleon-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "006",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Charizard-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "006",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Charizard-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "007",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Squirtle-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "007",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Squirtle-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "008",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Wartortle-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "008",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Wartortle-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "009",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Blastoise-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "009",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Blastoise-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "010",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Caterpie-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "010",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Caterpie-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "011",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Metapod-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "011",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Metapod-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "012",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Butterfree-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "012",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Butterfree-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "015",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Beedrill-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "015",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Beedrill-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "016",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Pidgey-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "016",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Pidgey-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "017",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Pidgeotto-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "017",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Pidgeotto-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "018",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Pidgeot-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "018",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Pidgeot-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "019",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Rattata-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "019",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Rattata-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "020",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Raticate-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "020",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Raticate-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "021",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Spearow-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "021",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Spearow-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "022",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Fearow-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "022",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Fearow-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "025",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Pikachu-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "025",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Pikachu-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "026",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Raichu-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "026",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Raichu-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "027",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Sandshrew-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "027",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Sandshrew-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "028",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Sandslash-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "028",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Sandslash-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "029",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/NidoranF-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "029",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/NidoranF-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "030",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Nidorina-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "030",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Nidorina-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "031",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Nidoqueen-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "031",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Nidoqueen-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "034",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Nidoking-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "034",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Nidoking-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "035",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Clefairy-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "035",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Clefairy-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "036",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Clefable-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "036",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Clefable-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "037",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Vulpix-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "037",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Vulpix-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "038",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Ninetales-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "038",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Ninetales-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "039",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Jigglypuff-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "039",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Jigglypuff-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "040",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Wigglytuff-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "040",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Wigglytuff-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "041",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Zubat-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "041",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Zubat-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "042",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Golbat-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "042",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Golbat-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "046",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Paras-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "046",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Paras-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "047",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Parasect-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "047",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Parasect-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "048",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Venonat-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "048",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Venonat-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "049",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Venomoth-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "049",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Venomoth-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "050",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Diglett-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "050",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Diglett-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "051",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Dugtrio-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "051",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Dugtrio-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "052",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Meowth-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "052",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Meowth-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "053",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Persian-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "053",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Persian-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "054",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Psyduck-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "054",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Psyduck-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "055",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Golduck-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "055",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Golduck-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "060",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Poliwag-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "060",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Poliwag-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "061",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Poliwhirl-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "061",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Poliwhirl-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "062",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Poliwrath-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "062",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Poliwrath-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "063",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Abra-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "063",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Abra-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "064",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Kadabra-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "064",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Kadabra-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "065",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Alakazam-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "065",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Alakazam-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "066",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Machop-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "066",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Machop-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "067",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Machoke-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "067",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Machoke-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "068",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Machamp-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "068",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Machamp-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "069",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Bellsprout-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "069",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Bellsprout-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "070",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Weepinbell-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "070",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Weepinbell-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "071",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Victreebel-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "071",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Victreebel-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "072",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Tentacool-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "072",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Tentacool-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "073",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Tentacruel-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "073",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Tentacruel-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "074",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Geodude-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "074",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Geodude-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "075",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Graveler-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "075",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Graveler-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "076",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Golem-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "076",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Golem-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "077",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Ponyta-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "077",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Ponyta-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "078",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Rapidash-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "078",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Rapidash-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "081",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Magnemite-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "081",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Magnemite-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "082",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Magneton-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "082",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Magneton-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "083",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Farfetchd-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "083",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Farfetchd-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "084",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Doduo-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "084",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Doduo-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "088",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Grimer-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "088",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Grimer-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "089",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Muk-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "089",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Muk-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "098",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Krabby-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "098",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Krabby-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "099",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Kingler-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "099",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Kingler-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "126",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Magmar-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "126",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Magmar-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "127",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Pinsir-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "127",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Pinsir-Red.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "152",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Listcard1-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "153",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Listcard2-Green.jpg"
+  },
+  {
+   "parte": "p1",
+   "num": "000",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Mapcard-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "013",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Weedle-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "013",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Weedle-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "014",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Kakuna-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "014",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Kakuna-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "023",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Ekans-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "023",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Ekans-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "024",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Arbok-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "024",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Arbok-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "032",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/NidoranM-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "032",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/NidoranM-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "033",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Nidorino-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "033",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Nidorino-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "043",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Oddish-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "043",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Oddish-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "044",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Gloom-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "044",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Gloom-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "045",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Vileplume-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "045",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Vileplume-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "056",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Mankey-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "056",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Mankey-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "057",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Primeape-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "057",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Primeape-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "058",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Growlithe-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "058",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Growlithe-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "059",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Arcanine-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "059",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Arcanine-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "079",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Slowpoke-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "079",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Slowpoke-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "080",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Slowbro-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "080",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Slowbro-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "085",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Dodrio-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "085",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Dodrio-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "086",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Seel-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "086",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Seel-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "087",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Dewgong-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "087",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Dewgong-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "090",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Shellder-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "090",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Shellder-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "091",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Cloyster-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "091",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Cloyster-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "092",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Gastly-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "092",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Gastly-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "093",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Haunter-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "093",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Haunter-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "094",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Gengar-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "094",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Gengar-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "095",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Onix-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "095",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Onix-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "096",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Drowzee-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "096",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Drowzee-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "097",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Hypno-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "097",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Hypno-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "100",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Voltorb-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "100",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Voltorb-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "101",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Electrode-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "101",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Electrode-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "102",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Exeggcute-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "102",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Exeggcute-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "103",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Exeggutor-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "103",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Exeggutor-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "104",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Cubone-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "104",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Cubone-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "105",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Marowak-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "105",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Marowak-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "106",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Hitmonlee-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "106",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Hitmonlee-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "107",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Hitmonchan-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "107",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Hitmonchan-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "108",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Lickitung-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "108",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Lickitung-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "109",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Koffing-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "109",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Koffing-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "110",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Weezing-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "110",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Weezing-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "111",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Rhyhorn-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "111",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Rhyhorn-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "112",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Rhydon-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "112",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Rhydon-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "113",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Chansey-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "113",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Chansey-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "114",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Tangela-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "114",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Tangela-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "115",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Kangaskhan-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "115",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Kangaskhan-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "116",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Horsea-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "116",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Horsea-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "117",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Seadra-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "117",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Seadra-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "118",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Goldeen-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "118",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Goldeen-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "119",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Seaking-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "119",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Seaking-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "120",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Staryu-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "120",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Staryu-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "121",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Starmie-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "121",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Starmie-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "122",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/MrMime-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "122",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/MrMime-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "123",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Scyther-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "123",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Scyther-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "124",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Jynx-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "124",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Jynx-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "125",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Electabuzz-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "125",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Electabuzz-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "128",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Tauros-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "128",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Tauros-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "129",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Magikarp-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "129",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Magikarp-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "130",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Gyarados-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "130",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Gyarados-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "131",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Lapras-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "131",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Lapras-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "132",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Ditto-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "132",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Ditto-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "133",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Eevee-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "133",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Eevee-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "134",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Vaporeon-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "134",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Vaporeon-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "135",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Jolteon-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "135",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Jolteon-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "136",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Flareon-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "136",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Flareon-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "137",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Porygon-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "137",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Porygon-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "138",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Omanyte-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "138",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Omanyte-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "139",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Omastar-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "139",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Omastar-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "140",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Kabuto-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "140",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Kabuto-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "141",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Kabutops-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "141",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Kabutops-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "142",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Aerodactyl-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "142",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Aerodactyl-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "143",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Snorlax-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "143",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Snorlax-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "144",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Articuno-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "144",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Articuno-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "145",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Zapdos-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "145",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Zapdos-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "146",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Moltres-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "146",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Moltres-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "147",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Dratini-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "147",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Dratini-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "148",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Dragonair-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "148",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Dragonair-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "149",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Dragonite-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "149",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Dragonite-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "150",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Mewtwo-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "150",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Mewtwo-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "151",
+   "cor": "g",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Mew-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "151",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Mew-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "154",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Listcard3-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "155",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Listcard4-Green.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "000",
+   "cor": "r",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Mapcard-Red.jpg"
+  },
+  {
+   "parte": "p2",
+   "num": "156",
+   "cor": "b",
+   "img": "https://pokeboon.com/wp-content/uploads/2018/09/Mapcard3-Green.jpg"
+  }
+ ]
+}

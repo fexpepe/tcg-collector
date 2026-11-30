@@ -28,9 +28,19 @@
 //        das Partes 3 e 4, numa página só (a mesma fonte de fã do gcd e do
 //        seiya, com o parser do gcd). Snapshot em
 //        data/vintage/pokemon-carddass.json. Só responde em HTTP: a imagem sai
-//        pelo wsrv.nl. As Partes 1 e 2 não estão lá: ficam SEM IMAGEM (e sem
-//        raridade: cada cor tem 6 prismas, mas nenhuma fonte acessível diz
-//        quais) até haver fonte — ou imagem curada em assets/cards/pcd/<id>.
+//        pelo wsrv.nl. As Partes 1 e 2 não estão lá.
+//   PokeBoon (pokeboon.com, blog japonês de colecionador) — o scan das Partes
+//        1 e 2, as 309 cartas, verde e vermelha de cada Pokémon, numa página
+//        só (2026-11-29, escolha do Fernando: a única fonte com as 309 que
+//        aceita acesso automatizado; robots.txt vazio). São pequenos, 210×300,
+//        e não têm licença, como os do animecollection. As partes da página
+//        batem número a número com os checklists impressos (inclusive a 045 e
+//        a 046). Snapshot em data/vintage/pokemon-carddass-pokeboon.json.
+//        Scan maior baixado À MÃO do Bulbagarden Archives
+//        (scripts/importa-scans-pcd.mjs) vira imagem curada e passa na frente.
+//   as 12 prismas das Partes 1 e 2 (6 por parte, nas duas cores) — o
+//        Carddass Census (bandaicarddassvending.com), pelo relatório de
+//        população da PSA; lista em scripts/data/pokemon-carddass.json.
 //   nome em inglês — o oficial da espécie, pelo número (data/pokemon-names.js).
 //
 // IDs: pcd-<parte>-<cor>-<número impresso> nas Partes 1 e 2 (pcd-p1-g-025 e
@@ -49,12 +59,14 @@ import { parseAnimeCollection } from "./sync-gundam-carddass.mjs";
 
 const ROOT = new URL("../", import.meta.url);
 const SNAP = new URL("data/vintage/pokemon-carddass.json", ROOT);
+const SNAP_PB = new URL("data/vintage/pokemon-carddass-pokeboon.json", ROOT);
 const OUT = new URL("data/pcd/", ROOT);
 export const LISTAS = JSON.parse(readFileSync(new URL("scripts/data/pokemon-carddass.json", ROOT), "utf8"));
 const NO_FETCH = process.argv.includes("--no-fetch");
 export const ID_PREFIX = "pcd-";
 const FONTE = "www.animecollection.fr"; // sem esquema: o wsrv busca em HTTP, que é o que o site serve
 const PAGINA_34 = `http://${FONTE}/cartes.php?idl=19&idc=59&ids=130`; // Pokémon > Carddass > Part 3&4
+const PAGINA_12 = "https://pokeboon.com/all-of-the-bandai-pokemon-carddass-part-1-and-part-2-its-one-of-oldest-pokemon-card/";
 const UA = { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Sleevu/1.0 (+sleevu.app)" };
 
 // As partes, na ordem de lançamento. `date`: o mês que a fonte dá (o anúncio
@@ -116,12 +128,13 @@ export function cartasDaParte(code, listas = LISTAS) {
   return out;
 }
 
-async function fetchPage(url) {
+// `codificacao`: a do animecollection é ISO-8859-1 (o cabeçalho diz); a do
+// PokeBoon, UTF-8.
+async function fetchPage(url, codificacao = "latin1") {
   for (let i = 0; i < 3; i++) {
     try {
       const r = await fetch(url, { headers: UA, signal: AbortSignal.timeout(30000) });
-      // A página é ISO-8859-1 (o cabeçalho diz): decodifica como tal.
-      if (r.ok) return new TextDecoder("latin1").decode(await r.arrayBuffer());
+      if (r.ok) return new TextDecoder(codificacao).decode(await r.arrayBuffer());
     } catch { /* retry */ }
     await sleep(1000 * (i + 1));
   }
@@ -146,10 +159,65 @@ async function refreshSnapshot(existing) {
   return (await readSnapshot(SNAP)) || candidate;
 }
 
+// PokeBoon: as duas tabelas da página (a 1ª é a Parte 1, a 2ª a Parte 2), uma
+// linha por número, "001 | Bulbasaur | <img verde> | <img vermelha>". As
+// especiais (000 e 152–156) têm uma imagem só, na coluna da verde, e o nome
+// do arquivo não diz a cor certa (as カードリスト3–4, vermelhas, são
+// "Listcard3-Green.jpg"): a cor delas sai do ESPECIAIS, pela parte e pelo
+// número. -> [{ parte, num, cor, img }]
+export function parsePokeBoon(html) {
+  const out = [];
+  const tabelas = String(html).match(/<table[\s\S]*?<\/table>/g) || [];
+  tabelas.slice(0, 2).forEach((tab, i) => {
+    const parte = i === 0 ? "p1" : "p2";
+    for (const tr of tab.match(/<tr[^>]*>[\s\S]*?<\/tr>/g) || []) {
+      const col = {};
+      for (const m of tr.matchAll(/<td class="column-(\d)"[^>]*>([\s\S]*?)<\/td>/g)) col[m[1]] = m[2];
+      const num = (col["1"] || "").replace(/<[^>]+>/g, "").trim();
+      if (!/^\d{3}$/.test(num)) continue;
+      const img = (k) => {
+        const m = /src="(https:\/\/pokeboon\.com\/[^"]+\.(?:jpe?g|png|webp))"/i.exec(col[k] || "");
+        return m ? m[1] : "";
+      };
+      const esp = (ESPECIAIS[parte] || []).find((e) => e.num === num);
+      if (esp) {
+        if (img("3")) out.push({ parte, num, cor: esp.cor, img: img("3") });
+        continue;
+      }
+      if (img("3")) out.push({ parte, num, cor: "g", img: img("3") });
+      if (img("4")) out.push({ parte, num, cor: "r", img: img("4") });
+    }
+  });
+  return out;
+}
+const chavePB = (c) => `${c.parte}-${c.cor}-${c.num}`;
+
+// Snapshot do PokeBoon, no mesmo esquema: carta que some da página fica, e
+// página com MENOS cartas que o snapshot não substitui o snapshot.
+async function refreshPokeBoon(existing) {
+  const html = await fetchPage(PAGINA_12, "utf-8");
+  if (html === null) { console.log("  PokeBoon inacessível — segue com o snapshot versionado."); return existing; }
+  const fresh = parsePokeBoon(html);
+  const known = (existing && existing.cards) || [];
+  const visto = new Set(fresh.map(chavePB));
+  const cards = fresh.concat(known.filter((c) => !visto.has(chavePB(c))));
+  const candidate = { source: PAGINA_12, updatedAt: new Date().toISOString().slice(0, 10), cards };
+  const contagem = (s) => ((s && s.cards) || []).length;
+  console.log(`  PokeBoon: ${contagem(candidate)} scans das Partes 1 e 2 (snapshot: ${contagem(existing)}).`);
+  if (contagem(candidate) < contagem(existing)) { console.log("  ⚠ REGRESSÃO — snapshot mantido."); return existing; }
+  const same = existing && JSON.stringify(existing.cards) === JSON.stringify(cards);
+  if (!same) await writeSnapshot(SNAP_PB, candidate);
+  return (await readSnapshot(SNAP_PB)) || candidate;
+}
+
 // URL de ORIGEM do scan grande (sem esquema) e a do catálogo pelo wsrv — como
 // no gcd: o "h3000" é a versão HD da fonte (na prática ~1000 px).
 export const scanDe = (c) => `${FONTE}/cartes/${c.dir}/h3000_${c.src}_carte.jpg`;
 export const IMG = (src) => `https://wsrv.nl/?url=${encodeURIComponent(src)}&w=440&output=webp`;
+// O do PokeBoon também pelo wsrv (o espelho do R2 copia de lá, e o blog não
+// recebe o tráfego do site), mas sem largura: o scan tem 210 px e o wsrv
+// ampliaria pra 440.
+export const IMG_PB = (src) => `https://wsrv.nl/?url=${encodeURIComponent(src)}&output=webp`;
 
 // Imagem CURADA do dono substitui o scan (mesmo mecanismo dos outros vintages).
 function curatedImg(id) {
@@ -160,13 +228,17 @@ function curatedImg(id) {
 }
 
 // Cartas do jogo. `snapshot`: o do animecollection (Partes 3 e 4);
-// `ingles`: número da Pokédex -> nome oficial em inglês.
-export function cartasDoJogo(snapshot, ingles = {}, listas = LISTAS, curada = curatedImg) {
+// `ingles`: número da Pokédex -> nome oficial em inglês; `pokeboon`: o
+// snapshot do PokeBoon (scans das Partes 1 e 2).
+export function cartasDoJogo(snapshot, ingles = {}, listas = LISTAS, curada = curatedImg, pokeboon = null) {
   const porNum = new Map();
   for (const c of (snapshot && snapshot.cards) || []) {
     const n = numeroImpresso(c.num);
     if (!porNum.has(n)) porNum.set(n, c);
   }
+  const porChavePB = new Map();
+  for (const c of (pokeboon && pokeboon.cards) || []) if (!porChavePB.has(chavePB(c))) porChavePB.set(chavePB(c), c);
+  const prismas = Array.isArray(listas.prismas) ? new Set(listas.prismas) : null;
   const out = [];
   for (const def of SETS) {
     const cartas = cartasDaParte(def.code, listas);
@@ -179,6 +251,7 @@ export function cartasDoJogo(snapshot, ingles = {}, listas = LISTAS, curada = cu
       const en = c.esp ? c.esp.en : (especie && c.cor ? `${especie} (${CORES[c.cor]})` : especie);
       const ja = c.esp ? (c.esp.ja || "") : (listas.pokemon[c.num] || "");
       const ac = def.cores ? null : porNum.get(c.num);
+      const pb = def.cores ? porChavePB.get(`${def.code}-${c.cor}-${c.num}`) : null;
       out.push({
         id: c.id,
         // Sem nome (não acontece com os 151): o número, que é o certo.
@@ -189,17 +262,18 @@ export function cartasDoJogo(snapshot, ingles = {}, listas = LISTAS, curada = cu
         number: c.num,
         setTotal: cartas.length,
         setReleaseDate: def.date,
-        // Partes 1–2: nenhuma fonte acessível diz quais são as prismas
-        // (vazio, contrato 3). Partes 3–4: a do animecollection ("Regular" já
-        // chega como "Normal").
-        rarity: (ac && ac.rar) || "",
+        // Partes 1–2: as 12 prismas da lista (nas duas cores) e o resto
+        // Normal, cartas de título e checklist inclusive; sem a lista, vazio
+        // (contrato 3). Partes 3–4: a do animecollection ("Regular" já chega
+        // como "Normal").
+        rarity: def.cores ? (prismas ? (!c.esp && prismas.has(c.num) ? "Prism" : "Normal") : "") : ((ac && ac.rar) || ""),
         ...(c.cor ? { color: CORES[c.cor] } : {}),
         // A arte da frente das Partes 1 e 2 é a aquarela do Ken Sugimori
         // (Bulbapedia, pelo material do jogo); a das Partes 3 e 4 não tem
         // autor confirmado, nem as cartas de título e checklist.
         artist: def.cores && !c.esp ? "Ken Sugimori" : "",
         language: "ja",
-        image: curada(c.id) || (ac ? IMG(scanDe(ac)) : ""),
+        image: curada(c.id) || (ac ? IMG(scanDe(ac)) : pb ? IMG_PB(pb.img) : ""),
         variants: ["Normal"],
         // Sem logo de set publicado: o cartão do set mostra o nome.
         setLogo: "",
@@ -210,9 +284,9 @@ export function cartasDoJogo(snapshot, ingles = {}, listas = LISTAS, curada = cu
   return out;
 }
 
-async function build(snapshot) {
+async function build(snapshot, pokeboon) {
   const ingles = (await readGlobalVar(new URL("data/pokemon-names.js", ROOT), "TCG_POKEMON_NAMES")) || {};
-  const cards = cartasDoJogo(snapshot, ingles);
+  const cards = cartasDoJogo(snapshot, ingles, LISTAS, curatedImg, pokeboon);
   const existing = (await readGlobalVar(new URL("cards.js", OUT), "TCG_CARDS")) || [];
   // O catálogo é só deste sync; mas carta publicada nunca some.
   const have = new Set(cards.map((c) => c.id));
@@ -221,14 +295,18 @@ async function build(snapshot) {
   const porSet = {};
   for (const c of cards) porSet[c.setId] = (porSet[c.setId] || 0) + 1;
   const comImagem = cards.filter((c) => c.image).length;
-  const semRaridade = cards.filter((c) => !c.rarity && !/^pcd-p[12]-/.test(c.id)).length;
-  console.log(`  pcd: ${cards.length} cartas (${Object.entries(porSet).map(([k, v]) => `${k} ${v}`).join(", ")}; ${comImagem} com imagem${semRaridade ? `; ${semRaridade} das Partes 3–4 SEM raridade` : ""}) -> ${merged.length} totais`);
+  const semRaridade = cards.filter((c) => !c.rarity).length;
+  console.log(`  pcd: ${cards.length} cartas (${Object.entries(porSet).map(([k, v]) => `${k} ${v}`).join(", ")}; ${comImagem} com imagem${semRaridade ? `; ${semRaridade} SEM raridade` : ""}) -> ${merged.length} totais`);
 }
 
 async function run() {
   console.log("Pokémon Carddass: Partes 1–4 (Bandai, 1996–1997, vintage)");
   let snapshot = await readSnapshot(SNAP);
-  if (!NO_FETCH) snapshot = await refreshSnapshot(snapshot);
-  await build(snapshot || { cards: [] });
+  let pokeboon = await readSnapshot(SNAP_PB);
+  if (!NO_FETCH) {
+    snapshot = await refreshSnapshot(snapshot);
+    pokeboon = await refreshPokeBoon(pokeboon);
+  }
+  await build(snapshot || { cards: [] }, pokeboon || { cards: [] });
 }
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) run();

@@ -1,18 +1,20 @@
 // Testes do sync da Pokémon Carddass (scripts/sync-pokemon-carddass.mjs, o
 // jogo vintage pcd): as listas transcritas dos checklists impressos, o id
 // (com a cor nas Partes 1 e 2), as cartas especiais, a raridade e o scan das
-// Partes 3 e 4 pelo animecollection, e o nome do set (e o endereço que sai
-// dele). Sem rede: o snapshot versionado e fixtures.
+// Partes 3 e 4 pelo animecollection, o scan das 1 e 2 pelo PokeBoon e as
+// prismas delas, e o nome do set (e o endereço que sai dele). Sem rede: os
+// snapshots versionados e fixtures.
 // Roda com: node --test tests/
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { SETS, CORES, ESPECIAIS, ID_PREFIX, LISTAS, setIdOf, cartasDaParte, numeroImpresso, scanDe, IMG, cartasDoJogo } from "../scripts/sync-pokemon-carddass.mjs";
+import { SETS, CORES, ESPECIAIS, ID_PREFIX, LISTAS, setIdOf, cartasDaParte, numeroImpresso, scanDe, IMG, IMG_PB, parsePokeBoon, cartasDoJogo } from "../scripts/sync-pokemon-carddass.mjs";
 import { slugify } from "../functions/_lib/slug-carta.js";
 import { chaveBase } from "../scripts/lib/img-mirror.mjs";
 
 const ler = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 const SNAP = JSON.parse(ler("data/vintage/pokemon-carddass.json"));
+const SNAP_PB = JSON.parse(ler("data/vintage/pokemon-carddass-pokeboon.json"));
 const dex = (code) => LISTAS.partes[code].map(Number);
 const de1a151 = Array.from({ length: 151 }, (_, i) => i + 1);
 const semCurada = () => "";
@@ -94,10 +96,23 @@ test("snapshot do animecollection: as 153 cartas das Partes 3 e 4, cada número 
 test("catálogo: nome inglês e japonês, cor, raridade e imagem só onde há fonte", () => {
   const ingles = { 25: "Pikachu", 151: "Mew" };
   const snap = { cards: [{ src: 4811, num: "25", rar: "Prism", dir: "59/130" }, { src: 4942, num: "CARDDASS", rar: "Promo", dir: "59/130" }] };
-  const cartas = cartasDoJogo(snap, ingles, LISTAS, semCurada);
+  const pb = { cards: [{ parte: "p1", num: "025", cor: "g", img: "https://pokeboon.com/wp-content/uploads/2018/09/Pikachu-Green.jpg" }] };
+  const cartas = cartasDoJogo(snap, ingles, LISTAS, semCurada, pb);
   const por = new Map(cartas.map((c) => [c.id, c]));
   const g = por.get("pcd-p1-g-025");
-  assert.deepEqual([g.name, g.nameJp, g.color, g.set, g.setId, g.number, g.setTotal, g.rarity, g.image, g.artist], ["Pikachu (Green)", "ピカチュウ", "Green", "パート1", "pcd-p1", "025", 153, "", "", "Ken Sugimori"]);
+  assert.deepEqual([g.name, g.nameJp, g.color, g.set, g.setId, g.number, g.setTotal, g.rarity, g.artist], ["Pikachu (Green)", "ピカチュウ", "Green", "パート1", "pcd-p1", "025", 153, "Normal", "Ken Sugimori"]);
+  assert.equal(g.image, IMG_PB("https://pokeboon.com/wp-content/uploads/2018/09/Pikachu-Green.jpg"));
+  // a vermelha não está no PokeBoon de teste: sem imagem, nunca a da verde
+  assert.equal(por.get("pcd-p1-r-025").image, "");
+  // as prismas das Partes 1 e 2, nas duas cores; título e checklist não
+  assert.deepEqual(["pcd-p1-g-006", "pcd-p1-r-076", "pcd-p2-g-094", "pcd-p2-r-151"].map((id) => por.get(id).rarity), ["Prism", "Prism", "Prism", "Prism"]);
+  assert.deepEqual(["pcd-p1-g-000", "pcd-p1-g-152", "pcd-p2-b-156", "pcd-p2-r-013"].map((id) => por.get(id).rarity), ["Normal", "Normal", "Normal", "Normal"]);
+  // sem a lista de prismas, a raridade das Partes 1 e 2 fica vazia (contrato 3)
+  const semLista = cartasDoJogo(snap, ingles, { ...LISTAS, prismas: undefined }, semCurada, pb);
+  assert.ok(semLista.filter((c) => /^pcd-p[12]-/.test(c.id)).every((c) => c.rarity === ""));
+  // imagem curada passa na frente do PokeBoon
+  const curada = cartasDoJogo(snap, ingles, LISTAS, (id) => (id === "pcd-p1-g-025" ? "/assets/cards/pcd/pcd-p1-g-025.webp" : ""), pb);
+  assert.equal(curada.find((c) => c.id === "pcd-p1-g-025").image, "/assets/cards/pcd/pcd-p1-g-025.webp");
   // a verde e a vermelha levam a cor no nome (sem ela, dois quadros iguais na grade)
   assert.deepEqual([por.get("pcd-p1-r-025").name, por.get("pcd-p1-r-025").color], ["Pikachu (Red)", "Red"]);
   const ex = por.get("pcd-p2-b-156");
@@ -113,19 +128,51 @@ test("catálogo: nome inglês e japonês, cor, raridade e imagem só onde há fo
   assert.ok(cartas.every((c) => c.vintage === true && c.language === "ja" && !("price" in c)));
 });
 
-test("catálogo inteiro do snapshot: toda carta com nome; Partes 3 e 4 com imagem e raridade", () => {
+test("catálogo inteiro dos snapshots: toda carta com nome, imagem e raridade", () => {
   const ingles = Object.fromEntries(de1a151.map((n) => [n, `P${n}`]));
-  const cartas = cartasDoJogo(SNAP, ingles, LISTAS, semCurada);
+  const cartas = cartasDoJogo(SNAP, ingles, LISTAS, semCurada, SNAP_PB);
   assert.equal(cartas.length, 462);
   assert.ok(cartas.every((c) => !/^No\. /.test(c.name)));
-  const p34 = cartas.filter((c) => /^pcd-p[34]-/.test(c.id));
-  assert.ok(p34.every((c) => c.image && c.rarity), "carta das Partes 3–4 sem imagem ou raridade");
+  for (const c of cartas) assert.ok(c.image && c.rarity, `${c.id}: sem imagem ou raridade`);
+  // as 309 das Partes 1 e 2 vêm do PokeBoon, cada uma com o SEU scan
+  const p12 = cartas.filter((c) => /^pcd-p[12]-/.test(c.id));
+  assert.equal(p12.length, 309);
+  assert.equal(new Set(p12.map((c) => c.image)).size, 309);
+  const rar = {};
+  for (const c of p12) rar[c.rarity] = (rar[c.rarity] || 0) + 1;
+  assert.deepEqual(rar, { Normal: 285, Prism: 24 });
+});
+
+test("prismas das Partes 1 e 2: 6 por parte, todas da parte certa", () => {
+  assert.equal(LISTAS.prismas.length, 12);
+  assert.equal(LISTAS.prismas.filter((n) => LISTAS.partes.p1.includes(n)).length, 6);
+  assert.equal(LISTAS.prismas.filter((n) => LISTAS.partes.p2.includes(n)).length, 6);
+});
+
+test("PokeBoon: a página vira um scan por carta, e a cor das especiais sai do ESPECIAIS", () => {
+  const linha = (num, nome, g, r) => `<tr class="row-2"><td class="column-1">${num}</td><td class="column-2">${nome}</td><td class="column-3">${g ? `<img decoding="async" class="aligncenter size-medium" src="https://pokeboon.com/wp-content/uploads/2018/09/${g}" alt="image_x">` : ""}</td><td class="column-4">${r ? `<img src="https://pokeboon.com/wp-content/uploads/2018/09/${r}" alt="image_y">` : ""}</td></tr>`;
+  const html = `<p>Part1 List</p><table><thead><tr><th>No</th></tr></thead><tbody>${linha("025", "Pikachu", "Pikachu-Green.jpg", "Pikachu-Red.jpg")}${linha("000", "Map card", "Mapcard-Green.jpg", "")}</tbody></table>`
+    + `<table><tbody>${linha("154", "List card 3", "Listcard3-Green.jpg", "")}${linha("156", "Map card 3", "Mapcard3-Green.jpg", "")}${linha("150", "Mewtwo", "Mewtwo-Green.jpg", "")}</tbody></table>`;
+  assert.deepEqual(parsePokeBoon(html).map((c) => `${c.parte}-${c.cor}-${c.num} ${c.img.split("/").pop()}`), [
+    "p1-g-025 Pikachu-Green.jpg", "p1-r-025 Pikachu-Red.jpg", "p1-g-000 Mapcard-Green.jpg",
+    // a カードリスト3 é vermelha, apesar do "-Green" no nome do arquivo; a 156 é a azul
+    "p2-r-154 Listcard3-Green.jpg", "p2-b-156 Mapcard3-Green.jpg",
+    // coluna vazia: sem carta, nunca a imagem da outra cor
+    "p2-g-150 Mewtwo-Green.jpg"
+  ]);
+  // o snapshot cobre exatamente as 309 cartas das Partes 1 e 2
+  const ids = SNAP_PB.cards.map((c) => `pcd-${c.parte}-${c.cor}-${c.num}`).sort();
+  assert.deepEqual(ids, ["p1", "p2"].flatMap((p) => cartasDaParte(p).map((c) => c.id)).sort());
 });
 
 test("imagem: o scan grande pelo wsrv, e o espelho do R2 guarda pela URL de origem", () => {
   const c = { src: 4811, dir: "59/130" };
   assert.equal(scanDe(c), "www.animecollection.fr/cartes/59/130/h3000_4811_carte.jpg");
   assert.equal(chaveBase(IMG(scanDe(c))), "wsrv.nl/www.animecollection.fr/cartes/59/130/h3000_4811_carte.jpg");
+  // o do PokeBoon também, mas sem largura (o scan tem 210 px; o wsrv ampliaria)
+  const pb = IMG_PB("https://pokeboon.com/wp-content/uploads/2018/09/Pikachu-Green.jpg");
+  assert.equal(chaveBase(pb), "wsrv.nl/pokeboon.com/wp-content/uploads/2018/09/Pikachu-Green.jpg");
+  assert.ok(!/[?&]w=/.test(pb));
 });
 
 test("set: o nome é a parte, sem o jogo na frente, e o endereço não depende da ordem do catálogo", () => {
