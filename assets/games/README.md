@@ -596,6 +596,11 @@ deixava logo largo abaixo de 2× no hub.
   próprio do produto achado publicado) e ganhou o `game_pcd.webp` em
   2026-11-30, enviado pelo Fernando (acima): registro, `vintage.html`,
   "Sobre", `GAME_LOGO`/`KIT_LOGO` e o `setLogo` do sync.
+- **Pokémon Carddass Anime Collection (`pcda`, pendência, 2026-11-30):**
+  entra sem logo (`logo: ""`, `.vt-logo-texto`, "Sobre" sem arte). As
+  cartas imprimem o logo ポケットモンスター da série de TV e o CARDDASS, não
+  um logo do produto; o `game_pcd.webp` (POCKET MONSTERS / Carddass) é a
+  mesma marca e pode servir, se o Fernando quiser.
 - **Contraste:** o CSS põe um chip branco atrás do logo, então logos escuros
   ficam legíveis nos dois temas.
 - **Proporção:** paisagem; o CSS usa `object-fit: contain` — não precisa de

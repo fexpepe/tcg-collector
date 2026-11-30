@@ -480,16 +480,25 @@ idiomas — e o realce dourado de 100% nos cards de set/artista.)
   marca d'água. Os maiores estão no Bulbagarden Archives, que devolve o
   desafio do Cloudflare ao Node (contrato 4); baixados à mão, o
   `scripts/importa-scans-pcd.mjs` põe por cima como imagem curada;
-  (2) **a série do anime** (アニメコレクション, 1998–2000:
-  8 partes de 45 em 1998–99 e o 金・銀編 em 2000, mais EX e MOVIE), que era o
-  pedido original: nenhuma fonte acessível tem a lista carta a carta nem as
-  imagens (o PriceCharting tem a lista mas devolve o desafio do Cloudflare, o
-  COMC barra robôs de IA, o EliteFourum só tem fotos e o Bulbagarden Archives
-  só 3 scans de exemplo); o site da Bandai de 1998 no Wayback não foi
-  conferido (Internet Archive fora do ar em 16/11). Pela regra de 13/11, é
-  outro produto: entra como jogo próprio, como o `dbva`. O logo
-  ("POCKET MONSTERS / Carddass") entrou em 2026-11-30, enviado pelo Fernando,
-  também como logo dos quatro sets.
+  (2) ~~a série do anime~~: virou o jogo `pcda` em 2026-11-30 (abaixo). O
+  logo ("POCKET MONSTERS / Carddass") entrou em 2026-11-30, enviado pelo
+  Fernando, também como logo dos quatro sets.
+- **Pokémon Carddass Anime Collection (`pcda`)**: jogo vintage desde
+  2026-11-30, com as Partes 1–8 da série do anime (1998–99): 360 cartas em 8
+  sets, todas com imagem (recortada das grades do blog ひみつつうしんの
+  カードダス自販機), título e fala transcritos das cartas e as prismas
+  marcadas. Faltam: (1) **o 金・銀編** (2000, 3 partes de 45, numeração
+  própria, mais as MOVIE do filme do Entei): nenhuma fonte aceitável em
+  30/11 — a PokeInvest tem nome e foto de ~100 cartas (as do PriceCharting),
+  mas os termos dela proíbem coletar e redistribuir; o Elite Fourum barra
+  robôs da Anthropic nas imagens; o PriceCharting devolve o desafio do
+  Cloudflare; o blog diz que um dia publica. Se entrar, ids `pcda-gs-…`;
+  (2) **scan maior**: o recorte tem ~215×310 (a grade do blog tem ~700 px);
+  imagem curada por cima, como no `pcd`; (3) a face de baixo dos 隠しキラ
+  (a imagem é a face que o blog fotografou); (4) **permissão do blog**: as
+  fotos são dele, sem licença (contato pelo Hatena, id cotoli_piyohiko);
+  (5) logo; (6) a data de cada parte (só o ano é conhecido: a ポケモンWiki
+  tem a lista da Bandai, mas pede verificação de robô).
 - **Dragon Ball Carddass (`dbc`)**: entrou só o Hondan 第1弾–第18弾, sem imagem.
   Faltam (1) o Hondan 第19弾–第30弾 e o 特別弾, que o sync pega sozinho quando o 80storage
   publicar; (2) Super Battle, Visual Adventure e Super Barcode Wars, sem fonte
