@@ -2,6 +2,9 @@
   "url": "pokemon-carddass",
   "nome": "Pokémon Carddass",
   "nomeOriginal": { "texto": "ポケモンカードダス", "lang": "ja", "romaji": "Pokemon Kādodasu" },
+  "logo": "assets/games/game_pcd.webp",
+  "logoLargura": 960,
+  "logoAltura": 273,
   "periodo": { "inicio": "1996-09", "fim": "1997-06" },
   "etiquetas": [
     "Vintage",

@@ -7,7 +7,7 @@
 // Roda com: node --test tests/
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 import { SETS, CORES, ESPECIAIS, ID_PREFIX, LISTAS, setIdOf, cartasDaParte, numeroImpresso, scanDe, IMG, IMG_PB, parsePokeBoon, cartasDoJogo } from "../scripts/sync-pokemon-carddass.mjs";
 import { slugify } from "../functions/_lib/slug-carta.js";
 import { chaveBase } from "../scripts/lib/img-mirror.mjs";
@@ -141,6 +141,10 @@ test("catálogo inteiro dos snapshots: toda carta com nome, imagem e raridade", 
   const rar = {};
   for (const c of p12) rar[c.rarity] = (rar[c.rarity] || 0) + 1;
   assert.deepEqual(rar, { Normal: 285, Prism: 24 });
+  // nenhuma parte tem logo próprio: todo set leva o logo do jogo (exceção
+  // vintage da regra 3 do CATALOGO, desde 2026-11-30), e o arquivo existe
+  assert.ok(cartas.every((c) => c.setLogo === "/assets/games/game_pcd.webp"));
+  assert.ok(existsSync(new URL("../assets/games/game_pcd.webp", import.meta.url)));
 });
 
 test("prismas das Partes 1 e 2: 6 por parte, todas da parte certa", () => {

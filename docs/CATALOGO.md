@@ -56,14 +56,14 @@ que ordem e como saber que terminou**.
    2026-11-28). Exceção decidida pelo Fernando, jogo a jogo: os vintage em que
    nenhum set tem logo e o logo do jogo é a marca impressa levam o
    `game_<slug>.webp` em todo set, e o nome segue embaixo do tile. Os jogos da
-   exceção, como estão no dado em 2026-11-28 (LOTR e WoW desde 2026-10-27; DBZ
-   CCG desde 2026-11-02):
+   exceção, como estão no dado em 2026-11-30 (LOTR e WoW desde 2026-10-27; DBZ
+   CCG desde 2026-11-02; Pokémon Carddass desde 2026-11-30):
    - Naruto: `naruto` (cada linha com o logo da linha; os 7 sets do Narutimate
      Mission não têm logo e mostram o nome), `narutotc`, e os jogos de um set só
      `narutoboruto` e `narutocg`;
    - Dragon Ball: `dbc`, `dbsb`, `dbva`, `dbbw` (o logo do jogo de cada uma) e
      `dbz`;
-   - `lotr`, `wow`, `hxh`, `mbc` e `fma`;
+   - `lotr`, `wow`, `hxh`, `mbc`, `fma` e `pcd`;
    - `cdm` (Carddass Masters): o logo é o da franquia (`set_cdm_<ip>.webp`),
      igual em todos os sets dela.
 

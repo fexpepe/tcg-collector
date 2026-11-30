@@ -262,6 +262,13 @@ carrega e esconde o nome em texto (fallback sem erro).
   desktop. Vale também como `setLogo` dos sets do jogo (exceção vintage da
   regra 3 do CATALOGO) e entra no `set_cdm_fma.webp` (abaixo). No chip branco
   o contorno some; no escuro, fica o contorno, como no CCG do Naruto.
+- `game_pcd.webp` — Pokémon Carddass (jogo vintage `pcd`), o logo "POCKET
+  MONSTERS" roxo sobre o "Carddass®" preto. Fonte enviada pelo Fernando em
+  2026-11-30, 1448×1086 com fundo transparente; passada pelo
+  `normaliza-logo.mjs` (`--vintage`): véu de alfa e 7 manchas soltas limpos
+  (o ® fica), 960×273, 46 KB com perda q90, 2,49× no "Sobre" do desktop.
+  Vale também como `setLogo` das quatro partes (exceção vintage da regra 3
+  do CATALOGO). Tinta escura: legível no chip branco dos dois temas.
 - `game_seiya-v2.webp`, `game_seiyatc.webp` e `game_seiyacr.webp` — Saint
   Seiya Carddass, Trading Collection e Crusade (2026-11-15). Fontes enviadas
   pelo Fernando, WebP com alfa: o 聖闘士星矢 sozinho (1536×1024), com a faixa
@@ -585,12 +592,10 @@ deixava logo largo abaixo de 2× no hub.
   `logo: ""`. Logo novo entra como `game_ikorr.webp` no padrão do LOGOS.md e
   troca o `""` em `functions/_lib/jogos.js`, o `GAME_LOGO` (src/app.js), o
   `KIT_LOGO` (src/admin.js) e o `<img>` do tile no `hub.html`.
-- **Pokémon Carddass (`pcd`, pendência, 2026-11-16):** entra sem logo, do mesmo
-  jeito (`logo: ""`, `.vt-logo-texto`, "Sobre" sem arte). O cartão das Partes
-  1–2 imprime "カードダス パート1/2" sob o logo do jogo ポケットモンスター, e
-  nenhum logo próprio do produto foi achado publicado. Logo novo troca o `""`
-  no registro, no `vintage.html`, no "Sobre" e entra no `GAME_LOGO`/`KIT_LOGO`
-  (hoje fora dos dois).
+- **Pokémon Carddass (`pcd`):** entrou sem logo em 2026-11-16 (nenhum logo
+  próprio do produto achado publicado) e ganhou o `game_pcd.webp` em
+  2026-11-30, enviado pelo Fernando (acima): registro, `vintage.html`,
+  "Sobre", `GAME_LOGO`/`KIT_LOGO` e o `setLogo` do sync.
 - **Contraste:** o CSS põe um chip branco atrás do logo, então logos escuros
   ficam legíveis nos dois temas.
 - **Proporção:** paisagem; o CSS usa `object-fit: contain` — não precisa de

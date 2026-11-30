@@ -487,7 +487,9 @@ idiomas — e o realce dourado de 100% nos cards de set/artista.)
   COMC barra robôs de IA, o EliteFourum só tem fotos e o Bulbagarden Archives
   só 3 scans de exemplo); o site da Bandai de 1998 no Wayback não foi
   conferido (Internet Archive fora do ar em 16/11). Pela regra de 13/11, é
-  outro produto: entra como jogo próprio, como o `dbva`; (3) logo.
+  outro produto: entra como jogo próprio, como o `dbva`. O logo
+  ("POCKET MONSTERS / Carddass") entrou em 2026-11-30, enviado pelo Fernando,
+  também como logo dos quatro sets.
 - **Dragon Ball Carddass (`dbc`)**: entrou só o Hondan 第1弾–第18弾, sem imagem.
   Faltam (1) o Hondan 第19弾–第30弾 e o 特別弾, que o sync pega sozinho quando o 80storage
   publicar; (2) Super Battle, Visual Adventure e Super Barcode Wars, sem fonte

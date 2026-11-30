@@ -664,8 +664,12 @@ Pokémon. Jogo próprio, e não linha do `pokemon`, pela regra de 13/11/2026.
   `pcd-p4-carddass`. Sai direto do número impresso, que é fixo.
   Nas Partes 1–2 a cor vai também no nome ("Pikachu (Green)"), no padrão do
   TCGplayer pras variantes: sem ela a grade mostrava dois quadros iguais.
+- **Logo**: "POCKET MONSTERS / Carddass", enviado pelo Fernando em
+  30/11/2026 (`assets/games/game_pcd.webp`). Nenhuma parte tem logo próprio,
+  então ele vale também como `setLogo` dos quatro sets (exceção vintage da
+  regra 3 do CATALOGO).
 - **Faltam** (ROADMAP): a série do anime (Anime Collection, 1998–2000), sem
-  lista carta a carta nem imagem em fonte acessível, e o logo.
+  lista carta a carta nem imagem em fonte acessível.
 - **Lojas**: só eBay e PriceCharting ("pokemon carddass" na busca).
 
 ### Carddass Masters (`cdm`)

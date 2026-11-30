@@ -275,8 +275,10 @@ export function cartasDoJogo(snapshot, ingles = {}, listas = LISTAS, curada = cu
         language: "ja",
         image: curada(c.id) || (ac ? IMG(scanDe(ac)) : pb ? IMG_PB(pb.img) : ""),
         variants: ["Normal"],
-        // Sem logo de set publicado: o cartão do set mostra o nome.
-        setLogo: "",
+        // Nenhuma parte tem logo próprio publicado: vale o logo do jogo
+        // (POCKET MONSTERS Carddass, enviado pelo Fernando em 2026-11-30), a
+        // exceção vintage da regra 3 do docs/CATALOGO.md, como o fma.
+        setLogo: "/assets/games/game_pcd.webp",
         vintage: true
       });
     }
