@@ -715,8 +715,11 @@ fotograma por carta, com título e fala impressos), então jogo próprio.
   `pcda-ex01`…`pcda-ex13`: o número impresso, sem a parte (não repete na
   série).
 - **Data**: só o ano (1998 e 1999), que é o que as fontes dão.
+- **Logo**: o "Pokémon" com "Carddass Anime Series" embaixo, montado a
+  pedido do Fernando em 30/11/2026 (`assets/games/game_pcda.webp`). Vale só
+  pro jogo: cada parte mostra o nome, que diz o filme ou o arco.
 - **Faltam** (ROADMAP): o 金・銀編 de 2000 (3 partes de 45, numeração
-  própria), sem fonte aceitável, e o logo.
+  própria), sem fonte aceitável.
 - **Lojas**: só eBay e PriceCharting ("pokemon carddass anime collection").
 
 ### Carddass Masters (`cdm`)

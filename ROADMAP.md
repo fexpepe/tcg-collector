@@ -497,7 +497,7 @@ idiomas — e o realce dourado de 100% nos cards de set/artista.)
   imagem curada por cima, como no `pcd`; (3) a face de baixo dos 隠しキラ
   (a imagem é a face que o blog fotografou); (4) **permissão do blog**: as
   fotos são dele, sem licença (contato pelo Hatena, id cotoli_piyohiko);
-  (5) logo; (6) a data de cada parte (só o ano é conhecido: a ポケモンWiki
+  (5) a data de cada parte (só o ano é conhecido: a ポケモンWiki
   tem a lista da Bandai, mas pede verificação de robô).
 - **Dragon Ball Carddass (`dbc`)**: entrou só o Hondan 第1弾–第18弾, sem imagem.
   Faltam (1) o Hondan 第19弾–第30弾 e o 特別弾, que o sync pega sozinho quando o 80storage

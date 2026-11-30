@@ -2,6 +2,9 @@
   "url": "pokemon-carddass-anime-collection",
   "nome": "Pokémon Carddass Anime Collection",
   "nomeOriginal": { "texto": "ポケットモンスター アニメコレクション", "lang": "ja", "romaji": "Poketto Monsutā Anime Korekushon" },
+  "logo": "assets/games/game_pcda.webp",
+  "logoLargura": 712,
+  "logoAltura": 320,
   "periodo": { "inicio": "1998", "fim": "1999" },
   "etiquetas": [
     "Vintage",
