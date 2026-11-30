@@ -8,7 +8,25 @@ poucos.)
 
 ## Pendentes de aplicar
 
-- `20261129a` — libera o slug `pcd` (Pokémon Carddass, Bandai, 1996–1997, o
+- `20261130a` — libera os slugs `pcd` (Pokémon Carddass, Bandai, 1996–1997)
+  e `pcda` (Pokémon Carddass Anime Collection, Bandai, 1998–1999, o jogo
+  vintage das Partes 1–8 da série do anime) nas duas whitelists de jogo
+  (`card_views`/`increment_card_view` e `contribute_price`;
+  `20261130a_add_pcda.sql`). Cópia da `20261129a` com o `pcda` a mais:
+  **ela cobre a 20261129a**, que em 30/11 ainda não tinha sido aplicada
+  (nenhuma linha do `pcd` no `card_views`), e, por ela, a `20261122b` e todas
+  as de jogo anteriores. Só a lista muda. **Aplicar só esta**: qualquer uma
+  das anteriores rodada depois dela tiraria o `pcda` (e a `20261122b`, também
+  o `pcd`). Conferir com os `curl` do fim do arquivo: as views de `pcda-001`
+  e de `pcd-p3-025` têm de **criar a linha** no `card_views` (o 204 sozinho
+  não prova nada). **A próxima migração de jogo copia esta.**
+
+- `20261129a` (Pokémon Carddass) — **NÃO aplicar: a `20261130a` já cobre o
+  `pcd`.** Fica no repositório porque a PR #336 a publicou; rodada depois da
+  `20261130a`, ela tiraria o `pcda`. O texto abaixo é o de quando ela era a
+  pendente.
+
+  Libera o slug `pcd` (Pokémon Carddass, Bandai, 1996–1997, o
   jogo vintage das Partes 1–4) nas duas whitelists de jogo
   (`card_views`/`increment_card_view` e `contribute_price`;
   `20261129a_add_pcd.sql`). Cópia da `20261122b` (Rush of Ikorr, a última

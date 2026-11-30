@@ -151,6 +151,7 @@ const JOGOS = {
   // número e ficam fora da taxa.
   fma: { min: 0.98, filtro: (c) => /^[BCE]-\d{3}$/.test(String(c.number)) },
   pcd: { semCodigo: "Pokémon Carddass: o número da Pokédex, repetido em cada parte e em cada cor, sem set impresso" },
+  pcda: { semCodigo: "Pokémon Carddass Anime Collection: o número (\"1.\", \"MOVIE3\", \"EX-7\") vem colado no título, miúdo e às vezes girado, sem set nem código impresso" },
   // Naruto Boruto Card Game (2026-11-13): o código impresso é "NB02-48-EB"
   // (set, número e tipo). A carta de torneio e a da caixa imprimem o MESMO.
   narutoboruto: { min: 0.98, impresso: (c) => `©2002 MASASHI KISHIMOTO / 2017 BORUTO All Rights Reserved. ©BANDAI NOT FOR SALE ${c.number}` },

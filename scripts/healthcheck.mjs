@@ -211,6 +211,8 @@ await checkManifest("manifest Saint Seiya Crusade", "/data/seiyacr/manifest.gene
 await checkManifest("manifest Fullmetal Alchemist Carddass", "/data/fma/manifest.generated.js", 300);
 // Pokémon Carddass: 462 cartas (Partes 1–4), 16/11/2026; produto de 1996–97, lista fechada.
 await checkManifest("manifest Pokémon Carddass", "/data/pcd/manifest.generated.js", 450);
+// Pokémon Carddass Anime Collection: 360 cartas (Partes 1–8), 30/11/2026; produto de 1998–99, lista fechada.
+await checkManifest("manifest Pokémon Carddass Anime Collection", "/data/pcda/manifest.generated.js", 350);
 // Naruto Boruto Card Game: 97 cartas (as Tournament Pack Cards), 13/11/2026; história encerrada.
 await checkManifest("manifest Naruto Boruto", "/data/narutoboruto/manifest.generated.js", 90);
 // Naruto Trading Cards: 255 cartas (Etching Card Collection 1–3 e 忍術大全), 13/11/2026; história encerrada.

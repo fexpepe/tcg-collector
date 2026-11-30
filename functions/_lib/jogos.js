@@ -70,6 +70,9 @@ export const JOGOS_URL = [
   // Pokémon Carddass (2026-11-16): as Partes 1–4 de 1996–97, as cartas de máquina
   // com os 151 de Red e Green. Logo desde 2026-11-30, enviado pelo Fernando (POCKET MONSTERS Carddass).
   { url: "pokemon-carddass", game: "pcd", nome: "Pokémon Carddass", logo: "assets/games/game_pcd.webp", vintage: "1996–1997" },
+  // Pokémon Carddass Anime Collection (2026-11-30): as Partes 1–8 de 1998–99,
+  // cenas do anime e dos filmes. Sem logo publicado (o tile mostra o nome).
+  { url: "pokemon-carddass-anime-collection", game: "pcda", nome: "Pokémon Carddass Anime Collection", logo: "", vintage: "1998–1999" },
   { url: "gundam-war", game: "gw", nome: "Gundam War", logo: "assets/games/game_gw-v2.webp", vintage: "1999–2011" },
   { url: "hunter-x-hunter-carddass", game: "hxh", nome: "Hunter × Hunter Carddass Hyper Battle", logo: "assets/games/game_hxh-v2.webp", vintage: "1999–2001" },
   { url: "one-piece-carddass", game: "onepiece", linha: "opcd", prefixos: ["opcd-"], nome: "One Piece Carddass Hyper Battle", logo: "assets/games/game_onepiece_carddass-v2.webp", vintage: "1999–2002" },

@@ -1,0 +1,95 @@
+{
+  "url": "pokemon-carddass-anime-collection",
+  "nome": "Pokémon Carddass Anime Collection",
+  "nomeOriginal": { "texto": "ポケットモンスター アニメコレクション", "lang": "ja", "romaji": "Poketto Monsutā Anime Korekushon" },
+  "periodo": { "inicio": "1998", "fim": "1999" },
+  "etiquetas": [
+    "Vintage",
+    { "pt": "Japão", "en": "Japan", "es": "Japón" },
+    "Carddass"
+  ],
+  "resumo": {
+    "pt": "Cartas de máquina Carddass da Bandai com cenas do anime e dos filmes de Pokémon, de 1998 e 1999: oito partes de 45 cartas, 360 no total.",
+    "en": "Bandai Carddass vending cards with scenes from the Pokémon anime and movies, from 1998 and 1999: eight parts of 45 cards, 360 in all.",
+    "es": "Cartas de máquina Carddass de Bandai con escenas del anime y las películas de Pokémon, de 1998 y 1999: ocho partes de 45 cartas, 360 en total."
+  },
+  "fatos": [
+    { "chave": "lancamento", "valor": "1998" },
+    { "chave": "encerramento", "valor": "1999" },
+    { "chave": "fabricante", "valor": "Bandai" },
+    { "chave": "origem", "valor": { "pt": "Japão", "en": "Japan", "es": "Japón" } },
+    { "chave": "distribuicao", "valor": { "pt": "Máquinas Carddass", "en": "Carddass machines", "es": "Máquinas Carddass" } },
+    { "chave": "formato", "valor": { "pt": "8 partes de 45 cartas (6 prismas)", "en": "8 parts of 45 cards (6 prisms)", "es": "8 partes de 45 cartas (6 prismas)" } }
+  ],
+  "historia": {
+    "pt": [
+      "Depois das cartas com a arte do jogo, em 1996 e 1997, a Bandai levou o anime pras máquinas Carddass. Na Anime Collection cada carta é uma cena da série de TV ou dos filmes, com o título e uma fala impressos. Foram oito partes de 45 cartas em 1998 e 1999, 360 no total, com a numeração correndo pela série inteira (1 a 293) e mais 54 cartas MOVIE e 13 EX no meio das partes.",
+      "Cada parte tem 6 prismas e 39 cartas normais. Nas seis primeiras, uma das prismas vem escondida sob um adesivo com outra cena, que se descola: são as 45, 66, 111, 149, 173 e 200, esta uma carta comemorativa da numeração. As Partes 7 e 8 não têm prisma escondida.",
+      "As partes acompanham o anime. A Parte 2 juntou a TV e o primeiro filme, Mewtwo Strikes Back, de julho de 1998, que estreou três meses depois de a série voltar ao ar, após quatro meses parada. A Parte 5 fecha a saga de Kanto, as 6 a 8 vão às Ilhas Laranja, e a 7 tem 30 cartas MOVIE, do cinema de 1999: Revelation Lugia e o curta Pikachu's Rescue Adventure."
+    ],
+    "en": [
+      "After the cards with the game art in 1996 and 1997, Bandai brought the anime to the Carddass machines. In the Anime Collection every card is a scene from the TV series or the movies, with a title and a line of dialogue printed on it. There were eight parts of 45 cards in 1998 and 1999, 360 in all, numbered across the whole series (1 to 293), plus 54 MOVIE and 13 EX cards inside the parts.",
+      "Every part has 6 prism cards and 39 regular ones. In the first six, one of the prisms is hidden under a sticker with another scene, which peels off: numbers 45, 66, 111, 149, 173 and 200, the last a card celebrating the count. Parts 7 and 8 have no hidden prism.",
+      "The parts follow the anime. Part 2 mixed the TV series with the first movie, Mewtwo Strikes Back, from July 1998, which opened three months after the show came back on air from a four-month break. Part 5 closes the Kanto saga, Parts 6 to 8 go to the Orange Islands, and Part 7 has 30 MOVIE cards from the 1999 movies: Revelation Lugia and the short Pikachu's Rescue Adventure."
+    ],
+    "es": [
+      "Tras las cartas con el arte del juego, en 1996 y 1997, Bandai llevó el anime a las máquinas Carddass. En la Anime Collection cada carta es una escena de la serie de TV o de las películas, con el título y una frase impresos. Fueron ocho partes de 45 cartas en 1998 y 1999, 360 en total, con la numeración corriendo por toda la serie (1 a 293) y además 54 cartas MOVIE y 13 EX dentro de las partes.",
+      "Cada parte tiene 6 prismas y 39 cartas normales. En las seis primeras, una de las prismas viene escondida bajo una pegatina con otra escena, que se despega: son las 45, 66, 111, 149, 173 y 200, esta una carta conmemorativa de la numeración. Las Partes 7 y 8 no tienen prisma escondida.",
+      "Las partes siguen al anime. La Parte 2 juntó la TV y la primera película, Mewtwo Strikes Back, de julio de 1998, que se estrenó tres meses después de que la serie volviera al aire tras cuatro meses parada. La Parte 5 cierra la saga de Kanto, las 6 a 8 van a las Islas Naranja, y la 7 tiene 30 cartas MOVIE, del cine de 1999: Revelation Lugia y el corto Pikachu's Rescue Adventure."
+    ]
+  },
+  "linhaDoTempo": [
+    { "data": "1998", "set": "pcda-p1", "texto": {
+      "pt": "Parte 1: o começo do anime, com Ash, Misty e Brock.",
+      "en": "Part 1: the start of the anime, with Ash, Misty and Brock.",
+      "es": "Parte 1: el comienzo del anime, con Ash, Misty y Brock."
+    } },
+    { "data": "1998", "set": "pcda-p2", "texto": {
+      "pt": "Parte 2, com as primeiras cartas MOVIE, do filme do Mewtwo.",
+      "en": "Part 2, with the first MOVIE cards, from the Mewtwo movie.",
+      "es": "Parte 2, con las primeras cartas MOVIE, de la película de Mewtwo."
+    } },
+    { "data": "1998", "set": "pcda-p3", "texto": {
+      "pt": "Parte 3: a batalha na Ilha Cinnabar e as primeiras cartas EX.",
+      "en": "Part 3: the battle on Cinnabar Island and the first EX cards.",
+      "es": "Parte 3: la batalla en la Isla Canela y las primeras cartas EX."
+    } },
+    { "data": "1998", "set": "pcda-p4", "texto": {
+      "pt": "Parte 4: o Mewtwo sob o adesivo da prisma escondida 149.",
+      "en": "Part 4: Mewtwo under the sticker of hidden prism 149.",
+      "es": "Parte 4: Mewtwo bajo la pegatina de la prisma escondida 149."
+    } },
+    { "data": "1999", "set": "pcda-p5", "texto": {
+      "pt": "Parte 5 fecha Kanto, com a Liga Pokémon.",
+      "en": "Part 5 closes Kanto, with the Pokémon League.",
+      "es": "La Parte 5 cierra Kanto, con la Liga Pokémon."
+    } },
+    { "data": "1999", "set": "pcda-p6", "texto": {
+      "pt": "Parte 6: as Ilhas Laranja e a carta comemorativa No.200.",
+      "en": "Part 6: the Orange Islands and the No.200 celebration card.",
+      "es": "Parte 6: las Islas Naranja y la carta conmemorativa No.200."
+    } },
+    { "data": "1999", "set": "pcda-p7", "texto": {
+      "pt": "Parte 7: 30 das 45 cartas são MOVIE, do cinema de 1999.",
+      "en": "Part 7: 30 of the 45 cards are MOVIE cards, from the 1999 movies.",
+      "es": "Parte 7: 30 de las 45 cartas son MOVIE, del cine de 1999."
+    } },
+    { "data": "1999", "set": "pcda-p8", "texto": {
+      "pt": "Parte 8 fecha as Ilhas Laranja, com um panorama de 289 a 293.",
+      "en": "Part 8 closes the Orange Islands, with a panorama from 289 to 293.",
+      "es": "La Parte 8 cierra las Islas Naranja, con un panorama de 289 a 293."
+    } },
+    { "data": "2000", "texto": {
+      "pt": "A série segue no 金・銀編, de Gold & Silver, em três partes.",
+      "en": "The series goes on as the 金・銀編, for Gold & Silver, in three parts.",
+      "es": "La serie sigue en el 金・銀編, de Gold & Silver, en tres partes."
+    } }
+  ],
+  "fontes": [
+    { "nome": { "pt": "ひみつつうしんのカードダス自販機, a Parte 1 carta a carta", "en": "ひみつつうしんのカードダス自販機, Part 1 card by card", "es": "ひみつつうしんのカードダス自販機, la Parte 1 carta por carta" }, "url": "https://cotolipiyohiko.hatenablog.com/entry/2024/03/24/161744" },
+    { "nome": { "pt": "ひみつつうしんのカードダス自販機, a Parte 8 e o fim da série", "en": "ひみつつうしんのカードダス自販機, Part 8 and the end of the series", "es": "ひみつつうしんのカードダス自販機, la Parte 8 y el fin de la serie" }, "url": "https://cotolipiyohiko.hatenablog.com/entry/2024/06/23/012500" },
+    { "nome": { "pt": "Bulbapedia, cartas Carddass de Pokémon da Bandai", "en": "Bulbapedia, Bandai Pokémon Carddass Cards", "es": "Bulbapedia, cartas Carddass de Pokémon de Bandai" }, "url": "https://bulbapedia.bulbagarden.net/wiki/Bandai_Pok%C3%A9mon_Carddass_Cards" },
+    { "nome": "Pokémon Central Wiki, Carddass", "url": "https://wiki.pokemoncentral.it/Carddass" },
+    { "nome": { "pt": "Elite Fourum, Carddass Anime Collection", "en": "Elite Fourum, Carddass Anime Collection", "es": "Elite Fourum, Carddass Anime Collection" }, "url": "https://www.elitefourum.com/t/carddass-pocket-monsters-pokemon-anime-collection/29374" }
+  ]
+}

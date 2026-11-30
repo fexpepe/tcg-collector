@@ -500,6 +500,9 @@
     // animecollection), a Mew de metal (holografia arco-íris) e as duas
     // SPECIAL CARDDASS.
     pcd: ["Normal", "Prism", "Metal", "Promo"],
+    // Pokémon Carddass Anime Collection: 6 prismas por parte; nas Partes 1–6
+    // uma delas é a escondida (隠しキラ), coberta por um adesivo com outra cena.
+    pcda: ["Normal", "Prism", "Hidden Prism"],
     // Grand Archive TCG (13/11/2026): a escada do booster, a promo e por fim
     // as de colecionador (CSR, CUR, CPR), na ordem em que o Index oficial as
     // numera.

@@ -138,6 +138,9 @@ test("mapCsvGame: os 13 jogos, nas grafias do Collectr/TCGplayer", () => {
   // Pokémon Carddass vence o "pok" genérico (o Pokémon TCG), com e sem acento.
   assert.equal(api.mapCsvGame("Pokémon Carddass"), "pcd");
   assert.equal(api.mapCsvGame("Pokemon Carddass"), "pcd");
+  // A Anime Collection (pcda) vence as duas, pelo "anime".
+  assert.equal(api.mapCsvGame("Pokémon Carddass Anime Collection"), "pcda");
+  assert.equal(api.mapCsvGame("Pokemon Carddass Anime"), "pcda");
   assert.equal(api.mapCsvGame("Pokemon"), "pokemon");
   // Jogo próprio desde 2026-11-13 (antes cairia no Naruto vintage).
   assert.equal(api.mapCsvGame("Naruto Boruto Card Game"), "narutoboruto");

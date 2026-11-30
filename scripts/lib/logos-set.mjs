@@ -170,6 +170,7 @@ export const FORA = {
   seiyacr: "vintage sem logo de set publicado",
   fma: "vintage sem logo de set publicado (o setLogo é o logo do jogo)",
   pcd: "vintage sem logo de set publicado (o setLogo é o logo do jogo)",
+  pcda: "vintage sem logo de set publicado",
   narutoboruto: "o set usa o logo do jogo (o oficial do site do Chrono Clash System)",
   narutotc: "vintage sem logo de set publicado (os sets levam o logo do Naruto, a marca impressa)",
   naruto: "logo de linha/título vem do sync; os capítulos sem logo não têm um publicado",

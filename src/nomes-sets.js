@@ -357,6 +357,17 @@
     "pcd-p2": "Part 2",
     "pcd-p3": "Part 3",
     "pcd-p4": "Part 4",
+    // ---- Pokémon Carddass Anime Collection (jogo pcda,
+    // sync-pokemon-anime-collection.mjs): as oito partes de 1998–99 (o `en` do
+    // SETS do sync, travado no tests/pokemon-anime-collection.test.mjs).
+    "pcda-p1": "Part 1",
+    "pcda-p2": "Part 2: Mewtwo Strikes Back",
+    "pcda-p3": "Part 3: Battle at Cinnabar Island",
+    "pcda-p4": "Part 4: Enter Mewtwo",
+    "pcda-p5": "Part 5: Into the Pokémon League",
+    "pcda-p6": "Part 6: Into the Orange Islands",
+    "pcda-p7": "Part 7: Revelation Lugia",
+    "pcda-p8": "Part 8: Orange Islands Finale",
     // ---- Gundam Carddass (linha gcd do jogo gundam, sync-gundam-carddass.mjs).
     // Com a SÉRIE na frente ("SD Gundam Gaiden Part 1"): fora da página da linha
     // "Part 1" seria de cinco séries; dentro da seção da série o
