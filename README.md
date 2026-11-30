@@ -92,6 +92,7 @@ histórico (não movemos nada).
 | `seiyacr` | Saint Seiya Crusade | Bandai 2012–2014, o TCG do sistema Crusade: sete boosters (clássico e Ω) e as promos; mesma fonte e mesmo sync, cor da carta medida no scan | sem preço |
 | `fma` | Fullmetal Alchemist Carddass | Bandai 2004–2005, o Carddass do anime de 2003: o card game ALCHEMIC CARD BATTLE (FILE.1–4) e as placas da Jumbo Carddass (Alchemist Plate Collection 1–3), uma seção por produto. Número, raridade e scan do animecollection.fr (snapshot `data/vintage/fma-carddass.json`); nome do card game transcrito dos scans e o das placas por quem aparece (`scripts/data/fma-nomes.json`); datas do Card Check Box | sem preço |
 | `pcd` | Pokémon Carddass | Bandai 1996–1997: as Partes 1–4 das máquinas Carddass, com os 151 de Red e Green (Partes 1–2 em verde e vermelho); lista e nome japonês transcritos dos checklists impressos; scan das Partes 1–2 do PokeBoon e as 12 prismas pelo Carddass Census (PSA); número, raridade e scan das Partes 3–4 do animecollection.fr | sem preço |
+| `pcda` | Pokémon Carddass Anime Collection | Bandai 1998–1999: as Partes 1–8 da série do anime, cenas da TV e dos filmes (360 cartas, numeração 1–293 mais MOVIE1–54 e EX-1–13); fotos das cartas recortadas das grades do blog ひみつつうしんのカードダス自販機, título, fala e prisma transcritos das cartas | sem preço |
 | `jump` | JUMP | curadoria versionada em `data/jump/curated/` | — |
 
 **Linhas** (`GAME_LINES` em [src/shared.js](src/shared.js)): um jogo pode ter
@@ -668,9 +669,55 @@ Pokémon. Jogo próprio, e não linha do `pokemon`, pela regra de 13/11/2026.
   30/11/2026 (`assets/games/game_pcd.webp`). Nenhuma parte tem logo próprio,
   então ele vale também como `setLogo` dos quatro sets (exceção vintage da
   regra 3 do CATALOGO).
-- **Faltam** (ROADMAP): a série do anime (Anime Collection, 1998–2000), sem
-  lista carta a carta nem imagem em fonte acessível.
+- **A série do anime** (Anime Collection, 1998–99) virou o jogo `pcda`
+  em 2026-11-30 (abaixo).
 - **Lojas**: só eBay e PriceCharting ("pokemon carddass" na busca).
+
+### Pokémon Carddass Anime Collection (`pcda`)
+
+カードダス ポケットモンスター アニメコレクション, as cartas de máquina Carddass da
+Bandai com cenas do anime e dos filmes, de 1998 e 1999, em
+[scripts/sync-pokemon-anime-collection.mjs](scripts/sync-pokemon-anime-collection.mjs).
+Outro produto da `pcd` (lá, arte de jogo e uma carta por Pokémon; aqui, um
+fotograma por carta, com título e fala impressos), então jogo próprio.
+
+| Set | Ano | Numeração | Cartas |
+|---|---|---|---|
+| パート1 (`pcda-p1`) | 1998 | 1–45 | 45 |
+| パート2 ミュウツーの逆襲編 (`pcda-p2`) | 1998 | 46–72, MOVIE1–18 | 45 |
+| パート3 グレン島の戦い編 (`pcda-p3`) | 1998 | 73–111, EX-1–6 | 45 |
+| パート4 ミュウツー登場編 (`pcda-p4`) | 1998 | 112–149, EX-7–13 | 45 |
+| パート5 ポケモンリーグ突入編 (`pcda-p5`) | 1999 | 150–194 | 45 |
+| パート6 オレンジ諸島突入編 (`pcda-p6`) | 1999 | 195–233, MOVIE19–24 | 45 |
+| パート7 ルギア爆誕編 (`pcda-p7`) | 1999 | 234–248, MOVIE25–54 | 45 |
+| パート8 オレンジ諸島完結編 (`pcda-p8`) | 1999 | 249–293 | 45 |
+
+- **Fonte**: o blog [ひみつつうしんのカードダス自販機](https://cotolipiyohiko.hatenablog.com/)
+  (colecionador japonês; o domínio próprio cotolipiyohiko.com caiu, o
+  endereço do Hatena segue no ar), um post por parte com as 45 cartas em 5
+  grades 3×3, na ordem da numeração, e o texto que diz como ela corre. O
+  total bate com a Bulbapedia (360) e o "1-293" com o Elite Fourum. Sem
+  licença, como o PokeBoon do `pcd`. Snapshot: as URLs das 5 grades de cada
+  parte (`data/vintage/pokemon-anime-collection.json`).
+- **Curadoria** (`scripts/data/pokemon-anime-collection.json`): o retângulo
+  de cada carta na grade, medido nas imagens, e o título, a fala e a prisma,
+  lidos nas cartas (2026-11-30). Nome em inglês nosso, com os nomes oficiais
+  do anime e da Pokédex. Raridade: 6 prismas por parte; nas Partes 1–6 uma
+  delas é a escondida (隠しキラ, `Hidden Prism`, sob um adesivo com outra
+  cena): 45, 66, 111, 149, 173 e 200. A imagem é a face que o blog
+  fotografou (em algumas, o adesivo já tirado).
+- **Imagem**: a carta recortada da grade pelo `wsrv.nl` (`cx/cy/cw/ch` e
+  `precrop`), ~215×310, sem largura. Nenhum arquivo no repositório. O
+  espelho do R2 guarda cada recorte numa chave própria (o recorte entra na
+  chave: `scripts/lib/img-mirror.mjs`, `mirrorImg` no `src/shared.js` e
+  `functions/_lib/img-espelho.js`, travados juntos no teste).
+- **Id**: `pcda-001`…`pcda-293`, `pcda-movie01`…`pcda-movie54`,
+  `pcda-ex01`…`pcda-ex13`: o número impresso, sem a parte (não repete na
+  série).
+- **Data**: só o ano (1998 e 1999), que é o que as fontes dão.
+- **Faltam** (ROADMAP): o 金・銀編 de 2000 (3 partes de 45, numeração
+  própria), sem fonte aceitável, e o logo.
+- **Lojas**: só eBay e PriceCharting ("pokemon carddass anime collection").
 
 ### Carddass Masters (`cdm`)
 
