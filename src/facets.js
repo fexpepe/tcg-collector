@@ -132,6 +132,11 @@
       },
       facetType(["Unit", "Character", "Command", "Operation", "G", "ACE"])
     ],
+    // Fullmetal Alchemist Carddass (22/11/2026): o tipo impresso no topo da
+    // carta do Alchemic Card Battle (as placas não têm tipo).
+    fma: [
+      facetType(["Main Character", "Support Character", "Battle", "Event"])
+    ],
     // Saint Seiya Crusade (o TCG de 2012–2014, da família do Gundam War): a cor
     // e o tipo impressos no topo da carta.
     seiyacr: [
@@ -287,6 +292,30 @@
     cyberpunk: [
       facetColor("color"),
       facetType(["Legend", "Unit", "Program", "Gear"])
+    ],
+    // Marvel Hero Rush (19/11/2026): as seis cores (uma por Joia do Infinito;
+    // as RUSH POINT não têm cor) e os dois tipos de carta.
+    herorush: [
+      facetColor("color"),
+      facetType(["Character", "Impact"])
+    ],
+    // Rush of Ikorr (22/11/2026): a LEALDADE (o panteão, no `color` do
+    // catálogo), os ASPECTOS (a carta de dois conta nos dois; Colorless e
+    // Aspectless no fim) e o tipo da carta.
+    ikorr: [
+      {
+        key: "culture", labelKey: "facet.culture",
+        of: (c) => facetSplit(c.color, ";"),
+        label: (v) => v,
+        order: ["Greek", "Egyptian", "Japanese", "Maya", "Chinese"]
+      },
+      {
+        key: "aspect", labelKey: "facet.aspect",
+        of: (c) => facetSplit(c.aspect, ";"),
+        label: (v) => v,
+        order: ["Ambition", "Curiosity", "Devotion", "Fear", "Intuition", "Prophecy", "Colorless", "Aspectless"]
+      },
+      facetType(["Avatar", "Champion", "Fabled Champion", "Spell", "Location", "Fabled Location", "Influence", "Infusion", "Unique Infusion", "Token"])
     ],
     // Palworld OFFICIAL CARD GAME (11/11/2026): a cor da carta (as 4 mais a
     // Colorless, que vai pro fim), o ELEMENTO do Pal — os 9 do videogame, na

@@ -23,6 +23,7 @@
     setFilter: document.getElementById("exploreSetFilter"),
     langFilter: document.getElementById("exploreLangFilter"),
     rarityFilter: document.getElementById("exploreRarityFilter"),
+    finishFilter: document.getElementById("exploreFinishFilter"),
     priceMin: document.getElementById("explorePriceMin"),
     priceMax: document.getElementById("explorePriceMax")
   };
@@ -137,26 +138,56 @@
   // cartas e mostra ~4-5 fileiras no GRID (tiles normais, com preview e +). Ao
   // digitar, o render() troca pros resultados da busca. O mini-row antigo
   // (exploreTopViewed) some — as mais-vistas agora vivem no grid.
+  //
+  // 2026-11-22: o ranking vem de UMA consulta e fica guardado no aparelho.
+  // Antes eram 47 pedidos ao Supabase (o top 6 de cada jogo), esperados todos,
+  // a cada abertura — medido em produção: conteúdo aos 3,1 s navegando e aos
+  // 5,7 s na primeira visita em 4G lento, com a grade vazia até lá. Agora:
+  //  - a lista global já vem em ordem de views e o corte de 6 por jogo é feito
+  //    aqui (escolheTop): o mesmo ranking, uma ida ao banco;
+  //  - o ranking guardado pinta sem ir ao Supabase, e só é buscado de novo
+  //    depois de 30 min (o novo vale pra PRÓXIMA abertura: trocar a ordem das
+  //    cartas debaixo do dedo de quem já está na tela seria pior);
+  //  - enquanto as cartas não chegam, a grade mostra esqueletos.
+  const TOP_GUARDADO = "tcg-explore-top-v1";
+  const TOP_VALE_MS = 30 * 60 * 1000;
   let topViewedReady = false;
   let topViewedPairs = [];
-  (async function loadTopViewed() {
-    if (!shared.fetchTopViewed) return;
+  let topCarregando = false;
+
+  // As 30 mais vistas, com no máximo 6 por jogo e pelo menos 2 views, a partir
+  // da lista global. É a mesma conta de antes (top 6 de cada jogo, juntar,
+  // ordenar, ficar com 30): percorrer a lista em ordem de views contando por
+  // jogo dá o mesmo conjunto. Empate de views pode cair em outra ordem.
+  // <escolhe-top>
+  function escolheTop(linhas, games) {
+    const porJogo = {}, tops = [];
+    const emOrdem = (linhas || []).filter((x) => x && x.views >= 2 && games.indexOf(x.game) >= 0)
+      .sort((a, b) => b.views - a.views);
+    for (const x of emOrdem) {
+      porJogo[x.game] = (porJogo[x.game] || 0) + 1;
+      if (porJogo[x.game] > 6) continue;
+      tops.push({ id: x.card_id, views: x.views, game: x.game });
+      if (tops.length === 30) break;
+    }
+    return tops;
+  }
+  // </escolhe-top>
+
+  function leTopGuardado() {
     try {
-      const games = shared.GAME_SLUGS || ["pokemon", "lorcana"];
-      const perGame = await Promise.all(games.map((g) => shared.fetchTopViewed(g, 6)));
-      const tops = games.flatMap((g, i) => perGame[i].map((x) => ({ id: x.card_id, views: x.views, game: g })))
-        .filter((x) => x.views >= 2)
-        .sort((a, b) => b.views - a.views)
-        .slice(0, 30);
-      if (tops.length < 4) return;
-      const idsByGame = {};
-      games.forEach((g) => { idsByGame[g] = tops.filter((x) => x.game === g).map((x) => x.id); });
-      // Pela BORDA (/api/collection: só as ~30 cartas, já com preço). Antes a
-      // carga cruzada injetava, por jogo das mais vistas, o manifest e o
-      // indexes.generated.js INTEIRO (663 KB no Pokémon, 514 KB no Magic) e os
-      // chunks dos sets — 1,5 MB de dado medido em produção só pra abrir o
-      // Explorar. Borda fora do ar: os chunks, dentro do loadOwnedFast.
-      const [catalog] = await Promise.all([shared.loadOwnedFast(idsByGame), cambioPronto]);
+      const j = JSON.parse(localStorage.getItem(TOP_GUARDADO) || "null");
+      return j && Array.isArray(j.tops) && j.tops.length >= 4 ? j : null;
+    } catch (e) { return null; }
+  }
+
+  // Resolve as cartas do ranking e deixa as mais vistas prontas pra pintar.
+  function preparaTop(tops, games) {
+    const idsByGame = {};
+    games.forEach((g) => { idsByGame[g] = tops.filter((x) => x.game === g).map((x) => x.id); });
+    const pinta = (catalog, repetido) => {
+      // A rede confirmou as cartas que a cópia já pôs na grade.
+      if (repetido) return;
       shared.enrichSetTotals(catalog.cards || []).then((mudou) => { if (mudou) atualizaRotulos(); }).catch(() => { /* fica o número sozinho */ });
       const byId = new Map((catalog.cards || []).map((c) => [c.id, c]));
       const pairs = [];
@@ -169,10 +200,58 @@
         cardsById.set(card.id, card);
         pairs.push({ card, variant: shared.defaultVariant(card) });
       }
+      if (pairs.length < 4) return;
       topViewedPairs = pairs;
-      topViewedReady = pairs.length >= 4;
-      if (topViewedReady && !isSearching()) render({ resetCount: true });
+      topViewedReady = true;
+      if (!isSearching()) render({ resetCount: true });
+    };
+    // Pela BORDA (/api/collection: só as ~30 cartas, já com preço). Antes a
+    // carga cruzada injetava, por jogo das mais vistas, o manifest e o
+    // indexes.generated.js INTEIRO (663 KB no Pokémon, 514 KB no Magic) e os
+    // chunks dos sets — 1,5 MB de dado medido em produção só pra abrir o
+    // Explorar. Borda fora do ar: os chunks, dentro do loadOwnedFast.
+    //
+    // 2026-11-27: com o ranking guardado sobrava este POST a cada abertura
+    // (0,63 s no 4G lento, com a grade em esqueleto). As cartas da última
+    // resposta ficam no aparelho (src/colecao-guardada.js) e pintam na hora; a
+    // rede confere por trás e só redesenha se algo mudou. Quem chama segue
+    // adiante na PRIMEIRA pintura, venha ela da cópia ou da rede.
+    return new Promise((segue) => {
+      window.TCGGuardada.carrega(idsByGame, "explorar", (catalog, repetido) => { pinta(catalog, repetido); segue(); }, cambioPronto)
+        .then(segue, segue);
+    });
+  }
+
+  (async function loadTopViewed() {
+    if (!shared.fetchTopViewed) return;
+    const games = shared.GAME_SLUGS || ["pokemon", "lorcana"];
+    const guardado = leTopGuardado();
+    topCarregando = true;
+    // Esqueleto direto na grade: o render() ainda não pode ser chamado aqui (o
+    // resto do módulo não foi declarado). Quem chega com ?q= já busca.
+    if (!new URLSearchParams(window.location.search).get("q")) shared.showSkeletons(elements.grid, "card", 8);
+    // Pedido que não volta (rede presa) não pode deixar esqueleto na tela pra
+    // sempre: aos 8 s eles saem. Se a resposta chegar depois, a grade entra.
+    const desiste = setTimeout(() => {
+      if (topViewedReady) return;
+      topCarregando = false;
+      if (!isSearching()) render({ resetCount: true });
+    }, 8000);
+    try {
+      if (guardado) await preparaTop(guardado.tops.filter((x) => x && games.indexOf(x.game) >= 0), games);
+      // Sem ranking guardado, guardado que não fechou 4 cartas, ou vencido.
+      if (!topViewedReady || Date.now() - guardado.t > TOP_VALE_MS) {
+        const tops = escolheTop(await shared.fetchTopViewed("", 200), games);
+        if (tops.length >= 4) {
+          try { localStorage.setItem(TOP_GUARDADO, JSON.stringify({ t: Date.now(), tops })); } catch (e) { /* sem storage: busca de novo na próxima */ }
+          if (!topViewedReady) await preparaTop(tops, games);
+        }
+      }
     } catch (e) { /* seção é opcional */ }
+    clearTimeout(desiste);
+    topCarregando = false;
+    // Não deu (sem dados, rede): tira os esqueletos e volta à tela de entrada.
+    if (!topViewedReady && !isSearching()) render({ resetCount: true });
   })();
 
   // Comparador do Ordenar (src/ordenar.js, o mesmo de toda grade). Aqui mora
@@ -191,15 +270,20 @@
   // antes dela. As opções saem dessa mesma lista: o Explorar não tem "catálogo
   // da página" pra listar set e raridade de antemão (o catálogo dos 15 jogos
   // só desce quando precisa), e um <select> com todos os sets seria ilegível.
+  // Faixa de preço lida na régua do idioma da interface (shared.parseMoney):
+  // em inglês "1,000" é mil, não 1 (até 2026-11-22 toda vírgula era decimal).
+  // Vazio, sem dígito, negativo e lixo = sem limite (null); só o "0" digitado
+  // de fato vale 0 — o parseMoney devolve 0 pra vazio e pra lixo.
   function parsePrice(el) {
-    if (!el) return null;
-    const v = parseFloat(String(el.value || "").replace(/[^\d.,]/g, "").replace(",", "."));
-    return Number.isFinite(v) && v >= 0 ? v : null;
+    const texto = el ? String(el.value || "") : "";
+    if (!/\d/.test(texto)) return null;
+    const v = shared.parseMoney(texto);
+    return v > 0 || (v === 0 && !/[1-9]/.test(texto)) ? v : null;
   }
   const valorDe = shared.memoValue((card) =>
     (shared.cardValue(card, shared.defaultVariant(card), prices, shared.DEFAULT_CONDITION) || {}).value || 0);
   const campo = (el) => (el ? el.value : "");
-  const temFiltro = () => !!(campo(elements.setFilter) || campo(elements.langFilter) || campo(elements.rarityFilter)
+  const temFiltro = () => !!(campo(elements.setFilter) || campo(elements.langFilter) || campo(elements.rarityFilter) || campo(elements.finishFilter)
     || parsePrice(elements.priceMin) != null || parsePrice(elements.priceMax) != null);
 
   function passaNosFiltros(card) {
@@ -208,7 +292,7 @@
     const idioma = campo(elements.langFilter);
     if (idioma && shared.normalizeCardLanguage(card.language) !== idioma) return false;
     const raridade = campo(elements.rarityFilter);
-    if (raridade && card.rarity !== raridade) return false;
+    if (raridade && window.TCGCapsula.nomeRaridade(card) !== raridade) return false;
     const pMin = parsePrice(elements.priceMin), pMax = parsePrice(elements.priceMax);
     if (pMin != null || pMax != null) {
       const v = valorDe(card);
@@ -233,7 +317,11 @@
     const uniq = (arr) => Array.from(new Set(arr.filter(Boolean)));
     preencheFiltro(elements.setFilter, uniq(lista.map((c) => c.set)).sort((a, b) => a.localeCompare(b)));
     preencheFiltro(elements.langFilter, uniq(lista.map((c) => shared.normalizeCardLanguage(c.language))), (v) => shared.cardLanguageLabel(v));
-    preencheFiltro(elements.rarityFilter, shared.sortRarities(uniq(lista.map((c) => c.rarity))));
+    // Raridade pelo nome do jogo e acabamento (Normal/Foil/Prism…): a régua do
+    // capsula.js, a mesma das outras grades.
+    const cap = window.TCGCapsula;
+    preencheFiltro(elements.rarityFilter, cap.opcoesRaridade(lista), cap.rotuloRaridade);
+    preencheFiltro(elements.finishFilter, cap.opcoesAcabamento(shared.cardVariantPairs(lista), gameFilter));
   }
 
   // Decididos pelo render ANTES de pintar (o pager chama o tileDe item a item,
@@ -396,6 +484,9 @@
       if (!showTop) {
         elements.empty.hidden = true;
         pintaGrade([], { resetCount: true });
+        // As mais vistas ainda estão a caminho: esqueletos no lugar da grade
+        // vazia (qualquer re-render no meio da carga cai aqui e os mantém).
+        if (topCarregando) shared.showSkeletons(elements.grid, "card", 8);
         return;
       }
       if (elements.resultsTitle) elements.resultsTitle.textContent = t("home.topViewed");
@@ -435,7 +526,9 @@
     const matched = base.list;
     pintaAviso(base);
     atualizaOpcoes(matched);
-    const pairs = shared.cardVariantPairs(matched.filter(passaNosFiltros), { group: agrupaVersoes });
+    const acab = campo(elements.finishFilter);
+    const pairs = shared.cardVariantPairs(matched.filter(passaNosFiltros), { group: agrupaVersoes })
+      .filter(({ card, variant }) => window.TCGCapsula.casaAcabamento(card, variant, acab, agrupaVersoes));
     const cmp = sortComparator();
     pairs.sort((a, b) =>
       (Number(shared.cardHasImage(b.card)) - Number(shared.cardHasImage(a.card))) || cmp(a, b));
@@ -455,12 +548,11 @@
   // Rótulos dos tiles JÁ na tela depois que as cartas da borda ganham o
   // setTotal (enrichSetTotals): o título passa de "Mewtwo (063)" pra
   // "Mewtwo (063/197)" sem redesenhar a grade — recriar o tile faria a imagem
-  // piscar e devolveria quem rolou pro começo.
+  // piscar e devolveria quem rolou pro começo. Só o código muda (capsula.js).
   function atualizaRotulos() {
     elements.grid.querySelectorAll(".card-tile").forEach((tile) => {
       const card = cardsById.get(tile.dataset.tileCardId);
-      const h3 = card && tile.querySelector(".tile-info h3");
-      if (h3) h3.textContent = shared.cardLabel(card);
+      if (card) window.TCGCapsula.atualizaCodigo(tile, card);
     });
   }
 
@@ -497,7 +589,7 @@
   // Depois que ele chegou, a busca local segue valendo: instantânea e sem rede.
   let apiSeq = 0;
   let urlCardTentado = false;
-  const VINTAGE_GAMES = ["pokemon", "onepiece", "naruto", "hxh", "dbc", "dbsb", "dbva", "dbbw", "wow", "lotr", "dbz", "harrypotter", "mbc", "cdm", "gcd", "gw", "seiya", "seiyatc", "seiyacr", "pcd", "narutoboruto", "narutotc"]; // os que têm carta vintage (ver isVintageCard)
+  const VINTAGE_GAMES = ["pokemon", "onepiece", "naruto", "hxh", "dbc", "dbsb", "dbva", "dbbw", "wow", "lotr", "dbz", "harrypotter", "mbc", "cdm", "gcd", "gw", "seiya", "seiyatc", "seiyacr", "fma", "pcd", "narutoboruto", "narutotc"]; // os que têm carta vintage (ver isVintageCard)
   // Qualquer erro no caminho da borda cai no catálogo local em vez de deixar
   // a página muda: uma exceção aqui era uma rejeição sem ninguém ouvindo, a
   // grade ficava como estava (as "mais vistas", ou os esqueletos) e a busca
@@ -681,7 +773,7 @@
   }
 
   // Campos da barra: refazem a GRADE, não a busca (a lista base é a mesma).
-  [elements.setFilter, elements.langFilter, elements.rarityFilter].forEach((el) => {
+  [elements.setFilter, elements.langFilter, elements.rarityFilter, elements.finishFilter].forEach((el) => {
     if (el) el.addEventListener("change", () => render({ resetCount: true }));
   });
   [elements.priceMin, elements.priceMax].forEach((el) => {

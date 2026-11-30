@@ -322,7 +322,11 @@
           <!-- Final Fantasy, Sorcery e Godzilla moravam na grade principal
                (ordem de 11/11/2026) e desceram pra cá em 14/11/2026, a pedido
                do Fernando, na ordem em que ele os citou. Com eles a seção
-               fecha uma fileira de 6 no desktop e duas de 3 no celular. -->
+               fechava uma fileira de 6 no desktop e duas de 3 no celular;
+               depois entraram o Dragon Ball Super Masters, o Marvel Hero
+               Rush e o Rush of Ikorr; em 22/11/2026 são 9 cartões (6 por
+               fileira no desktop largo, 4 abaixo de 1280 px e 3 abaixo de
+               900 px, como no styles.css). -->
           <li>
             <a class="hub-tile" href="/games/final-fantasy-tcg" data-game="fftcg">
               <span class="hub-logo-box">
@@ -347,6 +351,28 @@
               </span>
             </a>
           </li>
+          <!-- Marvel Hero Rush (2026): entrou em 19/11/2026 no fim desta seção,
+               a pedido do Fernando. O logo é a arte que ele mandou no mesmo dia
+               (ver assets/games/README.md). -->
+          <li>
+            <a class="hub-tile" href="/games/marvel-hero-rush" data-game="herorush">
+              <span class="hub-logo-box">
+                <img class="hub-logo" src="assets/games/game_herorush.webp" alt="Marvel Hero Rush" loading="lazy" decoding="async">
+                <span class="hub-logo-text">Marvel Hero Rush</span>
+              </span>
+            </a>
+          </li>
+          <!-- Rush of Ikorr (Upper Deck, 2025): entrou em 22/11/2026 no fim
+               desta seção, a pedido do Fernando. O logo é a arte que ele
+               mandou no mesmo dia (ver assets/games/README.md). -->
+          <li>
+            <a class="hub-tile" href="/games/rush-of-ikorr" data-game="ikorr">
+              <span class="hub-logo-box">
+                <img class="hub-logo" src="assets/games/game_ikorr.webp" alt="Rush of Ikorr" loading="lazy" decoding="async">
+                <span class="hub-logo-text">Rush of Ikorr</span>
+              </span>
+            </a>
+          </li>
         </ul>
         <!-- Era o 13º tile, tracejado e sozinho numa fileira da grade de 4;
              virou nota, hoje no pé da seção de baixo. -->
@@ -368,7 +394,7 @@
     </main>
 
     <script defer src="src/i18n.js"></script>
-    <script defer src="src/shared.js"></script>
+    <script defer src="src/shared.js" fetchpriority="high"></script>
     <script defer src="src/hub.js"></script>
   </body>
 </html>

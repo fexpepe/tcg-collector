@@ -53,6 +53,12 @@ export const JOGOS_URL = [
   // cartas de coleção da Kayou, na edição em inglês. A Kayou usa o logo do Naruto, como o site oficial dela.
   { url: "naruto-mythos-tcg", game: "narutomythos", nome: "Naruto Mythos TCG", logo: "assets/games/game_narutomythos.webp" },
   { url: "naruto-kayou", game: "narutokayou", nome: "Naruto Kayou", logo: "assets/games/game_narutokayou.webp" },
+  // Marvel Hero Rush (2026-11-19): o TCG da Marvel feito na China. Logo enviado pelo Fernando no mesmo dia
+  // (o do cabeçalho do site oficial tem só 154×64).
+  { url: "marvel-hero-rush", game: "herorush", nome: "Marvel Hero Rush", logo: "assets/games/game_herorush.webp" },
+  // Rush of Ikorr (2026-11-22): o TCG de mitologia da Upper Deck (2025). Logo enviado pelo Fernando no mesmo
+  // dia (o site oficial só publica banners em JPG com fundo).
+  { url: "rush-of-ikorr", game: "ikorr", nome: "Rush of Ikorr", logo: "assets/games/game_ikorr.webp" },
   { url: "gundam-carddass", game: "gcd", nome: "Gundam Carddass", logo: "assets/games/game_gcd-v2.webp", vintage: "1988–1997" },
   { url: "saint-seiya-carddass", game: "seiya", nome: "Saint Seiya Carddass", logo: "assets/games/game_seiya-v2.webp", vintage: "1988–2023" },
   { url: "dragon-ball-carddass", game: "dbc", nome: "Dragon Ball Carddass", logo: "assets/games/game_dbc-v3.webp", vintage: "1988–1997" },
@@ -76,6 +82,9 @@ export const JOGOS_URL = [
   { url: "saint-seiya-trading-collection", game: "seiyatc", nome: "Saint Seiya Trading Collection", logo: "assets/games/game_seiyatc.webp", vintage: "2000–2003" },
   { url: "one-piece-card-game-2002", game: "onepiece", linha: "op2002", prefixos: ["op2002-"], nome: "One Piece Card Game (2002)", logo: "assets/games/game_onepiece_2002-v2.webp", vintage: "2002–2005" },
   { url: "naruto-card-game-2002", game: "naruto", nome: "Naruto Card Game", logo: "assets/games/game_naruto_vintage.webp", vintage: "2002–2006" },
+  // Fullmetal Alchemist (2026-11-22): o Alchemic Card Battle e as placas da Jumbo Carddass, o Carddass da IP.
+  // Logo (鋼の錬金術師 FULLMETAL ALCHEMIST) enviado pelo Fernando no mesmo dia.
+  { url: "fullmetal-alchemist-carddass", game: "fma", nome: "Fullmetal Alchemist Carddass", logo: "assets/games/game_fma.webp", vintage: "2004–2005" },
   { url: "naruto-data-carddass", game: "naruto", linha: "nrt-dc", prefixos: ["nrt-dc-", "nrt-nf-", "nrt-nx-"], nome: "Naruto Data Carddass", logo: "assets/games/game_naruto_datacarddass.webp", vintage: "2005–2010" },
   { url: "naruto-ccg", game: "naruto", linha: "nrt-ccg", prefixos: ["nrt-ccg-"], nome: "Naruto Collectible Card Game", logo: "assets/games/game_naruto_ccg-v3.webp", vintage: "2006–2013" },
   { url: "world-of-warcraft-tcg", game: "wow", nome: "World of Warcraft TCG", logo: "assets/games/game_wow.webp", vintage: "2006–2013" },

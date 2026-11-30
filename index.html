@@ -6,6 +6,15 @@
     <title data-i18n="title.home">Sleevu — Coleção de cartas TCG: Pokémon, Magic, Lorcana e mais</title>
     <meta name="description" content="Acompanhe suas coleções de TCG — Pokémon, Lorcana, One Piece, Naruto e mais — por carta, variante e quantidade. Grátis: crie sua conta e registre tudo em qualquer aparelho.">
     <link rel="canonical" href="https://sleevu.app/">
+    <!-- A home tem versão em inglês em /en/ (functions/en.js; 2026-11-28). As três
+         tags valem pras DUAS páginas (a /en/ é este mesmo HTML, trocado na
+         borda): cada uma aponta pra si e pra irmã, e o inglês é o x-default, como
+         nas páginas de set (-en): é pra onde o Google manda quem busca num
+         idioma que não temos. Mudou o endereço? functions/_lib/home-en.js
+         (CAMINHO_EN) e o sitemap vêm junto; tests/home-en.test.mjs cobra. -->
+    <link rel="alternate" hreflang="pt-BR" href="https://sleevu.app/">
+    <link rel="alternate" hreflang="en" href="https://sleevu.app/en/">
+    <link rel="alternate" hreflang="x-default" href="https://sleevu.app/en/">
     <!-- Verificação do site no AdSense (só a posse do domínio: não carrega script nenhum). -->
     <meta name="google-adsense-account" content="ca-pub-0808280324005030">
     <meta property="og:site_name" content="Sleevu">
@@ -58,7 +67,6 @@
          features) vêm do espelho no R2, não da origem: ver o comentário das
          FEATURES, mais abaixo. -->
     <link rel="preconnect" href="https://img.sleevu.app">
-    <link rel="preconnect" href="https://tcgplayer-cdn.tcgplayer.com">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <!-- Duas tags com media: o primeiro paint ja acerta a barra do navegador
@@ -195,7 +203,7 @@
                 <li data-game-accent="pokemon"><a href="/games/pokemon/base-set/charizard-4-102"><img src="https://img.sleevu.app/assets.tcgdex.net/en/base/base1/4/high.png@300.webp" width="300" height="419" alt="" loading="lazy" decoding="async"><span class="lp-cel-carta"><b>Charizard</b><small>Pokémon · Base Set</small></span><em class="sobe" aria-hidden="true" data-lp-pct="3.1">+3,1%</em></a></li>
                 <li data-game-accent="ygo"><a href="/games/yu-gi-oh/legend-of-blue-eyes-white-dragon-worldwide-english/blue-eyes-white-dragon-lob-en001"><img src="https://img.sleevu.app/tcgplayer-cdn.tcgplayer.com/product/476160_in_1000x1000.jpg@300.webp" width="300" height="419" alt="" loading="lazy" decoding="async"><span class="lp-cel-carta"><b>Blue-Eyes White Dragon</b><small>Yu-Gi-Oh! · LOB</small></span><em class="desce" aria-hidden="true" data-lp-pct="-1.2">−1,2%</em></a></li>
                 <li data-game-accent="lorcana"><a href="/games/disney-lorcana/the-first-chapter/elsa-spirit-of-winter-207-216"><img src="https://img.sleevu.app/cards.lorcast.io/card/digital/large/crd_cbc18e77d7ec4d50bf19650a9a559686.avif@300.webp" width="300" height="419" alt="" loading="lazy" decoding="async"><span class="lp-cel-carta"><b>Elsa</b><small>Lorcana · Enchanted</small></span><em class="sobe" aria-hidden="true" data-lp-pct="2.4">+2,4%</em></a></li>
-                <li data-game-accent="naruto"><a href="/games/naruto-card-game-2002/nrt-promo/naruto-uzumaki-foil-pr-1-r-jp"><img src="assets/cards/naruto/nrt-PRN-001R.webp" width="300" height="419" alt="" loading="lazy" decoding="async"><span class="lp-cel-carta"><b>Naruto Uzumaki</b><small>Naruto · 2002</small></span><em class="sobe" aria-hidden="true" data-lp-pct="5.0">+5,0%</em></a></li>
+                <li data-game-accent="naruto"><a href="/games/naruto-card-game-2002/nrt-promo/naruto-uzumaki-foil-pr-1-r-jp"><img src="assets/cards/naruto/nrt-PRN-001R-v2.webp" width="300" height="419" alt="" loading="lazy" decoding="async"><span class="lp-cel-carta"><b>Naruto Uzumaki</b><small>Naruto · 2002</small></span><em class="sobe" aria-hidden="true" data-lp-pct="5.0">+5,0%</em></a></li>
               </ul>
             </div>
           </div>
@@ -220,20 +228,27 @@
              Arena, 13º jogo: +6.485 cartas e +72 sets. Em 2026-10-01, com o Weiß
              Schwarz (21º jogo, +31.209 cartas e +169 sets), o recontado deu
              ~320 mil cartas e ~2.880 sets (régua do lint-catalog + Pokémon de
-             produção): 300.000+ e 2.800+. Ao recontar: soma dos
+             produção): 300.000+ e 2.800+. Em 2026-11-25, com 49 jogos
+             (Vanguard, Duel Masters, Shadowverse, as linhas do Naruto…), o
+             lint-catalog deu 446.114 cartas e 4.294 sets: 440.000+ e
+             4.200+ (arredondado pra baixo, pro "+" ser verdade). O mais
+             antigo segue sendo o Carddass de 1988. Ao recontar: soma dos
              lint-catalog + manifest do Pokémon em produção — e mude também o
              og-image (scripts/og/og-image.html) e o KIT_CATALOGO do kit de
              parceiros (src/admin.js); o tests/admin-charts.test.mjs cobra. -->
-        <div class="lp-stat"><strong>300.000+</strong><span data-i18n="home.lp.statCards">cartas catalogadas</span></div>
-        <div class="lp-stat"><strong>47</strong><span data-i18n="home.lp.statGames">jogos — modernos e vintage</span></div>
-        <div class="lp-stat"><strong>2.800+</strong><span data-i18n="home.lp.statSets">sets, de 1988 a hoje</span></div>
+        <div class="lp-stat"><strong>440.000+</strong><span data-i18n="home.lp.statCards">cartas catalogadas</span></div>
+        <div class="lp-stat"><strong>50</strong><span data-i18n="home.lp.statGames">jogos — modernos e vintage</span></div>
+        <div class="lp-stat"><strong>4.200+</strong><span data-i18n="home.lp.statSets">sets, de 1988 a hoje</span></div>
         <div class="lp-stat"><strong>R$ · $ · €</strong><span data-i18n="home.lp.statPrices">preços BR, EUA e Europa</span></div>
       </section>
 
-      <!-- JOGOS: a parede de logos no lugar do parágrafo que listava os nomes.
-           Mesma lista, ordem e logos do hub.html (os modernos e as linhas
-           vintage que têm logo); cada cápsula abre a tela de Sets do jogo
-           (/games/<jogo>). Jogo novo entra AQUI e no hub. -->
+      <!-- JOGOS: vitrine de logos, não o catálogo inteiro. Eram os 27 modernos
+           e as 14 linhas vintage (a parede crescia a cada jogo novo e empurrava
+           o resto da home); desde 2026-11-19 são 2 fileiras por bloco, e a
+           última cápsula é o "Ver outros", que leva à página de Jogos (hub) ou
+           ao acervo Vintage. Os modernos em 4 por fileira: os 7 primeiros do
+           hub.html, na mesma ordem. Jogo novo entra no hub; aqui só se ele
+           entrar entre os 7 primeiros. -->
       <section class="lp-secao lp-jogos">
         <div class="lp-cab">
           <h2 data-i18n="home.lp.gamesTitle">Um app, todos os seus jogos</h2>
@@ -247,44 +262,26 @@
           <li data-game-accent="gundam"><a href="/games/gundam-card-game"><img src="assets/games/game_gundam-v2.webp" alt="Gundam Card Game" loading="lazy" decoding="async"></a></li>
           <li data-game-accent="riftbound"><a href="/games/riftbound"><img src="assets/games/game_riftbound-v2.webp" alt="Riftbound" loading="lazy" decoding="async"></a></li>
           <li data-game-accent="ygo"><a href="/games/yu-gi-oh"><img src="assets/games/game_ygo-v2.webp" alt="Yu-Gi-Oh!" loading="lazy" decoding="async"></a></li>
-          <li data-game-accent="lorcana"><a href="/games/disney-lorcana"><img src="assets/games/game_lorcana-v2.webp" alt="Disney Lorcana" loading="lazy" decoding="async"></a></li>
-          <li data-game-accent="unionarena"><a href="/games/union-arena"><img src="assets/games/game_unionarena-v2.webp" alt="Union Arena" loading="lazy" decoding="async"></a></li>
-          <li data-game-accent="dbfw"><a href="/games/dragon-ball-fusion-world"><img src="assets/games/game_dbfw-v2.webp" alt="Dragon Ball Fusion World" loading="lazy" decoding="async"></a></li>
-          <li data-game-accent="dbs"><a href="/games/dragon-ball-super-card-game"><img src="assets/games/game_dbs.webp" alt="Dragon Ball Super Card Game Masters" loading="lazy" decoding="async"></a></li>
-          <li data-game-accent="cyberpunk"><a href="/games/cyberpunk-tcg"><img src="assets/games/game_cyberpunk.webp" alt="Cyberpunk TCG" loading="lazy" decoding="async"></a></li>
-          <li data-game-accent="swu"><a href="/games/star-wars-unlimited"><img src="assets/games/game_swu-v2.webp" alt="Star Wars: Unlimited" loading="lazy" decoding="async"></a></li>
-          <li data-game-accent="fab"><a href="/games/flesh-and-blood"><img src="assets/games/game_fab.webp" alt="Flesh and Blood" loading="lazy" decoding="async"></a></li>
-          <li data-game-accent="digimon"><a href="/games/digimon-card-game"><img src="assets/games/game_digimon-v2.webp" alt="Digimon Card Game" loading="lazy" decoding="async"></a></li>
-          <li data-game-accent="fftcg"><a href="/games/final-fantasy-tcg"><img src="assets/games/game_fftcg.webp" alt="Final Fantasy Trading Card Game" loading="lazy" decoding="async"></a></li>
-          <li data-game-accent="vanguard"><a href="/games/cardfight-vanguard"><img src="assets/games/game_vanguard.webp" alt="Cardfight!! Vanguard" loading="lazy" decoding="async"></a></li>
-          <li data-game-accent="duelmasters"><a href="/games/duel-masters"><img src="assets/games/game_duelmasters-v2.webp" alt="Duel Masters" loading="lazy" decoding="async"></a></li>
-          <li data-game-accent="weiss"><a href="/games/weiss-schwarz"><img src="assets/games/game_weiss.webp" alt="Weiß Schwarz" loading="lazy" decoding="async"></a></li>
-          <li data-game-accent="palworld"><a href="/games/palworld-official-card-game"><img src="assets/games/game_palworld.webp" alt="Palworld Official Card Game" loading="lazy" decoding="async"></a></li>
-          <li data-game-accent="godzilla"><a href="/games/godzilla-card-game"><img src="assets/games/game_godzilla.webp" alt="Godzilla Card Game" loading="lazy" decoding="async"></a></li>
-          <li data-game-accent="sorcery"><a href="/games/sorcery-contested-realm"><img src="assets/games/game_sorcery-v2.webp" alt="Sorcery: Contested Realm" loading="lazy" decoding="async"></a></li>
-          <li data-game-accent="grandarchive"><a href="/games/grand-archive"><img src="assets/games/game_grandarchive-v2.webp" alt="Grand Archive TCG" loading="lazy" decoding="async"></a></li>
-          <li data-game-accent="hololive"><a href="/games/hololive-official-card-game"><img src="assets/games/game_hololive.webp" alt="hololive Official Card Game" loading="lazy" decoding="async"></a></li>
-          <li data-game-accent="shadowverse"><a href="/games/shadowverse-evolve"><img src="assets/games/game_shadowverse-v2.webp" alt="Shadowverse: Evolve" loading="lazy" decoding="async"></a></li>
-          <li data-game-accent="narutomythos"><a href="/games/naruto-mythos-tcg"><img src="assets/games/game_narutomythos.webp" alt="Naruto Mythos TCG" loading="lazy" decoding="async"></a></li>
-          <li data-game-accent="narutokayou"><a href="/games/naruto-kayou"><img src="assets/games/game_narutokayou.webp" alt="Naruto Kayou" loading="lazy" decoding="async"></a></li>
+          <li class="lp-logo-mais"><a href="hub"><span data-i18n="home.lp.gamesMore">Ver outros</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></li>
         </ul>
-        <!-- Vintage: mesma ordem cronológica do hub. O ano não se traduz. -->
+        <!-- Vintage: 5 por fileira desde 2026-11-20 (pedido do Fernando): a
+             cápsula menor assenta melhor os logos antigos e deixa o destaque
+             com os modernos, que seguem em 4 e maiores. São 9 linhas + o "Ver
+             outros": as 7 primeiras e a ordem são escolha do Fernando
+             (2026-11-19), não a cronologia do hub; Saint Seiya e Senhor dos
+             Anéis fecham cada fileira (a 5ª cápsula). O ano não se traduz. -->
         <h3 class="lp-logos-rotulo" data-i18n="hub.vintage">Vintage</h3>
         <ul class="lp-logos lp-logos-vintage">
           <li data-game-accent="gcd"><a href="/games/gundam-carddass"><img src="assets/games/game_gcd-v2.webp" alt="Gundam Carddass" loading="lazy" decoding="async"></a><span class="lp-logo-ano">1988–1997</span></li>
           <li data-game-accent="dbc"><a href="/games/dragon-ball-carddass"><img src="assets/games/game_dbc-v3.webp" alt="Dragon Ball Carddass" loading="lazy" decoding="async"></a><span class="lp-logo-ano">1988–1997</span></li>
-          <li data-game-accent="cdm"><a href="/games/carddass-masters"><img src="assets/games/game_cdm-v2.webp" alt="Carddass Masters" loading="lazy" decoding="async"></a><span class="lp-logo-ano">1996–2011</span></li>
-          <li data-game-accent="hxh"><a href="/games/hunter-x-hunter-carddass"><img src="assets/games/game_hxh-v2.webp" alt="HUNTER×HUNTER Carddass Hyper Battle" loading="lazy" decoding="async"></a><span class="lp-logo-ano">1999–2001</span></li>
           <li data-game-accent="onepiece"><a href="/games/one-piece-carddass"><img src="assets/games/game_onepiece_carddass-v2.webp" alt="One Piece Carddass Hyper Battle" loading="lazy" decoding="async"></a><span class="lp-logo-ano">1999–2002</span></li>
-          <li data-game-accent="dbz"><a href="/games/dragon-ball-z-ccg"><img src="assets/games/game_dbz-v2.webp" alt="Dragon Ball Z Collectible Card Game" loading="lazy" decoding="async"></a><span class="lp-logo-ano">2000–2006</span></li>
+          <li data-game-accent="naruto"><a href="/games/naruto-card-game-2002"><img src="assets/games/game_naruto_vintage.webp" alt="Naruto Card Game" loading="lazy" decoding="async"></a><span class="lp-logo-ano">2002–2006</span></li>
+          <li data-game-accent="seiya"><a href="/games/saint-seiya-carddass"><img src="assets/games/game_seiya-v2.webp" alt="Saint Seiya Carddass" loading="lazy" decoding="async"></a><span class="lp-logo-ano">1988–2023</span></li>
+          <li data-game-accent="naruto"><a href="/games/naruto-data-carddass"><img src="assets/games/game_naruto_datacarddass.webp" alt="Naruto Narutimate Card Battle (Data Carddass)" loading="lazy" decoding="async"></a><span class="lp-logo-ano">2005–2010</span></li>
+          <li data-game-accent="wow"><a href="/games/world-of-warcraft-tcg"><img src="assets/games/game_wow.webp" alt="World of Warcraft Trading Card Game" loading="lazy" decoding="async"></a><span class="lp-logo-ano">2006–2013</span></li>
           <li data-game-accent="harrypotter"><a href="/games/harry-potter-tcg"><img src="assets/games/game_harrypotter.webp" alt="Harry Potter Trading Card Game" loading="lazy" decoding="async"></a><span class="lp-logo-ano">2001–2002</span></li>
           <li data-game-accent="lotr"><a href="/games/lord-of-the-rings-tcg"><img src="assets/games/game_lotr-v2.webp" alt="The Lord of the Rings TCG" loading="lazy" decoding="async"></a><span class="lp-logo-ano">2001–2007</span></li>
-          <li data-game-accent="onepiece"><a href="/games/one-piece-card-game-2002"><img src="assets/games/game_onepiece_2002-v2.webp" alt="One Piece Card Game (classic)" loading="lazy" decoding="async"></a><span class="lp-logo-ano">2002–2005</span></li>
-          <li data-game-accent="naruto"><a href="/games/naruto-card-game-2002"><img src="assets/games/game_naruto_vintage.webp" alt="Naruto Card Game" loading="lazy" decoding="async"></a><span class="lp-logo-ano">2002–2006</span></li>
-          <li data-game-accent="naruto"><a href="/games/naruto-data-carddass"><img src="assets/games/game_naruto_datacarddass.webp" alt="Naruto Narutimate Card Battle (Data Carddass)" loading="lazy" decoding="async"></a><span class="lp-logo-ano">2005–2010</span></li>
-          <li data-game-accent="naruto"><a href="/games/naruto-ccg"><img src="assets/games/game_naruto_ccg-v3.webp" alt="Naruto Collectible Card Game" loading="lazy" decoding="async"></a><span class="lp-logo-ano">2006–2013</span></li>
-          <li data-game-accent="wow"><a href="/games/world-of-warcraft-tcg"><img src="assets/games/game_wow.webp" alt="World of Warcraft Trading Card Game" loading="lazy" decoding="async"></a><span class="lp-logo-ano">2006–2013</span></li>
-          <li data-game-accent="mbc"><a href="/games/miracle-battle-carddass"><img src="assets/games/game_mbc-v2.webp" alt="Miracle Battle Carddass" loading="lazy" decoding="async"></a><span class="lp-logo-ano">2009–2014</span></li>
+          <li class="lp-logo-mais"><a href="vintage"><span data-i18n="home.lp.gamesMore">Ver outros</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></li>
         </ul>
         <p class="lp-jogos-foot" data-i18n="hub.moreSoon">Mais jogos em breve</p>
       </section>
@@ -470,7 +467,7 @@
     </main>
 
     <script defer src="src/i18n.js"></script>
-    <script defer src="src/shared.js"></script>
+    <script defer src="src/shared.js" fetchpriority="high"></script>
     <script defer src="src/home.js"></script>
   </body>
 </html>

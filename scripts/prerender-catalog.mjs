@@ -28,7 +28,8 @@ import { cardCode } from "./lib/card-code.mjs";
 // nome de deck com "</script>" fechava o bloco e injetava HTML no <head> (ver
 // o porquê em scripts/lib/json-ld.mjs; tests/json-ld.test.mjs confere).
 import { jsonLdSeguro } from "./lib/json-ld.mjs";
-import { montaSitemaps, enderecosDoPost } from "./lib/sitemap.mjs";
+import { montaSitemaps, enderecosDoPost, paresDaHome } from "./lib/sitemap.mjs";
+import { CAMINHO_EN } from "../functions/_lib/home-en.js";
 // Endereço de cada jogo (/games/<url>) e o nome de cada carta no endereço:
 // moram em functions/_lib porque a borda usa a mesma régua (ver lá).
 import { JOGOS_URL, jogoDaUrl } from "../functions/_lib/jogos.js";
@@ -46,7 +47,7 @@ import { ESTILO_DO_CABECALHO, cabecalhoEstatico } from "../functions/_lib/cabeca
 // Textos e réguas da página de set (título, data, uma carta por número): a
 // página pt é a tela do app decorada NA BORDA (functions/games/) e a -en sai
 // daqui, então os dois lados leem o mesmo módulo.
-import { SET_L10N, cardsForLang } from "../functions/_lib/pagina-set.js";
+import { SET_L10N, cardsForLang, nomeDoSetNoTitulo } from "../functions/_lib/pagina-set.js";
 import { imagemDePrevia } from "../functions/_lib/pagina-carta.js";
 
 const ORIGIN = "https://sleevu.app";
@@ -105,6 +106,8 @@ const GAMES = [
   { slug: "duelmasters", label: "Duel Masters" },
   { slug: "narutomythos", label: "Naruto Mythos TCG" },
   { slug: "narutokayou", label: "Naruto Kayou" },
+  { slug: "herorush", label: "Marvel Hero Rush" },
+  { slug: "ikorr", label: "Rush of Ikorr" },
   { slug: "mbc", label: "Miracle Battle Carddass" },
   { slug: "cdm", label: "Carddass Masters" },
   { slug: "gcd", label: "Gundam Carddass" },
@@ -112,6 +115,7 @@ const GAMES = [
   { slug: "seiya", label: "Saint Seiya Carddass" },
   { slug: "seiyatc", label: "Saint Seiya Trading Collection" },
   { slug: "seiyacr", label: "Saint Seiya Crusade" },
+  { slug: "fma", label: "Fullmetal Alchemist Carddass" },
   { slug: "pcd", label: "Pokémon Carddass" },
   { slug: "narutoboruto", label: "Naruto Boruto Card Game" },
   { slug: "narutotc", label: "Naruto Trading Cards" }
@@ -322,7 +326,7 @@ function setPageHtml(page, canonical, otherSets, lang) {
   const cards = cardsForLang(page.cards, isEn ? "en" : "pt");
   const total = rep.setTotal || cards.length;
   const dateHuman = L.fmtDate(rep.setReleaseDate);
-  const title = L.title(name, gameLabel);
+  const title = L.title(nomeDoSetNoTitulo(name, rep, jogoDaUrl(page.url)), gameLabel);
   const desc = L.desc(cards.length, name, gameLabel, dateHuman);
   const ogImage = imagemDePrevia(rep.setLogo) || `${ORIGIN}/og-image.png`;
   const baseDoJogo = `/games/${page.url}`;
@@ -364,8 +368,12 @@ function setPageHtml(page, canonical, otherSets, lang) {
     }
   };
   // Trilha Jogos > jogo > set: o Google troca a URL crua do resultado por ela.
+  // Na variante em inglês o 1º nível é o /hub (2026-11-22): o /games é uma
+  // página estática SÓ em português (paginaDosJogos), e o "Games" em inglês
+  // levava quem lê em inglês pra ela. O /hub o cliente traduz. O link visível
+  // e o JSON-LD saem desta mesma lista, então dizem o mesmo.
   const trilha = [
-    { nome: isEn ? "Games" : "Jogos", url: `${ORIGIN}/games` },
+    { nome: isEn ? "Games" : "Jogos", url: `${ORIGIN}${isEn ? "/hub" : "/games"}` },
     { nome: gameLabel, url: `${ORIGIN}${baseDoJogo}` },
     { nome: name, url: canonical }
   ];
@@ -636,7 +644,10 @@ function buildSitemaps(setPages, deckPages, artistPages, blogPosts) {
     }
   }
   return montaSitemaps(ORIGIN, [
-    ["sitemap-pages.xml", STATIC_URLS.filter((p) => p !== "/blog" || (blogPosts || []).length).map((p) => ORIGIN + p)],
+    // A home e a home em inglês (/en/, functions/en.js) vão juntas, cada uma com
+    // o hreflang das duas; as outras páginas são só a URL.
+    ["sitemap-pages.xml", STATIC_URLS.filter((p) => p !== "/blog" || (blogPosts || []).length)
+      .flatMap((p) => (p === "/" ? paresDaHome(ORIGIN, CAMINHO_EN) : [ORIGIN + p]))],
     ["sitemap-games.xml", jogos.map((url) => `${ORIGIN}/games/${url}`)],
     ["sitemap-sets.xml", setPages.map((s) => `${ORIGIN}/games/${s.url}/${s.slug}`)],
     ["sitemap-sets-en.xml", setPages.map((s) => `${ORIGIN}/games/${s.url}/${s.slug}-en`)],
@@ -671,7 +682,9 @@ async function fetchBlogPosts() {
     return r.ok ? r.json() : null;
   };
   try {
-    const lista = (await pede("slug,lang,versoes,updated_at")) || (await pede("slug,updated_at")) || [];
+    // title e excerpt (2026-11-19) não vão pro sitemap: são do /llms.txt, que
+    // lista os posts (ver o blog.json no main).
+    const lista = (await pede("slug,title,excerpt,lang,versoes,updated_at")) || (await pede("slug,title,excerpt,updated_at")) || [];
     return Array.isArray(lista) ? lista.filter((p) => p && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(String(p.slug || ""))) : [];
   } catch { return []; }
 }
@@ -691,7 +704,7 @@ const DECK_GAME_LABELS = {
   magic: "Magic: The Gathering", fab: "Flesh and Blood", gundam: "Gundam Card Game", swu: "Star Wars: Unlimited", cyberpunk: "Cyberpunk TCG", sorcery: "Sorcery: Contested Realm",
   dbfw: "Dragon Ball Fusion World", dbs: "Dragon Ball Super Card Game Masters", ygo: "Yu-Gi-Oh!", digimon: "Digimon Card Game",
   riftbound: "Riftbound", unionarena: "Union Arena", narutocg: "Naruto Card Game (2027)", naruto: "Naruto Card Game",
-  hxh: "Hunter × Hunter", dbc: "Dragon Ball Carddass", dbsb: "Dragon Ball Super Battle", dbva: "Dragon Ball Visual Adventure", dbbw: "Dragon Ball Super Barcode Wars", dbz: "Dragon Ball Z CCG", wow: "World of Warcraft TCG", lotr: "The Lord of the Rings TCG", harrypotter: "Harry Potter TCG", weiss: "Weiß Schwarz", godzilla: "Godzilla Card Game", palworld: "Palworld Official Card Game", fftcg: "Final Fantasy TCG", grandarchive: "Grand Archive TCG", hololive: "hololive Official Card Game", shadowverse: "Shadowverse: Evolve", vanguard: "Cardfight!! Vanguard", duelmasters: "Duel Masters", narutomythos: "Naruto Mythos TCG", narutokayou: "Naruto Kayou", mbc: "Miracle Battle Carddass", cdm: "Carddass Masters", gcd: "Gundam Carddass", gw: "Gundam War", seiya: "Saint Seiya Carddass", seiyatc: "Saint Seiya Trading Collection", seiyacr: "Saint Seiya Crusade", pcd: "Pokémon Carddass", narutoboruto: "Naruto Boruto Card Game", narutotc: "Naruto Trading Cards"
+  hxh: "Hunter × Hunter", dbc: "Dragon Ball Carddass", dbsb: "Dragon Ball Super Battle", dbva: "Dragon Ball Visual Adventure", dbbw: "Dragon Ball Super Barcode Wars", dbz: "Dragon Ball Z CCG", wow: "World of Warcraft TCG", lotr: "The Lord of the Rings TCG", harrypotter: "Harry Potter TCG", weiss: "Weiß Schwarz", godzilla: "Godzilla Card Game", palworld: "Palworld Official Card Game", fftcg: "Final Fantasy TCG", grandarchive: "Grand Archive TCG", hololive: "hololive Official Card Game", shadowverse: "Shadowverse: Evolve", vanguard: "Cardfight!! Vanguard", duelmasters: "Duel Masters", narutomythos: "Naruto Mythos TCG", narutokayou: "Naruto Kayou", herorush: "Marvel Hero Rush", ikorr: "Rush of Ikorr", mbc: "Miracle Battle Carddass", cdm: "Carddass Masters", gcd: "Gundam Carddass", gw: "Gundam War", seiya: "Saint Seiya Carddass", seiyatc: "Saint Seiya Trading Collection", seiyacr: "Saint Seiya Crusade", pcd: "Pokémon Carddass", narutoboruto: "Naruto Boruto Card Game", narutotc: "Naruto Trading Cards", fma: "Fullmetal Alchemist Carddass"
 };
 
 async function fetchPublicDecks() {
@@ -1376,6 +1389,14 @@ async function main() {
   writeFileSync(join(MAPAS_DIR, "decks.json"), JSON.stringify(deckPages.map((d) => [d.slug, d.nome, d.jogo]).sort(porNome)));
 
   const blogPosts = await fetchBlogPosts();
+  // Os posts publicados, pro /llms.txt (2026-11-19). O seo-estatico.mjs roda
+  // logo depois deste passo e não vai à rede: lê daqui o título e o resumo de
+  // cada post (e os das traduções, em `versoes`). Medido em 19/11, dia do
+  // primeiro post: o llms.txt listava os 52 jogos e nenhuma linha do blog.
+  // Regravado a cada build; com o Supabase fora fica [], como o sitemap.
+  writeFileSync(join(MAPAS_DIR, "blog.json"), JSON.stringify(blogPosts.map((p) => ({
+    slug: p.slug, lang: p.lang || "", title: p.title || "", excerpt: p.excerpt || "", versoes: p.versoes || {}
+  }))));
   // Os sitemap-*.xml de uma rodada anterior saem antes: tipo que ficou sem
   // página não pode deixar arquivo órfão fora do índice.
   for (const f of readdirSync(".")) if (/^sitemap-[a-z0-9-]+\.xml$/.test(f)) rmSync(f);

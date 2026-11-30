@@ -6,9 +6,10 @@
   // do jogo como stand-in do logo de set.)
   // Logo do jogo (assets/games/game_<slug>.webp): usado como stand-in do logo de
   // set quando o set não tem um próprio, e como último fallback quando o logo do
-  // set quebra. "" pros jogos sem arquivo de logo (jump/unionarena) — aí cai no
-  // texto. Entrou o arquivo em assets/games/? Basta preencher aqui e pôr o <img>
-  // no tile do hub.html (o hub revela o logo sozinho quando ele carrega).
+  // set quebra. Jogo sem arquivo de logo leva "" ou fica fora do mapa (é o
+  // caso do jump, que ainda não tem catálogo) — aí cai no texto. Entrou o
+  // arquivo em assets/games/? Basta preencher aqui e pôr o <img> no tile do
+  // hub.html (o hub revela o logo sozinho quando ele carrega).
   // Os -v2 são os mesmos logos sem o véu de alfa e sem padding interno (ver
   // assets/games/README.md) — nome novo porque /assets/* é immutable.
   const GAME_LOGO = {
@@ -16,8 +17,8 @@
     magic: "game_magic-v2.webp", fab: "game_fab.webp", gundam: "game_gundam-v2.webp", swu: "game_swu-v2.webp", cyberpunk: "game_cyberpunk.webp", sorcery: "game_sorcery-v2.webp", dbfw: "game_dbfw-v2.webp", dbs: "game_dbs.webp",
     ygo: "game_ygo-v2.webp", digimon: "game_digimon-v2.webp", riftbound: "game_riftbound-v2.webp",
     unionarena: "game_unionarena-v2.webp", narutocg: "game_naruto_2027.webp", naruto: "game_naruto-v2.webp", hxh: "game_hxh-v2.webp",
-    dbc: "game_dbc-v3.webp", dbsb: "game_dbsb.webp", dbva: "game_dbva.webp", dbbw: "game_dbbw.webp", wow: "game_wow.webp", lotr: "game_lotr-v2.webp", dbz: "game_dbz-v2.webp", weiss: "game_weiss.webp", godzilla: "game_godzilla.webp", palworld: "game_palworld.webp", fftcg: "game_fftcg.webp", grandarchive: "game_grandarchive-v2.webp", hololive: "game_hololive.webp", shadowverse: "game_shadowverse-v2.webp", vanguard: "game_vanguard.webp", duelmasters: "game_duelmasters-v2.webp", narutomythos: "game_narutomythos.webp", narutokayou: "game_narutokayou.webp", harrypotter: "game_harrypotter.webp",
-    mbc: "game_mbc-v2.webp", seiya: "game_seiya-v2.webp", seiyatc: "game_seiyatc.webp", seiyacr: "game_seiyacr.webp", cdm: "game_cdm-v2.webp", gcd: "game_gcd-v2.webp", gw: "game_gw-v2.webp", narutoboruto: "game_naruto_boruto.webp", narutotc: "game_naruto-v2.webp"
+    dbc: "game_dbc-v3.webp", dbsb: "game_dbsb.webp", dbva: "game_dbva.webp", dbbw: "game_dbbw.webp", wow: "game_wow.webp", lotr: "game_lotr-v2.webp", dbz: "game_dbz-v2.webp", weiss: "game_weiss.webp", godzilla: "game_godzilla.webp", palworld: "game_palworld.webp", herorush: "game_herorush.webp", ikorr: "game_ikorr.webp", fftcg: "game_fftcg.webp", grandarchive: "game_grandarchive-v2.webp", hololive: "game_hololive.webp", shadowverse: "game_shadowverse-v2.webp", vanguard: "game_vanguard.webp", duelmasters: "game_duelmasters-v2.webp", narutomythos: "game_narutomythos.webp", narutokayou: "game_narutokayou.webp", harrypotter: "game_harrypotter.webp",
+    mbc: "game_mbc-v2.webp", seiya: "game_seiya-v2.webp", seiyatc: "game_seiyatc.webp", seiyacr: "game_seiyacr.webp", fma: "game_fma.webp", cdm: "game_cdm-v2.webp", gcd: "game_gcd-v2.webp", gw: "game_gw-v2.webp", narutoboruto: "game_naruto_boruto.webp", narutotc: "game_naruto-v2.webp"
   };
   function gameLogoUrl(game) {
     const f = GAME_LOGO[game];
@@ -97,6 +98,13 @@
     document.querySelectorAll("[data-indice-jogo]").forEach((el) => {
       if (`/games/${el.getAttribute("data-indice-jogo")}` !== telaDoJogo) el.remove();
     });
+    // Título da aba no idioma de quem lê (2026-11-22). A borda escreve o <title>
+    // em português (é o que o robô lê) e põe o inglês e o espanhol em
+    // data-titulo-en/-es; o título não leva data-i18n (o Google rodaria o JS em
+    // português e indexaria o genérico "Sets - Sleevu"), então ninguém o trocava.
+    const tituloDaAba = document.querySelector("title");
+    const tituloNoIdioma = tituloDaAba && tituloDaAba.getAttribute(`data-titulo-${shared.getLanguage()}`);
+    if (tituloNoIdioma) document.title = tituloNoIdioma;
   }
   // "Sobre" do jogo vintage (src/sobre-jogo.js, 2026-11-12): o bloco com a
   // história no topo da tela, no lugar do destaque do "Último set". A borda já
@@ -347,11 +355,13 @@
     const head = document.querySelector(".page-head");
     const h1 = head && head.querySelector("h1");
     if (!h1) return;
-    h1.removeAttribute("data-i18n");
-    h1.textContent = serieDisplayName(serieParam);
+    // Só o título: o nome do jogo (.h1-jogo) fica na frente, como na lista.
+    const titulo = h1.querySelector(".h1-titulo") || h1;
+    titulo.removeAttribute("data-i18n");
+    titulo.textContent = serieDisplayName(serieParam);
     // Desktop: "Jogos › Pokémon › Scarlet & Violet" no lugar do "← Sets", que
     // fica só pro celular (o CSS esconde um ou outro).
-    trilhaDoJogo(h1.textContent);
+    trilhaDoJogo(titulo.textContent);
     if (!head.querySelector(".serie-back")) {
       const back = document.createElement("a");
       back.className = "serie-back";
@@ -374,8 +384,9 @@
     const head = document.querySelector(".page-head");
     const h1 = head && head.querySelector("h1");
     if (!h1) return;
-    h1.removeAttribute("data-i18n");
-    h1.innerHTML = `${escapeHtml(t(lineDef.titleKey))} <span class="line-tag">${escapeHtml(t(lineDef.tagKey || "hub.vintageTagShort"))}</span>`;
+    const titulo = h1.querySelector(".h1-titulo") || h1;
+    titulo.removeAttribute("data-i18n");
+    titulo.innerHTML = `${escapeHtml(t(lineDef.titleKey))} <span class="line-tag">${escapeHtml(t(lineDef.tagKey || "hub.vintageTagShort"))}</span>`;
     trilhaDoJogo(t(lineDef.titleKey));
     if (!head.querySelector(".serie-back")) {
       const back = document.createElement("a");
@@ -958,12 +969,16 @@
   // Soma de preço do manifest (por moeda de ORIGEM) convertida pra moeda atual.
   // Sem câmbio, convertMoney devolve null e a parcela fica de fora — mesmo
   // comportamento do cardValue carta a carta.
+  // Em dólar e euro a ordem das fontes é outra (USD > EUR > MYP, ver cardValue):
+  // o build grava essa segunda soma em `vx`, só no set em que ela difere. Sem
+  // `vx` (manifest de antes dele, ou set igual nas duas réguas) vale vb/vu/ve.
   function entryRefValue(entry) {
     const cur = shared.getCurrency();
+    const src = (cur !== "BRL" && entry.vx) || entry;
     let total = 0;
     [["vb", "BRL"], ["vu", "USD"], ["ve", "EUR"]].forEach(([field, from]) => {
-      if (!entry[field]) return;
-      const value = shared.convertMoney(entry[field], from, cur);
+      if (!src[field]) return;
+      const value = shared.convertMoney(src[field], from, cur);
       if (value != null) total += value;
     });
     return total;
@@ -1415,7 +1430,8 @@
       : "";
     // Set sem logo próprio: usa o logo do JOGO no lugar do texto (e, quando o
     // set tem logo, o do jogo vira o último fallback se ele quebrar). Jogo sem
-    // arquivo de logo (fab/jump) cai no placeholder de texto, como antes.
+    // arquivo de logo (entrada vazia ou ausente no GAME_LOGO) cai no
+    // placeholder de texto, como antes.
     // Sem logo próprio -> NOME DO SET como título preto sobre o chip claro.
     // Antes caía no logo do JOGO, e aí todo set de Gundam/YGO/Digimon ficava
     // com a mesma figura: a tela virava uma parede de tiles idênticos, sem nada
@@ -1571,7 +1587,7 @@
   }
 
   function toSetItem(group) {
-    const sortedCards = group.cards.slice().sort((a, b) => shared.compareCardNumbers(a.number, b.number));
+    const sortedCards = group.cards.slice().sort(shared.compareCardOrder);
     const sample = sortedCards[0] || {};
     const serieId = sample.setSerieId || deriveSerieId(sample.setId);
     // Chave do memo = EDIÇÃO (setId + região), não o nome: com sets homônimos o
@@ -1702,6 +1718,7 @@
       seiya: groupSeiyaSets,
       seiyatc: (raizes) => groupSetsByYear(raizes, true),
       seiyacr: (raizes) => groupSetsByYear(raizes, true),
+      fma: groupFmaSets,
       // Pokémon Carddass: por ano, do mais antigo pro mais novo (1996: Partes
       // 1 e 2; 1997: Partes 3 e 4), como checklist.
       pcd: (raizes) => groupSetsByYear(raizes, true),
@@ -2141,6 +2158,18 @@
       extra: /^(E?CP|SP|PCS|GFB)\d+$/,
       deck: /^(C?SD|SDD|GFD|SS)\d+$/
     },
+    // Marvel Hero Rush (19/11/2026): cabe na mesma forma. O setId é
+    // "mhr-<código do produto>": BP é o booster numerado; SP (Special Pack,
+    // "Era of Spiders") e LP (Lite Pack), os boosters extras; SD, os Starter
+    // Decks. O Event Pack (EB) vai pra "Cartas de evento" pelo CÓDIGO
+    // (`event`): o nome dele não tem as palavras do EVENTO_BANDAI. Promotion
+    // Pack (PB) e Treasure Booster (TB) caem nas promos.
+    herorush: { main: /^MHR-BP\d+$/, extra: /^MHR-(SP|LP)\d+$/, deck: /^MHR-SD\d+$/, event: /^MHR-EB\d+$/ },
+    // Rush of Ikorr (22/11/2026): o setId é o código que a carta imprime, de
+    // três letras (ROI, RMB, RLS, REJ), e cada um é um "Act/Part" do booster.
+    // Os starters não são set à parte (as cartas deles moram no ROI); as
+    // promos (RIPC) caem no resto.
+    ikorr: { main: /^R[A-Z]{2}$/, extra: /^$/, deck: /^$/ },
     grandarchive: {
       main: /^(?!EVP|KSP|GSC|SLC|SLM|SHD)[A-Z]{3}(1E|-1ST)?$/,
       extra: /-ALTER$|^[A-Z]{3}(AE|DP|PD|P|G)$/,
@@ -2164,6 +2193,8 @@
     const secaoDe = (set) => {
       if (EVENTO_BANDAI.test(set.name)) return "event";
       const id = String(set.setId || "").trim().toUpperCase();
+      // `event`: jogo cujo produto de evento se reconhece pelo código, não pelo nome.
+      if (regras.event && regras.event.test(id)) return "event";
       return regras.main.test(id) ? "main" : regras.extra.test(id) ? "extra" : regras.deck.test(id) ? "deck" : "promo";
     };
     const grupos = [
@@ -2452,6 +2483,34 @@
     return items;
   }
 
+  // Fullmetal Alchemist Carddass (22/11/2026): uma seção por produto, o card
+  // game (ALCHEMIC CARD BATTLE, fma-f1…f4) e as placas da Jumbo Carddass
+  // (fma-pl1…pl3), cada uma em ordem de lançamento. O produto sai do setId
+  // (fixado pelo sync-fma.mjs). Dentro da seção do card game o "Alchemic Card
+  // Battle " da frente do nome em inglês sai, como no groupSeiyaSets.
+  function groupFmaSets(setItems) {
+    const PRODUTOS = [["f", "sets.category.fmaAcb", "Alchemic Card Battle "], ["pl", "sets.category.fmaJumbo", ""]];
+    const produtoDe = (set) => (String(set.setId || "").toLowerCase().match(/^fma-([a-z]+)\d+$/) || [])[1] || "";
+    const porData = (a, b) => String(a.releaseDate || "9999").localeCompare(String(b.releaseDate || "9999")) || String(a.setId).localeCompare(String(b.setId), "en", { numeric: true });
+    const items = [];
+    for (const [code, key, prefixo] of PRODUTOS) {
+      const list = setItems.filter((s) => produtoDe(s) === code).sort(porData).map((s) => {
+        const nome = String(s.displayName || "");
+        return prefixo && nome.indexOf(prefixo) === 0 ? Object.assign({}, s, { displayName: nome.slice(prefixo.length), nomeForaDaSecao: nome }) : s;
+      });
+      if (!list.length) continue;
+      items.push(cabecalhoDeSecao(key, list.length));
+      list.forEach((set) => items.push(set));
+    }
+    // Rede de segurança: produto novo no sync sem seção aqui ainda aparece.
+    const rest = setItems.filter((s) => !PRODUTOS.some(([code]) => produtoDe(s) === code)).sort(porData);
+    if (rest.length) {
+      items.push(cabecalhoDeSecao("sets.category.promos", rest.length));
+      rest.forEach((set) => items.push(set));
+    }
+    return items;
+  }
+
   function groupDbcSets(setItems) {
     const idOf = (set) => String(set.setId || "").trim().toLowerCase();
     const SERIES = [["h", "sets.category.dbcHondan", "Hondan "]];
@@ -2532,7 +2591,7 @@
   function groupCdmSets(setItems) {
     // Naruto sem prefixo a tirar: a coleção é a do filme, e "Naruto the Movie
     // 2: …" é o título dele, não a IP na frente do nome do set.
-    const IPS = { eva: ["sets.category.cdmEva", "Neon Genesis Evangelion "], hxh: ["sets.category.cdmHxh", "Hunter × Hunter "], naruto: ["sets.category.cdmNaruto", ""] };
+    const IPS = { eva: ["sets.category.cdmEva", "Neon Genesis Evangelion "], hxh: ["sets.category.cdmHxh", "Hunter × Hunter "], naruto: ["sets.category.cdmNaruto", ""], fma: ["sets.category.cdmFma", "Fullmetal Alchemist "] };
     const ipDe = (set) => (String(set.setId || "").toLowerCase().match(/^cdm-([a-z0-9]+)-/) || [])[1] || "";
     const semIp = (set) => {
       const nome = String(set.displayName || ""), ip = (IPS[ipDe(set)] || [])[1] || "";

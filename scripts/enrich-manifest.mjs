@@ -37,7 +37,7 @@ const RAIZ = new URL("../", import.meta.url);
 const DIRS = [
   "data/", "data/lorcana/", "data/onepiece/", "data/magic/", "data/fab/",
   "data/gundam/", "data/swu/", "data/cyberpunk/", "data/sorcery/", "data/dbfw/", "data/dbs/", "data/ygo/", "data/digimon/", "data/riftbound/",
-  "data/unionarena/", "data/narutocg/", "data/naruto/", "data/hxh/", "data/dbc/", "data/dbsb/", "data/dbva/", "data/dbbw/", "data/dbz/", "data/wow/", "data/lotr/", "data/harrypotter/", "data/weiss/", "data/godzilla/", "data/palworld/", "data/fftcg/", "data/grandarchive/", "data/hololive/", "data/shadowverse/", "data/vanguard/", "data/duelmasters/", "data/narutomythos/", "data/narutokayou/", "data/mbc/", "data/cdm/", "data/gcd/", "data/gw/", "data/seiya/", "data/seiyatc/", "data/seiyacr/", "data/pcd/", "data/narutoboruto/", "data/narutotc/", "data/jump/"
+  "data/unionarena/", "data/narutocg/", "data/naruto/", "data/hxh/", "data/dbc/", "data/dbsb/", "data/dbva/", "data/dbbw/", "data/dbz/", "data/wow/", "data/lotr/", "data/harrypotter/", "data/weiss/", "data/godzilla/", "data/palworld/", "data/fftcg/", "data/grandarchive/", "data/hololive/", "data/shadowverse/", "data/vanguard/", "data/duelmasters/", "data/narutomythos/", "data/narutokayou/", "data/herorush/", "data/ikorr/", "data/mbc/", "data/cdm/", "data/gcd/", "data/gw/", "data/seiya/", "data/seiyatc/", "data/seiyacr/", "data/fma/", "data/pcd/", "data/narutoboruto/", "data/narutotc/", "data/jump/"
 ];
 
 async function leGlobal(caminho, nomeDaVar) {
@@ -87,6 +87,11 @@ for (const dir of DIRS) {
     let cartas;
     try { cartas = JSON.parse(cru); } catch { semChunk.push(entrada.id); vivas.push(entrada); continue; }
     if (!Array.isArray(cartas) || !cartas.length) { semChunk.push(entrada.id); vivas.push(entrada); continue; }
+    // O valor (vb/vu/ve/vn/vx) sai do zero a cada passada: o manifest do cache
+    // do build rápido traz o do build anterior, e Object.assign só SOBREPÕE —
+    // um `vx` que deixou de diferir (o set perdeu o preço MYP) ficaria no
+    // arquivo e o cliente em dólar somaria um valor velho.
+    for (const k of ["vb", "vu", "ve", "vn", "vx"]) delete entrada[k];
     Object.assign(entrada, setManifestMeta(cartas, pricing));
     // Código oficial do set (OP-17, GD05, MEW…) pro selo da tela de Sets. Aqui
     // e não no sync: este passo roda em todo build e vê as cartas, e o código

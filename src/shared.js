@@ -258,30 +258,109 @@
   }
   // Migração one-shot por navegador, refeita quando o build carimba regra nova
   // (a assinatura guardada muda). Varre as chaves "tcg-" do localStorage porque
-  // store novo não pode ficar de fora por esquecimento; o teste de texto antes
-  // do JSON.parse evita reescrever blob grande à toa.
-  (function migrateMergedCardIds() {
-    if (!TEM_ID_MERGES) return;
+  // store novo não pode ficar de fora por esquecimento; o teste de texto (as
+  // `pistas`) antes do JSON.parse evita reescrever blob grande à toa. Serve às
+  // duas migrações: de id (aqui) e de versão (VARIANTES_RENOMEADAS, abaixo).
+  function reescreveGuardado(marca, assinatura, pistas, reescreve) {
     try {
-      const assinatura = ID_MERGES_PREFIXOS.join(",") + "|" + Object.keys(ID_MERGES.c).length;
-      if (localStorage.getItem(ID_MERGES_KEY) === assinatura) return;
+      if (localStorage.getItem(marca) === assinatura) return;
       const chaves = [];
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
-        if (k && k.indexOf("tcg-") === 0 && k !== ID_MERGES_KEY) chaves.push(k);
+        if (k && k.indexOf("tcg-") === 0 && k !== marca) chaves.push(k);
       }
       chaves.forEach((k) => {
         const cru = localStorage.getItem(k);
-        if (!cru || !ID_MERGES_PISTAS.some((pista) => cru.indexOf(pista) >= 0)) return;
+        if (!cru || !pistas.some((pista) => cru.indexOf(pista) >= 0)) return;
         let lido;
         try { lido = JSON.parse(cru); } catch (e) { return; }
-        // A coleção de cada jogo soma as cópias na colisão (ver remapIdsDeep).
-        const r = remapIdsDeep(lido, { somar: /-collection-v3$/.test(k) });
+        const r = reescreve(lido, k);
         if (r.mudou) localStorage.setItem(k, JSON.stringify(r.v));
       });
-      localStorage.setItem(ID_MERGES_KEY, assinatura);
+      localStorage.setItem(marca, assinatura);
     } catch (e) { /* storage bloqueado: ignora */ }
-  })();
+  }
+  // A coleção de cada jogo soma as cópias na colisão (ver remapIdsDeep).
+  if (TEM_ID_MERGES) {
+    reescreveGuardado(ID_MERGES_KEY, ID_MERGES_PREFIXOS.join(",") + "|" + Object.keys(ID_MERGES.c).length,
+      ID_MERGES_PISTAS, (lido, k) => remapIdsDeep(lido, { somar: /-collection-v3$/.test(k) }));
+  }
+
+  // ── Versão renomeada de carta já publicada ────────────────────────────────
+  // Coleção, desejos, custos, vendas, preço-alvo, pastas e listas guardam a
+  // cópia pelo NOME da versão. Quando a lista de versões de uma carta muda, o
+  // que estava no nome antigo fica órfão: entra no "Tenho N" da carta (que soma
+  // tudo o que está guardado), some do resto (Coleção, valor, grade) e nenhuma
+  // tela alcança pra tirar. Foi a PR忍-1-R do Naruto 2002: "Normal" até
+  // 23/11/2026, "Foil" depois (só existe em foil). O Fernando tinha 3 no
+  // Normal, marcou 3 no Foil quando elas sumiram da Coleção, e a carta passou
+  // a dizer "Tenho 6" enquanto o resto do site dizia 3 (24/11).
+  //
+  // Esta tabela leva a versão antiga pra nova em todo store, como o ID_MERGES
+  // faz com o id, no aparelho (uma vez) e no blob que vem da nuvem (sempre).
+  // Diferença deliberada na colisão: quem JÁ tem cópia na versão nova fica com
+  // ela, e a antiga sai, em vez de somar. A nova foi marcada depois que a
+  // antiga tinha sumido de todas as telas: são as mesmas cartas, e somar
+  // dobraria. Sem cópia na nova, a antiga só muda de nome e nada se perde.
+  //
+  // Entrada nova quando a curadoria ou um sync trocar a versão de carta já
+  // publicada; o tests/variantes-renomeadas.test.mjs confere cada uma contra o
+  // catálogo. Fica de fora o import de backup antigo (o de-para de id também
+  // não passa por lá): versão que a carta não tem é descartada na importação.
+  // Sem protótipo (`__proto__: null`): id ou versão vindo do dado guardado
+  // ("constructor", "__proto__") não acha nada herdado na tabela.
+  const VARIANTES_RENOMEADAS = { __proto__: null, "nrt-PRN-001R": { __proto__: null, Normal: "Foil" } };
+  const VARIANTES_RENOMEADAS_KEY = "tcg-collector-variantes-v1";
+  // Versão nova de (carta, versão); "" quando não mudou.
+  function varianteRenomeada(cardId, variant) {
+    const t = VARIANTES_RENOMEADAS[cardId];
+    return (t && t[variant]) || "";
+  }
+  // Reescreve em profundidade sem saber o formato de cada store (a ideia do
+  // remapIdsDeep). A versão aparece de quatro jeitos:
+  //   { "<id>": { Normal: … } }    coleção, preço manual (versão é CHAVE)
+  //   { "<id>": ["Normal"] }       desejos (lista de versões da carta)
+  //   "<id>|Normal", "<id>|Normal|0"   custos, preço-alvo; vendas (por cópia)
+  //   { cardId|id: "<id>", variant|v: "Normal" }   casa de pasta, item de
+  //                                    lista, venda, slab, histórico de vendas
+  // Na colisão vale o que já estava na versão nova (ver acima), em qualquer
+  // ordem de chave. Devolve { v, mudou }.
+  function remapVariantesDeep(valor) {
+    let mudou = false;
+    const troca = (id, versao) => {
+      const nova = varianteRenomeada(id, versao);
+      if (nova) mudou = true;
+      return nova;
+    };
+    const composta = (s) => {
+      const p = s.split("|");
+      const nova = p[1] && troca(p[0], p[1]);
+      return nova ? (p[1] = nova, p.join("|")) : "";
+    };
+    // `carta`: o objeto/lista é o conteúdo de uma carta renomeada, então as
+    // chaves (ou os itens) dele SÃO versões. Id ou versão que não é texto não
+    // casa com a tabela, então não precisa de checagem de tipo.
+    const anda = (v, carta) => {
+      if (typeof v === "string") return (carta ? troca(carta, v) : composta(v)) || v;
+      if (!v || typeof v !== "object") return v;
+      if (Array.isArray(v)) {
+        const lista = v.map((x) => anda(x, carta));
+        return carta ? [...new Set(lista)] : lista;
+      }
+      const out = {};
+      for (const k of Object.keys(v)) {
+        const nova = carta ? troca(carta, k) : composta(k);
+        // Nome antigo não passa por cima do novo que já estava lá.
+        if (nova && nova in out) continue;
+        out[nova || k] = (/^v(ariant)?$/.test(k) && troca(v.cardId || v.id, v[k]))
+          || anda(v[k], !carta && VARIANTES_RENOMEADAS[k] ? k : "");
+      }
+      return out;
+    };
+    return { v: anda(valor, ""), mudou };
+  }
+  // Uma vez por navegador, refeita quando a tabela muda.
+  reescreveGuardado(VARIANTES_RENOMEADAS_KEY, JSON.stringify(VARIANTES_RENOMEADAS), Object.keys(VARIANTES_RENOMEADAS), remapVariantesDeep);
 
   // ── PWA (instalar na tela inicial) ────────────────────────────────────────
   // Captura o prompt de instalação cedo (Android/desktop disparam beforeinstall-
@@ -410,7 +489,12 @@
     firstplacefoil: "First Place Foil", chocobotrackfoil: "Chocobo Track Foil",
     dazzlefoil: "Dazzle Foil", facetfoil: "Facet Foil", cosmicfoil: "Cosmic Foil"
   };
+  // Carddass que grava o brilho como raridade ("Prism"): a versão padrão
+  // dela se chama pelo acabamento (tabela no capsula.js, 2026-11-24). Página
+  // sem o capsula.js mostra a chave, como antes.
   function variantDisplayLabel(card, variant) {
+    const cap = window.TCGCapsula, acab = cap && cap.acabamentoDaRaridade(card, variant);
+    if (acab) return acab;
     if (variant !== "Foil" || !card || !card.treat) return variant;
     for (const tok of String(card.treat).split(";")) {
       if (SPECIAL_FOILS[tok]) return SPECIAL_FOILS[tok];
@@ -1310,12 +1394,23 @@
   // cartas (assets da TCGdex levam o idioma na URL; se a imagem não existir no
   // idioma escolhido, um onerror volta para a URL original do catálogo).
   // ---------------------------------------------------------------------------
+  // Idiomas do navegador na ordem de preferência: é a mesma lista que o
+  // theme.js varre pra escolher o idioma da interface, e daqui sai a REGIÃO
+  // (2026-11-28). O texto em espanhol serve a América Latina inteira (a
+  // tradução evita regionalismos de propósito), mas número e data seguem o
+  // costume de cada país: es-MX escreve 1,234.56 e es-AR/es-ES, 1.234,56.
+  const navTags = [].concat(Array.from(navigator.languages || []), navigator.language || "");
+  const navTag = (re) => navTags.find((c) => re.test(c)) || "";
   const UI_LANGUAGES = [
     { code: "pt", label: "Português (BR)", htmlLang: "pt-BR", locale: "pt-BR" },
     { code: "en", label: "English", htmlLang: "en", locale: "en-US" },
-    // es-ES como locale de FORMATO (datas/números); o texto serve LatAm igual —
-    // a tradução evita regionalismos de propósito.
-    { code: "es", label: "Español", htmlLang: "es", locale: "es-ES" }
+    // Locale de FORMATO (datas/números) = o 1º "es-XX" do navegador; "es" puro,
+    // "es-ES" e quem não tem espanhol na lista (escolheu o idioma na mão) ficam
+    // em es-ES. Tag que o Intl recusa também cai em es-ES, senão o shared.js
+    // inteiro morreria no MONEY_DEC. Data e número saem do MESMO getLocale().
+    { code: "es", label: "Español", htmlLang: "es", locale: (function () {
+      try { return Intl.NumberFormat.supportedLocalesOf(navTag(/^es-/i))[0] || "es-ES"; } catch (e) { return "es-ES"; }
+    })() }
   ];
   const languageStorageKey = "tcg-collector-ui-lang-v1";
   const currentLanguage = (function () {
@@ -1383,10 +1478,14 @@
   // em inglês. Só a exibição muda: todo valor guardado leva a própria moeda
   // (cur) e o histórico é gravado em BRL. Como no idioma, o padrão NÃO é
   // gravado: só a escolha explícita (setCurrency).
+  // Exceção (2026-11-28): português de PORTUGAL (o 1º "pt" do navegador é
+  // pt-PT) abre em euro. Era o único caso em que a moeda padrão não era a do
+  // país nem a do hobby. O texto segue o português do site e o formato de
+  // número segue pt-BR; só a moeda muda. Os outros pt seguem em real.
   const currentCurrency = (function () {
     const saved = localStorage.getItem(currencyStorageKey);
     if (CURRENCIES.includes(saved)) return saved;
-    return currentLanguage === "pt" ? "BRL" : "USD";
+    return currentLanguage === "pt" ? (/^pt-pt$/i.test(navTag(/^pt/i)) ? "EUR" : "BRL") : "USD";
   })();
   function getCurrency() {
     return currentCurrency;
@@ -1537,17 +1636,22 @@
     if (/foil/i.test(variant || "") && ref.uf > 0) return ref.uf;
     return ref.u > 0 ? ref.u : 0;
   }
-  function pickPricingRef(own, base) {
+  // A ordem das fontes segue a moeda (2026-11-28): real = MYP > USD > EUR;
+  // dólar e euro = USD > EUR > MYP (reserva). `brFirst` = a moeda é real.
+  function pickPricingRef(own, base, brFirst = true) {
     if (!own) return base || null;
     if (!base || own === base) return own;
-    const rank = (r) => (r.b && r.b.md > 0 ? 3 : (r.u > 0 ? 2 : (r.e > 0 ? 1 : 0)));
+    const rank = (r) => {
+      const b = r.b && r.b.md > 0, u = r.u > 0, e = r.e > 0;
+      return brFirst ? (b ? 3 : u ? 2 : e ? 1 : 0) : (u ? 3 : e ? 2 : b ? 1 : 0);
+    };
     return rank(base) > rank(own) ? base : own;
   }
   // Entrada de preço que vale pra esta carta (própria × base, pela melhor fonte).
   function pricingRefFor(cardId) {
     const table = window.TCG_PRICING;
     if (!table || !cardId) return null;
-    return pickPricingRef(table[cardId], table[basePricingId(cardId)]);
+    return pickPricingRef(table[cardId], table[basePricingId(cardId)], currentCurrency === "BRL");
   }
 
   function cardValue(card, variant, prices, condition) {
@@ -1578,14 +1682,19 @@
         const v = convertMoney(raw * mult, from, cur);
         return v == null ? null : { value: v, currency: cur, source, estimated: true };
       };
-      // Preço BR (MYP) tem prioridade sobre a referência internacional.
-      if (ref.b && ref.b.md > 0) { const r = byCondition(ref.b.md, "BRL", "myp"); if (r) return r; }
+      // Preço BR (MYP): em real vence a referência internacional; em dólar e
+      // euro é a RESERVA (2026-11-28), pra o valor ser o do mercado que a
+      // pessoa lê (o mesmo dólar do TCGplayer que a página da carta escreve).
+      const myp = () => (ref.b && ref.b.md > 0 ? byCondition(ref.b.md, "BRL", "myp") : null);
+      const brFirst = cur === "BRL";
+      if (brFirst) { const r = myp(); if (r) return r; }
       // Impressão: a variante do tile tem cotação própria em `v` (Pokémon:
       // Normal/Holo/Reverse/1st Edition, ver scripts/lib/pricing.mjs); Foil tem
       // `uf` (Lorcana/One Piece/Magic); senão a principal `u`.
       const usd = usdForVariant(ref, variant);
       if (usd > 0) { const r = byCondition(usd, "USD", "ref"); if (r) return r; }
       if (ref.e > 0) { const r = byCondition(ref.e, "EUR", "ref"); if (r) return r; }
+      if (!brFirst) { const r = myp(); if (r) return r; }
     }
     return { value: 0, currency: cur, source: null, estimated: false };
   }
@@ -2257,8 +2366,12 @@
     sel.hidden = box.hidden || chips.length < 2;
     const ativo = (chips.find((c) => c.getAttribute("aria-pressed") === "true") || chips[0] || { dataset: {} })
       .dataset.gameFilter || "all";
+    // A caixa pode pedir outro rótulo pro "Todos" do select (data-select-all =
+    // chave i18n). No chip ele se explica pela fileira de jogos ao lado; no
+    // dropdown fechado aparece sozinho, e a Coleção pede "Todos os jogos".
+    const rotulo = (c) => c.dataset.gameFilter === "all" && box.dataset.selectAll ? t(box.dataset.selectAll) : c.textContent.trim();
     sel.innerHTML = chips.map((c) =>
-      `<option value="${escapeAttribute(c.dataset.gameFilter)}">${escapeHtml(c.textContent.trim())}</option>`).join("");
+      `<option value="${escapeAttribute(c.dataset.gameFilter)}">${escapeHtml(rotulo(c))}</option>`).join("");
     sel.value = ativo;
   }
   const chipsDe = (box) => [...box.querySelectorAll("[data-game-filter]")];
@@ -3113,14 +3226,17 @@
     const exploreActive = !vintageActive && ["pokedex", "lore", "trainers", "sets", "artists", "cards", "hub"].includes(active);
     // "Meus Decks" é página PESSOAL (entra pelo Dashboard), então acende a
     // Coleção — diferente de "Decks", que é a galeria PÚBLICA e tem item próprio.
-    const collectionActive = ["dashboard", "collection", "wishlist", "binders", "sales", "mydecks", "pastas"].includes(active);
-    // "Mais" (2026-10-01): as ferramentas e o Blog. O Guia de condição e o
+    // O Portfólio também (2026-11-19): saiu do topo e mora no painel da Coleção.
+    const collectionActive = ["dashboard", "collection", "wishlist", "binders", "sales", "mydecks", "pastas", "portfolio"].includes(active);
+    // "Mais" (2026-10-01): as ferramentas. O Guia de condição e o
     // Sleeves moram nele (não na Coleção) desde que viraram ferramentas do
     // site; a Troca veio da Coleção em 2026-10-27, quando deixou de exigir
     // conta e virou página pública como as outras.
     // Endereços em inglês desde 2026-10-01 (pedido do Fernando): /tools,
     // /condition e /centering; os antigos têm 301 no _redirects.
-    const moreActive = ["blog", "tools", "condition", "centering", "sleeves", "troca"].includes(active);
+    // O Blog acendia o "Mais" enquanto morou no painel dele; desde 2026-11-19
+    // tem item próprio no topo e acende o seu.
+    const moreActive = ["tools", "condition", "centering", "sleeves", "troca"].includes(active);
 
     // O selo "beta" que Decks e Portfólio levavam desde 2026-08-25 saiu: Decks
     // em 2026-10-08 (redesign da PR #163) e Portfólio em 2026-10-10 (Portfólio
@@ -3137,7 +3253,7 @@
     // que saíram de linha; "Explorar" = busca GLOBAL multi-jogo.
     const exploreMega = `<a href="hub"${exploreActive ? ' class="active"' : ""}>${escapeHtml(t("nav.games"))}</a><a href="vintage"${vintageActive ? ' class="active"' : ""}>${escapeHtml(t("hub.vintage"))}</a><a href="explore"${active === "explore" ? ' class="active"' : ""}>${escapeHtml(t("nav.explore"))}</a>`;
 
-    // Toda Coleção e Portfólio são páginas PESSOAIS: só existem no menu com
+    // A Coleção é PESSOAL: só existe no menu com
     // login (deslogado, o "Entrar" do header é o caminho — sem atalhos mortos).
     const loggedIn = !!getSession();
     // Mega-menu da Coleção: o hover/foco no item abre os MESMOS atalhos do
@@ -3160,26 +3276,33 @@
     const collectionMega = mega("dashboard", "nav.collection", collectionActive, "nav.hubItem", "nav.hubHint",
       megaCol("nav.colCards", link("collection", "nav.collectionMine", "collection") + link("pastas", "nav.lists", "pastas") + link("wishlist", "nav.wishlist", "wishlist") + link("collection?tab=graded", "nav.graded", "graded")) +
       megaCol("nav.colOrganize", link("binders", "nav.binders", "binders") + link("my-decks", "nav.myDecks", "mydecks")) +
-      megaCol("nav.colMore", link("sales", "nav.sales", "sales") + link("troca", "trade.title", "troca") + link("badges", "dash.badges", "badges")));
+      megaCol("nav.colMore", link("portfolio", "nav.portfolio", "portfolio") + link("sales", "nav.sales", "sales") + link("troca", "trade.title", "troca") + link("badges", "dash.badges", "badges")));
     // Mais (2026-10-01, pedido do Fernando): o ÚLTIMO item do menu, logado ou
-    // não. O clique leva à página Ferramentas; o painel lista as ferramentas e
-    // o Blog, que saiu do meio do menu pra cá. O Centering Tool é página
-    // própria (/centering) desde a v2; o modal da v1 saiu.
+    // não. O clique leva à página Ferramentas; o painel lista as ferramentas.
+    // O Centering Tool é página própria (/centering) desde a v2; o modal da
+    // v1 saiu. O Blog morou aqui de 2026-10-01 a 2026-11-19 (ver abaixo).
     const moreMega = mega("tools", "nav.more", moreActive, "dash.tools", "nav.toolsHint",
       megaCol("nav.colCollect", link("condition", "nav.condicao", "condition") + link("centering", "ctr.title", "centering") + link("sleeves", "nav.sleeves", "sleeves")) +
-      megaCol("nav.colTrade", link("troca", "trade.title", "troca")) +
-      megaCol("nav.colRead", link("blog", "nav.blog", "blog")));
+      megaCol("nav.colTrade", link("troca", "trade.title", "troca")));
     // Decks fica FORA da Coleção e aparece deslogado de propósito: a galeria da
     // comunidade é conteúdo público (e indexável) — é a porta de entrada de quem
     // ainda não tem conta. Criar/salvar deck é que exige login, dentro da página.
-    // O Blog (2026-09-30) morou ao lado de Decks pelo mesmo motivo; desde
-    // 2026-10-01 ele fica no "Mais", que fecha o menu.
+    // O Blog é público pelo mesmo motivo. Morou ao lado de Decks (2026-09-30),
+    // depois dentro do "Mais" (2026-10-01) e, em 2026-11-19 (pedido do
+    // Fernando), voltou pro topo como item próprio: no computador, conteúdo
+    // escondido atrás de um hover quase ninguém achava. Fica logo antes do
+    // "Mais", que segue fechando o menu, depois da Coleção de quem entrou.
+    // O Portfólio (2026-11-19, pedido do Fernando) saiu do topo: pouca gente
+    // entrava por ali. Virou link do painel da Coleção (coluna "Mais", junto
+    // de Vendas, que também é dinheiro), e o caminho principal passou a ser o
+    // botão "Abrir o Portfólio" do cartão de patrimônio do Hub, que ganhou
+    // destaque (.hb-cta) pra compensar.
     nav.innerHTML = `
       ${link(apexUrl, "nav.home", "home")}
       ${exploreMega}
       ${link("decks", "nav.decks", "decks")}
-      ${loggedIn ? `${collectionMega}
-      ${link("portfolio", "nav.portfolio", "portfolio")}` : ""}
+      ${loggedIn ? collectionMega : ""}
+      ${link("blog", "nav.blog", "blog")}
       ${moreMega}
     `;
 
@@ -3370,8 +3493,9 @@
   // tela — o polegar tinha que mirar no último milímetro. A pintura é a do
   // Sleevu (vidro do header, linha, accent), não a da Collectr.
   //
-  // Seis destinos: Coleção · Jogos (hub) · Decks · Busca (search.html) ·
-  // Portfólio · Perfil (account.html). Início saiu (2026-09-14): a marca no
+  // Seis destinos (lista de 2026-09-14; a de hoje está no comentário da
+  // ordem, dentro da função): Coleção · Jogos (hub) · Decks · Busca
+  // (search.html) · Portfólio · Perfil (account.html). Início saiu (2026-09-14): a marca no
   // header já leva pra lá, e a vaga virou o Perfil — que substitui o
   // hambúrguer no celular (preferências, conta, Sair).
   // Hub aponta pro dashboard (o hub PESSOAL), como no desktop; Coleção vai
@@ -3388,7 +3512,8 @@
       // a mesma coisa nos dois lugares.
       decks: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="12" height="16" rx="2"/><path d="M4.5 6.5v12a2 2 0 0 0 2 2h9"/></svg>',
       collection: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="12" height="16" rx="2" transform="rotate(-8 10 14)"/><rect x="9" y="4" width="12" height="16" rx="2" transform="rotate(6 15 12)"/></svg>',
-      portfolio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="m4 15 5-6 4 3 6-8"/></svg>',
+      // Blog: a folha do post, com as linhas do texto.
+      blog: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9.5 12.5h6"/><path d="M9.5 16.5h6"/></svg>',
       // Jogos (catálogo): booster/caixinha com a carta saindo — não repete a
       // grade do Hub nem a pilha da Coleção.
       catalog: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M3 11h18"/><path d="M8 7V4.5A1.5 1.5 0 0 1 9.5 3h5A1.5 1.5 0 0 1 16 4.5V7"/></svg>',
@@ -3401,8 +3526,8 @@
     const bar = document.createElement("nav");
     bar.className = "mobile-tabbar";
     bar.setAttribute("aria-label", t("nav.menu"));
-    // Coleção e Portfólio são pessoais: as abas só existem com login (espelha
-    // o menu do header — deslogado fica Início / Busca / Jogos / Decks).
+    // Hub e Coleção são pessoais: as abas só existem com login (espelha o
+    // menu do header).
     const logged = !!getSession();
     // Explorar não tem aba própria (a Busca ocupa esse papel no dedo), então
     // acende Jogos: as duas são o caminho do CATÁLOGO.
@@ -3415,8 +3540,14 @@
     // (tinha saído da barra logada no mesmo dia; voltou a pedido — é o
     // caminho do catálogo). Perfil saiu da barra: virou o botão no canto
     // direito do header (ver initHeaderProfileButton).
-    // Deslogado não há Hub/Coleção/Portfólio: fica Jogos · Busca · Decks, com
+    // Deslogado não há Hub/Coleção: fica Jogos · Busca · Decks · Blog, com
     // a Busca na MESMA 2ª posição, pra não mudar de lugar quando a pessoa entra.
+    // 2026-11-19 (pedido do Fernando): o Portfólio saiu da barra, como saiu do
+    // menu do computador (pouca gente entrava; o caminho é o botão do cartão
+    // de patrimônio do Hub), e a vaga foi pro Blog, entre Decks e Coleção.
+    // Logado: Hub · Busca · Jogos · Decks · Blog · Coleção. O Blog é público,
+    // então aparece deslogado também, na mesma ordem (depois de Decks). Na
+    // página do Portfólio acende o Hub, que é de onde se chega nela.
     // Busca é uma PÁGINA (search.html), não mais a paleta em popup: o popup
     // cobria a tabbar e a navegação sumia (2026-09-13).
     // Ícones: Hub usa o mesmo desenho de grade do item "Hub" do mega-menu da
@@ -3428,8 +3559,8 @@
       + tab("search", t("tabbar.search"), "search", active === "search")
       + (logged ? tab("hub", t("nav.games"), "catalog", gamesActive) : "")
       + tab("decks", t("nav.decks"), "decks", active === "decks")
-      + (logged ? tab("collection", t("tabbar.collection"), "collection", active === "collection") : "")
-      + (logged ? tab("portfolio", t("nav.portfolio"), "portfolio", active === "portfolio") : "");
+      + tab("blog", t("nav.blog"), "blog", active === "blog")
+      + (logged ? tab("collection", t("tabbar.collection"), "collection", active === "collection") : "");
     document.body.appendChild(bar);
   }
 
@@ -4023,6 +4154,13 @@
       // balde dos eventos de antes deste deploy, que não têm como ser
       // separados.
       if (GAME_LINES[game] && /^\/games\//.test(location.pathname)) (props = props || {}).ln = lineParamOf();
+      // POST do blog (2026-11-21). O `path` de /blog e de /blog/<post> é o
+      // mesmo "blog", e o /admin não sabia qual post foi lido, de onde veio
+      // quem leu nem quanto tempo ficou. Em página de post, todo evento leva
+      // em props.bp o que vem depois de /blog/: "<post>" ou "<idioma>/<post>"
+      // (a tradução). Quem separa é a admin_blog (20261121a); aqui é só o
+      // corte, porque este arquivo vive no teto do check-size (+20 B gz).
+      if (/^\/blog\/./.test(location.pathname)) (props = props || {}).bp = location.pathname.slice(6);
       if (props) corpo.props = props;
       fetch(`${SUPABASE_URL}/rest/v1/events`, {
         method: "POST",
@@ -4442,12 +4580,13 @@
       return out;
     } catch (e) { return {}; }
   }
-  // Top de views de um jogo (leitura pública do agregado).
+  // Top de views (leitura pública do agregado). Com `game`, o de um jogo. SEM
+  // jogo (2026-11-22, Explorar), o de TODOS numa consulta só, cada linha com o
+  // jogo dela: a abertura do Explorar fazia um pedido por jogo, 47 de uma vez.
   async function fetchTopViewed(game, limit) {
     if (!AUTH_ENABLED) return [];
     try {
-      const g = normalizeGame(game);
-      const r = await fetch(`${SUPABASE_URL}/rest/v1/card_views?game=eq.${g}&order=views.desc&limit=${limit || 8}&select=card_id,views`, { headers: authHeaders() });
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/card_views?${game ? "game=eq." + normalizeGame(game) : "views=gte.2"}&order=views.desc&limit=${limit}&select=card_id,views,game`, { headers: authHeaders() });
       return r.ok ? await r.json() : [];
     } catch (e) { return []; }
   }
@@ -5566,15 +5705,44 @@
     };
   }
 
-  // Valor digitado -> número, tolerante a pt-BR e en. Com vírgula, pontos são
-  // milhar ("1.250,50"). SEM vírgula, "1.500"/"12.345.678" (grupos de 3) são
-  // milhar — antes viravam 1.5/12.3 e um preço de venda saía 1000× menor.
+  // Separador decimal do IDIOMA da interface ("," em pt e es, "." em en),
+  // tirado do mesmo locale que o fmtMoney usa: o campo de dinheiro lê e
+  // escreve como a pessoa vê os preços na tela.
+  const MONEY_DEC = (1.5).toLocaleString(getLocale())[1];
+
+  // Valor digitado -> número, na régua do idioma da interface. Até 2026-11-22
+  // toda vírgula era decimal, em qualquer idioma: em inglês, "1,250" gravava
+  // 1.25 e "$2,000" gravava 2 — preço de venda, pago, alvo da wishlist, slab
+  // e preço manual saíam 1000× menores. A 1ª troca põe o texto na forma do pt
+  // (o decimal do idioma vira ","; o outro separador, "."), e daí pra baixo a
+  // conta é uma só nos três idiomas:
+  //   - com os dois separadores, o ÚLTIMO é o decimal ("1.250,50" e
+  //     "1,250.50" dão 1250.5 em qualquer idioma);
+  //   - só o decimal do idioma: uma vez é decimal (pt "1,250" = 1.25, como
+  //     sempre foi; en "1.500" = 1.5), várias é milhar (pt "1,234,567");
+  //   - só o outro: milhar se fechar grupos de 3 (pt "1.500", en "1,250");
+  //     senão é decimal, pra quem digita no costume do outro idioma (pt
+  //     "1.5", en "1,25").
+  // Símbolo e espaço saem antes; vazio ou lixo dá 0.
   function parseMoney(text) {
-    const s = String(text || "").trim().replace(/[^\d.,-]/g, "");
-    if (!s) return 0;
-    if (s.includes(",")) return Number(s.replace(/\./g, "").replace(",", ".")) || 0;
-    if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) return Number(s.replace(/\./g, "")) || 0;
-    return Number(s) || 0;
+    let s = String(text).replace(/[^\d.,-]/g, "").replace(/[.,]/g, (c) => (c === MONEY_DEC ? "," : "."));
+    // Vírgula com outro separador depois dela não é a decimal, é milhar: sai,
+    // e o ponto que sobrar (o último separador) passa a ser a vírgula decimal.
+    if (/,.*[.,]/.test(s)) s = s.replace(/,/g, "").replace(".", ",");
+    return Number(/,|^-?\d{1,3}(\.\d{3})+$/.test(s) ? s.replace(/\./g, "").replace(",", ".") : s) || 0;
+  }
+
+  // Número -> texto de CAMPO de dinheiro: sem símbolo nem milhar, com o
+  // decimal do idioma — exatamente o que o parseMoney lê de volta. Eram ~20
+  // `.replace(".", ",")` espalhados (e oito placeholder="0,00"), que punham
+  // vírgula no campo também em inglês; quem corrigia o valor por cima dela
+  // caía no bug acima. Sem valor (0, vazio) devolve "", pro placeholder
+  // aparecer. `fixo` pede duas casas; `zero` escreve até o zero — é como se
+  // pede o próprio placeholder: moneyInput(0, 1, 1) dá "0,00" ou "0.00".
+  // Sem `zero` só sai texto de número (o `> 0` barra o resto), então entra
+  // em atributo sem escape.
+  function moneyInput(value, fixo, zero) {
+    return value > 0 || zero ? (fixo ? value.toFixed(2) : String(value)).replace(".", MONEY_DEC) : "";
   }
 
   // O separador segue o IDIOMA da interface, não o "pt-BR" fixo de antes: quem
@@ -6339,28 +6507,25 @@
       if (!modoPagina && panel && panel.scrollTop <= 0 && dy > 80 && Math.abs(dy) > 2 * Math.abs(dx)) close();
     }, { passive: true });
     // Salva o preço BR digitado ao sair do campo (change = blur ou Enter).
-    // Aceita vírgula ou ponto como decimal ("12,50", "12.50", "1.250,00").
+    // Quem lê o texto é o parseMoney, na régua do idioma da interface (ele
+    // mesmo tira espaço e símbolo: o campo vai cru).
     document.addEventListener("change", (event) => {
       const saleInput = event.target.closest("#cardPreviewModal [data-preview-sale]");
       if (saleInput && sale && activeCard) {
-        const text = String(saleInput.value).trim();
-        const amount = parseMoney(text);
-        sale.onChange(activeCard.id, activeVariant || defaultVariant(activeCard), amount);
+        sale.onChange(activeCard.id, activeVariant || defaultVariant(activeCard), parseMoney(saleInput.value));
         return;
       }
       // "Paguei": custo unitário da carta×variante (modo investidor). Vazio apaga.
       const costInput = event.target.closest("#cardPreviewModal [data-preview-cost]");
       if (costInput && activeCard) {
-        const text = String(costInput.value).trim();
-        const amount = parseMoney(text);
         const variant = activeVariant || defaultVariant(activeCard);
-        previewCosts.set(activeCard.id, variant, amount, getCurrency());
+        previewCosts.set(activeCard.id, variant, parseMoney(costInput.value), getCurrency());
         // Reescreve com duas casas na hora, igual ao atalho "Preço NM": o valor
         // gravado JÁ era 0,00 (o render usa toFixed(2)), mas só aparecia assim
         // no próximo paint do painel — digitar "12" e ver "12" dava a impressão
         // de que o campo aceita formato diferente do outro.
         const salvo = previewCosts.get(activeCard.id, variant);
-        costInput.value = salvo && salvo.v > 0 ? salvo.v.toFixed(2).replace(".", ",") : "";
+        costInput.value = moneyInput(salvo && salvo.v, 1);
         return;
       }
       const folderSelect = event.target.closest("#cardPreviewModal [data-preview-folder]");
@@ -6370,15 +6535,11 @@
       }
       const input = event.target.closest("#cardPreviewModal input[data-price-card-id]");
       if (!input || !prices) return;
-      const text = String(input.value).trim();
-      const amount = parseMoney(text);
-      prices.setPrice(input.dataset.priceCardId, input.dataset.priceVariant, input.dataset.priceCondition, amount, "manual");
+      prices.setPrice(input.dataset.priceCardId, input.dataset.priceVariant, input.dataset.priceCondition, parseMoney(input.value), "manual");
       const saved = prices.getPrice(input.dataset.priceCardId, input.dataset.priceVariant, input.dataset.priceCondition);
       // data-price-fmt="2": campo largo (o atalho "Preço NM") mostra duas casas
       // pra casar com o "Paguei" ao lado. Célula da grade fica compacta.
-      input.value = saved > 0
-        ? (input.dataset.priceFmt === "2" ? saved.toFixed(2) : String(saved)).replace(".", ",")
-        : "";
+      input.value = moneyInput(saved, input.dataset.priceFmt);
     });
     document.addEventListener("keydown", (event) => {
       // ← → percorrem a grade de onde a carta veio (fora de campo de texto).
@@ -6796,6 +6957,11 @@
       const ano = String(activeCard.setReleaseDate || "").slice(0, 4);
       const codigo = cardCode(activeCard);
       const tratamentos = String(activeCard.treat || "").split(";").filter((tk) => tk && !TREAT_NOISE.has(tk)).map(treatLabel);
+       // Raridade pelo nome do jogo (N do Naruto = Normal) — a régua do
+       // capsula.js, onde ele existe. O brilho que o Carddass grava como
+       // raridade ("Prism") aparece como Acabamento, no mesmo lugar.
+       const cap = window.TCGCapsula, acab = cap ? cap.acabamentoDaRaridade(activeCard, defaultVariant(activeCard)) : "";
+       const raridade = (cap ? cap.raridade(activeCard) : activeCard.rarity) || acab;
       const navOk = navIdx >= 0 && listaNav.length > 1;
       const navBtn = (passo) => `<button type="button" class="cs-nav" data-cs-nav="${passo}" aria-label="${escapeAttribute(t(passo < 0 ? "cs.prev" : "cs.next"))}"${listaNav[navIdx + passo] ? "" : " disabled"}>${passo < 0 ? CS_PREV : CS_NEXT}</button>`;
       const Titulo = modoPagina ? "h1" : "h2";
@@ -6843,8 +7009,8 @@
               })()}` : ""}</p>
               <${Titulo} class="cs-name">${escapeHtml(activeCard.name)}</${Titulo}>
               <div data-preview-lang-slot>${langPanelHtml()}</div>
-              ${activeCard.rarity || tratamentos.length || activeCard.artist ? `<p class="cs-chips">
-                ${activeCard.rarity ? `<span>${escapeHtml(activeCard.rarity)}</span>` : ""}
+              ${raridade || tratamentos.length || activeCard.artist ? `<p class="cs-chips">
+                ${raridade ? `<span>${escapeHtml(raridade)}</span>` : ""}
                 ${tratamentos.map((x) => `<span>${escapeHtml(x)}</span>`).join("")}
                 ${activeCard.artist ? (jogo === "pokemon"
                   ? `<a href="${escapeAttribute(detailUrl("artist", activeCard.artist, "", jogo))}" rel="nofollow">${escapeHtml(t("cs.byArtist", { name: activeCard.artist }))}</a>`
@@ -6889,18 +7055,17 @@
                    (subgrid): cada rótulo tem largura diferente. -->
               <div class="preview-money">
               ${sale ? `<label class="preview-sale-row"><span>${escapeHtml(t("sales.sell"))}</span><span class="preview-sale-cur">${escapeHtml(saleCurrencySymbol())}</span>
-                <input type="text" inputmode="decimal" class="preview-sale-price" data-preview-sale value="${escapeAttribute((function () { const p = sale.priceOf(activeCard.id, activeVariant || defaultVariant(activeCard)); return p > 0 ? String(p).replace(".", ",") : ""; })())}" placeholder="0,00"></label>` : ""}
+                <input type="text" inputmode="decimal" class="preview-sale-price" data-preview-sale value="${moneyInput(sale.priceOf(activeCard.id, activeVariant || defaultVariant(activeCard)))}" placeholder="${moneyInput(0, 1, 1)}"></label>` : ""}
               ${isOwned ? `<label class="preview-sale-row preview-cost-row" title="${escapeAttribute(t("cost.hint"))}"><span>${escapeHtml(t("cost.label"))}</span><span class="preview-sale-cur">${escapeHtml(saleCurrencySymbol())}</span>
-                <input type="text" inputmode="decimal" class="preview-sale-price" data-preview-cost value="${escapeAttribute((function () { const c = previewCosts.get(activeCard.id, activeVariant || defaultVariant(activeCard)); if (!c) return ""; const v = moneyToCurrent(c.v, c.cur); return v > 0 ? v.toFixed(2).replace(".", ",") : ""; })())}" placeholder="0,00"></label>` : ""}
+                <input type="text" inputmode="decimal" class="preview-sale-price" data-preview-cost value="${((c) => moneyInput(c && moneyToCurrent(c.v, c.cur), 1))(previewCosts.get(activeCard.id, activeVariant || defaultVariant(activeCard)))}" placeholder="${moneyInput(0, 1, 1)}"></label>` : ""}
               ${prices ? (function () {
                 // ATALHO do preço MANUAL na condição padrão (NM) da versão
                 // escolhida, com os mesmos data-price-* da grade de condições
                 // (o listener de preço já existente grava e reformata isto).
                 const v = activeVariant || defaultVariant(activeCard);
                 const atual = prices.getPrice(activeCard.id, v, DEFAULT_CONDITION);
-                const display = atual > 0 ? atual.toFixed(2).replace(".", ",") : "";
                 return `<label class="preview-sale-row preview-price-row" title="${escapeAttribute(t("price.nmHint"))}"><span>${escapeHtml(t("price.nmLabel"))}</span><span class="preview-sale-cur">${escapeHtml(brCurrencySymbol())}</span>
-                  <input type="text" inputmode="decimal" class="preview-sale-price" placeholder="0,00" value="${escapeAttribute(display)}" data-price-fmt="2"
+                  <input type="text" inputmode="decimal" class="preview-sale-price" placeholder="${moneyInput(0, 1, 1)}" value="${moneyInput(atual, 1)}" data-price-fmt="2"
                     data-price-card-id="${escapeAttribute(activeCard.id)}" data-price-variant="${escapeAttribute(v)}" data-price-condition="${DEFAULT_CONDITION}"
                     aria-label="${escapeAttribute(t("price.inputAria", { variant: v, condition: t(`condition.${DEFAULT_CONDITION}`) }))}"></label>`;
               })() : ""}
@@ -6923,7 +7088,7 @@
             <details class="cs-sec preview-details" data-preview-details open>
               <summary><h3>${escapeHtml(t("modal.details"))}</h3>${PREVIEW_CARET}</summary>
               <dl>
-                <div><dt>${escapeHtml(t("modal.rarity"))}</dt><dd>${escapeHtml(activeCard.rarity || "-")}</dd></div>
+                <div><dt>${escapeHtml(t(acab ? "toolbar.finish" : "modal.rarity"))}</dt><dd>${escapeHtml(raridade || "-")}</dd></div>
                 ${tratamentos.length ? `<div><dt>${escapeHtml(t("facet.treatment"))}</dt><dd>${escapeHtml(tratamentos.join(" · "))}</dd></div>` : ""}
                 <div><dt>${escapeHtml(t("modal.artist"))}</dt><dd>${escapeHtml(activeCard.artist || t("card.unknownArtist"))}</dd></div>
                 <div><dt>${escapeHtml(t("modal.set"))}</dt><dd>${setLink("preview-set-link")}</dd></div>
@@ -7328,6 +7493,10 @@
     seiya:     { usText: "saint seiya carddass", noTcgplayer: true },
     seiyatc:   { usText: "saint seiya amada", noTcgplayer: true },
     seiyacr:   { usText: "saint seiya crusade", noTcgplayer: true },
+    // Fullmetal Alchemist Carddass (conferido em 22/11/2026): o TCGplayer não
+    // tem o jogo, e não há loja BR; fica a busca do eBay, pelo nome da IP
+    // junto do nome da carta.
+    fma:       { usText: "fullmetal alchemist", noTcgplayer: true },
     // Pokémon Carddass (16/11/2026): sem TCGplayer e sem loja BR, como os outros
     // Carddass (a Liga e o eBay recusam acesso automatizado: não conferido daqui).
     pcd:       { usText: "pokemon carddass", noTcgplayer: true },
@@ -7395,6 +7564,10 @@
     // automatizado: entra quando alguém conferir o caminho à mão.
     narutomythos: { usText: "naruto mythos tcg", noTcgplayer: true },
     narutokayou: { usText: "naruto kayou", noTcgplayer: true },
+    // Marvel Hero Rush (conferido em 19/11/2026): o TCGplayer não tem o jogo
+    // (94 categorias da TCGCSV) e ele só é vendido na Ásia; sem loja BR. Fica
+    // a busca do eBay, onde os singles aparecem.
+    herorush: { usText: "marvel hero rush", noTcgplayer: true },
     // Grand Archive TCG (13/11/2026): TCGplayer na linha "grand-archive" (o
     // prefixo do endereço de produto de lá). Loja BR e Cardmarket NÃO foram
     // conferidos: entram quando alguém conferir à mão.
@@ -7406,7 +7579,12 @@
     // Shadowverse: Evolve (13/11/2026): TCGplayer na linha "shadowverse-evolve"
     // (o prefixo do endereço de produto de lá). Loja BR e Cardmarket NÃO foram
     // conferidos.
-    shadowverse: { tcgLine: "shadowverse-evolve", usText: "shadowverse evolve" }
+    shadowverse: { tcgLine: "shadowverse-evolve", usText: "shadowverse evolve" },
+    // Rush of Ikorr (conferido em 22/11/2026): TCGplayer na linha
+    // "rush-of-ikorr" (o productLineUrlName da API de linhas de lá). Sem loja
+    // BR (MYP e Liga não têm o jogo) e sem Cardmarket: só vendem nos EUA e no
+    // Canadá.
+    ikorr: { tcgLine: "rush-of-ikorr", usText: "rush of ikorr" }
   };
   function marketOf(game) { return MARKETS[game] || MARKETS.pokemon; }
 
@@ -7757,58 +7935,13 @@
   // raridade, idioma e variantes), normalizado. Memoizado na própria carta — a
   // busca varre o catálogo inteiro (ex.: Sets/Artistas) a cada tecla, então
   // construir o texto uma vez só evita refazer ~48k normalizações por busca.
-  // Busca EN/romaji -> japonês (vintages de Naruto e One Piece): quando o nome
-  // JP da carta contém a forma japonesa, o nome romanizado entra no haystack —
-  // "sasuke" acha うちはサスケ, "luffy" acha モンキー・D・ルフィ, em qualquer
-  // busca do site (coleção, jogo, Explorar). Custo: uma passada por carta,
-  // cacheada no _haystack. Personagens principais + termos icônicos.
-  const JP_NAME_ALIASES = [
-    // NARUTO
-    ["naruto", ["ナルト"]], ["sasuke", ["サスケ"]], ["sakura", ["サクラ", "春野"]],
-    ["kakashi", ["カカシ"]], ["lee", ["リー"]], ["rock", ["ロック"]],
-    ["neji", ["ネジ"]], ["hinata", ["ヒナタ"]], ["gaara", ["我愛羅"]],
-    ["shikamaru", ["シカマル"]], ["ino", ["山中いの"]], ["choji", ["チョウジ"]], ["chouji", ["チョウジ"]],
-    ["kiba", ["キバ", "犬塚"]], ["shino", ["油女", "シノ"]], ["temari", ["テマリ"]],
-    ["kankuro", ["カンクロウ"]], ["tsunade", ["綱手"]], ["jiraiya", ["自来也"]],
-    ["orochimaru", ["大蛇丸"]], ["itachi", ["イタチ"]], ["kisame", ["鬼鮫", "干柿"]],
-    ["zabuza", ["再不斬", "桃地"]], ["haku", ["白"]], ["guy", ["マイト", "ガイ"]], ["gai", ["ガイ"]],
-    ["kabuto", ["薬師", "カブト"]], ["anko", ["アンコ", "みたらし"]], ["shizune", ["シズネ"]],
-    ["kimimaro", ["君麻呂"]], ["tayuya", ["多由也"]], ["asuma", ["アスマ", "猿飛"]],
-    ["tenten", ["テンテン"]], ["hokage", ["火影"]], ["akatsuki", ["暁"]],
-    ["rasengan", ["螺旋丸"]], ["chidori", ["千鳥"]], ["sharingan", ["写輪眼"]], ["byakugan", ["白眼"]],
-    ["kyuubi", ["九尾"]], ["deidara", ["デイダラ"]], ["sai", ["サイ"]], ["yamato", ["ヤマト"]],
-    // ONE PIECE
-    ["luffy", ["ルフィ"]], ["zoro", ["ゾロ", "ロロノア"]], ["nami", ["ナミ"]],
-    ["usopp", ["ウソップ"]], ["sanji", ["サンジ"]], ["chopper", ["チョッパー"]],
-    ["robin", ["ロビン"]], ["franky", ["フランキー"]], ["brook", ["ブルック"]],
-    ["jinbe", ["ジンベエ"]], ["ace", ["エース", "ポートガス"]], ["shanks", ["シャンクス"]],
-    ["buggy", ["バギー"]], ["crocodile", ["クロコダイル"]], ["mihawk", ["ミホーク"]],
-    ["hancock", ["ハンコック"]], ["blackbeard", ["ティーチ", "黒ひげ"]], ["teach", ["ティーチ"]],
-    ["whitebeard", ["白ひげ", "ニューゲート"]], ["marco", ["マルコ"]], ["garp", ["ガープ"]],
-    ["sengoku", ["センゴク"]], ["ivankov", ["イワンコフ"]], ["bonney", ["ボニー"]],
-    ["kidd", ["キッド"]], ["kid", ["キッド"]], ["drake", ["ドレーク"]], ["law", ["トラファルガー", "ロー"]],
-    ["vivi", ["ビビ"]], ["smoker", ["スモーカー"]], ["arlong", ["アーロン"]], ["sabo", ["サボ"]],
-    ["monkey", ["モンキー"]], ["gomu", ["ゴムゴム"]], ["merry", ["メリー"]], ["sunny", ["サニー"]],
-    // HUNTER×HUNTER
-    ["gon", ["ゴン"]], ["freecss", ["フリークス"]], ["killua", ["キルア"]], ["zoldyck", ["ゾルディック"]],
-    ["kurapika", ["クラピカ"]], ["leorio", ["レオリオ"]], ["hisoka", ["ヒソカ"]], ["kuroro", ["クロロ"]],
-    ["chrollo", ["クロロ"]], ["lucilfer", ["ルシルフル"]], ["biscuit", ["ビスケット"]], ["bisky", ["ビスケット"]],
-    ["kruger", ["クルーガー"]], ["shizuku", ["シズク"]], ["shalnark", ["シャルナーク"]], ["feitan", ["フェイタン"]],
-    ["machi", ["マチ"]], ["nobunaga", ["ノブナガ"]], ["uvogin", ["ウボォー"]], ["pakunoda", ["パクノダ"]],
-    ["netero", ["ネテロ"]], ["zushi", ["ズシ"]], ["wing", ["ウイング"]], ["kite", ["カイト"]],
-    ["ging", ["ジン"]], ["illumi", ["イルミ"]], ["genthru", ["ゲンスルー"]], ["meruem", ["メルエム"]],
-    ["nen", ["念"]], ["kurta", ["クルタ"]], ["ryodan", ["旅団"]], ["phantom", ["幻影旅団"]]
-  ];
-  const JP_CHARS = /[぀-ヿ一-鿿]/;
-  function jpNameAliases(jpName) {
-    if (!JP_CHARS.test(jpName)) return "";
-    let out = "";
-    for (const [en, jps] of JP_NAME_ALIASES) {
-      for (const jp of jps) { if (jpName.includes(jp)) { out += " " + en; break; } }
-    }
-    return out;
-  }
-
+  // Busca EN/romaji -> japonês (vintages de Naruto, One Piece e Hunter×Hunter):
+  // "sasuke" acha うちはサスケ, "luffy" acha モンキー・D・ルフィ, em qualquer busca
+  // do site (coleção, jogo, Explorar). A tabela e a função moraram aqui até
+  // 2026-11-28 (~1,8 KB gz no núcleo, varridas em toda carta de todo jogo); agora
+  // vivem em functions/_lib/apelidos-jp.js e o build grava o resultado na própria
+  // carta, no campo `apelidos` (termos em romaji separados por espaço, só nas
+  // cartas que casam). Aqui só se junta o campo ao texto de busca.
   function cardSearchHaystack(card) {
     if (card._haystack) return card._haystack;
     // Número em TODAS as escritas (cardCodeForms): com e sem zeros à esquerda,
@@ -7821,8 +7954,8 @@
     // o `name` delas é o japonês, e "boss's orders" tem que achar a carta.
     card._haystack = " " + normalize([
       card.name, card.nameJp, card.nameEn, card.pokemonName, card.dexId, ...cardCodeForms(card),
-      card.set, card.setJp, card.artist, card.rarity, card.language, card.cardType, ...(card.variants || [])
-    ].join(" ") + jpNameAliases(`${card.name || ""} ${card.nameJp || ""}`)) + " ";
+      card.set, card.setJp, card.artist, card.rarity, card.language, card.cardType, ...(card.variants || []), card.apelidos
+    ].join(" ")) + " ";
     return card._haystack;
   }
 
@@ -7932,11 +8065,10 @@
     const entry = prices.entry(card.id, variant);
     const cells = CARD_CONDITIONS.map((condition) => {
       const value = prices.getPrice(card.id, variant, condition);
-      const display = value > 0 ? String(value).replace(".", ",") : "";
       return `
         <label class="price-cell">
           <span>${condition}</span>
-          <input type="text" inputmode="decimal" placeholder="–" value="${escapeAttribute(display)}"
+          <input type="text" inputmode="decimal" placeholder="–" value="${moneyInput(value)}"
             data-price-card-id="${escapeAttribute(card.id)}" data-price-variant="${escapeAttribute(variant)}" data-price-condition="${condition}"
             aria-label="${escapeAttribute(t("price.inputAria", { variant, condition: t(`condition.${condition}`) }))}">
         </label>
@@ -8076,27 +8208,12 @@
     return `<p class="${cls}" title="${escapeAttribute(title)}">${escapeHtml(prefix + fmtMoney(val.currency, val.value))}</p>`;
   }
 
-  // NOME DO SET CLICÁVEL na cápsula (2026-11-01, pedido do Fernando): achar uma
-  // carta boa na busca e querer ver o set dela era voltar, abrir Sets e
-  // procurar. Leva pra página do set com o MESMO detailUrl do modal da carta
-  // (o setId desambigua sets homônimos EN/PT). Na página do próprio set o
-  // link levaria pra onde a pessoa já está: lá a página passa opts.setAtual
-  // (o nome do set aberto) e o nome fica texto.
-  function tileSetLink(card, opts) {
-    const nome = escapeHtml(card.set || "");
-    if (!card.set || (opts && opts.setAtual === card.set)) return card.set ? `<span>${nome}</span>` : "";
-    const href = detailUrl("set", card.set, "", card.game || currentGame(), { setId: card.setId });
-    return `<a class="tile-set-link" href="${escapeAttribute(href)}">${nome}</a>`;
-  }
-  // A linha "Set · número" inteira da cápsula, com o set clicável. Exportada
-  // pras cápsulas que a Coleção monta à mão (slab, perfil público).
-  function tileSetHtml(card, opts) {
-    const numero = escapeHtml(String(card.number == null ? "" : card.number).trim());
-    if (!card.set) return `<span>${numero}</span>`;
-    return tileSetLink(card, opts) + (numero ? `<span class="tile-set-num">· ${numero}</span>` : "");
-  }
-
+  // A FICHA do tile (etiquetas, "Nome (código)", bandeira · set · jogo) e o
+  // link do set moram no src/capsula.js desde 2026-11-23: uma ficha só pra
+  // toda grade, fora do núcleo. Quem chama o variantTile carrega o arquivo
+  // (tests/capsula.test.mjs confere página por página).
   function variantTile(card, variant, store, wishlist, prices, opts) {
+    const cap = window.TCGCapsula;
     // addMode (página de busca): o botão sempre é "+" e cada clique soma +1 (com
     // feedback de ✓ por 2s). Fora dele, o botão alterna posse (liga/desliga).
     const addMode = !!(opts && opts.addMode);
@@ -8121,11 +8238,13 @@
     article.className = `card-tile${isOwned ? " owned" : ""}${isWanted ? " wanted" : ""}`;
     article.dataset.tileCardId = card.id;
     article.dataset.tileVariant = variant;
+    // Rótulos de exibição das versões (Surge Foil…): pro menu de versões do +,
+    // que lê o tile em vez de precisar do catálogo da página, e pro title da
+    // etiqueta de tipo do tile agrupado.
+    const rotulos = variants.map((v) => variantDisplayLabel(card, v));
     if (grouped) {
       article.dataset.tileGrouped = variants.join("|");
-      // Rótulos de exibição (Surge Foil…) pro menu de versões do +, que lê o
-      // tile em vez de precisar do catálogo da página.
-      article.dataset.tileGroupedLabels = variants.map((v) => variantDisplayLabel(card, v)).join("|");
+      article.dataset.tileGroupedLabels = rotulos.join("|");
     }
     const img = cardImageSources(card, false);
     const imageInner = img.url
@@ -8201,11 +8320,11 @@
       ? `<button type="button" class="tile-btn tile-list" data-list-card-id="${escapeAttribute(card.id)}" data-list-variant="${escapeAttribute(grouped ? "" : variant)}" aria-label="${escapeAttribute(t("tile.addToList"))}" title="${escapeAttribute(t("tile.addToList"))}">${TILE_ICONS.list}</button>`
       : "";
 
-    // Etiqueta do JOGO (opts.gameTag, 2026-09-29): o .game-tag na linha da
-    // versão (no compacto, antes do set). Quem liga é a página, e só quando a
-    // grade MISTURA jogos — Explorar, Coleção e Wishlist em "Todos"/"Vintage".
-    // Com um jogo só, a mesma palavra em todo tile seria ruído.
-    const gameTag = opts && opts.gameTag && card.game ? gameTagHtml(card.game, "tile-game") : "";
+    // Etiqueta do JOGO (opts.gameTag, 2026-09-29): o .game-tag na linha do set
+    // (no compacto, antes dele). Quem liga é a página, e só quando a grade
+    // MISTURA jogos — Explorar, Coleção e Wishlist em "Todos"/"Vintage". Com
+    // um jogo só, a mesma palavra em todo tile seria ruído.
+    const jogo = !!(opts && opts.gameTag && card.game);
 
     // Ordem: lista, pasta, coração, −, +. O − precisa colar no + (é o par de
     // ajuste de quantidade), e o coração cedeu esse lugar. As TAGS saíram daqui:
@@ -8231,14 +8350,17 @@
     // Os BOTÕES são exatamente os mesmos do tile normal — mesmas classes, mesmos
     // data-*: o refreshTileOwnership e os handlers das páginas seguem valendo
     // sem saber que existe um modo novo.
+    // O nome é o LIMPO (sem código, raridade e acabamento — ver capsula.js): o
+    // código e a raridade têm coluna própria, e a versão também.
     if (opts && opts.compact) {
       article.classList.add("tile-compact");
       article.innerHTML = semEspacos(`
         <button class="tile-name" data-preview-card-id="${escapeAttribute(card.id)}"${previewVariantAttr} data-hover-thumb="${escapeAttribute(img.url || "")}">
-          ${cardFlag(card.language)}<span>${escapeHtml(card.name)}</span>
+          ${cardFlag(card.language)}<span>${escapeHtml(cap.nomeLimpo(card, grouped ? "" : variant).nome)}</span>
         </button>
         <span class="tile-c-num">${escapeHtml(card.number || "")}</span>
-        <span class="tile-c-set">${gameTag}${tileSetLink(card, opts)}</span>
+        <span class="tile-c-set">${jogo ? gameTagHtml(card.game, "tile-game") : ""}${cap.setLink(card, opts)}</span>
+        <span class="tile-c-rar">${cap.colunaRaridade(card)}</span>
         <span class="tile-c-var variant-${escapeAttribute(variantSlug(variant))}">${variantLabel}</span>
         <span class="tile-c-price">${tilePriceHtml(card, variant, prices)}</span>
         ${actionsHtml}`);
@@ -8248,13 +8370,8 @@
     article.innerHTML = semEspacos(`
       <div class="card-image">${image}</div>
       <div class="tile-info">
-        <h3>${escapeHtml(cardLabel(card))}</h3>
-        <p class="tile-variant variant-${escapeAttribute(variantSlug(variant))}">${cardFlag(card.language)}<span>${variantLabel}</span>${gameTag}</p>
-        <p class="tile-set">${tileSetHtml(card, opts)}</p>
-        ${tilePriceHtml(card, variant, prices)}
-        <div class="tile-foot">
-          ${actionsHtml}
-        </div>
+        ${cap.ficha(card, { variant, tipo: variantLabel, grupo: grouped && rotulos.join(" · "), jogo, setAtual: opts && opts.setAtual })}
+        ${cap.base(tilePriceHtml(card, variant, prices), actionsHtml)}
       </div>
     `);
 
@@ -9031,6 +9148,8 @@
     "duelmasters",
     "narutomythos",
     "narutokayou",
+    "herorush",
+    "ikorr",
     "mbc",
     "cdm",
     "gcd",
@@ -9040,7 +9159,8 @@
     "seiyacr",
     "pcd",
     "narutoboruto",
-    "narutotc"
+    "narutotc",
+    "fma"
   ].map((game) => ({ game, dataDir: game === "pokemon" ? "data/" : `data/${game}/` }));
   // Slugs e cor de cada jogo, num lugar só (adicionar um jogo = 1 entrada aqui
   // + 1 no game.js + labels no i18n; as páginas iteram em vez de hardcodear).
@@ -9097,6 +9217,8 @@
     shadowverse: "#818cf8", // índigo claro (confirmada pelo Fernando, 2026-11-14): o ciano do logo já é do hololive e do WoW; 7.0:1 com preto, a 60 do Final Fantasy e a 83 do Yu-Gi-Oh!
     narutomythos: "#f65400", // = narutocg: mesma IP (Naruto), mesma cor
     narutokayou: "#f65400", // = narutocg: mesma IP (Naruto), mesma cor
+    ikorr: "#70f0c8",      // menta (proposta, 2026-11-22): a Upper Deck não tem cor de marca no jogo; 15.0:1 com preto, a 73 do vizinho mais próximo contando também os accents do styles.css (o verde #4ade80 é o do Hunter × Hunter no escuro)
+    herorush: "#b0003a",   // carmim: o vermelho da Marvel (#ec1d24) fica a 25 do Pokémon; 7.2:1 com branco, a 70 do Pokémon e a 83 do Flesh and Blood e do Harry Potter (proposta, 2026-11-19)
     duelmasters: "#fde68a", // ouro-claro, o amarelo do logo; 16.9:1 com preto, a 88 do Sorcery, o vizinho mais próximo (definida em 14/11/2026)
     vanguard: "#ff5a7a",   // coral: o vermelho do logo, clareado pra não colar no Pokémon (#e23030); 7.0:1 com preto, a 84 do Miracle Battle e a 90 do Pokémon (definida em 14/11/2026)
     godzilla: "#5e7c68",   // verde-chumbo, a pele do Godzilla (o vermelho #e60012 do logo fica a 57 do Pokémon); 4.6:1 com branco, a 66 do Palworld e a 84 do Magic (definida em 14/11/2026)
@@ -9110,6 +9232,7 @@
     seiya: "#4400cc",      // violeta-índigo (o cosmo de Athena; o lilás é do Grand Archive); 9.9:1 com branco, a 82 do Lorcana (proposta, 2026-11-13)
     seiyatc: "#4400cc", // = seiya: mesma IP (Saint Seiya), mesma cor
     seiyacr: "#4400cc", // = seiya: mesma IP (Saint Seiya), mesma cor
+    fma: "#b03000",        // vermelho-tijolo, o casaco do Edward (o vermelho puro fica colado no Pokémon); 6.4:1 com branco, a 69 do Pokémon e a 74 do Magic (aprovada pelo Fernando, 2026-11-22)
     pcd: "#e23030" // = pokemon: mesma IP (Pokémon), mesma cor
   };
   // Preto ou branco sobre a cor do jogo — o que der MAIOR contraste de verdade
@@ -9270,6 +9393,7 @@
     seiya: ["ss-"],                           // Bandai 1988–2023: idem
     seiyatc: ["sstc-"],                       // Amada 2000–2003: idem
     seiyacr: ["sscr-"],                       // Bandai 2012–2014: idem
+    fma: ["fma-"],                            // Bandai 2004–2005: idem
     pcd: ["pcd-"],                            // Bandai 1996–1997: idem
     harrypotter: ["hp-"],                     // Wizards 2001–2002: idem
     naruto: ["nrt-"]                          // Bandai 2003–2013: idem (o NARUTO CARD GAME de 2027, nrt-ncg-, é o jogo narutocg)
@@ -9517,19 +9641,26 @@
     if (n) lotes.push(atual);
     if (!lotes.length) return { cards: [], pricing: {} };
 
-    const cards = [], pricing = {};
-    for (const lote of lotes) {
-      let r;
-      try {
-        r = await fetch("/api/collection", {
+    // Os lotes saem JUNTOS (2026-11-22). Em fila, uma coleção de 3.000 cartas
+    // pagava três idas à borda, uma atrás da outra, antes de a tela desenhar.
+    // O Promise.all devolve na ordem dos lotes, então as cartas chegam na
+    // mesma ordem de antes. Qualquer falha devolve null e os chunks assumem:
+    // rede caída ou JSON torto só nesta carga; 503/404 desliga a borda pra
+    // sessão (o `throw` abaixo liga a marca antes de sair).
+    let partes;
+    try {
+      partes = await Promise.all(lotes.map(async (lote) => {
+        const r = await fetch("/api/collection", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(lote)
         });
-      } catch (e) { return null; }                 // rede caiu: chunks assumem
-      if (!r.ok) { collectionApiOff = true; return null; }  // 503/404: desliga pra sessão
-      let j;
-      try { j = await r.json(); } catch (e) { return null; }
+        if (!r.ok) throw (collectionApiOff = true);
+        return r.json();
+      }));
+    } catch (e) { return null; }
+    const cards = [], pricing = {};
+    for (const j of partes) {
       Object.keys(j.c || {}).forEach((game) => {
         (j.c[game] || []).forEach((card) => { card.game = game; cards.push(card); });
       });
@@ -9573,7 +9704,9 @@
       // `parcial`: veio menos carta do que se pediu (ver fetchCollectionApi).
       // Quem grava o ponto do dia no histórico deve PULAR nesse caso, senão
       // registra uma queda de patrimônio que não existiu.
-      return { cards: viaApi.cards, indexesByGame: {}, viaApi: true, parcial: !!viaApi.parcial };
+      // `pricing` vai junto (2026-11-27): a cópia que o src/colecao-guardada.js
+      // guarda no aparelho precisa da tabela desta resposta, não da união.
+      return Object.assign(viaApi, { indexesByGame: {}, viaApi: true, parcial: !!viaApi.parcial });
     }
     // O caminho de chunks também devolve `parcial` (ver loadAcrossGames): os
     // dois caminhos falham diferente, mas o contrato pro gravador é um só.
@@ -9978,10 +10111,12 @@
   // Siglas EXATAS: One Piece (C/UC/R/SR/L/SEC/PR/TR), Lorcana (Super_rare) e
   // as dos vintage (2026-11-01) — N/Normal/UR/Memorial do Naruto japonês e
   // do Data Carddass, e o Miracle Battle (U, P, B = ブーストキラ, M =
-  // ミラクルキラ, Ω, 超Ω).
+  // ミラクルキラ, Ω, 超Ω). LR (2026-11-23): a Legend Rare do Gundam em sigla,
+  // que o catálogo só traz com marca (LR+, LR++) — a cor da raridade na
+  // cápsula (capsula.js) tira a marca e consulta a base aqui.
   const RARITY_SIGLA = {
     c: 10, n: 10, normal: 10, u: 20, uc: 20, r: 30, p: 35, pr: 35, tr: 35, promo: 35, prism: 40,
-    b: 45, sr: 50, super_rare: 50, l: 55, m: 55, ur: 60, "ω": 60, "超ω": 65, memorial: 65, sec: 70,
+    b: 45, sr: 50, super_rare: 50, l: 55, lr: 55, m: 55, ur: 60, "ω": 60, "超ω": 65, memorial: 65, sec: 70,
     // Shadowverse: Evolve (2026-11-13): a escada é de metal (Bronze, Silver,
     // Gold, Legendary) e as paralelas têm nome próprio; sem isto Bronze,
     // Silver, Premium e Ultimate valiam 0, e a Super Legendary empatava com a
@@ -10025,13 +10160,154 @@
     return partes.filter((p) => p != null && String(p).trim() !== "").join(" · ");
   }
 
+  // ── Ordem oficial da carta no set (2026-11-29) ─────────────────────────────
+  // Antes, a comparação lia só o PRIMEIRO número do texto e, no empate, o
+  // texto: "H01" valia 1 e caía entre o 1 e o 2 (o Skyridge saía 1, H01, 2,
+  // H02…), e o mesmo com RC, SH, TG, GG e SV no Pokémon e com os tipos dos
+  // vintage (作-1, 術-1, 忍-1, 作-2… no Naruto). Medido no catálogo nesse dia:
+  // 23 sets do Pokémon em inglês com série de letra, 70 de 112 do Naruto, 63
+  // de 67 do Gundam War. A ordem em que a FONTE lista não serve de régua: o TCGdex
+  // lista BW10, BW100, BW11 e RC1, RC10, RC11; o DBZ vem por raridade, de trás
+  // pra frente.
+  //
+  // A regra, só pelo número:
+  //   1. a série principal (número que começa com dígito) vem antes das
+  //      séries com letra (H, SH, RC, TG, GG, SV…);
+  //   2. as séries com letra, entre si, pelo prefixo;
+  //   3. dentro da série, ordem natural em TODOS os números do texto
+  //      (BW9 < BW10 < BW100, 63 < 63a, 26-07 < 26-10).
+  // O código de set na frente do número (OP01-001, BT3-001, LOB-EN001) é o
+  // mesmo em todas as cartas do set, então os modernos não mudam.
+  const ORDEM_NATURAL = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
+  const textoDoNumero = (n) => String(n == null ? "" : n).trim();
+  const prefixoDoNumero = (n) => n.match(/^\D*/)[0];
   function compareCardNumbers(a, b) {
-    const numA = parseInt(String(a).match(/\d+/), 10);
-    const numB = parseInt(String(b).match(/\d+/), 10);
-    if (!Number.isNaN(numA) && !Number.isNaN(numB) && numA !== numB) {
-      return numA - numB;
+    const na = textoDoNumero(a);
+    const nb = textoDoNumero(b);
+    const pa = prefixoDoNumero(na);
+    const pb = prefixoDoNumero(nb);
+    if (!pa !== !pb) return pa ? 1 : -1;
+    return ORDEM_NATURAL.compare(pa, pb) || ORDEM_NATURAL.compare(na, nb) || (na < nb ? -1 : na > nb ? 1 : 0);
+  }
+
+  // Linhas em que a letra do número é o TIPO da carta (não uma série à parte)
+  // e a ordem dos tipos é a do checklist oficial, que não é a alfabética. No
+  // Gundam War e no Saint Seiya Crusade o número ainda se repete em cada COR
+  // do set (cada cor tem o seu U-1): a cor vem antes do tipo. Linha que não
+  // está aqui segue a regra do compareCardNumbers. Uma linha só entra com a
+  // ordem tirada de uma fonte, e o comentário dela diz qual.
+  //   tipos:  prefixos na ordem oficial. Vale o mais longo que começa o
+  //           número; o que sobra depois dele é uma série da mesma cor (o "Z"
+  //           de U-Z1), que vem depois da série sem letra.
+  //   series: a ordem dessas séries ("" é a sem letra). Série fora da lista
+  //           vem depois, pelo texto.
+  //   depois: prefixos que vêm depois de tudo isso (promos e afins), na ordem
+  //           dada. Prefixo que não está em lista nenhuma fica no fim.
+  //   cores:  o campo `color` da carta, na ordem do jogo. Sem cor, no fim.
+  //   cor:    quando a cor da ordem não é o `color` (a dual do Gundam War).
+  const ORDEM_DOS_TIPOS = [
+    // NARUTO カードゲーム (Bandai, 2002–2006): a lista oficial da Bandai
+    // (data/vintage/naruto-bandai-oficial.json) põe 忍 → 騎 → 術 → 作 → 依 em
+    // todos os volumes. A fonte de fã do catálogo listava ao contrário. As
+    // promos vêm depois, na ordem da página "promo" da mesma lista.
+    {
+      jogo: "naruto", linha: "nrtcg", tipos: ["忍-", "騎-", "術-", "作-", "依-"],
+      depois: ["PR忍-", "OP忍-", "CAN-", "PR騎士-", "PR術-", "PR作-", "PR依-", "COIN-", "あたり-"]
+    },
+    // NARUTO 疾風伝 カードゲーム: os mesmos tipos com 伝, na ordem da fonte, que
+    // é a da lista oficial do jogo de antes.
+    { jogo: "naruto", linha: "nrt-scg", tipos: ["忍伝-", "術伝-", "作伝-"], depois: ["PR忍伝-", "PR-学", "PR作伝-"] },
+    // ガンダムウォー: a cor na régua do jogo (o CORES do sync-gundam-war.mjs) e,
+    // dentro dela, as seções de cada página da lista oficial da Bandai (U, CH,
+    // C, O, G). As séries de letra (U-Z1, U-X1…) vêm depois da sem letra da
+    // mesma cor, que é como a fonte lista em quase todo set; entre elas, só
+    // há duas na mesma cor, e a fonte põe Z antes de OO (4 de 4) e X antes de
+    // G (15 de 16). A carta dual tem numeração própria (o `d` do id) e vem
+    // depois das cores, como a página デュアル da lista, mesmo quando a fonte
+    // dá uma cor a ela.
+    {
+      jogo: "gw", cores: ["Blue", "Green", "Black", "Red", "Brown", "White", "Purple"],
+      cor: (card) => (/^gw-[^-]+-d-/.test(String(card.id || "")) ? "" : card.color),
+      tipos: ["U-", "CH-", "C-", "O-", "G-"], series: ["", "Z", "C", "X", "G", "S", "OO"],
+      depois: ["VU-", "VCH-", "VC-", "VO-", "QG-", "A-", "SP-", "SPC-", "SPO-", "SPG-", "EV-", "EX-"]
+    },
+    // Saint Seiya Crusade: o esquema do Gundam War (cor + U, CH, C), da mesma
+    // Bandai. As cores na ordem do Gundam War, que é a da fonte no 聖闘士星矢Ω e
+    // no 第7弾; só o ～黄金十二宮編～ lista por tipo.
+    { jogo: "seiyacr", cores: ["Blue", "Green", "Black", "Red", "Purple", "White", "Yellow"], tipos: ["U-", "CH-", "C-"] },
+    // Carddass Masters Evangelion, 第壱集 e 第弐集: uma letra por tipo de carta,
+    // na ordem da fonte (animecollection.fr), a mesma nas duas partes.
+    { jogo: "cdm", set: /^cdm-eva-p\d/, tipos: ["TI", "OP", "GR", "CH", "EV", "PH", "IL", "LD", "PP", "EP", "ED", "SP"] },
+    // Saint Seiya Trading Collection (Amada): a coleção do filme (III-, IV-)
+    // e depois as especiais, na ordem em que a fonte (animecollection.fr)
+    // lista em todos os sets. Pela letra, o H- passaria na frente do III-.
+    { jogo: "seiyatc", tipos: ["III-", "IV-"], depois: ["H-", "SP-", "S-", "PR-", "PR", "BOX-"] },
+    // Naruto Trading Cards (Amada): as especiais depois da coleção, na ordem
+    // da fonte (Pa. e V. antes do SP.).
+    { jogo: "narutotc", tipos: [], depois: ["Pa.", "V.", "SP."] }
+  ];
+  const JOGOS_COM_REGRA = new Set(ORDEM_DOS_TIPOS.map((r) => r.jogo));
+  function regraDosTipos(card) {
+    const jogo = card.game || currentGameSlug();
+    if (!JOGOS_COM_REGRA.has(jogo)) return -1;
+    for (let i = 0; i < ORDEM_DOS_TIPOS.length; i++) {
+      const r = ORDEM_DOS_TIPOS[i];
+      if (r.jogo !== jogo) continue;
+      if (r.linha && card.vintageLine !== r.linha) continue;
+      if (r.set && !r.set.test(String(card.setId || ""))) continue;
+      return i;
     }
-    return String(a).localeCompare(String(b));
+    return -1;
+  }
+  // Chave da carta na regra: [cor, bloco, posição da série, texto da série,
+  // posição do tipo]. Bloco: -1 sem prefixo, 0 tipo da lista, 1 `depois`, 2
+  // prefixo desconhecido (aí o "texto da série" é o prefixo inteiro).
+  function chaveDoTipo(regra, card) {
+    const p = prefixoDoNumero(textoDoNumero(card.number));
+    const cores = regra.cores;
+    const c = cores ? cores.indexOf(regra.cor ? regra.cor(card) : card.color) : 0;
+    const cor = c < 0 ? cores.length : c;
+    if (!p) return [cor, -1, 0, "", 0];
+    let tipo = -1;
+    let tam = -1;
+    regra.tipos.forEach((t, i) => { if (t.length > tam && p.startsWith(t)) { tipo = i; tam = t.length; } });
+    if (tipo >= 0) {
+      const serie = p.slice(tam);
+      const s = (regra.series || [""]).indexOf(serie);
+      return [cor, 0, s < 0 ? Infinity : s, serie, tipo];
+    }
+    const d = (regra.depois || []).indexOf(p);
+    return d >= 0 ? [cor, 1, d, "", 0] : [cor, 2, 0, p, 0];
+  }
+  // A mesma régua, pela carta: as linhas de ORDEM_DOS_TIPOS pelo tipo (e
+  // cor), o resto pelo número. Cartas de regras diferentes (dois jogos numa
+  // grade só, ordenada por número) separam pela regra antes do número: sem
+  // isso a comparação deixaria de ser transitiva (Azul U-1 < Verde C-1 pela
+  // cor, mas C-1 < D-1 < U-1 pelo texto) e o sort sairia torto.
+  // A chave do tipo sai uma vez por carta (o objeto é o do catálogo e não
+  // muda): montada a cada comparação, ordenar as 6,5 mil cartas do Gundam War
+  // levava ~90 ms; guardada, ~30 ms. Jogo sem regra nem passa por aqui.
+  const chavesDoTipo = new WeakMap();
+  function chaveGuardada(r, card) {
+    let k = chavesDoTipo.get(card);
+    if (!k) { k = chaveDoTipo(ORDEM_DOS_TIPOS[r], card); chavesDoTipo.set(card, k); }
+    return k;
+  }
+  function compareCardOrder(a, b) {
+    if (!a || !b || typeof a !== "object" || typeof b !== "object") return compareCardNumbers(a && a.number, b && b.number);
+    const ra = regraDosTipos(a);
+    const rb = regraDosTipos(b);
+    if (ra !== rb) return ra - rb;
+    if (ra >= 0) {
+      const ka = chaveGuardada(ra, a);
+      const kb = chaveGuardada(ra, b);
+      for (let i = 0; i < ka.length; i++) {
+        if (ka[i] === kb[i]) continue;
+        const r = typeof ka[i] === "string" ? ORDEM_NATURAL.compare(ka[i], kb[i]) : (ka[i] < kb[i] ? -1 : 1);
+        if (r) return r;
+      }
+    }
+    return compareCardNumbers(a.number, b.number);
   }
 
   function normalize(value) {
@@ -10376,7 +10652,6 @@
     DEFAULT_CONDITION,
     cardVariantPairs,
     variantTile,
-    tileSetHtml,
     gridViewValue,
     applyGridViewClasses,
     refreshTileOwnership,
@@ -10400,6 +10675,7 @@
     sumCardsValue,
     formatMoney: fmtMoney,
     parseMoney,
+    moneyInput,
     mergeData, // exposto p/ testes (offline) e diagnóstico
     convertMoney,
     applyGameAccent,
@@ -10605,6 +10881,7 @@
     cardShareUrl,
     unique,
     compareCardNumbers,
+    compareCardOrder,
     dotJoin,
     rarityRank,
     sortRarities,
@@ -10722,10 +10999,13 @@
     const domain = sharedCookieDomain();
     if (s) {
       // Enxuga o user (só id+email são usados) pra o cookie caber com folga.
+      // `lang` é o idioma que o Supabase tem guardado pra esta conta (o e-mail
+      // de entrada sai nele): fica aqui pra saber, sem pedido nenhum, se já
+      // bate com o da interface (ver gravaIdiomaDoEmail).
       const trimmed = {
         access_token: s.access_token,
         refresh_token: s.refresh_token,
-        user: s.user ? { id: s.user.id, email: s.user.email } : s.user,
+        user: s.user ? { id: s.user.id, email: s.user.email, lang: (s.user.user_metadata || s.user).lang } : s.user,
         ts: s.ts || Date.now()
       };
       if (domain) {
@@ -10812,7 +11092,11 @@
     // o token vai em gotrue_meta_security e o Supabase valida no siteverify.
     // Sem token (widget bloqueado/omitido), o campo fica de fora — funciona
     // enquanto a proteção estiver desligada e falha explícito quando ligada.
-    const body = Object.assign({ email, create_user: true }, pkce);
+    // `data.lang` (só o código do idioma, nada mais) vira user_metadata na
+    // CRIAÇÃO da conta e é o que o modelo do e-mail lê pra escolher o texto
+    // (supabase/email-templates). Pra quem já tem conta o GoTrue ignora o
+    // `data` do /otp — nesses casos o idioma vai pelo gravaIdiomaDoEmail.
+    const body = Object.assign({ email, create_user: true, data: { lang: currentLanguage } }, pkce);
     if (captchaToken) body.gotrue_meta_security = { captcha_token: captchaToken };
     const res = await fetch(`${SUPABASE_URL}/auth/v1/otp?redirect_to=${encodeURIComponent(redirect)}`, {
       method: "POST", headers: authHeaders(), body: JSON.stringify(body)
@@ -10853,6 +11137,26 @@
       if (valor) url += `&${encodeURIComponent(chave)}=${encodeURIComponent(valor)}`;
     });
     window.location.href = url;
+  }
+  // O e-mail de entrada sai no idioma da interface (2026-11-28). O modelo do
+  // Supabase lê `user_metadata.lang`, e o `data` do /otp só grava na criação da
+  // conta — quem já existe (e quem entrou pelo Google) precisa gravar por aqui,
+  // com a sessão aberta. Só pede quando o idioma guardado NÃO bate com o da
+  // interface (`user.lang`, que o setSession mantém na sessão, vem do próprio
+  // Supabase), então não é um pedido por página: é um por conta nova e um por
+  // troca de idioma — o setLanguage recarrega, e a página seguinte vê a
+  // diferença. Uma tentativa por aba e idioma (sessionStorage): sem rede ou com
+  // token vencido não vira um laço. PUT /user mescla o `data`, o nome vindo do
+  // Google não se perde, e não manda e-mail nenhum.
+  function gravaIdiomaDoEmail(s) {
+    const k = "sleevu-lang-email";
+    try { if (sessionStorage.getItem(k) === currentLanguage) return; sessionStorage.setItem(k, currentLanguage); } catch (e) { /* sem storage: tenta */ }
+    fetch(`${SUPABASE_URL}/auth/v1/user`, {
+      method: "PUT", headers: authHeaders(s.access_token), body: JSON.stringify({ data: { lang: currentLanguage } })
+    }).then((r) => {
+      const n = r.ok && getSession();
+      if (n && n.user && n.user.id === s.user.id) { n.user.lang = currentLanguage; setSession(n); }
+    }).catch(() => { /* a próxima aba tenta de novo */ });
   }
   async function fetchAuthUser(token) {
     try { const r = await fetch(`${SUPABASE_URL}/auth/v1/user`, { headers: authHeaders(token) }); return r.ok ? r.json() : null; } catch (e) { return null; }
@@ -11307,6 +11611,10 @@
       const colecao = remoteD.collection ? remapIdsDeep(remoteD.collection, { somar: true }).v : remoteD.collection;
       remoteD = Object.assign(remapIdsDeep(remoteD).v, remoteD.collection ? { collection: colecao } : {});
     }
+    // Versão renomeada (VARIANTES_RENOMEADAS): mesma passada, mesmo motivo —
+    // aparelho que não migrou (o app sem live update, por exemplo) sobe o nome
+    // antigo, e ele voltaria a cada pull.
+    if (remoteD) remoteD = remapVariantesDeep(remoteD).v;
     const a = localD || {}, b = remoteD || {};
     const col = mergeCollection(a.collection, a.collectionMeta, b.collection, b.collectionMeta);
     const wl = mergeWishlist(a.wishlist, a.wishlistMeta, b.wishlist, b.wishlistMeta);
@@ -12522,6 +12830,7 @@
       pendingWrites.clear();
       try { Object.keys(localStorage).filter((k) => /^tcg-/.test(k)).forEach((k) => localStorage.removeItem(k)); } catch (e) { /* ignora */ }
       try { if (window.indexedDB) indexedDB.deleteDatabase("tcg-collector"); } catch (e) { /* fotos de binder */ }
+      try { await caches.delete("tcg-colecao-v1"); } catch (e) { /* cópia das cartas da coleção (src/colecao-guardada.js) */ }
       try { setSession(null); } catch (e) { /* cookie de sessão não pode sobreviver à exclusão da conta */ }
       forgetLastAccount(); // conta que não existe mais não pode seguir sendo oferecida no login
       window.location.replace(window.location.pathname);
@@ -12662,6 +12971,7 @@
       if (Date.now() - (session.ts || 0) > 50 * 60 * 1000) session = await refreshSession() || session;
       if (!getSession()) { renderLoggedOut(); return; }
       renderLoggedIn(session);
+      if (session.user.lang !== currentLanguage) gravaIdiomaDoEmail(session);
       const uid = session.user.id;
       let changed = false;
       const aSubir = {};
@@ -12858,8 +13168,10 @@
 
   // Prefixa o título (H1) das páginas de explorar (Sets, Pokédex, Artistas,
   // Treinadores, Todas as cartas) com o nome do jogo que está sendo visto
-  // (Pokémon/Lorcana), pra não confundir. Usa data-game + ::before (CSS), que
-  // sobrevive ao re-translate do data-i18n (que reescreve só o textContent).
+  // (Pokémon/Lorcana), pra não confundir. O nome vai no .h1-jogo, irmão do
+  // .h1-titulo (o do data-i18n): o re-translate reescreve só o título e o nome
+  // fica. Até 2026-11-16 era data-game + ::before, que o robô não lê como
+  // texto; o HTML antigo (sem o .h1-jogo) ainda cai nele.
   function initPageGameTitle() {
     const nav = document.querySelector(".page-nav[data-active-page]");
     if (!nav) return;
@@ -12870,7 +13182,10 @@
     if (game === "hub" || !name) return;
     const h1 = document.querySelector(".page-head h1") || document.querySelector("main h1");
     const lineDef = lineDefOf(game, lineParamOf());
-    if (h1) h1.dataset.game = lineDef ? lineDef.label : name;
+    const rotulo = lineDef ? lineDef.label : name;
+    const nomeDoJogo = h1 && h1.querySelector(".h1-jogo");
+    if (nomeDoJogo) { nomeDoJogo.textContent = rotulo; nomeDoJogo.hidden = false; }
+    else if (h1) h1.dataset.game = rotulo;
     // Trilha: "Jogos › Pokémon". Só se ninguém montou antes (a vista de série
     // ou de linha, no app.js, estende a trilha com o próprio nível).
     const trilha = document.querySelector(".crumbs");

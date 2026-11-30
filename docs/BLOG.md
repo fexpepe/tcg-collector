@@ -20,6 +20,7 @@ publicar é instantâneo, sem commit nem deploy.
 | `blog.html` / `blog-post.html` | as cascas (o `blog-post.html` só existe pra Function preencher) |
 | `src/blog.js` | o que depende de quem lê: preço na moeda dele, Tenho/Quero, preview, filtros, compartilhar |
 | `blog-editor.html` / `src/blog-editor.js` | o editor (texto em pt fixo, como o /admin) |
+| `src/blog-importa.js` | lê um `.md` e devolve os campos do post (só o editor carrega) |
 | `src/i18n-blog.js` | textos de interface da lista e do post (pt/en/es) |
 
 **Um renderizador, dois lugares.** O `src/blog-render.js` é script clássico
@@ -123,6 +124,51 @@ A barra do editor escreve a sintaxe; o botão **?** mostra o resumo:
   o `_headers` por teste). O teste do renderizador roda ataques conhecidos e um
   fuzz de 3 mil textos.
 
+## Importar um .md (desde 2026-11-19)
+
+O texto costuma chegar pronto de fora. Em vez de copiar campo por campo,
+**Importar .md** (na lista, ao lado de "Novo post"; no menu **⋯** do editor; ou
+soltando o arquivo no texto) abre o post já preenchido. Escolha, na mesma
+janela, o `.md` **e as imagens que ele cita**: cada uma sobe pro `blog-media`
+(com a versão de 640 px) e o nome do arquivo no texto vira o endereço.
+
+O arquivo diz os campos de dois jeitos, que podem vir juntos:
+
+```
+---
+title: Bandai Carddass and the 20-Yen Anime Card Boom
+slug: bandai-carddass-history
+description: The story of Bandai Carddass…      (descrição pro Google)
+excerpt: …            subtitle: …            seo_title: …
+category: historia    (a chave ou o rótulo: "History & Vintage")
+game: pokemon         (vazio/ausente = geral)
+lang: en              tags: carddass, bandai, vintage
+author: Sleevu        featured: sim          date: 2026-11-20
+cover: capa.jpg       cover_alt: …
+---
+```
+
+ou as linhas soltas no topo, como os textos costumam vir —
+``**Suggested slug** `…` ``, `**Meta description** …` e o título em `# Título`.
+As chaves aceitam pt, en e es (`título`, `endereço`, `resumo`, `capa`…). O
+`# Título` sai do corpo: o H1 da página é o campo Título.
+
+- **Imagem** no texto: `![descrição](1.jpg "legenda")`. Casa com o arquivo
+  escolhido pelo nome (sem pasta, sem diferenciar maiúscula; na falta, sem a
+  extensão). A que não veio fica no texto e aparece num aviso; a que veio e o
+  texto não cita não sobe.
+- **Nada é salvo na importação**: o post fica com "alterações não salvas" pra
+  conferir e salvar (as imagens já sobem, como ao soltar uma no texto).
+- Campo que o arquivo não diz fica como estava. O que passa do teto do banco é
+  cortado, com aviso dizendo qual.
+- Numa **aba de tradução** entram só os campos de texto daquela versão
+  (endereço, capa, jogo e datas são do post). Na original, o `lang` do arquivo
+  vira o idioma original.
+- Post que **já foi ao ar** não troca de endereço por importação.
+
+A leitura é função pura (`SleevuBlogImporta.le`), testada em
+`tests/blog-importa.test.mjs`.
+
 ## Publicar, agendar, histórico
 
 - **Salvar rascunho** / **Publicar**. Com data de publicação no futuro o botão
@@ -135,6 +181,35 @@ A barra do editor escreve a sintaxe; o botão **?** mostra o resumo:
 - O texto fica guardado no aparelho até ser salvo no site; ao reabrir o post,
   o editor oferece recuperar. Se outra aba (ou outra pessoa) salvou o post
   depois que você abriu, o editor avisa em vez de sobrescrever.
+
+## Quem lê o quê (desde 2026-11-21)
+
+Pra decidir o que escrever: **/admin › Conteúdo › Blog**. Por post, quantos
+leitores e leituras, o tempo de leitura ao lado do tempo estimado do texto,
+quantas visitas começaram nele (o post trouxe a pessoa), quantos leitores
+seguiram pro resto do site, as cartas marcadas e os cliques em loja feitos na
+página e as contas criadas depois de ler. O mesmo por **tipo** — categoria,
+jogo e assunto, com "leituras por post" pra a categoria com mais posts não
+ganhar só por volume — e **de onde veio** a visita: busca, rede social, IA,
+campanha, outro site ou direto, com o domínio de origem, o país, o aparelho e
+o idioma da versão lida.
+
+- **Como mede.** O site manda o post em `props.bp` em todo evento de uma
+  página de post (`mandaEvento`, `src/shared.js`); a `admin_blog` (migração
+  `20261121a`) cruza com a tabela `posts`. É a mesma medição do resto do site:
+  só conta quem não desligou "Contar minhas visitas", robô fica de fora, e o
+  navegador da equipe (o do editor, se abriu o /admin) não conta.
+- **Sem histórico.** Antes de 21/11/2026 o evento só dizia "blog". A aba
+  avisa desde quando há dado, e só compara com o período anterior quando ele
+  inteiro já tiver sido medido.
+- **Saber qual publicação trouxe gente.** O painel vê o site de origem
+  (`instagram.com`), não qual post do Instagram. Ao divulgar, ponha uma
+  etiqueta no link: `/blog/<post>?utm_source=instagram&utm_campaign=<nome>`.
+  A origem aparece como `instagram / <nome>`, no canal "Campanha".
+- **O que o Google mostra e o painel não.** As palavras que as pessoas
+  buscaram e a posição de cada post ficam no Search Console (o
+  `sitemap-blog.xml` lista os posts). Quem lê sem rodar JavaScript (robô,
+  leitor de RSS) só aparece no Cloudflare Web Analytics.
 
 ## SEO e cache
 

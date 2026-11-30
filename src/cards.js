@@ -1,6 +1,9 @@
 (function () {
   const shared = window.TCGShared;
   const { addOptions, unique, debounce, t, tn } = shared;
+  // Raridade pelo nome do jogo e acabamento (Normal/Foil/Prism…): a régua
+  // dos filtros mora no capsula.js, a mesma das outras grades.
+  const cap = window.TCGCapsula;
 
   let cards = [];
   let cardsById = new Map();
@@ -13,7 +16,12 @@
   // src/ordenar.js; as famílias oferecidas são o data-ordenar do cards.html.
   const ordenar = window.TCGOrdenar;
   const CARDS_SORTS = (document.getElementById("cardsSortSelect") || document.body).getAttribute("data-ordenar");
-  let cardsSort = ordenar.valida(localStorage.getItem("tcg-cards-sort"), CARDS_SORTS);
+  // A última escolha deste aparelho, à parte pra jogo vintage; sem escolha, a
+  // Ordem do set no vintage e o Preço no moderno (ordenar.lembrada). O
+  // ?sort= do endereço passa por cima só nesta visita (readFiltersFromUrl).
+  const jogoVintage = !!(window.SLEEVU && window.SLEEVU.vintageDoJogo
+    && window.SLEEVU.vintageDoJogo(window.SLEEVU.game || "pokemon", shared.lineParamOf()));
+  let cardsSort = ordenar.lembrada("cards", CARDS_SORTS, jogoVintage);
   let cardsView = shared.gridViewValue(localStorage.getItem("tcg-cards-view"));
 
   const elements = {
@@ -27,6 +35,7 @@
     setFilter: document.getElementById("setFilter"),
     languageFilter: document.getElementById("languageFilter"),
     rarityFilter: document.getElementById("rarityFilter"),
+    finishFilter: document.getElementById("finishFilter"),
     priceMin: document.getElementById("priceMin"),
     priceMax: document.getElementById("priceMax"),
     cardsSortSelect: document.getElementById("cardsSortSelect"),
@@ -35,11 +44,15 @@
     filtersBar: document.getElementById("cardsFilters")
   };
 
-  // Faixa de preço na MOEDA DO TOPO (aceita vírgula decimal). Vazio = sem limite.
+  // Faixa de preço na MOEDA DO TOPO, lida na régua do idioma da interface
+  // (shared.parseMoney). Vazio, sem dígito, negativo e lixo = sem limite (null);
+  // só o "0" digitado de fato vale 0. Até 2026-11-22 toda vírgula era decimal:
+  // em inglês, "1,000" no mínimo filtrava por 1, não por mil.
   function parsePrice(el) {
-    if (!el) return null;
-    const v = parseFloat(String(el.value || "").replace(/[^\d.,]/g, "").replace(",", "."));
-    return Number.isFinite(v) && v >= 0 ? v : null;
+    const texto = el ? String(el.value || "") : "";
+    if (!/\d/.test(texto)) return null;
+    const v = shared.parseMoney(texto);
+    return v > 0 || (v === 0 && !/[1-9]/.test(texto)) ? v : null;
   }
   // Valor de mercado memoizado por carta (ordenar/filtrar por preço varre o
   // catálogo inteiro — sem memo seria uma conversão de moeda por comparação).
@@ -53,11 +66,14 @@
 
   // Filtros ↔ URL (deep-link compartilhável): lê os params no boot e regrava
   // com replaceState a cada mudança. ?q= já existia (busca global).
-  const URL_FILTERS = [["set", "setFilter"], ["lang", "languageFilter"], ["rarity", "rarityFilter"], ["pmin", "priceMin"], ["pmax", "priceMax"]];
+  const URL_FILTERS = [["set", "setFilter"], ["lang", "languageFilter"], ["rarity", "rarityFilter"], ["finish", "finishFilter"], ["pmin", "priceMin"], ["pmax", "priceMax"]];
   function readFiltersFromUrl() {
     const sp = new URLSearchParams(window.location.search);
     URL_FILTERS.forEach(([param, key]) => {
-      const v = sp.get(param);
+      let v = sp.get(param);
+      // Link antigo com a sigla (?rarity=UR do Naruto): a opção agora é o
+      // nome do jogo, "Ultra Rare" (capsula.nomeRaridade).
+      if (v && param === "rarity") v = cap.nomeRaridade({ rarity: v }) || v;
       if (v != null && elements[key]) elements[key].value = v;
     });
     const sort = sp.get("sort");
@@ -148,7 +164,7 @@
   // o módulo inteiro — a página ficava sem NENHUM listener.
   // O erro só aparecia em PRODUÇÃO: sem manifest (dev), hydrateFiltersDoManifest
   // volta na primeira linha e nunca chega no reidratando.
-  const FILTER_SELECTS = ["setFilter", "languageFilter", "rarityFilter"];
+  const FILTER_SELECTS = ["setFilter", "languageFilter", "rarityFilter", "finishFilter"];
 
   // ── Busca pela BORDA, catálogo inteiro só quando nada mais responde ────────
   // (2026-10-08) Tocar no campo de busca baixava o jogo INTEIRO — medido em
@@ -272,7 +288,7 @@
       addOptions(elements.setFilter, unique(sets.map((s) => s.name)));
       addOptions(elements.languageFilter, unique(sets.map((s) => shared.normalizeCardLanguage(s.language))), (value) => shared.cardLanguageLabel(value));
       applyCardLangDefault(elements.languageFilter);
-      if (raridadesDe) addOptions(elements.rarityFilter, shared.sortRarities(unique(raridadesDe.map((card) => card.rarity).filter(Boolean))));
+      if (raridadesDe) addCardOptions(raridadesDe);
     });
   }
 
@@ -281,8 +297,15 @@
       addOptions(elements.setFilter, unique(cards.map((card) => card.set)));
       addOptions(elements.languageFilter, unique(cards.map((card) => shared.normalizeCardLanguage(card.language))), (value) => shared.cardLanguageLabel(value));
       applyCardLangDefault(elements.languageFilter);
-      addOptions(elements.rarityFilter, shared.sortRarities(unique(cards.map((card) => card.rarity))));
+      addCardOptions(cards);
     });
+  }
+
+  // Raridade e acabamento só existem na carta: saem das cartas em memória
+  // (o catálogo, ou o resultado da borda enquanto ele não desce).
+  function addCardOptions(base) {
+    addOptions(elements.rarityFilter, cap.opcoesRaridade(base), cap.rotuloRaridade);
+    addOptions(elements.finishFilter, cap.opcoesAcabamento(shared.cardVariantPairs(base), (window.SLEEVU && window.SLEEVU.game) || ""));
   }
 
   // Idioma de carta preferido como valor inicial do filtro (se existir nas opções).
@@ -310,13 +333,13 @@
     // opções com cartas em memória). Focar a busca não adianta mais nada — a
     // borda responde o que for digitado.
     const adiantar = () => { if (!parcialValida() && !elements.search.value.trim() && !elements.setFilter.value) ensureCatalog().catch(() => { /* erro já exibido */ }); };
-    [elements.rarityFilter, elements.priceMin, elements.priceMax].forEach((element) => {
+    [elements.rarityFilter, elements.finishFilter, elements.priceMin, elements.priceMax].forEach((element) => {
       if (element) element.addEventListener("focus", adiantar);
     });
 
     elements.search.addEventListener("input", debounce(apply, 200));
-    [elements.setFilter, elements.languageFilter, elements.rarityFilter].forEach((element) => {
-      element.addEventListener("input", apply);
+    [elements.setFilter, elements.languageFilter, elements.rarityFilter, elements.finishFilter].forEach((element) => {
+      if (element) element.addEventListener("input", apply);
     });
     [elements.priceMin, elements.priceMax].forEach((element) => {
       if (element) element.addEventListener("input", debounce(apply, 300));
@@ -327,7 +350,7 @@
       elements.cardsSortSelect.value = cardsSort;
       elements.cardsSortSelect.addEventListener("change", () => {
         cardsSort = elements.cardsSortSelect.value;
-        try { localStorage.setItem("tcg-cards-sort", cardsSort); } catch (e) { /* storage cheio ou bloqueado: a troca vale só nesta visita */ }
+        ordenar.lembra("cards", cardsSort, jogoVintage);
         writeFiltersToUrl();
         render({ resetCount: true });
       });
@@ -388,6 +411,9 @@
   // pela borda existe pra evitar (conferido em produção). É a régua do
   // Explorar (2+ letras). Com o catálogo já em memória (dev, ou depois de um
   // filtro de raridade), a letra filtra na hora, como sempre.
+  // Declaração (não const): isSearching roda no boot, antes desta linha.
+  function valorDoAcabamento() { return elements.finishFilter ? elements.finishFilter.value : ""; }
+
   function textoDaBusca() {
     const q = elements.search.value.trim();
     return (q.length >= 2 || catalogPronto) ? q : "";
@@ -395,7 +421,7 @@
   // Só busca quando há texto na busca ou um filtro de set/raridade ativo. Sem
   // isso, a página fica "vazia" (placeholder do futuro "em alta").
   function isSearching() {
-    return !!(textoDaBusca() || elements.setFilter.value || elements.rarityFilter.value
+    return !!(textoDaBusca() || elements.setFilter.value || elements.rarityFilter.value || valorDoAcabamento()
       || parsePrice(elements.priceMin) != null || parsePrice(elements.priceMax) != null);
   }
 
@@ -419,7 +445,7 @@
       if (!textoJaCasado && !shared.matchesCardQuery(card, elements.search.value)) return false;
       if (setValue && card.set !== setValue) return false;
       if (languageValue && shared.normalizeCardLanguage(card.language) !== languageValue) return false;
-      if (rarityValue && card.rarity !== rarityValue) return false;
+      if (rarityValue && cap.nomeRaridade(card) !== rarityValue) return false;
       if (pMin != null || pMax != null) {
         const v = priceOf(card);
         if (pMin != null && v < pMin) return false;
@@ -437,7 +463,9 @@
   shared.initGroupVariantsChip((on) => { agrupaVersoes = on; render({ resetCount: true }); });
 
   function tilePairs() {
-    const pairs = shared.cardVariantPairs(filterCards(), { group: agrupaVersoes });
+    const acab = valorDoAcabamento();
+    const pairs = shared.cardVariantPairs(filterCards(), { group: agrupaVersoes })
+      .filter(({ card, variant }) => cap.casaAcabamento(card, variant, acab, agrupaVersoes));
     const cmp = sortComparator();
     // Critério primário: carta com imagem antes (sem-imagem sempre por último);
     // secundário: a ordenação escolhida pelo usuário.

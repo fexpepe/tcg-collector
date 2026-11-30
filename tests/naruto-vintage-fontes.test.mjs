@@ -5,8 +5,8 @@
 // Roda com: node --test tests/
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { parseTvtCards, parseBandaiCardlist, normNumBandai } from "../scripts/lib/naruto-vintage-fontes.mjs";
+import { readFileSync, existsSync, readdirSync } from "node:fs";
+import { parseTvtCards, parseBandaiCardlist, normNumBandai, indiceDeCuradas, lerArtesAlternativas } from "../scripts/lib/naruto-vintage-fontes.mjs";
 
 // Trechos de verdade das páginas da TV Tokyo (card_04, 08, 09 e 13), só sem
 // os <table> de volta.
@@ -88,6 +88,45 @@ test("Bandai: a numeração das promos vira a grafia do catálogo", () => {
   assert.equal(normNumBandai("COIN-8"), "COIN-8");
 });
 
+// ── Imagem curada com versão ─────────────────────────────────────────────────
+test("imagem curada: a arte trocada entra como -v2 e vence o arquivo sem versão", () => {
+  const idx = indiceDeCuradas([
+    "README.md", "nrt-N-002.webp",
+    "nrt-PRN-001R.webp", "nrt-PRN-001R-v2.webp",          // as duas no disco: vale a v2
+    "nrt-PRN-007-v3.webp", "nrt-PRN-007-v2.webp",          // a mais alta, em qualquer ordem
+    "nrt-PRN-018.png", "nrt-PRN-018.jpg", "nrt-PRN-018.webp", // mesma versão: webp > jpg > png
+    "nrt-COIN-008-v10.jpg", "nrt-COIN-008-v9.webp",        // versão é número, não texto
+    "nrt-nin-365-v1.webp", "nrt-nin-367.gif"               // -v1 não é versão; .gif não é imagem curada
+  ]);
+  assert.equal(idx.get("nrt-N-002"), "nrt-N-002.webp");
+  assert.equal(idx.get("nrt-PRN-001R"), "nrt-PRN-001R-v2.webp");
+  assert.equal(idx.get("nrt-PRN-007"), "nrt-PRN-007-v3.webp");
+  assert.equal(idx.get("nrt-PRN-018"), "nrt-PRN-018.webp");
+  assert.equal(idx.get("nrt-COIN-008"), "nrt-COIN-008-v10.jpg");
+  assert.equal(idx.get("nrt-nin-365"), undefined);
+  assert.equal(idx.get("nrt-nin-365-v1"), "nrt-nin-365-v1.webp");
+  assert.equal(idx.get("nrt-nin-367"), undefined);
+  assert.equal(idx.get("README"), undefined);
+});
+
+// ── Arte alternativa (lista curada) ──────────────────────────────────────────
+test("arte alternativa: a lista curada vira cartas, scans e ids; linha sem número ou id, ou id repetido, fica de fora", () => {
+  const { cartas, ids, scans } = lerArtesAlternativas({ cards: [
+    { num: "忍-1", name: "うずまきナルト", id: "nrt-N-001-alt", scan: "N-001_2", rarity: "N", produto: "雪姫忍法帖" },
+    { num: "忍-19", name: "うずまきナルト", id: "nrt-nin-19-alt", scan: "", rarity: "N" },
+    { num: "忍-20", id: "nrt-nin-19-alt", scan: "X-1" },   // id repetido: vale a 1ª
+    { num: "", id: "nrt-x-alt" },                         // sem número
+    { num: "忍-4", scan: "N-004_2" }                     // sem id
+  ] });
+  assert.deepEqual(cartas, [
+    { num: "忍-1", id: "nrt-N-001-alt", name: "うずまきナルト", scan: "N-001_2", rarity: "N" },
+    { num: "忍-19", id: "nrt-nin-19-alt", name: "うずまきナルト", scan: "", rarity: "N" }
+  ]);
+  assert.deepEqual([...ids], ["nrt-N-001-alt", "nrt-nin-19-alt"]);
+  assert.deepEqual([...scans], ["N-001_2"]);
+  assert.deepEqual(lerArtesAlternativas(null).cartas, []);
+});
+
 // ── O catálogo versionado ────────────────────────────────────────────────────
 const lerCatalogo = () => {
   const s = readFileSync(new URL("../data/naruto/cards.js", import.meta.url), "utf8");
@@ -95,7 +134,9 @@ const lerCatalogo = () => {
 };
 const cards = lerCatalogo();
 const vintage = cards.filter((c) => c.vintageLine === "nrtcg");
-const porNumero = new Map(vintage.map((c) => [c.number, c]));
+const artesAlt = lerArtesAlternativas(JSON.parse(readFileSync(new URL("../data/vintage/naruto-arte-alternativa.json", import.meta.url), "utf8")));
+// Número -> carta ORIGINAL: a arte alternativa tem o mesmo número impresso.
+const porNumero = new Map(vintage.filter((c) => !artesAlt.ids.has(c.id)).map((c) => [c.number, c]));
 const oficial = JSON.parse(readFileSync(new URL("../data/vintage/naruto-bandai-oficial.json", import.meta.url), "utf8"));
 
 test("catálogo: todo número da lista oficial da Bandai está no catálogo", () => {
@@ -141,4 +182,85 @@ test("catálogo: volume com a faixa inteira bate com o total oficial", () => {
   for (const c of vintage.filter((x) => /^nrt-s\d\d$/.test(x.setId) && x.setId !== "nrt-s10")) {
     assert.equal(porSet.get(c.setId), c.setTotal, `${c.setId}: ${porSet.get(c.setId)} de ${c.setTotal}`);
   }
+});
+
+test("catálogo: a PR忍-1-R (箔押し) é só Foil e usa o scan novo, com outro nome de arquivo", () => {
+  // Até 2026-11-23 saía "Normal", com uma foto de 313 px. A imagem nova tem
+  // OUTRO nome porque /assets/* é immutable: sobrescrever deixaria a velha em
+  // quem já viu a carta.
+  const c = porNumero.get("PR忍-1-R");
+  assert.equal(c.id, "nrt-PRN-001R");
+  assert.deepEqual(c.variants, ["Foil"]);
+  // Raridade Promo (2026-11-24, pedido do Fernando): era "R", da lista curada.
+  assert.equal(c.rarity, "Promo");
+  // Prêmio de torneio (2026-11-25): a etiqueta Tournament da cápsula. É a
+  // única da linha com o campo; nas outras ele nem existe.
+  assert.equal(c.tournament, true);
+  assert.deepEqual(vintage.filter((x) => "tournament" in x).map((x) => x.number), ["PR忍-1-R"]);
+  assert.equal(c.image, "/assets/cards/naruto/nrt-PRN-001R-v2.webp");
+  // É a única: o resto da linha segue "Normal". Trava de propósito: a cópia
+  // que alguém marcou fica guardada pelo NOME da variante, então trocar a de
+  // uma carta publicada é decisão, não efeito colateral de um sync.
+  assert.deepEqual(vintage.filter((x) => x.variants.join() !== "Normal").map((x) => x.number), ["PR忍-1-R"]);
+});
+
+test("catálogo: a PR忍-1, a normal da mesma carta, também troca de imagem e segue Normal", () => {
+  const c = porNumero.get("PR忍-1");
+  assert.equal(c.id, "nrt-PRN-001");
+  assert.deepEqual(c.variants, ["Normal"]);
+  // Raridade Promo (2026-11-24): saía sem raridade, como a maior parte das promos.
+  assert.equal(c.rarity, "Promo");
+  assert.equal(c.image, "/assets/cards/naruto/nrt-PRN-001-v2.webp");
+});
+
+test("catálogo: imagem curada aponta pra arquivo que existe, e é a versão mais nova dele", () => {
+  const pasta = new URL("../assets/cards/naruto/", import.meta.url);
+  const idx = indiceDeCuradas(readdirSync(pasta));
+  const locais = vintage.filter((c) => c.image.startsWith("/assets/cards/naruto/"));
+  assert.ok(locais.length >= 9);
+  for (const c of locais) {
+    const nome = c.image.slice("/assets/cards/naruto/".length);
+    assert.ok(existsSync(new URL(nome, pasta)), `${c.number}: ${c.image} não existe`);
+    assert.equal(nome, idx.get(c.id), `${c.number}: o catálogo não usa a versão mais nova`);
+  }
+  // A vitrine da home aponta pro arquivo à mão: tem de ser um que existe.
+  const home = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  for (const m of home.matchAll(/src="(assets\/cards\/naruto\/[^"]+)"/g)) {
+    assert.ok(existsSync(new URL("../" + m[1], import.meta.url)), `index.html: ${m[1]} não existe`);
+  }
+});
+
+test("catálogo: cada arte alternativa é uma carta à parte, no set de extras, com o número e o nome da original", () => {
+  assert.equal(artesAlt.cartas.length, 9);
+  for (const a of artesAlt.cartas) {
+    const c = cards.find((x) => x.id === a.id);
+    const original = porNumero.get(a.num);
+    assert.ok(c, `${a.id} não está no catálogo`);
+    assert.ok(original && original.id !== a.id, `${a.num}: a original sumiu ou ficou com o id da alternativa`);
+    assert.equal(c.setId, "nrt-extra", a.id);
+    assert.equal(c.number, original.number);
+    assert.equal(c.nameJp, original.nameJp, a.id);
+    assert.equal(c.name, original.name, a.id);
+    assert.deepEqual(c.variants, ["Normal"]);
+    // raridade do produto da reimpressão, não a da estreia (o 忍-19 é UR no 巻ノ壱)
+    assert.equal(c.rarity, a.rarity, a.id);
+    // imagem: o scan da reimpressão, ou a curada quando o tcg-db não tem scan
+    if (a.scan) assert.ok(c.image.includes(encodeURIComponent(`/nrt/${a.scan}.jpg`)), `${a.id}: ${c.image}`);
+    else assert.equal(c.image, `/assets/cards/naruto/${a.id}.webp`);
+    // e a original nunca fica com o scan da reimpressão
+    if (a.scan) assert.ok(!original.image.includes(encodeURIComponent(`/nrt/${a.scan}.jpg`)), `${a.num} original com o scan ${a.scan}`);
+  }
+  assert.equal(porNumero.get("忍-19").rarity, "UR");
+  assert.equal(cards.find((x) => x.id === "nrt-nin-19-alt").rarity, "N");
+});
+
+test("catálogo: o 作-22 do 巻ノ壱 mostra o scan de 2002 (S-022_2), não o da reimpressão de 2006", () => {
+  // O tcg-db inverte este par: o S-022 (moldura verde-clara, BANDAI 2006) é a
+  // reimpressão e o S-022_2 (moldura escura) é o original. Até 2026-11-24 a
+  // carta do Vol. 1, de id nrt-S-022_2, mostrava o S-022.
+  const c = porNumero.get("作-22");
+  assert.equal(c.id, "nrt-S-022_2");
+  assert.equal(c.setId, "nrt-s01");
+  assert.ok(c.image.includes(encodeURIComponent("/nrt/S-022_2.jpg")), c.image);
+  assert.ok(cards.find((x) => x.id === "nrt-S-022_2-alt").image.includes(encodeURIComponent("/nrt/S-022.jpg")));
 });

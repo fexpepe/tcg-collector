@@ -58,9 +58,11 @@
   }
 
   // Tile EDITÁVEL do slab (graduadora/nota/valor/cert/pristine inline).
-  // Estrutura IGUAL em todo card da grade (2026-09-29): nome numa linha,
-  // "set · nº" sempre em duas (.graded-set, no CSS) e os campos na mesma
-  // ordem — graduadora+nota, valor, certificado e, por último, o Pristine.
+  // Estrutura IGUAL em todo card da grade (2026-09-29): a ficha de toda
+  // cápsula (capsula.js, altura fixa — desde 2026-11-23; antes era nome numa
+  // linha e "set · nº" em duas) e os campos na mesma ordem — graduadora+nota,
+  // valor, certificado e, por último, o Pristine. Sem selo da graduadora nas
+  // etiquetas: aqui graduadora e nota são os campos logo abaixo.
   // Ele só existe pra BGS/CGC/TAG; no meio dos campos, empurrava valor e
   // certificado desses cards pra baixo dos vizinhos de PSA/SGC.
   function editableTileHtml(ctx, card, it, sym) {
@@ -71,7 +73,10 @@
     const eff = effectiveValue(shared, it, card);
     const isAuto = eff.auto && eff.value > 0;
     const autoCls = isAuto ? " is-auto" : "";
-    const valStr = it.value > 0 ? String(it.value).replace(".", ",") : (isAuto ? eff.value.toFixed(2).replace(".", ",") : "");
+    // Valor e placeholder no decimal do IDIOMA (shared.moneyInput): com a
+    // vírgula fixa, quem usa o site em inglês digitava "1,250" por cima e o
+    // slab gravava 1.25 (2026-11-22).
+    const valStr = shared.moneyInput(it.value) || (isAuto ? shared.moneyInput(eff.value, 1) : "");
     const valTitle = isAuto ? t("graded.autoHint", { n: eff.n }) : t("graded.value");
     const companyOpts = GRADERS.map((g) => `<option value="${g.code}"${g.code === it.company ? " selected" : ""}>${escapeHtml(g.label)}</option>`).join("");
     const canPristine = !!graderOf(it.company).pristine;
@@ -84,14 +89,13 @@
         <button type="button" class="sale-remove" data-graded-remove title="${escapeAttribute(t("graded.remove"))}" aria-label="${escapeAttribute(t("graded.remove"))}">${shared.CLOSE_ICON}</button>
       </div>
       <div class="tile-info">
-        <h3>${escapeHtml(card.name)}</h3>
-        <p class="tile-variant graded-set">${shared.cardFlag(card.language)}<span>${escapeHtml(shared.dotJoin(card.set, card.number))}</span></p>
+        ${window.TCGCapsula.ficha(card, { variant: it.variant })}
         <div class="graded-fields">
           <div class="graded-row">
             <select class="graded-company" data-graded-company aria-label="${escapeAttribute(t("graded.company"))}" title="${escapeAttribute(t("graded.company"))}">${companyOpts}</select>
             <input type="text" inputmode="decimal" class="graded-grade" data-graded-grade value="${escapeAttribute(it.grade)}" maxlength="4" placeholder="10" aria-label="${escapeAttribute(t("graded.grade"))}" title="${escapeAttribute(t("graded.grade"))}">
           </div>
-          <label class="sale-price-field${autoCls}" title="${escapeAttribute(valTitle)}"><span class="sale-cur">${escapeHtml(sym)}</span><input type="text" inputmode="decimal" class="sale-price${autoCls}" data-graded-value value="${escapeAttribute(valStr)}" placeholder="0,00" aria-label="${escapeAttribute(t("graded.value"))}"></label>
+          <label class="sale-price-field${autoCls}" title="${escapeAttribute(valTitle)}"><span class="sale-cur">${escapeHtml(sym)}</span><input type="text" inputmode="decimal" class="sale-price${autoCls}" data-graded-value value="${escapeAttribute(valStr)}" placeholder="${shared.moneyInput(0, 1, 1)}" aria-label="${escapeAttribute(t("graded.value"))}"></label>
           <input type="text" class="graded-cert" data-graded-cert value="${escapeAttribute(it.cert)}" placeholder="${escapeAttribute(t("graded.certPlaceholder"))}" aria-label="${escapeAttribute(t("graded.cert"))}">
           ${pristineRow}
         </div>
@@ -154,14 +158,14 @@
   // cartas que você TEM. Cada toque adiciona 1 slab (PSA 10; edita depois).
   function openPicker(ctx) {
     const { shared, graded, owned, prices } = ctx;
-    const { t, unique, debounce, escapeHtml, escapeAttribute } = shared;
+    const { t, debounce, escapeHtml, escapeAttribute } = shared;
     let modal = document.getElementById("gradedPickerModal");
     if (!modal) { modal = document.createElement("div"); modal.id = "gradedPickerModal"; modal.className = "sales-picker-modal"; document.body.appendChild(modal); }
     let pickGame = ctx.gameFilter ? ctx.gameFilter() : "all";
     let pickRarity = "";
     // Ordenar: o mesmo de toda grade (src/ordenar.js).
     const ordenar = window.TCGOrdenar;
-    const PICK_SORTS = "value num name rarity release";
+    const PICK_SORTS = "value set num name rarity release";
     let pickSort = ordenar.PADRAO;
     const cards = ctx.cards();
     const updateCount = () => { const el = modal.querySelector(".sales-picker-count"); if (el) el.textContent = t("graded.pickerCount", { n: graded.list().length }); };
@@ -172,7 +176,7 @@
       const base = cards.filter((c) => owned.has(c.id) && (pickGame === "all" || c.game === pickGame));
       const pairs = sortPairs(shared.cardVariantPairs(base)
         .filter(({ card, variant }) => owned.variantTotal(card.id, variant) > 0)
-        .filter(({ card }) => !pickRarity || card.rarity === pickRarity)
+        .filter(({ card }) => !pickRarity || window.TCGCapsula.nomeRaridade(card) === pickRarity)
         .filter(({ card }) => !q.trim() || shared.matchesCardQuery(card, q)))
         .slice(0, 200);
       const html = pairs.map(({ card, variant }) => {
@@ -191,7 +195,7 @@
     };
     const ownedPool = cards.filter((c) => owned.has(c.id));
     const rarityOpts = `<option value="">${escapeHtml(t("filter.all.f"))}</option>`
-      + unique(ownedPool.map((c) => c.rarity).filter(Boolean)).sort().map((r) => `<option value="${escapeAttribute(r)}">${escapeHtml(r)}</option>`).join("");
+      + window.TCGCapsula.opcoesRaridade(ownedPool).map((r) => `<option value="${escapeAttribute(r)}">${escapeHtml(window.TCGCapsula.rotuloRaridade(r))}</option>`).join("");
     const sortOpts = ordenar.opcoes(PICK_SORTS, pickSort);
     modal.innerHTML = `<div class="sales-picker-backdrop" data-graded-picker-close></div>
       <section class="sales-picker-panel" role="dialog" aria-modal="true" aria-label="${escapeAttribute(t("graded.add"))}">

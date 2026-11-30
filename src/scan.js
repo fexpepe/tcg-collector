@@ -78,7 +78,9 @@
     // confusões mais comuns), só com 3+ letras ("EB01" e "PRB01" são reais) e,
     // sem dígito nenhum no prefixo, só com sufixo numérico — o Yu-Gi-Oh tem
     // sets de 4 letras terminados em I/O (SHVI, PRIO), sempre com "-EN".
-    const movivel = /[OI]$/.test(letras) && letras.length > 2
+    // Fica de fora o código de set que TERMINA mesmo em I: o ROI do Rush of
+    // Ikorr ("ROI-001 R") virava "RO1-001" (2026-11-22).
+    const movivel = /[OI]$/.test(letras) && letras.length > 2 && letras !== "ROI"
       && (/\d/.test(resto) || (sufixoNumerico && letras.length === 3 && !resto));
     if (movivel) {
       resto = letras.slice(-1) + resto;
@@ -131,7 +133,10 @@
       .replace(/\b0(?=[A-Z][A-Z0-9]{0,4}-[0-9OILSBZ])/g, "O")
       // Menos quando o código termina em "EN": é o Starter Deck do Shadowverse:
       // Evolve ("SD01-001EN"), que virava "GD01-001EN" (2026-11-13).
-      .replace(/\b[6GCS][D0O][0O](?=[1-9]-[0-9OILSBZ])(?![1-9]-[A-Z0-9]{2,6}EN\b)/g, "GD0");
+      // E menos o "SD0" lido por inteiro: é o Starter Deck do Marvel Hero Rush
+      // ("SD01-001"), que virava "GD01-001" (2026-11-19). As leituras erradas
+      // do Gundam que motivaram a regra trocam também o D ("S002", "6001").
+      .replace(/\b(?!SD0)[6GCS][D0O][0O](?=[1-9]-[0-9OILSBZ])(?![1-9]-[A-Z0-9]{2,6}EN\b)/g, "GD0");
     const alinhado = palavras && palavras.length && up.length === String(texto).length;
     const conf = (ini, fim) => {
       if (!alinhado) return 0;
@@ -496,10 +501,26 @@
     // também; o "MYTHOS" e a fração desempatam.
     narutomythos: [/MYTHOS ?TCG/, /\bN\. ?M\. ?TCG\b/],
     // Naruto Kayou: a marca vai impressa no verso e em mosaico na frente.
-    narutokayou: [/KAYOU/]
+    narutokayou: [/KAYOU/],
+    // Marvel Hero Rush: o nome do jogo. "MARVEL" sozinho não entra: o Magic
+    // tem sets da Marvel (Universes Beyond) com o © dela no rodapé.
+    herorush: [/HERO ?RUSH/],
+    // Rush of Ikorr: o nome do jogo (verso). O "©2025 UDC" do rodapé fica de
+    // fora: a Upper Deck também publicou o WoW TCG.
+    ikorr: [/IKORR/]
   };
   const FORMATOS = [
-    [/^(OP|EB|PRB)\d{2}-/, ["onepiece"]],
+    // "EB01-001" é o Extra Booster do One Piece e o Event Pack do Marvel Hero
+    // Rush (2026-11-19): vale pros dois, e a pista impressa ou o jogo da
+    // sessão desempatam.
+    [/^(OP|PRB)\d{2}-/, ["onepiece"]],
+    [/^EB\d{2}-/, ["onepiece", "herorush"]],
+    // Marvel Hero Rush: booster (BP01-001), Special e Lite Pack (SP01-, LP01-),
+    // Starter Deck (SD01-001, três dígitos: o starter do Dragon Ball Super
+    // Masters tem dois), Promotion Pack (PB01-) e Treasure Booster (TB01-001,
+    // que a regra do Themed Booster do Masters, mais abaixo, também aceita:
+    // nesse código valem os dois jogos, e a pista ou a sessão desempatam).
+    [/^(?:BP|SP|LP|SD|PB|TB)\d{2}-\d{3}$/, ["herorush"]],
     // "ST01-001" é starter de três jogos e o Story Booster do DBFW (144
     // cartas, que antes iam pra busca só como One Piece/Digimon).
     [/^ST\d{2}-\d{3}$/, ["onepiece", "gundam", "digimon", "dbfw"]],
@@ -528,6 +549,11 @@
     // Cheer "hY01-001" / "hYS01-001" e a promo "hPR-012" (2026-11-13). O "h"
     // minúsculo da marca chega em caixa alta do extrair.
     [/^H(?:(?:BP|SD|EB|YS?)\d{2}|PR)-\d{3}$/, ["hololive"]],
+    // Rush of Ikorr: o código do set, de três ou quatro letras com R na
+    // frente, e o número ("ROI-001 R", "RIPC-007 R"; a raridade ao lado fica
+    // de fora). Nenhum outro jogo do catálogo numera assim (medido em
+    // 22/11/2026), então o formato basta pra dizer o jogo.
+    [/^R[A-Z]{2,3}-\d{3}$/, ["ikorr"]],
     // Shadowverse: Evolve: "BP01-001EN", a paralela com a sigla antes do
     // número ("BP19-SL16EN", "CP01-P40EN"), o Gloryfinder com a letra do deck
     // ("GFB01a-055EN") e a promo "PR-245EN" (2026-11-13). O "EN" colado no
@@ -550,7 +576,12 @@
     // PR-001 (promo), B-001 (Boss Deck), Re-001H (Legacy Collection) e
     // W24-001 (World Champion Decks), sozinhas ou no número duplo (2026-11-11).
     [/^\d{1,2}-\d{3}[CRHLS]$/, ["fftcg"]],
-    [/^(?:PR|RE|B|W\d{2})-\d{3}$/, ["fftcg"]],
+    [/^(?:PR|RE|W\d{2})-\d{3}$/, ["fftcg"]],
+    // O B-001 sozinho é também a carta de BATALHA do Alchemic Card Battle do
+    // Fullmetal Alchemist (B-001 a B-099, 2004–2005): os dois jogos empatam e
+    // a busca decide (22/11/2026). As C- e E- de lá são de uma letra só e não
+    // viram formato (o C-001 é também do Crusade).
+    [/^B-\d{3}$/, ["fftcg", "fma"]],
     [/^(?:PR|RE|B|W\d{2})-\d{3}[CRHLS]?\/\d{1,2}-\d{3}[CRHLS]$/, ["fftcg"]],
     // Cardfight!! Vanguard: SET/NÚMERO com o "EN" no fim (2026-11-13).
     [/^[A-Z0-9]+(?:-[A-Z0-9]+)?\/[A-Z0-9+]*\d{2,4}[A-Z]?EN$/, ["vanguard"]],
@@ -2037,7 +2068,7 @@
   function valorDe(card) {
     const v = precoDe(card);
     if (!v) return "";
-    const n = v.value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const n = v.value.toLocaleString(shared.getLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     return (v.currency === "BRL" ? "R$ " : v.currency === "USD" ? "US$ " : "€ ") + n;
   }
 
@@ -2496,8 +2527,12 @@
       btnSom.setAttribute("aria-label", rot);
       btnSom.title = rot;
     }
-    // Número no jeito da moeda: vírgula decimal em reais ("5,5"), ponto no resto.
-    const numeroBr = (n) => (moedaAgora() === "BRL" ? String(n).replace(".", ",") : String(n));
+    // Número no decimal do IDIOMA da interface (shared.moneyInput), como todo
+    // campo de dinheiro do site — o mesmo que o shared.parseMoney lê de volta
+    // no lerFaixas. Antes seguia a MOEDA (vírgula em reais, ponto no resto),
+    // e quem usa o site em inglês com reais via "5,5" (2026-11-22). O `zero`
+    // é porque a faixa de baixo pode ser 0.
+    const numeroBr = (n) => (shared.moneyInput ? shared.moneyInput(n, 0, 1) : String(n));
     function abrirSom() {
       const [baixo, alto] = faixasAgora();
       const simbolo = shared.currencySymbol ? shared.currencySymbol() : "";
@@ -2537,8 +2572,10 @@
     // baixo, que por um instante passa a de cima — desfazer ali apagava o
     // número que a pessoa acabou de escrever.
     function lerFaixas() {
-      // Com vírgula, ela é a decimal e o ponto é milhar ("1.000,50"); sem, o ponto é a decimal.
-      const num = (el) => { const tx = String(el.value).trim(); return tx ? Number(tx.indexOf(",") >= 0 ? tx.replace(/\./g, "").replace(",", ".") : tx) : NaN; };
+      // Lê na régua do idioma (shared.parseMoney). A conta própria daqui tomava
+      // toda vírgula por decimal: em inglês, a faixa "1,000" virava 1. Sem
+      // dígito nenhum segue inválido (o parseMoney devolveria 0).
+      const num = (el) => (/\d/.test(el.value) ? shared.parseMoney(el.value) : NaN);
       const baixo = num(inBaixo), alto = num(inAlto);
       const ok = Number.isFinite(baixo) && Number.isFinite(alto) && baixo >= 0 && baixo < alto;
       marcarFaixas(ok);
@@ -2588,7 +2625,7 @@
     const pendentes = (it) => Math.max(0, it.qtd - it.adicionadas);
     const varianteDaSessao = (card) => varianteDe(shared.cardVariants(card), prefVar);
     function fmtPreco(v, casas) {
-      const n = v.value.toLocaleString(undefined, { minimumFractionDigits: casas, maximumFractionDigits: casas });
+      const n = v.value.toLocaleString(shared.getLocale(), { minimumFractionDigits: casas, maximumFractionDigits: casas });
       return (v.currency === "BRL" ? "R$ " : v.currency === "USD" ? "US$ " : "€ ") + n;
     }
     function totalLista() {

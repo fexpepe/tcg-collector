@@ -34,14 +34,16 @@ Medido ao vivo no dia em que este registro nasceu:
 | `functions/_lib/pagina-set.js`, `pagina-carta.js`, `decora-app.js` | os textos e o JSON-LD do set e da carta, e o que a borda põe no HTML da tela (inclusive a rota que o `detail.js` lê) |
 | `functions/_lib/jogos.js` | o registro dos jogos: endereço oficial, apelidos e linhas (a cópia do `src/game.js` tem que bater) |
 | `scripts/lib/sitemap.mjs` | o `sitemap.xml` é um índice, com um arquivo por tipo de página (tabela abaixo) |
-| `src/theme.js` | robô vê o idioma que o HTML declara; página com `data-idioma-fixo` (as pré-renderizadas) nunca tem o `lang` trocado |
-| `index.html` | JSON-LD `WebSite` + `Organization`: nome do site, logo, perfis oficiais (`sameAs`) |
+| `scripts/seo-estatico.mjs` | o que o robô sem JS lê: o texto das páginas institucionais, o JSON-LD da `/vintage` e o `/llms.txt` (jogos, posts do blog e páginas de referência) |
+| `src/theme.js` | robô vê o idioma que o HTML declara; página com `data-idioma-fixo` (as pré-renderizadas) nunca tem o `lang` trocado; com `data-idioma-padrao` (a `/en/`), quem não escolheu idioma abre nele |
+| `index.html` | JSON-LD `WebSite` + `Organization`: nome do site, logo, perfis oficiais (`sameAs`); o trio `hreflang` da home (pt-BR `/`, en `/en/`, x-default `/en/`) |
+| `functions/en.js` + `functions/_lib/home-en.js` | a home em inglês em `/en/` (2026-11-28): o mesmo `index.html` com `lang="en"`, título, descrição, Open Graph, canonical, JSON-LD e os textos `data-i18n` já em inglês no HTML. O texto sai do `src/i18n.js` pela tabela `functions/_lib/home-en-textos.js`, gerada por `node scripts/gen-home-en.mjs` (o `tests/home-en.test.mjs` reprova se ela ficar pra trás). O endereço termina em barra de propósito: o rodapé da home só nasce quando o último segmento do caminho é vazio. `/en` leva 301 pra `/en/` |
 | `scripts/indexnow.mjs` + `deploy.yml` | a cada deploy da main, avisa Bing, Yandex, Seznam, Naver e Yep do que entrou e saiu do sitemap |
 | `robots.txt` | o que fica fora: telas pessoais, conta e parâmetros de filtro |
 
 | Sitemap | Conteúdo |
 |---|---|
-| `sitemap-pages.xml` | páginas fixas (home, hub, /games, FAQ…); o `/blog` só com post publicado |
+| `sitemap-pages.xml` | páginas fixas (home e home em inglês `/en/`, as duas com o `hreflang` uma da outra; hub, /games, FAQ…); o `/blog` só com post publicado |
 | `sitemap-games.xml` | a tela de cada jogo (`/games/<jogo>`) |
 | `sitemap-sets.xml` | páginas de set em português |
 | `sitemap-sets-en.xml` | as mesmas em inglês |
@@ -88,10 +90,11 @@ popup (antes só no pé da tela, atrás da grade do set).
 
 Ficou de fora, pra decidir: o texto das páginas institucionais (Sobre, FAQ,
 Privacidade) ainda nasce vazio no HTML e é escrito pelo i18n no navegador
-(o Google renderiza, mas robô sem JS e buscas de IA veem pouco); o `h1` da
-tela de cada jogo é "Sets" com o nome do jogo só no CSS; e as telas
-`/users/<@>/…` abaixo do perfil caem na casca da Coleção (canonical
-`/collection`).
+(o Google renderiza, mas robô sem JS e buscas de IA veem pouco; resolvido
+depois pelo `scripts/seo-estatico.mjs`); o `h1` da tela de cada jogo é "Sets"
+com o nome do jogo só no CSS (resolvido em 2026-11-16, ver "SEO do vintage");
+e as telas `/users/<@>/…` abaixo do perfil caem na casca da Coleção
+(canonical `/collection`).
 
 Tirar do índice as cartas sem imagem ou sem preço foi medido e **descartado**:
 numa amostra de produção, ficariam ~88% das cartas (corta pouco da escala) e
@@ -254,18 +257,51 @@ Em ordem de impacto:
    mentira que a Cloudflare documenta pra domínio sem servidor) e uma Redirect
    Rule pra `https://sleevu.app` com o caminho, 301. Se o domínio não vai ser
    usado, dá pra apagar a zona.
-5. **Cloudflare, AI Crawl Control**: hoje bloqueia os robôs de treino de IA. Os
-   de busca passam, então ChatGPT, Perplexity e Claude conseguem achar e citar
-   o site quando buscam. Liberar os de treino faz as próximas versões dos
-   modelos conhecerem o Sleevu sem precisar buscar. É decisão de produto. O
-   comentário do `robots.txt` ("nada aqui bloqueia crawler de IA") vale pro
-   arquivo, não pro painel.
+5. **Cloudflare, robôs de IA**: o Fernando decidiu em 16/11/2026 **liberar o
+   treino** (ver "Política de robôs e de uso", abaixo). No painel, em Security
+   → Settings, filtro *Bot traffic* → **AI Crawler and Agent access policies**:
+   *Search*, *Agent* e *Training* em **Allow (do not block)**, e salvar. Com as
+   três em Allow, a Cloudflare para de responder 403 pro GPTBot e pro ClaudeBot
+   e deixa de pôr a lista dela na frente do nosso `robots.txt` (o "robots.txt
+   gerenciado", que hoje sai nos dois endereços, sleevu.app e img.sleevu.app,
+   e manda `ai-train=no`). Conferir em AI Crawl Control → Crawlers que nenhum
+   robô ficou bloqueado à mão. Pra ver se pegou: `curl -A GPTBot
+   https://sleevu.app/games/pokemon` volta 200, e o `robots.txt` servido é o
+   do repositório.
 6. **Opcional, `tcg-collector.pages.dev`**: Bulk Redirect (nível de conta) pro
    sleevu.app. Não tem página indexada, então é só higiene. O `sync-ppt.mjs`,
    o `sync-price-history.mjs` e o `indexnow.mjs` leem o site pelo pages.dev no
    build. Com o redirect eles seguem funcionando (o fetch segue o 301), mas
    passam a depender do sleevu.app responder ao runner do GitHub, o que o Bot
    Fight Mode ligado impediria.
+
+## Política de robôs e de uso (2026-11-16)
+
+Decisão do Fernando: o Sleevu quer ser a referência que busca e IA citam pra
+carta vintage, e uma opção pros modernos. Então o **texto** do site fica aberto
+pra busca, pra resposta de IA e pra treino de modelo. Mas tudo no site é ou
+trabalho do Sleevu ou dado e imagem de terceiros (de parte das imagens o Sleevu
+não tem direito completo), e ninguém pode pegar o catálogo pra montar outra
+coisa. Cada peça diz isso no próprio formato:
+
+| Onde | O quê |
+|---|---|
+| `robots.txt` (sleevu.app) | grupo `*`: `Content-Signal: search=yes, ai-input=yes, ai-train=yes`. Grupo dos robôs de treino (GPTBot, ClaudeBot, CCBot, Google-Extended…): leem as páginas, mas não `/data/` (o catálogo cru e as imagens de lá), `/assets/cards/` (scans) nem `/api/`. Robô que acha o próprio nome num grupo ignora o `*`, por isso as regras se repetem (o `tests/robots.test.mjs` confere) |
+| `robots.txt` do img.sleevu.app | `search=yes, ai-input=no, ai-train=no` pra todos, e `Disallow: /` pros robôs de treino. É um objeto do bucket, gravado pelo job do espelho (`scripts/lib/robots-espelho.mjs`, no começo de toda rodada do `mirror-r2.mjs`) |
+| Termos, "Uso do catálogo, dos textos e das imagens" (`terms#uso-do-catalogo`) | o que é do Sleevu e o que é de terceiros; pode navegar, linkar, citar com link, indexar e treinar no texto; não pode raspar, extrair em volume, usar os arquivos de dados como API, montar outro banco/API/site/serviço nem republicar as imagens |
+| `llms.txt`, "Using this content" | a mesma regra, em inglês, pra quem lê o site por IA |
+
+**O que isso garante e o que não garante.** `robots.txt` e Termos dizem a
+regra; quem respeita, respeita (Google, Bing, OpenAI, Anthropic, Common Crawl
+e os outros grandes respeitam). Raspador mal-intencionado ignora os dois, e
+nada no site público impede tecnicamente a cópia sem também barrar os
+buscadores. O que os Termos dão é a base pra pedir a retirada (aviso ao
+hospedeiro, DMCA) e pra bloquear quem abusa. Pra dificultar: uma regra de
+*rate limiting* da Cloudflare em `/data/*` e `/api/*` (os robôs bons não pedem
+centenas de arquivos de dados por minuto) e o AI Crawl Control mostra quem
+desrespeita o `robots.txt` (aba Directives). O `/data/*` continua com
+`Access-Control-Allow-Origin: *` porque o app precisa; CORS não segura
+raspador de servidor de qualquer jeito.
 
 ## Como conferir
 
@@ -465,6 +501,80 @@ muda o endereço (o `cartaParecida` leva o antigo pro novo com 301).
 
 Ficou pra PRs à parte: os links do app direto pro endereço `/games/…`, o
 destino das telas de Pokémon, artista e treinador, e as cartas duplicadas.
+
+## SEO do vintage (2026-11-16)
+
+Pedido do Fernando: o Sleevu como referência de busca pra carta vintage, e uma
+opção pros modernos. O robô (e a busca das IAs, que quase nunca roda JS) lia
+as páginas vintage com quatro buracos:
+
+- **A data do set sumia.** O vintage guarda só o mês (`1997-09`: Carddass,
+  Gundam War, Harry Potter, One Piece Carddass) ou só o ano (`1999`: Gundam
+  Carddass), e a régua de data só aceitava a data completa. 265 sets, quase
+  todos vintage, saíam sem "lançado em" na descrição do set, no texto da carta
+  e na ficha. Agora `partesDaData`/`dataNaLingua` (`functions/_lib/pagina-carta.js`)
+  aceitam os três formatos, com a preposição de cada língua ("on November 8,
+  2024", "in September 1997"; "el 8 de noviembre", "en septiembre de 1997").
+- **O título não dizia de quando nem de qual jogo.** O set vintage leva o ano
+  no título ("本弾 特別弾 (1997) — lista de cartas de Dragon Ball Carddass"),
+  na borda e na variante `-en` (`nomeDoSetNoTitulo`); o h1 segue com o nome
+  puro. A carta vintage leva o jogo no título ("Goku 1/81 · 本弾 特別弾 ·
+  Dragon Ball Carddass"): o set sozinho ("本弾 特別弾", "Part 3") não diz de
+  onde a carta é. Sem caber tudo, fica o set; sem caber o set, o jogo. Os
+  modernos não mudam.
+- **O nome japonês impresso não aparecia.** ~10 mil cartas vintage guardam o
+  nome romanizado em `name` e o da carta em `nameJp`, que só o app mostrava.
+  Agora vai no texto, na descrição e no JSON-LD ("Goku (孫悟空)").
+- **Carta sem preço não tinha JSON-LD**, só a trilha (o Product sem oferta é
+  erro no Search Console). Agora sai um `CreativeWork` com os outros nomes, o
+  número, a edição, a data, o ilustrador, o set (`Collection`) e o jogo
+  (`Game`). Vale pro vintage inteiro e pro moderno sem cotação.
+- **O h1 da tela de cada jogo era "Sets"**: o nome do jogo era um `::before`
+  do CSS. Agora é texto (`.h1-jogo`, que a borda preenche), irmão do título
+  traduzível (`.h1-titulo`); as vistas de série e de linha trocam só o título.
+  No celular o h1 dessas telas continua escondido, como já era.
+
+`tests/seo-vintage.test.mjs` trava tudo isso com a carta de verdade do 本弾
+特別弾.
+
+## Conferência de 2026-11-19
+
+Pedido do Fernando, depois de uma semana com dez jogos novos, o Marvel Hero
+Rush, o primeiro post do blog e o Blog no topo do menu. Medido ao vivo, com o
+user agent do Googlebot (o Search Console só o Fernando vê):
+
+- **Sitemap**: índice com 63 arquivos e **452.499 URLs** (eram 347.638 em
+  10/11). Numa amostra de 369 (seis de cada arquivo), todas 200, sem
+  `noindex`, canonical pra si mesmas, um `h1`, TTFB de 248 ms na mediana e
+  424 ms no p90. Os 52 jogos estão no `sitemap-games.xml`, no `/games` e no
+  `llms.txt`; o Marvel Hero Rush entrou com 14 sets e 667 cartas.
+- **`robots.txt`**: o que está no ar é o do repositório, nos dois endereços.
+  GPTBot, ClaudeBot, CCBot, Bytespider e Amazonbot recebem 200 (o item 5 de
+  "Fora do repositório" foi feito).
+- **Segue pendente fora do repositório**: `www.sleevu.app` responde 200 com o
+  site inteiro (item 3) e o `sleevu.com.br` segue fora do ar, a raiz sem DNS
+  e o www com erro 530 (item 4). O deploy também avisa que não tem
+  `CF_ZONE_ID` nem `CF_PURGE_TOKEN` e pula a purga dos índices do catálogo.
+- **Blog**: o post sai com `BlogPosting`, trilha, `og:image` e entra no
+  `sitemap-blog.xml` e no feed. O `/llms.txt` não tinha uma linha do blog;
+  agora lista os posts (na versão em inglês quando existe; o prerender grava
+  título e resumo em `data/game-pages/blog.json`) e ganhou `/games`, `/decks`
+  e `/lancamentos` nas páginas.
+
+**Links no HTML servido.** O menu e o rodapé são montados pelo `shared.js`,
+então no HTML que o servidor entrega nenhuma página linka `/blog`, `/games`,
+`/tools`, `/decks`, `/artists`, `/about`, `/faq` ou os Termos: quem não roda
+JS só os acha pelo sitemap. O catálogo não depende disso (a home linka o
+`/hub` e a `/vintage`, que linkam os 52 jogos, e cada jogo os sets dele). O
+Googlebot renderiza e vê o menu; Bing e os robôs das IAs, em geral, não. Dá
+pra resolver preenchendo o `<nav class="page-nav">` vazio no deploy com o menu
+de quem não entrou (o `shared.js` troca por cima), mas mexe no cabeçalho de
+toda página e ficou pra decidir.
+
+**Do post pro catálogo.** O post sobre o Carddass não tem um link pras
+páginas dos jogos de que fala (`/games/dragon-ball-carddass`,
+`/games/gundam-carddass`, `/vintage`…), e nenhuma página do catálogo linka o
+post. É edição de texto no editor do blog, não código.
 
 ## O que o código não resolve
 

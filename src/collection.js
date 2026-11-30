@@ -195,6 +195,8 @@
   // no src/ordenar.js; as famílias oferecidas são o data-ordenar do
   // collection.html (a Nota só aparece na aba Graded — ver render()).
   const ordenar = window.TCGOrdenar;
+  // A ficha de toda cápsula (etiquetas, "Nome (código)", bandeira · set · jogo).
+  const capsula = window.TCGCapsula;
   const CARDS_SORTS = (document.getElementById("cardsSortSelect") || document.body).getAttribute("data-ordenar");
   // Nota do slab como número ("9.5", "10", "8,5"); carta solta = 0 (vai pro fim).
   const gradeNum = (g) => { const n = parseFloat(String(g || "").replace(",", ".")); return isFinite(n) ? n : 0; };
@@ -214,6 +216,8 @@
       elements.bulkBtn.setAttribute("aria-pressed", String(on));
       // No span, não no botão: escrever no textContent do botão apagaria o ícone.
       (elements.bulkBtn.querySelector("span") || elements.bulkBtn).textContent = t(on ? "bulk.exit" : "bulk.enter");
+      // No cartão-herói o botão é só ícone: a dica do hover acompanha o estado.
+      elements.bulkBtn.title = t(on ? "bulk.exit" : "bulk.enter");
     }
     if (elements.grid) elements.grid.classList.toggle("bulk-mode", on);
     updateBulkBar();
@@ -345,6 +349,7 @@
     setFilter: document.getElementById("setFilter"),
     languageFilter: document.getElementById("languageFilter"),
     rarityFilter: document.getElementById("rarityFilter"),
+    finishFilter: document.getElementById("finishFilter"),
     valueFilter: document.getElementById("valueFilter"),
     cardsSortSelect: document.getElementById("cardsSortSelect"),
     cardsViewToggle: document.getElementById("cardsViewToggle"),
@@ -470,11 +475,18 @@
     // caminho que o Portfólio e o Dashboard já usam. Se a borda estiver fora, cai
     // sozinho no caminho de chunks de sempre (viaApi=false), sem o usuário notar.
     const gamesComCarta = shared.GAME_SLUGS.filter((g) => ownedByGame[g].size > 0);
-    Promise.all([
-      shared.loadOwnedFast(shared.collectionLoadIds(ownedByGame)),
-      shared.loadFxRates()
-    ])
-      .then(([result]) => {
+    // Cópia guardada (2026-11-27, src/colecao-guardada.js): `recebe` roda duas
+    // vezes. Primeiro com a ÚLTIMA resposta da borda, que está no aparelho
+    // (`result.guardado`): as cartas vão pra tela sem esperar a rede. Depois
+    // com a resposta de agora; se ela veio igual à cópia (`repetido`), nada é
+    // redesenhado. Só a resposta da rede grava o ponto do dia e republica o
+    // perfil: a cópia pode ter o preço de ontem.
+    let primeira = true;      // botões e filtros ligam uma vez só
+    let confirmado = false;   // a rede já respondeu nesta abertura
+    let indicesPedidos = false;
+    let abriuDaUrl = false;
+    const recebe = (result, repetido) => {
+      if (!repetido) {
         cards = result.cards;
         cards.forEach((card) => cardGameMap.set(card.id, card.game));
         cardsById = new Map(cards.map((card) => [card.id, card]));
@@ -487,54 +499,70 @@
           shared.setGameFilterScope(gamesComCarta, { vintage: true });
           shared.markGameFilterChip(gameFilter);
         }
-        hydrateFilters();
-        bindShareButton();
-        bindExportButton();
-        // Ponto do dia no histórico do Portfólio (mesmo motivo do Hub: quem vive
-        // na Coleção não deixa mais buraco no gráfico). Sobre `cards` — a lista
-        // INTEIRA, não o ownedCards() da tela: aquele já vem filtrado pelo chip
-        // de jogo, e gravar por ele zeraria os outros jogos no dia. `wish` fica
-        // de fora aqui: a tela não carrega as cartas desejadas.
-        // `parcial`: a carga veio incompleta (borda devolveu menos carta que o
-        // pedido, ou — no caminho de chunks — um jogo/chunk falhou), então este
-        // total está subestimado — gravá-lo marcaria uma queda que não houve.
-        // priced/copies: cobertura de preços, pra guarda de queda falsa do
-        // recordValueSnapshot (o furo que o `parcial` não vê: carta que veio
-        // sem cotação).
-        if (!result.parcial) {
-          shared.recordValueSnapshot(Object.fromEntries(shared.GAME_SLUGS.map((g) => {
-            const linhas = shared.collectionValueLines(cards, owned, prices, { gameFilter: g });
-            return [g, {
-              raw: linhas.total,
-              graded: shared.gradedTotalValue(gameOf, g),
-              priced: linhas.pricedCopies,
-              copies: linhas.totalCopies
-            }];
-          })));
+        if (primeira) {
+          hydrateFilters();
+          bindShareButton();
+          bindExportButton();
+        } else {
+          // Segunda passada com carta nova: só as opções dos filtros, sem
+          // repor o idioma padrão por cima do que a pessoa já escolheu.
+          refreshFilters();
         }
-        if (result.viaApi) {
-          // Cartas na tela JÁ; os denominadores de progresso (X/Y por set/artista)
-          // vêm das FATIAS de índice em 2º plano — sem esse índice, totalsForTab
-          // cai no total das cartas carregadas (número válido, só sem o "de Y").
-          render();
-          shared.publishProfile(cards, owned, prices);
+        primeira = false;
+      }
+      if (!result.guardado) confirmado = true;
+      // Ponto do dia no histórico do Portfólio (mesmo motivo do Hub: quem vive
+      // na Coleção não deixa mais buraco no gráfico). Sobre `cards` — a lista
+      // INTEIRA, não o ownedCards() da tela: aquele já vem filtrado pelo chip
+      // de jogo, e gravar por ele zeraria os outros jogos no dia. `wish` fica
+      // de fora aqui: a tela não carrega as cartas desejadas.
+      // `parcial`: a carga veio incompleta (borda devolveu menos carta que o
+      // pedido, ou — no caminho de chunks — um jogo/chunk falhou), então este
+      // total está subestimado — gravá-lo marcaria uma queda que não houve.
+      // priced/copies: cobertura de preços, pra guarda de queda falsa do
+      // recordValueSnapshot (o furo que o `parcial` não vê: carta que veio
+      // sem cotação).
+      if (!result.parcial) {
+        shared.recordValueSnapshot(Object.fromEntries(shared.GAME_SLUGS.map((g) => {
+          const linhas = shared.collectionValueLines(cards, owned, prices, { gameFilter: g });
+          return [g, {
+            raw: linhas.total,
+            graded: shared.gradedTotalValue(gameOf, g),
+            priced: linhas.pricedCopies,
+            copies: linhas.totalCopies
+          }];
+        })));
+      }
+      if (result.viaApi) {
+        // Cartas na tela JÁ; os denominadores de progresso (X/Y por set/artista)
+        // vêm das FATIAS de índice em 2º plano — sem esse índice, totalsForTab
+        // cai no total das cartas carregadas (número válido, só sem o "de Y").
+        if (!repetido) render();
+        if (confirmado) shared.publishProfile(cards, owned, prices);
+        if (!indicesPedidos) {
+          indicesPedidos = true;
           loadCollectionIndexes(gamesComCarta).then((byGame) => {
             indexes = mergeIndexes(byGame);
             render();
-            shared.publishProfile(cards, owned, prices); // agora com os totais no payload
+            // Agora com os totais no payload. Se a rede ainda não respondeu,
+            // quem publica é a passada dela (o índice já vai estar aqui).
+            if (confirmado) shared.publishProfile(cards, owned, prices);
           });
-        } else {
-          // Fallback (borda fora): o caminho de chunks já trouxe o índice inteiro.
-          indexes = mergeIndexes(result.indexesByGame);
-          render();
-          shared.publishProfile(cards, owned, prices);
         }
-        // ?card=<id>: reabre o popup da carta. A Coleção ESTAMPAVA o param (todo
-        // popup faz) e nunca o lia — então nem o próprio dono reabria a carta
-        // dando F5. Carta que não é sua não chega aqui: o rescueSharedCard do
-        // shared.js já a mandou pra página canônica antes desta página montar.
-        preview.openFromUrl();
-      })
+      } else {
+        // Fallback (borda fora): o caminho de chunks já trouxe o índice inteiro.
+        indexes = mergeIndexes(result.indexesByGame);
+        render();
+        shared.publishProfile(cards, owned, prices);
+      }
+      // ?card=<id>: reabre o popup da carta. A Coleção ESTAMPAVA o param (todo
+      // popup faz) e nunca o lia — então nem o próprio dono reabria a carta
+      // dando F5. Carta que não é sua não chega aqui: o rescueSharedCard do
+      // shared.js já a mandou pra página canônica antes desta página montar.
+      // Uma vez só: a carta que a cópia não tinha abre na passada da rede.
+      if (!abriuDaUrl) abriuDaUrl = preview.openFromUrl();
+    };
+    window.TCGGuardada.carrega(shared.collectionLoadIds(ownedByGame), "colecao", recebe, shared.loadFxRates())
       .catch((error) => {
         shared.mostraErroDeCatalogo(elements.groupsEmpty, error);
         elements.groupsEmpty.hidden = false;
@@ -594,7 +622,11 @@
     fillFilter(elements.pokemonFilter, unique(myCards.map((card) => card.pokemonName || speciesName(card.name))));
     fillFilter(elements.setFilter, unique(myCards.map((card) => card.set)));
     fillFilter(elements.languageFilter, unique(myCards.map((card) => shared.normalizeCardLanguage(card.language))), (value) => langOptionLabel(value));
-    fillFilter(elements.rarityFilter, shared.sortRarities(unique(myCards.map((card) => card.rarity).filter(Boolean))));
+    // Raridade pelo nome do jogo (o N do Naruto é "Normal") e acabamento só das
+    // versões que você TEM — a régua do capsula.js, a mesma das outras grades.
+    fillFilter(elements.rarityFilter, capsula.opcoesRaridade(myCards), capsula.rotuloRaridade);
+    const meusPares = shared.cardVariantPairs(myCards).filter(({ card, variant }) => owned.variantTotal(card.id, variant) > 0);
+    fillFilter(elements.finishFilter, capsula.opcoesAcabamento(meusPares, gameFilter));
     aplicaSetDaUrl();
   }
 
@@ -656,8 +688,37 @@
     mq.addEventListener("change", aplicar);
   }
 
+  // Desktop (2026-11-24, pedido do Fernando): a faixa de chips de jogo acima do
+  // resumo saiu — com 10+ jogos ela era uma linha inteira só de filtro. O
+  // filtro vira o MESMO dropdown do celular (o select espelho do shared.js) e
+  // mora no rodapé do cartão-herói, no lugar onde ficava o "Selecionar" (que
+  // virou ícone ao lado do Exportar/Compartilhar). Move o embrulho .chip-scroll
+  // INTEIRO: dentro dele estão os chips (escondidos, seguem sendo a fonte da
+  // verdade e recebem o clique) e o select irmão, que o syncGameFilterSelect
+  // reencontra por nextElementSibling. No celular (≤600px, o corte do bloco
+  // mobile que troca chips por select) ele volta pra faixa do topo, ao lado do
+  // select das abas. A faixa sem o filtro fica só com o select das abas, que
+  // é coisa do celular: a classe coll-toolbar-vazia a esconde no desktop.
+  function initGamePickPlacement() {
+    const box = elements.gameFilter;
+    const acoes = document.querySelector("#collectionDashboard .collection-toolbar-actions");
+    const peca = box && box.closest(".chip-scroll");
+    const faixa = peca && peca.parentElement;
+    if (!acoes || !peca || !faixa) return;
+    const mq = window.matchMedia("(max-width: 600px)");
+    const aplicar = () => {
+      const noCartao = !mq.matches;
+      if (noCartao && peca.parentElement !== acoes) acoes.insertBefore(peca, acoes.firstChild);
+      else if (!noCartao && peca.parentElement !== faixa) faixa.insertBefore(peca, faixa.firstChild);
+      faixa.classList.toggle("coll-toolbar-vazia", noCartao);
+    };
+    aplicar();
+    mq.addEventListener("change", aplicar);
+  }
+
   function bindEvents() {
     initBulkBtnPlacement();
+    initGamePickPlacement();
     if (elements.cardsSortSelect) {
       elements.cardsSortSelect.value = cardsSort;
       elements.cardsSortSelect.addEventListener("change", () => {
@@ -766,7 +827,7 @@
 
     const applyFilters = () => render({ resetCount: true });
     elements.search.addEventListener("input", debounce(applyFilters, 200));
-    [elements.pokemonFilter, elements.setFilter, elements.languageFilter, elements.rarityFilter, elements.valueFilter].forEach((element) => {
+    [elements.pokemonFilter, elements.setFilter, elements.languageFilter, elements.rarityFilter, elements.finishFilter, elements.valueFilter].forEach((element) => {
       if (element) element.addEventListener("input", applyFilters);
     });
 
@@ -1338,17 +1399,17 @@
       .filter((p) => p.card && inGameFilter(p.card) && (!q || shared.matchesCardQuery(p.card, q)));
   }
 
-  // A mesma etiqueta de jogo do variantTile (opts.gameTag) no slab, que monta o
-  // próprio HTML: na "Toda Coleção" misturada, slab e carta comum lado a lado
-  // precisam dizer o jogo do mesmo jeito.
+  // A mesma etiqueta de jogo do variantTile (opts.gameTag) na linha COMPACTA
+  // do slab, que monta o próprio HTML: na "Toda Coleção" misturada, slab e
+  // carta comum lado a lado precisam dizer o jogo do mesmo jeito. Na grade
+  // quem põe a etiqueta é a ficha (capsula.ficha, o.jogo).
   function etiquetaJogo(card, gameTag) {
     return gameTag && card.game ? shared.gameTagHtml(card.game, "tile-game") : "";
   }
 
-  // Nó do slab (somente leitura) pra grade: MESMO formato da carta normal pra ficar
-  // coeso — imagem limpa em cima, e embaixo Nome → bandeira+badge da graduadora/nota
-  // (no lugar da variante) → Coleção · nº → Preço. O badge (ex.: "PSA 9") com a cor
-  // da graduadora é o que diferencia das cartas comuns.
+  // Nó do slab (somente leitura) pra grade: a MESMA ficha da carta normal
+  // (capsula.js), com o selo da graduadora — "PSA 9", na cor dela — como
+  // primeira etiqueta. É o que diferencia das cartas comuns.
   function makeGradedNode(p, editable, gameTag) {
     const { it, card } = p;
     // MODO COMPACTO: o slab vira uma LINHA como as cartas comuns (mesmas
@@ -1365,20 +1426,16 @@
       w.innerHTML = window.TCGGradedUI.editableTileHtml(gradedUiCtx(), card, it, shared.currencySymbol());
       return w.firstElementChild;
     }
-    const [bg, fg] = GRADED_COLORS[it.company] || GRADED_COLORS.psa;
     const src = shared.cardImageSources(card);
     const img = shared.localizedImg(src.url, { alt: card.name, fallback: src.fallback, loading: "lazy", thumb: true, sizes: shared.SIZES_CARD_TILE }) || shared.cardBackPlaceholder();
     const val = it.value > 0 ? it.value : (shared.gradedValue(card, it.company, it.grade).value || 0);
     const priceHtml = val > 0 ? `<p class="tile-price sale-price-tag">${escapeHtml(shared.formatMoney(shared.getCurrency(), val))}</p>` : "";
-    const badge = `<span class="graded-badge" style="--slab-bg:${bg};--slab-fg:${fg}">${escapeHtml((it.company || "").toUpperCase())} ${escapeHtml(shared.gradedGradeText(it.grade, it.pristine))}</span>`;
     const wrap = document.createElement("div");
     wrap.innerHTML = `<article class="card-tile graded-tile graded-grid-tile" data-graded-gid="${escapeAttribute(it.gid)}">
       <div class="card-image"><button type="button" class="image-open" data-preview-card-id="${escapeAttribute(card.id)}" data-preview-variant="${escapeAttribute(it.variant)}" data-graded-company="${escapeAttribute(it.company)}" data-graded-grade="${escapeAttribute(it.grade)}" data-graded-pristine="${it.pristine ? "1" : ""}" aria-label="${escapeAttribute(t("card.zoom", { name: card.name }))}">${img}</button></div>
       <div class="tile-info">
-        <h3>${escapeHtml(card.name)}</h3>
-        <p class="tile-variant">${shared.cardFlag(card.language)}${badge}${etiquetaJogo(card, gameTag)}</p>
-        <p class="tile-set">${shared.tileSetHtml(card)}</p>
-        ${priceHtml}
+        ${capsula.ficha(card, { variant: it.variant, graded: it, jogo: gameTag })}
+        ${capsula.base(priceHtml)}
       </div>
     </article>`;
     return wrap.firstElementChild;
@@ -1397,10 +1454,11 @@
     const wrap = document.createElement("div");
     wrap.innerHTML = `<article class="card-tile graded-tile graded-grid-tile tile-compact" data-graded-gid="${escapeAttribute(it.gid)}">
       <button type="button" class="tile-name" data-preview-card-id="${escapeAttribute(card.id)}" data-preview-variant="${escapeAttribute(it.variant)}" data-graded-company="${escapeAttribute(it.company)}" data-graded-grade="${escapeAttribute(it.grade)}" data-graded-pristine="${it.pristine ? "1" : ""}" data-hover-thumb="${escapeAttribute(src.url || "")}">
-        ${shared.cardFlag(card.language)}<span>${escapeHtml(card.name)}</span>
+        ${shared.cardFlag(card.language)}<span>${escapeHtml(capsula.nomeLimpo(card, it.variant).nome)}</span>
       </button>
       <span class="tile-c-num">${escapeHtml(card.number || "")}</span>
       <span class="tile-c-set">${etiquetaJogo(card, gameTag)}${escapeHtml(card.set || "")}</span>
+      <span class="tile-c-rar">${capsula.colunaRaridade(card)}</span>
       <span class="tile-c-var">${badge}</span>
       <span class="tile-c-price">${priceHtml}</span>
       <div class="tile-actions">${removeBtn}</div>
@@ -1826,8 +1884,9 @@
   }
 
   function ownedTilePairs() {
+    const acab = elements.finishFilter ? elements.finishFilter.value : "";
     const pairs = shared.cardVariantPairs(filterCards())
-      .filter(({ card, variant }) => owned.variantTotal(card.id, variant) > 0);
+      .filter(({ card, variant }) => owned.variantTotal(card.id, variant) > 0 && capsula.casaAcabamento(card, variant, acab));
     return sortTiles(pairs);
   }
 
@@ -1909,7 +1968,7 @@
       const matchesPokemon = !pokemonValue || (card.pokemonName || speciesName(card.name)) === pokemonValue;
       const matchesSet = !setValue || card.set === setValue;
       const matchesLanguage = !languageValue || shared.normalizeCardLanguage(card.language) === languageValue;
-      const matchesRarity = !rarityValue || card.rarity === rarityValue;
+      const matchesRarity = !rarityValue || capsula.nomeRaridade(card) === rarityValue;
       const matchesValue = !range || (function () { const v = valueOf(card); return (vMin == null || v >= vMin) && (vMax == null || v <= vMax); })();
 
       return matchesQuery && matchesPokemon && matchesSet && matchesLanguage && matchesRarity && matchesValue;
@@ -2306,64 +2365,61 @@
     });
   }
 
+  // O item do payload (perfil público, link compartilhado) no formato que a
+  // ficha lê. Raridade e total do set vêm do catálogo quando a carta está
+  // carregada: payload antigo não trazia a raridade, e nenhum traz o total.
+  function cartaDoItem(it) {
+    const c = cardsById.get(it.id) || {};
+    return { name: it.n, number: it.num, set: it.s, setId: c.setId, setTotal: c.setTotal, rarity: it.r || c.rarity, language: it.lang, game: it.g };
+  }
+  // Preço do item: graded mostra o valor graded (gv); venda, o PREÇO DE VENDA
+  // (sp); senão, mercado. A CONDIÇÃO da carta à venda vem aqui, colada no
+  // preço: ela é parte da oferta, não do tipo — até 2026-11-23 ia na linha da
+  // versão ("Normal NM"), como se fosse um acabamento.
+  function precoDoItem(it) {
+    if (it.gv != null && it.gv > 0) return `<p class="tile-price sale-price-tag">${escapeHtml(shared.formatMoney(it.cur || "BRL", it.gv))}</p>`;
+    if (it.sp != null && it.sp > 0) {
+      return `<p class="tile-price sale-price-tag">${escapeHtml(shared.formatMoney(it.cur || "BRL", it.sp))}${it.cond ? `<span class="cond-badge">${escapeHtml(it.cond)}</span>` : ""}</p>`;
+    }
+    const val = fromBRL(it.vbrl || 0);
+    return val > 0 ? `<p class="tile-price">${escapeHtml(shared.formatMoney(shared.getCurrency(), val))}</p>` : "";
+  }
+  // Versão do item com a quantidade ("Foil ×2"), pro tipo da ficha.
+  const versaoDoItem = (it) => `${escapeHtml(it.v)}${it.q > 1 ? ` ×${it.q}` : ""}`;
+
   function sharedTile(it) {
     // sizes: é a mesma .card-grid da página do set. Sem ele o <img> não ganha
     // srcset e fica preso na variante de 300 px — num celular DPR 3 o tile
     // pede ~420 px e a carta aparecia esticada 1,4x (medido em 13/10/2026).
     const img = shared.localizedImg(it.img, { alt: it.n, fallback: it.fb, loading: "lazy", thumb: true, sizes: shared.SIZES_CARD_TILE }) || shared.cardBackPlaceholder();
-    const flag = shared.cardFlag(it.lang);
-    // Graded: mostra o valor graded (gv). Venda: o PREÇO DE VENDA (sp). Senão, mercado.
-    let priceHtml = "";
-    if (it.gv != null && it.gv > 0) {
-      priceHtml = `<p class="tile-price sale-price-tag">${escapeHtml(shared.formatMoney(it.cur || "BRL", it.gv))}</p>`;
-    } else if (it.sp != null && it.sp > 0) {
-      priceHtml = `<p class="tile-price sale-price-tag">${escapeHtml(shared.formatMoney(it.cur || "BRL", it.sp))}</p>`;
-    } else {
-      const val = fromBRL(it.vbrl || 0);
-      if (val > 0) priceHtml = `<p class="tile-price">${escapeHtml(shared.formatMoney(shared.getCurrency(), val))}</p>`;
-    }
-    // Slab graduado: MESMO visual da coleção (makeGradedNode) — imagem limpa e o
-    // badge da graduadora (cor do slab) na linha da variante, em vez do overlay.
-    if (it.co) {
-      return `<article class="card-tile graded-tile graded-grid-tile shared-tile">
-        <div class="card-image"><button type="button" class="image-open" data-preview-card-id="${escapeAttribute(it.id)}" data-preview-variant="${escapeAttribute(it.v)}" aria-label="${escapeAttribute(t("card.zoom", { name: it.n }))}">${img}</button></div>
-        <div class="tile-info">
-          <h3>${escapeHtml(it.n)}</h3>
-          <p class="tile-variant">${flag}${shared.gradedBadgeHtml({ company: it.co, grade: it.gr, pristine: it.pr })}</p>
-          <p class="tile-set">${shared.tileSetHtml({ set: it.s, number: it.num, game: it.g, setId: (cardsById.get(it.id) || {}).setId })}</p>
-          ${priceHtml}
-        </div>
-      </article>`;
-    }
-    return `<article class="card-tile shared-tile">
+    // A MESMA ficha da coleção do dono (capsula.js). Slab graduado: o selo da
+    // graduadora é a primeira etiqueta; carta comum: a versão leva a
+    // quantidade ("Foil ×2").
+    const ficha = capsula.ficha(cartaDoItem(it), it.co
+      ? { variant: it.v, graded: { company: it.co, grade: it.gr, pristine: it.pr } }
+      : { variant: it.v, tipo: versaoDoItem(it) });
+    return `<article class="card-tile shared-tile${it.co ? " graded-tile graded-grid-tile" : ""}">
       <div class="card-image"><button type="button" class="image-open" data-preview-card-id="${escapeAttribute(it.id)}" data-preview-variant="${escapeAttribute(it.v)}" aria-label="${escapeAttribute(t("card.zoom", { name: it.n }))}">${img}</button></div>
       <div class="tile-info">
-        <h3>${escapeHtml(it.n)}</h3>
-        <p class="tile-set">${shared.tileSetHtml({ set: it.s, number: it.num, game: it.g, setId: (cardsById.get(it.id) || {}).setId })}</p>
-        <p class="tile-variant">${flag}<span>${escapeHtml(it.v)}${it.q > 1 ? ` ×${it.q}` : ""}</span>${it.sp > 0 && it.cond ? `<span class="cond-badge">${escapeHtml(it.cond)}</span>` : ""}</p>
-        ${priceHtml}
+        ${ficha}
+        ${capsula.base(precoDoItem(it))}
       </div>
     </article>`;
   }
 
   // Linha COMPACTA do tile do share/perfil: o mesmo molde do tile-compact do
-  // shared.js (nome com bandeira · nº · set · variante/badge · preço), SEM
-  // imagem no DOM (o nome carrega a miniatura em data-hover-thumb).
+  // shared.js (nome com bandeira · nº · set · raridade · variante/badge ·
+  // preço), SEM imagem no DOM (o nome carrega a miniatura em data-hover-thumb).
   function sharedTileCompact(it) {
-    const flag = shared.cardFlag(it.lang);
-    let priceHtml = "";
-    if (it.gv != null && it.gv > 0) priceHtml = `<p class="tile-price sale-price-tag">${escapeHtml(shared.formatMoney(it.cur || "BRL", it.gv))}</p>`;
-    else if (it.sp != null && it.sp > 0) priceHtml = `<p class="tile-price sale-price-tag">${escapeHtml(shared.formatMoney(it.cur || "BRL", it.sp))}</p>`;
-    else { const val = fromBRL(it.vbrl || 0); if (val > 0) priceHtml = `<p class="tile-price">${escapeHtml(shared.formatMoney(shared.getCurrency(), val))}</p>`; }
-    const variante = it.co
-      ? shared.gradedBadgeHtml({ company: it.co, grade: it.gr, pristine: it.pr })
-      : `${escapeHtml(it.v)}${it.q > 1 ? ` ×${it.q}` : ""}${it.sp > 0 && it.cond ? ` <span class="cond-badge">${escapeHtml(it.cond)}</span>` : ""}`;
+    const carta = cartaDoItem(it);
+    const variante = it.co ? shared.gradedBadgeHtml({ company: it.co, grade: it.gr, pristine: it.pr }) : versaoDoItem(it);
     return `<article class="card-tile shared-tile tile-compact${it.co ? " graded-tile graded-grid-tile" : ""}">
-      <button type="button" class="tile-name" data-preview-card-id="${escapeAttribute(it.id)}" data-preview-variant="${escapeAttribute(it.v)}" data-hover-thumb="${escapeAttribute(it.img || "")}">${flag}<span>${escapeHtml(it.n)}</span></button>
+      <button type="button" class="tile-name" data-preview-card-id="${escapeAttribute(it.id)}" data-preview-variant="${escapeAttribute(it.v)}" data-hover-thumb="${escapeAttribute(it.img || "")}">${shared.cardFlag(it.lang)}<span>${escapeHtml(capsula.nomeLimpo(carta, it.v).nome)}</span></button>
       <span class="tile-c-num">${escapeHtml(it.num || "")}</span>
       <span class="tile-c-set">${escapeHtml(it.s || "")}</span>
+      <span class="tile-c-rar">${capsula.colunaRaridade(carta)}</span>
       <span class="tile-c-var">${variante}</span>
-      <span class="tile-c-price">${priceHtml}</span>
+      <span class="tile-c-price">${precoDoItem(it)}</span>
     </article>`;
   }
 
@@ -2425,15 +2481,22 @@
     const convite = (shared.getSession && shared.getSession()) ? ""
       : `<a class="primary binder-shared-cta" href="login">${escapeHtml(t("collection.shared.cta"))}</a>`;
 
-    // Filtro de jogo (Todos/Pokémon/Lorcana) — igual à página da coleção. Só
+    // Filtro de jogo (Todos + os jogos do link) — igual à página da coleção. Só
     // aparece quando o share tem MAIS DE UM jogo, pra quem está vendo conseguir
     // separar as coleções. O dashboard e a grade reagem ao filtro.
-    const gamesPresent = [...new Set(allItems.map((it) => it.g).filter(Boolean))];
+    // Os chips são SÓ os jogos que estão no link, na ordem de GAME_SLUGS (o
+    // mesmo conserto que o perfil público já tinha): antes saía o GAME_SLUGS
+    // inteiro, ~50 chips quase todos sem carta, empurrando a grade pra baixo.
+    // Pasta, showcase e tag não ganham filtro nenhum (pedido do Fernando,
+    // 2026-11-24): são um recorte que o dono já montou, e o painel
+    // "Distribuição por jogo" logo abaixo já mostra a divisão.
+    const gamesPresent = [...new Set(allItems.map((it) => it.g || "pokemon"))];
+    const semFiltroDeJogo = isPasta || isFolder || isTag;
     let sharedFilter = "all";
-    const filterHtml = gamesPresent.length > 1
+    const filterHtml = !semFiltroDeJogo && gamesPresent.length > 1
       ? `<div class="collection-toolbar"><div id="sharedGameFilter" class="chip-filter game-filter" role="group" aria-label="Jogo">
           <button type="button" class="chip" data-game-filter="all" aria-pressed="true">${escapeHtml(t("filter.gameAll"))}</button>
-          ${shared.GAME_SLUGS.map((g) => `<button type="button" class="chip" data-game-filter="${g}" aria-pressed="false">${escapeHtml(gameLabelOf(g))}</button>`).join("")}
+          ${shared.GAME_SLUGS.filter((g) => gamesPresent.indexOf(g) >= 0).map((g) => `<button type="button" class="chip" data-game-filter="${g}" aria-pressed="false">${escapeHtml(gameLabelOf(g))}</button>`).join("")}
         </div></div>`
       : "";
 
@@ -2729,7 +2792,7 @@
     // variação de preço só na coleção (no slab e na venda o valor do item não
     // é o de mercado da carta crua) e a Nota só no Graded. Escolha que não
     // existe na aba atual vale como o padrão, e o seletor mostra isso.
-    const famsPerfil = () => "value num name views rarity release"
+    const famsPerfil = () => "value set num name views rarity release"
       + (mode === "collection" ? " change pct" : "") + (mode === "graded" ? " grade" : "");
     const sortPerfil = () => ordenar.valida(cardSort, famsPerfil());
     function sortItems(arr) {
@@ -3142,7 +3205,7 @@
         cardsById.forEach((card) => { if (card.set && !map.has(card.set)) map.set(card.set, card); });
         setFieldCache = { size: cardsById.size, map };
       }
-      const card = setFieldCache.map.get(setName);
+      const card = setFieldCache.map.get(setName) || setFieldCache.map.get(String(setName).trim());
       return card ? (card[field] || "") : "";
     }
     function setCatalogCards(gp) {
@@ -3153,12 +3216,14 @@
       const langs = new Set(gp.items.map((it) => it.lang || ""));
       const cards = [];
       cardsById.forEach((card) => {
-        if (card.set !== gp.name) return;
+        // trim: perfil publicado antes de 2026-11-28 guarda "Sintonia Mental " e
+        // "Destinos Brilhantes " (pt) com o espaço que a TCGdex mandava.
+        if (String(card.set).trim() !== String(gp.name).trim()) return;
         if (!games.has(card.game || gameOf(card.id) || "pokemon")) return;
         if (!langs.has(card.language || "")) return;
         cards.push(card);
       });
-      return cards.sort((a, b) => shared.compareCardNumbers(a.number, b.number));
+      return cards.sort(shared.compareCardOrder);
     }
     // Tile de UMA carta do set (não de um item do payload): a carta tida lista
     // as variantes que o dono tem; a que falta só nome, número e (se o dono
@@ -3168,7 +3233,6 @@
       const owned = ownedItems.length > 0;
       const src = shared.cardImageSources(card);
       const img = shared.localizedImg(src.url, { alt: card.name, fallback: src.fallback || "", loading: "lazy", thumb: true, sizes: shared.SIZES_CARD_TILE }) || shared.cardBackPlaceholder();
-      const flag = shared.cardFlag(card.language);
       const variant = owned ? ownedItems[0].v : shared.defaultVariant(card);
       let priceHtml = "";
       if (owned) {
@@ -3184,10 +3248,8 @@
       return `<article class="card-tile shared-tile${owned ? " owned" : ""}">
         <div class="card-image"><button type="button" class="image-open" data-preview-card-id="${escapeAttribute(card.id)}" data-preview-variant="${escapeAttribute(variant)}" aria-label="${escapeAttribute(t("card.zoom", { name: card.name }))}">${img}</button></div>
         <div class="tile-info">
-          <h3>${escapeHtml(card.name)}</h3>
-          <p class="tile-set"><span>${escapeHtml(shared.dotJoin(card.set, card.number))}</span></p>
-          <p class="tile-variant">${flag}<span>${escapeHtml(variantTxt)}</span></p>
-          ${priceHtml}
+          ${capsula.ficha(card, { variant, tipo: escapeHtml(variantTxt), grupo: owned && ownedItems.length === 1 ? "" : variantTxt, setAtual: card.set })}
+          ${capsula.base(priceHtml)}
         </div>
       </article>`;
     }

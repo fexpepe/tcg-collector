@@ -29,6 +29,7 @@
     setFilter: document.getElementById("setFilter"),
     languageFilter: document.getElementById("languageFilter"),
     rarityFilter: document.getElementById("rarityFilter"),
+    finishFilter: document.getElementById("finishFilter"),
     valueFilter: document.getElementById("valueFilter"),
     cardsSortSelect: document.getElementById("cardsSortSelect"),
     cardsViewToggle: document.getElementById("cardsViewToggle"),
@@ -64,23 +65,54 @@
   }
   // Filtro de jogo só com os jogos que têm carta na lista de desejos.
   shared.setGameFilterScope(shared.GAME_SLUGS.filter((g) => idsFor(g).length > 0));
-  Promise.all([
-    shared.loadOwnedAcrossGames(Object.fromEntries(shared.GAME_SLUGS.map((g) => [g, idsFor(g)]))),
-    shared.loadFxRates()
-  ])
-    .then(([catalog]) => {
-      cards = catalog.cards;
-      cards.forEach((card) => cardGameMap.set(card.id, card.game));
-      cardsById = new Map(cards.map((card) => [card.id, card]));
-      Object.keys(ownedByGame).forEach((g) =>
-        ownedByGame[g].migrateLegacy((cardId) => shared.defaultVariant(cardsById.get(cardId))));
-      hydrateFilters();
-      render();
-      renderDropNotice(); // quedas de preço da semana (histórico do build; async)
-      renderTargetNotice(); // cartas que atingiram o preço-alvo do usuário
-      renderSellers();    // trade matching: quem tem suas desejadas à venda (async)
-      preview.openFromUrl(); // ?card=<id>: reabre o popup (ver collection.js)
-    })
+  // Pela BORDA (/api/collection): só as cartas desejadas/possuídas, em vez de
+  // baixar o chunk inteiro de cada set em que há uma delas. A borda não manda
+  // setTotal (fica pro enrichSetTotals, abaixo) nem pokemonName (o filtro de
+  // espécie já tem o speciesName de reserva, igual à Coleção). Borda fora do
+  // ar: os chunks, dentro do loadOwnedFast.
+  //
+  // Cópia guardada (2026-11-28, src/colecao-guardada.js): `recebe` roda duas
+  // vezes. Primeiro com a última resposta da borda, que está no aparelho, e a
+  // grade sai do esqueleto sem esperar a rede. Depois com a resposta de agora;
+  // se ela veio igual à cópia (`repetido`), nada é redesenhado.
+  let primeiraPassada = true;
+  let abriuDaUrl = false;
+  const recebe = (catalog, repetido) => {
+    if (repetido) return;
+    cards = catalog.cards;
+    cards.forEach((card) => cardGameMap.set(card.id, card.game));
+    cardsById = new Map(cards.map((card) => [card.id, card]));
+    Object.keys(ownedByGame).forEach((g) =>
+      ownedByGame[g].migrateLegacy((cardId) => shared.defaultVariant(cardsById.get(cardId))));
+    // Na segunda passada só as opções dos filtros: o hydrateFilters reporia o
+    // idioma padrão por cima do que a pessoa já escolheu.
+    if (primeiraPassada) hydrateFilters(); else refreshFilters();
+    render();
+    // Sem o setTotal da borda o código sai "063" em vez de "063/197": completa
+    // pelo manifest do jogo e redesenha (mesmo padrão de Explorar e Cartas).
+    // `cards` pode ter sido trocado pela passada seguinte: só redesenha se
+    // estas ainda são as cartas da tela.
+    const destas = cards;
+    shared.enrichSetTotals(destas).then((mudou) => { if (mudou && cards === destas) render(); }).catch(() => { /* fica o número sozinho */ });
+    renderDropNotice(); // quedas de preço da semana (histórico do build; async)
+    renderTargetNotice(); // cartas que atingiram o preço-alvo do usuário
+    // Trade matching (quem tem suas desejadas à venda; async) consulta o
+    // Supabase pelos ids da lista, que não mudam entre as duas passadas.
+    if (primeiraPassada) renderSellers();
+    primeiraPassada = false;
+    // ?card=<id>: reabre o popup (ver collection.js). Uma vez só: a carta que
+    // a cópia não tinha abre na passada da rede.
+    if (!abriuDaUrl) abriuDaUrl = preview.openFromUrl();
+  };
+  // O MESMO pedido do Portfólio (possuídas + desejadas + as que estão em slab;
+  // antes iam só as duas primeiras): com ele as duas telas dividem a cópia
+  // "desejos", em vez de cada uma guardar a sua. A carta que só existe em slab
+  // vem a mais e não aparece: a grade daqui só mostra o que está na lista.
+  const pedido = shared.collectionLoadIds(
+    ownedByGame,
+    Object.fromEntries(shared.GAME_SLUGS.map((g) => [g, wishlistByGame[g].knownCardIds()]))
+  );
+  window.TCGGuardada.carrega(pedido, "desejos", recebe, shared.loadFxRates())
     .catch((error) => {
       shared.mostraErroDeCatalogo(elements.empty, error);
       elements.empty.hidden = false;
@@ -216,11 +248,14 @@
     // pro público que mais chega por link de rede social (ver caixaDeTexto).
     shared.caixaDeTexto({
       titulo: t("wish.target.prompt", { name: card ? card.name : cardId, cur: shared.getCurrency() }),
-      valor: cur ? String(cur.v).replace(".", ",") : ""
+      valor: shared.moneyInput(cur && cur.v)
     }).then((raw) => {
       if (raw === null) return; // cancelou
-      const v = parseFloat(String(raw).replace(/[^\d.,]/g, "").replace(",", "."));
-      targets.set(cardId, Number.isFinite(v) && v > 0 ? v : 0, shared.getCurrency());
+      // Lê na régua do idioma (shared.parseMoney), como os outros campos de
+      // dinheiro. Aqui a vírgula era SEMPRE a decimal, com uma conta própria:
+      // em inglês, o alvo "1,250" gravava 1.25 (2026-11-22).
+      const v = shared.parseMoney(raw);
+      targets.set(cardId, v > 0 ? v : 0, shared.getCurrency());
       const fresh = targets.get(cardId);
       btn.classList.toggle("has-target", !!fresh);
       const label = fresh ? t("wish.target.editAria", { v: shared.formatMoney(fresh.cur, fresh.v) }) : t("wish.target.setAria");
@@ -260,7 +295,13 @@
       const emoji = shared.cardFlagEmoji(value);
       return (emoji ? emoji + " " : "") + shared.cardLanguageLabel(value);
     });
-    fillFilter(elements.rarityFilter, unique(myCards.map((card) => card.rarity).filter(Boolean)).sort());
+    // Raridade pelo nome do jogo e acabamento só das versões desejadas — a
+    // régua do capsula.js, a mesma da Coleção. A raridade ia em ordem
+    // alfabética; agora vai na escada, como nas outras grades.
+    const cap = window.TCGCapsula;
+    fillFilter(elements.rarityFilter, cap.opcoesRaridade(myCards), cap.rotuloRaridade);
+    const pares = shared.cardVariantPairs(myCards).filter(({ card, variant }) => wishlist.has(card.id, variant));
+    fillFilter(elements.finishFilter, cap.opcoesAcabamento(pares, gameFilter));
   }
 
   function hydrateFilters() {
@@ -340,7 +381,7 @@
 
     const applyFilters = () => render({ resetCount: true });
     elements.search.addEventListener("input", debounce(applyFilters, 200));
-    [elements.pokemonFilter, elements.setFilter, elements.languageFilter, elements.rarityFilter, elements.valueFilter].forEach((element) => {
+    [elements.pokemonFilter, elements.setFilter, elements.languageFilter, elements.rarityFilter, elements.finishFilter, elements.valueFilter].forEach((element) => {
       if (element) element.addEventListener("input", applyFilters);
     });
 
@@ -372,8 +413,9 @@
   // Critério primário: carta com imagem antes; secundário: a ordenação escolhida.
   function wantedPairs() {
     const cmp = sortComparator();
+    const acab = elements.finishFilter ? elements.finishFilter.value : "";
     return shared.cardVariantPairs(filterCards())
-      .filter(({ card, variant }) => wishlist.has(card.id, variant))
+      .filter(({ card, variant }) => wishlist.has(card.id, variant) && window.TCGCapsula.casaAcabamento(card, variant, acab))
       .sort((a, b) =>
         (Number(shared.cardHasImage(b.card)) - Number(shared.cardHasImage(a.card))) || cmp(a, b));
   }
@@ -476,7 +518,7 @@
       const matchesPokemon = !pokemonValue || (card.pokemonName || speciesName(card.name)) === pokemonValue;
       const matchesSet = !setValue || card.set === setValue;
       const matchesLanguage = !languageValue || shared.normalizeCardLanguage(card.language) === languageValue;
-      const matchesRarity = !rarityValue || card.rarity === rarityValue;
+      const matchesRarity = !rarityValue || window.TCGCapsula.nomeRaridade(card) === rarityValue;
       const matchesValue = !range || (function () { const v = valueOf(card); return (vMin == null || v >= vMin) && (vMax == null || v <= vMax); })();
 
       return matchesQuery && matchesPokemon && matchesSet && matchesLanguage && matchesRarity && matchesValue;

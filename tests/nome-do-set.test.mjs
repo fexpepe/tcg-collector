@@ -19,6 +19,7 @@ import { JOGOS_URL, urlDoSet } from "../functions/_lib/jogos.js";
 import { slugify } from "../functions/_lib/slug-carta.js";
 import { setDoDePara } from "../functions/_lib/borda.js";
 import { enderecosRenomeados } from "../scripts/lib/sets-renomeados.mjs";
+import { baseDoEnderecoDoSet } from "../scripts/lib/paginas-de-set.mjs";
 import { nomeDoSet, NOMES_DO_JOGO as NOMES_TCGCSV } from "../scripts/lib/nome-do-set.mjs";
 
 function catalogo(jogo) {
@@ -26,6 +27,14 @@ function catalogo(jogo) {
   if (jogo === "ygo") {
     const dir = new URL("../data/ygo/sets/", import.meta.url);
     return readdirSync(dir).filter((f) => f.endsWith(".json")).flatMap((f) => JSON.parse(readFileSync(new URL(f, dir), "utf8")));
+  }
+  // Pokémon: os chunks data/sets/<idioma>/<set>.json (o cards.js da raiz é amostra).
+  if (jogo === "pokemon") {
+    const raiz = new URL("../data/sets/", import.meta.url);
+    return readdirSync(raiz).flatMap((lang) => {
+      const dir = new URL(`${lang}/`, raiz);
+      return readdirSync(dir).filter((f) => f.endsWith(".json")).flatMap((f) => JSON.parse(readFileSync(new URL(f, dir), "utf8")));
+    }).filter((c) => !c.retired);
   }
   const s = readFileSync(new URL(`../data/${jogo}/cards.js`, import.meta.url), "utf8");
   return JSON.parse(s.slice(s.indexOf("["), s.lastIndexOf("]") + 1));
@@ -51,6 +60,9 @@ const NOMES_DO_JOGO = {
   // anime e abre o nome de três produtos.
   seiya: { nomes: ["Saint Seiya", "SAINT SEIYA", "聖闘士星矢", "星矢", "Carddass", "カードダス"] },
   seiyatc: { nomes: ["Saint Seiya", "聖闘士星矢", "Trading Collection", "トレーディングコレクション"], oficiais: ["トレーディングコレクション", "トレーディングコレクション プロモ"] },
+  // Fullmetal Alchemist Carddass: o produto abre o nome ("ALCHEMIC CARD
+  // BATTLE FILE.1", "アルケミストプレートコレクション"), a IP e o jogo não.
+  fma: { nomes: ["Fullmetal Alchemist", "FULLMETAL ALCHEMIST", "鋼の錬金術師", "Carddass", "カードダス"] },
   seiyacr: { nomes: ["Saint Seiya", "聖闘士星矢", "Crusade", "クルセイド"], oficiais: ["聖闘士星矢Ω", "聖闘士星矢Ω～黄金十二宮編～", "聖闘士星矢Ω～新生聖衣編～"] },
   // Pokémon Carddass (2026-11-16): o set é a parte ("パート1"), sem a marca
   // (ポケットモンスター, Pokémon) nem o produto (カードダス) na frente.
@@ -71,12 +83,26 @@ const NOMES_DO_JOGO = {
   cdm: { nomes: ["Carddass", "CARDDASS", "カードダス", "Masters", "MASTERS", "マスターズ"] },
   hxh: { nomes: ["Hunter", "HUNTER", "ハンター", "Hyper Battle", "ハイパーバトル", "Carddass", "カードダス"] },
   dbc: { nomes: ["Dragon Ball", "DRAGON BALL", "ドラゴンボール", "Carddass", "カードダス"] },
+  // As três séries paralelas do Carddass (jogos próprios desde 2026-11-13): o
+  // set é o número da série ("第1弾", "第1集", "パート1", "'95EX"), sem a IP, a
+  // marca nem o nome da linha na frente.
+  dbsb: { nomes: ["Dragon Ball", "DRAGON BALL", "ドラゴンボール", "Carddass", "カードダス", "Super Battle", "スーパーバトル"] },
+  dbva: { nomes: ["Dragon Ball", "DRAGON BALL", "ドラゴンボール", "Carddass", "カードダス", "Visual Adventure", "ビジュアルアドベンチャー"] },
+  dbbw: { nomes: ["Dragon Ball", "DRAGON BALL", "ドラゴンボール", "Carddass", "カードダス", "Barcode Wars", "バーコードウォーズ"] },
   dbz: { nomes: ["Dragon Ball", "DBZ"] },
   harrypotter: { nomes: ["Harry Potter"] },
   // "LOTR Online" é o jogo DIGITAL da Decipher, outro produto: sem ele o nome
   // viraria "Online Promos".
   lotr: { nomes: ["The Lord of the Rings", "Lord of the Rings", "LOTR"], oficiais: ["LOTR Online Promos"] },
-  wow: { nomes: ["World of Warcraft", "Warcraft", "WoW"] }
+  wow: { nomes: ["World of Warcraft", "Warcraft", "WoW"] },
+  // Jogos de fonte própria (fora da TCGCSV) que entraram depois do contrato 7 e
+  // não estavam aqui: o set é o produto ("Starter Deck REALITY", "Konoha Shidō",
+  // "Heaven Scroll Series 1"), sem a marca na frente. "Marvel" sozinho entra
+  // porque o jogo é a licença da Marvel e nenhum set abre com ela; "Naruto" é a
+  // IP e o jogo ("Naruto Mythos", "Naruto Kayou") nunca abre o nome.
+  herorush: { nomes: ["Marvel Hero Rush", "Hero Rush", "Marvel"] },
+  narutomythos: { nomes: ["Naruto Mythos", "Naruto", "NARUTO"] },
+  narutokayou: { nomes: ["Naruto Kayou", "Naruto", "NARUTO", "火影忍者", "Kayou"] }
 };
 
 // Começa com o nome do jogo: em latim, seguido de fim ou de algo que não é
@@ -185,7 +211,9 @@ test("sets-renomeados.json: todo endereço antigo leva a um set que existe naque
   for (const [url, dePara] of Object.entries(tabela.games)) {
     const cartas = doUrl(url);
     const setIds = new Set(cartas.map((c) => c.setId));
-    const slugsDeHoje = new Set(cartas.map((c) => slugify(c.set)));
+    // O slug de hoje é o da régua do prerender (nome, ou o setId quando o nome
+    // japonês só deixa ruído: "30-db" é hoje "dbc-h30", 2026-11-28).
+    const slugsDeHoje = new Set(cartas.map((c) => baseDoEnderecoDoSet(c.set, c.setId).base));
     for (const [antigo, setId] of Object.entries(dePara)) {
       total++;
       assert.match(antigo, /^[a-z0-9]+(-[a-z0-9]+)*$/, `${url}: "${antigo}" não é slug`);

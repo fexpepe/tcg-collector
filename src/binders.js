@@ -599,8 +599,8 @@
     // Pelo mesmo motivo o nrt-ncg- (narutocg, 2027) vem antes do nrt- (naruto).
     ["op-mb-", "mbc"], ["nrt-mb-", "mbc"], ["hxh-mb-", "mbc"], ["mb-", "mbc"], ["nrt-ncg-", "narutocg"],
     ["mtg-", "magic"], ["ygo-", "ygo"], ["op-", "onepiece"], ["opcd-", "onepiece"], ["op2002-", "onepiece"],
-    ["fab-", "fab"], ["gcg-", "gundam"], ["gcd-", "gcd"], ["gw-", "gw"], ["ss-", "seiya"], ["sstc-", "seiyatc"], ["sscr-", "seiyacr"], ["pcd-", "pcd"], ["nb-", "narutoboruto"], ["ntc-", "narutotc"], ["swu-", "swu"], ["cpk-", "cyberpunk"], ["sor-", "sorcery"], ["dbfw-", "dbfw"], ["dbs-", "dbs"], ["dgm-", "digimon"], ["rb-", "riftbound"],
-    ["ua-", "unionarena"], ["nrt-", "naruto"], ["hxh-", "hxh"], ["dbc-sb", "dbsb"], ["dbc-va", "dbva"], ["dbc-bw", "dbbw"], ["dbc-", "dbc"], ["wow-", "wow"], ["lotr-", "lotr"], ["dbz-", "dbz"], ["ws-", "weiss"], ["gzc-", "godzilla"], ["pal-", "palworld"], ["fftcg-", "fftcg"], ["ga-", "grandarchive"], ["holo-", "hololive"], ["shv-", "shadowverse"], ["vg-", "vanguard"], ["dm-", "duelmasters"], ["nmy-", "narutomythos"], ["nky-", "narutokayou"], ["hp-", "harrypotter"], ["cdm-", "cdm"]
+    ["fab-", "fab"], ["gcg-", "gundam"], ["gcd-", "gcd"], ["gw-", "gw"], ["ss-", "seiya"], ["sstc-", "seiyatc"], ["sscr-", "seiyacr"], ["fma-", "fma"], ["pcd-", "pcd"], ["nb-", "narutoboruto"], ["ntc-", "narutotc"], ["swu-", "swu"], ["cpk-", "cyberpunk"], ["sor-", "sorcery"], ["dbfw-", "dbfw"], ["dbs-", "dbs"], ["dgm-", "digimon"], ["rb-", "riftbound"],
+    ["ua-", "unionarena"], ["nrt-", "naruto"], ["mhr-", "herorush"], ["ikr-", "ikorr"], ["hxh-", "hxh"], ["dbc-sb", "dbsb"], ["dbc-va", "dbva"], ["dbc-bw", "dbbw"], ["dbc-", "dbc"], ["wow-", "wow"], ["lotr-", "lotr"], ["dbz-", "dbz"], ["ws-", "weiss"], ["gzc-", "godzilla"], ["pal-", "palworld"], ["fftcg-", "fftcg"], ["ga-", "grandarchive"], ["holo-", "hololive"], ["shv-", "shadowverse"], ["vg-", "vanguard"], ["dm-", "duelmasters"], ["nmy-", "narutomythos"], ["nky-", "narutokayou"], ["hp-", "harrypotter"], ["cdm-", "cdm"]
   ];
   function jogosDoId(id) {
     const conhecido = cardGameMap.get(id);
@@ -619,18 +619,31 @@
     ids.forEach((id) => precoPedido.add(id));
     const porJogo = {};
     ids.forEach((id) => jogosDoId(id).forEach((g) => { (porJogo[g] = porJogo[g] || []).push(id); }));
+    // Cópia guardada (2026-11-28, src/colecao-guardada.js). Os bolsos já
+    // desenham do aparelho (o bolso guarda nome e imagem); o que esperava a
+    // rede eram os PREÇOS, e o Valor total / Já gasto / Falta abriam só com o
+    // preço digitado à mão e pulavam quando a borda respondia. Na primeira
+    // carga de um fichário SEU nesta visita (o fichário inteiro) os preços da
+    // última resposta entram na hora. Uma cópia só, a do último fichário
+    // aberto: abrir outro não acha as cartas dele na cópia e segue pela rede.
+    // As cargas seguintes (carta nova no bolso) pedem só os ids novos e não
+    // mexem na cópia, que tem de ser a do fichário inteiro.
+    const inteiro = !shareId && ids.length === new Set((binder.slots || []).map((slot) => slot && slot.cardId).filter(Boolean)).size;
     const anterior = precoPromise || Promise.resolve();
     precoPromise = anterior.then(() => {
       const antes = window.TCG_PRICING || {};
-      return shared.loadOwnedFast(porJogo).then((r) => {
+      const recebe = (r, repetido) => {
         // A borda TROCA a tabela pela da resposta; mescla de volta o que já havia.
         window.TCG_PRICING = Object.assign({}, antes, window.TCG_PRICING || {});
+        if (repetido) return; // a rede confirmou os preços que a cópia já pôs na tela
         guardaCartas(r.cards); // as cartas do binder ficam: Info e imprimir não pedem de novo
-      });
+        if (!elements.detail.hidden && !shareId) render();
+      };
+      return inteiro
+        ? window.TCGGuardada.carrega(porJogo, "fichario", recebe)
+        : shared.loadOwnedFast(porJogo).then((r) => recebe(r, false));
     }).catch(() => {
       ids.forEach((id) => precoPedido.delete(id)); // falhou: a próxima visita tenta de novo
-    }).then(() => {
-      if (!elements.detail.hidden && !shareId) render();
     });
   }
 
@@ -1299,7 +1312,7 @@
   // dezenas de reimpressões. Critérios e rótulos: o Ordenar de toda grade
   // (src/ordenar.js).
   const EDITOR_SORT_PADRAO = "value-desc";
-  const EDITOR_SORTS = "value num name rarity release";
+  const EDITOR_SORTS = "value set num name rarity release";
 
   function openEditor(binderId, index) {
     const binder = getBinder(binderId);
@@ -1365,7 +1378,7 @@
     const saleFields = isSale ? `
       <div class="binder-editor-sale">
         <label>${escapeHtml(t("binders.editor.price"))}
-          <input type="text" inputmode="decimal" data-edit-price value="${escapeAttribute(draft.price ? String(draft.price).replace(".", ",") : "")}">
+          <input type="text" inputmode="decimal" data-edit-price value="${escapeAttribute(shared.moneyInput(draft.price))}">
         </label>
         <label>${escapeHtml(t("binders.editor.condition"))}
           <select data-edit-condition>${conditionOptions}</select>
@@ -2211,13 +2224,13 @@
     if (pagePrev) {
       const binder = eventBinder(pagePrev);
       // Navega por pares de páginas (o par começa sempre num índice par).
-      if (binder) { const p = currentPage(binder); setCurrentPage(binder, (p - (p % 2)) - 2); render(); }
+      if (binder) { const p = currentPage(binder); viraPara(binder, (p - (p % 2)) - 2); }
       return;
     }
     const pageNext = event.target.closest("[data-page-next]");
     if (pageNext) {
       const binder = eventBinder(pageNext);
-      if (binder) { const p = currentPage(binder); setCurrentPage(binder, (p - (p % 2)) + 2); render(); }
+      if (binder) { const p = currentPage(binder); viraPara(binder, (p - (p % 2)) + 2); }
       return;
     }
     const pageAdd = event.target.closest("[data-page-add]");
@@ -2236,7 +2249,7 @@
     const pageGo = event.target.closest("[data-page-go]");
     if (pageGo) {
       const binder = eventBinder(pageGo);
-      if (binder) { setCurrentPage(binder, Number(pageGo.dataset.pageGo)); render(); }
+      if (binder) viraPara(binder, Number(pageGo.dataset.pageGo));
       return;
     }
     // Configurar / Imprimir: o botão abre o painel dele e, aberto, fecha
@@ -2300,6 +2313,51 @@
     }
   });
 
+  // Troca de par com a folha virando (2026-11-16, só no fichário aberto do
+  // desktop; o modo fichário do celular já desliza na trilha dele). Barato de
+  // propósito: o par ANTIGO não é clonado — o render() troca o innerHTML e o
+  // nó velho sobra solto, com as imagens já decodificadas; ele volta por cima
+  // do par novo como camada (.binder-turn) e o CSS faz o resto só com
+  // transform, em duas metades: a folha velha sobe até ficar de perfil e o
+  // verso dela (a folha nova do outro lado) desce. Nada de layout por quadro,
+  // nada de sombra animada. Com "reduzir movimento" a troca segue seca.
+  const semMovimento = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+  function viraPara(binder, idx) {
+    const antes = currentPage(binder);
+    setCurrentPage(binder, idx);
+    const depois = currentPage(binder);
+    const dir = Math.sign((depois - (depois % 2)) - (antes - (antes % 2)));
+    // Clique no meio de uma virada: a camada da anterior some com o render().
+    const velho = dir && !(semMovimento && semMovimento.matches)
+      ? elements.list.querySelector(".binder-stage > .binder-spread:not(.binder-turn)") : null;
+    render();
+    const novo = velho && elements.list.querySelector(".binder-stage > .binder-spread");
+    if (!novo) return;
+    velho.classList.add("binder-turn");
+    velho.inert = true; // botões do par velho fora do foco e do leitor de tela
+    velho.setAttribute("aria-hidden", "true");
+    velho.style.left = `${novo.offsetLeft}px`;
+    velho.style.top = `${novo.offsetTop}px`;
+    velho.style.width = `${novo.offsetWidth}px`;
+    velho.style.height = `${novo.offsetHeight}px`;
+    const lado = dir > 0 ? "is-turn-next" : "is-turn-prev";
+    novo.classList.add(lado);
+    velho.classList.add(lado);
+    novo.parentNode.appendChild(velho);
+    // A folha que pousa é a última a acabar; o timeout cobre a aba em segundo
+    // plano (animationend não dispara) pra camada nunca ficar por cima.
+    const pousa = novo.querySelector(dir > 0 ? ".binder-leaf:first-child" : ".binder-leaf:last-child");
+    let feito = false;
+    const fim = () => {
+      if (feito) return;
+      feito = true;
+      velho.remove();
+      novo.classList.remove(lado);
+    };
+    if (pousa) pousa.addEventListener("animationend", fim, { once: true });
+    setTimeout(fim, 700);
+  }
+
   // Virar folha como num fichário de verdade: SWIPE no celular (sobre o spread)
   // e setas ← → no teclado. Reusa os botões ‹ › (respeita o disabled das pontas).
   function flipPage(dir) {
@@ -2332,7 +2390,7 @@
     const pageSelect = event.target.closest("[data-page-select]");
     if (pageSelect) {
       const binder = eventBinder(pageSelect);
-      if (binder) { setCurrentPage(binder, Number(pageSelect.value)); render(); }
+      if (binder) viraPara(binder, Number(pageSelect.value));
       return;
     }
     const gridSelect = event.target.closest("[data-binder-grid]");

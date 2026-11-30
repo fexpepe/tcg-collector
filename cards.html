@@ -20,8 +20,7 @@
     <meta name="twitter:image" content="https://sleevu.app/og-image.png">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
-    <link rel="preconnect" href="https://assets.tcgdex.net">
-    <link rel="preconnect" href="https://tcgplayer-cdn.tcgplayer.com">
+    <link rel="preconnect" href="https://img.sleevu.app">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <!-- Duas tags com media: o primeiro paint ja acerta a barra do navegador
@@ -69,7 +68,7 @@
         <div class="page-head-bar-text">
           <!-- Trilha "Jogos › <jogo>" (desktop): o 1º nível vem daqui, o resto o shared.js monta. -->
           <nav class="crumbs" data-i18n-aria="aria.breadcrumb" aria-label="Você está em"><a href="hub" data-i18n="nav.games">Jogos</a></nav>
-          <h1 data-i18n="nav.allCards">Cartas</h1>
+          <h1><span class="h1-jogo" hidden></span> <span class="h1-titulo" data-i18n="nav.allCards">Cartas</span></h1>
         </div>
         <!-- Preenchido por buildExploreSubnav (shared.js). Vem VAZIO e com a
              altura reservada no CSS pra pagina nao pular quando os chips
@@ -97,7 +96,7 @@
         <div class="results-actions">
           <div class="results-sort srt-host">
             <label for="cardsSortSelect" data-i18n="sort.label">Ordenar:</label>
-            <select id="cardsSortSelect" data-ordenar="value change num name pct views rarity release"></select>
+            <select id="cardsSortSelect" data-ordenar="value change set num name pct views rarity release"></select>
           </div>
           <button type="button" id="cardsFiltersBtn" class="secondary" aria-expanded="false" aria-controls="cardsFilters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M7.5 12h9M10.5 18h3"/></svg><span data-i18n="filters.show">Filtros</span></button>
           <div id="cardsViewToggle" class="view-toggle" role="group" data-i18n-aria="toolbar.view" aria-label="Visualização">
@@ -131,6 +130,12 @@
             <option value="" data-i18n="filter.all.f">Todas</option>
           </select>
         </div>
+        <div>
+          <label for="finishFilter" data-i18n="toolbar.finish">Acabamento</label>
+          <select id="finishFilter">
+            <option value="" data-i18n="filter.all.m">Todos</option>
+          </select>
+        </div>
         <div class="price-range-field">
           <label for="priceMin" data-i18n="toolbar.priceRange">Preço</label>
           <div class="price-range">
@@ -155,7 +160,8 @@
     </main>
 
     <script defer src="src/i18n.js"></script>
-    <script defer src="src/shared.js"></script>
+    <script defer src="src/shared.js" fetchpriority="high"></script>
+    <script defer src="src/capsula.js"></script>
     <script defer src="src/ordenar.js"></script>
     <script defer src="src/cards.js"></script>
     <!-- Vitrine (espaço de anúncio, docs/PLANO-ADS.md): só página de catálogo.

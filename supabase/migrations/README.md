@@ -8,17 +8,132 @@ poucos.)
 
 ## Pendentes de aplicar
 
-- `20261116a` — libera o slug `pcd` (Pokémon Carddass, Bandai, 1996–1997, o
+- `20261129a` — libera o slug `pcd` (Pokémon Carddass, Bandai, 1996–1997, o
   jogo vintage das Partes 1–4) nas duas whitelists de jogo
   (`card_views`/`increment_card_view` e `contribute_price`;
-  `20261116a_add_pcd.sql`). Cópia da `20261114c` (Dragon Ball Super Card Game
-  Masters, a última aplicada) com o `pcd` a mais: **ela cobre a 20261114c** e,
-  por ela, todas as de jogo anteriores. Só a lista muda. Qualquer uma das
-  anteriores rodada **depois** desta tiraria o `pcd`. Sem ela, a view de carta
-  e o Preço da Comunidade do jogo novo são descartados em silêncio. Conferir
-  com o par de `curl` do fim do arquivo: a view de `pcd-p3-025` tem de **criar
-  a linha** no `card_views` (o 204 sozinho não prova nada). **A próxima
-  migração de jogo copia esta.**
+  `20261129a_add_pcd.sql`). Cópia da `20261122b` (Rush of Ikorr, a última
+  aplicada) com o `pcd` a mais: **ela cobre a 20261122b** e, por ela, todas as
+  de jogo anteriores. Só a lista muda. Qualquer uma das anteriores rodada
+  **depois** desta tiraria o `pcd`. Sem ela, a view de carta e o Preço da
+  Comunidade do jogo novo são descartados em silêncio. Conferir com o par de
+  `curl` do fim do arquivo: a view de `pcd-p3-025` tem de **criar a linha** no
+  `card_views` (o 204 sozinho não prova nada). Substitui a `20261116a` da
+  mesma PR (#336), que nunca foi aplicada e saiu do repositório: escrita antes
+  do `herorush`, do `fma` e do `ikorr`, rodada hoje ela tiraria os três.
+  **A próxima migração de jogo copia esta.**
+
+- `20261122b` — libera o slug `ikorr` (Rush of Ikorr, Upper Deck, 2025+) nas
+  duas whitelists de jogo (`card_views`/`increment_card_view` e
+  `contribute_price`; `20261122b_add_ikorr.sql`). Cópia da `20261122a`
+  (Fullmetal Alchemist Carddass, a última aplicada) com o `ikorr` a mais:
+  **ela cobre a 20261122a** e, por ela, todas as de jogo anteriores. Só a
+  lista muda. Qualquer uma das anteriores rodada **depois** desta tiraria o
+  `ikorr`. Sem ela, a view de carta e o Preço da Comunidade do jogo novo são
+  descartados em silêncio. Conferir com o par de `curl` do fim do arquivo:
+  a view de `ikr-723958` tem de **criar a linha** no `card_views` (o 204
+  sozinho não prova nada). O bloco de verificação foi copiado do da
+  `20261122a` (o gerado à parte quebrou o SQL Editor naquela). A `20261116a`
+  do Pokémon Carddass (PR #336), quando entrar, precisa do `ikorr` também.
+  **A próxima migração de jogo copia esta.**
+
+  **Aplicada em 2026-11-22** pelo Fernando ("feito") e conferida por curl
+  anônimo no mesmo dia: antes não havia linha do `ikorr` no `card_views`; a
+  view de `ikr-723958` respondeu 204 e criou a linha (`views: 1`); o
+  `contribute_price` anônimo segue 401; um jogo inventado responde 204 e não
+  cria linha; a linha do `fma` (`fma-f1-c-001`) continua lá.
+
+- `20261122a` — libera o slug `fma` (Fullmetal Alchemist Carddass, Bandai
+  2004–2005: o Alchemic Card Battle e as placas da Jumbo Carddass) nas duas
+  whitelists de jogo (`card_views`/`increment_card_view` e
+  `contribute_price`; `20261122a_add_fma.sql`). Cópia da `20261119a` (Marvel
+  Hero Rush, a última aplicada) com o `fma` a mais: **ela cobre a 20261119a**
+  e, por ela, todas as de jogo anteriores. Só a lista muda. Qualquer uma das
+  anteriores rodada **depois** desta tiraria o `fma`. O Carddass Masters do
+  FMA é o `cdm`, que já está na lista. Sem ela, a view de carta e o Preço da
+  Comunidade do jogo novo são descartados em silêncio. Conferir com o par de
+  `curl` do fim do arquivo: a view de `fma-f1-c-001` tem de **criar a linha**
+  no `card_views` (o 204 sozinho não prova nada). A `20261116a` do Pokémon
+  Carddass (PR #336, aberta) é anterior à `20261119a` e não tem nem o
+  `herorush`: quando ela entrar, a lista dela precisa do `herorush` e do
+  `fma`. **A próxima migração de jogo copia esta.**
+
+  **Aplicada em 2026-11-22** pelo Fernando e conferida por curl anônimo no
+  mesmo dia: a view de `fma-f1-c-001` respondeu 204 e criou a linha no
+  `card_views` (`views: 1`); o `contribute_price` anônimo segue 401; um jogo
+  inventado responde 204 e não cria linha. A view de `mhr-bp01-001-mr` também
+  criou a linha do `herorush`, o que confere a lista inteira e fecha a
+  verificação que faltava na `20261119a`. A primeira tentativa falhou no SQL
+  Editor (42601, linha 105) porque o bloco de verificação do fim tinha saído
+  quebrado na geração do arquivo; o erro de sintaxe barra o script inteiro, e
+  nada foi aplicado até a versão corrigida.
+
+- `20261121a` — /admin: o BLOG post por post (`20261121a_admin_blog.sql`).
+  O `path` do evento é o 1º segmento do endereço, então `/blog` (a lista) e
+  `/blog/<post>` viravam o mesmo "blog": o painel sabia quanta gente passou
+  pelo blog e nada de qual post. Desde o deploy da mesma PR o cliente manda
+  `props.bp` em todo evento de página de post (`"<post>"`, ou
+  `"<idioma>/<post>"` na tradução). Esta cria a `admin_blog(days)`, que cruza
+  o `bp` com a tabela `posts`: por post, leitores e leituras nos dois
+  períodos, visitas que começaram nele, leitores que seguiram pra fora do
+  blog, tempo mediano, cartas marcadas e cliques em loja na página e contas
+  criadas depois de ler; o mesmo por categoria, jogo e assunto; o canal e a
+  origem da visita (no blog e por post); país, aparelho e idioma da versão
+  lida; a lista `/blog` → post; a série por dia; `desde` e `comparavel`. Só
+  conta endereço que é de post publicado. O guard não muda (não filtra chave
+  de `props`, só o tamanho). **Sem histórico**: só existe post a partir do
+  deploy. Aditiva e sem ordem com o JS: sem ela, a aba Conteúdo › Blog mostra
+  o aviso amarelo, e o `bp` que chegar até lá aparece quando ela entrar
+  (dentro do período).
+
+  Ensaiada em 2026-11-21 no PGlite com as funções reais do repo (`_canal`,
+  `_is_admin`, `_int`) e a tabela `posts` da 20260930b, aplicada três vezes.
+  Sem evento: os 4 publicados zerados, rascunho e agendado fora. Com 28
+  eventos montados à mão, mais de 70 conferências: leitor que volta (2 leituras, 1
+  leitor), visita que começa no post × que vem da home, barra no fim do
+  endereço, tradução (`pt/<post>` de um post em inglês conta na versão pt),
+  canal da 1ª página da visita (busca, social, campanha, IA, direto), quem
+  seguiu pro catálogo, conta criada depois de ler (a criada ANTES não
+  conta), carta marcada e clique em loja no post, mediana do tempo com o
+  teto de 30 min, período anterior, robô fora, endereço que não é post
+  (inexistente, rascunho, agendado, 500 letras) fora, `props` número/lista
+  sem erro, `comparavel` falso e verdadeiro, `days` fora do intervalo,
+  não-admin/sem JWT/`anon` barrados e os 30 s no `proconfig`. Com 200 mil
+  eventos, `admin_blog(30)` levou 1,1 s no PGlite (a `admin_blog(7)`, 0,3 s).
+
+  Conferir depois de aplicar:
+  ```sql
+  select proname, proconfig from pg_proc where proname = 'admin_blog';  -- statement_timeout=30s
+  -- uns minutos depois de abrir um post no site (medição ligada, e num
+  -- navegador que não seja o da equipe):
+  select props->>'bp' as post, name, count(*) from events
+   where path = 'blog' and ts > now() - interval '1 hour' group by 1, 2 order by 3 desc;
+  ```
+  E, logado como admin: `/admin` › Conteúdo › Blog troca o aviso pela tabela
+  dos posts.
+
+  **Aplicada em 2026-11-21** pelo Fernando ("feito") e conferida por curl
+  anônimo no mesmo dia: `POST /rest/v1/rpc/admin_blog` respondeu 401 com
+  `42501` ("permission denied for function admin_blog": a função existe e
+  está fechada pro `anon`), e um nome inventado respondeu 404 `PGRST202`.
+  Falta o que só o dono vê: abrir Conteúdo › Blog logado depois do deploy e,
+  com uma leitura de verdade, rodar a consulta do `bp` acima.
+
+- `20261119a` — libera o slug `herorush` (Marvel Hero Rush, 2026+, edição em
+  inglês) nas duas whitelists de jogo (`card_views`/`increment_card_view` e
+  `contribute_price`; `20261119a_add_herorush.sql`). Cópia da `20261114c`
+  (Dragon Ball Super Masters, a última aplicada) com o `herorush` a mais:
+  **ela cobre a 20261114c** e, por ela, todas as de jogo anteriores. Só a
+  lista muda. Qualquer uma das anteriores rodada **depois** desta tiraria o
+  `herorush`. Sem ela, a view de carta e o Preço da Comunidade do jogo novo
+  são descartados em silêncio. Conferir com o par de `curl` do fim do
+  arquivo: a view de `mhr-bp01-001-mr` tem de **criar a linha** no
+  `card_views` (o 204 sozinho não prova nada). **A próxima migração de jogo
+  copia esta.**
+
+  **Aplicada em 2026-11-19** pelo Fernando ("feito, SQL subido"). A
+  verificação por curl anônimo ficou pra 2026-11-22, depois da `20261122a`
+  (que reescreve a lista com o `herorush` junto): a view de
+  `mhr-bp01-001-mr` respondeu 204 e criou a linha no `card_views`.
 
 - `20261114c` — libera o slug `dbs` (Dragon Ball Super Card Game Masters,
   Bandai, 2017+, edição em inglês) nas duas whitelists de jogo

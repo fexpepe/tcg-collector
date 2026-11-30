@@ -193,15 +193,35 @@ test("medidas: a sleeve é maior que a inner, que é maior que a carta", () => {
 
 // ── Menu "Mais", portão e sitemap (2026-10-01, 2ª rodada) ───────────────────
 
-test("o menu de topo FECHA com o Mais, depois da Coleção e do Portfólio", () => {
+// O Blog voltou pro topo em 2026-11-19: item próprio, logado ou não, entre o
+// Portfólio e o Mais (dentro do painel, no computador, ninguém achava).
+test("o menu de topo FECHA com o Mais, depois da Coleção, do Portfólio e do Blog", () => {
   const src = ler("src/shared.js");
   const m = src.match(/nav\.innerHTML = `([\s\S]*?)`;\n/);
   assert.ok(m, "sumiu o nav.innerHTML do initPageNav");
   const corpo = m[1];
-  const ordem = ["nav.home", "exploreMega", "nav.decks", "collectionMega", "nav.portfolio", "moreMega"].map((k) => corpo.indexOf(k));
+  const ordem = ["nav.home", "exploreMega", "nav.decks", "collectionMega", "nav.blog", "moreMega"].map((k) => corpo.indexOf(k));
   ordem.forEach((i, n) => assert.ok(i >= 0, `item ${n} sumiu do menu`));
   assert.deepEqual([...ordem].sort((a, b) => a - b), ordem, "ordem do menu mudou");
-  assert.ok(!/link\("blog"/.test(corpo), "o Blog saiu do meio do menu: mora no painel do Mais");
+  // O Portfólio saiu do topo em 2026-11-19 (pouca gente entrava): é link do
+  // painel da Coleção, e a página dele acende a Coleção.
+  assert.ok(!/nav\.portfolio/.test(corpo), "o Portfólio saiu do menu de cima: mora no painel da Coleção");
+  const colecao = src.match(/const collectionMega = mega\(([\s\S]*?)\);\n/)[1];
+  assert.ok(colecao.includes('link("portfolio", "nav.portfolio", "portfolio")'), "link do Portfólio no painel da Coleção");
+  assert.ok(JSON.parse(src.match(/const collectionActive = (\[[^\]]*\])\.includes/)[1]).includes("portfolio"), "o Portfólio acende a Coleção");
+  // Celular: a barra de baixo troca o Portfólio pelo Blog, entre Decks e Coleção.
+  const barra = src.match(/bar\.innerHTML =([\s\S]*?);\n/)[1];
+  assert.ok(!/portfolio/.test(barra), "o Portfólio saiu da barra do celular");
+  const abas = ['tab("decks"', 'tab("blog"', 'tab("collection"'].map((k) => barra.indexOf(k));
+  abas.forEach((i) => assert.ok(i >= 0, "aba sumiu da barra do celular"));
+  assert.deepEqual([...abas].sort((a, b) => a - b), abas, "no celular o Blog fica entre Decks e Coleção");
+  assert.ok(/\+ tab\("blog"/.test(barra), "a aba do Blog não pode depender de login");
+  // Fora do trecho que só aparece com login: o Blog é público.
+  assert.ok(!/loggedIn \?[^:]*nav\.blog/.test(corpo), "o Blog não pode depender de login");
+  const mais = src.match(/const moreMega = mega\(([\s\S]*?)\);\n/)[1];
+  assert.ok(!/"blog"/.test(mais), "o Blog saiu do painel do Mais: tem item próprio");
+  const ativos = JSON.parse(src.match(/const moreActive = (\[[^\]]*\])\.includes/)[1]);
+  assert.ok(!ativos.includes("blog"), "o Blog acende o item dele, não o Mais");
 });
 
 // Endereços em inglês desde 2026-10-01 (/tools, /condition, /centering): o

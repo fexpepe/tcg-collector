@@ -121,7 +121,9 @@ export const JOGOS = {
   },
   fab: {
     sync: "sync-fab.mjs",
-    guarda: ["localLogo(c.setId)", "data/fab/set-logos/"],
+    // 2026-11-22: o sync procura o arquivo pelo setId e, sem achar, pelo código
+    // impresso do set (arquivoDoLogo); o do setId continua valendo primeiro.
+    guarda: ["arquivoDoLogo(setId", "data/fab/set-logos/"],
     doSync: (c) => /^fab-/.test(String(c.id)),
     arquivo: (setId) => (SETID_SIMPLES.test(setId) ? `${winSafeName(String(setId).toUpperCase())}.webp` : null),
     fontes: "the-fab-cube (set.json, set_logo)"
@@ -166,12 +168,15 @@ export const FORA = {
   seiya: "vintage sem logo de set publicado",
   seiyatc: "vintage sem logo de set publicado",
   seiyacr: "vintage sem logo de set publicado",
+  fma: "vintage sem logo de set publicado (o setLogo é o logo do jogo)",
   pcd: "vintage sem logo de set publicado",
   narutoboruto: "o set usa o logo do jogo (o oficial do site do Chrono Clash System)",
   narutotc: "vintage sem logo de set publicado (os sets levam o logo do Naruto, a marca impressa)",
   naruto: "logo de linha/título vem do sync; os capítulos sem logo não têm um publicado",
   narutocg: "o set de promos usa o logo do jogo (curadoria do sync); sem set de booster ainda",
   narutomythos: "sem logo de set publicado (o site oficial só tem a arte de capa de cada set; auditado em 2026-11-12)",
+  herorush: "sem logo de set publicado (a página de produtos do site oficial só tem a foto da caixa; auditado em 2026-11-19)",
+  ikorr: "só o Epic Journey tem logo publicado (upperdeck.com, 565×265, auditado em 2026-11-22); falta curar, os outros sets ficam no nome",
   narutokayou: "o site oficial usa o logo do Naruto em toda série; nenhuma série tem logo próprio publicado (auditado em 2026-11-12)",
   palworld: "sem logo de set publicado (páginas de produto do site oficial auditadas em 2026-11-11: só arte)"
 };

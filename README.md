@@ -12,7 +12,9 @@ O **plano** e as **decisões** ficam no [ROADMAP.md](ROADMAP.md); o backend em
 [docs/BACKEND.md](docs/BACKEND.md); os decks em [docs/DECKS.md](docs/DECKS.md); o
 portfólio em [docs/PORTFOLIO.md](docs/PORTFOLIO.md); o SQL do Supabase em
 [supabase/migrations/README.md](supabase/migrations/README.md); SEO e indexação
-(sitemaps, IndexNow, Search Console) em [docs/SEO.md](docs/SEO.md).
+(sitemaps, IndexNow, Search Console) em [docs/SEO.md](docs/SEO.md); a ficha das
+cartas em grade (o que vai em cada posição do tile) em
+[docs/CAPSULA.md](docs/CAPSULA.md).
 
 ---
 
@@ -33,9 +35,10 @@ catálogo completo só existe no build de produção.
 
 ## Os jogos
 
-O registro central é o `GAMES` em [src/game.js](src/game.js): **45 slugs**, 44 com
-catálogo e o JUMP em preparação. Cada jogo tem um `dataDir` próprio — o do Pokémon
-é a raiz `data/` por motivo histórico (não movemos nada).
+O registro central é o `GAMES` em [src/game.js](src/game.js): **51 chaves**: o `hub`
+(Início, que não é jogo) e 50 jogos, 49 com catálogo e o JUMP em preparação.
+Cada jogo tem um `dataDir` próprio — o do Pokémon é a raiz `data/` por motivo
+histórico (não movemos nada).
 
 | Slug | Jogo | Fonte do catálogo | Preço |
 |---|---|---|---|
@@ -53,9 +56,11 @@ catálogo e o JUMP em preparação. Cada jogo tem um `dataDir` próprio — o do
 | `fftcg` | Final Fantasy TCG | TCGCSV cat. 24 (Square Enix 2016+, os Opus; Full Art = carta própria; setId fixo por groupId, `OP27`, porque a abreviação da fonte erra e repete; sem logo de set publicado) | USD |
 | `hololive` | hololive Official Card Game | TCGCSV cat. 87 (Bushiroad/COVER 2025+, só a edição EN; id do productId porque número e raridade repetem; cada produto é Normal ou Foil; sem logo de set) | USD |
 | `shadowverse` | Shadowverse: Evolve | TCGCSV cat. 73 (Bushiroad/Cygames 2023+, só a edição EN; id `shv-<productId>`; Premium, SL e Evolved = cartas próprias, só o subtipo Normal; sem logo de set) | USD |
+| `ikorr` | Rush of Ikorr | TCGCSV cat. 94 (Upper Deck 2025+, EN; id `ikr-<productId>`). O TCGplayer cadastra o Fracture Foil e o Rapture Foil como produtos à parte, sem foto e com o mesmo número: o sync junta os três na carta (versões Normal, Foil, Fracture Foil e Rapture Foil) e grava o preço de cada foil especial no `v`; setId fixo pelo código impresso (ROI, RMB, RLS, REJ); sem logo de set | USD |
 | `grandarchive` | Grand Archive TCG | TCGCSV cat. 74 (Weebs of the Shore 2023+; Normal/Foil no mesmo produto; id do productId porque o número repete dentro do set; sem logo de set) | USD |
 | `godzilla` | Godzilla Card Game | TCGCSV cat. 88 (Bushiroad/Yuhodo 2025; só a edição inglesa; paralelas +/++/+++ = cartas próprias; setId fixo por groupId com o código impresso, `EBP01`; sem logo de set publicado) | USD |
 | `narutomythos` | Naruto Mythos TCG | a galeria oficial do jogo (narutotcgmythos.com, JSON público; Cicaboom, 2026+, EN). Id pelo SKU oficial (`nmy-s1e1-c003fav1`); a 2ª edição do Set 1 vira o set "Konoha Shidō (2nd Edition)" e as cartas de torneio, "<set> Promos"; raridade por extenso; sem logo de set | sem preço |
+| `herorush` | Marvel Hero Rush | a API pública do site oficial (marvelherorush.com: lista de cartas e de produtos; 2026+, EN). Id pelo número e pela raridade impressos (`mhr-bp01-001-mr`; a mesma carta sai em várias raridades, cada uma com arte própria); set = produto, com o código na frente dos nomes genéricos ("PB01-A — Promotion Pack"). A URL de imagem da fonte é assinada e vence em um dia: o catálogo guarda a chave e a imagem vem só do espelho (`scripts/lib/herorush-fonte.mjs`); sem logo de set | sem preço |
 | `narutokayou` | Naruto Kayou | as páginas de série do site oficial da Kayou (kayouofficial.com/en-US), lidas do payload do HTML; só a edição em inglês (2025+), 8 séries pinadas no sync. Id com a série e o código impresso (`nky-hs1-nrsa01-se-001l5`; a paralela ◇ vira `-par`); raridade pela sigla; imagem com a marca KAYOU da fabricante. A linha chinesa de 2021 fica de fora (só tem lista de fã, ofuscada) | sem preço |
 | `palworld` | Palworld Official Card Game | TCGCSV cat. 91 (Bushiroad com a Pocketpair, 2026; paralelas SR/OSR/SP/SSP = cartas próprias, com a raridade no número impresso, `EBP01-001OSR`; a 2ª edição do BP01, que o TCGplayer cadastra no grupo da 1ª, vira o set `EBP01-2E`; setId do código impresso, fixo por groupId; sem logo de set publicado) | USD |
 | `sorcery` | Sorcery: Contested Realm | TCGCSV cat. 77 (Erik's Curiosa 2023; foil é outro produto no TCGplayer e o sync junta o par, sem número de coleção, setId fixo por groupId) | USD |
@@ -65,7 +70,7 @@ catálogo e o JUMP em preparação. Cada jogo tem um `dataDir` próprio — o do
 | `digimon` | Digimon Card Game | TCGCSV cat. 63 | USD |
 | `riftbound` | Riftbound | TCGCSV cat. 89 (Riot) | USD |
 | `unionarena` | Union Arena | TCGCSV cat. 81 (Bandai; um anime por set) | USD |
-| `narutocg` | Naruto Card Game (2027) | o NARUTO CARD GAME da Bandai, lançamento mundial em 2027: curadoria das promos de evento (a Chakra Card da Gen Con 2026, scan próprio) + TCGCSV cat. 93 quando a variável `NARUTO_TCGCSV_CATEGORY` está ligada. Foi a linha `nrt-ncg` do `naruto` até 2026-11-11; ids `nrt-ncg-` mantidos, `src/migra-mbc.js` leva a coleção de quem marcou e o histórico de preço é herdado do acervo do Naruto | USD |
+| `narutocg` | Naruto Card Game (2027) | o NARUTO CARD GAME da Bandai, lançamento mundial em 2027: curadoria das promos de evento (a Chakra Card da Gen Con 2026, scan próprio) + TCGCSV cat. 93, diária (padrão do sync desde 2026-11-22; a variável `NARUTO_TCGCSV_CATEGORY` só troca a categoria ou, com `0`, desliga). Foi a linha `nrt-ncg` do `naruto` até 2026-11-11; ids `nrt-ncg-` mantidos, `src/migra-mbc.js` leva a coleção de quem marcou e o histórico de preço é herdado do acervo do Naruto | USD |
 | `narutoboruto` | Naruto Boruto Card Game | vintage Bandai 2019–2020, o primeiro jogo do Chrono Clash System: as Tournament Pack Cards (as versões foil de torneio), da TCGCSV cat. 60, snapshot `data/vintage/naruto-boruto.json`; id `nb-<productId>`; as caixas NB01–NB04 não têm lista carta a carta | sem preço |
 | `narutotc` | Naruto Trading Cards | vintage Amada/Ensky 2004–2005, as cartas de coleção japonesas (não é jogo de mesa): Etching Card Collection 1–3 e 忍術大全, uma seção por produto; número, nome e raridade pela lista do 火の国庵 (site de fã), snapshot `data/vintage/naruto-trading-cards.json`; id `ntc-<produto>-<número>`; sem imagem em fonte aberta | sem preço |
 | `naruto` | Naruto Card Game | vintage Bandai 2002–2006 (tcg-db + TV Tokyo + cardcheckbox), Data Carddass (Card Battle, Mission, Formation e Cross), CCG americano (narutocards.ca, com o complemento e as promos do N-CCG-DB) e o 疾風伝 Card Game 2007–2008 (listas oficiais da Bandai pelo Wayback, snapshot `data/vintage/naruto-shippuden.json`, quase sem imagem) | sem preço |
@@ -79,12 +84,13 @@ catálogo e o JUMP em preparação. Cada jogo tem um `dataDir` próprio — o do
 | `dbz` | Dragon Ball Z CCG | Score 2000–2006: o CCG das 11 sagas, o GT TCG e o relançamento de 2005, com subsets e promos; galerias do retrodbzccg.com, nomes faltantes do kizmt/dbz-ccg-data e lidos no scan (snapshot `data/vintage/dbz-retro.json`) | sem preço |
 | `harrypotter` | Harry Potter TCG | Wizards of the Coast 2001–2002: hpjson (GitHub) + imagens do accio.cards; premium, decks e promos = cartas próprias | sem preço |
 | `mbc` | Miracle Battle Carddass | Bandai 2009–2014, o crossover da Jump: sete séries (Dragon Ball Kai, One Piece, Toriko, Hunter × Hunter, Naruto Shippuden, Kuroko, J-Heroes), uma seção por série; tcg-db (snapshot `data/vintage/miracle-battle.json`). Até 2026-10-01 eram linhas do One Piece, do Naruto e do HxH (ids `op-mb-`/`nrt-mb-`/`hxh-mb-` mantidos; `src/migra-mbc.js` leva a coleção de quem marcou) | sem preço |
-| `cdm` | Carddass Masters | Bandai 1996–2011, a linha de cartas de coleção de várias IPs, uma seção por IP. HUNTER×HUNTER (2000–2001): número e nome pela lista impressa no verso das cartas (`scripts/data/carddass-masters-hxh.json`), scans da Hunterpedia (snapshot `data/vintage/carddass-masters-hxh.json`). 新世紀エヴァンゲリオン (1996–1997), as três CR de pachinko (2008–2010) e ヱヴァンゲリヲン新劇場版:破 第2章 (2011): listas de um colecionador e, nas CR e no 破, a frente das cartas lida nos scans (`scripts/data/carddass-masters-eva.json`), scans do animecollection.fr (snapshot `data/vintage/carddass-masters-eva.json`). NARUTO, a coleção do filme de 2005: lista do 火の国庵 (snapshot `data/vintage/carddass-masters-naruto.json`), sem imagem | sem preço |
+| `cdm` | Carddass Masters | Bandai 1996–2011, a linha de cartas de coleção de várias IPs, uma seção por IP. HUNTER×HUNTER (2000–2001): número e nome pela lista impressa no verso das cartas (`scripts/data/carddass-masters-hxh.json`), scans da Hunterpedia (snapshot `data/vintage/carddass-masters-hxh.json`). 新世紀エヴァンゲリオン (1996–1997), as três CR de pachinko (2008–2010) e ヱヴァンゲリヲン新劇場版:破 第2章 (2011): listas de um colecionador e, nas CR e no 破, a frente das cartas lida nos scans (`scripts/data/carddass-masters-eva.json`), scans do animecollection.fr (snapshot `data/vintage/carddass-masters-eva.json`). NARUTO, a coleção do filme de 2005: lista do 火の国庵 (snapshot `data/vintage/carddass-masters-naruto.json`), sem imagem. 鋼の錬金術師 (2004–2005: PART 1–3, FINAL PART e a do filme de 2005): scans do animecollection.fr (snapshot `data/vintage/carddass-masters-fma.json`) e o nome pelo rótulo do subset e quem aparece, lido nos scans (`scripts/data/carddass-masters-fma.json`) | sem preço |
 | `gcd` | Gundam Carddass | Bandai 1988–1997: SD Gundam World, Gaiden, Sengokuden, Seiden e G Gundam, uma seção por série, e os prêmios de sorteio da Comic BomBom do 本弾; número, raridade e scan do animecollection.fr, sets do 80storage, nome transcrito dos scans (snapshot `data/vintage/gundam-carddass.json`). Foi linha do `gundam` por um dia (2026-11-10); `src/migra-mbc.js` leva a coleção de quem marcou | sem preço |
 | `gw` | Gundam War | Bandai 1999–2011, o TCG japonês do Gundam (vendido sob a marca Carddass Masters): número, nome, cor, tipo e raridade pelas listas do site oficial da Bandai, ainda no ar (snapshot `data/vintage/gundam-war.json`); sem imagem | sem preço |
 | `seiya` | Saint Seiya Carddass | Bandai 1988–2023: Carddass Part 1–3 (1988–89), Saint Paradise (1991–92) e Reborn Saint Paradise (2022–23), uma seção por série; número, raridade e scan do animecollection.fr (a Part 1, do saint-seiya.it), nome transcrito dos scans | sem preço |
 | `seiyatc` | Saint Seiya Trading Collection | Amada 2000–2003: as cinco coleções de cenas do anime e dos filmes, com as promos; mesma fonte e mesmo sync do `seiya` | sem preço |
 | `seiyacr` | Saint Seiya Crusade | Bandai 2012–2014, o TCG do sistema Crusade: sete boosters (clássico e Ω) e as promos; mesma fonte e mesmo sync, cor da carta medida no scan | sem preço |
+| `fma` | Fullmetal Alchemist Carddass | Bandai 2004–2005, o Carddass do anime de 2003: o card game ALCHEMIC CARD BATTLE (FILE.1–4) e as placas da Jumbo Carddass (Alchemist Plate Collection 1–3), uma seção por produto. Número, raridade e scan do animecollection.fr (snapshot `data/vintage/fma-carddass.json`); nome do card game transcrito dos scans e o das placas por quem aparece (`scripts/data/fma-nomes.json`); datas do Card Check Box | sem preço |
 | `pcd` | Pokémon Carddass | Bandai 1996–1997: as Partes 1–4 das máquinas Carddass, com os 151 de Red e Green (Partes 1–2 em verde e vermelho); lista e nome japonês transcritos dos checklists impressos, número, raridade e scan das Partes 3–4 do animecollection.fr | sem preço |
 | `jump` | JUMP | curadoria versionada em `data/jump/curated/` | — |
 
@@ -714,9 +720,10 @@ primeiro lançamento. Têm fonte carta a carta o HUNTER×HUNTER, o
   (aceito em 2026-11-10 até termos imagem própria): `assets/cards/cdm/<id>.webp`
   substitui o scan carta a carta, sem mexer no sync.
 - **Número do Wide** leva o bloco impresso: `DEATH-12`, `REBIRTH-7` e, no
-  Air, `26-07` (第26話 7, com dois dígitos: a tela desempata o número por
-  texto, e `26-7` cairia depois de `26-10`). Ids: `cdm-eva-w1-death-12`,
-  `cdm-eva-w2-26-07`.
+  Air, `26-07` (第26話 7, com dois dígitos: até 2026-11-29 a tela desempatava
+  o número por texto, e `26-7` cairia depois de `26-10`; hoje a ordem é
+  natural, e os dois dígitos ficam porque estão no id). Ids:
+  `cdm-eva-w1-death-12`, `cdm-eva-w2-26-07`.
 - **Naruto** (2026-11-13): a coleção do segundo filme (劇場版 NARUTO 大激突!
   幻の地底遺跡だってばよ, 2005), 63 cartas: 001–054 e SP1–SP9. A fonte é uma
   LISTA, e não scan nem transcrição nossa: o 火の国庵 (site de fã, parado
@@ -726,10 +733,11 @@ primeiro lançamento. Têm fonte carta a carta o HUNTER×HUNTER, o
   vem do mapa do Naruto (`scripts/data/naruto-names-en.json`). Data: só o ano,
   porque as duas fontes divergem no mês (02/09 no 火の国庵, fim de agosto no
   Card Check Box). Sem imagem em fonte aberta.
-- **Ordem na tela**: a grade ordena pelo primeiro número e intercala os
-  blocos (CH1, ED1, EP1…), como nos sets do Naruto e do Hyper Battle. Agrupar
-  por bloco é mudança no `compareCardNumbers` (shared.js), que mexe em todos
-  os jogos: fora do escopo de uma IP nova.
+- **Ordem na tela** (2026-11-29): os blocos saem agrupados, na ordem da
+  fonte (TI, OP, GR, CH… no 第壱集 e no 第弐集), pela linha do Evangelion em
+  `ORDEM_DOS_TIPOS` (`src/shared.js`). Antes a grade ordenava pelo primeiro
+  número e intercalava os blocos (CH1, ED1, EP1…), como nos sets do Naruto e
+  do Hyper Battle; a régua de hoje está no CATALOGO, seção 3.2.
 
 ### Dragon Ball Carddass (`dbc`)
 
@@ -829,10 +837,10 @@ Ordem de decisão do jogo:
 
 Páginas **neutras** são as que não pertencem a um jogo só: Início, HUB, Explorar,
 Decks, e todas as pessoais (Coleção, Portfólio, Vendas, Binders, Wishlist,
-Graded, Hub pessoal, Badges, Backup). Elas leem os 14 jogos de uma vez e filtram
-por jogo *dentro* da página — por isso **não** carimbam `?game=` na URL (link
-copiado de `/collection` não deve parecer preso ao Pokémon). Nas demais, o jogo
-resolvido é carimbado com `replaceState`, senão compartilhar "os sets do Gundam"
+Graded, Hub pessoal, Badges, Backup). Elas leem os 49 jogos com catálogo de uma
+vez e filtram por jogo *dentro* da página — por isso **não** carimbam `?game=`
+na URL (link copiado de `/collection` não deve parecer preso ao Pokémon). Nas
+demais, o jogo resolvido é carimbado com `replaceState`, senão compartilhar "os sets do Gundam"
 entregaria os sets da sessão de quem abre. `/users/<handle>` é exceção: nunca
 carimba.
 
@@ -1111,8 +1119,19 @@ graded PSA (PPT). O cliente (`cardValue`) e o manifest (`setValueBuckets`)
 escolhem a impressão da variante do tile em `v` e caem em `u` — a régua vive em
 [scripts/lib/pricing.mjs](scripts/lib/pricing.mjs) e é espelhada no `shared.js`
 (teste cruzado em `tests/pricing-variants.test.mjs`). Entre a entrada da carta
-localizada (-pt/-ja) e a da carta base vale a de melhor fonte (BR > USD > EUR),
-pra mesma impressão não mostrar dois valores conforme a bandeira.
+localizada (-pt/-ja) e a da carta base vale a de melhor fonte, pra mesma
+impressão não mostrar dois valores conforme a bandeira.
+
+**A ordem das fontes segue a moeda de quem lê** (decisão D2, 28/11/2026): em
+real vale BR (MYP) > USD > EUR; em dólar e euro vale USD > EUR > BR, e o MYP
+convertido fica de reserva — assim o valor é o do mercado que a pessoa lê, o
+mesmo dólar do TCGplayer que a borda escreve na página da carta. A régua é uma
+só no `cardValue`, no `pickPricingRef` (cliente e `scripts/lib/pricing.mjs`) e na
+soma do set: o manifest guarda `vb/vu/ve` na ordem do real e, **só no set em que
+a soma de dólar/euro difere**, o `vx` (`{ vb?, vu?, ve? }`) com a outra. Sem `vx`
+(manifest de antes dele, ou set igual nas duas réguas) o `src/app.js` usa
+`vb/vu/ve`. O `enrich-manifest` zera os campos de valor a cada passada, porque o
+manifest do cache do build rápido traz os do build anterior.
 
 **Quem manda em quê (decisão de 19/09/2026).** A pergunta volta sempre que a
 TCGCSV chega na frente num lançamento, então fica escrita: a **TCGdex é o
@@ -1468,7 +1487,8 @@ dia de lançamento de set do Pokémon, pra pegar o set novo sem esperar a manhã
 seguinte. As fontes têm custos diferentes:
 
 - **grátis** (TCGdex, TCGCSV — inclusive o preço por impressão do Pokémon EN/JP —,
-  Scryfall, Lorcast e os vintage): **todo dia**. Cobrem os 14 jogos e não custam nada.
+  Scryfall, Lorcast e os vintage): **todo dia**. Cobrem os 49 jogos com
+  catálogo e não custam nada.
 - **por crédito** (PPT e MYP): 3x/semana — segunda e quarta pelo cron diário,
   sexta pelo da noite. Cabem na cota diária (o plano da PPT dá 20.000 créditos
   por dia e um run gasta no máximo 8.000); a PPT hoje responde pelo graded.

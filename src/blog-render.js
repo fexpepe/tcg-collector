@@ -96,6 +96,8 @@
     duelmasters: ["Duel Masters", "#fde68a"],
     narutomythos: ["Naruto Mythos", "#f65400"],
     narutokayou: ["Naruto Kayou", "#f65400"],
+    herorush: ["Marvel Hero Rush", "#b0003a"],
+    ikorr: ["Rush of Ikorr", "#70f0c8"],
     mbc: ["Miracle Battle", "#fb923c"],
     cdm: ["Carddass Masters", "#a21caf"],
     gcd: ["Gundam Carddass", "#2563eb"],
@@ -103,6 +105,7 @@
     seiya: ["Saint Seiya Carddass", "#4400cc"],
     seiyatc: ["Saint Seiya Trading", "#4400cc"],
     seiyacr: ["Saint Seiya Crusade", "#4400cc"],
+    fma: ["Fullmetal Alchemist Carddass", "#b03000"],
     pcd: ["Pokémon Carddass", "#e23030"],
     narutoboruto: ["Naruto Boruto", "#f65400"],
     narutotc: ["Naruto Trading Cards", "#f65400"]

@@ -119,7 +119,10 @@
   // hoje é só o nome (contrato 7 do docs/CATALOGO.md). Pasta criada antes
   // segue achando o set e mostra o nome de hoje.
   const PREFIXO_ANTIGO = /^(?:Naruto CCG — |Data Carddass — |Carddass — |OP 2002 — |Miracle Battle |Hyper Battle |カードダス(?=本弾)|Harry Potter (?=League Promos$))/;
-  const nomeDoSetDaPasta = (nome) => String(nome || "").replace(PREFIXO_ANTIGO, "");
+  // E sem espaço nas pontas: a TCGdex mandava "Sintonia Mental " e "Destinos
+  // Brilhantes " (pt) com espaço no fim, e a pasta criada nessa época guarda o
+  // nome assim; o catálogo de hoje já vem aparado (2026-11-28).
+  const nomeDoSetDaPasta = (nome) => String(nome || "").replace(PREFIXO_ANTIGO, "").trim();
 
   // Stores por jogo, criados UMA vez cada (leem e parseiam o localStorage inteiro).
   const ownedCache = {}, priceCache = {};
@@ -327,7 +330,7 @@
   // checklist: reordenar por valor sozinha faria a carta recém-adicionada
   // sumir do lugar onde a pessoa acabou de olhar. Critérios e rótulos: o
   // Ordenar de toda grade (src/ordenar.js).
-  const PASTA_SORTS = "value num name added rarity release";
+  const PASTA_SORTS = "value set num name added rarity release";
   let ordem = "added-asc";
   // Fichário: o mesmo módulo do set e da Coleção. `root` é o editor inteiro
   // (a grade é recriada a cada render, os eventos do fichário não podem ser).
@@ -499,7 +502,7 @@
           ${esc(card.name)}
         </button>
         <span class="lst-num">${esc(card.number || "")}</span>
-        <span class="lst-rar">${esc(card.rarity || "")}</span>
+        <span class="lst-rar">${esc(window.TCGCapsula.raridade(card))}</span>
         <button type="button" class="lst-add" data-src-add="${escA(card.id)}" title="${escA(t("lists.addOne"))}">+</button>
         ${picker}
       </div>`;
@@ -523,10 +526,15 @@
       </div>`;
   }
 
-  // Tile de uma entrada da pasta: o MESMO .card-tile da Coleção (imagem, nome,
-  // versão, set · número, preço), com o rodapé trocado — em vez de ♥/−/+ da
-  // posse, o stepper da quantidade NA PASTA e o "tirar da pasta". A imagem abre
-  // o popup do card (data-preview-card-id, como em toda grade).
+  // Tile de uma entrada da pasta: o MESMO .card-tile da Coleção, com a mesma
+  // ficha (capsula.js: etiquetas, "Nome (código)", bandeira · set) e o rodapé
+  // trocado — em vez de ♥/−/+ da posse, o stepper da quantidade NA PASTA e o
+  // "tirar da pasta". A imagem abre o popup do card (data-preview-card-id,
+  // como em toda grade).
+  // A CONDIÇÃO da entrada (NM, SP…) não aparece mais no tile (2026-11-23,
+  // pedido do Fernando): ia colada na versão — "Normal · NM" — e condição é o
+  // estado da cópia, não um tipo de carta. Ela segue valendo no preço (o
+  // entryUnit desconta por condição) e aparece no popup do card.
   function entryTileHtml(entry) {
     const card = cat.byId[entry.id];
     const name = card ? card.name : entry.id;
@@ -538,6 +546,9 @@
       ? shared.localizedImg(img.url, { alt: name, fallback: img.fallback || "", loading: "lazy", thumb: true, sizes: shared.SIZES_CARD_TILE })
       : shared.cardBackPlaceholder();
     const varLabel = card ? shared.variantDisplayLabel(card, variant) : variant;
+    const capsula = window.TCGCapsula;
+    // Entrada de carta que saiu do catálogo: só o id, sem bandeira nem set.
+    const carta = card || { name: name };
     const preco = unit ? esc(shared.formatMoney(shared.getCurrency(), unit)) : "";
     const abre = `data-entry="${escA(entry.id)}" data-entry-variant="${escA(entry.v || "")}"`;
     // O stepper é o MESMO nos dois modos (mesmas classes, mesmos data-*): a
@@ -558,11 +569,12 @@
       return `
       <article class="card-tile pasta-tile tile-compact" ${abre}>
         <button type="button" class="tile-name"${card ? ` data-preview-card-id="${escA(card.id)}" data-preview-variant="${escA(variant)}" data-hover-thumb="${escA(img.url || "")}"` : ""}>
-          ${card ? shared.cardFlag(card.language) : ""}<span>${esc(name)}</span>
+          ${card ? shared.cardFlag(card.language) : ""}<span>${esc(capsula.nomeLimpo(carta, variant).nome)}</span>
         </button>
         <span class="tile-c-num">${card ? esc(card.number || "") : ""}</span>
         <span class="tile-c-set">${card ? esc(card.set || "") : ""}</span>
-        <span class="tile-c-var">${esc(varLabel)}${entry.c ? ` · ${esc(entry.c)}` : ""}</span>
+        <span class="tile-c-rar">${capsula.colunaRaridade(carta)}</span>
+        <span class="tile-c-var">${esc(varLabel)}</span>
         <span class="tile-c-price">${preco ? `<p class="tile-price">${preco}</p>` : ""}</span>
         ${stepper}
       </article>`;
@@ -574,12 +586,8 @@
           ? `<button class="image-open" data-preview-card-id="${escA(card.id)}" data-preview-variant="${escA(variant)}" aria-label="${escA(t("card.zoom", { name }))}">${image}</button>`
           : `<span class="pasta-noimg" aria-hidden="true"></span>`}</div>
         <div class="tile-info">
-          <h3>${esc(name)}</h3>
-          <p class="tile-variant">${card ? shared.cardFlag(card.language) : ""}<span>${esc(varLabel)}${entry.c ? ` · ${esc(entry.c)}` : ""}</span></p>
-          <p class="tile-set"><span>${card ? esc(shared.dotJoin(card.set, card.number)) : ""}</span></p>
-          ${preco ? `<p class="tile-price">${preco}</p>` : ""}
-          <div class="tile-foot">${stepper}
-          </div>
+          ${capsula.ficha(carta, { variant })}
+          ${capsula.base(preco ? `<p class="tile-price">${preco}</p>` : "", stepper)}
         </div>
       </article>`;
   }
@@ -614,7 +622,7 @@
         && (!fJogo || jogoDaEntrada(e) === fJogo)
         && (!fSet || (c && c.set) === fSet)
         && (!fIdioma || shared.normalizeCardLanguage(c && c.language) === fIdioma)
-        && (!fRaridade || (c && c.rarity) === fRaridade)
+        && (!fRaridade || (c && window.TCGCapsula.nomeRaridade(c)) === fRaridade)
         && naFaixa(e);
     });
     if (ordem === "added-asc") return arr;
@@ -641,14 +649,15 @@
     const jogos = jogosDaPasta();
     const sets = uniq(cartas.map((c) => c.set)).sort((a, b) => a.localeCompare(b));
     const idiomas = uniq(cartas.map((c) => shared.normalizeCardLanguage(c.language)));
-    const raridades = uniq(cartas.map((c) => c.rarity)).sort((a, b) => a.localeCompare(b));
+    // Raridade pelo nome do jogo, na escada (a régua do capsula.js).
+    const raridades = window.TCGCapsula.opcoesRaridade(cartas);
     const sym = shared.currencySymbol();
     const faixas = [["0-10", `≤ ${sym} 10`], ["10-50", `${sym} 10–50`], ["50-200", `${sym} 50–200`], ["200-", `${sym} 200+`]];
     return `<section id="pastaFilters" class="toolbar collection-filters${filtrosAbertos ? "" : " is-collapsed"}" aria-label="${escA(t("filters.show"))}" data-own-toggle>
       ${jogos.length > 1 ? `<div><label>${esc(t("pfmi.game"))}</label><select data-pf-filter="jogo">${opts(jogos, fJogo, shared.gameLabel)}</select></div>` : ""}
       <div><label>${esc(t("toolbar.set"))}</label><select data-pf-filter="set">${opts(sets, fSet)}</select></div>
       <div><label>${esc(t("toolbar.language"))}</label><select data-pf-filter="idioma">${opts(idiomas, fIdioma, shared.cardLanguageLabel)}</select></div>
-      <div><label>${esc(t("toolbar.rarity"))}</label><select data-pf-filter="raridade">${`<option value="">${esc(t("filter.all.f"))}</option>` + raridades.map((v) => `<option value="${escA(v)}"${v === fRaridade ? " selected" : ""}>${esc(v)}</option>`).join("")}</select></div>
+      <div><label>${esc(t("toolbar.rarity"))}</label><select data-pf-filter="raridade">${`<option value="">${esc(t("filter.all.f"))}</option>` + raridades.map((v) => `<option value="${escA(v)}"${v === fRaridade ? " selected" : ""}>${esc(window.TCGCapsula.rotuloRaridade(v))}</option>`).join("")}</select></div>
       <div><label>${esc(t("toolbar.value"))}</label><select data-pf-filter="valor">${`<option value="">${esc(t("filter.all.m"))}</option>` + faixas.map(([v, l]) => `<option value="${v}"${v === fValor ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></div>
       <div class="sort-select srt-host"><label>${esc(t("sort.label"))}</label><select data-pasta-sort data-ordenar>${window.TCGOrdenar.opcoes(PASTA_SORTS, ordem)}</select></div>
     </section>`;

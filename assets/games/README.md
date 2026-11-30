@@ -39,6 +39,22 @@ carrega e esconde o nome em texto (fallback sem erro).
   no conteúdo, reduzido pra 512×257 em alfa pré-multiplicado, alfa ≤12 zerado,
   WebP sem perda (72 KB). O "MYTHOS TCG" é preto: lê bem na cápsula branca do
   hub e some em fundo escuro, então o logo só vai onde há cápsula.
+- `game_herorush.webp` — Marvel Hero Rush (19/11/2026): arte enviada pelo
+  Fernando no dia em que o jogo entrou, PNG de 1774×887 com fundo
+  transparente: a caixa vermelha da MARVEL, o "HERORUSH" preto e "TRADING CARD
+  GAME" embaixo. É o mesmo desenho do cabeçalho de marvelherorush.com, que lá
+  é branco e tem só 154×64 (0,66× no hub, recusado pelo check-logos). Gerado
+  pelo `normaliza-logo.mjs`: recortado na tinta (1683×684), 640×260, WebP q90
+  com alfa sem perda (24,8 KB). O "HERORUSH" é preto: lê na cápsula branca do
+  hub e some em fundo escuro, então o logo só vai onde há cápsula.
+- `game_ikorr.webp` — Rush of Ikorr (22/11/2026): arte enviada pelo Fernando
+  no dia em que o jogo entrou, WebP de 1753×1059 com fundo transparente (o
+  "RUSH OF IKORR" azul com filete dourado e o anel com o cristal vermelho no
+  lugar do "O"). O site oficial da Upper Deck só publica banners em JPG com
+  fundo. Gerado pelo `normaliza-logo.mjs` sem recorte (a tinta encosta nas
+  bordas), 430×260, WebP q90 (34,5 KB); a limpeza tirou uma mancha solta à
+  direita do "R" final. O azul com filete lê nos dois fundos, na cápsula
+  branca e no escuro.
 - `game_narutokayou.webp` — Naruto Kayou (13/11/2026): até aqui o jogo usava o
   `game_naruto.webp` (o site oficial da Kayou só mostra o logo do Naruto); o
   Fernando mandou a arte com o "KAYOU" amarelo em cima do Naruto, PNG 1280×1280
@@ -238,6 +254,14 @@ carrega e esconde o nome em texto (fallback sem erro).
   Vintage da landing por enquanto: o One Piece Card Game de 2002 e o Gundam
   Carddass (2026-11-11) já levaram a fileira a 14 (7 + 7 no tablet); com ele
   seriam 15, e a grade se decide junto.
+- `game_fma.webp` — Fullmetal Alchemist Carddass (jogo vintage `fma`), o
+  logo do anime de 2003 (鋼の錬金術師 FULLMETAL ALCHEMIST, a placa do 鋼 em
+  metal e o contorno branco). Fonte enviada pelo Fernando em 2026-11-22,
+  1942×810 com fundo transparente; passada pelo `normaliza-logo.mjs`
+  (`--vintage`): véu de alfa limpo, 764×320, 59 KB, 2,05× no "Sobre" do
+  desktop. Vale também como `setLogo` dos sets do jogo (exceção vintage da
+  regra 3 do CATALOGO) e entra no `set_cdm_fma.webp` (abaixo). No chip branco
+  o contorno some; no escuro, fica o contorno, como no CCG do Naruto.
 - `game_seiya-v2.webp`, `game_seiyatc.webp` e `game_seiyacr.webp` — Saint
   Seiya Carddass, Trading Collection e Crusade (2026-11-15). Fontes enviadas
   pelo Fernando, WebP com alfa: o 聖闘士星矢 sozinho (1536×1024), com a faixa
@@ -471,7 +495,7 @@ carrega e esconde o nome em texto (fallback sem erro).
   q88 e alfa sem perda: 17 KB. Na cápsula branca do hub o contorno some e fica
   o grafite com o "A" vermelho, como no verso das cartas. Nos sets ele entra
   pequeno, dentro dos `set_cdm_<ip>.webp` (abaixo).
-- `set_cdm_eva.webp`, `set_cdm_hxh.webp` e `set_cdm_naruto.webp` — `setLogo` de todos os sets de cada
+- `set_cdm_eva.webp`, `set_cdm_hxh.webp`, `set_cdm_naruto.webp` e `set_cdm_fma.webp` — `setLogo` de todos os sets de cada
   IP do Carddass Masters (registro `IPS` do sync-carddass-masters.mjs). Pedido
   do Fernando em 2026-11-11: o jogo junta dezenas de IPs, e o tile com só o
   nome do set não dizia de que série nem de que jogo era. Uma imagem só, pra
@@ -490,6 +514,12 @@ carrega e esconde o nome em texto (fallback sem erro).
   - Naruto (2026-11-13): o `game_naruto.webp` a 420px de largura, 40px pra
     direita do selo; o logo sobe até a primeira linha dele com tinta debaixo
     do selo ficar 2px abaixo do MASTERS (460×214, 35 KB).
+  - Fullmetal Alchemist (2026-11-22): o logo do `game_fma.webp` (fonte
+    enviada pelo Fernando, ver abaixo) a 900px de largura e o selo a 320px,
+    o dobro dos anteriores, porque o padrão do docs/LOGOS.md pede 2× na
+    vitrine do topo. O canto esquerdo do logo (a placa do 鋼) sobe até a
+    altura da tinta, então o logo fica inteiro abaixo do selo, a 4px. Passado
+    pelo `normaliza-logo.mjs`: 588×320, 49 KB, 2,05× na vitrine do desktop.
   IP nova: mesma montagem, e o `logo` no bloco dela no sync.
 
 ### Os `-v2` (2026-09-28)
@@ -549,6 +579,12 @@ deixava logo largo abaixo de 2× no hub.
   arte e o cartão do set mostra o nome. Logo novo entra por aqui (`game_<slug>.webp`)
   e troca o `""` no registro, no `GAME_LOGO`/`KIT_LOGO`, no `vintage.html`, no
   "Sobre" e no `LOGO` do `scripts/sync-dbc-carddass.mjs`.
+- **Rush of Ikorr (`ikorr`, pendência, 2026-11-22):** sem logo. O site da
+  Upper Deck (upperdeck.com/rush-of-ikorr) só publica banners em JPG com
+  fundo, nenhum logo recortado. O tile do hub sai em texto e o registro leva
+  `logo: ""`. Logo novo entra como `game_ikorr.webp` no padrão do LOGOS.md e
+  troca o `""` em `functions/_lib/jogos.js`, o `GAME_LOGO` (src/app.js), o
+  `KIT_LOGO` (src/admin.js) e o `<img>` do tile no `hub.html`.
 - **Pokémon Carddass (`pcd`, pendência, 2026-11-16):** entra sem logo, do mesmo
   jeito (`logo: ""`, `.vt-logo-texto`, "Sobre" sem arte). O cartão das Partes
   1–2 imprime "カードダス パート1/2" sob o logo do jogo ポケットモンスター, e

@@ -54,10 +54,10 @@ test("as notas PSA aparecem uma vez só (na seção de graduadas)", () => {
   assert.ok(shared.includes('<section class="cs-sec graded-price" data-graded-price hidden></section>'));
 });
 
-test("o ‹ › da página anda pelo set em ordem de número; a camada, pela grade", () => {
+test("o ‹ › da página anda pelo set na ordem oficial; a camada, pela grade", () => {
   assert.ok(shared.includes("if (modoPagina && listaDaTela) {"));
   assert.ok(shared.includes('document.querySelectorAll(".image-open[data-preview-card-id], .tile-name[data-preview-card-id]")'));
-  assert.ok(detail.includes(".sort((a, b) => shared.compareCardNumbers(a.number, b.number))"));
+  assert.ok(detail.includes(".sort(shared.compareCardOrder)"));
 });
 
 test("desktop: o clique leva à PÁGINA da carta; celular segue na camada", () => {

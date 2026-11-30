@@ -327,7 +327,11 @@
 
   // ── Hidratação (medalhas de catálogo) ──────────────────────────────────────
   const ownedByGame = Object.fromEntries(games.map((g, i) => [g, stores[i]]));
-  const idsByGame = Object.fromEntries(games.map((g) => [g, ownedByGame[g].knownCardIds()]));
+  // O MESMO pedido da Coleção e do Painel (2026-11-28; antes eram só as
+  // possuídas): com ele a cópia guardada "colecao" serve aqui também, sem uma
+  // segunda cópia da coleção no aparelho. A carta que só existe em slab vem a
+  // mais e sai no filtro `mine`, logo abaixo.
+  const idsByGame = shared.collectionLoadIds(ownedByGame);
   const finish = () => {
     // marca tudo que está desbloqueado como visto (o selo de novo desta visita permanece)
     const earnedDefs = defs.filter((d) => d.cur != null && d.cur >= d.target);
@@ -348,8 +352,28 @@
     render(); finish();
     return;
   }
-  shared.loadOwnedAcrossGames(idsByGame).then((catalog) => {
+  // Pela BORDA (/api/collection): só as cartas que a pessoa tem, em vez do chunk
+  // inteiro de cada set. A borda não manda setTotal nem a marca `vintage`, e as
+  // duas conquistas dependem disso — por isso o await do enrichSetTotals logo
+  // abaixo e o isVintageCard mais adiante. Sem o total, todo set ficava com
+  // total 0 e "set completo" nunca desbloqueava, sem erro nenhum.
+  //
+  // Cópia guardada (2026-11-28, src/colecao-guardada.js): `calcula` roda duas
+  // vezes. Primeiro com a última resposta da borda, que está no aparelho, e as
+  // medalhas de catálogo saem do "…" sem esperar a rede. Depois com a resposta
+  // de agora; se ela veio igual à cópia (`repetido`), nada é recalculado. O
+  // "novo" de cada medalha não se perde entre as duas: o `seenSet` foi lido
+  // uma vez, lá em cima.
+  let passada = 0;
+  const calcula = async (catalog, repetido) => {
+    if (repetido) return;
+    const vez = ++passada;
     const cards = catalog.cards || [];
+    // Completa o setTotal pelo manifest do jogo ANTES de contar os sets.
+    await shared.enrichSetTotals(cards);
+    // A resposta da rede chegou enquanto esta passada esperava o total do
+    // set: vale a conta dela, não a da cópia.
+    if (vez !== passada) return;
     const cardGameMap = new Map(cards.map((c) => [c.id, c.game]));
     const owned = shared.mergedCollectionStore(ownedByGame, (id) => cardGameMap.get(id) || "pokemon");
     const seenIds = new Set();
@@ -372,7 +396,11 @@
     const complete = [...bySet.values()].filter((e) => e.total > 0 && e.have >= e.total).length;
     const langs = new Set(mine.map((c) => shared.cardLanguageRegion(c.language)));
     const topRarity = mine.some((c) => shared.rarityRank(c.rarity) >= 70);
-    const hasVintage = mine.some((c) => c.vintage);
+    // Carta de jogo ou linha vintage (o Pokémon antigo tem a conquista dele, old2005,
+    // por data). isVintageCard reconhece pelo prefixo do id, então vale também pra
+    // quem vem da borda sem a marca `c.vintage` — e conserta o World of Warcraft,
+    // cujas cartas nunca tiveram a marca.
+    const hasVintage = mine.some((c) => c.game !== "pokemon" && shared.isVintageCard(c));
     const hasOld = mine.some((c) => (c.setReleaseDate || "9999") < "2005");
 
     // Sazonais: contam cartas de sets pela DATA de lançamento (rotaciona sozinho
@@ -392,11 +420,13 @@
     set("season90", recent90);
     set("seasonYear", thisYear);
     render(); finish();
-  }).catch(() => {
-    // Catálogo não veio (soluço de rede/CDN): NÃO zerar. Zerar pintava todas as
-    // medalhas de catálogo como "0/target" e o usuário via progresso PERDIDO. Deixar
-    // cur == null as mantém no estado pending ("…", barra vazia) — "ainda não calculado",
-    // que é a verdade. As medalhas que não dependem de catálogo já têm cur e aparecem.
-    render(); finish();
-  });
+  };
+  // Catálogo não veio (soluço de rede/CDN): NÃO zerar. Zerar pintava todas as
+  // medalhas de catálogo como "0/target" e o usuário via progresso PERDIDO. Deixar
+  // cur == null as mantém no estado pending ("…", barra vazia) — "ainda não calculado",
+  // que é a verdade. As medalhas que não dependem de catálogo já têm cur e aparecem.
+  // Com a cópia já calculada, fica a conta dela.
+  const naoVeio = () => { render(); finish(); };
+  window.TCGGuardada.carrega(idsByGame, "colecao", (catalog, repetido) => { calcula(catalog, repetido).catch(naoVeio); })
+    .catch(naoVeio);
 })();

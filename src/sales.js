@@ -20,6 +20,11 @@
 
   const { unique, t, tn, debounce, escapeHtml, escapeAttribute } = shared;
   const esc = escapeHtml, escA = escapeAttribute;
+  // Placeholder dos campos de preço no decimal do IDIOMA ("0,00" em pt/es,
+  // "0.00" em en). Era "0,00" fixo, e o valor inicial também saía com vírgula
+  // em inglês — quem corrigia por cima digitava "1,250" e gravava 1.25
+  // (2026-11-22). Valor e placeholder passam pelo shared.moneyInput.
+  const PRECO_ZERO = shared.moneyInput(0, 1, 1);
 
   let cards = [];
   let cardsById = new Map();
@@ -284,7 +289,7 @@
   // Ordenação da grade da pasta (o Ordenar de toda grade, src/ordenar.js).
   // Persistida. O padrão é a ordem em que as cartas entraram na pasta.
   const ordenar = window.TCGOrdenar;
-  const SALES_SORTS = "value num name added rarity release";
+  const SALES_SORTS = "value set num name added rarity release";
   const lerPref = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   let salesSort = ordenar.valida(lerPref("tcg-sales-sort"), SALES_SORTS, "added-asc");
 
@@ -683,13 +688,15 @@
     ajustaValorHero();
   }
 
-  // Tile de venda: imagem (→ preview) + campo de preço editável + condição +
-  // remover. idx = índice da cópia (várias cópias da mesma carta podem estar à venda).
+  // Tile de venda: imagem (→ preview) + a ficha de toda grade (capsula.js) +
+  // campo de preço editável + condição + remover. idx = índice da cópia
+  // (várias cópias da mesma carta podem estar à venda). A condição aqui é
+  // CAMPO da oferta, embaixo, junto do preço — não etiqueta da ficha.
   function saleTileHtml(card, it, sym) {
     const src = shared.cardImageSources(card);
     const img = shared.localizedImg(src.url, { alt: card.name, fallback: src.fallback, loading: "lazy", thumb: true, sizes: shared.SIZES_CARD_TILE }) || shared.cardBackPlaceholder();
     const price = it.price;
-    const priceStr = price > 0 ? String(price).replace(".", ",") : "";
+    const priceStr = shared.moneyInput(price);
     const current = it.cond || "NM";
     const condOpts = shared.CARD_CONDITIONS.map((c) => `<option value="${c}"${c === current ? " selected" : ""}>${c}</option>`).join("");
     // Preço automático (TCGplayer, não editado) = laranja; revisado à mão = preto.
@@ -700,10 +707,9 @@
         <button type="button" class="sale-remove" data-sale-remove title="${escA(t("sales.remove"))}" aria-label="${escA(t("sales.remove"))}">${shared.CLOSE_ICON}</button>
       </div>
       <div class="tile-info">
-        <h3>${esc(card.name)}</h3>
-        <p class="tile-variant">${shared.cardFlag(card.language)}<span>${esc(it.variant)}</span></p>
+        ${window.TCGCapsula.ficha(card, { variant: it.variant })}
         <div class="sale-fields">
-          <label class="sale-price-field${autoCls}"><span class="sale-cur">${esc(sym)}</span><input type="text" inputmode="decimal" class="sale-price${autoCls}" data-sale-price value="${escA(priceStr)}" placeholder="0,00" aria-label="${escA(t("sales.sell"))}"></label>
+          <label class="sale-price-field${autoCls}"><span class="sale-cur">${esc(sym)}</span><input type="text" inputmode="decimal" class="sale-price${autoCls}" data-sale-price value="${escA(priceStr)}" placeholder="${PRECO_ZERO}" aria-label="${escA(t("sales.sell"))}"></label>
           <select class="sale-cond" data-sale-cond aria-label="${escA(t("sales.condition"))}" title="${escA(t("sales.condition"))}">${condOpts}</select>
         </div>
         <button type="button" class="sale-sold-btn" data-sale-sold title="${escA(t("sales.sold.hint"))}">${esc(t("sales.sold.btn"))}</button>
@@ -777,7 +783,7 @@
           </div>
           <label class="sold-confirm-field"><span>${esc(t("sales.sold.price"))}</span>
             <span class="sale-price-field"><span class="sale-cur">${esc(sym)}</span>
-            <input type="text" inputmode="decimal" class="sale-price" id="soldPriceInput" value="${escA(price > 0 ? price.toFixed(2).replace(".", ",") : "")}" placeholder="0,00"></span></label>
+            <input type="text" inputmode="decimal" class="sale-price" id="soldPriceInput" value="${escA(shared.moneyInput(price, 1))}" placeholder="${PRECO_ZERO}"></span></label>
           <label class="sold-confirm-field"><span>${esc(t("sales.sold.date"))}</span>
             <input type="date" id="soldDateInput" value="${new Date().toISOString().slice(0, 10)}"></label>
           <!-- Taxa/frete: a comissão do marketplace (a Liga fica com ~10%) e o
@@ -786,9 +792,9 @@
                valor sozinho; quem preferir digita direto em dinheiro. -->
           <label class="sold-confirm-field"><span>${esc(t("sales.sold.fee"))}</span>
             <span class="sold-fee-fields">
-              <span class="sale-price-field sold-fee-pct"><input type="text" inputmode="decimal" class="sale-price" id="soldFeePctInput" value="${escA(feePct > 0 ? String(feePct).replace(".", ",") : "")}" placeholder="0"><span class="sale-cur">%</span></span>
+              <span class="sale-price-field sold-fee-pct"><input type="text" inputmode="decimal" class="sale-price" id="soldFeePctInput" value="${escA(shared.moneyInput(feePct))}" placeholder="0"><span class="sale-cur">%</span></span>
               <span class="sale-price-field"><span class="sale-cur">${esc(sym)}</span>
-              <input type="text" inputmode="decimal" class="sale-price" id="soldFeeInput" value="${escA(feeInicial > 0 ? feeInicial.toFixed(2).replace(".", ",") : "")}" placeholder="0,00"></span>
+              <input type="text" inputmode="decimal" class="sale-price" id="soldFeeInput" value="${escA(shared.moneyInput(feeInicial, 1))}" placeholder="${PRECO_ZERO}"></span>
             </span></label>
           <!-- Custo EDITÁVEL na hora da venda. Antes era só um texto informativo:
                quem não tinha preenchido o custo na Coleção vendia com paid=0 e a
@@ -796,7 +802,7 @@
                com o custo da carta, quando existe. -->
           <label class="sold-confirm-field"><span>${esc(t("sales.sold.paid"))}</span>
             <span class="sale-price-field"><span class="sale-cur">${esc(sym)}</span>
-            <input type="text" inputmode="decimal" class="sale-price" id="soldPaidInput" value="${escA(paidNow > 0 ? paidNow.toFixed(2).replace(".", ",") : "")}" placeholder="0,00"></span></label>
+            <input type="text" inputmode="decimal" class="sale-price" id="soldPaidInput" value="${escA(shared.moneyInput(paidNow, 1))}" placeholder="${PRECO_ZERO}"></span></label>
           <p class="sold-confirm-hint">${esc(t("sales.sold.paidHint"))}</p>
           <p class="sold-confirm-note">${esc(t("sales.sold.removeNote"))}</p>
         </div>
@@ -818,10 +824,10 @@
       const preco = lerPreco();
       if (event.target === pctEl || event.target.id === "soldPriceInput") {
         const pct = shared.parseMoney(String(pctEl.value).trim());
-        if (pct > 0 && preco > 0) feeEl.value = (preco * (pct / 100)).toFixed(2).replace(".", ",");
+        if (pct > 0 && preco > 0) feeEl.value = shared.moneyInput(preco * (pct / 100), 1);
       } else if (event.target === feeEl) {
         const fee = shared.parseMoney(String(feeEl.value).trim());
-        pctEl.value = preco > 0 && fee > 0 ? (Math.round((fee / preco) * 1000) / 10).toString().replace(".", ",") : "";
+        pctEl.value = preco > 0 && fee > 0 ? shared.moneyInput(Math.round((fee / preco) * 1000) / 10, 0, 1) : "";
       }
     });
     modal.addEventListener("click", (event) => {
@@ -872,7 +878,14 @@
     section.hidden = !items.length;
     if (!items.length) { listEl.innerHTML = ""; if (sumEl) sumEl.textContent = ""; return; }
     const cur = shared.getCurrency();
-    const fmtDate = (s) => { const m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? `${m[3]}/${m[2]}/${m[1].slice(2)}` : s; };
+    // Data da venda no formato do idioma (2026-11-22): dd/mm/aa em pt e es,
+    // mm/dd/aa em en (era dd/mm/aa fixo, e 03/04/26 lia como 3 de abril ou 4 de
+    // março conforme o país). Valor fora do formato ISO sai como veio.
+    const fmtDate = (s) => {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(String(s))) return s;
+      const d = new Date(`${s}T00:00:00`);
+      return Number.isNaN(d.getTime()) ? s : d.toLocaleDateString(shared.getLocale(), { day: "2-digit", month: "2-digit", year: "2-digit" });
+    };
     let totalSold = 0, totalPnl = 0, pnlCount = 0, totalFee = 0;
     const rows = items.map(({ it, card }) => {
       // shared.soldValues: mesma fórmula do Portfólio, com o câmbio congelado na
@@ -933,7 +946,7 @@
     let pickGame = "all";
     let pickRarity = "";          // filtro de raridade (vazio = todas)
     let pickSort = ordenar.PADRAO; // o Ordenar de toda grade (src/ordenar.js)
-    const PICK_SORTS = "value num name rarity release";
+    const PICK_SORTS = "value set num name rarity release";
     const updateCount = () => { const n = modal.querySelector(".sales-picker-count"); if (n) n.textContent = t("sales.folders.pickerCount", { n: sales.list(gid).length }); };
     const sortPairs = (pairs) => pairs.sort(ordenar.compara(pickSort, { preco: (p) => priceOf(p.card, p.variant) }));
     const pickHtml = (card, variant) => {
@@ -963,14 +976,14 @@
       const base = ownedPool.filter((c) => pickGame === "all" || c.game === pickGame);
       const pairs = sortPairs(shared.cardVariantPairs(base)
         .filter(({ card, variant }) => owned.variantTotal(card.id, variant) > 0)
-        .filter(({ card }) => !pickRarity || card.rarity === pickRarity)
+        .filter(({ card }) => !pickRarity || window.TCGCapsula.nomeRaridade(card) === pickRarity)
         .filter(({ card }) => !q.trim() || shared.matchesCardQuery(card, q)))
         .slice(0, 200);
       modal.querySelector(".sales-picker-results").innerHTML = pairs.map(({ card, variant }) => pickHtml(card, variant)).join("")
         || `<p class="empty-state">${esc(t("sales.pickerEmpty"))}</p>`;
     };
     const rarityOpts = `<option value="">${esc(t("filter.all.f"))}</option>`
-      + unique(ownedPool.map((c) => c.rarity).filter(Boolean)).sort().map((r) => `<option value="${escA(r)}">${esc(r)}</option>`).join("");
+      + window.TCGCapsula.opcoesRaridade(ownedPool).map((r) => `<option value="${escA(r)}">${esc(window.TCGCapsula.rotuloRaridade(r))}</option>`).join("");
     const sortOpts = ordenar.opcoes(PICK_SORTS, pickSort);
     const gameField = jogos.length > 1
       ? `<label class="sales-picker-field"><span>${esc(t("pfmi.game"))}</span>

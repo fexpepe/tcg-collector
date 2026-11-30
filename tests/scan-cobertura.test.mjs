@@ -121,6 +121,11 @@ const JOGOS = {
   narutomythos: { min: 0.93, impresso: (c) => `${String(c.number).replace(/^0+(?=\d)/, "")}  1° EDITION NARUTO MYTHOS TCG`, nota: "sobram as Mission (MSS 05), que não numeram em fração" },
   // Naruto Kayou (2026-11-12): o código inteiro no canto ("NRSA01-SE-001L5").
   // O losango da paralela não é lido: o texto vai sem ele.
+  // Marvel Hero Rush (2026-11-19): o código impresso é o número ("BP01-001").
+  herorush: { min: 0.98 },
+  // Rush of Ikorr (2026-11-22): o rodapé traz o ilustrador e o código com a
+  // raridade ao lado ("©2025 UDC. Artist: Narendra Adi  ROI-001 R").
+  ikorr: { min: 0.98, impresso: (c) => `©2025 UDC. Artist: X  ${c.number}` },
   narutokayou: { min: 0.98, impresso: (c) => String(c.number).replace(/◇/g, "") },
   wow: { semCodigo: "o catálogo não guarda o número da carta" },
   sorcery: { semCodigo: "o catálogo não guarda o número da carta" },
@@ -139,6 +144,12 @@ const JOGOS = {
   seiya: { semCodigo: "Saint Seiya Carddass: número solto, sem set impresso" },
   seiyatc: { semCodigo: "Saint Seiya Trading Collection: número solto (01, S-01), sem set impresso" },
   seiyacr: { semCodigo: "Saint Seiya Crusade: número por cor (cada cor tem seu U-001), sem set impresso" },
+  // Fullmetal Alchemist Carddass (2026-11-22): o Alchemic Card Battle imprime
+  // o número sozinho (C-001, B-001, E-001), único no jogo. O B- é formato
+  // dividido com o Boss Deck do Final Fantasy; C- e E- são de uma letra e
+  // ficam sem formato (o C-001 é também do Crusade). As placas não imprimem
+  // número e ficam fora da taxa.
+  fma: { min: 0.98, filtro: (c) => /^[BCE]-\d{3}$/.test(String(c.number)) },
   pcd: { semCodigo: "Pokémon Carddass: o número da Pokédex, repetido em cada parte e em cada cor, sem set impresso" },
   // Naruto Boruto Card Game (2026-11-13): o código impresso é "NB02-48-EB"
   // (set, número e tipo). A carta de torneio e a da caixa imprimem o MESMO.

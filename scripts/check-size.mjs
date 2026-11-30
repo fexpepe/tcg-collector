@@ -182,8 +182,28 @@ import { join } from "node:path";
 // bloco) passaram 36 B do teto de 35.840 (35.876). Cada jogo novo traz os dois
 // blocos do [data-game-accent]: com a folga larga, não precisa de uma decisão
 // a cada jogo, e o teto segue barrando um salto de verdade.
+//
+// 2026-11-22: teto do shared.js sobe de 86.272 pra 86.528 (+256 B), com o
+// aval do Fernando ("Sim, subir 256 B"). O Fullmetal Alchemist (fma) entrou
+// na main e a deixou em 86.270, a 2 B do teto; o Rush of Ikorr (ikorr), PR
+// aberta no mesmo dia, soma ~34 B de registro (DATA_GAMES, GAME_COLOR e a
+// linha do MARKETS) e os dois juntos dão 86.304. A varredura de export morto
+// (chave do TCGShared sem leitor fora do shared.js) não achou nenhuma das
+// 258. Com 256 B cabem uns 6 jogos no mesmo formato; a saída de verdade
+// segue sendo tirar o MARKETS (só o popup da carta usa) do núcleo.
+//
+// 2026-11-24: teto do shared.js sobe de 86.528 pra 86.784 (+256 B), com o
+// aval do Fernando ("Subir o teto +256 B"). A PR忍-1-R do Naruto 2002 passou
+// de Normal pra Foil em 23/11 e as cópias guardadas no nome antigo ficaram
+// órfãs: a carta dizia "Tenho 6" e o resto do site, 3. O conserto
+// (VARIANTES_RENOMEADAS) leva a versão antiga pra nova em todo store e no
+// blob da nuvem: +279 B gz depois de enxuto (tabela sem protótipo, a
+// varredura do localStorage dividida com o ID_MERGES). Uma versão que só
+// cobria coleção, pastas e listas ainda passava 58 B. A main estava em
+// 86.354 (os filtros da #375 gastaram 115 B no mesmo dia) e fica em 86.633:
+// sobram 151 B. A saída de verdade segue sendo o MARKETS fora do núcleo.
 const TETOS = [
-  { arquivo: "shared.js", teto: 86272, nota: "núcleo JS de toda página" },
+  { arquivo: "shared.js", teto: 86784, nota: "núcleo JS de toda página" },
   { arquivo: "styles.min.css", teto: 40960, nota: "núcleo do CSS, depois do split por área" },
 ];
 

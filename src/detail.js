@@ -94,7 +94,13 @@
   if (rotaDeCarta) {
     document.body.classList.add("carta-pagina");
     const main = document.querySelector("main");
-    if (main) main.insertAdjacentHTML("afterbegin", '<div class="cs-esqueleto" aria-hidden="true"><span></span><span></span></div>');
+    // A borda já manda o esqueleto da carta no HTML, com o nome e a imagem
+    // (2026-11-22, functions/_lib/pagina-carta.js, esqueletoDaCarta): um
+    // segundo, aqui, empurrava o primeiro pra baixo. Ele só vale quando a
+    // rota da borda bate com este endereço; o de uma cópia guardada que chegue
+    // pra OUTRA carta sai, senão mostraria o nome da carta errada.
+    if (main && !rotaDaBorda) main.querySelectorAll(".cs-esqueleto").forEach((el) => el.remove());
+    if (main && !main.querySelector(".cs-esqueleto")) main.insertAdjacentHTML("afterbegin", '<div class="cs-esqueleto" aria-hidden="true"><span></span><span></span></div>');
   }
   // O game.js carimba data-carta no <html> antes do primeiro paint, pra tela do
   // set não pintar no lugar da carta enquanto este arquivo (defer) não roda.
@@ -183,7 +189,10 @@
   const setIdAposentado = shared.mergedSetId(setIdPedido);
   // `let`: a página de SET aceita URL só com ?setId= (sem ?name=) — o nome é
   // resolvido do catálogo em resolveSetNameFromId(), assim que ele chega.
-  let detailName = setIdAposentado ? "" : (params.get("name") || "");
+  // trim: link compartilhado quando a TCGdex ainda mandava "Sintonia Mental " e
+  // "Destinos Brilhantes " (pt) com espaço no fim (2026-11-28) — o catálogo de
+  // hoje vem aparado e o link velho abria o set com 0 cartas.
+  let detailName = setIdAposentado ? "" : (params.get("name") || "").trim();
   // O nome veio do CATÁLOGO (resolveSetNameFromId), não da URL: quando o
   // manifest é lido de novo (ver manifestFresco), ele é resolvido de novo.
   let nomePeloId = false;
@@ -211,6 +220,8 @@
     ownedChips: document.getElementById("ownedChips"),
     viewToggle: document.getElementById("viewToggle"),
     rarityField: document.getElementById("rarityField"),
+    finishFilter: document.getElementById("finishFilter"),
+    finishField: document.getElementById("finishField"),
     rarityFilter: document.getElementById("rarityFilter"),
     facets: document.getElementById("detailFacets"),
     sortSelect: document.getElementById("sortSelect"),
@@ -373,9 +384,17 @@
   const pager = shared.createPager({ grid: elements.grid, pageSize: 60 });
   let selectedLanguage = "";
   let selectedOwned = "all";
+  // A ordem que a grade abre sai no init(), quando já se sabe de que set é a
+  // página (ordemDaPagina): a lembrada neste aparelho, ou o padrão do tipo de
+  // jogo (Ordem do set no vintage, Preço no moderno). Até lá, o Preço.
   let selectedSort = "value-desc";
+  let paginaVintage = false;
   let gridView = shared.gridViewValue(localStorage.getItem("tcg-detail-view"));
-  let selectedRarity = ""; // "" = todas; senão a raridade crua (ou "base" | "special" no Pokémon)
+  let selectedRarity = ""; // "" = todas; senão o nome da raridade no jogo (capsula.nomeRaridade) ou "base" | "special" no Pokémon
+  let selectedFinish = ""; // "" = todos; senão o acabamento do tile (Normal, Foil, Prism…)
+  // Raridade pelo nome do jogo e acabamento: a régua do capsula.js, a mesma
+  // das outras grades.
+  const cap = window.TCGCapsula;
   // Fichário: motor compartilhado com a Minha Coleção (src/binder-view.js). A
   // chave guarda quantos bolsos por página (preferência global, como o modo de
   // visualização); o motor cuida das páginas, da navegação e do teclado.
@@ -465,12 +484,17 @@
     // no fim do número), o starter (S) e as promos. As cartas dos Boss Decks
     // vêm sem raridade.
     fftcg: ["Common", "Rare", "Hero", "Legend", "Starter", "Promo"],
-    // Saint Seiya (13/11/2026): o brilho do Carddass (Normal, Prism e a jumbo
-    // Special), as especiais das Trading Collection da Amada e a escada do
-    // Crusade (Common até Cosmo Rare).
-    seiya: ["Normal", "Prism", "Special"],
-    seiyatc: ["Normal", "Holographic", "Special", "SP", "Promo"],
+    // Saint Seiya (13/11/2026): a jumbo Special do Carddass, as especiais das
+    // Trading Collection da Amada e a escada do Crusade (Common até Cosmo
+    // Rare). O brilho (Normal, Prism, Holographic) é acabamento desde
+    // 2026-11-24 — ACABAMENTO_NA_RARIDADE no capsula.js, como os outros
+    // Carddass abaixo.
+    seiya: ["Special"],
+    seiyatc: ["Special", "SP", "Promo"],
     seiyacr: ["Common", "Uncommon", "Rare", "Metal Rare", "Cosmo Rare", "Promo"],
+    // Fullmetal Alchemist Carddass (22/11/2026): a escada do Alchemic Card
+    // Battle como o animecollection a marca (as placas usam Common e Rare).
+    fma: ["Common", "Uncommon", "Rare", "Super Rare"],
     // Pokémon Carddass (16/11/2026): só as Partes 3 e 4 têm raridade (a do
     // animecollection): Normal, as 16 prismas, a Mew de metal (holografia
     // arco-íris) e as duas SPECIAL CARDDASS.
@@ -493,40 +517,43 @@
     // Naruto Kayou, edição em inglês (12/11/2026): as siglas impressas, na
     // ordem das tabelas de raridade do site oficial lidas de baixo pra cima; a
     // paralela (◇) logo depois da comum dela.
+    // Marvel Hero Rush (19/11/2026): a escada do booster, da comum à Secret,
+    // e a Hero Rare numerada de Era of Spiders; depois as de fora do booster
+    // (Promotion, Event e Treasure).
+    herorush: ["C", "R", "SR", "GR", "UR", "MR", "SEC", "HR", "PR", "ER", "TR"],
+    // Rush of Ikorr (22/11/2026): a escada do booster (C, U, R, UR), a Alt Art
+    // (A) e o Token (T), como o TCGplayer grava.
+    ikorr: ["C", "U", "R", "UR", "A", "T"],
     narutokayou: ["R", "SR", "SSR", "UR", "◇UR", "PTR", "HR", "PU", "QR", "◇QR", "XR", "◇XR", "MR", "◇MR", "BP", "AR", "CR", "ASP", "◇ASP", "SP", "◇SP", "SE"],
     // One Piece Card Game (TCGCSV): as siglas da carta, Líder primeiro como no
-    // jogo. Depois as vintage: o acabamento do Carddass Hyper Battle
-    // (sync-onepiece-vintage.mjs) e as estrelas do Card Game 2002
-    // (sync-onepiece-2002.mjs; "Holo" nos sets do começo).
-    onepiece: ["L", "C", "UC", "R", "SR", "SEC", "SP", "TR", "PR",
-      "Normal", "Holo", "☆", "☆☆", "☆☆☆", "Gold Stamp", "Secret Rare"],
+    // jogo. Depois as estrelas do Card Game 2002 (sync-onepiece-2002.mjs). O
+    // acabamento do Carddass Hyper Battle (Normal, Holo, Gold Stamp) virou
+    // filtro de Acabamento em 2026-11-24 (capsula.js).
+    onepiece: ["L", "C", "UC", "R", "SR", "SEC", "SP", "TR", "PR", "☆", "☆☆", "☆☆☆", "Secret Rare"],
     // Miracle Battle Carddass (sync-miracle-battle.mjs): a marca impressa — C
     // (sem marca), U, R, SR, as kira (B = ブースト, M = ミラクル), Ω, 超Ω e P.
     mbc: ["C", "U", "R", "SR", "B", "M", "Ω", "超Ω", "P"],
-    // Dragon Ball Carddass e as três séries que viraram jogo (sync-dbc-carddass.mjs,
-    // a raridade do dbzcollection): a comum, a prisma (キラ), as de duas
-    // camadas (W = duas prismas, リバース/両面 no Hondan; 隠れ = escondida
-    // sob a comum e a メタル隠れ "silver" da Super Battle 19–20) e as
-    // impressões especiais (o ouro do Hondan, a laser da VA Especial).
-    dbc: ["Normal", "Prism", "Double Prism", "Reverse Prism", "Gold"],
-    dbsb: ["Normal", "Prism", "Hidden Prism", "Double Prism", "Metal Hidden Prism"],
-    dbva: ["Normal", "Prism", "Laser"],
-    dbbw: ["Normal", "Prism"],
+    // Dragon Ball Carddass (dbc, dbsb, dbva, dbbw) e Gundam Carddass (gcd):
+    // a "raridade" deles é o brilho (comum, prisma, as de duas camadas, o
+    // ouro, a laser). Desde 2026-11-24 é ACABAMENTO, não raridade — a escada
+    // mora no ACABAMENTO_NA_RARIDADE do capsula.js e ordena aquele filtro.
     // Naruto: uma página de set é de UMA linha, então as escadas convivem.
     // CCG americano (2006–2013): os nomes do verso (sync-naruto-ccg.mjs).
-    // Card Game japonês (2002–06) e Data Carddass: as siglas — N → R → SR →
-    // UR (e a Memorial do 巻ノ十三) do hinokunian (naruto-raridade-
-    // hinokunian.mjs); as especiais e as promos do Formation/Cross no fim
-    // (sync-naruto-dc-cross-formation.mjs).
-    naruto: ["Common", "Uncommon", "Rare", "Super Rare", "Starter Deck",
-      "N", "NP", "R", "SR", "UR", "Memorial", "HR", "NR", "WNR", "SP", "Silver Holo", "Design Rare", "P", "Promo"],
-    // HxH Carddass Hyper Battle: Normal, a Holo do booster e a Secret Holo.
-    hxh: ["Normal", "Holo", "Secret Holo", "Promo"],
+    // Card Game japonês (2002–06) e Data Carddass: as siglas N → R → SR → UR
+    // (e a Memorial do 巻ノ十三) do hinokunian (naruto-raridade-
+    // hinokunian.mjs), que na tela são Normal → Rare → Super Rare → Ultra
+    // Rare desde 2026-11-24 (NOMES_DA_RARIDADE no capsula.js) — por isso a
+    // Normal vem logo depois da Common, e Rare/Super Rare valem pras duas
+    // linhas. As especiais e as promos do Formation/Cross no fim
+    // (sync-naruto-dc-cross-formation.mjs); a Silver Holo virou acabamento.
+    naruto: ["Common", "Normal", "NP", "Uncommon", "Rare", "Super Rare", "Ultra Rare", "Memorial", "Starter Deck",
+      "HR", "NR", "WNR", "SP", "Design Rare", "Promo"],
+    // HxH Carddass Hyper Battle: só a Promo é raridade; Normal, Holo e Secret
+    // Holo são o acabamento (capsula.js).
+    hxh: ["Promo"],
     // Carddass Masters: a regular, as スペシャルカード (SP), as SSP e SSSP do
     // 新劇場版 (acima da SP) e os brindes.
     cdm: ["Normal", "Special", "SSP", "SSSP", "Promo"],
-    // Gundam Carddass: a comum e os prismas (duplo e o de mosaico são raros).
-    gcd: ["Normal", "Prism", "Prism Pixel", "Double Prism"]
   };
   const jogoDaPagina = (window.SLEEVU && window.SLEEVU.game) || "";
   const rarityListOrder = RARITY_BUCKET_GAMES.has(jogoDaPagina) ? null : (RARITY_LISTED_GAMES[jogoDaPagina] || []);
@@ -571,10 +598,11 @@
     wishlist,
     onOwnedChange: () => refreshOwnership(),
     cardPath: caminhoDaCarta,
-    // No modo página o ‹ › anda pelo set em ordem de número (a grade, que
-    // daria a ordem da tela, nem aparece ali).
+    // No modo página o ‹ › anda pelo set na ordem oficial (compareCardOrder:
+    // a série principal, depois as de letra; a grade, que daria a ordem da
+    // tela, nem aparece ali).
     listaDaTela: () => pageCards.slice()
-      .sort((a, b) => shared.compareCardNumbers(a.number, b.number))
+      .sort(shared.compareCardOrder)
       .map((c) => ({ id: c.id, v: "" })),
     aoAbrir: (card, pagina) => { linkDoSetNoEndereco(card); maisDoSet(card, pagina); },
     // Desktop: o clique numa carta da grade vira a PÁGINA dela aqui mesmo,
@@ -648,7 +676,7 @@
       document.title = `${[card.name, shared.cardCode(card)].filter(Boolean).join(" ")} · ${card.set || detailName} | Sleevu`;
     }
     const tela = document.getElementById("cardPreviewModal");
-    const ordem = pageCards.slice().sort((a, b) => shared.compareCardNumbers(a.number, b.number));
+    const ordem = pageCards.slice().sort(shared.compareCardOrder);
     const i = ordem.findIndex((c) => c.id === card.id);
     if (!tela || i < 0 || ordem.length < 2) return;
     const janela = ordem.slice(Math.max(0, i - 6), i + 7).filter((c) => c.id !== card.id);
@@ -763,6 +791,20 @@
     }
   }
 
+  // Vintage é o set (ou, nas páginas de artista e treinador, o jogo e a linha)
+  // que mora no menu Vintage: o One Piece Carddass é vintage, o One Piece não.
+  function ordemDaPagina() {
+    const sl = window.SLEEVU || {};
+    const jogo = sl.game || "pokemon";
+    const setId = detailType === "set" && pageCards[0] ? pageCards[0].setId : "";
+    paginaVintage = setId
+      ? !!(sl.vintageDoSet && sl.vintageDoSet(jogo, setId))
+      : !!(sl.vintageDoJogo && sl.vintageDoJogo(jogo, shared.lineParamOf()));
+    if (!elements.sortSelect) return;
+    selectedSort = window.TCGOrdenar.lembrada("detail", elements.sortSelect.getAttribute("data-ordenar"), paginaVintage);
+    elements.sortSelect.value = selectedSort;
+  }
+
   function init() {
     if (collectionScope) elements.grid.classList.add("scope-collection");
     renderHero();
@@ -788,7 +830,7 @@
     placeSetHero();
     initBackLink();
     hydrateFilters();
-    if (elements.sortSelect) elements.sortSelect.value = selectedSort; // padrão: maior preço
+    ordemDaPagina();
     bindEvents();
     initProgressModes();
     initCollapsibles();
@@ -977,6 +1019,16 @@
   // (rotaDaBorda) nunca é tocada: o título da carta de nome longo nem leva o
   // nome do set, e é o que o Google lê.
   function acertaTituloDaAba() {
+    // Fora do português, o título da borda (set) tem a versão no idioma de quem
+    // lê em data-titulo-en/-es (2026-11-22; sem data-i18n no <title>, o Google
+    // rodaria o JS em português e indexaria "Detalhe - Sleevu"). Vem ANTES da
+    // saída da página da borda: é exatamente nela que ele existe. Em pt, e na
+    // página da carta (sem atributo), segue o título da borda. Só vale pra
+    // página montada PARA este endereço (rotaDaBorda): a cópia guardada de
+    // OUTRO set traz o título dele, e essa cai no `${detailName}` abaixo.
+    const tituloDaBorda = rotaDaBorda && document.querySelector("title");
+    const noIdioma = tituloDaBorda && tituloDaBorda.getAttribute(`data-titulo-${shared.getLanguage()}`);
+    if (noIdioma) { document.title = noIdioma; return; }
     if (!detailName || rotaDaBorda || document.title.indexOf(detailName) >= 0) return;
     const el = document.querySelector("title");
     if (el) el.removeAttribute("data-i18n");
@@ -1023,7 +1075,10 @@
   // lê pra montar esta tela; uma leitura por página.
   function carregaMapa(url) {
     if (!mapaDoJogo) {
-      mapaDoJogo = fetch(`data/game-pages/${url}.json`)
+      // priority "low" (2026-11-22): são ~26 KB que só servem aos endereços e
+      // desciam junto com as primeiras imagens da tela. A rota de carta e a
+      // de set já chegam resolvidas pela borda (o <meta> sleevu-rota).
+      mapaDoJogo = fetch(`data/game-pages/${url}.json`, { priority: "low" })
         .then((r) => (r.ok ? r.json() : null))
         .catch(() => null);
     }
@@ -1112,11 +1167,20 @@
     const slugDoSet = Object.keys(sets).find((k) => sets[k].n === detailName);
     if (!slugDoSet) return;
     const entrada = sets[slugDoSet];
-    const listas = await Promise.all((entrada.f || []).map((f) => fetch(f)
-      .then((r) => (r.ok ? r.json() : []))
-      .catch(() => [])));
-    const doSet = [].concat(...listas.map((l) => (Array.isArray(l) ? l : [])))
-      .filter((c) => c && c.set === entrada.n && !c.retired);
+    // As cartas do set JÁ estão na tela (resolveCards baixou os mesmos chunks
+    // do mapa): pedir os arquivos de novo era o segundo download do mesmo set
+    // (2026-11-22). Só vale quando a tela não estreitou a lista: com ?setId= ou
+    // ?region= o entradasDoSet baixa uma edição só, e o endereço (o sufixo de
+    // idioma das cartas) é calculado sobre o set INTEIRO. Aí, e se o catálogo
+    // da tela não trouxe nenhuma carta do set, busca como antes.
+    let doSet = detailSetId || detailRegion ? [] : cards.filter((c) => c && c.set === entrada.n && !c.retired);
+    if (!doSet.length) {
+      const listas = await Promise.all((entrada.f || []).map((f) => fetch(f)
+        .then((r) => (r.ok ? r.json() : []))
+        .catch(() => [])));
+      doSet = [].concat(...listas.map((l) => (Array.isArray(l) ? l : [])))
+        .filter((c) => c && c.set === entrada.n && !c.retired);
+    }
     const semente = slugsDoSet;
     slugsDoSet = slugsDasCartas(doSet);
     // A carta aberta pela rota da borda segue achável mesmo se o chunk não veio.
@@ -1547,7 +1611,27 @@
     ], selectedOwned);
 
     renderRarityFilter();
+    renderFinishFilter();
     renderFacets();
+  }
+
+  // Acabamento (2026-11-24): a versão de cada tile — Normal, Foil, Holofoil,
+  // Diamond Foil, a Prism do Carddass. Opções só do que esta página tem, na
+  // escada do jogo; com um só (o set inteiro é Normal), o campo some, como o
+  // de raridade.
+  function renderFinishFilter() {
+    if (!elements.finishFilter || !elements.finishField) return;
+    const present = cap.opcoesAcabamento(shared.cardVariantPairs(pageCards), jogoDaPagina);
+    if (present.length < 2) {
+      elements.finishField.hidden = true;
+      selectedFinish = "";
+      return;
+    }
+    elements.finishField.hidden = false;
+    elements.finishFilter.innerHTML = `<option value="">${escapeHtml(t("filter.all.m"))}</option>`
+      + present.map((v) => `<option value="${escapeAttribute(v)}">${escapeHtml(v)}</option>`).join("");
+    if (!present.includes(selectedFinish)) selectedFinish = "";
+    elements.finishFilter.value = selectedFinish;
   }
 
   // Raridade como lista suspensa. Dois modos:
@@ -1631,7 +1715,7 @@
     // Jogo com faceta de raridade (Magic): o select some — quem manda é a faceta.
     if (rarityAsFacet) { elements.rarityField.hidden = true; selectedRarity = ""; return; }
     if (rarityListOrder) {
-      const present = [...new Set(pageCards.map((card) => String(card.rarity || "")).filter((r) => r && r !== "None"))];
+      const present = [...new Set(pageCards.map(cap.nomeRaridade).filter(Boolean))];
       const pos = (r) => { const i = rarityListOrder.indexOf(r); return i < 0 ? rarityListOrder.length : i; };
       present.sort((a, b) => (pos(a) - pos(b)) || (shared.rarityRank(a) - shared.rarityRank(b)) || a.localeCompare(b));
       if (present.length < 2) {
@@ -1641,7 +1725,7 @@
       }
       elements.rarityField.hidden = false;
       elements.rarityFilter.innerHTML = `<option value="">${escapeHtml(t("filter.all.f"))}</option>`
-        + present.map((r) => `<option value="${escapeAttribute(r)}">${escapeHtml(r)}</option>`).join("");
+        + present.map((r) => `<option value="${escapeAttribute(r)}">${escapeHtml(cap.rotuloRaridade(r))}</option>`).join("");
       if (!present.includes(selectedRarity)) selectedRarity = "";
       elements.rarityFilter.value = selectedRarity;
       return;
@@ -1762,6 +1846,8 @@
     if (elements.sortSelect) {
       elements.sortSelect.addEventListener("change", () => {
         selectedSort = elements.sortSelect.value;
+        // Fica neste aparelho até a próxima troca (a dos vintage à parte).
+        window.TCGOrdenar.lembra("detail", selectedSort, paginaVintage);
         render({ resetCount: true });
       });
     }
@@ -1769,6 +1855,12 @@
     if (elements.rarityFilter) {
       elements.rarityFilter.addEventListener("input", () => {
         selectedRarity = elements.rarityFilter.value;
+        render({ resetCount: true });
+      });
+    }
+    if (elements.finishFilter) {
+      elements.finishFilter.addEventListener("input", () => {
+        selectedFinish = elements.finishFilter.value;
         render({ resetCount: true });
       });
     }
@@ -1802,7 +1894,8 @@
   function render({ resetCount = false } = {}) {
     sameCardIdx = null;
     const visibleCards = filterCards();
-    const tiles = sortTiles(shared.cardVariantPairs(visibleCards, { group: agrupaVersoes }));
+    const tiles = sortTiles(shared.cardVariantPairs(visibleCards, { group: agrupaVersoes })
+      .filter(({ card, variant }) => cap.casaAcabamento(card, variant, selectedFinish, agrupaVersoes)));
     // Cartas sem imagem vão para o fim (sort estável preserva a ordem da ordenação escolhida).
     tiles.sort((a, b) => Number(shared.cardHasImage(b.card)) - Number(shared.cardHasImage(a.card)));
     const tileOf = ({ card, variant }) => {
@@ -2202,7 +2295,7 @@
         || (ownedValue === "missing" && !isOwned)
         || (ownedValue === "wanted" && wishlist.hasCard(card.id));
       const matchesRarity = !selectedRarity || (rarityListOrder
-        ? String(card.rarity || "") === selectedRarity
+        ? cap.nomeRaridade(card) === selectedRarity
         : rarityBucket(card) === selectedRarity);
       // Facetas do jogo: OU dentro de cada uma, E entre elas.
       const matchesFacets = facetDefs.every((f) => {

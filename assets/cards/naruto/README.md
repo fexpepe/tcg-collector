@@ -14,6 +14,163 @@ original 2002 (fundo laranja) é a que deve aparecer.
   `.jpg`/`.png` também funcionam.
 - Depois de salvar, rode `node scripts/sync-naruto-vintage.mjs --no-fetch` (o CI
   também aplica em todo deploy).
+- **Trocar a imagem de uma carta que já tem arquivo aqui não é sobrescrever.**
+  `/assets/*` sai com um ano de `immutable` (ver o `_headers`) e o service
+  worker serve do cache sem perguntar: com o mesmo nome, quem já viu a carta
+  segue vendo a imagem velha. A nova entra como `<id>-v2.webp` (depois `-v3`…)
+  e a anterior sai do repositório; o sync do Card Game 2002 pega a versão mais
+  alta (`indiceDeCuradas`, em `scripts/lib/naruto-vintage-fontes.mjs`). Quem
+  aponta pro arquivo à mão também muda: hoje, só a vitrine do `index.html`.
+  Os syncs das outras linhas (Data Carddass, CCG, 疾風伝) ainda só leem
+  `<id>.<ext>`: na primeira troca de uma carta deles, passam a usar o mesmo
+  índice.
+
+Scans do dono no Card Game 2002~2006:
+
+- **COIN-8 うちはイタチ (`nrt-COIN-008`)** (2026-11-23): a lista oficial da
+  Bandai dá número e nome das 16 cartas COIN+, mas nenhuma fonte tem a imagem.
+  Scan de 1086 px recortado na borda da carta e reduzido a 640 px (q80). O
+  fundo do scanner que sobrava fora dos cantos arredondados ficou
+  transparente (webp com alfa): na ampliação o raio da tela é menor que o da
+  carta, e o canto claro apareceria.
+- **忍-365 うちはイタチ (`nrt-nin-365`, 巻ノ十五, UR)** (2026-11-23): o tcg-db
+  só tem 3 scans do vol. 15 (作-294, 術-313 e 忍-362) e a TV Tokyo só lista
+  até o 13. Mesma receita,
+  640×916 em q72: a trama prateada do holo pesa (q80 dava 209 KB, q72 171 KB)
+  e o texto segue nítido. A carta sai mais estreita que a COIN-8 no scan
+  (0,699 contra 0,711); não foi esticada.
+- **忍-367 うちはイタチ＆干柿鬼鮫 (`nrt-nin-367`, 巻ノ十五, R)** (2026-11-23):
+  este veio já recortado, 1075×1463 com os cantos em PRETO (sem alfa) e uma
+  lasca escura de 1–2 px em volta. Aparado 2 px de cada lado antes da mesma
+  receita, com o preto dos cantos em transparente; 640×875, q80. Proporção
+  0,732, também sem esticar.
+- **PR忍-18 はたけカカシ (`nrt-PRN-018`, promo NOT FOR SALE, 2006)**
+  (2026-11-23): das promos curadas sem scan. Mesma receita da COIN-8,
+  640×887 em q80. Junto com a `nrt-PRN-001`/`-001R` do dono, é uma das 10
+  das 68 promos com imagem.
+- **PR忍-7 うずまきナルト (`nrt-PRN-007`, promo NOT FOR SALE, 2003)**
+  (2026-11-23): mesma receita, com 1 px aparado em volta (a borda esquerda
+  do scan tinha 1 px do fundo numa parte da altura); 640×884, q80.
+- **術-211 千鳥 (`nrt-jutsu-211`, 巻ノ十, UR)** (2026-11-23): carta do starter
+  巻ノ十 烈火の書, fora da lista de booster da TV Tokyo, então nenhuma fonte
+  tinha imagem. A que o Fernando mandou é pequena (350×512), já recortada
+  rente à carta, de cantos retos, e achatada como a NXP-002 (0,684). Lado a
+  lado com a PR忍-7 escaneada, ela tem a carta inteira; levada a 63:88 na
+  largura que veio (350×489, sem ampliar), com cantos arredondados no raio
+  relativo dos scans (13,9 px). q90, porque a 350 px a compressão aparece.
+- **PR忍-1-R うずまきナルト（箔押し）(`nrt-PRN-001R`, promo, 2002)**
+  (2026-11-23): tinha uma foto de 313×453 (`nrt-PRN-001R.webp`); o scan do
+  dono de 1086×1448 entra no lugar como **`nrt-PRN-001R-v2.webp`**, pela regra
+  de cima. Mesma receita: caixa da carta em x 42–1042, y 15–1432 (a coluna 41
+  e a 1043 são meio fundo, e a borda direita anda 2 px da ponta de cima à de
+  baixo, então ficaram de fora), fundo dos quatro cantos em transparente com
+  1 px comido ao longo do arco; 640×907, q80, 116 KB. No mesmo dia a carta
+  passou de `Normal` pra `Foil` (`variants` em
+  `data/vintage/naruto-promos-curated.json`): é a versão com estampa em foil
+  da PR忍-1 e só existe assim.
+- **PR忍-1 うずまきナルト (`nrt-PRN-001`, promo, 2002)** (2026-11-23): a
+  normal da mesma carta. Tinha uma foto de 628×917 (`nrt-PRN-001.webp`); o
+  scan do dono, 1086×1448, entra como **`nrt-PRN-001-v2.webp`**. Mesma
+  receita, caixa em x 54–1031, y 28–1400 (as colunas 53 e 1032 e a linha
+  1401 são meio fundo); a carta ocupa menos do scan que a da `-001R`, então
+  sai de 978 px de largura em vez de 1001. 640×898, q80, 137 KB. Segue
+  `Normal`.
+- **忍-19 うずまきナルト (`nrt-nin-19`, 巻ノ壱, UR)** (2026-11-24): a
+  impressão original, de fundo holo roxo (não a alternativa do 極意忍法帖,
+  de céu azul, que é o `nrt-nin-19-alt`). A imagem era a miniatura da TV
+  Tokyo (`cardimg/n19.jpg`, 80×117, sem o holo). Sem arquivo anterior
+  aqui, entra como `nrt-nin-19.webp` (o endereço
+  já muda, de wsrv.nl pra `/assets/`). Mesma receita, caixa em x 31–1052,
+  y 13–1430 (as colunas 30 e 1053 e as linhas 12 e 1431 são meio fundo);
+  640×888, q80, 137 KB. Proporção 0,721, sem esticar.
+- **忍-343 うずまきナルト (`nrt-nin-343`, 拡張ファイリングシート2, N)**
+  (2026-11-24): só a lista oficial da Bandai tinha a carta, sem imagem.
+  Este scan tem a sombra da carta no fundo, embaixo e à direita (cinza
+  neutro, nw ~100–230), que o limiar de sempre (nw > 150) pegava como
+  carta: a caixa saiu pela cor, em x 43–1042, y 14–1422 (a linha 1423 já é
+  sombra). Nas bordas retas, o que sobra claro é da própria carta (a caixa
+  de texto laranja, o metal do shuriken), não do fundo. 640×902, q80,
+  147 KB. Proporção 0,710, sem esticar.
+- **忍-1 うずまきナルト (`nrt-N-001`, 巻ノ壱, N)** (2026-11-24): a
+  impressão original (moldura escura, BANDAI 2002); a do 雪姫忍法帖 é o
+  `nrt-N-001-alt` e segue com o scan dela. A imagem era o scan N-001 do
+  tcg-db. Esta veio como a NXP-002: já recortada rente à carta (1000×1466,
+  cantos em branco) e fora da proporção, 0,682 contra 0,706–0,724 dos scans
+  de verdade do jogo; na tela (cover em 63:88) ela perderia o rodapé com o
+  número. Levada a 640×894 (63:88): na mesma largura, a barra do nome e a
+  faixa vermelha ficam a ~5 px das da PR忍-1 escaneada, com a mesma altura
+  (50 e 24 px contra 49 e 23). O canto branco da origem não é um arco (desce
+  mais pela borda direita), então o alfa é o arco dos scans (25,5 px a 640)
+  E o contorno da carta na origem, com 2 px de folga sobre o fundo: sem
+  isso sobrava uma franja clara no canto de cima à direita. q80, 81 KB.
+- **忍-333 はたけカカシ (`nrt-nin-333`, 巻ノ十四)** (2026-11-25): a carta
+  estava sem imagem. Veio uma FOTO (600×801), a carta sobre um tapete
+  escuro com textura e em leve perspectiva (a borda esquerda vai de x 51 a
+  38, a direita de 563 a 571; 512 px de largura em cima, 532 embaixo). Pelo
+  brilho, a moldura laranja quase não se separa do tapete; pela croma (R−B:
+  tapete ~0, moldura 50–170) a borda fica nítida. Cada borda medida no
+  cruzamento da croma 50, com subpixel, a cada 4 px longe dos cantos, e uma
+  reta por borda com descarte de ponto fora (resíduo 0,16–0,41 px). A de
+  baixo só vale em x 90–162 e 222–402: no resto, a perna do Kakashi e o
+  kunai escurecem a moldura. Cantos = cruzamento das retas, recuados 1 px
+  pra dentro (sem meio pixel de tapete na borda). Perspectiva corrigida pra
+  63:88 na largura medida, sem ampliar (a foto dava 0,690), com supersample
+  4× e cantos transparentes no raio relativo dos scans (20,7 px a 520).
+  520×726, q90, 149 KB. Lado a lado com o 忍-343 (mesma moldura), as faixas
+  do layout batem. Um scan de verdade substitui pela regra do `-v2`.
+- **忍-176 ガマブン太 (`nrt-nin-176`, 巻ノ八, UR)** (2026-11-25): a carta
+  estava sem imagem. Veio já recortada (845×1217) e com os cantos
+  transparentes, mas com franja clara nas bordas retas: 1 px em cima e dos
+  lados e ~5 px embaixo (o brilho médio da linha só estabiliza na 6ª).
+  Aparada pra 843×1211 e reduzida a 640×919, sem esticar: proporção 0,696,
+  como o 忍-365 (0,699); na tela o rodapé aparece inteiro. Alfa = o da
+  origem fechado em 1 px (o recorte dela tinha um halo claro no arco) E o
+  arco dos scans (25,5 px a 640). q80, 84 KB.
+- **忍-177 砂の守鶴 (`nrt-nin-177`, 巻ノ八, UR)** (2026-11-25): a mesma
+  origem do 忍-176 (817×1176, recortada, cantos transparentes) e a mesma
+  receita: franja aparada (2 px dos lados, 3 em cima e embaixo, pra
+  813×1170), 640×921 sem esticar (0,695). A origem tinha um furo
+  transparente de 6×3 px DENTRO da carta, sobre o "B" do "BANDAI" do
+  rodapé, que na tela mostraria o fundo da página: fechado, com a cor dos
+  vizinhos. q80, 74 KB.
+- **忍-354 綱手姫 (`nrt-nin-354`, 巻ノ十五, UR)** (2026-11-25): a carta
+  estava sem imagem. Origem 781×1133, recortada e com cantos transparentes,
+  mas tirada de uma foto: a borda física da carta aparece como um filete
+  dourado-escuro em cima (3–4 linhas) e nas laterais (1–2 colunas) e claro
+  embaixo (2 linhas), e a carta está levemente girada no recorte, então a
+  espessura varia. Aparada pelo maior valor (2, 1, 4, 2 px), ficou com
+  0,690: em 63:88 com cover, a tela cortaria 17 px embaixo, e o texto
+  "BANDAI 2006" do rodapé termina a 16 px da borda. Levada a 640×894
+  (63:88), como o 忍-1; a faixa verde fica a 1–5 px da do 忍-343 escaneado
+  (mesmo layout). Alfa como no 忍-176. q80, 119 KB.
+
+- **忍-19/20/21 do 拡張シート 極意忍法帖 (`nrt-nin-19-alt`, `nrt-nin-20-alt`,
+  `nrt-N-021-alt`)** (2026-11-24): as artes alternativas (fundo de céu azul,
+  rodapé BANDAI 2003) da うずまきナルト, うちはサスケ e 春野サクラ do 巻ノ壱 —
+  cartas à parte desde esse dia (`data/vintage/naruto-arte-alternativa.json`).
+  O tcg-db não tem scan; veio uma FOTO das três lado a lado, 826×425, sobre
+  tapete cinza e um pouco de lado. Borda de cada carta medida no cruzamento
+  do brilho 120 (moldura vermelha × tapete), com precisão de subpixel, em
+  linhas e colunas fixas, uma reta por borda (a base só até ~55% da largura e
+  a direita até ~55% da altura: depois vêm o kunai preto e o selo verde); os
+  cantos são os cruzamentos das retas. Perspectiva corrigida pra 63:88 na
+  largura medida, sem ampliar (a foto dava 0,68–0,70, achatada pelo ângulo),
+  com supersample 4× e cantos transparentes no raio relativo dos scans (13,9
+  px a 350). q90, como o 術-211: 273×381 e 264×369, ~33 KB cada. Um scan de
+  verdade substitui pela regra do `-v2`.
+
+## 疾風伝 カードゲーム (`nrt-scg-*`, 2007–2008)
+
+O `sync-naruto-shippuden.mjs` lê esta pasta do mesmo jeito (`<id>.<ext>`;
+o `-v2` ainda não). Das 573 cartas, só 13 têm scan no tcg-db.
+
+- **PR忍伝-3 はたけカカシ (`nrt-scg-pr-nin-003`, promo NOT FOR SALE, 2007)**
+  (2026-11-24): scan do dono; a carta estava sem imagem. Receita da COIN-8.
+  O scan tem sombra à esquerda e embaixo, e a carta está levemente torta (a
+  borda esquerda vai de x 42 a 41 e a direita de 1044 a 1045, de cima pra
+  baixo): caixa por dentro, em x 43–1043, y 17–1394. O cinza que encosta
+  embaixo e à esquerda é o painel prateado da carta, não a sombra. 640×881,
+  q80, 129 KB. Proporção 0,726, sem esticar.
 
 ## Data Carddass (`nrt-dc-*`, `nrt-nf-*`, `nrt-nx-*`)
 
@@ -73,4 +230,64 @@ nenhum. Webp q88 sem metadado. As curadas do dono (fotos, ~420 px:
 `nrt-dc-dn-004`, `-008`, `-051`, `-083`, `-214`, `nrt-dc-nm-003`, `-016`,
 `nrt-dc-can-001`, `nrt-nx-nxp-spi`) ficaram como estavam: a leva do Wayback
 não sobrescreve arquivo que existe. Scan melhor de uma carta substitui o
-arquivo dela, com o mesmo nome; depois rode os dois syncs (o CI também roda).
+arquivo dela; depois rode os dois syncs (o CI também roda). Atenção ao nome:
+vale a regra do `-v2` lá de cima, e estes dois syncs ainda não a entendem.
+
+**NXP-003 うずまきナルト (`nrt-nx-nxp-003`, promo da Cross, 2009)**
+(2026-11-23): scan do dono, pela receita das três do Card Game lá em cima
+(recorte na borda, cantos transparentes), 640×894 em q80. É a segunda das 13
+promos da Cross com imagem, depois da `nrt-nx-nxp-spi`.
+
+**NXP-002 うちはサスケ (`nrt-nx-nxp-002`, promo da Cross, 2009)**
+(2026-11-23): esta veio diferente: já recortada rente à carta, 702×1024,
+cantos em fundo escuro, e ACHATADA na largura (0,686). A proporção certa é a
+da NXP-003, escaneada e do mesmo tipo de carta (0,716): lado a lado, com a
+mesma largura, as faixas do layout (código de barras, 忍力, 奥義, rodapé) só
+batem com a NXP-002 levada a 640×894. Sem isso, a tela da carta (cover em
+63:88) cortaria o rodapé com o número. Os cantos são uma máscara arredondada
+com o raio medido na NXP-003 (25,5 px a 640), mais uma rampa de alfa pelo
+escuro só ao longo do arco dos dois cantos de cima, onde sobrava um fio do
+fundo. q80, 132 KB.
+
+### Fotos do Suruga-ya (2026-11-28)
+
+Das 1.367 cartas do arcade, 385 continuavam sem imagem: nenhuma leva acima
+cobre a Mission 第1章, 第4章 e 特別任務の章, as promos, os 疾風クリアカード
+(NC), nem a Cross 第3・4章 e as séries à parte. A regra até aqui era que foto
+de loja não é fonte limpa. Para estas cartas o Fernando decidiu usar as fotos
+dos anúncios do Suruga-ya. Elas não têm licença, nem marca d'água. Um scan de
+verdade substitui a foto pela regra do `-v2`.
+
+- **De onde**: a categoria `501080113` (NARUTOデータカードダス) do
+  suruga-ya.jp, lida inteira no navegador (o site pede verificação de
+  navegador; uma página a cada 30 s, o Crawl-delay do robots.txt). De cada
+  anúncio saem o código do produto e o título. A foto é
+  `cdn.suruga-ya.jp/database/pics/game/<código>.jpg`, a maior que a loja tem:
+  345–353×512 na maioria, 690–706×1024 em 60 cartas, 261×384 numa. O webp do
+  site é a mesma imagem recomprimida. As de ~700 px têm detalhe de verdade e
+  não são ampliadas: reduzidas à metade e ampliadas de volta, erram 10,6 de
+  brilho em média.
+- **Qual anúncio**: a mesma régua da raridade (`nomeChave` e `mesmoNome`, em
+  `scripts/naruto-raridade-hinokunian.mjs`). Primeiro, o número da carta e o
+  nome iguais ou parecidos. Quando o mesmo número e nome aparecem com
+  raridades diferentes (a paralela anunciada junto da normal), só vale o
+  anúncio da raridade do catálogo; se o catálogo não tem raridade, a carta
+  fica sem foto. Entre os anúncios que sobram, entra o sem "（Bランク）/
+  （Cランク）" no título, que é o estado do item usado. A foto de catálogo é a
+  mesma nos dois casos: as 23 que só tinham anúncio B/C saíram sem desgaste.
+- **Receita**: a do 術-211. A foto vem recortada rente à carta, de cantos retos
+  e achatada (0,67–0,69, como a NXP-002). Ela é levada a 63:88 na largura que
+  veio, sem ampliar e no máximo 640, com cantos transparentes no raio relativo
+  dos scans (25,5 px a 640) e supersample 4× no arco. Sai em webp sem metadado:
+  as de ~350 px em q90 (~71 KB), as de 640×894 em q80 como os scans (~129 KB).
+- Conferidas carta a carta numa folha de contato contra o número e o nome. Na
+  Cross, a faixa de código de barras no alto faz parte da frente da carta até
+  o 第3章 (como no scan da NXP-003) e some a partir do 第4章 (como na NX-200 do
+  PDF do 第5章). Não é resto de fundo.
+- Entraram **164** cartas: Mission 第1章 31, 第4章 29, 特別任務の章 33, promos 7,
+  NC 5; Cross 第3章 22, 第4章 21, 第5章 1 (NX-SPI), promos 4; Formation
+  promos 10, 疾風クリアカード2 1. Três anúncios casados não têm foto na loja
+  (NM-023, NM-035, NFC-010).
+- **Ficaram sem imagem 221**, que o Suruga-ya não anuncia ou anuncia sem foto.
+  Entre elas, todas as フォーマンセルシート (NFF), as do McDonald's (NX-MAC), as
+  das ポケットファイルダス e as da Vジャンプカードフェスタ.

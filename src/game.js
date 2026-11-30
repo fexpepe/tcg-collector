@@ -34,7 +34,7 @@
     unionarena: { slug: "unionarena", name: "Union Arena", dataDir: "data/unionarena/" }, // TCGCSV cat. 81 (Bandai, EN; um set por anime)
     narutocg: { slug: "narutocg", name: "Naruto Card Game", dataDir: "data/narutocg/" }, // TCGCSV cat. 93 (Bandai, lançamento mundial 2027; até 11/11/2026, a linha nrt-ncg do naruto)
     naruto: { slug: "naruto", name: "Naruto Card Game", dataDir: "data/naruto/" },   // vintage Bandai 2003–2006 e as linhas dele (Data Carddass, CCG, 疾風伝)
-    hxh: { slug: "hxh", name: "Hunter × Hunter", dataDir: "data/hxh/" },             // vintage Bandai: Miracle Battle (2011–12); Hyper Battle 1999–2001 em curadoria
+    hxh: { slug: "hxh", name: "Hunter × Hunter", dataDir: "data/hxh/" },             // vintage Bandai 1999–2001: só o Carddass Hyper Battle (o Miracle Battle que ele já teve virou o jogo mbc em 2026-10-01)
     dbc: { slug: "dbc", name: "Dragon Ball Carddass", dataDir: "data/dbc/" },       // vintage Bandai 1988–1997 (本弾 e 特別弾)
     // As três séries paralelas do Carddass, jogos próprios desde 2026-11-13
     // (até ali, séries do dbc; os ids dbc-sb…/dbc-va…/dbc-bw… ficaram).
@@ -52,6 +52,8 @@
     hololive: { slug: "hololive", name: "hololive Official Card Game", dataDir: "data/hololive/" }, // TCGCSV cat. 87 (Bushiroad/COVER 2025+, só a edição EN; reimpressão e arte alternativa = cartas próprias)
     shadowverse: { slug: "shadowverse", name: "Shadowverse: Evolve", dataDir: "data/shadowverse/" }, // TCGCSV cat. 73 (Bushiroad/Cygames 2023+, só a edição EN; Premium, SL e Evolved = cartas próprias)
     narutomythos: { slug: "narutomythos", name: "Naruto Mythos TCG", dataDir: "data/narutomythos/" }, // galeria oficial (Cicaboom 2026+, EN; a 2ª edição do Set 1 = set próprio; sem preço)
+    herorush: { slug: "herorush", name: "Marvel Hero Rush", dataDir: "data/herorush/" }, // API do site oficial (marvelherorush.com, 2026+, EN; imagem só pelo espelho: a URL da fonte é assinada e vence; sem preço)
+    ikorr: { slug: "ikorr", name: "Rush of Ikorr", dataDir: "data/ikorr/" }, // TCGCSV cat. 94 (Upper Deck 2025+, EN; o Fracture e o Rapture Foil = versões da carta, não cartas próprias)
     narutokayou: { slug: "narutokayou", name: "Naruto Kayou", dataDir: "data/narutokayou/" }, // kayouofficial.com (Kayou, só a edição em inglês, 2025+; coleção, não jogo de mesa; sem preço)
     vanguard: { slug: "vanguard", name: "Cardfight!! Vanguard", dataDir: "data/vanguard/" }, // TCGCSV cat. 16 (Bushiroad 2011+, as cinco eras, só a edição EN; paralelas = cartas próprias)
     duelmasters: { slug: "duelmasters", name: "Duel Masters", dataDir: "data/duelmasters/" }, // banco oficial da Takara Tomy + preço da Yuyu-tei (o jogo japonês, 2002+; fora da TCGCSV)
@@ -65,8 +67,9 @@
     seiya: { slug: "seiya", name: "Saint Seiya Carddass", dataDir: "data/seiya/" }, // vintage Bandai 1988–2023: Carddass, Saint Paradise e Reborn (animecollection.fr; nome transcrito dos scans)
     seiyatc: { slug: "seiyatc", name: "Saint Seiya Trading Collection", dataDir: "data/seiyatc/" }, // vintage Amada 2000–2003 (sync-saint-seiya.mjs)
     seiyacr: { slug: "seiyacr", name: "Saint Seiya Crusade", dataDir: "data/seiyacr/" }, // vintage Bandai 2012–2014, o TCG do sistema Crusade (sync-saint-seiya.mjs)
+    fma: { slug: "fma", name: "Fullmetal Alchemist Carddass", dataDir: "data/fma/" }, // vintage Bandai 2004–2005: Alchemic Card Battle e as placas da Jumbo Carddass (animecollection.fr; nome transcrito dos scans)
     pcd: { slug: "pcd", name: "Pokémon Carddass", dataDir: "data/pcd/" }, // vintage Bandai 1996–1997: as Partes 1–4 da Carddass com os 151 (checklists impressos + animecollection.fr)
-    // Em preparação (catálogo ainda vazio; tile "Em breve" no hub):
+    // Em preparação (catálogo ainda vazio; sem tile no hub nem endereço em /games):
     jump: { slug: "jump", name: "JUMP", dataDir: "data/jump/" }            // promos curadas (Jump Festa, V-Jump…)
   };
 
@@ -88,7 +91,7 @@
     ["dragon-ball-fusion-world", "dbfw"], ["digimon-card-game", "digimon"], ["union-arena", "unionarena"],
     ["cyberpunk-tcg", "cyberpunk"], ["sorcery-contested-realm", "sorcery"], ["naruto-card-game", "narutocg"],
     ["weiss-schwarz", "weiss"], ["godzilla-card-game", "godzilla"], ["palworld-official-card-game", "palworld"], ["final-fantasy-tcg", "fftcg"], ["grand-archive", "grandarchive"], ["hololive-official-card-game", "hololive"], ["shadowverse-evolve", "shadowverse"], ["cardfight-vanguard", "vanguard"], ["duel-masters", "duelmasters"],
-    ["naruto-mythos-tcg", "narutomythos"], ["naruto-kayou", "narutokayou"], ["dragon-ball-super-card-game", "dbs"],
+    ["naruto-mythos-tcg", "narutomythos"], ["naruto-kayou", "narutokayou"], ["marvel-hero-rush", "herorush"], ["rush-of-ikorr", "ikorr"], ["dragon-ball-super-card-game", "dbs"],
     // Daqui em diante, os VINTAGE (o `vintage` do registro): o PRIMEIRO_VINTAGE
     // abaixo é a posição desta linha, e o teste confere um por um.
     ["gundam-carddass", "gcd"], ["saint-seiya-carddass", "seiya"],
@@ -98,7 +101,7 @@
     ["one-piece-carddass", "onepiece", "opcd", "opcd-"], ["lord-of-the-rings-tcg", "lotr"], ["harry-potter-tcg", "harrypotter"],
     ["dragon-ball-z-ccg", "dbz"], ["saint-seiya-trading-collection", "seiyatc"],
     ["one-piece-card-game-2002", "onepiece", "op2002", "op2002-"],
-    ["naruto-card-game-2002", "naruto"], ["naruto-data-carddass", "naruto", "nrt-dc", "nrt-dc-,nrt-nf-,nrt-nx-"],
+    ["naruto-card-game-2002", "naruto"], ["fullmetal-alchemist-carddass", "fma"], ["naruto-data-carddass", "naruto", "nrt-dc", "nrt-dc-,nrt-nf-,nrt-nx-"],
     ["naruto-ccg", "naruto", "nrt-ccg", "nrt-ccg-"], ["world-of-warcraft-tcg", "wow"],
     ["naruto-shippuden-card-game", "naruto", "nrt-scg", "nrt-scg-"], ["miracle-battle-carddass", "mbc"],
     ["saint-seiya-crusade", "seiyacr"],
@@ -109,7 +112,7 @@
   // Quantos jogos em atividade vêm antes do primeiro vintage na lista acima.
   // É por ele que o menu sabe acender "Vintage", e não "Jogos", na tela de um
   // jogo que saiu de linha (SLEEVU.vintage, lido pelo shared.js).
-  var PRIMEIRO_VINTAGE = 27;
+  var PRIMEIRO_VINTAGE = 29;
   // Linha que virou seção de outra (o LINE_ALIASES do shared.js).
   var LINHA_APELIDO = { "nrt-nf": "nrt-dc", "nrt-nx": "nrt-dc" };
   // Linha que virou JOGO (o LINHAS_VIRARAM_JOGO do functions/_lib/jogos.js): o
@@ -141,6 +144,19 @@
     }
     return urlDoJogo(game, "");
   }
+  // O jogo (ou a linha, ou o set) mora no menu Vintage? A posição do endereço
+  // dele no URL_DOS_JOGOS, a mesma régua do SLEEVU.vintage, mas sem depender
+  // do endereço aberto (a tela do set também abre por ?type=set&setId=). As
+  // grades de cartas abrem na Ordem do set nos vintage e no Preço nos outros
+  // (2026-11-29, src/ordenar.js).
+  function vintageDoEndereco(url) {
+    for (var i = 0; i < URL_DOS_JOGOS.length; i++) {
+      if ("/games/" + URL_DOS_JOGOS[i][0] === url) return i >= PRIMEIRO_VINTAGE;
+    }
+    return false;
+  }
+  function vintageDoJogo(game, linha) { return vintageDoEndereco(urlDoJogo(game, linha || "")); }
+  function vintageDoSet(game, setId) { return vintageDoEndereco(urlDoSet(game, setId)); }
   // /games/<url> aberto: [jogo, linha]. null fora da árvore ou em url que não
   // é do registro (apelido já saiu da borda como 301). Vale também pros níveis
   // de baixo, a tela do set e a da carta (/games/<url>/<set>[/<carta>], desde
@@ -276,11 +292,22 @@
   // então cada visitante via um sufixo diferente na mesma página.
   // Só o carimbo é suprimido: a detecção de jogo segue igual, então o catálogo
   // carrega como antes e a página não muda de comportamento.
+  //
+  // MESMA EXCEÇÃO pras páginas que não mostram jogo nenhum (18/11/2026): quem
+  // abria sleevu.app/login via "/login?game=pokemon" na barra, e o mesmo valia
+  // pra Sobre, FAQ, Ajuda, Privacidade, Termos, Comparar, Ajustes, Novidades,
+  // Lançamentos, blog, admin e parceiro. Nenhuma delas lê o jogo da sessão (só
+  // o cabeçalho lê, e ele segue lendo: a detecção não muda), então o sufixo
+  // era só sujeira no link copiado. A 404 não tem caminho fixo (responde em
+  // qualquer endereço que não existe), por isso ela se marca no próprio <html>
+  // com data-sem-jogo.
+  var SEM_CARIMBO = /^\/(users|blog|admin)\/|^\/(login|about|faq|help|privacy|terms|comparar|settings|novidades|lancamentos|blog|blog-post|blog-editor|admin|parceiro)(\.html)?\/?$/i;
   function stampGame(slug) {
     try {
       var url = new URL(location.href);
       if (url.searchParams.get("game")) return;
-      if (/^\/users\//i.test(url.pathname)) return;
+      if (SEM_CARIMBO.test(url.pathname)) return;
+      if (document.documentElement.hasAttribute("data-sem-jogo")) return;
       url.searchParams.set("game", slug);
       history.replaceState(history.state, "", url);
     } catch (e) { /* history bloqueado: segue sem carimbar */ }
@@ -290,40 +317,8 @@
   var cfg = (GAME_SLUGS.indexOf(game) >= 0 && GAMES[game]) || GAMES.pokemon;
   document.documentElement.setAttribute("data-game", cfg.slug);
 
-  // Handshake do CDN de imagem ADIANTADO. O <head> das páginas é o mesmo pra
-  // todos os jogos, então ele só consegue pré-conectar os dois hosts do Pokémon
-  // e do TCGplayer — quem abre Magic ou Lorcana descobre o host da imagem só
-  // quando a primeira carta é desenhada, e paga DNS + TCP + TLS inteiros dentro
-  // do caminho do LCP. Aqui o jogo já é conhecido (isto roda síncrono no head,
-  // antes do CSS), então dá pra abrir a conexão junto com o resto.
-  // Só os hosts que NÃO estão no HTML: tcgdex e tcgplayer-cdn já têm a tag.
-  // Todos estão no img-src/connect-src da CSP (ver _headers).
-  var IMG_HOST = {
-    magic: ["https://cards.scryfall.io", "https://svgs.scryfall.io"],
-    lorcana: ["https://cards.lorcast.io"],
-    naruto: ["https://wsrv.nl"],
-    hxh: ["https://wsrv.nl"],
-    lotr: ["https://wsrv.nl"],
-    dbz: ["https://wsrv.nl"],
-    cdm: ["https://wsrv.nl"],
-    gcd: ["https://wsrv.nl"],
-    dbc: ["https://wsrv.nl"],
-    dbsb: ["https://wsrv.nl"],
-    dbva: ["https://wsrv.nl"],
-    dbbw: ["https://wsrv.nl"],
-    harrypotter: ["https://wsrv.nl"]
-  };
-  // SEM crossorigin, igual às tags que já existem no HTML: na PRIMEIRA visita —
-  // a única em que o handshake pesa — o service worker ainda não controla a
-  // página (ele só é registrado no evento load), então as imagens saem pelo
-  // <img> comum, que não é CORS. Marcar `anonymous` aqui prepararia um pool de
-  // conexão que essa requisição não reusaria, e o TLS sairia duas vezes.
-  (IMG_HOST[cfg.slug] || []).forEach(function (host) {
-    var l = document.createElement("link");
-    l.rel = "preconnect";
-    l.href = host;
-    (document.head || document.documentElement).appendChild(l);
-  });
+  // (O handshake do CDN de imagem mora mais abaixo, depois do IMG_MIRROR_HOSTS:
+  // ele precisa saber quais hosts o espelho já cobre.)
 
   // Hosts de DADO das páginas com dinheiro/coleção: o câmbio (awesomeapi, que o
   // primeiro render espera) e o Supabase (a carga /api/collection e o pull do
@@ -407,6 +402,47 @@
   var IMG_MIRROR_HOSTS = []; /* SLEEVU_IMG_MIRROR */
   var IMG_MIRROR_GEN = {}; /* SLEEVU_IMG_MIRROR_GEN */
   var IMG_MIRROR_450 = []; /* SLEEVU_IMG_MIRROR_450 */
+
+  // Handshake do CDN de imagem ADIANTADO, só pra ORIGEM que o espelho ainda não
+  // cobre. Quem abre um jogo descobre o host da imagem só quando a primeira
+  // carta é desenhada, e paga DNS + TCP + TLS inteiros dentro do caminho do
+  // LCP; aqui o jogo já é conhecido (isto roda síncrono no head, antes do CSS).
+  //
+  // 2026-11-22: as dicas eram de ANTES do espelho. O HTML pré-conectava em
+  // tcgdex e tcgplayer-cdn e esta tabela em Scryfall, Lorcast e wsrv.nl, mas
+  // em produção os seis hosts de carta já saem de img.sleevu.app (a origem
+  // virou só a reserva da cadeia de fallback). Resultado medido no pouso frio
+  // da carta em 4G lento: a imagem pedida aos 4,2 s só chegava aos 7,3 s, com
+  // o handshake do host certo dentro da conta, e duas conexões abertas à toa.
+  // Agora a tag do HTML aponta pro espelho e isto abre a origem só quando o
+  // host do jogo NÃO está em IMG_MIRROR_HOSTS (dev local, host novo ainda não
+  // espelhado, ou host que saiu da lista porque o espelho ficou incompleto).
+  // Jogo fora da tabela usa os dois hosts que o HTML tinha: TCGdex (Pokémon) e
+  // TCGplayer (os jogos da TCGCSV). Todos estão no img-src/connect-src da CSP
+  // (ver _headers). O svgs.scryfall.io (símbolo de set do Magic) não tem
+  // espelho: segue sempre.
+  var WSRV = ["https://wsrv.nl"];
+  var IMG_HOST = {
+    magic: ["https://cards.scryfall.io", "https://svgs.scryfall.io"],
+    lorcana: ["https://cards.lorcast.io"],
+    naruto: WSRV, hxh: WSRV, lotr: WSRV, dbz: WSRV, cdm: WSRV, fma: WSRV, gcd: WSRV,
+    dbc: WSRV, dbsb: WSRV, dbva: WSRV, dbbw: WSRV, harrypotter: WSRV,
+    // Faltavam (2026-11-22): oito jogos que também só têm imagem pelo wsrv.nl.
+    mbc: WSRV, seiya: WSRV, seiyatc: WSRV, seiyacr: WSRV, duelmasters: WSRV,
+    herorush: WSRV, narutomythos: WSRV, narutokayou: WSRV
+  };
+  // SEM crossorigin, igual à tag do HTML: na PRIMEIRA visita — a única em que o
+  // handshake pesa — o service worker ainda não controla a página (ele só é
+  // registrado no evento load), então as imagens saem pelo <img> comum, que não
+  // é CORS. Marcar `anonymous` aqui prepararia um pool de conexão que essa
+  // requisição não reusaria, e o TLS sairia duas vezes.
+  (IMG_HOST[cfg.slug] || ["https://assets.tcgdex.net", "https://tcgplayer-cdn.tcgplayer.com"]).forEach(function (host) {
+    if (IMG_MIRROR_HOSTS.indexOf(host.slice(8)) >= 0) return; // espelhado: a tag do HTML já abriu img.sleevu.app
+    var l = document.createElement("link");
+    l.rel = "preconnect";
+    l.href = host;
+    (document.head || document.documentElement).appendChild(l);
+  });
 
   // dataset declarado -> arquivo real (depende do modo). set-id-map e os
   // pokemon-* não são mesclados, então são o mesmo arquivo nos dois modos.
@@ -562,6 +598,9 @@
     // da tela de Sets, do hub e do "compartilhar" saem daqui.
     urlDoJogo: urlDoJogo,
     urlDoSet: urlDoSet,
+    // O jogo/linha ou o set é vintage (menu Vintage): a ordem padrão da grade.
+    vintageDoJogo: vintageDoJogo,
+    vintageDoSet: vintageDoSet,
     // Origem dos links que saem daqui pra outra pessoa (compartilhar binder,
     // deck, coleção, carta). No site é a própria; no app (Capacitor) a página
     // roda em capacitor://localhost ou https://localhost, e o link copiado

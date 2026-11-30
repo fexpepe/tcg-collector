@@ -123,6 +123,26 @@ Duas regras de projeto:
   (inclusive o 503 de "API desligada") como sinal pra cair no caminho estático de
   sempre. Por isso a função pode existir em produção antes do banco.
 
+**Cópia no aparelho (2026-11-27).** A resposta do `POST /api/collection` é
+`no-store`, e as telas com as cartas da pessoa a pediam de novo a cada abertura,
+com a tela em esqueleto até ela chegar (0,5 a 1,0 s no desktop, cerca de 2 s num
+celular lento, medido em produção com 1.464 cartas). Coleção, Painel, Explorar,
+Portfólio, Desejos, Badges e os preços dos Fichários passam pelo
+`src/colecao-guardada.js`: a última resposta fica no Cache Storage
+(`tcg-colecao-v1`, que o `sw.js` mantém entre deploys e o "apagar conta e dados"
+apaga), pinta na hora e a rede confere por trás. A cópia vai pra tela marcada
+`guardado` e `parcial`: quem grava o ponto do dia do patrimônio ou republica o
+perfil público espera a resposta da rede. Se ela vier igual à cópia, a página não
+redesenha nada.
+
+São quatro cópias, uma por nome: `colecao` (possuídas + as que estão em slab:
+Coleção, Painel, Badges), `desejos` (as de cima + as desejadas: Portfólio, Lista
+de Desejos), `explorar` (as mais vistas) e `fichario` (o último fichário
+aberto). **Tela que divide um nome tem de fazer o mesmo pedido** (por isso Badges
+e Desejos usam o `collectionLoadIds`): com pedidos diferentes, cada tela pinta
+só um pedaço da cópia da outra e a regrava a cada abertura. Troca, Blog, Sleeves
+e o editor dos Fichários seguem só pela rede.
+
 O D1 é criado e carregado pelo próprio deploy (`build-d1.mjs` + `deploy-d1.mjs`)
 a partir do **mesmo** catálogo do site. Sem permissão de D1 no token, o passo
 explica o que falta e sai com sucesso.
@@ -211,6 +231,11 @@ do parâmetro `url`.
   US$ 0,015/GB depois), saída de dados grátis, leituras quase todas no cache
   da Cloudflare. A geração 2 soma outro tanto (~50 GB, o popup ficou maior):
   a geração 1 fica no bucket, sem uso depois da troca, até alguém limpar.
+- **robots.txt do img.sleevu.app (16/11/2026):** o objeto `robots.txt` na raiz
+  do bucket, gravado pelo job no começo de toda rodada (só quando o texto muda;
+  `scripts/lib/robots-espelho.mjs`): buscador indexa a imagem, treino e
+  resposta de IA não, porque as imagens são de terceiros. A política inteira
+  está no `docs/SEO.md`, "Política de robôs e de uso".
 - **Ainda na origem:** as páginas pré-renderizadas (`/set/`, `/card/`,
   `/artist/`) — são HTML estático sem a cadeia de fallback do app, então
   apontá-las pro espelho exige um tratamento de erro próprio. Fica pra depois.
@@ -228,7 +253,8 @@ PokemonPriceTracker (preços JP e graded, por crédito) e AwesomeAPI (câmbio).
 
 **MYP (Brasil) — pendente do token.** `scripts/sync-myp.mjs` já lê
 `MYP_API_TOKEN` e pagina `/{jogo}/precos`; o front já lê `TCG_PRICING.b` e mostra
-a linha "Brasil · MYP", com o BR tendo prioridade no valor. O passo do deploy é
+a linha "Brasil · MYP", com o BR tendo prioridade no valor em real (em dólar e
+euro vale o mercado internacional e o MYP é reserva, desde 28/11/2026). O passo do deploy é
 no-op enquanto o secret não existir. O que falta está no [ROADMAP](../ROADMAP.md).
 
 ---
@@ -353,6 +379,17 @@ no contrato:
   Audiência (mapa-múndi do `src/admin-mundo.js`, gerado pelo
   `scripts/build-mapa-mundo.mjs`) e em Técnico › Medição. Sem histórico: o
   país existe a partir do dia em que a migração entra.
+- **Post do blog (`20261121a`).** O `path` de `/blog` e de `/blog/<post>` é o
+  mesmo `blog`. Desde 2026-11-21 o `mandaEvento` põe `props.bp` em todo
+  evento numa página de post: o que vem depois de `/blog/` no endereço
+  (`"<post>"`, ou `"<idioma>/<post>"` na tradução). Vai no pageview, no
+  `page_time` (o tempo de leitura por post) e no `card_added` e
+  `store_click` feitos no post; o erro de JS fica sem. O guard não muda. A
+  `admin_blog(days)` tira a barra do fim e o prefixo de idioma, casa com o
+  `slug` de um post publicado (o resto fica de fora) e devolve os números
+  por post, por tipo (categoria, jogo, assunto) e por origem da visita —
+  lida em Conteúdo › Blog. Sem histórico de antes do deploy. Ver
+  `docs/BLOG.md`, "Quem lê o quê".
 - **Linha da página (`20261112b`).** O `game` de um evento junta as linhas
   da marca (o `naruto` é o Card Game 2002~2006, o Data Carddass, o CCG e o
   Shippuden; o `onepiece`, o jogo de hoje, o Carddass e o Card Game 2002).
@@ -441,6 +478,10 @@ teste de deliverability — está em
 
 Pendência: o template de `magic-link.html` está colado no **Confirm signup**, mas
 não na aba **Magic Link** — quem já tem conta ainda recebe o padrão em inglês.
+O modelo agora tem pt, en e es num arquivo só e escolhe pelo `user_metadata.lang`
+(o site grava no pedido do link e, pra quem já tem conta, com a sessão aberta —
+`gravaIdiomaDoEmail` no `shared.js`); o que colar em cada aba e no assunto está
+no README da pasta.
 
 Armadilha conhecida: endereço `@example.com` é **recusado pelo Resend** e vira um
 `500 Error sending confirmation email`, que parece SMTP quebrado e não é. Testar

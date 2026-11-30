@@ -128,6 +128,7 @@ jobs:
             data/seiya/sets
             data/seiyatc/sets
             data/seiyacr/sets
+            data/fma/sets
             data/pcd/sets
             data/narutoboruto/sets
             data/narutotc/sets
@@ -143,6 +144,8 @@ jobs:
             data/dbs/sets
             data/narutomythos/sets
             data/narutokayou/sets
+            data/herorush/sets
+            data/ikorr/sets
             data/jump/sets
             data/magic/cards.js
             data/magic/indexes.js
@@ -169,7 +172,7 @@ jobs:
           faltando=""
           # data/dbc/, data/swu/, data/cyberpunk/, data/wow/, data/lotr/,
           # data/sorcery/, data/harrypotter/, data/weiss/, data/mbc/, data/dbz/ e
-          # data/cdm/, data/gcd/, data/gw/, data/narutocg/, data/godzilla/, data/palworld/, data/fftcg/, data/vanguard/, data/grandarchive/, data/hololive/, data/duelmasters/, data/shadowverse/, data/dbs/, data/seiya/, data/seiyatc/, data/seiyacr/ e data/pcd/: jogos novos (2026-09-24 a 2026-11-16);
+          # data/cdm/, data/gcd/, data/gw/, data/narutocg/, data/godzilla/, data/palworld/, data/fftcg/, data/vanguard/, data/grandarchive/, data/hololive/, data/duelmasters/, data/shadowverse/, data/dbs/, data/seiya/, data/seiyatc/, data/seiyacr/, data/fma/, data/ikorr/ e data/pcd/: jogos novos (2026-09-24 a 2026-11-29);
           # data/dbsb/, data/dbva/ e data/dbbw/ (2026-11-13), as séries do dbc que viraram jogo. Enquanto o cache
           # for de antes deles, o build rápido publicaria o tile do hub sem
           # catálogo nenhum atrás.
@@ -191,6 +194,7 @@ jobs:
                    data/seiya/manifest.generated.js \
                    data/seiyatc/manifest.generated.js \
                    data/seiyacr/manifest.generated.js \
+                   data/fma/manifest.generated.js \
                    data/pcd/manifest.generated.js \
                    data/narutoboruto/manifest.generated.js                    data/narutotc/manifest.generated.js \
                    data/narutocg/manifest.generated.js \
@@ -200,6 +204,8 @@ jobs:
                    data/vanguard/manifest.generated.js \
                    data/narutomythos/manifest.generated.js \
                    data/narutokayou/manifest.generated.js \
+                   data/herorush/manifest.generated.js \
+                   data/ikorr/manifest.generated.js \
                    data/grandarchive/manifest.generated.js \
                    data/hololive/manifest.generated.js \
                    data/duelmasters/manifest.generated.js \
@@ -704,6 +710,18 @@ jobs:
         if: env.RODA_SYNC == 'true'
         run: node scripts/sync-price-history.mjs data/shadowverse
 
+      # Rush of Ikorr (TCGCSV cat. 94, Upper Deck 2025+). Padrao Sorcery: o
+      # Fracture Foil e o Rapture Foil sao produtos proprios no TCGplayer, sem
+      # foto, e o sync os junta na carta como versoes, com o preco de cada uma
+      # no `v`; setId fixo pelo codigo impresso; sem logo de set.
+      - name: Sincroniza catálogo do Rush of Ikorr (TCGCSV)
+        if: env.RODA_SYNC == 'true'
+        run: node scripts/sync-ikorr.mjs || echo "sync-ikorr falhou; mantém o catalogo versionado"
+
+      - name: Snapshot de preços (histórico Rush of Ikorr)
+        if: env.RODA_SYNC == 'true'
+        run: node scripts/sync-price-history.mjs data/ikorr
+
       # Cardfight!! Vanguard (TCGCSV cat. 16, Bushiroad 2011+; as cinco eras,
       # so a edicao inglesa). Padrao Weiss: paralela = carta propria, setId do
       # codigo impresso que abre o nome do grupo; sem logo de set.
@@ -742,6 +760,15 @@ jobs:
       # DESLIGADO desde 14/11/2026 (PRECO_LIGADO no sync; os termos da Yuyu-tei
       # proíbem republicar sem autorização). Volta junto quando religar.
 
+      # Marvel Hero Rush (2026+): a API publica do site oficial (lista de cartas
+      # e de produtos). Id pelo numero e pela raridade impressos. A imagem da
+      # fonte e assinada e vence em um dia: o catalogo guarda a chave e a
+      # imagem vem so do espelho (mirror-images.yml). Sem preco: o TCGplayer
+      # nao tem o jogo, entao nao ha passo de historico.
+      - name: Sincroniza catálogo do Marvel Hero Rush (API do site oficial)
+        if: env.RODA_SYNC == 'true'
+        run: node scripts/sync-herorush.mjs || echo "sync-herorush falhou; mantém o catalogo versionado"
+
       # NARUTO Mythos TCG (Cicaboom, 2026+): a galeria oficial do jogo, um JSON
       # publico que o site dela le. Id pelo SKU oficial; a 2a edicao do Set 1
       # vira set a parte e as cartas de torneio, "<set> Promos". Sem preco: o
@@ -779,12 +806,15 @@ jobs:
 
       # NARUTO CARD GAME novo (o jogo narutocg, em data/narutocg/; até
       # 11/11/2026 a linha nrt-ncg- do Naruto): curadoria + TCGCSV categoria 93
-      # (existe desde 16/09/2026) quando a variável do repositório
-      # NARUTO_TCGCSV_CATEGORY está ligada. Sem ela, regrava só a curadoria e
-      # mantém congelado o que já foi publicado, com o preço versionado. TIRA
-      # do catálogo do Naruto as cartas nrt-ncg- que moravam lá -- por isso
-      # roda ANTES dos syncs do Naruto, que não as preservam mais.
-      - name: Sincroniza catálogo do Naruto Card Game (TCGCSV, se configurado)
+      # (existe desde 16/09/2026), que é o padrão do próprio sync desde
+      # 22/11/2026. A variável do repositório NARUTO_TCGCSV_CATEGORY é
+      # opcional: troca a categoria, e "0" desliga a fonte (aí regrava só a
+      # curadoria e mantém congelado o que já foi publicado, com o preço
+      # versionado). Enquanto a fonte dependeu de a variável existir, ela nunca
+      # foi criada e o preço ficou 50 dias parado. TIRA do catálogo do Naruto
+      # as cartas nrt-ncg- que moravam lá -- por isso roda ANTES dos syncs do
+      # Naruto, que não as preservam mais.
+      - name: Sincroniza catálogo do Naruto Card Game (TCGCSV)
         if: env.RODA_SYNC == 'true'
         run: node scripts/sync-naruto.mjs || echo "sync-naruto falhou; mantém o catalogo versionado"
         env:
@@ -893,6 +923,20 @@ jobs:
         if: env.RODA_SYNC != 'true'
         run: node scripts/sync-saint-seiya.mjs --no-fetch || echo "sync-saint-seiya --no-fetch falhou; segue com o catalogo do cache"
 
+      # Fullmetal Alchemist Carddass (Bandai 2004-2005): o jogo vintage fma, o
+      # card game ALCHEMIC CARD BATTLE (FILE.1 a 4) e as placas da Jumbo
+      # Carddass. Numero, raridade e scan pelo animecollection.fr (snapshot
+      # versionado em data/vintage/fma-carddass.json, nao regride, ids fixos);
+      # o nome foi transcrito dos scans (scripts/data/fma-nomes.json). Sem preco.
+      # O Carddass Masters do FMA sai no passo do Carddass Masters.
+      - name: Catalogo vintage Fullmetal Alchemist Carddass
+        if: env.RODA_SYNC == 'true'
+        run: node scripts/sync-fma.mjs || echo "sync-fma falhou; segue com o snapshot versionado"
+
+      # O mesmo jogo no build RAPIDO (push), sem rede (a licao do dbc, PR #215).
+      - name: Catalogo vintage Fullmetal Alchemist Carddass (build rapido, sem rede)
+        if: env.RODA_SYNC != 'true'
+        run: node scripts/sync-fma.mjs --no-fetch || echo "sync-fma --no-fetch falhou; segue com o catalogo do cache"
       # Pokemon Carddass (Bandai, 1996-1997): o jogo vintage pcd, as Partes 1-4.
       # Quais Pokemon cada parte tem e o nome japones vem dos checklists
       # impressos (scripts/data/pokemon-carddass.json, sem rede); numero,
@@ -1200,6 +1244,7 @@ jobs:
             data/seiya/sets
             data/seiyatc/sets
             data/seiyacr/sets
+            data/fma/sets
             data/pcd/sets
             data/narutoboruto/sets
             data/narutotc/sets
@@ -1215,6 +1260,8 @@ jobs:
             data/dbs/sets
             data/narutomythos/sets
             data/narutokayou/sets
+            data/herorush/sets
+            data/ikorr/sets
             data/jump/sets
             data/magic/cards.js
             data/magic/indexes.js

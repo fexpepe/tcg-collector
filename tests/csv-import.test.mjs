@@ -99,6 +99,9 @@ test("mapCsvGame: os 13 jogos, nas grafias do Collectr/TCGplayer", () => {
   assert.equal(api.mapCsvGame("Naruto Card Game"), "narutocg"); // a linha do TCGplayer, que só tem o de 2027
   // Jogos próprios desde 2026-11-12: a Kayou (como o Collectr escreve) e o Mythos.
   assert.equal(api.mapCsvGame("Naruto Kayou"), "narutokayou");
+  assert.equal(api.mapCsvGame("Marvel Hero Rush"), "herorush");
+  assert.equal(api.mapCsvGame("Marvel HeroRush"), "herorush");
+  assert.equal(api.mapCsvGame("Rush of Ikorr"), "ikorr");
   assert.equal(api.mapCsvGame("Naruto Mythos TCG"), "narutomythos");
   assert.equal(api.mapCsvGame("Naruto"), "naruto");
   // Categoria do TCGplayer: "Palworld OFFICIAL CARD GAME".
@@ -127,6 +130,11 @@ test("mapCsvGame: os 13 jogos, nas grafias do Collectr/TCGplayer", () => {
   // Os outros dois jogos de Saint Seiya vencem o genérico.
   assert.equal(api.mapCsvGame("Saint Seiya Crusade"), "seiyacr");
   assert.equal(api.mapCsvGame("Saint Seiya Trading Collection"), "seiyatc");
+  // Fullmetal Alchemist Carddass (2004–2005); o set do FMA do Union Arena
+  // segue no Union Arena.
+  assert.equal(api.mapCsvGame("Fullmetal Alchemist Carddass"), "fma");
+  assert.equal(api.mapCsvGame("Fullmetal Alchemist Alchemic Card Battle"), "fma");
+  assert.equal(api.mapCsvGame("Union Arena Fullmetal Alchemist"), "unionarena");
   // Pokémon Carddass vence o "pok" genérico (o Pokémon TCG), com e sem acento.
   assert.equal(api.mapCsvGame("Pokémon Carddass"), "pcd");
   assert.equal(api.mapCsvGame("Pokemon Carddass"), "pcd");
