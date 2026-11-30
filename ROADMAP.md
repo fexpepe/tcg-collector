@@ -474,13 +474,13 @@ idiomas — e o realce dourado de 100% nos cards de set/artista.)
   diante): ainda à venda, sem regras de jogo e sem checklist com nome, fica de
   fora do vintage.
 - **Pokémon Carddass (`pcd`)**: jogo vintage desde 2026-11-16, com as Partes
-  1–4 (1996–97): 462 cartas em 4 sets. Faltam: (1) **imagem e raridade das
-  Partes 1 e 2** (309 cartas): os scans só existem no Bulbagarden Archives,
-  que devolve o desafio do Cloudflare ao Node (403; o curl passa, mas fonte
-  que recusa acesso automatizado não entra no sync, contrato 4), e nenhuma
-  fonte acessível diz quais são as 6 prismas de cada cor. Saídas: o Fernando
-  liberar o Archives (pelo espelho R2, que já tem o host) ou imagem curada em
-  `assets/cards/pcd/`; (2) **a série do anime** (アニメコレクション, 1998–2000:
+  1–4 (1996–97): 462 cartas em 4 sets, todas com imagem e raridade desde
+  2026-11-29 (Partes 1 e 2 pelo PokeBoon e as prismas pelo Carddass Census).
+  Faltam: (1) **scan maior das Partes 1 e 2**: os do PokeBoon têm 210×300 e
+  marca d'água. Os maiores estão no Bulbagarden Archives, que devolve o
+  desafio do Cloudflare ao Node (contrato 4); baixados à mão, o
+  `scripts/importa-scans-pcd.mjs` põe por cima como imagem curada;
+  (2) **a série do anime** (アニメコレクション, 1998–2000:
   8 partes de 45 em 1998–99 e o 金・銀編 em 2000, mais EX e MOVIE), que era o
   pedido original: nenhuma fonte acessível tem a lista carta a carta nem as
   imagens (o PriceCharting tem a lista mas devolve o desafio do Cloudflare, o

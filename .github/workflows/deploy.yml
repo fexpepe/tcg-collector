@@ -940,8 +940,9 @@ jobs:
       # Pokemon Carddass (Bandai, 1996-1997): o jogo vintage pcd, as Partes 1-4.
       # Quais Pokemon cada parte tem e o nome japones vem dos checklists
       # impressos (scripts/data/pokemon-carddass.json, sem rede); numero,
-      # raridade e scan das Partes 3-4 pelo animecollection.fr (snapshot
-      # versionado em data/vintage/pokemon-carddass.json, nao regride). Sem preco.
+      # raridade e scan das Partes 3-4 pelo animecollection.fr e scan das
+      # Partes 1-2 pelo PokeBoon (snapshots versionados em data/vintage/, nao
+      # regridem). Sem preco.
       - name: Catalogo vintage Pokemon Carddass
         if: env.RODA_SYNC == 'true'
         run: node scripts/sync-pokemon-carddass.mjs || echo "sync-pokemon-carddass falhou; segue com o snapshot versionado"

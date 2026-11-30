@@ -495,9 +495,10 @@
     // Fullmetal Alchemist Carddass (22/11/2026): a escada do Alchemic Card
     // Battle como o animecollection a marca (as placas usam Common e Rare).
     fma: ["Common", "Uncommon", "Rare", "Super Rare"],
-    // Pokémon Carddass (16/11/2026): só as Partes 3 e 4 têm raridade (a do
-    // animecollection): Normal, as 16 prismas, a Mew de metal (holografia
-    // arco-íris) e as duas SPECIAL CARDDASS.
+    // Pokémon Carddass: Normal e Prism nas quatro partes (as 12 prismas das
+    // Partes 1 e 2 pelo Carddass Census, 29/11/2026; as 16 das 3 e 4 pelo
+    // animecollection), a Mew de metal (holografia arco-íris) e as duas
+    // SPECIAL CARDDASS.
     pcd: ["Normal", "Prism", "Metal", "Promo"],
     // Grand Archive TCG (13/11/2026): a escada do booster, a promo e por fim
     // as de colecionador (CSR, CUR, CPR), na ordem em que o Index oficial as

@@ -85,6 +85,8 @@
   "fontes": [
     { "nome": { "pt": "Bulbapedia, Pokémon Carddass Part 1 & 2", "en": "Bulbapedia, Pokémon Carddass Part 1 & 2", "es": "Bulbapedia, Pokémon Carddass Part 1 & 2" }, "url": "https://bulbapedia.bulbagarden.net/wiki/Pok%C3%A9mon_Carddass_Part_1_%26_2" },
     { "nome": { "pt": "Bulbapedia, Pokémon Carddass Part 3 & 4", "en": "Bulbapedia, Pokémon Carddass Part 3 & 4", "es": "Bulbapedia, Pokémon Carddass Part 3 & 4" }, "url": "https://bulbapedia.bulbagarden.net/wiki/Pok%C3%A9mon_Carddass_Part_3_%26_4" },
-    { "nome": { "pt": "Bulbapedia, cartas Carddass de Pokémon da Bandai", "en": "Bulbapedia, Bandai Pokémon Carddass Cards", "es": "Bulbapedia, cartas Carddass de Pokémon de Bandai" }, "url": "https://bulbapedia.bulbagarden.net/wiki/Bandai_Pok%C3%A9mon_Carddass_Cards" }
+    { "nome": { "pt": "Bulbapedia, cartas Carddass de Pokémon da Bandai", "en": "Bulbapedia, Bandai Pokémon Carddass Cards", "es": "Bulbapedia, cartas Carddass de Pokémon de Bandai" }, "url": "https://bulbapedia.bulbagarden.net/wiki/Bandai_Pok%C3%A9mon_Carddass_Cards" },
+    { "nome": { "pt": "PokeBoon, todas as cartas das Partes 1 e 2", "en": "PokeBoon, every card of Parts 1 and 2", "es": "PokeBoon, todas las cartas de las Partes 1 y 2" }, "url": "https://pokeboon.com/all-of-the-bandai-pokemon-carddass-part-1-and-part-2-its-one-of-oldest-pokemon-card/" },
+    { "nome": { "pt": "Carddass Census, o set de 1996 carta a carta", "en": "Carddass Census, the 1996 set card by card", "es": "Carddass Census, el set de 1996 carta por carta" }, "url": "https://www.bandaicarddassvending.com/blog/1996-pokemon-carddass-vending-set" }
   ]
 }

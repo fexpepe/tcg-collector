@@ -10,6 +10,11 @@
 // mesmo pé de qualquer outra imagem de carta do site. Decisão do Fernando em
 // 2026-11-16.
 //
+// Desde 2026-11-29 as 309 cartas já têm imagem pelo sync (os scans do
+// PokeBoon, 210×300 e com marca d'água). Este importador fica pra TROCAR
+// esses pelos do Archives, maiores: a imagem curada passa na frente, carta a
+// carta. "Falta", na lista que ele escreve, quer dizer "sem scan do Archives".
+//
 // O que faz:
 //   1. procura na pasta (padrão: a Downloads do usuário) os arquivos com o
 //      nome que o Archives dá, "Bandai_-_Carddass_-_red_25.jpg" (ou com
