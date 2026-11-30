@@ -5312,7 +5312,8 @@
   // — só pros hosts que o deploy declarou COMPLETOS (window.SLEEVU
   // .imgMirrorHosts). O host de origem fica no caminho de propósito: os
   // indexOf() acima seguem reconhecendo a fonte. No wsrv.nl (vintage) a URL é
-  // toda query e a base sai do parâmetro url. A origem continua na cadeia de
+  // toda query e a base sai do parâmetro url (mais o recorte cx/cy/cw/ch da
+  // carta na grade, no pcda: 9 cartas por imagem). A origem continua na cadeia de
   // fallback logo atrás do espelho — carta nova de hoje, ainda não espelhada,
   // cai nela sem ninguém perceber. Mesma regra de scripts/lib/img-mirror.mjs
   // (o teste trava as duas). Geração > 1 (.imgMirrorGen) = chave com sufixo
@@ -5326,7 +5327,8 @@
     if (m[1] === "wsrv.nl") {
       const q = /[?&]url=([^&]+)/.exec(u);
       if (!q) return "";
-      base = encodeURI("wsrv.nl/" + decodeURIComponent(q[1]).replace(/^https?:\/\//, ""));
+      const c = /[?&]cx=(\d+)&cy=(\d+)&cw=(\d+)&ch=(\d+)/.exec(u);
+      base = encodeURI("wsrv.nl/" + decodeURIComponent(q[1]).replace(/^https?:\/\//, "") + (c ? "/c" + c.slice(1).join() : ""));
     }
     const g = (S.imgMirrorGen || {})[m[1]];
     return "https://img.sleevu.app/" + base + "@" + w + (g > 1 ? ".g" + g : "") + ".webp";

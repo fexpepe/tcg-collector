@@ -29,6 +29,10 @@ const LORCAST = "https://cards.lorcast.io/card/digital/large/crd_x.avif";
 const SCRY = "https://cards.scryfall.io/normal/front/7/a/7a5cd03c.jpg?1783943085";
 const WSRV = "https://wsrv.nl/?url=static.wikia.nocookie.net%2Fhunterxhunter%2Fimages%2Fb%2Fbe%2FHyper_battle_part_1_card_c01.png&w=440&output=webp";
 const WSRV_WE = "https://wsrv.nl/?url=www.tv-tokyo.co.jp%2Fanime%2Fnaruto2002%2Fgoods%2Fcardimg%2Fa%20b.jpg&w=440&we&output=webp";
+// Carta recortada de uma grade (pcda, 2026-11-30): mesma origem, outro retângulo.
+const GRADE = "https%3A%2F%2Fcdn-ak.f.st-hatena.com%2Fimages%2Ffotolife%2Fc%2Fcotoli_piyohiko%2F20240321%2F20240321042333.jpg";
+const WSRV_CORTE = `https://wsrv.nl/?url=${GRADE}&cx=10&cy=12&cw=215&ch=313&precrop&output=webp`;
+const WSRV_CORTE2 = `https://wsrv.nl/?url=${GRADE}&cx=243&cy=12&cw=214&ch=312&precrop&output=webp`;
 
 test("matriz: a melhor imagem que cada fonte publica", () => {
   // high.png, sem perdas: o high.webp já vem comprimido pela TCGdex e o job
@@ -65,6 +69,20 @@ test("chave = host + caminho do catálogo @largura; no wsrv a base vem da query;
   assert.equal(chaveBase("https://wsrv.nl/?w=440&output=webp"), "");
 });
 
+test("wsrv com recorte (pcda): cada carta da grade tem chave própria, e a matriz recorta ANTES de reduzir", () => {
+  assert.equal(chaveBase(WSRV_CORTE), "wsrv.nl/cdn-ak.f.st-hatena.com/images/fotolife/c/cotoli_piyohiko/20240321/20240321042333.jpg/c10,12,215,313");
+  assert.notEqual(chaveBase(WSRV_CORTE), chaveBase(WSRV_CORTE2));
+  assert.equal(chaveDe(WSRV_CORTE, 300, 2), "wsrv.nl/cdn-ak.f.st-hatena.com/images/fotolife/c/cotoli_piyohiko/20240321/20240321042333.jpg/c10,12,215,313@300.g2.webp");
+  // sem o precrop o wsrv recorta a imagem já reduzida a 1000 px (medido em 30/11/2026)
+  assert.equal(matrizDe(WSRV_CORTE), `https://wsrv.nl/?url=${GRADE}&cx=10&cy=12&cw=215&ch=313&precrop&w=1000&output=webp`);
+  // URL sem recorte segue com a chave e a matriz de sempre
+  assert.equal(matrizDe(WSRV), "https://wsrv.nl/?url=static.wikia.nocookie.net%2Fhunterxhunter%2Fimages%2Fb%2Fbe%2FHyper_battle_part_1_card_c01.png&w=1000&output=webp");
+  sb.SLEEVU = { imgMirrorHosts: ["wsrv.nl"] };
+  assert.equal(mirrorImg(WSRV_CORTE, 600), `${ESPELHO}wsrv.nl/cdn-ak.f.st-hatena.com/images/fotolife/c/cotoli_piyohiko/20240321/20240321042333.jpg/c10,12,215,313@600.webp`);
+  assert.equal(mirrorImg(WSRV_CORTE, 600), urlEspelho(WSRV_CORTE, ["wsrv.nl"], 600));
+  delete sb.SLEEVU;
+});
+
 test("URL espelhada: só host COMPLETO — igual no build e no cliente", () => {
   const casos = [
     [TCGDEX, ["assets.tcgdex.net"], 300, `${ESPELHO}assets.tcgdex.net/en/base/base1/4/high.png@300.webp`],
@@ -96,7 +114,7 @@ test("URL espelhada na borda = a do build = a do cliente (host comum, wsrv.nl, g
   const fonte = readFileSync(new URL("../functions/_lib/img-espelho.js", import.meta.url), "utf8");
   const geracoes = { "assets.tcgdex.net": 3, "wsrv.nl": 2 };
   const casos = [
-    [TCGDEX, 300], [TCGDEX, 1000], [TCGP, 300], [SCRY, 600], [WSRV, 300], [WSRV_WE, 600],
+    [TCGDEX, 300], [TCGDEX, 1000], [TCGP, 300], [SCRY, 600], [WSRV, 300], [WSRV_WE, 600], [WSRV_CORTE, 300], [WSRV_CORTE2, 1000],
     [LORCAST, 300], ["https://images.pokemontcg.io/base1/4.png", 300],
     ["assets/games/game_pokemon.webp", 300], ["https://wsrv.nl/?w=440&output=webp", 300], ["", 300], [undefined, 300]
   ];
