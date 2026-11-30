@@ -67,6 +67,8 @@ const NOMES_DO_JOGO = {
   // Pokémon Carddass (2026-11-16): o set é a parte ("パート1"), sem a marca
   // (ポケットモンスター, Pokémon) nem o produto (カードダス) na frente.
   pcd: { nomes: ["Pokémon", "Pokemon", "POKEMON", "ポケモン", "ポケットモンスター", "Pocket Monsters", "Carddass", "カードダス"] },
+  // A Anime Collection (2026-11-30) idem, e sem o "アニメコレクション".
+  pcda: { nomes: ["Pokémon", "Pokemon", "POKEMON", "ポケモン", "ポケットモンスター", "Pocket Monsters", "Carddass", "カードダス", "Anime Collection", "アニメコレクション"] },
   // Naruto Boruto Card Game: o grupo do TCGplayer é "NB Tournament Pack
   // Cards"; o set fica sem a sigla do jogo na frente.
   narutoboruto: { nomes: ["Naruto Boruto", "NARUTO BORUTO", "Chrono Clash", "NB "] },
