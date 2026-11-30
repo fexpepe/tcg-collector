@@ -3399,6 +3399,7 @@
     seiyatc: SUBNAV_MIN,
     seiyacr: SUBNAV_MIN,
     pcd: SUBNAV_MIN,
+    pcda: SUBNAV_MIN,
     lotr: SUBNAV_MIN,
     harrypotter: SUBNAV_ARTISTS
   };
@@ -7502,6 +7503,7 @@
     // Pokémon Carddass (16/11/2026): sem TCGplayer e sem loja BR, como os outros
     // Carddass (a Liga e o eBay recusam acesso automatizado: não conferido daqui).
     pcd:       { usText: "pokemon carddass", noTcgplayer: true },
+    pcda:      { usText: "pokemon carddass anime collection", noTcgplayer: true },
     // Naruto Boruto Card Game (conferido em 13/11/2026): no TCGplayer é a linha
     // "chrono-clash-system", que tem as Tournament Pack Cards. Sem loja BR.
     narutoboruto: { tcgLine: "chrono-clash-system", usText: "naruto boruto card game" },
@@ -9160,6 +9162,7 @@
     "seiyatc",
     "seiyacr",
     "pcd",
+    "pcda",
     "narutoboruto",
     "narutotc",
     "fma"
@@ -9235,7 +9238,8 @@
     seiyatc: "#4400cc", // = seiya: mesma IP (Saint Seiya), mesma cor
     seiyacr: "#4400cc", // = seiya: mesma IP (Saint Seiya), mesma cor
     fma: "#b03000",        // vermelho-tijolo, o casaco do Edward (o vermelho puro fica colado no Pokémon); 6.4:1 com branco, a 69 do Pokémon e a 74 do Magic (aprovada pelo Fernando, 2026-11-22)
-    pcd: "#e23030" // = pokemon: mesma IP (Pokémon), mesma cor
+    pcd: "#e23030", // = pokemon: mesma IP (Pokémon), mesma cor
+    pcda: "#e23030" // = pokemon: mesma IP (Pokémon), mesma cor
   };
   // Preto ou branco sobre a cor do jogo — o que der MAIOR contraste de verdade
   // (fórmula WCAG), não um limiar de luminância chutado: com limiar fixo o
@@ -9397,6 +9401,7 @@
     seiyacr: ["sscr-"],                       // Bandai 2012–2014: idem
     fma: ["fma-"],                            // Bandai 2004–2005: idem
     pcd: ["pcd-"],                            // Bandai 1996–1997: idem
+    pcda: ["pcda-"],                          // Bandai 1998–1999: idem
     harrypotter: ["hp-"],                     // Wizards 2001–2002: idem
     naruto: ["nrt-"]                          // Bandai 2003–2013: idem (o NARUTO CARD GAME de 2027, nrt-ncg-, é o jogo narutocg)
   };

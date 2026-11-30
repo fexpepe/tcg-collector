@@ -1,4 +1,8 @@
 -- ============================================================================
+-- NÃO APLICAR (2026-11-30): a 20261130a cobre esta (a lista dela é esta mais
+-- o `pcda`, a Pokémon Carddass Anime Collection). Rodada depois da 20261130a,
+-- esta tiraria o `pcda`. Aplicar só a 20261130a.
+-- ============================================================================
 -- 20261129a. Migração aditiva: libera o slug `pcd` (Pokémon Carddass, Bandai,
 -- 1996–1997, o jogo vintage das Partes 1–4) nas whitelists de jogo do banco.
 -- Aplicar no SQL Editor do Supabase (projeto dlnalopazitfdgnmdguu).

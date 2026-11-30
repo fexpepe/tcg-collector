@@ -12,9 +12,8 @@
 //   p4  パート4 (começo de junho de 1997): arte nova, uma carta por Pokémon
 //       (74 e 77), mais uma SPECIAL CARDDASS em cada (a FILE No.000 e a
 //       CARDDASS, com o checklist da parte no verso): 75 e 78 cartas.
-// A série do anime (アニメコレクション, 1998–2000) é outro produto e fica de
-// fora: nenhuma fonte acessível tem a lista carta a carta nem as imagens
-// (levantamento de 2026-11-16, ver o ROADMAP).
+// A série do anime (アニメコレクション, 1998–2000) é outro produto: é o jogo
+// pcda desde 2026-11-30 (scripts/sync-pokemon-anime-collection.mjs).
 //
 // Fontes:
 //   o que a carta imprime — quais Pokémon cada parte tem e o nome japonês de

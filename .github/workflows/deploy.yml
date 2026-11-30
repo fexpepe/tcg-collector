@@ -130,6 +130,7 @@ jobs:
             data/seiyacr/sets
             data/fma/sets
             data/pcd/sets
+            data/pcda/sets
             data/narutoboruto/sets
             data/narutotc/sets
             data/narutocg/sets
@@ -196,6 +197,7 @@ jobs:
                    data/seiyacr/manifest.generated.js \
                    data/fma/manifest.generated.js \
                    data/pcd/manifest.generated.js \
+                   data/pcda/manifest.generated.js \
                    data/narutoboruto/manifest.generated.js                    data/narutotc/manifest.generated.js \
                    data/narutocg/manifest.generated.js \
                    data/godzilla/manifest.generated.js \
@@ -951,6 +953,20 @@ jobs:
         if: env.RODA_SYNC != 'true'
         run: node scripts/sync-pokemon-carddass.mjs --no-fetch || echo "sync-pokemon-carddass --no-fetch falhou; segue com o catalogo do cache"
 
+      # Pokemon Carddass Anime Collection (Bandai, 1998-1999): o jogo vintage
+      # pcda, as Partes 1-8. Numero, titulo, prisma e o recorte de cada carta
+      # na grade sao curadoria (scripts/data/pokemon-anime-collection.json, sem
+      # rede); as URLs das grades vem do blog do Hatena (cotolipiyohiko),
+      # snapshot versionado em data/vintage/ que nao muda se o blog trocar as
+      # fotos. Sem preco.
+      - name: Catalogo vintage Pokemon Carddass Anime Collection
+        if: env.RODA_SYNC == 'true'
+        run: node scripts/sync-pokemon-anime-collection.mjs || echo "sync-pokemon-anime-collection falhou; segue com o snapshot versionado"
+
+      - name: Catalogo vintage Pokemon Carddass Anime Collection (build rapido, sem rede)
+        if: env.RODA_SYNC != 'true'
+        run: node scripts/sync-pokemon-anime-collection.mjs --no-fetch || echo "sync-pokemon-anime-collection --no-fetch falhou; segue com o catalogo do cache"
+
       # Dragon Ball Carddass (Bandai 1988-1997): o jogo vintage dbc. Lista carta
       # a carta de todas as series pelo dbzcollection.fr (numero, raridade e
       # scan, snapshot em data/vintage/dbc-dbzcollection.json) e o nome do
@@ -1247,6 +1263,7 @@ jobs:
             data/seiyacr/sets
             data/fma/sets
             data/pcd/sets
+            data/pcda/sets
             data/narutoboruto/sets
             data/narutotc/sets
             data/narutocg/sets

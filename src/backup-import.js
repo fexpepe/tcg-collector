@@ -122,6 +122,8 @@
     if (flat.includes("gundamwar") || flat === "gw") return "gw";
     // Pokémon Carddass (Bandai, 1996–97) ANTES do "pok" genérico, que é o
     // Pokémon TCG. O "é" sai no flat ("pokmoncarddass").
+    // A Anime Collection (1998–99) antes da Pokémon Carddass, que é o caso geral.
+    if ((flat.includes("pok") && flat.includes("carddass") && flat.includes("anime")) || flat === "pcda") return "pcda";
     if ((flat.includes("pok") && flat.includes("carddass")) || flat === "pcd") return "pcd";
     // Saint Seiya (Os Cavaleiros do Zodíaco; Knights of the Zodiac nos EUA). O
     // "í" sai no flat, por isso o "zod" sem o resto.
