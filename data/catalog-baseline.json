@@ -159,6 +159,11 @@
   "sets": 4,
   "imgPct": 33
  },
+ "pcda": {
+  "cards": 360,
+  "sets": 8,
+  "imgPct": 100
+ },
  "narutocg": {
   "cards": 2,
   "sets": 1,
