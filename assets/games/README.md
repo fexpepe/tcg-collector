@@ -276,9 +276,9 @@ carrega e esconde o nome em texto (fallback sem erro).
   contorno (#2a5aa8), com 94% da largura do logo (a fonte que mais se lê no
   quadro de 185 px da /vintage, entre Arial Black, Segoe UI Black e Lato
   Black). Passado pelo `normaliza-logo.mjs` (`--vintage`): véu de alfa
-  limpo, 712×320, 43 KB com perda q90, 2,05× no "Sobre" do desktop. Só o
-  logo do jogo: as oito partes seguem com o nome (que diz o filme ou o arco),
-  sem a exceção vintage do `setLogo`.
+  limpo, 712×320, 43 KB com perda q90, 2,05× no "Sobre" do desktop. Vale
+  também como `setLogo` das oito partes (exceção vintage da regra 3 do
+  CATALOGO), a pedido do Fernando.
 - `game_seiya-v2.webp`, `game_seiyatc.webp` e `game_seiyacr.webp` — Saint
   Seiya Carddass, Trading Collection e Crusade (2026-11-15). Fontes enviadas
   pelo Fernando, WebP com alfa: o 聖闘士星矢 sozinho (1536×1024), com a faixa
@@ -609,7 +609,8 @@ deixava logo largo abaixo de 2× no hub.
 - **Pokémon Carddass Anime Collection (`pcda`):** as cartas imprimem o logo
   ポケットモンスター da série de TV e o CARDDASS, não um logo do produto. O
   jogo ganhou o `game_pcda.webp` (acima) na mesma PR em que entrou, em
-  2026-11-30: registro, `vintage.html`, "Sobre" e `GAME_LOGO`/`KIT_LOGO`.
+  2026-11-30: registro, `vintage.html`, "Sobre", `GAME_LOGO`/`KIT_LOGO` e o
+  `setLogo` do sync.
 - **Contraste:** o CSS põe um chip branco atrás do logo, então logos escuros
   ficam legíveis nos dois temas.
 - **Proporção:** paisagem; o CSS usa `object-fit: contain` — não precisa de
