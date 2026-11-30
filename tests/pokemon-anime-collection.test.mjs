@@ -7,7 +7,7 @@
 // Roda com: node --test tests/
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 import { SETS, LISTA, ESCONDIDAS, GRADES_POR_PARTE, ID_PREFIX, setIdOf, idDe, gradesDoPost, IMG, cartasDoJogo, entradaUrl } from "../scripts/sync-pokemon-anime-collection.mjs";
 import { slugify } from "../functions/_lib/slug-carta.js";
 import { chaveBase, matrizDe } from "../scripts/lib/img-mirror.mjs";
@@ -130,6 +130,10 @@ test("catálogo: nome em inglês e japonês, set, número, ano, raridade e image
     assert.ok(c.name && c.nameJp && c.image && c.rarity, c.id);
     assert.ok(!/[ぁ-んァ-ヶ一-龯]/.test(c.name), `${c.id}: japonês no nome em inglês (${c.name})`);
   }
+  // nenhuma parte tem logo próprio: todo set leva o logo do jogo (exceção
+  // vintage da regra 3 do CATALOGO, desde 2026-11-30), e o arquivo existe
+  assert.ok(cards.every((c) => c.setLogo === "/assets/games/game_pcda.webp"));
+  assert.ok(existsSync(new URL("../assets/games/game_pcda.webp", import.meta.url)));
   // sem a grade no snapshot, a carta sai sem imagem (não com a de outra)
   assert.equal(cartasDoJogo({ partes: {} }).filter((c) => c.image).length, 0);
 });

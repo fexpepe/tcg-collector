@@ -176,8 +176,11 @@ export function cartasDoJogo(snapshot, lista = LISTA) {
         language: "ja",
         image: grade ? IMG(grade, c.r) : "",
         variants: ["Normal"],
-        // Sem logo de set publicado: o cartão do set mostra o nome.
-        setLogo: "",
+        // Nenhuma parte tem logo próprio publicado: vale o logo do jogo
+        // (Pokémon + "Carddass Anime Series", montado a pedido do Fernando em
+        // 2026-11-30), a exceção vintage da regra 3 do docs/CATALOGO.md, como
+        // o pcd. O nome da parte segue embaixo do tile.
+        setLogo: "/assets/games/game_pcda.webp",
         vintage: true
       });
     }
