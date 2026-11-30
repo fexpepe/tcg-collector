@@ -3398,6 +3398,7 @@
     seiya: SUBNAV_MIN,
     seiyatc: SUBNAV_MIN,
     seiyacr: SUBNAV_MIN,
+    pcd: SUBNAV_MIN,
     lotr: SUBNAV_MIN,
     harrypotter: SUBNAV_ARTISTS
   };
@@ -7496,6 +7497,9 @@
     // tem o jogo, e não há loja BR; fica a busca do eBay, pelo nome da IP
     // junto do nome da carta.
     fma:       { usText: "fullmetal alchemist", noTcgplayer: true },
+    // Pokémon Carddass (16/11/2026): sem TCGplayer e sem loja BR, como os outros
+    // Carddass (a Liga e o eBay recusam acesso automatizado: não conferido daqui).
+    pcd:       { usText: "pokemon carddass", noTcgplayer: true },
     // Naruto Boruto Card Game (conferido em 13/11/2026): no TCGplayer é a linha
     // "chrono-clash-system", que tem as Tournament Pack Cards. Sem loja BR.
     narutoboruto: { tcgLine: "chrono-clash-system", usText: "naruto boruto card game" },
@@ -9153,6 +9157,7 @@
     "seiya",
     "seiyatc",
     "seiyacr",
+    "pcd",
     "narutoboruto",
     "narutotc",
     "fma"
@@ -9227,7 +9232,8 @@
     seiya: "#4400cc",      // violeta-índigo (o cosmo de Athena; o lilás é do Grand Archive); 9.9:1 com branco, a 82 do Lorcana (proposta, 2026-11-13)
     seiyatc: "#4400cc", // = seiya: mesma IP (Saint Seiya), mesma cor
     seiyacr: "#4400cc", // = seiya: mesma IP (Saint Seiya), mesma cor
-    fma: "#b03000"         // vermelho-tijolo, o casaco do Edward (o vermelho puro fica colado no Pokémon); 6.4:1 com branco, a 69 do Pokémon e a 74 do Magic (aprovada pelo Fernando, 2026-11-22)
+    fma: "#b03000",        // vermelho-tijolo, o casaco do Edward (o vermelho puro fica colado no Pokémon); 6.4:1 com branco, a 69 do Pokémon e a 74 do Magic (aprovada pelo Fernando, 2026-11-22)
+    pcd: "#e23030" // = pokemon: mesma IP (Pokémon), mesma cor
   };
   // Preto ou branco sobre a cor do jogo — o que der MAIOR contraste de verdade
   // (fórmula WCAG), não um limiar de luminância chutado: com limiar fixo o
@@ -9388,6 +9394,7 @@
     seiyatc: ["sstc-"],                       // Amada 2000–2003: idem
     seiyacr: ["sscr-"],                       // Bandai 2012–2014: idem
     fma: ["fma-"],                            // Bandai 2004–2005: idem
+    pcd: ["pcd-"],                            // Bandai 1996–1997: idem
     harrypotter: ["hp-"],                     // Wizards 2001–2002: idem
     naruto: ["nrt-"]                          // Bandai 2003–2013: idem (o NARUTO CARD GAME de 2027, nrt-ncg-, é o jogo narutocg)
   };

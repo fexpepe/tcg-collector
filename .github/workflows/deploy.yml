@@ -129,6 +129,7 @@ jobs:
             data/seiyatc/sets
             data/seiyacr/sets
             data/fma/sets
+            data/pcd/sets
             data/narutoboruto/sets
             data/narutotc/sets
             data/narutocg/sets
@@ -171,7 +172,7 @@ jobs:
           faltando=""
           # data/dbc/, data/swu/, data/cyberpunk/, data/wow/, data/lotr/,
           # data/sorcery/, data/harrypotter/, data/weiss/, data/mbc/, data/dbz/ e
-          # data/cdm/, data/gcd/, data/gw/, data/narutocg/, data/godzilla/, data/palworld/, data/fftcg/, data/vanguard/, data/grandarchive/, data/hololive/, data/duelmasters/, data/shadowverse/, data/dbs/, data/seiya/, data/seiyatc/, data/seiyacr/, data/fma/ e data/ikorr/: jogos novos (2026-09-24 a 2026-11-22);
+          # data/cdm/, data/gcd/, data/gw/, data/narutocg/, data/godzilla/, data/palworld/, data/fftcg/, data/vanguard/, data/grandarchive/, data/hololive/, data/duelmasters/, data/shadowverse/, data/dbs/, data/seiya/, data/seiyatc/, data/seiyacr/, data/fma/, data/ikorr/ e data/pcd/: jogos novos (2026-09-24 a 2026-11-29);
           # data/dbsb/, data/dbva/ e data/dbbw/ (2026-11-13), as séries do dbc que viraram jogo. Enquanto o cache
           # for de antes deles, o build rápido publicaria o tile do hub sem
           # catálogo nenhum atrás.
@@ -194,6 +195,7 @@ jobs:
                    data/seiyatc/manifest.generated.js \
                    data/seiyacr/manifest.generated.js \
                    data/fma/manifest.generated.js \
+                   data/pcd/manifest.generated.js \
                    data/narutoboruto/manifest.generated.js                    data/narutotc/manifest.generated.js \
                    data/narutocg/manifest.generated.js \
                    data/godzilla/manifest.generated.js \
@@ -935,6 +937,19 @@ jobs:
       - name: Catalogo vintage Fullmetal Alchemist Carddass (build rapido, sem rede)
         if: env.RODA_SYNC != 'true'
         run: node scripts/sync-fma.mjs --no-fetch || echo "sync-fma --no-fetch falhou; segue com o catalogo do cache"
+      # Pokemon Carddass (Bandai, 1996-1997): o jogo vintage pcd, as Partes 1-4.
+      # Quais Pokemon cada parte tem e o nome japones vem dos checklists
+      # impressos (scripts/data/pokemon-carddass.json, sem rede); numero,
+      # raridade e scan das Partes 3-4 pelo animecollection.fr e scan das
+      # Partes 1-2 pelo PokeBoon (snapshots versionados em data/vintage/, nao
+      # regridem). Sem preco.
+      - name: Catalogo vintage Pokemon Carddass
+        if: env.RODA_SYNC == 'true'
+        run: node scripts/sync-pokemon-carddass.mjs || echo "sync-pokemon-carddass falhou; segue com o snapshot versionado"
+
+      - name: Catalogo vintage Pokemon Carddass (build rapido, sem rede)
+        if: env.RODA_SYNC != 'true'
+        run: node scripts/sync-pokemon-carddass.mjs --no-fetch || echo "sync-pokemon-carddass --no-fetch falhou; segue com o catalogo do cache"
 
       # Dragon Ball Carddass (Bandai 1988-1997): o jogo vintage dbc. Lista carta
       # a carta de todas as series pelo dbzcollection.fr (numero, raridade e
@@ -1231,6 +1246,7 @@ jobs:
             data/seiyatc/sets
             data/seiyacr/sets
             data/fma/sets
+            data/pcd/sets
             data/narutoboruto/sets
             data/narutotc/sets
             data/narutocg/sets

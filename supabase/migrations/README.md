@@ -8,6 +8,20 @@ poucos.)
 
 ## Pendentes de aplicar
 
+- `20261129a` — libera o slug `pcd` (Pokémon Carddass, Bandai, 1996–1997, o
+  jogo vintage das Partes 1–4) nas duas whitelists de jogo
+  (`card_views`/`increment_card_view` e `contribute_price`;
+  `20261129a_add_pcd.sql`). Cópia da `20261122b` (Rush of Ikorr, a última
+  aplicada) com o `pcd` a mais: **ela cobre a 20261122b** e, por ela, todas as
+  de jogo anteriores. Só a lista muda. Qualquer uma das anteriores rodada
+  **depois** desta tiraria o `pcd`. Sem ela, a view de carta e o Preço da
+  Comunidade do jogo novo são descartados em silêncio. Conferir com o par de
+  `curl` do fim do arquivo: a view de `pcd-p3-025` tem de **criar a linha** no
+  `card_views` (o 204 sozinho não prova nada). Substitui a `20261116a` da
+  mesma PR (#336), que nunca foi aplicada e saiu do repositório: escrita antes
+  do `herorush`, do `fma` e do `ikorr`, rodada hoje ela tiraria os três.
+  **A próxima migração de jogo copia esta.**
+
 - `20261122b` — libera o slug `ikorr` (Rush of Ikorr, Upper Deck, 2025+) nas
   duas whitelists de jogo (`card_views`/`increment_card_view` e
   `contribute_price`; `20261122b_add_ikorr.sql`). Cópia da `20261122a`

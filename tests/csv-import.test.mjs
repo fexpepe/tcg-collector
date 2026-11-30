@@ -135,6 +135,10 @@ test("mapCsvGame: os 13 jogos, nas grafias do Collectr/TCGplayer", () => {
   assert.equal(api.mapCsvGame("Fullmetal Alchemist Carddass"), "fma");
   assert.equal(api.mapCsvGame("Fullmetal Alchemist Alchemic Card Battle"), "fma");
   assert.equal(api.mapCsvGame("Union Arena Fullmetal Alchemist"), "unionarena");
+  // Pokémon Carddass vence o "pok" genérico (o Pokémon TCG), com e sem acento.
+  assert.equal(api.mapCsvGame("Pokémon Carddass"), "pcd");
+  assert.equal(api.mapCsvGame("Pokemon Carddass"), "pcd");
+  assert.equal(api.mapCsvGame("Pokemon"), "pokemon");
   // Jogo próprio desde 2026-11-13 (antes cairia no Naruto vintage).
   assert.equal(api.mapCsvGame("Naruto Boruto Card Game"), "narutoboruto");
   assert.equal(api.mapCsvGame("Chrono Clash System"), "narutoboruto");
