@@ -72,6 +72,10 @@ export const QUALIDADE_POPUP = 90;
 export const webpDe = (w) => (w >= 1000 ? { quality: QUALIDADE_POPUP, smartSubsample: true } : { quality: QUALIDADE_WEBP });
 
 const RE_TCGDEX = /(?:\/(?:low|high))?\.(?:png|webp|jpg)$/;
+// Recorte do wsrv (cx, cy, cw, ch, nessa ordem, como o sync do pcda escreve):
+// cada carta de uma grade fotografada é a MESMA imagem de origem com outro
+// retângulo.
+const RE_RECORTE = /[?&]cx=(\d+)&cy=(\d+)&cw=(\d+)&ch=(\d+)/;
 
 // `matriz(u)`: a melhor imagem que a fonte publica pra URL do catálogo `u` —
 // é o que o job baixa. concorrencia/intervaloMs: educação com a fonte (o
@@ -86,9 +90,17 @@ export const FONTES = {
   // é o mesmo proxy a 1000px (ele faz o resize pesado do scan de 7 MB por
   // nós; daí as três larguras saem daqui). Primeiro na ordem: são ~5 mil
   // cartas, e é onde o espelho mais vale — fã-site morre sem aviso.
+  // Carta recortada de uma grade (o pcda, 2026-11-30): a matriz leva o
+  // recorte e o `precrop`, senão o wsrv recortaria a grade JÁ reduzida a 1000
+  // px e pegaria o pedaço errado.
   "wsrv.nl": {
     concorrencia: 2, intervaloMs: 300,
-    matriz: (u) => { const q = /[?&]url=([^&]+)/.exec(u); return q ? `https://wsrv.nl/?url=${q[1]}&w=1000&output=webp` : ""; }
+    matriz: (u) => {
+      const q = /[?&]url=([^&]+)/.exec(u);
+      if (!q) return "";
+      const c = RE_RECORTE.exec(u);
+      return `https://wsrv.nl/?url=${q[1]}${c ? `&cx=${c[1]}&cy=${c[2]}&cw=${c[3]}&ch=${c[4]}&precrop` : ""}&w=1000&output=webp`;
+    }
   },
   "cards.lorcast.io": {
     concorrencia: 3, intervaloMs: 100,
@@ -149,12 +161,15 @@ export const geracaoDoHost = (host) => (FONTES[host] && FONTES[host].geracao) ||
 
 export function hostDe(u) { try { return new URL(u).host; } catch { return ""; } }
 // Base da chave: host + caminho, SEM query. No wsrv.nl a URL é toda query e a
-// base sai do parâmetro `url` (host e caminho de ORIGEM, decodificados).
+// base sai do parâmetro `url` (host e caminho de ORIGEM, decodificados), mais
+// o recorte, quando há ("/c<cx>,<cy>,<cw>,<ch>"): sem ele, as 9 cartas de uma
+// grade do pcda dividiriam a chave (e a imagem) no espelho.
 export function chaveBase(u) {
   const x = new URL(u);
   if (x.host !== "wsrv.nl") return x.host + x.pathname;
   const q = /[?&]url=([^&]+)/.exec(u);
-  return q ? `wsrv.nl/${decodeURIComponent(q[1]).replace(/^https?:\/\//, "")}` : "";
+  const c = RE_RECORTE.exec(u);
+  return q ? `wsrv.nl/${decodeURIComponent(q[1]).replace(/^https?:\/\//, "")}${c ? `/c${c.slice(1).join()}` : ""}` : "";
 }
 // `g`: a geração (1 = sem sufixo, a chave de sempre; ver Geração 2 no topo).
 const sufixo = (g) => (g > 1 ? `.g${g}` : "");

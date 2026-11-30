@@ -21,12 +21,14 @@ var IMG_MIRROR_GEN = {}; /* SLEEVU_IMG_MIRROR_GEN */
 var IMG_MIRROR_450 = []; /* SLEEVU_IMG_MIRROR_450 */
 
 // Base da chave: host + caminho, sem query. No wsrv.nl a URL é toda query e a
-// base sai do parâmetro `url` (host e caminho de ORIGEM, decodificados).
+// base sai do parâmetro `url` (host e caminho de ORIGEM, decodificados), mais
+// o recorte da carta na grade, quando há (o pcda, 2026-11-30).
 function chaveBase(u) {
   const x = new URL(u);
   if (x.host !== "wsrv.nl") return x.host + x.pathname;
   const q = /[?&]url=([^&]+)/.exec(u);
-  return q ? `wsrv.nl/${decodeURIComponent(q[1]).replace(/^https?:\/\//, "")}` : "";
+  const c = /[?&]cx=(\d+)&cy=(\d+)&cw=(\d+)&ch=(\d+)/.exec(u);
+  return q ? `wsrv.nl/${decodeURIComponent(q[1]).replace(/^https?:\/\//, "")}${c ? `/c${c.slice(1).join()}` : ""}` : "";
 }
 
 // A regra pura, com as listas por parâmetro (o teste passa as suas).
