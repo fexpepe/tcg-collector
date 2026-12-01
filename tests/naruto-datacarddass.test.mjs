@@ -7,7 +7,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { PAGES, estreias, estreiasForaDaFaixa, dataDoSet, PROMO_MISSION, parsePromoMission } from "../scripts/lib/naruto-datacarddass.mjs";
+import { PAGES, estreias, estreiasForaDaFaixa, montaVolume, ehVersaoPropria, dataDoSet, PROMO_MISSION, parsePromoMission } from "../scripts/lib/naruto-datacarddass.mjs";
 import { CAPITULOS } from "../scripts/lib/naruto-dc-capitulos.mjs";
 import { readGlobalVar } from "../scripts/lib/sync-common.mjs";
 
@@ -171,4 +171,26 @@ test("promos da Mission no catálogo: set nrt-dc-s16, id pelo código, CAN-001 c
   const merges = JSON.parse(readFileSync(new URL("../data/card-id-merges.json", import.meta.url), "utf8"));
   assert.equal(merges.cards["nrt-nf-can-001"], "nrt-dc-can-001");
   assert.ok(merges.sets.some((s) => s.from === "nrt-nf-s02" && s.to === "nrt-dc-s16"));
+});
+
+// ── O volume inteiro (01/12/2026) ───────────────────────────────────────────
+// Carta que volta num 弾 com página própria na lista oficial (DN-001T3) é
+// carta do volume; a que volta com a página da original segue na estreia.
+test("volume inteiro: a versão própria entra na ordem da lista, a relistagem simples não", () => {
+  const carta = (number) => ({ id: `nrt-dc-${number.toLowerCase()}`, number });
+  const doSet = [carta("DN-066"), carta("DN-067"), carta("DN-999")];
+  const entradas = [
+    { num: "DN-001", codigo: "DN-001T3" }, // desenho novo: carta do volume
+    { num: "DN-051", codigo: "DN-051T" }, // só o holo muda, página da original: fica no set de estreia
+    { num: "DN-066", codigo: "DN-066T" }, // estreia
+    { num: "DN-062", codigo: "DN-062T3" },
+    { num: "DN-067", codigo: "DN-067T" }
+  ];
+  assert.deepEqual(entradas.map(ehVersaoPropria), [true, false, false, true, false]);
+  const completo = montaVolume(doSet, entradas, (e) => carta(e.codigo));
+  // DN-999: estreia que a lista não traz não some, vai pro fim.
+  assert.deepEqual(completo.map((c) => c.number), ["DN-001T3", "DN-066", "DN-062T3", "DN-067", "DN-999"]);
+  assert.equal(completo[1], doSet[0], "a estreia é a mesma carta, não uma cópia");
+  // Sem lista do volume, o set fica como estava.
+  assert.deepEqual(montaVolume(doSet, [], () => null), doSet);
 });

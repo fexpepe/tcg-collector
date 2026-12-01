@@ -131,6 +131,41 @@ export const CROSS_DO_PDF_5 = {
 // noihjp e batem nome a nome.
 export const PAGINA_CARD_BATTLE = { ts: "20090730032032", url: "http://www.carddas.com/datacarddas/naruto/cardlist/index.shtml" };
 
+// Card Battle, o volume INTEIRO (01/12/2026). A mesma lista tem uma seção por
+// 弾 com TODAS as cartas que a máquina dava nele, e não só as que estrearam:
+// o 第３弾 são 41 linhas, e o catálogo publicava as 17 estreias (DN-066–082).
+// As outras 24 são cartas antigas que voltaram MUDADAS, e a coluna 収録 diz o
+// quê: "新イラスト" (desenho novo, 10), "背景変更再録" (fundo novo, 8),
+// "箔押し柄変更再録" (estampa do foil, 4) e "ホロ柄変更再録" (padrão do holo,
+// 2). Cada linha traz ainda a técnica, o poder dela, o parceiro, o elemento e
+// a habilidade com a descrição; o snapshot guarda tudo como a página escreve.
+//
+// `codigo` é o da página da carta (carddata/<codigo>.html, com a imagem em
+// card/<codigo>.gif): DN-066T numa estreia, DN-001T3 na DN-001 que voltou no
+// 第３弾. É também o código com que o Suruga-ya anuncia a carta ("DN-025T2[N]：
+// 大蛇丸"). Quem decide o que vira carta é o montaVolume, na lib do Data
+// Carddass.
+//
+// `titulo`: a seção é achada pelo título, não pela âncora — a página repete
+// a âncora "7" (o 第８弾 e o 第７弾 abrem com ela). `raridade`: a página do
+// hinokunian que lista o mesmo volume com a raridade de cada carta NELE
+// (a carta que volta pode mudar de raridade: a DN-067 é UR no 第３弾 e N no
+// 第４弾); o script junta as duas pelo número.
+//
+// Só o 第３弾 por enquanto: foi o pedido, e cada volume pede a conferência
+// dele (as folhas combo não dizem o que mudou, e do 第５弾 em diante o
+// hinokunian não tem página).
+export const VOLUMES_CARD_BATTLE = [
+  { seq: 3, titulo: "第３弾", raridade: "http://hinokunian.konohashigure.com/cardbattle3.html" }
+];
+
+// Raridade que a página do hinokunian erra, por volume. No 第三弾 as linhas
+// dão R 11 e N 23, e o quadro que abre a própria página diz R 12 e N 22: a
+// que falta é a DN-026 大蛇丸, R desde a estreia (lista do Ameblo, ver
+// naruto-raridade-ameblo.mjs) e uma das quatro que voltam com a estampa de
+// foil mudada — as outras três (DN-047, 054 e 055) estão R na página.
+export const RARIDADE_CORRIGIDA = { 3: { "DN-026": "R" } };
+
 // Mission: a lista dos 疾風クリアカード (máquina de venda). As NM-xxx que a
 // página relista ficam de fora: já estão nos capítulos.
 export const PAGINA_CLEAR_MISSION = { ts: "20070830080234", url: "http://www.carddas.com:80/naruto/mission/cardlist/cardlist_cc.php" };
@@ -221,6 +256,39 @@ export function parsePromosCardBattle(html) {
   }).filter((c) => /^(DNP|NA)-/.test(c.num) && c.name);
 }
 
+// Um volume do Card Battle: a seção cujo título (a faixa "● 第３弾") é o
+// pedido, do começo dela até a âncora seguinte. Cada carta ocupa duas linhas
+// da tabela: número, nome (o link abre a página da carta, de onde sai o
+// `codigo`), técnica, poder, parceiro, elemento e 収録; embaixo, a habilidade
+// e a descrição dela ("-" e "特殊効果なし" = sem habilidade, ficam vazias).
+export function parseVolumeCardBattle(html, titulo) {
+  const h = String(html || "");
+  const cortes = [...h.matchAll(/<a name="[^"]*"/gi)].map((m) => m.index);
+  for (let i = 0; i < cortes.length; i++) {
+    const secao = h.slice(cortes[i], i + 1 < cortes.length ? cortes[i + 1] : h.length);
+    const faixa = texto((/<td[^>]*class="m_font_wb"[^>]*>([\s\S]*?)<\/td>/i.exec(secao) || [])[1]);
+    if (faixa.replace(/^●\s*/, "") !== titulo) continue;
+    return linhasSFontWb(secao).map(({ num, parte }) => {
+      const codigo = (/carddata\/+([A-Za-z0-9-]+)\.html/i.exec(parte) || [])[1] || "";
+      const c = [...parte.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/gi)].slice(0, 8).map((m) => texto(m[1]));
+      const semHabilidade = c[6] === "-" || !c[6];
+      return {
+        num,
+        codigo,
+        name: nomeDaCarta(c[0]),
+        tecnica: c[1] || "",
+        poder: Number(c[2]) || 0,
+        parceiro: c[3] || "",
+        elemento: c[4] || "",
+        nota: (c[5] || "").replace(/\s+/g, ""),
+        habilidade: semHabilidade ? "" : c[6],
+        descricao: semHabilidade ? "" : c[7] || ""
+      };
+    }).filter((c) => /^DN-\d{3}$/.test(c.num) && c.codigo && c.name);
+  }
+  return [];
+}
+
 // 疾風クリアカード da Mission: NC-001–032. `missao` é o 任務名 (colspan="2").
 export function parseClearMission(html) {
   return linhasSFontWb(html).map(({ num, parte }) => ({
@@ -232,7 +300,8 @@ export function parseClearMission(html) {
 
 // Junta as páginas lidas num snapshot. `paginas`: Map(url -> html). Primeira
 // ocorrência de cada número vence (a página do capítulo vem antes das séries).
-export function montaSnapshot(paginas) {
+// `raridades`: a dos volumes do Card Battle, ver montaVolumesCardBattle.
+export function montaSnapshot(paginas, raridades = {}) {
   const ler = (p) => paginas.get(p.url) || "";
   const formation = [];
   const vistosF = new Set();
@@ -272,6 +341,23 @@ export function montaSnapshot(paginas) {
     formation: formation.sort(ordem),
     cross: cross.sort(ordem),
     cardBattlePromos: parsePromosCardBattle(paginas.get(PAGINA_CARD_BATTLE.url)),
+    cardBattleVolumes: montaVolumesCardBattle(paginas.get(PAGINA_CARD_BATTLE.url), raridades),
     missionClear: parseClearMission(paginas.get(PAGINA_CLEAR_MISSION.url))
   };
+}
+
+// Os volumes do VOLUMES_CARD_BATTLE numa lista só, cada carta com o `seq` do
+// set dela, na ordem da página. `raridades` (seq -> Map número -> sigla) vem
+// do script, que lê a página do hinokunian; a correção conhecida vence.
+export function montaVolumesCardBattle(html, raridades = {}) {
+  const out = [];
+  for (const v of VOLUMES_CARD_BATTLE) {
+    const doVolume = raridades[v.seq] || new Map();
+    const corrigida = RARIDADE_CORRIGIDA[v.seq] || {};
+    for (const c of parseVolumeCardBattle(html, v.titulo)) {
+      const rarity = corrigida[c.num] || doVolume.get(c.num) || "";
+      out.push({ seq: v.seq, ...c, ...(rarity ? { rarity } : {}) });
+    }
+  }
+  return out;
 }

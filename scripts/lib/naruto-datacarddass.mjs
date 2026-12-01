@@ -81,7 +81,8 @@ export function dataDoSet(seq) {
 // relistam cartas antigas (re-impressões pra máquina). Mesmo código = mesma
 // carta: ela pertence ao set em que ESTREOU; relistagem não vira carta nova.
 // Devolve, na ordem de seq, { set, estreias } com as cartas que aparecem pela
-// primeira vez naquele set.
+// primeira vez naquele set. (Exceção, mais abaixo: a carta que volta MUDADA,
+// com código próprio na lista oficial — ver montaVolume.)
 export function estreias(sets) {
   const vistos = new Set();
   return [...(sets || [])].sort((a, b) => a.seq - b.seq).map((set) => {
@@ -89,6 +90,39 @@ export function estreias(sets) {
     novas.forEach((c) => vistos.add(c.code));
     return { set, estreias: novas };
   });
+}
+
+// ── O volume inteiro (01/12/2026) ───────────────────────────────────────────
+// "Relistagem não vira carta nova" valia pra tudo porque o noihjp só dá número
+// e nome. A lista oficial da Bandai (seção de cada 弾, snapshot em
+// naruto-dc-oficial.json, `cardBattleVolumes`) mostra que nem toda carta que
+// volta é a mesma: no 第３弾, 22 das 24 antigas voltam com desenho, fundo ou
+// estampa de foil novos, cada uma com a página e a imagem dela
+// (carddata/DN-001T3.html) — o Fernando abriu o set, viu 17 cartas e perguntou
+// pela coleção completa. São cartas PRÓPRIAS do volume em que saíram, pelo
+// mesmo critério da DMP-000J e da DNP-030S: código próprio e página própria
+// na lista oficial, e quem tem a do 第３弾 precisa marcar a do 第３弾.
+//
+// Fica na carta de estreia a que volta com a página da original (`codigo`
+// = número + "T"): as duas "ホロ柄変更再録" do 第３弾 (DN-051 e DN-052, só o
+// padrão do holo muda, e a lista oficial mostra a mesma imagem) e as "再録"
+// simples dos outros volumes.
+export const ehVersaoPropria = (entrada) => entrada.codigo !== `${entrada.num}T`;
+
+// O set de um volume, na ordem da lista oficial: as estreias que o sync já
+// montou (`doSet`, com o número sem sufixo) e, no lugar de cada versão
+// própria, a carta que `criaVersao(entrada)` devolve. Estreia que a lista
+// oficial não trouxer vai pro fim (não acontece hoje).
+export function montaVolume(doSet, entradas, criaVersao) {
+  const estreia = new Map(doSet.map((c) => [c.number, c]));
+  const postas = new Set();
+  const out = [];
+  for (const e of entradas || []) {
+    if (ehVersaoPropria(e)) out.push(criaVersao(e));
+    else if (estreia.has(e.num) && !postas.has(e.num)) { postas.add(e.num); out.push(estreia.get(e.num)); }
+  }
+  for (const c of doSet) if (!postas.has(c.number)) out.push(c);
+  return out;
 }
 
 // "DN-051" -> ["DN", 51].

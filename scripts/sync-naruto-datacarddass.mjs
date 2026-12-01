@@ -26,7 +26,7 @@ import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { readGlobalVar, readSnapshot, writeSnapshot, snapshotCardCount, writeGameCatalog, sleep } from "./lib/sync-common.mjs";
-import { PAGES, estreias, estreiasForaDaFaixa, dataDoSet, PROMO_MISSION, parsePromoMission, PROMO_CARD_BATTLE, CLEAR_MISSION } from "./lib/naruto-datacarddass.mjs";
+import { PAGES, estreias, estreiasForaDaFaixa, montaVolume, dataDoSet, PROMO_MISSION, parsePromoMission, PROMO_CARD_BATTLE, CLEAR_MISSION } from "./lib/naruto-datacarddass.mjs";
 import { aplicaRaridade } from "./naruto-raridade-hinokunian.mjs";
 import { completaRaridade } from "./naruto-dc-raridade.mjs";
 const SNAP_RARIDADE = new URL("../data/vintage/naruto-raridade.json", import.meta.url);
@@ -58,7 +58,8 @@ const UA = { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Sleevu/1.0
 const NO_FETCH = process.argv.includes("--no-fetch");
 const SNAP_PROMOS = new URL("data/vintage/naruto-dc-promos.json", ROOT);
 // Listas oficiais da Bandai (scripts/naruto-dc-oficial-wayback.mjs): daqui saem
-// as promos do Card Battle e os 疾風クリアカード da Mission.
+// as promos do Card Battle, os 疾風クリアカード da Mission e, desde 01/12/2026,
+// o volume inteiro do Card Battle (as cartas que voltam mudadas num 弾).
 const SNAP_OFICIAL = new URL("data/vintage/naruto-dc-oficial.json", ROOT);
 const RELE_PROMOS = process.argv.includes("--promos");
 
@@ -205,6 +206,36 @@ async function run() {
   const rarCb = aplicaRaridade(line, await readSnapshot(SNAP_RARIDADE_CB), { nomeDe: (c) => c.name });
   console.log(`  raridade: ${rarCb.aplicadas} cartas do Card Battle 第1〜4弾 pela lista do Ameblo; ${rarCb.nomeDiferente} com nome diferente ficaram com a do hinokunian.`);
 
+  // O volume inteiro (01/12/2026): no set do 弾 entram também as cartas
+  // antigas que voltaram nele com desenho, fundo ou foil novos — as que a
+  // lista oficial dá página própria (DN-001T3). O porquê e o que fica de
+  // fora estão no montaVolume. Vem DEPOIS das duas passadas de raridade de
+  // cima: elas casam pelo número da estreia, e a versão traz a raridade que
+  // tem NAQUELE volume, do snapshot. O id sai do código da página, como o
+  // das estreias sai do número (nrt-dc-dn-001 × nrt-dc-dn-001t3).
+  const oficial = JSON.parse(await readFile(SNAP_OFICIAL, "utf8").catch(() => "null")) || {};
+  const volumes = new Map();
+  for (const e of oficial.cardBattleVolumes || []) {
+    if (!volumes.has(e.seq)) volumes.set(e.seq, []);
+    volumes.get(e.seq).push(e);
+  }
+  let versoes = 0;
+  for (const [seq, entradas] of volumes) {
+    const setId = `nrt-dc-s${String(seq).padStart(2, "0")}`;
+    const inicio = line.findIndex((c) => c.setId === setId);
+    if (inicio < 0) continue; // volume sem estreia não tem set no catálogo
+    const doSet = line.filter((c) => c.setId === setId);
+    const modelo = doSet[0];
+    const completo = montaVolume(doSet, entradas, (e) => {
+      const cardId = `nrt-dc-${e.codigo.toLowerCase()}`;
+      return { ...modelo, id: cardId, name: e.name, number: e.codigo, rarity: e.rarity || "", image: curatedImg(cardId) };
+    });
+    for (const c of completo) c.setTotal = completo.length;
+    line.splice(inicio, doSet.length, ...completo); // as cartas do set são vizinhas na lista
+    versoes += completo.length - doSet.length;
+  }
+  if (versoes) console.log(`  volume inteiro: ${versoes} cartas que voltaram mudadas, em ${volumes.size} volume(s) (lista oficial no Wayback).`);
+
   // Promos da Mission, na ordem da lista oficial. Raridade "P", como as
   // promos da Formation e do Cross ("プロモ" do Suruga-ya vira a sigla).
   const cartasPromo = (promos && promos.cards) || [];
@@ -233,7 +264,6 @@ async function run() {
   // Promos do Card Battle e 疾風クリアカード da Mission, na ordem da lista
   // oficial. As promos levam "P", como as da Mission; o clear card não tem
   // raridade impressa na lista.
-  const oficial = JSON.parse(await readFile(SNAP_OFICIAL, "utf8").catch(() => "null")) || {};
   const extras = [
     { set: PROMO_CARD_BATTLE, cartas: oficial.cardBattlePromos || [], rarity: "P", setLogo: CARD_BATTLE_LOGO },
     { set: CLEAR_MISSION, cartas: oficial.missionClear || [], rarity: "", setLogo: "" }

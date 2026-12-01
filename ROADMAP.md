@@ -506,7 +506,14 @@ idiomas — e o realce dourado de 100% nos cards de set/artista.)
   séries à parte da Formation/Cross e da Cross 第3・4章 — o Wayback não guardou
   os `.gif` da Mission nem os PDFs desses dois capítulos; (3) raridade da
   Formation e da Cross 第1–4章 onde o Suruga-ya não tem a carta (as listas
-  oficiais não dão).
+  oficiais não dão); (4) o volume inteiro dos outros 弾 do Card Battle. Desde
+  2026-12-01 o 第３弾 traz, além das 17 estreias, as 22 cartas antigas que
+  voltaram nele com desenho, fundo ou foil novos (39 das 41 linhas da lista
+  oficial; as outras 2 só mudam o padrão do holo). A mesma lista tem mais 66
+  cartas assim no 第２弾 e do 第４弾 ao 第８弾, e as duas folhas combo (45
+  linhas cada, sem dizer o que mudou): entram volume a volume, pelo
+  `VOLUMES_CARD_BATTLE`, com a conferência das imagens e uma fonte pra
+  raridade de cada um (o hinokunian só vai até o 第４弾).
 - **Worker de preços BR** (LigaBRA/LigaPokémon) como complemento do MYP. MYP e
   MYP só: as ligas não têm API pública e o CORS impede fazer do navegador.
 - **Raridade em zh**: a TCGdex traz a maioria das cartas chinesas sem raridade.
