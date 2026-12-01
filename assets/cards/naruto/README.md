@@ -159,6 +159,58 @@ Scans do dono no Card Game 2002~2006:
   px a 350). q90, como o 術-211: 273×381 e 264×369, ~33 KB cada. Um scan de
   verdade substitui pela regra do `-v2`.
 
+### Fotos do Suruga-ya no Card Game 2002~2006 (2026-12-01)
+
+Das 1.264 cartas do Card Game, 446 estavam sem imagem nenhuma: o tcg-db tem
+397 scans, a TV Tokyo só lista até o 巻ノ十三 e a lista oficial da Bandai não
+tem imagem. Os quatro últimos volumes estavam quase vazios (47 de 57 no
+巻ノ十四, 58 de 64 no 十五, 61 de 66 no 十六 e 55 de 57 no 十七). O Fernando
+estendeu a esta linha a decisão que já valia para o Data Carddass (seção
+"Fotos do Suruga-ya", mais abaixo): foto do anúncio da loja, sem licença nem
+marca d'água, e só em carta que não tinha imagem. Um scan de verdade
+substitui a foto pela regra do `-v2`.
+
+- **De onde**: o jogo não tem categoria própria no suruga-ya.jp. A busca de
+  venda por "NARUTO-ナルト- カードゲーム" na categoria `501080200`
+  (アニメ・ゲーム) devolve 822 anúncios, 728 deles do jogo (o resto é
+  冒険王ビィト e um da 疾風伝). Foi lida inteira no navegador, uma página a
+  cada 30 s (o Crawl-delay do robots.txt). A foto é a mesma do Data Carddass:
+  `cdn.suruga-ya.jp/database/pics/game/<código>.jpg`.
+- **A busca de venda não lista tudo.** A de compra de usados
+  (`/kaitori/search_buy`, mesma palavra, 1.549 produtos) tem cartas que a de
+  venda não mostra (a 忍-339 砂瀑の我愛羅, a 忍-278, a COIN-1…). Dela só
+  entraram 7 páginas e a consulta "巻ノ十四": na 8ª página a loja passou a
+  pedir a verificação do Cloudflare e a leitura parou ali. As outras 71
+  páginas continuam por ler, e é nelas que deve estar boa parte do que falta.
+- **Qual anúncio**: a régua do Data Carddass (número e nome, com `nomeChave`
+  e `mesmoNome`; mesma carta com raridades diferentes só vale com a do
+  catálogo; prefere o anúncio sem "（Bランク）/（Cランク）"). A mais, nesta
+  linha:
+  - anúncio marcado `(絵違い)`, `(背景違い)` ou `(20xx年度版)` não entra: é a
+    arte de uma reimpressão. Entre `(パック版)` e `(自販機版)`, que são a
+    mesma arte, vale a de pacote; a de máquina só quando é a única.
+  - a moldura confere a edição. Até o 巻ノ十三 o símbolo do tipo é o kanji
+    caligráfico sobre a faixa; do 十四 em diante é o quadro novo, com o custo
+    em losangos. A 忍-182 冬熊ミゾレ da loja é a reimpressão de 2006 (starter
+    暗躍の書), de moldura nova, e ficou de fora. A 忍-64 はたけカカシ também:
+    o catálogo diz SR e a loja só a anuncia como ノーマル, num lote de
+    reimpressões.
+  - três nomes da loja têm erro de digitação e foram conferidos na foto:
+    作-64 (サバイバル練習), 作-113 (巧みな連j系) e 術-314 (雷竜の竜巻).
+- **Receita**: a do 術-211, igual à do Data Carddass. 80 fotos de ~350×512
+  saem em ~350×489, q90 (~57 KB); 43 de ~700×1024 saem em 640×894, q80
+  (~115 KB).
+- Conferidas carta a carta numa folha de contato contra o nome impresso.
+- **Entraram 123**: 巻ノ五 2, 八 3, 十 5, 十一 9, 十二 16, 十三 4, 十四 23,
+  十五 17, 十六 16, 十七 1, promos 7 e 20 das expansões (COIN+, folhas e
+  filmes). Três anúncios casados não têm foto na loja: 作-284, 作-285 e
+  術-286.
+- **Ficam sem imagem 323**: 24 no 巻ノ十四, 41 no 十五, 45 no 十六, 54 no
+  十七, 50 promos, 75 das expansões e 34 espalhadas do 五 ao 十三.
+- O `data/naruto/cards.js` vai junto, só com o campo `image` das 123: o sync
+  do Card Game roda apenas no build completo, e sem isso as fotos só
+  apareceriam depois dele.
+
 ## 疾風伝 カードゲーム (`nrt-scg-*`, 2007–2008)
 
 O `sync-naruto-shippuden.mjs` lê esta pasta do mesmo jeito (`<id>.<ext>`;
