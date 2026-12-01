@@ -147,24 +147,72 @@ export const PAGINA_CARD_BATTLE = { ts: "20090730032032", url: "http://www.cardd
 // Carddass.
 //
 // `titulo`: a seção é achada pelo título, não pela âncora — a página repete
-// a âncora "7" (o 第８弾 e o 第７弾 abrem com ela). `raridade`: a página do
-// hinokunian que lista o mesmo volume com a raridade de cada carta NELE
-// (a carta que volta pode mudar de raridade: a DN-067 é UR no 第３弾 e N no
-// 第４弾); o script junta as duas pelo número.
+// a âncora "7" (o 第８弾 e o 第７弾 abrem com ela). `seq` é o do set
+// (nrt-dc-s<seq>, o mesmo do PAGES na lib do Data Carddass).
 //
-// Só o 第３弾 por enquanto: foi o pedido, e cada volume pede a conferência
-// dele (as folhas combo não dizem o que mudou, e do 第５弾 em diante o
-// hinokunian não tem página).
+// Desde 01/12/2026 são as dez seções: o 第３弾 entrou primeiro (o pedido do
+// Fernando) e os outros no mesmo dia ("Sim, importar"). Fora o 第３弾:
+//   - 第２弾: 10 de desenho novo (T2); as 16 "再録" simples usam a página da
+//     original e não são carta nova.
+//   - 第４弾 (T4, 16), 第５弾 (T5, 14), 第６弾 (T6, 12), 第７弾 (T7, 4): desenho,
+//     fundo, estampa ou cor do foil e padrão do holo, como a 収録 de cada uma
+//     diz.
+//   - 第８弾 (T8, 10): a lista só diz "再録", mas a imagem é outra (o fundo
+//     do ナルティメットSP！).
+//   - As duas folhas combo (スペシャルコンボシート, TJ/TK, 45; e a ２, TC2/TCb,
+//     40 fora as 5 que estrearam nela): 15 folhas de 3 cartas cada. A 収録 só
+//     diz em qual folha a carta vem, mas a imagem é outra: fundo próprio e os
+//     marcadores de combo coloridos. A mesma carta pode vir em duas folhas,
+//     com códigos diferentes (DN-002TJ e DN-002TK, DN-025TC2 e DN-025TCb).
+//
+// `raridade`: de onde sai a raridade da carta NAQUELE volume (o script junta
+// pelo número). A lista oficial não dá, e a carta que volta nem sempre é
+// anunciada com a da estreia.
+//   - URL: a página do hinokunian que lista o volume inteiro (só tem do
+//     第一弾 ao 第四弾). Nas 173 linhas das quatro páginas, 168 batem com o
+//     que o catálogo já tinha por outras fontes; as 5 que não batem estão no
+//     RARIDADE_CORRIGIDA.
+//   - "nao-yoshi": o post de códigos de barras do Card Battle (NAO_YOSHI no
+//     naruto-dc-raridade.mjs), que no bloco "SP弾" lista o 第８弾 com duas das
+//     que voltam (DN-051 e DN-155).
+//   - sem `raridade`: nenhuma fonte achada lista o volume com as versões
+//     (第５弾 ao 第７弾 e as folhas combo; as duas páginas da busca do Rakuten
+//     que responderam em 01/12/2026 só tinham anúncio da impressão de
+//     estreia). A carta fica sem raridade, como toda carta sem fonte.
+const HINOKUNIAN = "http://hinokunian.konohashigure.com/";
 export const VOLUMES_CARD_BATTLE = [
-  { seq: 3, titulo: "第３弾", raridade: "http://hinokunian.konohashigure.com/cardbattle3.html" }
+  { seq: 1, titulo: "第１弾", raridade: `${HINOKUNIAN}cardbattle1.html` },
+  { seq: 2, titulo: "第２弾", raridade: `${HINOKUNIAN}cardbattle2.html` },
+  { seq: 3, titulo: "第３弾", raridade: `${HINOKUNIAN}cardbattle3.html` },
+  { seq: 4, titulo: "スペシャルコンボシート" },
+  { seq: 5, titulo: "第４弾", raridade: `${HINOKUNIAN}cardbattle4.html` },
+  { seq: 6, titulo: "第５弾" },
+  { seq: 7, titulo: "スペシャルコンボシート２" },
+  { seq: 8, titulo: "第６弾" },
+  { seq: 9, titulo: "第７弾" },
+  { seq: 10, titulo: "第８弾 ナルティメットSP！", raridade: "nao-yoshi" }
 ];
 
-// Raridade que a página do hinokunian erra, por volume. No 第三弾 as linhas
-// dão R 11 e N 23, e o quadro que abre a própria página diz R 12 e N 22: a
-// que falta é a DN-026 大蛇丸, R desde a estreia (lista do Ameblo, ver
-// naruto-raridade-ameblo.mjs) e uma das quatro que voltam com a estampa de
-// foil mudada — as outras três (DN-047, 054 e 055) estão R na página.
-export const RARIDADE_CORRIGIDA = { 3: { "DN-026": "R" } };
+// Raridade que a página do hinokunian erra, por seq do volume ("" = a carta
+// fica sem). As quatro primeiras já estavam explicadas no
+// naruto-raridade-ameblo.mjs, que resolve as mesmas cartas na estreia:
+//   - 第一弾: troca o par de 大蛇丸 (a DN-025, do golpe de 3000, é a normal; a
+//     DN-026, de 3200, a rara).
+//   - 第二弾: a DN-053 vem R e é SR — o quadro que abre a página diz SR 6 e
+//     R 12, e as linhas dão 5 e 13.
+//   - 第三弾: as linhas dão R 11 e N 23 e o quadro, R 12 e N 22. A que falta
+//     é a mesma DN-026, que volta ali com a estampa de foil mudada, como as
+//     outras três raras (DN-047, 054 e 055).
+//   - 第四弾: a DN-067 うちはイタチ vem normal, e a lista oficial diz que ela
+//     volta com o PADRÃO DO HOLO mudado ("ホロ柄変更"), como a DN-066 (UR na
+//     mesma página). Carta de holo não é normal, mas com ela UR o volume
+//     teria 3, e o quadro da página diz 2. Sem como desempatar, fica sem.
+export const RARIDADE_CORRIGIDA = {
+  1: { "DN-025": "N", "DN-026": "R" },
+  2: { "DN-053": "SR" },
+  3: { "DN-026": "R" },
+  5: { "DN-067": "" }
+};
 
 // Mission: a lista dos 疾風クリアカード (máquina de venda). As NM-xxx que a
 // página relista ficam de fora: já estão nos capítulos.
@@ -346,6 +394,28 @@ export function montaSnapshot(paginas, raridades = {}) {
   };
 }
 
+// A raridade do 第８弾 no post do nao-yoshi. `linhas` é o que o parseNaoYoshi
+// devolve ([código, レア, nome]): o post lista primeiro DN-108T–209T e depois
+// o bloco "SP弾", que RECOMEÇA num número menor — as cartas que voltam nele
+// (DN-051T, DN-155T) e as estreias DN-210T–249T. Devolve número -> sigla só
+// desse bloco. O "白" colado no código é o verso branco da mesma carta e não
+// conta. Vocabulário do post: 爆 = UR, 激 = SR, R, N.
+export function raridadeDoOitavo(linhas) {
+  const sigla = { "爆": "UR", "激": "SR", R: "R", N: "N" };
+  const out = new Map();
+  let anterior = 0;
+  let noBloco = false;
+  for (const [bruto, rar] of linhas || []) {
+    const m = /^DN-(\d{3})T$/.exec(bruto);
+    if (!m) continue;
+    const n = Number(m[1]);
+    if (n < anterior) noBloco = true;
+    anterior = n;
+    if (noBloco && sigla[rar]) out.set(`DN-${m[1]}`, sigla[rar]);
+  }
+  return out;
+}
+
 // Os volumes do VOLUMES_CARD_BATTLE numa lista só, cada carta com o `seq` do
 // set dela, na ordem da página. `raridades` (seq -> Map número -> sigla) vem
 // do script, que lê a página do hinokunian; a correção conhecida vence.
@@ -355,7 +425,7 @@ export function montaVolumesCardBattle(html, raridades = {}) {
     const doVolume = raridades[v.seq] || new Map();
     const corrigida = RARIDADE_CORRIGIDA[v.seq] || {};
     for (const c of parseVolumeCardBattle(html, v.titulo)) {
-      const rarity = corrigida[c.num] || doVolume.get(c.num) || "";
+      const rarity = Object.hasOwn(corrigida, c.num) ? corrigida[c.num] : doVolume.get(c.num) || "";
       out.push({ seq: v.seq, ...c, ...(rarity ? { rarity } : {}) });
     }
   }

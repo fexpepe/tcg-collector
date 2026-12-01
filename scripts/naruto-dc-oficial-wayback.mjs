@@ -20,9 +20,10 @@ import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import {
   PAGINAS_FORMATION, PAGINAS_CROSS, PAGINA_CARD_BATTLE, PAGINA_CLEAR_MISSION, CROSS_DO_PDF_5, VOLUMES_CARD_BATTLE,
-  montaSnapshot, montaVolumesCardBattle
+  montaSnapshot, montaVolumesCardBattle, raridadeDoOitavo
 } from "./lib/naruto-dc-oficial.mjs";
 import { parseHinokunian } from "./naruto-raridade-hinokunian.mjs";
+import { NAO_YOSHI, parseNaoYoshi } from "./naruto-dc-raridade.mjs";
 
 const ROOT = new URL("../", import.meta.url);
 const SNAP = new URL("data/vintage/naruto-dc-oficial.json", ROOT);
@@ -58,22 +59,29 @@ async function captura({ ts, url }) {
   return "";
 }
 
-// Raridade de cada carta DENTRO do volume, pela página do hinokunian (site de
-// fã no ar, Shift-JIS): seq -> Map(número -> sigla). Página que não vier
-// deixa o volume sem raridade nova, e o "não regride" abaixo segura o snapshot.
+// Raridade de cada carta DENTRO do volume: seq -> Map(número -> sigla). Do
+// 第一弾 ao 第四弾, a página do hinokunian (site de fã no ar, Shift-JIS); o
+// 第８弾, o bloco "SP弾" do post do nao-yoshi (captura fixa no Wayback, a
+// mesma do naruto-dc-raridade.mjs). Volume sem fonte não entra aqui. Página
+// que não vier deixa o volume sem raridade nova, e o "não regride" abaixo
+// segura o snapshot.
+const fonteDaRaridade = (v) => (v.raridade === "nao-yoshi" ? `https://web.archive.org/web/${NAO_YOSHI[0].ts}id_/${NAO_YOSHI[0].url}` : v.raridade);
 async function raridadesDosVolumes() {
   const out = {};
-  for (const v of VOLUMES_CARD_BATTLE) {
+  for (const v of VOLUMES_CARD_BATTLE.filter((x) => x.raridade)) {
+    const url = fonteDaRaridade(v);
     try {
-      const r = await fetch(v.raridade, { headers: UA, signal: AbortSignal.timeout(30000) });
+      const r = await fetch(url, { headers: UA, signal: AbortSignal.timeout(60000) });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      const linhas = parseHinokunian(new TextDecoder("shift_jis").decode(await r.arrayBuffer()));
-      out[v.seq] = new Map(linhas.map(([num, sigla]) => [num, sigla]));
-      console.log(`  ${v.titulo}: raridade de ${out[v.seq].size} cartas (${v.raridade}).`);
+      const html = new TextDecoder("shift_jis").decode(await r.arrayBuffer());
+      out[v.seq] = v.raridade === "nao-yoshi"
+        ? raridadeDoOitavo(parseNaoYoshi(html, NAO_YOSHI[0]))
+        : new Map(parseHinokunian(html).map(([num, sigla]) => [num, sigla]));
+      console.log(`  ${v.titulo}: raridade de ${out[v.seq].size} cartas (${url}).`);
     } catch (e) {
-      console.log(`  ${v.titulo}: ${v.raridade} inacessível (${e.message}).`);
+      console.log(`  ${v.titulo}: ${url} inacessível (${e.message}).`);
     }
-    await sleep(1000);
+    await sleep(1500);
   }
   return out;
 }
@@ -106,9 +114,10 @@ async function run() {
     } else console.log(`  ${k}: ${novo[k].length} cartas.`);
   }
   // As páginas do hinokunian não são captura (o site está no ar): entram
-  // na lista sem carimbo de data.
+  // na lista sem carimbo de data. A do nao-yoshi é a captura do Wayback.
   const fontes = [...PAGINAS_FORMATION, ...PAGINAS_CROSS, CROSS_DO_PDF_5.fonte, PAGINA_CARD_BATTLE, PAGINA_CLEAR_MISSION]
-    .map(({ ts, url }) => `${ts} ${url}`).concat(VOLUMES_CARD_BATTLE.map((v) => v.raridade));
+    .map(({ ts, url }) => `${ts} ${url}`)
+    .concat(VOLUMES_CARD_BATTLE.filter((v) => v.raridade).map((v) => (v.raridade === "nao-yoshi" ? `${NAO_YOSHI[0].ts} ${NAO_YOSHI[0].url}` : v.raridade)));
   const snap = {
     _: "Listas oficiais da Bandai no Wayback Machine (scripts/lib/naruto-dc-oficial.mjs). Gerado por scripts/naruto-dc-oficial-wayback.mjs; não editar à mão.",
     updatedAt: new Date().toISOString().slice(0, 10),
