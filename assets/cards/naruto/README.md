@@ -185,7 +185,18 @@ ar e ficaram no Wayback Machine (2026-11-04):
   185×269. São as 249 DN, as 36 promos (DNP-001–030, 030S, 030J, NA-001–004) e,
   da Mission, só a `nrt-dc-nm-202` (a única que o Wayback guardou). A DN-136–140
   só existe como `DN-136TC2.gif`, a da スペシャルコンボシート２ em que estrearam.
-  Os outros sufixos (T2–T8, TJ, TK…) são a mesma carta relistada.
+  Os outros sufixos (T2–T8, TJ, TK…) são a carta que voltou num volume
+  seguinte, e nem sempre igual:
+  - **第３弾 (`nrt-dc-dn-001t3` … `-062t3`, 22 cartas)** (2026-12-01): a lista
+    oficial marca o que mudou em cada uma, e a imagem mostra: desenho novo
+    (10), fundo novo (8) ou estampa de foil nova, com o elemento e o nome em
+    vermelho (4). São cartas próprias do set do 第３弾 desde esse dia
+    (`cardBattleVolumes` no `data/vintage/naruto-dc-oficial.json`), cada uma
+    com a `DN-xxxT3.gif` dela (capturas de 2006 e 2007 no CDX), na mesma
+    receita das outras. Conferidas uma a uma ao lado da carta de estreia.
+    As duas que voltam só com o padrão do holo mudado (DN-051 e DN-052) não
+    têm imagem própria na lista oficial e seguem na carta de estreia.
+  - Os sufixos dos outros volumes ainda são tratados como a mesma carta.
 - **Formation (`nrt-nf-*`, os 7 capítulos e as シークレットミッションカード) e
   Cross (`nrt-nx-*`, 第1・2・5・6・7章)**: o Wayback não guardou a imagem das
   cartas, só os PDFs de checklist (`formation/pdf/cardchecklist_nf_*.pdf` e

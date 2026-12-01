@@ -1,10 +1,15 @@
 // Data Carddass NARUTO — relê as listas OFICIAIS da Bandai no Wayback e grava
-// o snapshot data/vintage/naruto-dc-oficial.json (Formation, Cross, promos do
-// Card Battle e 疾風クリアカード da Mission). Roda À MÃO: a história acabou em
-// 2010, as capturas são fixas (scripts/lib/naruto-dc-oficial.mjs) e o build só
-// lê o snapshot. Rodar de novo só pra conferir ou trocar de captura.
+// o snapshot data/vintage/naruto-dc-oficial.json (Formation, Cross, promos e
+// volumes do Card Battle e 疾風クリアカード da Mission). Roda À MÃO: a história
+// acabou em 2010, as capturas são fixas (scripts/lib/naruto-dc-oficial.mjs) e
+// o build só lê o snapshot. Rodar de novo só pra conferir ou trocar de captura.
 //
 //   node scripts/naruto-dc-oficial-wayback.mjs
+//   node scripts/naruto-dc-oficial-wayback.mjs --volumes   # só os volumes do Card Battle
+//
+// --volumes relê uma página só do Wayback (a lista do Card Battle) e a do
+// hinokunian de cada volume, e deixa o resto do snapshot como está: é o que
+// serve quando entra um volume novo no VOLUMES_CARD_BATTLE.
 //
 // Cache em data/.cache/naruto-dc-oficial/ (fora do git): o Wayback cai várias
 // vezes por dia ("Temporarily Offline", 504), e o que já veio não é baixado de
@@ -14,13 +19,17 @@ import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import {
-  PAGINAS_FORMATION, PAGINAS_CROSS, PAGINA_CARD_BATTLE, PAGINA_CLEAR_MISSION, CROSS_DO_PDF_5, montaSnapshot
+  PAGINAS_FORMATION, PAGINAS_CROSS, PAGINA_CARD_BATTLE, PAGINA_CLEAR_MISSION, CROSS_DO_PDF_5, VOLUMES_CARD_BATTLE,
+  montaSnapshot, montaVolumesCardBattle
 } from "./lib/naruto-dc-oficial.mjs";
+import { parseHinokunian } from "./naruto-raridade-hinokunian.mjs";
 
 const ROOT = new URL("../", import.meta.url);
 const SNAP = new URL("data/vintage/naruto-dc-oficial.json", ROOT);
 const CACHE = new URL("data/.cache/naruto-dc-oficial/", ROOT);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const SO_VOLUMES = process.argv.includes("--volumes");
+const UA = { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Sleevu/1.0 (+sleevu.app)" };
 
 // Decodifica pelo meta charset: a Formation e o Card Battle são Shift-JIS, a
 // Cross é UTF-8.
@@ -49,15 +58,46 @@ async function captura({ ts, url }) {
   return "";
 }
 
+// Raridade de cada carta DENTRO do volume, pela página do hinokunian (site de
+// fã no ar, Shift-JIS): seq -> Map(número -> sigla). Página que não vier
+// deixa o volume sem raridade nova, e o "não regride" abaixo segura o snapshot.
+async function raridadesDosVolumes() {
+  const out = {};
+  for (const v of VOLUMES_CARD_BATTLE) {
+    try {
+      const r = await fetch(v.raridade, { headers: UA, signal: AbortSignal.timeout(30000) });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const linhas = parseHinokunian(new TextDecoder("shift_jis").decode(await r.arrayBuffer()));
+      out[v.seq] = new Map(linhas.map(([num, sigla]) => [num, sigla]));
+      console.log(`  ${v.titulo}: raridade de ${out[v.seq].size} cartas (${v.raridade}).`);
+    } catch (e) {
+      console.log(`  ${v.titulo}: ${v.raridade} inacessível (${e.message}).`);
+    }
+    await sleep(1000);
+  }
+  return out;
+}
+
 async function run() {
   console.log("Data Carddass NARUTO — listas oficiais no Wayback");
+  const antigo = JSON.parse(await readFile(SNAP, "utf8").catch(() => "null")) || {};
   const paginas = new Map();
-  for (const p of [...PAGINAS_FORMATION, ...PAGINAS_CROSS, PAGINA_CARD_BATTLE, PAGINA_CLEAR_MISSION]) {
+  for (const p of SO_VOLUMES ? [PAGINA_CARD_BATTLE] : [...PAGINAS_FORMATION, ...PAGINAS_CROSS, PAGINA_CARD_BATTLE, PAGINA_CLEAR_MISSION]) {
     paginas.set(p.url, await captura(p));
   }
-  const novo = montaSnapshot(paginas);
-  const antigo = JSON.parse(await readFile(SNAP, "utf8").catch(() => "null")) || {};
-  const partes = ["formation", "cross", "cardBattlePromos", "missionClear"];
+  const raridades = await raridadesDosVolumes();
+  const partes = ["formation", "cross", "cardBattlePromos", "cardBattleVolumes", "missionClear"];
+  const novo = SO_VOLUMES
+    ? { ...Object.fromEntries(partes.map((k) => [k, antigo[k] || []])), cardBattleVolumes: montaVolumesCardBattle(paginas.get(PAGINA_CARD_BATTLE.url), raridades) }
+    : montaSnapshot(paginas, raridades);
+  // Volume que veio inteiro mas sem a raridade (hinokunian fora do ar) não
+  // entra por cima de um que já a tem: a contagem é a mesma e o "não regride"
+  // de baixo não veria.
+  const comRaridade = (lista) => (lista || []).filter((c) => c.rarity).length;
+  if (comRaridade(novo.cardBattleVolumes) < comRaridade(antigo.cardBattleVolumes)) {
+    console.log("  cardBattleVolumes: veio com menos raridade que o snapshot — mantido o do snapshot.");
+    novo.cardBattleVolumes = antigo.cardBattleVolumes;
+  }
   for (const k of partes) {
     const antes = (antigo[k] || []).length;
     if (novo[k].length < antes) {
@@ -65,8 +105,10 @@ async function run() {
       novo[k] = antigo[k];
     } else console.log(`  ${k}: ${novo[k].length} cartas.`);
   }
+  // As páginas do hinokunian não são captura (o site está no ar): entram
+  // na lista sem carimbo de data.
   const fontes = [...PAGINAS_FORMATION, ...PAGINAS_CROSS, CROSS_DO_PDF_5.fonte, PAGINA_CARD_BATTLE, PAGINA_CLEAR_MISSION]
-    .map(({ ts, url }) => `${ts} ${url}`);
+    .map(({ ts, url }) => `${ts} ${url}`).concat(VOLUMES_CARD_BATTLE.map((v) => v.raridade));
   const snap = {
     _: "Listas oficiais da Bandai no Wayback Machine (scripts/lib/naruto-dc-oficial.mjs). Gerado por scripts/naruto-dc-oficial-wayback.mjs; não editar à mão.",
     updatedAt: new Date().toISOString().slice(0, 10),

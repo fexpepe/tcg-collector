@@ -6,10 +6,12 @@
 // Roda com: node --test tests/
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 import {
-  numeroDaCelula, nomeDaCarta, parseFormation, parseCross, parsePromosCardBattle, parseClearMission, serieDaPromoCross, SERIE, CROSS_DO_PDF_5
+  numeroDaCelula, nomeDaCarta, parseFormation, parseCross, parsePromosCardBattle, parseClearMission, serieDaPromoCross, SERIE, CROSS_DO_PDF_5,
+  parseVolumeCardBattle, montaVolumesCardBattle, VOLUMES_CARD_BATTLE, RARIDADE_CORRIGIDA
 } from "../scripts/lib/naruto-dc-oficial.mjs";
+import { ehVersaoPropria } from "../scripts/lib/naruto-datacarddass.mjs";
 import { CAPITULOS, capituloDaCarta, totalDoSet, chaveDoPublicado, chaveDoSet } from "../scripts/lib/naruto-dc-capitulos.mjs";
 import { readGlobalVar } from "../scripts/lib/sync-common.mjs";
 
@@ -159,4 +161,116 @@ test("Sets: a promo do Card Battle (s17) fica na seção do Card Battle, o s16 e
   const mission = [...PAGES.filter((p) => /ミッション/.test(p.name)).map((p) => p.seq), PROMO_MISSION.seq, CLEAR_MISSION.seq];
   for (const seq of cardBattle) assert.ok(re.test(id(seq)), `${id(seq)} devia ser Card Battle`);
   for (const seq of mission) assert.ok(!re.test(id(seq)), `${id(seq)} devia ser Mission`);
+});
+
+// ── O volume inteiro do Card Battle (01/12/2026) ────────────────────────────
+// O Fernando abriu o 第３弾, viu 17 cartas e perguntou pela coleção completa.
+// A lista oficial tem 41 no volume: as 17 estreias e 24 antigas que voltaram
+// mudadas, 22 delas com página e imagem próprias (DN-001T3).
+const linhaDoVolume = (num, codigo, nome, tecnica, poder, parceiro, elemento, nota, habilidade, descricao) => `
+<tr>
+<td rowspan="2" nowrap align="center" bgcolor="#663300" class="s_font_wb">${num}</td>
+<td nowrap class="m_font" bgcolor="#EEEEEE" align="left"><STRONG><a href="JavaScript:;" onClick="MM_openBrWindow('http://www.carddas.com/datacarddas/naruto/cardlist/carddata//${codigo}.html','skill','scrollbars=yes,width=350,height=450')">${nome}</a></STRONG></td>
+<td nowrap align="left" bgcolor="#EEEEEE">${tecnica}</td>
+<td nowrap align="center" bgcolor="#EEEEEE">${poder}</td>
+<td nowrap align="center" bgcolor="#EEEEEE">${parceiro}</td>
+<td nowrap align="center" bgcolor="#EEEEEE">${elemento}</td>
+<td nowrap align="center" bgcolor="#EEEEEE">${nota}
+</td>
+</tr>
+<tr>
+<td bgcolor="#FFFFFF" align="left">${habilidade}</td>
+<td colspan="5" bgcolor="#FFFFFF" align="left">${descricao}</td>
+</tr>`;
+const secaoDoVolume = (ancora, titulo, linhas) => `<a name="${ancora}" id="${ancora}"></a><br>
+<span class="s_font">| <a href="#3">第３弾</a> | <a href="#p">プロモーションカード</a> |</span>
+<table class="s_font"><TR><td colspan="7" nowrap bgcolor="#663300" class="m_font_wb" align="left">● ${titulo}</td></TR>${linhas}</table>`;
+
+test("Card Battle: o volume sai da seção do título, com o código da página e os dados da carta", () => {
+  const html = secaoDoVolume("7", "第４弾", linhaDoVolume("DN-067", "DN-067T4", "うちはイタチ", "幻術　禍焔", "4100", "鬼鮫", "火", "4弾（背景変更）", "威圧", "x"))
+    + secaoDoVolume("7", "第３弾",
+      linhaDoVolume("DN-001", "DN-001T3", "うずまきナルト", "忍術　影分身の術", "2400", "イルカ", "雷", "3弾（新イラスト）", "変わり身", "最初のターンに、変わり身で攻撃を回避できる。")
+      + linhaDoVolume("DN-051", "DN-051T", "九尾のナルト", "九尾の力　破壊の一撃", "4000", "ガマブン太", "雷", "3弾（ホロ柄変更再録）", "威圧", "相手チームの攻撃力がダウンする。")
+      + linhaDoVolume("DN-081", "DN-081T", "うちはイタチ", "幻術　黒夢", "3600", "鬼鮫", "火", "3弾", "-", "特殊効果なし"))
+    + secaoDoVolume("p", "プロモーションカード", linhaDoVolume("DNP-001", "DNP-001T", "うずまきナルト", "忍術　影分身の術", "2500", "イルカ", "雷", "初回生産限定", "-", "特殊効果なし"));
+  // A âncora repetida (o 第８弾 e o 第７弾 da página real) não confunde: vale o título.
+  assert.deepEqual(parseVolumeCardBattle(html, "第３弾"), [
+    { num: "DN-001", codigo: "DN-001T3", name: "うずまきナルト", tecnica: "忍術 影分身の術", poder: 2400, parceiro: "イルカ", elemento: "雷", nota: "3弾（新イラスト）", habilidade: "変わり身", descricao: "最初のターンに、変わり身で攻撃を回避できる。" },
+    { num: "DN-051", codigo: "DN-051T", name: "九尾のナルト", tecnica: "九尾の力 破壊の一撃", poder: 4000, parceiro: "ガマブン太", elemento: "雷", nota: "3弾（ホロ柄変更再録）", habilidade: "威圧", descricao: "相手チームの攻撃力がダウンする。" },
+    { num: "DN-081", codigo: "DN-081T", name: "うちはイタチ", tecnica: "幻術 黒夢", poder: 3600, parceiro: "鬼鮫", elemento: "火", nota: "3弾", habilidade: "", descricao: "" }
+  ]);
+  assert.deepEqual(parseVolumeCardBattle(html, "第９弾"), []);
+  // A raridade vem de fora (hinokunian), pelo número; a correção conhecida vence.
+  const comRaridade = montaVolumesCardBattle(html, { 3: new Map([["DN-001", "N"], ["DN-051", "SR"]]) });
+  assert.deepEqual(comRaridade.map((c) => [c.seq, c.num, c.rarity]), [[3, "DN-001", "N"], [3, "DN-051", "SR"], [3, "DN-081", undefined]]);
+  assert.equal(RARIDADE_CORRIGIDA[3]["DN-026"], "R");
+});
+
+test("snapshot: o 第３弾 tem as 41 cartas da lista oficial, 22 delas versão própria", () => {
+  const v3 = snap.cardBattleVolumes.filter((c) => c.seq === 3);
+  assert.deepEqual(VOLUMES_CARD_BATTLE.map((v) => v.seq), [3]);
+  assert.equal(snap.cardBattleVolumes.length, v3.length, "volume fora do VOLUMES_CARD_BATTLE no snapshot");
+  assert.equal(v3.length, 41);
+  assert.equal(new Set(v3.map((c) => c.num)).size, 41, "número repetido");
+  for (const c of v3) {
+    assert.ok(c.name && c.tecnica && c.poder > 0 && c.parceiro && /^[火水雷風土]$/.test(c.elemento), `${c.num} incompleta`);
+    assert.equal(Boolean(c.habilidade), Boolean(c.descricao), `${c.num}: habilidade e descrição andam juntas`);
+    assert.match(c.nota, /^3弾/, c.num);
+  }
+  // As 17 estreias: a faixa DN-066–082, com a página "T" e a nota sem parêntese.
+  const estreias = v3.filter((c) => c.nota === "3弾");
+  assert.deepEqual(estreias.map((c) => c.codigo), Array.from({ length: 17 }, (_, i) => `DN-0${66 + i}T`));
+  // As 24 que voltam, pelo que mudou.
+  const conta = (re) => v3.filter((c) => re.test(c.nota)).length;
+  assert.deepEqual([conta(/新イラスト/), conta(/背景変更再録/), conta(/箔押し柄変更再録/), conta(/ホロ柄変更再録/)], [10, 8, 4, 2]);
+  const proprias = v3.filter(ehVersaoPropria);
+  assert.equal(proprias.length, 22);
+  for (const c of proprias) assert.equal(c.codigo, `${c.num}T3`);
+  // Só as duas de holo voltam com a página da original.
+  assert.deepEqual(v3.filter((c) => c.nota !== "3弾" && !ehVersaoPropria(c)).map((c) => [c.codigo, c.nota]),
+    [["DN-051T", "3弾（ホロ柄変更再録）"], ["DN-052T", "3弾（ホロ柄変更再録）"]]);
+  // Raridade no volume: fecha com o quadro que abre a página do hinokunian
+  // (ウルトラレア 2, スーパーレア 5, レア 12, ノーマル 22).
+  const porRaridade = {};
+  for (const c of v3) porRaridade[c.rarity] = (porRaridade[c.rarity] || 0) + 1;
+  assert.deepEqual(porRaridade, { N: 22, R: 12, SR: 5, UR: 2 });
+  // As quatro de estampa de foil são as raras; as de desenho e fundo novos, normais.
+  for (const c of proprias) assert.equal(c.rarity, /箔押し/.test(c.nota) ? "R" : "N", c.codigo);
+});
+
+test("catálogo: o 第３弾 (nrt-dc-s03) com as 39 cartas, na ordem da lista oficial", async () => {
+  const cards = await readGlobalVar(new URL("../data/naruto/cards.js", import.meta.url), "TCG_CARDS");
+  const porId = new Map(cards.map((c) => [c.id, c]));
+  const v3 = snap.cardBattleVolumes.filter((c) => c.seq === 3);
+  const s03 = cards.filter((c) => c.setId === "nrt-dc-s03");
+  const esperadas = v3.filter((c) => ehVersaoPropria(c) || c.nota === "3弾");
+  assert.equal(s03.length, 39);
+  assert.deepEqual(s03.map((c) => c.number), esperadas.map((c) => (ehVersaoPropria(c) ? c.codigo : c.num)));
+  for (const c of s03) {
+    assert.equal(c.setTotal, 39, c.id);
+    assert.equal(c.set, "Narutimate Card Battle — Vol. 3");
+    assert.equal(c.setReleaseDate, "2006-02-25");
+    assert.equal(c.id, `nrt-dc-${c.number.toLowerCase()}`);
+  }
+  for (const e of v3.filter(ehVersaoPropria)) {
+    const versao = porId.get(`nrt-dc-${e.codigo.toLowerCase()}`);
+    const original = porId.get(`nrt-dc-${e.num.toLowerCase()}`);
+    assert.ok(versao && original, e.codigo);
+    assert.equal(versao.nameJp, e.name);
+    assert.equal(versao.rarity, e.rarity);
+    // A versão tem a imagem DELA; a original segue no set em que estreou, com a dela.
+    assert.equal(versao.image, `/assets/cards/naruto/nrt-dc-${e.codigo.toLowerCase()}.webp`);
+    assert.ok(existsSync(new URL(`..${versao.image}`, import.meta.url)), `${versao.image} não está no repositório`);
+    assert.notEqual(original.setId, "nrt-dc-s03");
+    assert.notEqual(original.image, versao.image);
+    assert.equal(original.name, versao.name);
+  }
+  // As duas de holo não viram carta: a do catálogo é a de estreia, no 第２弾.
+  for (const num of ["DN-051", "DN-052"]) {
+    assert.ok(!porId.has(`nrt-dc-${num.toLowerCase()}t3`));
+    assert.equal(porId.get(`nrt-dc-${num.toLowerCase()}`).setId, "nrt-dc-s02");
+  }
+  // Duas fontes independentes: a raridade que o hinokunian dá às estreias NO
+  // volume é a que o catálogo já tinha (Ameblo e hinokunian por número).
+  for (const e of v3.filter((c) => c.nota === "3弾")) assert.equal(porId.get(`nrt-dc-${e.num.toLowerCase()}`).rarity, e.rarity, e.num);
 });
