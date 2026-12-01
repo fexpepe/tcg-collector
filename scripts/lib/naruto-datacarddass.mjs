@@ -43,8 +43,9 @@ export const PAGES = [
   { seq: 1,  page: "02.php",                    name: "ナルティメットカードバトル 第１弾", estreia: ["DN-001", "DN-050"], data: "2005-10-25" }, // 2005年10月下旬
   { seq: 2,  page: "01.php",                    name: "ナルティメットカードバトル 第２弾", estreia: ["DN-051", "DN-065"], data: "2005-12-15" }, // 2005年12月中旬
   { seq: 3,  page: "03.php",                    name: "ナルティメットカードバトル 第３弾", estreia: ["DN-066", "DN-082"], data: "2006-02-25" }, // 2006年2月下旬
-  // "すべて再録カードです" (cardcheckbox). Sem estreia, o set não chega ao
-  // catálogo; a data fica pela checklist completa.
+  // "すべて再録カードです" (cardcheckbox): nenhuma estreia. O set só existe no
+  // catálogo desde 01/12/2026, com as 45 cartas da folha como versões
+  // próprias (ver montaVolume).
   { seq: 4,  page: "Special-Combo-Sheet.php",   name: "ナルティメットカードバトル スペシャルコンボシート", estreia: null, data: "2006-03-25" }, // 2006年3月下旬
   { seq: 5,  page: "04.php",                    name: "ナルティメットカードバトル 第４弾", estreia: ["DN-083", "DN-107"], data: "2006-04-15" }, // 2006年4月中旬
   { seq: 6,  page: "05.php",                    name: "ナルティメットカードバトル 第５弾", estreia: ["DN-108", "DN-135"], data: "2006-06-25" }, // 2006年6月下旬
@@ -105,21 +106,37 @@ export function estreias(sets) {
 //
 // Fica na carta de estreia a que volta com a página da original (`codigo`
 // = número + "T"): as duas "ホロ柄変更再録" do 第３弾 (DN-051 e DN-052, só o
-// padrão do holo muda, e a lista oficial mostra a mesma imagem) e as "再録"
-// simples dos outros volumes.
+// padrão do holo muda, e a lista oficial mostra a mesma imagem) e as 16
+// "再録" simples do 第２弾.
+//
+// No mesmo dia entraram os outros volumes e as duas folhas combo. A primeira
+// folha (スペシャルコンボシート) não tinha set no catálogo — "sem estreia, o
+// set não chega" — e passa a ter, com as 45 cartas dela: cada uma tem
+// página, imagem e código próprios (DN-001TJ), então é carta própria pelo
+// mesmo critério. Nenhum código de página se repete entre os volumes
+// (conferido nas 440 linhas), então cada versão tem um set só.
 export const ehVersaoPropria = (entrada) => entrada.codigo !== `${entrada.num}T`;
 
 // O set de um volume, na ordem da lista oficial: as estreias que o sync já
 // montou (`doSet`, com o número sem sufixo) e, no lugar de cada versão
-// própria, a carta que `criaVersao(entrada)` devolve. Estreia que a lista
-// oficial não trouxer vai pro fim (não acontece hoje).
+// própria, a carta que `criaVersao(entrada)` devolve.
+//   - Número que ESTREIA no set é a estreia, qualquer que seja o código da
+//     página: as DN-136–140 estreiam na スペシャルコンボシート２ e só existem
+//     como DN-136TC2. Se o mesmo número voltar na mesma lista com outro
+//     código, aí sim é versão.
+//   - Nas folhas combo a mesma carta vem em duas folhas com códigos
+//     diferentes (DN-002TJ e DN-002TK): são duas cartas.
+//   - Estreia que a lista oficial não trouxer vai pro fim (não acontece hoje).
 export function montaVolume(doSet, entradas, criaVersao) {
   const estreia = new Map(doSet.map((c) => [c.number, c]));
   const postas = new Set();
+  const codigos = new Set();
   const out = [];
   for (const e of entradas || []) {
-    if (ehVersaoPropria(e)) out.push(criaVersao(e));
-    else if (estreia.has(e.num) && !postas.has(e.num)) { postas.add(e.num); out.push(estreia.get(e.num)); }
+    if (estreia.has(e.num) && !postas.has(e.num)) { postas.add(e.num); out.push(estreia.get(e.num)); continue; }
+    if (!ehVersaoPropria(e) || codigos.has(e.codigo)) continue;
+    codigos.add(e.codigo);
+    out.push(criaVersao(e));
   }
   for (const c of doSet) if (!postas.has(c.number)) out.push(c);
   return out;

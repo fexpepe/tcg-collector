@@ -67,12 +67,14 @@ test("catálogo versionado: DN-001–050 no nrt-dc-s01 (第１弾) e DN-051–06
     assert.equal(c.setJp, "ナルティメットカードバトル 第１弾");
     assert.equal(c.setTotal, 50);
   }
+  // Desde 01/12/2026 o set do 第２弾 tem também as 10 cartas do 第１弾 que
+  // voltaram nele com desenho novo (DN-002T2…): as ESTREIAS seguem as 15.
   const s02 = doSet("nrt-dc-s02");
-  assert.deepEqual(codigos(s02), faixa("DN", 51, 65));
+  assert.deepEqual(codigos(s02.filter((c) => /^DN-\d{3}$/.test(c.number))), faixa("DN", 51, 65));
   for (const c of s02) {
     assert.equal(c.set, "Narutimate Card Battle — Vol. 2");
     assert.equal(c.setJp, "ナルティメットカードバトル 第２弾");
-    assert.equal(c.setTotal, 15);
+    assert.equal(c.setTotal, 25);
   }
   // Id de carta não muda com a correção: nrt-dc-<código>.
   for (const c of [...s01, ...s02]) assert.equal(c.id, `nrt-dc-${c.number.toLowerCase()}`);
@@ -193,4 +195,26 @@ test("volume inteiro: a versão própria entra na ordem da lista, a relistagem s
   assert.equal(completo[1], doSet[0], "a estreia é a mesma carta, não uma cópia");
   // Sem lista do volume, o set fica como estava.
   assert.deepEqual(montaVolume(doSet, [], () => null), doSet);
+  assert.deepEqual(montaVolume(doSet, undefined, () => null), doSet);
+});
+
+test("volume inteiro: folha combo — estreia com código de folha, a mesma carta em duas folhas e set sem estreia", () => {
+  const carta = (number) => ({ id: `nrt-dc-${number.toLowerCase()}`, number });
+  // A スペシャルコンボシート２: as DN-136–140 estreiam nela e só existem como
+  // TC2; a DN-025 vem em duas folhas (TC2 e TCb).
+  const doSet = [carta("DN-136"), carta("DN-137")];
+  const folha2 = [
+    { num: "DN-022", codigo: "DN-022TC2" },
+    { num: "DN-025", codigo: "DN-025TC2" },
+    { num: "DN-136", codigo: "DN-136TC2" }, // estreia: é a nrt-dc-dn-136, não uma versão
+    { num: "DN-137", codigo: "DN-137TC2" },
+    { num: "DN-025", codigo: "DN-025TCb" },
+    { num: "DN-025", codigo: "DN-025TCb" } // código repetido na lista não vira duas cartas
+  ];
+  const completo = montaVolume(doSet, folha2, (e) => carta(e.codigo));
+  assert.deepEqual(completo.map((c) => c.number), ["DN-022TC2", "DN-025TC2", "DN-136", "DN-137", "DN-025TCb"]);
+  assert.equal(completo[2], doSet[0]);
+  // A 1ª folha não tem estreia nenhuma: o set nasce só das versões (TJ e TK).
+  const folha1 = [{ num: "DN-002", codigo: "DN-002TJ" }, { num: "DN-039", codigo: "DN-039TJ" }, { num: "DN-002", codigo: "DN-002TK" }];
+  assert.deepEqual(montaVolume([], folha1, (e) => carta(e.codigo)).map((c) => c.id), ["nrt-dc-dn-002tj", "nrt-dc-dn-039tj", "nrt-dc-dn-002tk"]);
 });

@@ -267,7 +267,19 @@ ar e ficaram no Wayback Machine (2026-11-04):
     receita das outras. Conferidas uma a uma ao lado da carta de estreia.
     As duas que voltam só com o padrão do holo mudado (DN-051 e DN-052) não
     têm imagem própria na lista oficial e seguem na carta de estreia.
-  - Os sufixos dos outros volumes ainda são tratados como a mesma carta.
+  - **Os outros volumes e as duas folhas combo (151 cartas)** (2026-12-01,
+    no mesmo dia): `-t2` (第２弾, 10), `-t4` (第４弾, 16), `-t5` (第５弾, 14),
+    `-t6` (第６弾, 12), `-t7` (第７弾, 4), `-t8` (第８弾, 10), `-tj` e `-tk`
+    (スペシャルコンボシート, 39 e 6) e `-tc2` e `-tcb` (スペシャルコンボシート２,
+    39 e 1). Mesma origem (`card/DN-xxxT<sufixo>.gif`) e mesma receita. O
+    que a imagem mostra: nos 弾, desenho ou fundo novo, como a lista diz; no
+    第８弾 a carta inteira é outra (a moldura do ナルティメットSP！, com o
+    nome em letras romanas na lateral); nas folhas combo, fundo próprio e os
+    marcadores de combo coloridos. As DN-136–140 da folha ２ não entram: é
+    onde elas estrearam, e a `DN-136TC2.gif` já é a imagem da
+    `nrt-dc-dn-136`. O Wayback recusa pedido em sequência (a cada ~13
+    imagens, por alguns minutos): baixar uma por vez, com 3 s entre elas, e
+    esperar na recusa.
 - **Formation (`nrt-nf-*`, os 7 capítulos e as シークレットミッションカード) e
   Cross (`nrt-nx-*`, 第1・2・5・6・7章)**: o Wayback não guardou a imagem das
   cartas, só os PDFs de checklist (`formation/pdf/cardchecklist_nf_*.pdf` e

@@ -122,6 +122,9 @@
     "nrt-dc-s01": "Narutimate Card Battle — Vol. 1",
     "nrt-dc-s02": "Narutimate Card Battle — Vol. 2",
     "nrt-dc-s03": "Narutimate Card Battle — Vol. 3",
+    // A 1ª folha combo só tem carta que já existia, e por isso ficou sem set
+    // até 01/12/2026; desde então as 45 da folha são cartas próprias.
+    "nrt-dc-s04": "Narutimate Card Battle — Special Combo Sheet",
     "nrt-dc-s05": "Narutimate Card Battle — Vol. 4",
     "nrt-dc-s06": "Narutimate Card Battle — Vol. 5",
     "nrt-dc-s07": "Narutimate Card Battle — Special Combo Sheet 2",

@@ -165,33 +165,35 @@ async function run() {
 
   // A carta pertence ao set em que ESTREOU (numeração global, relistagem não
   // vira carta nova) — a regra mora no estreias() da lib.
+  const idDoSet = (seq) => `nrt-dc-s${String(seq).padStart(2, "0")}`;
+  // Uma carta do set `s` (página do noihjp): `code` é o número do catálogo,
+  // de onde sai o id.
+  const novaCarta = (s, code, name, total) => {
+    const cardId = `nrt-dc-${code.toLowerCase()}`;
+    return {
+      id: cardId,
+      name,
+      // Sem "Data Carddass — " na frente desde 2026-11-02: a linha já aparece
+      // no cabeçalho e no endereço (contrato 7 do docs/CATALOGO.md).
+      set: s.name,
+      setId: idDoSet(s.seq),
+      number: code,
+      setTotal: total,
+      // Curada por página (o noihjp não dá data): cardcheckbox, no PAGES.
+      setReleaseDate: dataDoSet(s.seq),
+      rarity: "",
+      artist: "",
+      language: "ja",
+      image: curatedImg(cardId), // curada do dono se existir; senão placeholder (sem scans abertos)
+      variants: ["Normal"],
+      setLogo: isCardBattle(s) ? CARD_BATTLE_LOGO : "",
+      vintage: true,
+      vintageLine: "dc"
+    };
+  };
   const line = [];
   for (const { set: s, estreias: fresh } of estreias(snap.sets)) {
-    const setId = `nrt-dc-s${String(s.seq).padStart(2, "0")}`;
-    // Sem "Data Carddass — " na frente desde 2026-11-02: a linha já aparece
-    // no cabeçalho e no endereço (contrato 7 do docs/CATALOGO.md).
-    const setName = s.name;
-    for (const c of fresh) {
-      const cardId = `nrt-dc-${c.code.toLowerCase()}`;
-      line.push({
-        id: cardId,
-        name: c.name,
-        set: setName,
-        setId,
-        number: c.code,
-        setTotal: fresh.length,
-        // Curada por página (o noihjp não dá data): cardcheckbox, no PAGES.
-        setReleaseDate: dataDoSet(s.seq),
-        rarity: "",
-        artist: "",
-        language: "ja",
-        image: curatedImg(cardId), // curada do dono se existir; senão placeholder (sem scans abertos)
-        variants: ["Normal"],
-        setLogo: isCardBattle(s) ? CARD_BATTLE_LOGO : "",
-        vintage: true,
-        vintageLine: "dc"
-      });
-    }
+    for (const c of fresh) line.push(novaCarta(s, c.code, c.name, fresh.length));
   }
   // Raridade (N/R/SR/UR) do snapshot do hinokunian — só o Card Battle 第一〜四弾
   // (DN-001–107) tem página lá; o resto do DN e a Mission ficam sem. A lista
@@ -211,30 +213,33 @@ async function run() {
   // lista oficial dá página própria (DN-001T3). O porquê e o que fica de
   // fora estão no montaVolume. Vem DEPOIS das duas passadas de raridade de
   // cima: elas casam pelo número da estreia, e a versão traz a raridade que
-  // tem NAQUELE volume, do snapshot. O id sai do código da página, como o
-  // das estreias sai do número (nrt-dc-dn-001 × nrt-dc-dn-001t3).
+  // tem NAQUELE volume, do snapshot (vazia quando o volume não tem fonte).
+  // O id sai do código da página, como o das estreias sai do número
+  // (nrt-dc-dn-001 × nrt-dc-dn-001t3). Até aqui a lista só tem as estreias,
+  // set a set, então ela é refeita na ordem das páginas — é assim que a
+  // スペシャルコンボシート, sem estreia nenhuma, ganha o set dela (s04).
   const oficial = JSON.parse(await readFile(SNAP_OFICIAL, "utf8").catch(() => "null")) || {};
   const volumes = new Map();
   for (const e of oficial.cardBattleVolumes || []) {
     if (!volumes.has(e.seq)) volumes.set(e.seq, []);
     volumes.get(e.seq).push(e);
   }
-  let versoes = 0;
-  for (const [seq, entradas] of volumes) {
-    const setId = `nrt-dc-s${String(seq).padStart(2, "0")}`;
-    const inicio = line.findIndex((c) => c.setId === setId);
-    if (inicio < 0) continue; // volume sem estreia não tem set no catálogo
-    const doSet = line.filter((c) => c.setId === setId);
-    const modelo = doSet[0];
-    const completo = montaVolume(doSet, entradas, (e) => {
-      const cardId = `nrt-dc-${e.codigo.toLowerCase()}`;
-      return { ...modelo, id: cardId, name: e.name, number: e.codigo, rarity: e.rarity || "", image: curatedImg(cardId) };
-    });
-    for (const c of completo) c.setTotal = completo.length;
-    line.splice(inicio, doSet.length, ...completo); // as cartas do set são vizinhas na lista
-    versoes += completo.length - doSet.length;
+  const estreiasDoSet = new Map();
+  for (const c of line) {
+    if (!estreiasDoSet.has(c.setId)) estreiasDoSet.set(c.setId, []);
+    estreiasDoSet.get(c.setId).push(c);
   }
-  if (versoes) console.log(`  volume inteiro: ${versoes} cartas que voltaram mudadas, em ${volumes.size} volume(s) (lista oficial no Wayback).`);
+  const inteira = [];
+  let versoes = 0;
+  for (const s of [...snap.sets].sort((a, b) => a.seq - b.seq)) {
+    const doSet = estreiasDoSet.get(idDoSet(s.seq)) || [];
+    const completo = montaVolume(doSet, volumes.get(s.seq), (e) => ({ ...novaCarta(s, e.codigo, e.name, 0), rarity: e.rarity || "" }));
+    for (const c of completo) c.setTotal = completo.length;
+    versoes += completo.length - doSet.length;
+    inteira.push(...completo);
+  }
+  line.splice(0, line.length, ...inteira);
+  if (versoes) console.log(`  volume inteiro: ${versoes} cartas que voltaram mudadas num volume seguinte (lista oficial no Wayback).`);
 
   // Promos da Mission, na ordem da lista oficial. Raridade "P", como as
   // promos da Formation e do Cross ("プロモ" do Suruga-ya vira a sigla).

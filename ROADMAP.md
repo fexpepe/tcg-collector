@@ -506,14 +506,18 @@ idiomas — e o realce dourado de 100% nos cards de set/artista.)
   séries à parte da Formation/Cross e da Cross 第3・4章 — o Wayback não guardou
   os `.gif` da Mission nem os PDFs desses dois capítulos; (3) raridade da
   Formation e da Cross 第1–4章 onde o Suruga-ya não tem a carta (as listas
-  oficiais não dão); (4) o volume inteiro dos outros 弾 do Card Battle. Desde
-  2026-12-01 o 第３弾 traz, além das 17 estreias, as 22 cartas antigas que
-  voltaram nele com desenho, fundo ou foil novos (39 das 41 linhas da lista
-  oficial; as outras 2 só mudam o padrão do holo). A mesma lista tem mais 66
-  cartas assim no 第２弾 e do 第４弾 ao 第８弾, e as duas folhas combo (45
-  linhas cada, sem dizer o que mudou): entram volume a volume, pelo
-  `VOLUMES_CARD_BATTLE`, com a conferência das imagens e uma fonte pra
-  raridade de cada um (o hinokunian só vai até o 第４弾).
+  oficiais não dão); (4) raridade das cartas do Card Battle que VOLTARAM num
+  volume seguinte. Desde 2026-12-01 cada set do Card Battle traz, além das
+  estreias, as cartas antigas que voltaram nele mudadas (desenho, fundo, foil
+  ou a moldura da folha combo e do 第８弾), cada uma com a página e a imagem
+  dela na lista oficial: 173 cartas, e a スペシャルコンボシート ganhou set
+  (`nrt-dc-s04`). A raridade delas só tem fonte do 第２弾 ao 第４弾 (as
+  páginas do hinokunian) e em duas do 第８弾 (nao-yoshi); as 14 do 第５弾, 12
+  do 第６弾, 4 do 第７弾, 8 do 第８弾, as 85 das duas folhas combo e a DN-067
+  do 第４弾 (fontes em conflito) estão sem. Nas 49 em que há fonte, todas
+  mantêm a raridade da estreia. Os anúncios do Suruga-ya resolveriam (ele anuncia pelo código
+  da versão, "DN-025T2[N]"), mas a busca do Rakuten só mostrou a impressão
+  de estreia e o site dele pede o navegador.
 - **Worker de preços BR** (LigaBRA/LigaPokémon) como complemento do MYP. MYP e
   MYP só: as ligas não têm API pública e o CORS impede fazer do navegador.
 - **Raridade em zh**: a TCGdex traz a maioria das cartas chinesas sem raridade.
