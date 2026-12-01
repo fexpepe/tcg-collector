@@ -177,11 +177,14 @@ substitui a foto pela regra do `-v2`.
   cada 30 s (o Crawl-delay do robots.txt). A foto é a mesma do Data Carddass:
   `cdn.suruga-ya.jp/database/pics/game/<código>.jpg`.
 - **A busca de venda não lista tudo.** A de compra de usados
-  (`/kaitori/search_buy`, mesma palavra, 1.549 produtos) tem cartas que a de
-  venda não mostra (a 忍-339 砂瀑の我愛羅, a 忍-278, a COIN-1…). Dela só
-  entraram 7 páginas e a consulta "巻ノ十四": na 8ª página a loja passou a
-  pedir a verificação do Cloudflare e a leitura parou ali. As outras 71
-  páginas continuam por ler, e é nelas que deve estar boa parte do que falta.
+  (`/kaitori/search_buy`, mesma palavra, 1.552 produtos, 20 por página) tem
+  cartas que a de venda não mostra (a 忍-339 砂瀑の我愛羅, a 忍-278, a
+  COIN-1…). Ela foi lida em duas levas, e nas duas a loja parou a leitura com
+  a verificação do Cloudflare: na primeira, depois de 7 páginas e da consulta
+  "巻ノ十四"; na segunda, com a verificação passada pelo Fernando no
+  navegador, depois das páginas 8 a 31. Ficaram 31 de 78 páginas lidas. As
+  outras 47 continuam por ler, e a loja não deixa ler tudo de uma vez nem a
+  uma página a cada 30 s.
 - **Qual anúncio**: a régua do Data Carddass (número e nome, com `nomeChave`
   e `mesmoNome`; mesma carta com raridades diferentes só vale com a do
   catálogo; prefere o anúncio sem "（Bランク）/（Cランク）"). A mais, nesta
@@ -192,22 +195,38 @@ substitui a foto pela regra do `-v2`.
   - a moldura confere a edição. Até o 巻ノ十三 o símbolo do tipo é o kanji
     caligráfico sobre a faixa; do 十四 em diante é o quadro novo, com o custo
     em losangos. A 忍-182 冬熊ミゾレ da loja é a reimpressão de 2006 (starter
-    暗躍の書), de moldura nova, e ficou de fora. A 忍-64 はたけカカシ também:
-    o catálogo diz SR e a loja só a anuncia como ノーマル, num lote de
-    reimpressões.
+    暗躍の書), de moldura nova, e ficou de fora. A 忍-64 はたけカカシ ficou
+    de fora na primeira leva (a busca de venda só a tem como ノーマル, num
+    lote de reimpressões) e entrou na segunda: a busca de compra tem a
+    スーパーレア do 巻ノ参, que é a do catálogo.
+  - carta que só aparece no starter do volume (忍-178, 忍-363) entra: mesmo
+    número, mesmo nome e a moldura da época.
+  - **promo com `-R` no número é OUTRA carta.** A loja vende "PR作-2" (2005,
+    do booster 忍兵法札絵巻 弐) e "PR作-2-R" (2003, brinde da Jump, NOT FOR
+    SALE), com desenhos diferentes; o mesmo vale para PR作-1, PR作-3, PR忍-5
+    e PR忍-6. O número do catálogo é o impresso sem `-R`, como nos scans do
+    tcg-db (PR作-3, PR忍-6). Por isso a "PR作-1-R" 火影岩 não entrou na
+    PR作-1, e as cinco `-R` não estão no catálogo (só a PR忍-1-R está).
+  - a OP忍-2 também são duas cartas na loja (escritas "OP忍2"): a de 2004 e a
+    de 2005 com o tipo em foil dourado, de desenho diferente. A do catálogo é
+    a "（金箔押し）", e foi essa que entrou.
+  - a 忍-391 四代目火影＆ガマブン太 só aparece como `(赤箔押し)`, a paralela
+    com o nome em foil vermelho, e ficou de fora.
+  - "MEMORIAL" impresso no lugar da raridade (作-321) é da própria carta, não
+    marca de reimpressão.
   - três nomes da loja têm erro de digitação e foram conferidos na foto:
     作-64 (サバイバル練習), 作-113 (巧みな連j系) e 術-314 (雷竜の竜巻).
-- **Receita**: a do 術-211, igual à do Data Carddass. 80 fotos de ~350×512
-  saem em ~350×489, q90 (~57 KB); 43 de ~700×1024 saem em 640×894, q80
-  (~115 KB).
+- **Receita**: a do 術-211, igual à do Data Carddass. 117 fotos de ~350×512
+  saem em ~350×489, q90 (~59 KB); 54 de ~700×1024 saem em 640×894, q80
+  (~119 KB).
 - Conferidas carta a carta numa folha de contato contra o nome impresso.
-- **Entraram 123**: 巻ノ五 2, 八 3, 十 5, 十一 9, 十二 16, 十三 4, 十四 23,
-  十五 17, 十六 16, 十七 1, promos 7 e 20 das expansões (COIN+, folhas e
-  filmes). Três anúncios casados não têm foto na loja: 作-284, 作-285 e
-  術-286.
-- **Ficam sem imagem 323**: 24 no 巻ノ十四, 41 no 十五, 45 no 十六, 54 no
-  十七, 50 promos, 75 das expansões e 34 espalhadas do 五 ao 十三.
-- O `data/naruto/cards.js` vai junto, só com o campo `image` das 123: o sync
+- **Entraram 171** (123 na primeira leva, 48 na segunda): 巻ノ五 6, 八 6,
+  十 9, 十一 10, 十二 17, 十三 5, 十四 24, 十五 19, 十六 23, 十七 3,
+  promos 14 e 35 das expansões (COIN+, folhas e filmes). Três anúncios
+  casados não têm foto na loja: 作-284, 作-285 e 術-286.
+- **Ficam sem imagem 275**: 23 no 巻ノ十四, 39 no 十五, 38 no 十六, 52 no
+  十七, 43 promos, 60 das expansões e 20 espalhadas do 五 ao 十三.
+- O `data/naruto/cards.js` vai junto, só com o campo `image` das 171: o sync
   do Card Game roda apenas no build completo, e sem isso as fotos só
   apareceriam depois dele.
 
