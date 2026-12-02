@@ -113,6 +113,24 @@ function semRuido(nome, ruido) {
   return ruido.filter(Boolean).reduce((n, r) => n.replace(new RegExp(`\\s*\\(${escRe(r)}\\)`, "gi"), ""), String(nome || ""));
 }
 
+// O mesmo vale pra PALAVRA solta do nome de um dos dois sets dentro do
+// qualificador. Caso real (01/12/2026): o TCGplayer tirou o Ramuh Prerelease
+// do Final Fantasy (fftcg-723374, nº PR-212/29-095H) do grupo do Opus XXIX
+// (Blissful Eternity), onde era "Ramuh (XVI) (Prerelease)", pro "Promo Cards",
+// onde virou "Ramuh (XVI) (Prerelease Promo)". Mesmo produto, mesmo número e
+// mesma imagem, e o lint derrubou o primeiro build completo depois do pcda.
+// A palavra sai dos DOIS nomes antes de comparar, então só o que resta conta:
+// "(Prerelease)" -> "(Prerelease Oversized)" continua erro duro, e trocar
+// "(Prerelease)" por "(Promo)" também ("prerelease" sobra só de um lado).
+const palavra = (w) => String(w || "").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+function semPalavrasDoSet(nome, sets) {
+  const doSet = new Set(sets.flatMap((s) => String(s || "").split(/\s+/).map(palavra)).filter(Boolean));
+  return String(nome || "").replace(/\s*\(([^()]*)\)/g, (_, dentro) => {
+    const resto = dentro.split(/\s+/).filter((w) => palavra(w) && !doSet.has(palavra(w)));
+    return resto.length ? ` (${resto.join(" ")})` : "";
+  });
+}
+
 export function classificaMudanca(jogo, id, antiga, nova) {
   if (idiomaDe(antiga) !== idiomaDe(nova)) return "repontado";
   if (setDe(antiga) !== setDe(nova)) {
@@ -126,7 +144,8 @@ export function classificaMudanca(jogo, id, antiga, nova) {
     // Sem o ruído, os nomes têm de ficar IGUAIS: "(Vendetta)" -> "(Oversized)"
     // não pode virar um "ganhou qualificador".
     const ruido = [numDe(nova), antiga.set, nova.set];
-    const a = nomeNorm(semRuido(antiga.name, ruido)), b = nomeNorm(semRuido(nova.name, ruido));
+    const limpa = (n) => nomeNorm(semPalavrasDoSet(semRuido(n, ruido), [antiga.set, nova.set]));
+    const a = limpa(antiga.name), b = limpa(nova.name);
     return a && a === b ? "movido" : "repontado";
   }
   if (numDe(antiga) !== numDe(nova)) return "renumerado";
