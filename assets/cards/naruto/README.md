@@ -289,6 +289,14 @@ ar e ficaram no Wayback Machine (2026-11-04):
   (número crescente), conferida carta a carta numa folha de contato contra o
   número impresso. Duas exceções: o 第4章 põe a NFM-002 antes da NFM-001, e o
   第5章, a NFM-005 antes da NFM-004.
+  - **NF-139 sem imagem (auditoria de 02/12/2026).** Na checklist do 第3章
+    (captura `20090219110703`), a célula da NF-139, legendada デイダラ, traz a
+    arte da NF-189 干柿鬼鮫 do 第4章 — erro da própria Bandai, e o recorte
+    copiou. A captura de 2008 do mesmo PDF está truncada no Wayback. O
+    `nrt-nf-nf-139.webp` saiu; a carta fica sem imagem até achar a certa.
+    A auditoria olhou as ~820 imagens fora do Card Battle (Mission,
+    Formation e Cross) numa folha de contato com o nome do catálogo; esta foi
+    a única com personagem errado.
 - **Mission 第2章 e 第3章 (`nrt-dc-nm-051`–`092` e `-093`–`136`) e a
   `nrt-dc-nm-187`** (2026-11-13): os folhetos oficiais (チラシ) da máquina,
   `carddas.com/naruto/mission/room/leaflet_{21,31,41}.pdf`, capturas

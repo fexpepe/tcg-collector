@@ -26,7 +26,7 @@ import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { readGlobalVar, readSnapshot, writeSnapshot, snapshotCardCount, writeGameCatalog, sleep } from "./lib/sync-common.mjs";
-import { PAGES, estreias, estreiasForaDaFaixa, montaVolume, dataDoSet, PROMO_MISSION, parsePromoMission, PROMO_CARD_BATTLE, CLEAR_MISSION } from "./lib/naruto-datacarddass.mjs";
+import { PAGES, estreias, estreiasForaDaFaixa, montaVolume, ehVersaoPropria, dataDoSet, PROMO_MISSION, parsePromoMission, PROMO_CARD_BATTLE, CLEAR_MISSION } from "./lib/naruto-datacarddass.mjs";
 import { aplicaRaridade } from "./naruto-raridade-hinokunian.mjs";
 import { completaRaridade } from "./naruto-dc-raridade.mjs";
 const SNAP_RARIDADE = new URL("../data/vintage/naruto-raridade.json", import.meta.url);
@@ -233,7 +233,13 @@ async function run() {
   let versoes = 0;
   for (const s of [...snap.sets].sort((a, b) => a.seq - b.seq)) {
     const doSet = estreiasDoSet.get(idDoSet(s.seq)) || [];
-    const completo = montaVolume(doSet, volumes.get(s.seq), (e) => ({ ...novaCarta(s, e.codigo, e.name, 0), rarity: e.rarity || "" }));
+    const completo = montaVolume(doSet, volumes.get(s.seq), (e) => {
+      const versao = { ...novaCarta(s, e.codigo, e.name, 0), rarity: e.rarity || "" };
+      // Holo trocado com a página da original (DN-051T do 第３弾, ver
+      // mudaNaCarta): a imagem oficial é a mesma da estreia.
+      if (!versao.image && !ehVersaoPropria(e)) versao.image = curatedImg(`nrt-dc-${e.num.toLowerCase()}`);
+      return versao;
+    });
     for (const c of completo) c.setTotal = completo.length;
     versoes += completo.length - doSet.length;
     inteira.push(...completo);
