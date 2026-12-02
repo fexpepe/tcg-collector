@@ -404,3 +404,42 @@ verdade substitui a foto pela regra do `-v2`.
 - **Ficaram sem imagem 221**, que o Suruga-ya não anuncia ou anuncia sem foto.
   Entre elas, todas as フォーマンセルシート (NFF), as do McDonald's (NX-MAC), as
   das ポケットファイルダス e as da Vジャンプカードフェスタ.
+
+### Auditoria da Mission (2026-12-02)
+
+Relatório em `docs/NARUTO_MISSION_AUDIT_REPORT.md`. As 196 imagens que a
+Mission tinha foram conferidas: 160 lado a lado com as fotos da Narutoya
+(naruto-card.jp), as outras 36 pelo painel de baixo (nome, 奥義 e ataque)
+contra a lista oficial. Nenhuma errada.
+
+- **DMP-000, DMP-000J e DMP-000S (`nrt-dc-dmp-000`, `-000j`, `-000s`)**: são
+  as mesmas cartas físicas das DNP-030, 030J e 030S do Card Battle, com os
+  dois códigos. Mesma distribuição (Jump Festa 2007, 4連勝, guia 巻之二), e a
+  imagem oficial da DNP-030 já é a carta no layout da Mission, com o 奥義, o
+  efeito e os números (1600/100/1800) que a lista da Mission dá à DMP-000.
+  Os arquivos são cópia byte a byte dos `nrt-dc-dnp-030*.webp`; as duas
+  cartas seguem no catálogo, cada uma no set em que a Bandai a lista.
+- **88 fotos do Suruga-ya** (第1章 16, 第4章 21, 特別任務の章 15, promos 9,
+  NC 27), com a mesma decisão e a mesma receita da seção de cima, só em carta
+  sem imagem nenhuma. A busca da categoria de 28/11 só vê o que está à venda.
+  O código do produto veio por dois caminhos novos:
+  - o anúncio do 駿河屋 ヤフー店, mesmo encerrado, traz o código
+    (`shoppingItemCode`) no HTML. Deu 5 cartas (NM-174, NM-207, NC-007,
+    NC-010, NC-014);
+  - a ordem dos códigos da loja segue o número da carta: g8903888 + n =
+    NM-n até a NM-187, g8904075 + n = NC-n, g8904127 + n = DMP-n, e
+    gg594246–gg594289 no 特別任務の章, com saltos. Foi medida pelas 105 fotos
+    do #397 (o hash da foto do catálogo casa com o do código), e os cinco
+    códigos do Yahoo caem onde ela diz.
+  A ordem é só pista. Cada foto foi conferida numa folha de contato pelo
+  impresso: nome, 奥義 e ataque, efeito, a Ｗ e os três números
+  (攻撃/防御/体力) da página de detalhe da Bandai, que separam cartas com o
+  mesmo golpe (NM-189 × NC-001). Quatro números têm dois produtos na loja
+  (NM-001, 005, 011, DMP-015), com a mesma foto. A NM-035 e a NM-044 só têm
+  foto no segundo. Sem foto na loja (404 no código delas): NM-023, NM-188,
+  DMP-011 e DMP-014. A NM-187 tem foto lá (g8904075), mas fica com a imagem
+  do folheto, que é oficial.
+- **Não usadas**: as fotos da Narutoya (o termo do site proíbe reutilizar e
+  pôr em base de dados sem autorização) e as de vendedores do Mercari, do
+  Yahoo e do PayPayフリマ. Ficaram como referência, com o endereço no CSV
+  do relatório.

@@ -477,6 +477,28 @@ test("DMP-000/J/S: a imagem oficial da DNP-030/J/S, a mesma carta com os dois c�
   assert.match(o.recolhido, /ジャンプフェスタ2007/);
 });
 
+// Auditoria da Mission (02/12/2026): 88 cartas sem imagem ganharam a foto do
+// Suruga-ya (regra de 28/11), com o código achado pelo anúncio do Yahoo ou
+// pela ordem dos códigos da loja e cada foto conferida pelo impresso. As
+// quatro que sobram têm o produto na loja, mas sem foto (404 no CDN).
+test("Mission: 287 de 291 com imagem; só as quatro que a loja não fotografou seguem sem", async () => {
+  const cards = await readGlobalVar(new URL("../data/naruto/cards.js", import.meta.url), "TCG_CARDS");
+  const porId = new Map(cards.map((c) => [c.id, c]));
+  const SEM = new Set(["NM-023", "NM-188", "DMP-011", "DMP-014"]);
+  for (const o of snap.mission) {
+    const c = porId.get(`nrt-dc-${o.num.toLowerCase()}`);
+    const arquivo = new URL(`../assets/cards/naruto/${c.id}.webp`, import.meta.url);
+    if (SEM.has(o.num)) {
+      assert.equal(c.image, "", o.num);
+      assert.ok(!existsSync(arquivo), o.num);
+    } else {
+      assert.equal(c.image, `/assets/cards/naruto/${c.id}.webp`, o.num);
+      assert.ok(existsSync(arquivo), o.num);
+    }
+  }
+  assert.equal(snap.mission.length, 291);
+});
+
 test("imagem errada da checklist: a NF-139 (デイダラ) fica sem a arte da NF-189 (干柿鬼鮫)", async () => {
   const cards = await readGlobalVar(new URL("../data/naruto/cards.js", import.meta.url), "TCG_CARDS");
   const nf139 = cards.find((c) => c.id === "nrt-nf-nf-139");
