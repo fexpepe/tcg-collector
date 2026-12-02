@@ -218,6 +218,29 @@ export const RARIDADE_CORRIGIDA = {
 // página relista ficam de fora: já estão nos capítulos.
 export const PAGINA_CLEAR_MISSION = { ts: "20070830080234", url: "http://www.carddas.com:80/naruto/mission/cardlist/cardlist_cc.php" };
 
+// Mission inteira, com os dados de jogo (auditoria de 02/12/2026). O nome das
+// NM-xxx vinha só do noihjp, que em 6 das 40 cartas com o segundo código de
+// barras (a "Ｗ", o verso que só vale como suporte, às vezes com outro
+// personagem) junta o personagem dela ao nome: "日向ネジ　【テンテン】". A
+// Bandai chama a carta só pelo personagem principal, e a Ｗ é a mesma carta
+// física, não outra impressão. Daqui sai o nome oficial das NM (o sync usa) e
+// o resto da linha fica registrado: nível e nome da missão, 収録 (o capítulo
+// ou, nas promos, como se ganhava), 奥義 e o ataque dele, 口寄せ, 分類,
+// 特殊効果 e o mesmo da Ｗ. Captura de 07/07/2011 de cada página, a mais nova
+// com a lista inteira (a série acabou em 2008). `seq` é o set do catálogo
+// (nrt-dc-s11 … s18); `familia`, o que a página lista como carta dela — a
+// cardlist_cc relista 16 NM dos capítulos, que já estão neles.
+const MISSAO = "http://www.carddas.com/naruto/mission/cardlist";
+export const PAGINAS_MISSION = [
+  { ts: "20110707174702", url: `${MISSAO}/cardlist.shtml`, seq: 11, familia: /^NM-/ },
+  { ts: "20110707174842", url: `${MISSAO}/cardlist2.shtml`, seq: 12, familia: /^NM-/ },
+  { ts: "20110707173838", url: `${MISSAO}/cardlist3.shtml`, seq: 13, familia: /^NM-/ },
+  { ts: "20110707173453", url: `${MISSAO}/cardlist4.php`, seq: 14, familia: /^NM-/ },
+  { ts: "20110707173825", url: `${MISSAO}/tokunin.php`, seq: 15, familia: /^NM-/ },
+  { ts: "20110707175237", url: `${MISSAO}/promocard.shtml`, seq: 16, familia: /^(DMP|CAN)-/ },
+  { ts: "20110707173749", url: `${MISSAO}/cardlist_cc.php`, seq: 18, familia: /^NC-/ }
+];
+
 const texto = (s) => String(s || "")
   .replace(/<br\s*\/?>/gi, "")
   .replace(/<[^>]+>/g, "")
@@ -346,6 +369,72 @@ export function parseClearMission(html) {
   })).filter((c) => /^NC-\d{3}$/.test(c.num) && c.name);
 }
 
+// Uma página da lista da Mission (layout de 2011, igual nas sete): cada carta
+// abre com a célula do número (class "s_font_wb", rowspan 3, ou 5 quando tem
+// a Ｗ). Depois, na ordem: nome, 任務Lv, 任務名, 収録; 奥義名, 奥義攻撃力,
+// 口寄せ, 分類; 特殊効果名 e o texto dele; e, com a Ｗ, as mesmas sete da Ｗ.
+// O cabeçalho da tabela também tem "カードNo." nessa célula, mas sem número:
+// numeroDaCelula descarta. Carta só de suporte (NC-025–032) vem sem nível e
+// sem missão.
+const SEM_VALOR = new Set(["", "-", "－"]);
+const valor = (s) => (SEM_VALOR.has(s) ? "" : s);
+export function parseMission(html) {
+  const h = String(html || "");
+  const cabecas = [...h.matchAll(/<td\b([^>]*)class="s_font_wb"([^>]*)>([\s\S]*?)<\/td>/gi)];
+  return cabecas.map((m, i) => {
+    const n = numeroDaCelula(m[3]);
+    if (!n) return null;
+    const rowspan = Number((/rowspan="(\d)"/i.exec(m[1] + m[2]) || [])[1]) || 0;
+    const fim = i + 1 < cabecas.length ? cabecas[i + 1].index : h.length;
+    // A carta são as linhas do rowspan dela: 10 células, 17 com a Ｗ. O resto
+    // do trecho (depois da última carta da tabela) é rodapé da página.
+    const c = [...h.slice(m.index + m[0].length, fim).matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi)]
+      .slice(0, rowspan === 5 ? 17 : 10)
+      .map((x) => texto(x[1]));
+    const num = n.num;
+    const carta = {
+      num,
+      name: nomeDaCarta(c[0]),
+      nivel: valor(c[1]).replace(/^Lv/i, ""),
+      missao: nomeDaCarta(valor(c[2])),
+      recolhido: valor(c[3]),
+      ougi: valor(c[4]),
+      poder: Number(c[5]) || 0,
+      kuchiyose: valor(c[6]),
+      classe: nomeDaCarta(valor(c[7])),
+      efeito: valor(c[8]),
+      efeitoTexto: valor(c[9])
+    };
+    if (rowspan === 5 && c.length === 17) {
+      carta.verso = {
+        name: nomeDaCarta(c[10]),
+        ougi: valor(c[11]),
+        poder: Number(c[12]) || 0,
+        kuchiyose: valor(c[13]),
+        classe: nomeDaCarta(valor(c[14])),
+        efeito: valor(c[15]),
+        efeitoTexto: valor(c[16])
+      };
+    }
+    return carta;
+  }).filter((c) => c && c.name);
+}
+
+// As sete páginas numa lista só, na ordem delas, cada carta com o `seq` do set
+// e a captura de onde saiu. Número repetido: vale a primeira página.
+export function montaMission(paginas) {
+  const out = [];
+  const vistos = new Set();
+  for (const p of PAGINAS_MISSION) {
+    for (const c of parseMission(paginas.get(p.url))) {
+      if (!p.familia.test(c.num) || vistos.has(c.num)) continue;
+      vistos.add(c.num);
+      out.push({ seq: p.seq, ...c, captura: p.ts });
+    }
+  }
+  return out;
+}
+
 // Junta as páginas lidas num snapshot. `paginas`: Map(url -> html). Primeira
 // ocorrência de cada número vence (a página do capítulo vem antes das séries).
 // `raridades`: a dos volumes do Card Battle, ver montaVolumesCardBattle.
@@ -390,7 +479,8 @@ export function montaSnapshot(paginas, raridades = {}) {
     cross: cross.sort(ordem),
     cardBattlePromos: parsePromosCardBattle(paginas.get(PAGINA_CARD_BATTLE.url)),
     cardBattleVolumes: montaVolumesCardBattle(paginas.get(PAGINA_CARD_BATTLE.url), raridades),
-    missionClear: parseClearMission(paginas.get(PAGINA_CLEAR_MISSION.url))
+    missionClear: parseClearMission(paginas.get(PAGINA_CLEAR_MISSION.url)),
+    mission: montaMission(paginas)
   };
 }
 

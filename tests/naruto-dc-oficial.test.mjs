@@ -9,7 +9,7 @@ import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 import {
   numeroDaCelula, nomeDaCarta, parseFormation, parseCross, parsePromosCardBattle, parseClearMission, serieDaPromoCross, SERIE, CROSS_DO_PDF_5,
-  parseVolumeCardBattle, montaVolumesCardBattle, raridadeDoOitavo, VOLUMES_CARD_BATTLE, RARIDADE_CORRIGIDA
+  parseVolumeCardBattle, montaVolumesCardBattle, raridadeDoOitavo, VOLUMES_CARD_BATTLE, RARIDADE_CORRIGIDA, parseMission, PAGINAS_MISSION
 } from "../scripts/lib/naruto-dc-oficial.mjs";
 import { ehVersaoPropria, mudaNaCarta } from "../scripts/lib/naruto-datacarddass.mjs";
 import { CAPITULOS, capituloDaCarta, totalDoSet, chaveDoPublicado, chaveDoSet } from "../scripts/lib/naruto-dc-capitulos.mjs";
@@ -393,6 +393,88 @@ test("complemento da auditoria: cada carta no catálogo, no set certo, sem image
   // As três SP do 10周年 juntas no 第5章.
   assert.deepEqual(cards.filter((c) => /^NX-SP/.test(c.number)).map((c) => [c.number, c.setId]).sort(),
     [["NX-SPI", "nrt-nx-s23"], ["NX-SPII", "nrt-nx-s23"], ["NX-SPIII", "nrt-nx-s23"]]);
+});
+
+// ── Auditoria da Mission (02/12/2026) ───────────────────────────────────────
+// A lista oficial inteira da Mission (`mission` no snapshot): o nome das NM
+// vinha do noihjp, que em 6 cartas junta ao nome o personagem da Ｗ, o
+// segundo código de barras da mesma carta física. A Bandai chama a carta só
+// pelo principal.
+const LINHA_MISSION = `<tr><td colspan="7" class="m_font_wb">● 特別任務の章</td></tr>
+<tr><td rowspan="5" bgcolor="#006DB8" class="s_font_wb" nowrap>NM-199</td>
+<td rowspan="3"><strong><a href="javascript:;" onclick="MM_openBrWindow('pop_card.php?card_id=NM-199')">日向ネジ</a></strong></td>
+<td><span class="s_font"> 3 </span></td><td colspan="2"><span class="s_font">疾走!近道、抜け道、回り道?</span></td><td>特別任務の章</td></tr>
+<tr><td><span class="s_font">八卦・三百六十一式</span></td><td><span class="s_font"> 8200 </span></td><td><span class="s_font">ガイ</span></td><td class="s_font">メイン&amp;サポート</td></tr>
+<tr><td><span class="s_font">精神集中</span></td><td colspan="3" class="s_font">戦闘前、無条件で体力が1500増加する。</td></tr>
+<tr><td rowspan="2"><strong><a href="javascript:;">テンテン<br>(疾風伝)</a></strong></td><td><span class="s_font">操具・天鋼災</span></td><td><span class="s_font">6400</span></td><td><span class="s_font">リー</span></td><td class="s_font">ナルティメットミッションサポート専用</td></tr>
+<tr><td><span class="s_font">効果解除</span></td><td colspan="3" class="s_font">体力が10%以下になったら、1回だけ自分にかかっている相手の特殊効果が無くなる。</td></tr>
+<tr><td rowspan="3" bgcolor="#006DB8" class="s_font_wb" nowrap>NC-025</td>
+<td rowspan="3"><strong><a href="javascript:;">うずまきナルト<br>（疾風伝）</a></strong></td><td></td><td colspan="2"></td><td>自販機</td></tr>
+<tr><td>うずまきナルト連弾</td><td>3100</td><td>自来也</td><td>ナルティメットミッションサポート専用</td></tr>
+<tr><td>体力強化</td><td colspan="3">戦闘前、味方のメインキャラがサスケのとき、体力が2500増える。</td></tr>
+</table><table><tr><td>rodapé</td><td>© BANDAI</td></tr></table>`;
+
+test("Mission: a carta com a Ｗ vira UMA linha, com o verso dentro; carta só de suporte sem nível", () => {
+  const [nm, nc] = parseMission(LINHA_MISSION);
+  assert.equal(nm.num, "NM-199");
+  assert.equal(nm.name, "日向ネジ");
+  assert.equal(nm.nivel, "3");
+  assert.equal(nm.poder, 8200);
+  assert.equal(nm.classe, "メイン&サポート");
+  assert.equal(nm.efeito, "精神集中");
+  assert.deepEqual(nm.verso && [nm.verso.name, nm.verso.ougi, nm.verso.poder], ["テンテン(疾風伝)", "操具・天鋼災", 6400]);
+  // Sem a Ｗ, o rodapé da página não entra como verso.
+  assert.equal(nc.num, "NC-025");
+  assert.equal(nc.name, "うずまきナルト(疾風伝)");
+  assert.equal(nc.nivel, "");
+  assert.equal(nc.verso, undefined);
+  assert.equal(parseMission(LINHA_MISSION).length, 2);
+});
+
+test("snapshot da Mission: as 291 cartas das sete páginas, no set do catálogo", async () => {
+  assert.equal(PAGINAS_MISSION.length, 7);
+  const porSet = {};
+  for (const c of snap.mission) porSet[c.seq] = (porSet[c.seq] || 0) + 1;
+  assert.deepEqual(porSet, { 11: 50, 12: 42, 13: 44, 14: 51, 15: 50, 16: 22, 18: 32 });
+  // A cardlist_cc relista 16 NM dos capítulos: ficam só nos capítulos.
+  assert.ok(snap.mission.filter((c) => c.seq === 18).every((c) => /^NC-/.test(c.num)));
+  assert.equal(new Set(snap.mission.map((c) => c.num)).size, 291);
+  const cards = await readGlobalVar(new URL("../data/naruto/cards.js", import.meta.url), "TCG_CARDS");
+  const porNumero = new Map(cards.filter((c) => /^nrt-dc-s1[1-68]$/.test(c.setId)).map((c) => [c.number, c]));
+  assert.equal(porNumero.size, 291);
+  for (const o of snap.mission) {
+    const c = porNumero.get(o.num);
+    assert.ok(c, `${o.num} fora do catálogo`);
+    assert.equal(c.setId, `nrt-dc-s${o.seq}`, o.num);
+    // O nome da Bandai. As DMP-012/013 se chamam "？？？？？" na lista (o
+    // personagem só aparece na carta) e ficam assim, sem nameJp.
+    assert.equal(c.nameJp || c.name, o.name, o.num);
+  }
+  // Nenhum nome com o personagem da Ｗ entre colchetes.
+  assert.ok(![...porNumero.values()].some((c) => /【/.test(c.nameJp || c.name)));
+  assert.equal(porNumero.get("NM-199").name, "Neji Hyuga");
+});
+
+// As três DMP-000 da Mission são as mesmas cartas físicas das DNP-030 do Card
+// Battle: mesma distribuição (Jump Festa 2007, 4連勝, guia 巻之二), e a imagem
+// oficial da DNP-030 é a carta no layout da Mission, com o 奥義, o efeito e os
+// números (1600/100/1800) que a lista e a página de detalhe da DMP-000 dão.
+test("DMP-000/J/S: a imagem oficial da DNP-030/J/S, a mesma carta com os dois códigos", async () => {
+  const cards = await readGlobalVar(new URL("../data/naruto/cards.js", import.meta.url), "TCG_CARDS");
+  const porId = new Map(cards.map((c) => [c.id, c]));
+  for (const s of ["", "j", "s"]) {
+    const dmp = porId.get(`nrt-dc-dmp-000${s}`);
+    assert.equal(dmp.image, `/assets/cards/naruto/nrt-dc-dmp-000${s}.webp`);
+    assert.deepEqual(readFileSync(new URL(`../assets/cards/naruto/nrt-dc-dmp-000${s}.webp`, import.meta.url)),
+      readFileSync(new URL(`../assets/cards/naruto/nrt-dc-dnp-030${s}.webp`, import.meta.url)));
+    // As duas seguem no catálogo, cada uma no set dela (ids preservados).
+    assert.equal(dmp.setId, "nrt-dc-s16");
+    assert.equal(porId.get(`nrt-dc-dnp-030${s}`).setId, "nrt-dc-s17");
+  }
+  const o = snap.mission.find((c) => c.num === "DMP-000");
+  assert.deepEqual([o.ougi, o.poder, o.efeito], ["影分身の術", 2500, "対ネジ"]);
+  assert.match(snap.cardBattlePromos.find((c) => c.num === "DNP-030").origem, /ジャンプフェスタ2007/);
+  assert.match(o.recolhido, /ジャンプフェスタ2007/);
 });
 
 test("imagem errada da checklist: a NF-139 (デイダラ) fica sem a arte da NF-189 (干柿鬼鮫)", async () => {
