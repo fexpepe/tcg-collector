@@ -206,7 +206,9 @@ substitui a foto pela regra do `-v2`.
     SALE), com desenhos diferentes; o mesmo vale para PR作-1, PR作-3, PR忍-5
     e PR忍-6. O número do catálogo é o impresso sem `-R`, como nos scans do
     tcg-db (PR作-3, PR忍-6). Por isso a "PR作-1-R" 火影岩 não entrou na
-    PR作-1, e as cinco `-R` não estão no catálogo (só a PR忍-1-R está).
+    PR作-1. As cinco `-R` não estavam no catálogo (só a PR忍-1-R estava) e
+    entraram logo depois, como cartas próprias: ver "As cinco promos `-R`",
+    no fim desta seção.
   - a OP忍-2 também são duas cartas na loja (escritas "OP忍2"): a de 2004 e a
     de 2005 com o tipo em foil dourado, de desenho diferente. A do catálogo é
     a "（金箔押し）", e foi essa que entrou.
@@ -229,6 +231,15 @@ substitui a foto pela regra do `-v2`.
 - O `data/naruto/cards.js` vai junto, só com o campo `image` das 171: o sync
   do Card Game roda apenas no build completo, e sem isso as fotos só
   apareceriam depois dele.
+- **As cinco promos `-R` (2026-12-01, pedido do Fernando)**: PR作-1-R 火影岩,
+  PR作-2-R 伝説の三忍, PR作-3-R 受け継ぐ者たち, PR忍-5-R 初代火影 e PR忍-6-R
+  二代目火影 viraram cartas do catálogo (`nrt-PRS-001R`, `-002R`, `-003R`,
+  `nrt-PRN-005R`, `-006R`, na lista curada de promos), no molde da PR忍-1-R:
+  nome com "（箔押し）", raridade Promo e só a versão Foil. O que as fotos da
+  loja mostram nas cinco: número impresso com `-R`, NOT FOR SALE, BANDAI 2003
+  e o nome em foil prateado (na de 2005 ele é tinta preta). A foto de cada uma
+  é a do anúncio (GL124605 a GL124609, ~350×512), pela mesma receita. A
+  PR作-1 sem `-R` segue sem imagem: a loja não a mostrou nas páginas lidas.
 
 ## 疾風伝 カードゲーム (`nrt-scg-*`, 2007–2008)
 

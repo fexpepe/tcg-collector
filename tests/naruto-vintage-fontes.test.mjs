@@ -198,10 +198,39 @@ test("catálogo: a PR忍-1-R (箔押し) é só Foil e usa o scan novo, com outr
   assert.equal(c.tournament, true);
   assert.deepEqual(vintage.filter((x) => "tournament" in x).map((x) => x.number), ["PR忍-1-R"]);
   assert.equal(c.image, "/assets/cards/naruto/nrt-PRN-001R-v2.webp");
-  // É a única: o resto da linha segue "Normal". Trava de propósito: a cópia
-  // que alguém marcou fica guardada pelo NOME da variante, então trocar a de
-  // uma carta publicada é decisão, não efeito colateral de um sync.
-  assert.deepEqual(vintage.filter((x) => x.variants.join() !== "Normal").map((x) => x.number), ["PR忍-1-R"]);
+  // Só as 箔押し saem do "Normal": ela e as cinco -R de 2003, que já nasceram
+  // Foil em 2026-12-01 (teste abaixo). O resto da linha segue "Normal". Trava
+  // de propósito: a cópia que alguém marcou fica guardada pelo NOME da
+  // variante, então trocar a de uma carta publicada é decisão, não efeito
+  // colateral de um sync.
+  assert.deepEqual(vintage.filter((x) => x.variants.join() !== "Normal").map((x) => x.number).sort(),
+    ["PR作-1-R", "PR作-2-R", "PR作-3-R", "PR忍-1-R", "PR忍-5-R", "PR忍-6-R"].sort());
+});
+
+test("catálogo: as cinco promos -R de 2003 são cartas próprias, Foil, ao lado da carta sem -R", () => {
+  // 2026-12-01. A loja (Suruga-ya) vende "PR作-2" e "PR作-2-R" com desenhos
+  // diferentes: a -R é o brinde de 2003 (NOT FOR SALE, nome em foil) e a sem
+  // -R, a reimpressão de 2005 no booster 忍兵法札絵巻 弐. Até aqui o catálogo
+  // só tinha a sem -R, e a foto da -R quase entrou na carta errada.
+  const pares = [["PR作-1-R", "nrt-PRS-001R", "PR作-1"], ["PR作-2-R", "nrt-PRS-002R", "PR作-2"], ["PR作-3-R", "nrt-PRS-003R", "PR作-3"],
+    ["PR忍-5-R", "nrt-PRN-005R", "PR忍-5"], ["PR忍-6-R", "nrt-PRN-006R", "PR忍-6"]];
+  for (const [num, id, base] of pares) {
+    const c = porNumero.get(num), b = porNumero.get(base);
+    assert.ok(c, `${num} não está no catálogo`);
+    assert.equal(c.id, id);
+    assert.equal(c.setId, "nrt-promo");
+    assert.deepEqual(c.variants, ["Foil"]);
+    assert.equal(c.rarity, "Promo");
+    assert.equal(c.nameJp, `${b.nameJp}（箔押し）`);
+    assert.equal(c.name, `${b.name} (Foil)`);
+    assert.equal(c.image, `/assets/cards/naruto/${id}.webp`);
+    // A carta sem -R continua sendo outra carta, com o id e a variante de sempre.
+    assert.notEqual(b.id, c.id);
+    assert.deepEqual(b.variants, ["Normal"]);
+    assert.notEqual(b.image, c.image);
+  }
+  // Não são prêmio de torneio: o campo segue só na PR忍-1-R.
+  for (const [num] of pares) assert.equal("tournament" in porNumero.get(num), false);
 });
 
 test("catálogo: a PR忍-1, a normal da mesma carta, também troca de imagem e segue Normal", () => {
