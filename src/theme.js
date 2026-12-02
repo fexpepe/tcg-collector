@@ -91,6 +91,31 @@
     });
   } catch (e) { /* sem ouvinte: o site segue igual, só sem rastreio */ }
 
+  // --- Reserva da foto nas páginas ESTÁTICAS (2026-12-02) -----------------
+  // O set em inglês e o artista (scripts/prerender-catalog.mjs) pedem a grade
+  // ao espelho de imagens, como o app, mas não têm o shared.js e a cadeia de
+  // reserva dele: carta que entrou no catálogo depois da última rodada do
+  // espelho dava 404 e um buraco na grade. A <img> traz a origem em
+  // data-reserva (e o srcset dela em data-reserva-srcset); no erro, troca UMA
+  // vez (o atributo sai antes, então a origem falhando não volta aqui). Este é
+  // o único script dessas páginas, síncrono no <head>: o ouvinte já está de pé
+  // quando a primeira <img> da grade aparece. No app nenhuma <img> tem
+  // data-reserva, então isto não toca a cadeia do shared.js.
+  try {
+    document.addEventListener("error", function (e) {
+      var img = e.target;
+      if (!img || img.tagName !== "IMG" || !img.hasAttribute("data-reserva")) return;
+      var src = img.getAttribute("data-reserva");
+      var srcset = img.getAttribute("data-reserva-srcset");
+      img.removeAttribute("data-reserva");
+      img.removeAttribute("data-reserva-srcset");
+      // srcset antes do src: com o do espelho ainda no lugar, o navegador
+      // escolheria de novo uma candidata dele e ignoraria o src novo.
+      if (srcset) img.setAttribute("srcset", srcset); else img.removeAttribute("srcset");
+      img.setAttribute("src", src);
+    }, true);
+  } catch (e) { /* sem ouvinte: a foto que falhar fica sem reserva */ }
+
   // --- Link colado com "&amp;" (query escapada como HTML) -----------------
   // Alguns apps de mensagem e clientes de e-mail escapam a URL antes de
   // entregar, e o link chega com "&amp;" no lugar de "&":
