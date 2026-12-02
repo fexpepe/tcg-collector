@@ -125,3 +125,17 @@ test("qualificador que só repete o número ou o nome do set não troca a carta 
   assert.equal(classificaMudanca("riftbound", "rb-709748",
     c("OPP", "Organized Play Promotional Cards", "R01b", "Fury Rune (Vendetta)"), c("VEN", "Vendetta", "R01b", "Fury Rune (Oversized)")), "repontado");
 });
+
+test("palavra do nome do set dentro do qualificador não troca a carta (Ramuh Prerelease do FFTCG, 01/12/2026)", () => {
+  const c = (setId, set, number, name) => ({ setId, set, number, name, language: "en" });
+  const antes = c("OP29", "Blissful Eternity", "PR-212/29-095H", "Ramuh (XVI) (Prerelease)");
+  const promo = (name, number = "PR-212/29-095H") => c("PR", "Promo Cards", number, name);
+  assert.equal(classificaMudanca("fftcg", "fftcg-723374", antes, promo("Ramuh (XVI) (Prerelease Promo)")), "movido");
+  // Palavra que NÃO é do set, qualificador trocado e número diferente continuam outra carta.
+  assert.equal(classificaMudanca("fftcg", "fftcg-723374", antes, promo("Ramuh (XVI) (Prerelease Oversized)")), "repontado");
+  assert.equal(classificaMudanca("fftcg", "fftcg-723374", antes, promo("Ramuh (XVI) (Promo)")), "repontado");
+  assert.equal(classificaMudanca("fftcg", "fftcg-723374", antes, promo("Ramuh (XVI) (Prerelease Promo)", "PR-213/29-095H")), "repontado");
+  // A palavra só sai de dentro do qualificador: o nome da carta não perde nada.
+  assert.equal(classificaMudanca("fftcg", "fftcg-723374",
+    c("OP29", "Blissful Eternity", "1", "Promo Knight (Prerelease)"), c("PR", "Promo Cards", "1", "Knight (Prerelease)")), "repontado");
+});
