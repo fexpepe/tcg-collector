@@ -44,6 +44,13 @@ const SNAP_TVT = new URL("data/vintage/naruto-tvtokyo.json", ROOT);
 // Promos confirmadas publicamente sem scan no tcg-db (curadoria manual):
 // entram com placeholder de imagem; um scan futuro do tcg-db assume na hora.
 const CURATED_PROMOS = new URL("data/vintage/naruto-promos-curated.json", ROOT);
+// Cartas de torneio (2026-12-02, pedido do Fernando): as promos que a Bandai
+// deu como prêmio de torneio vão pro set "Tournament & Trophy Cards" com a
+// etiqueta Tournament, e os 任務完遂証明書 (certificados por rank, sem número
+// oficial) entram como cartas novas no mesmo set. Cada carta leva a prova (a
+// página de evento da Bandai no Wayback). Curadoria manual; ver o `note` do
+// arquivo.
+const CURATED_TORNEIO = new URL("data/vintage/naruto-torneio.json", ROOT);
 // Reimpressões com desenho novo e o mesmo número (o 忍-19 do 極意忍法帖): uma
 // carta à parte cada, no set de extras. Curadoria manual; ver
 // lerArtesAlternativas em scripts/lib/naruto-vintage-fontes.mjs.
@@ -89,7 +96,22 @@ const OFFICIAL_VOLUMES = [
 const PROMO_SET = "プロモーションカード";
 const EXTRA_SET = "拡張・スペシャル";   // starters, folhas de expansão, boxes (fora das faixas dos volumes)
 const ATARI_SET = "あたりカード";       // comprovantes de prêmio das vending machines (curados, sem fonte)
+// Prêmios de torneio e certificados (naruto-torneio.json). Vem primeiro na
+// seção de promos (groupNarutoSets, src/app.js).
+const TORNEIO_SET = "大会景品・任務完遂証明書";
+// O 巻ノ零 (2003): o 全員サービス do 週刊少年ジャンプ, as cinco promos -R
+// (PR忍-5-R, 6-R, PR作-1-R, 2-R e 3-R). A lista oficial da Bandai registra as
+// cinco sob "週刊少年ジャンプ2003 / 全員サービス"; a TV Tokyo, em 04/09/2003,
+// já dava a campanha por encerrada. Sem data exata: o set fica sem data e na
+// seção de promos, não antes do 巻ノ壱. O subtítulo é o do pedido do Fernando
+// (02/12/2026); a página da TV Tokyo só diz "巻ノ零".
+const VOL0_SET = "巻ノ零 木の葉隠れの里 伝説の忍 編";
 const UNKNOWN_SET = "※確認中";          // sobras que nenhuma faixa/fonte classifica
+// setId de cada set fora dos volumes. Set curado com nome fora daqui vira
+// nrt-unk<N> (e o sync avisa).
+const SET_ID_FIXO = { [TORNEIO_SET]: "nrt-tournament", [VOL0_SET]: "nrt-vol0", [PROMO_SET]: "nrt-promo", [EXTRA_SET]: "nrt-extra", [ATARI_SET]: "nrt-atari" };
+// Ordem dos sets fora dos volumes no catálogo (a página de Sets tem a própria).
+const SETS_DEPOIS_DOS_VOLUMES = [TORNEIO_SET, VOL0_SET, PROMO_SET, EXTRA_SET, ATARI_SET, UNKNOWN_SET];
 
 async function fetchText(url) {
   for (let i = 0; i < 3; i++) {
@@ -327,14 +349,19 @@ async function run() {
   // foil da PR忍-1) só existe em foil e saía "Normal" até 2026-11-23.
   // `tournament: true` segue a mesma regra: é da carta (prêmio de torneio) e
   // vira a etiqueta Tournament da cápsula (src/capsula.js, torneio()).
+  // `set` também (2026-12-02): até aqui ele só valia na carta que a lista
+  // curada CRIAVA (as あたり); agora tira do set de promos a carta que já veio
+  // de outra fonte (as -R do 巻ノ零, as promos de torneio).
   const variantesCuradas = new Map();
   const torneiosCurados = new Set();
+  const setsCurados = new Map();
   try {
     const curated = JSON.parse(await readFile(CURATED_PROMOS, "utf8"));
     let added = 0;
     for (const c of curated.cards || []) {
       if (Array.isArray(c.variants) && c.variants.length) variantesCuradas.set(c.num, c.variants.map(String));
       if (c.tournament === true) torneiosCurados.add(c.num);
+      if (c.set) setsCurados.set(c.num, c.set);
       if (byNum.has(c.num)) { if (c.rarity && !byNum.get(c.num).rarity) byNum.get(c.num).rarity = c.rarity; continue; }
       // `set`/`id` explícitos permitem sets curados fora das promos (ex.: あたり).
       byNum.set(c.num, { num: c.num, name: c.name, code: "", img: "", dbSet: c.set || PROMO_SET, rarity: c.rarity || "", curatedId: c.id || "" });
@@ -342,6 +369,30 @@ async function run() {
     }
     console.log(`  promos curadas: +${added} sem scan (de ${curated.cards.length} confirmadas).`);
   } catch (e) { console.log("  promos curadas: arquivo ausente/inválido — seguindo sem."); }
+
+  // Cartas de torneio (naruto-torneio.json). `premios`: promo que já existe,
+  // com a etiqueta Tournament; vai pro set de torneio, menos a que tem
+  // `ficaNoSet` (o canal oficial dela era outro, ex.: sorteio, e o torneio
+  // veio depois). `certificados`: cartas novas, só daqui. Número que não
+  // existe em fonte nenhuma fica de fora com aviso: o arquivo não cria promo.
+  try {
+    const torneio = JSON.parse(await readFile(CURATED_TORNEIO, "utf8"));
+    let premios = 0, certificados = 0;
+    for (const p of torneio.premios || []) {
+      if (!p.num) continue;
+      torneiosCurados.add(p.num);
+      if (!p.ficaNoSet) setsCurados.set(p.num, TORNEIO_SET);
+      premios++;
+    }
+    for (const c of torneio.certificados || []) {
+      if (!c.num || !c.id || !c.name) continue;
+      if (Array.isArray(c.variants) && c.variants.length) variantesCuradas.set(c.num, c.variants.map(String));
+      torneiosCurados.add(c.num);
+      setsCurados.set(c.num, TORNEIO_SET);
+      if (!byNum.has(c.num)) { byNum.set(c.num, { num: c.num, name: c.name, code: "", img: "", dbSet: TORNEIO_SET, rarity: c.rarity || "", curatedId: c.id }); certificados++; }
+    }
+    console.log(`  torneio: ${premios} promos com prêmio de torneio, +${certificados} certificados.`);
+  } catch (e) { console.log("  torneio: arquivo ausente/inválido — seguindo sem."); }
 
   // Lista oficial da Bandai: COMPLETA o que as fontes de cima não têm (nome
   // oficial, sem imagem) e corrige só dois casos de nome — o que a TV Tokyo
@@ -402,10 +453,14 @@ async function run() {
   // promo do tcg-db > extras (produtos especiais) > desconhecido.
   const volByNo = new Map(OFFICIAL_VOLUMES.map((v) => [v.vol, v]));
   const setsOut = new Map(); // setName -> { meta, cards: [] }
+  // O set curado vence tudo: é escolha feita à mão, com fonte (ver acima).
+  for (const num of setsCurados.keys()) if (!byNum.has(num)) console.log(`  ⚠ set curado: ${num} não está em fonte nenhuma — fica de fora.`);
   for (const card of byNum.values()) {
     const vol = card.tvtVol != null ? volByNo.get(card.tvtVol) : classifyByRange(card.num);
+    const setCurado = setsCurados.get(card.num);
     let setName, meta;
-    if (vol) { setName = vol.name; meta = vol; }
+    if (setCurado) { setName = setCurado; meta = null; }
+    else if (vol) { setName = vol.name; meta = vol; }
     else if (card.dbSet === ATARI_SET) { setName = ATARI_SET; meta = null; }
     else if (/^(PR|OP忍|CAN-)|\(PS\)$/.test(card.num) || card.dbSet === PROMO_SET) { setName = PROMO_SET; meta = null; }
     else if (/^(忍|術|作|依|騎|K|COIN)/.test(card.num)) { setName = EXTRA_SET; meta = null; }
@@ -427,17 +482,18 @@ async function run() {
   }
   console.log(`  artes alternativas: ${artesAlt.cartas.length - altSemOriginal} cartas à parte (de ${artesAlt.cartas.length} curadas).`);
 
-  // Ordem dos sets: volumes 1..17, depois promo, extras e o resto.
+  // Ordem dos sets: volumes 1..17, depois torneio, 巻ノ零, promo, extras e o resto.
   const orderedNames = [
     ...OFFICIAL_VOLUMES.map((v) => v.name).filter((n) => setsOut.has(n)),
-    ...[PROMO_SET, EXTRA_SET, ATARI_SET, UNKNOWN_SET].filter((n) => setsOut.has(n)),
-    ...Array.from(setsOut.keys()).filter((n) => !OFFICIAL_VOLUMES.some((v) => v.name === n) && ![PROMO_SET, EXTRA_SET, ATARI_SET, UNKNOWN_SET].includes(n))
+    ...SETS_DEPOIS_DOS_VOLUMES.filter((n) => setsOut.has(n)),
+    ...Array.from(setsOut.keys()).filter((n) => !OFFICIAL_VOLUMES.some((v) => v.name === n) && !SETS_DEPOIS_DOS_VOLUMES.includes(n))
   ];
 
   const cardsNrt = [];
   orderedNames.forEach((setName, i) => {
     const { meta, cards } = setsOut.get(setName);
-    const setId = meta ? `nrt-s${String(meta.vol).padStart(2, "0")}` : (setName === PROMO_SET ? "nrt-promo" : setName === EXTRA_SET ? "nrt-extra" : setName === ATARI_SET ? "nrt-atari" : `nrt-unk${i}`);
+    const setId = meta ? `nrt-s${String(meta.vol).padStart(2, "0")}` : (SET_ID_FIXO[setName] || `nrt-unk${i}`);
+    if (!meta && !SET_ID_FIXO[setName]) console.log(`  ⚠ set ${setName} sem setId fixo — saiu ${setId}.`);
     const cmp = (a, b) => String(a.num).localeCompare(String(b.num), "ja", { numeric: true });
     for (const c of cards.sort(cmp)) {
       const cardId = c.alt ? c.alt.id : idDe.get(c.num);

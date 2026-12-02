@@ -2218,10 +2218,16 @@
 
   // Naruto (jogo principal = Card Game 2002-2006): volumes, depois promos e
   // extras. As linhas Data Carddass/Miracle Battle têm páginas próprias.
+  // Na seção de promos, as cartas de torneio vêm primeiro e o 巻ノ零 (a
+  // promoção da Jump de 2003) logo depois, a pedido do Fernando (02/12/2026);
+  // o resto segue pela data (sem data, pelo setId). O 巻ノ零 fica aqui, não
+  // antes do 巻ノ壱: não tem data exata e não é volume de booster.
+  const NARUTO_PROMOS_NA_FRENTE = ["nrt-tournament", "nrt-vol0"];
   function groupNarutoSets(setItems) {
     const isMain = (set) => /^nrt-s\d+$/i.test(String(set.setId || "").trim());
     const main = setItems.filter(isMain).sort(sortByReleaseAsc);
-    const extras = setItems.filter((s) => !isMain(s)).sort(sortByReleaseAsc);
+    const naFrente = (set) => { const i = NARUTO_PROMOS_NA_FRENTE.indexOf(set.setId); return i < 0 ? NARUTO_PROMOS_NA_FRENTE.length : i; };
+    const extras = setItems.filter((s) => !isMain(s)).sort((a, b) => (naFrente(a) - naFrente(b)) || sortByReleaseAsc(a, b));
     const items = [];
     if (main.length) {
       items.push(cabecalhoDeSecao("sets.category.main", main.length));

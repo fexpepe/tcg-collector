@@ -145,7 +145,10 @@ test("catálogo: todo número da lista oficial da Bandai está no catálogo", ()
 });
 
 test("catálogo: as seis Itachi do jogo (eram 2 até 2026-11-04)", () => {
-  const itachi = vintage.filter((c) => /イタチ/.test(c.nameJp || "") && !/カマイタチ/.test(c.nameJp)).map((c) => c.number).sort();
+  // O certificado de torneio de 2006 (TR-2006-A, イタチ＆鬼鮫) é troféu, não
+  // carta de jogo: fica de fora da conta.
+  const itachi = vintage.filter((c) => /イタチ/.test(c.nameJp || "") && !/カマイタチ/.test(c.nameJp) && !c.number.startsWith("TR-"))
+    .map((c) => c.number).sort();
   assert.deepEqual(itachi, ["COIN-8", "忍-203", "忍-259", "忍-263", "忍-365", "忍-367"].sort());
   assert.equal(porNumero.get("忍-203").setId, "nrt-s09");
   assert.equal(porNumero.get("忍-365").setId, "nrt-s15");
@@ -193,18 +196,20 @@ test("catálogo: a PR忍-1-R (箔押し) é só Foil e usa o scan novo, com outr
   assert.deepEqual(c.variants, ["Foil"]);
   // Raridade Promo (2026-11-24, pedido do Fernando): era "R", da lista curada.
   assert.equal(c.rarity, "Promo");
-  // Prêmio de torneio (2026-11-25): a etiqueta Tournament da cápsula. É a
-  // única da linha com o campo; nas outras ele nem existe.
+  // Prêmio de torneio (2026-11-25): a etiqueta Tournament da cápsula. Desde
+  // 2026-12-02 mora no set de torneio, com as outras promos de prêmio (o
+  // teste do set de torneio, abaixo, confere quem mais tem o campo).
   assert.equal(c.tournament, true);
-  assert.deepEqual(vintage.filter((x) => "tournament" in x).map((x) => x.number), ["PR忍-1-R"]);
+  assert.equal(c.setId, "nrt-tournament");
   assert.equal(c.image, "/assets/cards/naruto/nrt-PRN-001R-v2.webp");
   // Só as 箔押し saem do "Normal": ela e as cinco -R de 2003, que já nasceram
-  // Foil em 2026-12-01 (teste abaixo). O resto da linha segue "Normal". Trava
-  // de propósito: a cópia que alguém marcou fica guardada pelo NOME da
-  // variante, então trocar a de uma carta publicada é decisão, não efeito
-  // colateral de um sync.
+  // Foil em 2026-12-01 (teste abaixo), mais os dois certificados holográficos
+  // de 2006 (A e B), que já nasceram Foil em 2026-12-02. O resto da linha
+  // segue "Normal". Trava de propósito: a cópia que alguém marcou fica
+  // guardada pelo NOME da variante, então trocar a de uma carta publicada é
+  // decisão, não efeito colateral de um sync.
   assert.deepEqual(vintage.filter((x) => x.variants.join() !== "Normal").map((x) => x.number).sort(),
-    ["PR作-1-R", "PR作-2-R", "PR作-3-R", "PR忍-1-R", "PR忍-5-R", "PR忍-6-R"].sort());
+    ["PR作-1-R", "PR作-2-R", "PR作-3-R", "PR忍-1-R", "PR忍-5-R", "PR忍-6-R", "TR-2006-A", "TR-2006-B"].sort());
 });
 
 test("catálogo: as cinco promos -R de 2003 são cartas próprias, Foil, ao lado da carta sem -R", () => {
@@ -218,7 +223,8 @@ test("catálogo: as cinco promos -R de 2003 são cartas próprias, Foil, ao lado
     const c = porNumero.get(num), b = porNumero.get(base);
     assert.ok(c, `${num} não está no catálogo`);
     assert.equal(c.id, id);
-    assert.equal(c.setId, "nrt-promo");
+    // Desde 2026-12-02 no set próprio, o 巻ノ零 (teste do Vol. 0, abaixo).
+    assert.equal(c.setId, "nrt-vol0");
     assert.deepEqual(c.variants, ["Foil"]);
     assert.equal(c.rarity, "Promo");
     assert.equal(c.nameJp, `${b.nameJp}（箔押し）`);
@@ -229,8 +235,69 @@ test("catálogo: as cinco promos -R de 2003 são cartas próprias, Foil, ao lado
     assert.deepEqual(b.variants, ["Normal"]);
     assert.notEqual(b.image, c.image);
   }
-  // Não são prêmio de torneio: o campo segue só na PR忍-1-R.
+  // Não são prêmio de torneio (brinde de revista): sem o campo.
   for (const [num] of pares) assert.equal("tournament" in porNumero.get(num), false);
+});
+
+// ── Torneio e Vol. 0 (2026-12-02) ────────────────────────────────────────────
+const torneio = JSON.parse(readFileSync(new URL("../data/vintage/naruto-torneio.json", import.meta.url), "utf8"));
+
+test("catálogo: o set de torneio tem as promos de prêmio e os certificados, todos com a etiqueta", () => {
+  // As promos já existiam no set de promos: mudam de set com o MESMO id (a
+  // coleção de quem marcou fica intacta; o endereço antigo leva 301).
+  const doSet = vintage.filter((c) => c.setId === "nrt-tournament");
+  const esperadas = torneio.premios.filter((p) => !p.ficaNoSet).map((p) => p.num)
+    .concat(torneio.certificados.map((c) => c.num));
+  assert.deepEqual(doSet.map((c) => c.number).sort(), esperadas.sort());
+  for (const c of doSet) {
+    assert.equal(c.tournament, true, `${c.number} sem a etiqueta`);
+    assert.equal(c.set, "Tournament & Trophy Cards");
+    assert.equal(c.setTotal, doSet.length);
+  }
+  // A PR作-19 tem outro canal na lista oficial da Bandai (o sorteio da
+  // ナルトでゲットキャンペーン2005) e só depois virou prêmio (Jump Festa 2006):
+  // fica nas promos, só com a etiqueta. E o campo não aparece em mais
+  // nenhuma carta.
+  const gelel = porNumero.get("PR作-19");
+  assert.equal(gelel.setId, "nrt-promo");
+  assert.equal(gelel.tournament, true);
+  assert.deepEqual(vintage.filter((c) => "tournament" in c && c.setId !== "nrt-tournament").map((c) => c.number), ["PR作-19"]);
+  // Pendente (sem prova de torneio) não entra no set nem ganha a etiqueta.
+  const pendentes = torneio.pendentes.flatMap((p) => p.num.split(/,\s*/)).filter((n) => porNumero.has(n));
+  assert.ok(pendentes.length >= 10);
+  for (const n of pendentes) assert.equal("tournament" in porNumero.get(n), false, `${n} é pendente e ganhou a etiqueta`);
+});
+
+test("catálogo: os 15 certificados (任務完遂証明書) de 2003, 2005 e 2006, sem 2004 e sem 2007", () => {
+  const certs = vintage.filter((c) => c.number.startsWith("TR-"));
+  assert.equal(certs.length, 15);
+  for (const ano of ["2003", "2005", "2006"]) {
+    assert.deepEqual(certs.filter((c) => c.number.startsWith(`TR-${ano}-`)).map((c) => c.id).sort(),
+      ["S", "A", "B", "C", "D"].map((r) => `nrt-TR-${ano}-${r}`).sort());
+  }
+  for (const c of certs) {
+    assert.equal(c.rarity, "Promo");
+    assert.equal(c.nameJp.startsWith("任務完遂証明書"), true);
+    assert.equal(c.name.startsWith("Mission Completion Certificate"), true);
+  }
+  // Só os de 2006 têm foto (a página oficial da Bandai); os outros, placeholder.
+  for (const c of certs) {
+    if (c.number.startsWith("TR-2006-")) assert.equal(c.image, `/assets/cards/naruto/${c.id}.webp`);
+    else assert.equal(c.image, "");
+  }
+});
+
+test("catálogo: o Vol. 0 (巻ノ零) tem exatamente as cinco -R da Jump de 2003, sem data", () => {
+  const vol0 = vintage.filter((c) => c.setId === "nrt-vol0");
+  assert.deepEqual(vol0.map((c) => c.id).sort(), ["nrt-PRN-005R", "nrt-PRN-006R", "nrt-PRS-001R", "nrt-PRS-002R", "nrt-PRS-003R"]);
+  for (const c of vol0) {
+    assert.equal(c.set, "Vol. 0 — Legendary Ninja of the Hidden Leaf Village");
+    assert.equal(c.setJp, "巻ノ零 木の葉隠れの里 伝説の忍 編");
+    // Data exata desconhecida: sem data, o set não vai pra frente do Vol. 1.
+    assert.equal(c.setReleaseDate || "", "");
+  }
+  // A PR忍-1-R NÃO veio no 巻ノ零 (prêmio do CF 2005): segue no set de torneio.
+  assert.equal(porNumero.get("PR忍-1-R").setId, "nrt-tournament");
 });
 
 test("catálogo: a PR忍-1, a normal da mesma carta, também troca de imagem e segue Normal", () => {
