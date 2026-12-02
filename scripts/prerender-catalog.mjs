@@ -49,8 +49,17 @@ import { ESTILO_DO_CABECALHO, cabecalhoEstatico } from "../functions/_lib/cabeca
 // daqui, então os dois lados leem o mesmo módulo.
 import { SET_L10N, cardsForLang, nomeDoSetNoTitulo } from "../functions/_lib/pagina-set.js";
 import { imagemDePrevia } from "../functions/_lib/pagina-carta.js";
+// Foto da grade pelo espelho de imagens, com a origem de reserva (2026-12-02).
+import { fotoDaGrade, preconexaoDaGrade, SIZES_GRADE_ESTATICA } from "./lib/img-estatica.mjs";
 
 const ORIGIN = "https://sleevu.app";
+// Os hosts que o espelho (img.sleevu.app) já cobre, gravados pelo
+// apply-img-mirror.mjs no passo do deploy logo antes deste. Sem o arquivo
+// (rodando local, ou espelho fora do ar no deploy) a lista é vazia e a grade
+// sai com a foto da origem, como antes do espelho.
+const ESPELHO_IMG = (() => {
+  try { return JSON.parse(readFileSync(join("out", "img-mirror.json"), "utf8")); } catch { return { hosts: [], geracoes: {}, intermediaria: [] }; }
+})();
 const SETS_DIR = "data/sets";
 // Páginas de set em /games/<jogo>/<set> desde 2026-09-30 (antes, /set/<slug>,
 // um diretório só pra todos os jogos). O endereço antigo responde 301
@@ -172,33 +181,29 @@ function absUrl(u) {
   // Product perdia o rich result. Em <img src> a URL absoluta funciona igual.
   return /^https?:\/\//.test(s) ? s : `${ORIGIN}/` + s.replace(/^\/+/, "");
 }
-// Miniatura da GRADE. O catálogo guarda a URL do scan grande — no Pokémon é o
-// `high.png`, que tem 288 KB por carta. Numa página de set com 200 cartas isso
-// é ~57 MB pra desenhar quadradinhos. A carta em tamanho grande continua no
-// high.png — quem abre a página da CARTA (prc-img) recebe o scan bom.
-// Só a TCGdex expõe esse esquema de qualidade no caminho; as outras fontes
-// (TCGplayer, Scryfall, Lorcast) passam direto, sem alteração.
-//
-// São DUAS variantes, num srcset, porque uma só não serve as duas telas:
-// low.webp tem 245x337 (14 KB) e high.webp tem 600x825 (48 KB). No desktop a
-// coluna da grade tem ~150-245 px em tela 1x, e o low é exatamente do tamanho;
-// no celular a coluna fica em ~150 px mas com DPR 3, então o low apareceria
-// esticado (foi o que a medição em produção mostrou: 3,8x de escala, borrado).
-// Com o srcset quem escolhe é o navegador, pela largura real e pela densidade.
-const QUALIDADE_RE = /(?:\/(?:low|high))?\.(?:png|webp|jpg)$/;
-const daTcgdex = (u) => String(u || "").includes("assets.tcgdex.net");
-function thumbUrl(u) {
-  const s = String(u || "");
-  return daTcgdex(s) ? s.replace(QUALIDADE_RE, "/low.webp") : s;
+// Miniatura da GRADE (set em inglês e artista). O catálogo guarda a URL do
+// scan grande — o `high.png` de 288 KB no Pokémon, o JPEG de 1000 px no
+// TCGplayer —, e numa página de 200 cartas isso é dezenas de MB pra desenhar
+// quadradinhos. Desde 2026-12-02 a foto sai do espelho (300/450/600 em WebP,
+// as larguras da grade do app) com a origem de reserva no data-reserva, que o
+// src/theme.js usa se o espelho ainda não tiver a carta; o porquê e a medição
+// estão em scripts/lib/img-estatica.mjs. Sem espelho, a origem: low.webp com
+// srcset pro high.webp na TCGdex, a URL do catálogo nas outras fontes.
+// width/height = a proporção da carta, pra a grade não pular enquanto carrega.
+function imgDaGrade(c, alt, prioridade) {
+  const f = fotoDaGrade(absUrl(c.image), ESPELHO_IMG);
+  const srcset = f.srcset ? ` srcset="${escapeAttr(f.srcset)}" sizes="${SIZES_GRADE_ESTATICA}"` : "";
+  const reserva = f.reserva
+    ? ` data-reserva="${escapeAttr(f.reserva)}"${f.reservaSrcset ? ` data-reserva-srcset="${escapeAttr(f.reservaSrcset)}"` : ""}`
+    : "";
+  return `<img class="pr-card-img" src="${escapeAttr(f.src)}"${srcset}${reserva} alt="${escapeAttr(alt)}"${prioridade} decoding="async" width="245" height="342">`;
 }
-// srcset/sizes do thumb. Fora da TCGdex devolve vazio (a fonte não tem
-// variantes) e o <img> fica só com o src, como antes.
-function thumbSrcset(u) {
-  const s = String(u || "");
-  if (!daTcgdex(s)) return "";
-  const low = s.replace(QUALIDADE_RE, "/low.webp");
-  const high = s.replace(QUALIDADE_RE, "/high.webp");
-  return `${escapeAttr(low)} 245w, ${escapeAttr(high)} 600w`;
+// A tag de pré-conexão da página: o host da primeira carta com foto, que é o
+// LCP (o espelho, ou a origem quando o host não está nele). Antes era a TCGdex
+// fixa em toda página de set, inclusive nas do Magic e do One Piece.
+function preconexaoHtml(cards) {
+  const host = preconexaoDaGrade(cards.filter((c) => c.image).map((c) => absUrl(c.image)), ESPELHO_IMG, ORIGIN);
+  return host ? `\n    <link rel="preconnect" href="${escapeAttr(host)}">` : "";
 }
 // De qual chunk (data/…/<set>.json) veio cada carta. A página da carta é
 // montada na borda a partir dos MESMOS chunks que o app baixa, e o mapa de
@@ -400,12 +405,8 @@ function setPageHtml(page, canonical, otherSets, lang) {
     const prioridade = i < ACIMA_DA_DOBRA
       ? ` loading="eager"${i === 0 ? ' fetchpriority="high"' : ""}`
       : ` loading="lazy"`;
-    // sizes casa com a grade (ver .pr-grid no CSS): uma coluna de ~50vw no
-    // celular, ~150px de largura fixa a partir do tablet.
-    const srcset = thumbSrcset(c.image);
-    const srcsetAttr = srcset ? ` srcset="${srcset}" sizes="(max-width: 640px) 50vw, 150px"` : "";
     const img = c.image
-      ? `<img class="pr-card-img" src="${escapeAttr(absUrl(thumbUrl(c.image)))}"${srcsetAttr} alt="${escapeAttr(alt)}"${prioridade} decoding="async" width="245" height="342">`
+      ? imgDaGrade(c, alt, prioridade)
       : `<span class="pr-card-noimg">${escapeHtml(c.name)}</span>`;
     return `<li class="pr-card"><a href="${escapeAttr(urlDaCarta(c))}">${img}<span class="pr-card-meta"><span class="pr-card-num">${num}</span> <span class="pr-card-name">${escapeHtml(c.name)}</span></span></a></li>`;
   }).join("");
@@ -450,8 +451,7 @@ function setPageHtml(page, canonical, otherSets, lang) {
     <meta name="twitter:description" content="${escapeAttr(desc)}">
     <meta name="twitter:image" content="${escapeAttr(ogImage)}">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
-    <link rel="preconnect" href="https://assets.tcgdex.net">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">${preconexaoHtml(cards)}
     <link rel="manifest" href="/manifest.json">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <meta name="theme-color" content="#e8ecf1" media="(prefers-color-scheme: light)">
@@ -550,11 +550,9 @@ function artistPageHtml(ap) {
     const prioridade = i < ACIMA_DA_DOBRA
       ? ` loading="eager"${i === 0 ? ' fetchpriority="high"' : ""}`
       : ` loading="lazy"`;
-    const srcset = thumbSrcset(c.image);
-    const srcsetAttr = srcset ? ` srcset="${srcset}" sizes="(max-width: 640px) 50vw, 150px"` : "";
     const alt = `${c.name}${c.set ? ` — ${c.set}` : ""}, arte de ${name}`;
     const img = c.image
-      ? `<img class="pr-card-img" src="${escapeAttr(absUrl(thumbUrl(c.image)))}"${srcsetAttr} alt="${escapeAttr(alt)}"${prioridade} decoding="async" width="245" height="342">`
+      ? imgDaGrade(c, alt, prioridade)
       : `<span class="pr-card-noimg">${escapeHtml(c.name)}</span>`;
     return `<li class="pr-card"><a href="${escapeAttr(hrefDaCarta(c))}">${img}<span class="pr-card-meta"><span class="pr-card-num">${num}</span> <span class="pr-card-name">${escapeHtml(c.name)}</span></span></a></li>`;
   }).join("");
@@ -583,7 +581,7 @@ function artistPageHtml(ap) {
     <meta property="og:image" content="${escapeAttr(ogImage)}">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">${preconexaoHtml(mostra)}
     <script type="application/ld+json">${jsonLdSeguro(jsonLd)}</script>
     <script src="/src/theme.js"></script>
     <link rel="stylesheet" href="/styles.css">
