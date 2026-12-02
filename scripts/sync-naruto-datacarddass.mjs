@@ -11,7 +11,9 @@
 // capítulo com código oficial + nome, SEM imagens (cartas ficam com o
 // placeholder, mesmo caso do One Piece 2002). Padrão-snapshot: o build parte
 // de data/vintage/naruto-datacarddass.json; o fetch só atualiza quando
-// responde e não regride. ANEXA ao catálogo do Naruto (ids nrt-dc-*).
+// responde e não regride. ANEXA ao catálogo do Naruto (ids nrt-dc-*). Na
+// Mission, o noihjp dá o número e a estreia; o NOME vem da lista oficial da
+// Bandai (`mission` em data/vintage/naruto-dc-oficial.json, 02/12/2026).
 //
 // As promos da Mission (DMP-xxx e a CAN-001, set nrt-dc-s16) vêm de OUTRA
 // fonte: a lista oficial da Bandai no Wayback, snapshot em
@@ -191,9 +193,17 @@ async function run() {
       vintageLine: "dc"
     };
   };
+  // Nome das NM pela lista oficial da Bandai (auditoria de 02/12/2026,
+  // `mission` no snapshot das listas oficiais). O noihjp junta ao nome, em 6
+  // das 40 cartas com a Ｗ, o personagem do segundo código de barras
+  // ("日向ネジ　【テンテン】"); a Bandai chama a carta só pelo principal, e as
+  // outras 231 já batiam letra a letra. Número fora da lista oficial segue
+  // com o nome do noihjp.
+  const oficial = JSON.parse(await readFile(SNAP_OFICIAL, "utf8").catch(() => "null")) || {};
+  const nomeOficial = new Map((oficial.mission || []).filter((c) => /^NM-/.test(c.num)).map((c) => [c.num, c.name]));
   const line = [];
   for (const { set: s, estreias: fresh } of estreias(snap.sets)) {
-    for (const c of fresh) line.push(novaCarta(s, c.code, c.name, fresh.length));
+    for (const c of fresh) line.push(novaCarta(s, c.code, nomeOficial.get(c.code) || c.name, fresh.length));
   }
   // Raridade (N/R/SR/UR) do snapshot do hinokunian — só o Card Battle 第一〜四弾
   // (DN-001–107) tem página lá; o resto do DN e a Mission ficam sem. A lista
@@ -218,7 +228,6 @@ async function run() {
   // (nrt-dc-dn-001 × nrt-dc-dn-001t3). Até aqui a lista só tem as estreias,
   // set a set, então ela é refeita na ordem das páginas — é assim que a
   // スペシャルコンボシート, sem estreia nenhuma, ganha o set dela (s04).
-  const oficial = JSON.parse(await readFile(SNAP_OFICIAL, "utf8").catch(() => "null")) || {};
   const volumes = new Map();
   for (const e of oficial.cardBattleVolumes || []) {
     if (!volumes.has(e.seq)) volumes.set(e.seq, []);
