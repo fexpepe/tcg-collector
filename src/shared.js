@@ -10216,10 +10216,11 @@
     // NARUTO カードゲーム (Bandai, 2002–2006): a lista oficial da Bandai
     // (data/vintage/naruto-bandai-oficial.json) põe 忍 → 騎 → 術 → 作 → 依 em
     // todos os volumes. A fonte de fã do catálogo listava ao contrário. As
-    // promos vêm depois, na ordem da página "promo" da mesma lista.
+    // promos vêm depois, na ordem da página "promo" da mesma lista. TR- são os
+    // 任務完遂証明書 (número do Sleevu), na frente das promos no set de torneio.
     {
       jogo: "naruto", linha: "nrtcg", tipos: ["忍-", "騎-", "術-", "作-", "依-"],
-      depois: ["PR忍-", "OP忍-", "CAN-", "PR騎士-", "PR術-", "PR作-", "PR依-", "COIN-", "あたり-"]
+      depois: ["TR-", "PR忍-", "OP忍-", "CAN-", "PR騎士-", "PR術-", "PR作-", "PR依-", "COIN-", "あたり-"]
     },
     // NARUTO 疾風伝 カードゲーム: os mesmos tipos com 伝, na ordem da fonte, que
     // é a da lista oficial do jogo de antes.

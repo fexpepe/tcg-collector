@@ -240,6 +240,20 @@ substitui a foto pela regra do `-v2`.
   e o nome em foil prateado (na de 2005 ele é tinta preta). A foto de cada uma
   é a do anúncio (GL124605 a GL124609, ~350×512), pela mesma receita. A
   PR作-1 sem `-R` segue sem imagem: a loja não a mostrou nas páginas lidas.
+  Desde 2026-12-02 as cinco são o set 巻ノ零 (`nrt-vol0`), o 全員サービス do
+  週刊少年ジャンプ 2003.
+
+### 任務完遂証明書 de 2006 (2026-12-02)
+
+`nrt-TR-2006-S` a `-D`: as imagens oficiais da página do 任務完遂ポイントシステム
+da Bandai (`carddas.com/naruto/event/point/s.jpg`…`d.jpg`, captura de
+08/05/2006 no Wayback), 120×175, só recomprimidas em webp q90 (~11 KB). São
+pequenas, mas são a carta inteira, de frente e sem texto por cima; a mesma
+página tem as miniaturas `s_*.jpg` (75×109) e a da Carnival (`cardca/card/`)
+traz a legenda em vermelho sobre a carta. Os certificados de 2003 e 2005
+ficam sem imagem: a Bandai arquivada só tem a 2003 A e D, em perspectiva, e
+foto de vendedor não vira imagem do catálogo. Fontes de cada certificado em
+`data/vintage/naruto-torneio.json`.
 
 ## 疾風伝 カードゲーム (`nrt-scg-*`, 2007–2008)
 

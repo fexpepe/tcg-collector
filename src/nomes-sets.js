@@ -116,6 +116,10 @@
     // endereço, contrato 7 do docs/CATALOGO.md). É a tradução literal de
     // プロモーションカード.
     "nrt-promo": "Promotion Cards",
+    // Prêmios de torneio da Bandai e os 任務完遂証明書 (02/12/2026).
+    "nrt-tournament": "Tournament & Trophy Cards",
+    // 巻ノ零: o 全員サービス do 週刊少年ジャンプ 2003 (as cinco promos -R).
+    "nrt-vol0": "Vol. 0 — Legendary Ninja of the Hidden Leaf Village",
     "nrt-extra": "Expansions & Specials",
     "nrt-atari": "\"Atari\" Winner Cards",
     // ---- Naruto · Data Carddass (Narutimate Card Battle / Mission)
