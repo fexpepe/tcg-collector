@@ -166,8 +166,10 @@ export function dataDoSet(chave, datasDosItens) {
 // Total do set (setTotal). Capítulo: a faixa oficial inteira, mais as cartas do
 // set fora dela (a NX-CAM004 do 第4章, as NX-SP do 第5章). Assim o progresso é
 // honesto mesmo onde a lista capturada tem buraco: o 第4章 da Cross mostra
-// 49/51, porque a NX-172 e a NX-191 não têm fonte. Fora de capítulo, as cartas
-// que o set tem.
+// 53/54, porque a NX-172 segue sem fonte que diga qual carta é (o Card Check
+// Box conta o capítulo com 57 tipos, então ela existe; a NX-191 e as
+// NX-CAM001–003 entraram pela auditoria de 02/12/2026). Fora de capítulo, as
+// cartas que o set tem.
 export function totalDoSet(chave, cartas) {
   const cap = capituloDaChave(chave);
   if (!cap) return (cartas || []).length;
