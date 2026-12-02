@@ -105,9 +105,16 @@ export function estreias(sets) {
 // na lista oficial, e quem tem a do 第３弾 precisa marcar a do 第３弾.
 //
 // Fica na carta de estreia a que volta com a página da original (`codigo`
-// = número + "T"): as duas "ホロ柄変更再録" do 第３弾 (DN-051 e DN-052, só o
-// padrão do holo muda, e a lista oficial mostra a mesma imagem) e as 16
-// "再録" simples do 第２弾.
+// = número + "T") sem mudança nenhuma: as 16 "再録" simples do 第２弾 são a
+// mesma carta física, só distribuída de novo (a auditoria de 02/12/2026
+// registra essas reedições no relatório, sem carta nova).
+//
+// Exceção (auditoria de 02/12/2026): as duas "ホロ柄変更再録" do 第３弾
+// (DN-051T e DN-052T) usam a página da original, mas a própria lista oficial
+// diz que o padrão do holo mudou — é outra impressão, e quem monta o master
+// set do 第３弾 precisa marcar a dela. Viram carta do 第３弾 com o código da
+// página (DN-051T); a imagem é a da estreia, porque a lista oficial mostra
+// a mesma (o holo não aparece na imagem). Ver mudaNaCarta.
 //
 // No mesmo dia entraram os outros volumes e as duas folhas combo. A primeira
 // folha (スペシャルコンボシート) não tinha set no catálogo — "sem estreia, o
@@ -116,6 +123,12 @@ export function estreias(sets) {
 // mesmo critério. Nenhum código de página se repete entre os volumes
 // (conferido nas 440 linhas), então cada versão tem um set só.
 export const ehVersaoPropria = (entrada) => entrada.codigo !== `${entrada.num}T`;
+
+// Volta com a página da original, mas a nota da lista oficial diz o que mudou
+// na carta: "ホロ柄変更" / "箔押し柄変更" (padrão do holo ou do foil). Hoje só
+// as duas do 第３弾 caem aqui — as outras "柄変更" têm página própria e já são
+// versão própria pelo ehVersaoPropria.
+export const mudaNaCarta = (entrada) => !ehVersaoPropria(entrada) && /柄変更/.test(entrada.nota || "");
 
 // O set de um volume, na ordem da lista oficial: as estreias que o sync já
 // montou (`doSet`, com o número sem sufixo) e, no lugar de cada versão
@@ -134,7 +147,7 @@ export function montaVolume(doSet, entradas, criaVersao) {
   const out = [];
   for (const e of entradas || []) {
     if (estreia.has(e.num) && !postas.has(e.num)) { postas.add(e.num); out.push(estreia.get(e.num)); continue; }
-    if (!ehVersaoPropria(e) || codigos.has(e.codigo)) continue;
+    if ((!ehVersaoPropria(e) && !mudaNaCarta(e)) || codigos.has(e.codigo)) continue;
     codigos.add(e.codigo);
     out.push(criaVersao(e));
   }

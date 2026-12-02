@@ -1,7 +1,8 @@
 // Data Carddass NARUTO — ナルティメットフォーメーション (2007–10) e
 // ナルティメットクロス (2009–10): as duas séries do arcade que faltavam.
 //
-// Duas fontes, as duas em snapshot versionado (sem rede no build):
+// Duas fontes, as duas em snapshot versionado (sem rede no build), e um
+// complemento da auditoria de 02/12/2026 (3, no fim da lista):
 //   1. As listas OFICIAIS da Bandai no Wayback (data/vintage/naruto-dc-oficial.json,
 //      ver scripts/lib/naruto-dc-oficial.mjs): dizem QUAIS cartas existem, o
 //      nome e a série. Desde 04/11/2026 são a fonte principal — a Formation
@@ -12,6 +13,11 @@
 //      2ª página do 第4章 que o Wayback guardou incompleta; NX-SP, NX-CAM004,
 //      NXP-009, VJCF-2008). O anti-bot do site barra fetch server-side: a
 //      re-coleta é manual (Browser pane) e o snapshot nunca regride.
+//   3. data/vintage/naruto-dc-complemento.json: as cartas que as duas não têm
+//      e que a auditoria confirmou por foto com o código legível (a campanha
+//      NX-CAM001–003, a NX-191, a NX-SPII, as promos NXP-CD1, JF-2010 e
+//      NFP-021). Cada entrada traz a evidência; sem imagem (as fotos são de
+//      anúncio do Mercari e serviram só de prova).
 //
 // Formato do item do Suruga-ya: { t: "NX-003[NR]：うずまきナルト(...)", s: "<série/capítulo>", d: "2009/01/25" }
 // ANEXA ao catálogo do Naruto (ids nrt-nx-*/nrt-nf-*); roda DEPOIS dos outros
@@ -39,6 +45,8 @@ const CHECKLISTS = new URL("data/vintage/naruto-dc-checklists.json", ROOT);
 // Raridade de fora pras cartas que sobram sem (anúncios do Suruga-ya e o blog
 // do nao-yoshi): ver scripts/naruto-dc-raridade.mjs.
 const RARIDADE_DC = new URL("data/vintage/naruto-dc-raridade.json", ROOT);
+// Cartas confirmadas por foto na auditoria de 02/12/2026 (ver o "_" do arquivo).
+const COMPLEMENTO = new URL("data/vintage/naruto-dc-complemento.json", ROOT);
 
 // Mesmo mecanismo de imagem curada do sync vintage (assets/cards/naruto/<id>.*).
 function curatedImg(id) {
@@ -131,7 +139,19 @@ async function run() {
       date: (s && s.date) || ""
     });
   }
-  console.log(`  ${byNum.size} cartas: ${casadas} nas duas fontes, ${daOficial} só na lista oficial, ${soDoSuruga - casadas} só no Suruga-ya.`);
+  // Por último, as cartas que nenhuma lista capturada tem mas que a auditoria
+  // de 02/12/2026 confirmou por foto com o código legível na carta (NX-CAM001
+  // a 003, NX-191, NX-SPII, NXP-CD1, JF-2010, NFP-021): snapshot à mão, com a
+  // evidência de cada uma. Só completa — número que já veio de outra fonte
+  // fica como está.
+  const complemento = JSON.parse(await readFile(COMPLEMENTO, "utf8").catch(() => "null")) || {};
+  let doComplemento = 0;
+  for (const c of complemento.cartas || []) {
+    if (byNum.has(c.num)) continue;
+    byNum.set(c.num, { num: c.num, name: c.name, rarity: c.rarity || "", serie: normalize(c.serie), date: "" });
+    doComplemento++;
+  }
+  console.log(`  ${byNum.size} cartas: ${casadas} nas duas fontes, ${daOficial} só na lista oficial, ${soDoSuruga - casadas} só no Suruga-ya, ${doComplemento} da auditoria (foto da carta).`);
 
   // Sets: um por CAPÍTULO oficial e, fora deles, um por série do anúncio. O
   // capítulo sai da faixa de numeração do site oficial, não da série do

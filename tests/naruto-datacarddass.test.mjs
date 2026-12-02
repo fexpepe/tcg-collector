@@ -7,7 +7,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { PAGES, estreias, estreiasForaDaFaixa, montaVolume, ehVersaoPropria, dataDoSet, PROMO_MISSION, parsePromoMission } from "../scripts/lib/naruto-datacarddass.mjs";
+import { PAGES, estreias, estreiasForaDaFaixa, montaVolume, ehVersaoPropria, mudaNaCarta, dataDoSet, PROMO_MISSION, parsePromoMission } from "../scripts/lib/naruto-datacarddass.mjs";
 import { CAPITULOS } from "../scripts/lib/naruto-dc-capitulos.mjs";
 import { readGlobalVar } from "../scripts/lib/sync-common.mjs";
 
@@ -196,6 +196,22 @@ test("volume inteiro: a versão própria entra na ordem da lista, a relistagem s
   // Sem lista do volume, o set fica como estava.
   assert.deepEqual(montaVolume(doSet, [], () => null), doSet);
   assert.deepEqual(montaVolume(doSet, undefined, () => null), doSet);
+});
+
+// Auditoria de 02/12/2026: a "ホロ柄変更再録" usa a página da original, mas a
+// nota da lista oficial diz que o holo mudou — outra impressão, carta do
+// volume. O "再録" simples segue sendo a mesma carta.
+test("volume inteiro: holo trocado com a página da original vira carta do volume", () => {
+  const carta = (number) => ({ id: `nrt-dc-${number.toLowerCase()}`, number });
+  const entradas = [
+    { num: "DN-001", codigo: "DN-001T", nota: "2弾（再録）" },
+    { num: "DN-051", codigo: "DN-051T", nota: "3弾（ホロ柄変更再録）" },
+    { num: "DN-047", codigo: "DN-047T3", nota: "3弾（箔押し柄変更再録）" },
+    { num: "DN-066", codigo: "DN-066T", nota: "3弾" }
+  ];
+  assert.deepEqual(entradas.map(mudaNaCarta), [false, true, false, false]);
+  const completo = montaVolume([carta("DN-066")], entradas, (e) => carta(e.codigo));
+  assert.deepEqual(completo.map((c) => c.number), ["DN-051T", "DN-047T3", "DN-066"]);
 });
 
 test("volume inteiro: folha combo — estreia com código de folha, a mesma carta em duas folhas e set sem estreia", () => {

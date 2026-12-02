@@ -1,0 +1,70 @@
+{
+ "_": "Cartas do Data Carddass NARUTO (Formation e Cross) que nenhuma lista oficial capturada tem, confirmadas na auditoria de 01–02/12/2026 por foto com o código legível na carta (frente ou verso). Só entra carta com número E nome lidos na própria carta; a raridade só quando uma fonte a dá ('P' é a convenção do catálogo pra promo, como nas promos da Mission). As fotos são de anúncios do Mercari: serviram de prova, nenhuma foi copiada pro site — as cartas entram sem imagem. Quem lê é o scripts/sync-naruto-dc-cross-formation.mjs; o relatório da auditoria (docs/NARUTO_DATA_CARDDASS_AUDIT_REPORT.md) tem o resto das evidências.",
+ "consultado": "2026-12-01",
+ "cartas": [
+  {
+   "num": "NX-CAM001",
+   "name": "うずまきナルト",
+   "serie": "ナルティメットクロス 第4章 ～1億枚突破記念弾～",
+   "rarity": "Design Rare",
+   "evidencia": "Foto com o código na frente (LV3, メイン&アシスト), junto da CAM002–004; o Suruga-ya anuncia como [デザインレア], como a CAM004 que já estava no catálogo.",
+   "fontes": ["https://jp.mercari.com/item/m44399774245", "https://jp.mercari.com/item/m47859663196"]
+  },
+  {
+   "num": "NX-CAM002",
+   "name": "うちはサスケ",
+   "serie": "ナルティメットクロス 第4章 ～1億枚突破記念弾～",
+   "rarity": "Design Rare",
+   "evidencia": "Foto com o código na frente (LV3, 翔け鳥崩し 16700); Suruga-ya [デザインレア].",
+   "fontes": ["https://jp.mercari.com/item/m44399774245", "https://jp.mercari.com/item/m47859663196"]
+  },
+  {
+   "num": "NX-CAM003",
+   "name": "はたけカカシ",
+   "serie": "ナルティメットクロス 第4章 ～1億枚突破記念弾～",
+   "rarity": "Design Rare",
+   "evidencia": "Foto com o código na frente (LV4, 神威 18000); Suruga-ya [デザインレア].",
+   "fontes": ["https://jp.mercari.com/item/m44399774245"]
+  },
+  {
+   "num": "NX-191",
+   "name": "卑留呼",
+   "serie": "ナルティメットクロス 第4章 ～1億枚突破記念弾～",
+   "rarity": "",
+   "evidencia": "Foto com o código na frente: スーパーアシスト, 嵐遁奥義・嵐鬼龍 16800, borda dourada, '©劇場版NARUTO製作委員会 2009'. Não é a NX-190 (卑留呼, ASSIST LV2, 迅遁・無影翔 14000, também conferida em foto): são duas cartas. A raridade (SR) vem do blog do nao-yoshi pelo naruto-dc-raridade.json.",
+   "fontes": ["https://jp.mercari.com/item/m84174648110", "https://jp.mercari.com/item/m61514374125"]
+  },
+  {
+   "num": "NX-SPII",
+   "name": "春野サクラ",
+   "serie": "ナルティメットクロス 第5章 ～10周年SP弾～",
+   "rarity": "",
+   "evidencia": "Foto do verso com 'NX-SP II' e o nome; frente metálica com o selo 10TH, como a NX-SP I e a NX-SP III. Raridade sem fonte (o Suruga-ya dá a SP I como プロモ e a SP III como SR).",
+   "fontes": ["https://jp.mercari.com/item/m91346018666"]
+  },
+  {
+   "num": "NXP-CD1",
+   "name": "うずまきナルト",
+   "serie": "ナルティメットクロス プロモーションカード",
+   "rarity": "P",
+   "evidencia": "Foto com o código na frente (抑えきれない力 14600, 'KISHIDAN FROM ROUTE 127'); brinde da primeira tiragem do CD do 氣志團 'さよなら世界／おまえだったんだ', NOT FOR SALE. A busca por 'NXP-CD' só acha a CD1.",
+   "fontes": ["https://jp.mercari.com/item/m59519180214", "https://jp.mercari.com/item/m20693176698"]
+  },
+  {
+   "num": "JF-2010",
+   "name": "うちはサスケ",
+   "serie": "ナルティメットクロス プロモーションカード",
+   "rarity": "P",
+   "evidencia": "Foto com o código na frente (MAIN LV5, 千鳥・雷鳴 18700, Itachi na arte, NOT FOR SALE). O verso tem DOIS códigos de barras — uma ponta lê うちはサスケ, a outra うちはイタチ —, os dois com JF-2010: é uma carta física só.",
+   "fontes": ["https://jp.mercari.com/item/m36982311877"]
+  },
+  {
+   "num": "NFP-021",
+   "name": "うずまきナルト(疾風伝)",
+   "serie": "ナルティメットフォーメーション プロモーションカード",
+   "rarity": "P",
+   "evidencia": "Foto com o código na frente (奥義 九尾の力, 抑えきれない力 10600) e o envelope 'Vジャンプ 2月特大号付録DCDカード NFP-021 うずまきナルト(疾風伝)' (V Jump de fevereiro de 2009).",
+   "fontes": ["https://jp.mercari.com/item/m59572573655", "https://jp.mercari.com/item/m54594290763"]
+  }
+ ]
+}

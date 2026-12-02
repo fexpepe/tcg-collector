@@ -510,8 +510,9 @@ idiomas — e o realce dourado de 100% nos cards de set/artista.)
   (`nrt-dc-s16`) e do Card Battle (`nrt-dc-s17`) e os 疾風クリアカード
   (`nrt-dc-s18`), 1.367 cartas. Imagens: o Card Battle inteiro (GIFs do site
   oficial), a Formation e o 第1・2・5・6・7章 da Cross (recortes dos PDFs de
-  checklist). Faltam: (1) a NX-172 e a NX-191, que nenhuma fonte achada lista
-  (a 2ª página do 第4章 foi capturada incompleta); (2) imagem da Mission, das
+  checklist). Faltam: (1) a NX-172, que nenhuma fonte achada identifica (a 2ª
+  página do 第4章 foi capturada incompleta; a NX-191 entrou pela auditoria de
+  2026-12-02, por foto); (2) imagem da Mission, das
   séries à parte da Formation/Cross e da Cross 第3・4章 — o Wayback não guardou
   os `.gif` da Mission nem os PDFs desses dois capítulos; (3) raridade da
   Formation e da Cross 第1–4章 onde o Suruga-ya não tem a carta (as listas
@@ -527,6 +528,15 @@ idiomas — e o realce dourado de 100% nos cards de set/artista.)
   mantêm a raridade da estreia. Os anúncios do Suruga-ya resolveriam (ele anuncia pelo código
   da versão, "DN-025T2[N]"), mas a busca do Rakuten só mostrou a impressão
   de estreia e o site dele pede o navegador.
+  A auditoria de 2026-12-02 (`docs/NARUTO_DATA_CARDDASS_AUDIT_REPORT.md`, com
+  o manifesto em CSV) deixou, além disso, cinco decisões com o Fernando:
+  (a) número das 249 estreias do Card Battle sem o "T" impresso (DN-014 ×
+  DN-014T), porque corrigir muda o endereço delas; (b) as distribuições que
+  o catálogo não representa (reedições idênticas do Vol. 2, cartas normais
+  das clear cards, o 忍者学校ルール), com proposta de um bloco "também saiu
+  neste produto" na página do set; (c) teste de locação e cartas "SAMPLE"
+  entram ou não; (d) apelido "minato" (DMP-012/013 e NFP-004 têm "？？？？？"
+  impresso); (e) 301 de www.sleevu.app pro domínio sem www.
 - **Worker de preços BR** (LigaBRA/LigaPokémon) como complemento do MYP. MYP e
   MYP só: as ligas não têm API pública e o CORS impede fazer do navegador.
 - **Raridade em zh**: a TCGdex traz a maioria das cartas chinesas sem raridade.
