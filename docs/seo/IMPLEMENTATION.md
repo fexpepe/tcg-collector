@@ -17,7 +17,7 @@ são os dele.
 | F1 · SEO-010 estados falsos no HTML (OBS-01 a 04) | **feito, no ar** | PR #412 (conferida em produção, ver QA_REPORT). Ver "Arquivos mexidos". |
 | F1 · SEO-023 h1 e trilha das linhas vintage | **feito, no ar** | PR #412. |
 | Inglês como idioma principal (ADR-6), passo 1: tradução completa no cliente | **feito** | PR #413. Ver [docs/IDIOMAS.md](../IDIOMAS.md). |
-| ADR-6, passo 2: piloto NDC + GCD em inglês na raiz, 301 dos `-en`, "Lista completa" | **feito** (PR do passo 2) | Ver "Passo 2, o que foi feito" no ADR-6. Agora: conferir em produção e **1 a 2 semanas de GSC** antes do passo 3 (ver "Próximo passo recomendado"). |
+| ADR-6, passo 2: piloto NDC + GCD em inglês na raiz, 301 dos `-en`, "Lista completa" | **feito, no ar** | PR #415 (squash `aad8e8d`), conferido em produção em 2026-12-03 (QA_REPORT). Ver "Passo 2, o que foi feito" no ADR-6. Agora: **1 a 2 semanas de GSC** antes do passo 3 (ver "Próximo passo recomendado"). |
 | ADR-6, passo 3: o resto do `/games` | pendente | Em lotes, depois do piloto. |
 | ADR-6, passo 4: páginas fixas, `/en/` → `/`, robots, `llms.txt`, sitemap, docs/SEO.md | pendente | Os 47 HTML em inglês, com o `check.mjs` comparando com o en. A versão legal de Termos/Privacidade é **decisão do dono** nesse passo. |
 | F1 · SEO-010 teste do 503 | **em parte** | A falha da decoração já tem teste: 503 com `Retry-After` (`tests/raiz-en.test.mjs`). Falta a falha de leitura do **chunk**: o `jsonDoSite` devolve `null`, o set sai **200** com "0 cartas catalogadas" e fica um dia no cache da borda; a carta sai 404. Proposta: chunk que não veio (`null`, diferente de lista vazia) vira 503 sem cache. |
@@ -26,7 +26,7 @@ são os dele.
 | F1 · SEO-012 telas pessoais | **BLOQUEADO** (decisão do dono) | Disallow ou noindex: ver INDEXATION_POLICY › "Decisões pendentes". |
 | F2 · SEO-020 elegibilidade central | pendente (P1) | Extrair um módulo (ex.: `functions/_lib/indexavel.js`) que o prerender e a borda usem, partindo da tabela do INDEXATION_POLICY, sem mudar o resultado de hoje. |
 | F2 · SEO-023 `BreadcrumbList` na página de jogo | pendente (P2) | `metaDoJogo` / `telaDoJogo`. |
-| F3 · SEO-030/041 "Lista completa" | **feito** (PR do passo 2) | `listaCompleta` em `functions/_lib/pagina-set.js`, usada na borda, no prerender e na prévia do `/detail`. Muda a descrição de 809 páginas `-en` e das telas pt dos mesmos sets (QA_REPORT). |
+| F3 · SEO-030/041 "Lista completa" | **feito, no ar** (PR #415) | `listaCompleta` em `functions/_lib/pagina-set.js`, usada na borda, no prerender e na prévia do `/detail`. Muda a descrição de 809 páginas `-en` e das telas pt dos mesmos sets (QA_REPORT). |
 | F3 · SEO-032 `Product`/`Offer` | **BLOQUEADO** (decisão do dono) | INDEXATION_POLICY, decisões pendentes, item 2. |
 | F4 · SEO-040/042/043 | pendente (P1/P2) | Editorial, com revisão humana. Nada de texto gerado para encher página. |
 | F5 · SEO-050 `<img>` no set pt | pendente (P2) | O set pt sai sem `<img>` no HTML; o `-en` tem. Avaliar o custo no tamanho do HTML da borda. |
@@ -200,11 +200,10 @@ idiomas de interface (decisão do Fernando, 2026-12-03).**
   O que **não** mudou: os outros jogos (pt na raiz, `-en` estática), o app
   (a ponte já tira o `-en` do endereço) e o blog.
 
-## Próximo passo recomendado: conferir o piloto no ar e observar o GSC
+## Próximo passo recomendado: observar o GSC do piloto
 
-Depois do deploy da PR do passo 2:
-
-1. **Conferir em produção** (com `curl` e um user-agent de navegador):
+1. **Conferir em produção:** *feito em 2026-12-03, build `e950d694`, tudo como
+   esperado (QA_REPORT, "Depois do deploy").* O roteiro, pra repetir:
    - `curl -sI https://sleevu.app/games/naruto-data-carddass/<set>-en` → 301
      pra raiz, sem o `-en`;
    - `curl -s https://sleevu.app/games/gundam-carddass | grep -o '<html[^>]*>'`
@@ -228,8 +227,9 @@ Depois do deploy da PR do passo 2:
 > Leia `docs/seo/IMPLEMENTATION.md`, `docs/seo/AUDIT.md`, `docs/IDIOMAS.md` e
 > o `CLAUDE.md`. Continue o plano de SEO/GEO a partir da tabela "Status por
 > tarefa", pegando o primeiro item pendente que não está BLOQUEADO (hoje: o
-> conferir o piloto do passo 2 do ADR-6 em produção; depois de 1 a 2 semanas
-> de GSC, o passo 3; o 503 do chunk que falha, SEO-010, pode ir antes). Antes de cada mudança, confira no
+> piloto do passo 2 do ADR-6 está no ar desde 2026-12-03 e o passo 3 espera
+> 1 a 2 semanas de GSC; o 503 do chunk que falha, SEO-010, pode ir antes).
+> Antes de cada mudança, confira no
 > código e em produção se ela já existe. Nada de inventar dado de carta ou de
 > set. Rode os checks do CLAUDE.md, atualize a tabela de status e o
 > `QA_REPORT.md`, e abra uma PR por item.
