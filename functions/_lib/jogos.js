@@ -104,6 +104,22 @@ export const JOGOS_URL = [
   { url: "carddass-masters", game: "cdm", nome: "Carddass Masters", logo: "assets/games/game_cdm-v2.webp", vintage: "1996–2011" }
 ];
 
+// Jogos cujo endereço na RAIZ já é em INGLÊS (2026-12-03, passo 2 da troca de
+// público, docs/IDIOMAS.md e o ADR-6 do docs/seo/IMPLEMENTATION.md). Neles a
+// tela do jogo, a do set e a da carta saem da borda com o HTML em inglês (é o
+// que o robô lê), e o português e o espanhol viram tradução no navegador,
+// como o espanhol já era. A variante estática /<set>-en deles deixa de
+// existir: o endereço leva 301 pra raiz, e o prerender e o sitemap a pulam.
+// Começa por dois jogos vintage, de pouco tráfego, pra ver no Search Console
+// como o Google reage antes de virar o resto (passo 3). Quando todo jogo
+// estiver aqui, a lista some e o inglês vira o padrão.
+export const JOGOS_RAIZ_EN = new Set(["naruto-data-carddass", "gundam-carddass"]);
+// O idioma do HTML das páginas do jogo (a entrada do registro ou o endereço).
+export function idiomaDoJogo(jogo) {
+  const url = jogo && typeof jogo === "object" ? jogo.url : jogo;
+  return JOGOS_RAIZ_EN.has(String(url || "")) ? "en" : "pt";
+}
+
 // Linha que virou SEÇÃO de outra: o mesmo LINE_ALIASES do shared.js.
 export const LINHAS_APELIDO = { "nrt-nf": "nrt-dc", "nrt-nx": "nrt-dc" };
 

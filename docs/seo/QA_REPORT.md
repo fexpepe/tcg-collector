@@ -4,6 +4,106 @@ Cada rodada entra no topo, com data, o que foi rodado, o resultado e o que
 **não** foi rodado. Gate que não rodou por falta de acesso fica BLOQUEADO,
 nunca PASS (seção 10 do plano).
 
+## 2026-12-03 · ADR-6, passo 2: piloto em inglês na raiz (NDC e GCD) + "Lista completa"
+
+Muda URL, idioma do HTML e sitemap, só nos dois jogos do piloto
+(`JOGOS_RAIZ_EN`). A descrição do set (SEO-041) muda no catálogo inteiro. Ver
+[docs/IDIOMAS.md](../IDIOMAS.md), "O piloto", e o ADR-6 no
+[IMPLEMENTATION.md](IMPLEMENTATION.md).
+
+### Checks do CI, rodados localmente na branch
+
+| Comando | Resultado |
+|---|---|
+| `node --test tests/*.test.mjs` | **2455/2455 pass**, 0 fail (já rebaseada sobre o #414; árvore limpa, sem a saída do prerender local) |
+| `node scripts/check.mjs` | "tudo certo" (os 73 avisos são chaves órfãs do i18n, já existiam) |
+| `node scripts/check-mobile.mjs` | "guardas no lugar" |
+| `node scripts/gen-casca-en.mjs --check` | "casca-en-textos.js em dia" |
+| `node scripts/gen-home-en.mjs --check` | "home-en-textos.js em dia" |
+| `split-indexes --check`, `check-logos` | não se aplicam |
+
+Testes novos:
+
+- `tests/raiz-en.test.mjs` (13). Cobrem:
+  - o registro (só jogo que existe; o resto segue pt);
+  - a tela do jogo, do set e da carta em inglês, com pt e es nos atributos e
+    nos `<template>`;
+  - o set sem hreflang;
+  - `listaCompleta` e as descrições nos dois idiomas;
+  - o desempate em inglês (zh-hk é o chinês tradicional);
+  - pela `onRequestGet` de verdade: o 301 do `-en` (com a query, sem ler
+    casca nem chunk), o set renomeado sem o `-en` (prefixo e de-para), o jogo
+    fora do piloto ainda servindo a `-en` estática, e o **503 com
+    Retry-After** quando a decoração falha;
+  - o `/set/<slug>-en` antigo;
+  - o prerender (sem a `-en`, fora do sitemap, total impresso no mapa da
+    prévia), a regra do CSS e o popup da carta.
+- `tests/casca-en.test.mjs` (6): a tabela gerada em dia, as chaves das
+  cascas, as trocas com um elemento de mentira e todo botão com `aria-label`
+  traduzível e `title` com o `data-i18n-title` também (o "Grade"/"Lista" do
+  botão de vista ficava em português pra todo mundo; corrigido em seis
+  cascas).
+- Ajustados: `games-rota` (descrição "catalogadas"), `detail-og` (o 6.º campo
+  do mapa e a prévia que só diz "lista completa" com o total impresso),
+  `idioma-cedo` (HTML em inglês: quem lê em pt espera o pacote).
+
+### Medidas no prerender (antes × depois, catálogo do repositório)
+
+- Páginas `-en`: 3.047 → **2.967**. Saem as 80 do piloto (42 da NDC, 38 do
+  GCD); o `sitemap-sets-en.xml` vai de 3.047 a 2.967 URLs.
+- Descrição das `-en` que ficam: **809 mudaram**. 664 sets incompletos ("The
+  N catalogued cards…"), 124 sem total impresso, 21 de uma carta só. Nos 124
+  sem total impresso, a linha abaixo do título também perde o "N official
+  cards", que era o número do catálogo apresentado como oficial. Comparando
+  todo o HTML das 2.967 páginas, nenhuma outra diferença.
+- No catálogo de antes, 668 dos 3.047 sets tinham menos cartas que o total
+  impresso; 4 deles são do piloto (NDC: Narutimate Cross Ch. 4, 53/54; GCD:
+  dois com 20/21 e um com 41/42).
+
+### Na borda (ensaio local)
+
+A Function `functions/games/[[path]].js` de verdade, num servidor Node com o
+`html-rewriter-wasm` no lugar do HTMLRewriter da Cloudflare. Os chunks de set
+saíram do `data/<jogo>/cards.js`.
+
+| Pedido | Resultado |
+|---|---|
+| `/games/naruto-data-carddass`, `/games/gundam-carddass` | 200, `lang="en"`, título, descrição, "Sobre", JSON-LD, índice e texto da casca em inglês; `data-titulo-pt`/`-es` no `<title>` |
+| Set e carta da NDC | 200, `lang="en"`, sem hreflang no set; ficha, "About this card" e trilha "Games" em inglês; pt e es só dentro de `<template>` |
+| `<set>-en` da NDC e do GCD, com `?utm_source=x` | **301** pra raiz, com a query |
+| Controle: `pokemon-carddass/<set>-en` | 200, a página estática de sempre |
+| Controle: `/games/pokemon-carddass` | igual à de antes, em pt |
+
+### No navegador (Chromium do Playwright, user-agent de Chrome de mesa)
+
+Locale en-US, pt-BR e es-ES, e Googlebot. Tela do jogo, do set e da carta da
+NDC, a do GCD e o controle (`pokemon-carddass`), a 1280 e a 390 px.
+
+| Cenário | Resultado |
+|---|---|
+| en | Tudo em inglês, `lang=en`, "Sobre" en visível |
+| pt | `lang=pt-BR`, título do `data-titulo-pt`, "Sobre" redesenhado em pt e visível, interface em pt |
+| es | `lang=es`, título em espanhol, "Sobre" e interface em espanhol |
+| Googlebot | Piloto em inglês (`lang=en`); controle em pt, como antes |
+| Popup da carta | O texto de abertura no idioma de quem lê (en, pt, es) |
+
+Nenhum erro de JS em nenhum cenário. As capturas a 1280 e 390 px saíram
+iguais às de antes, só com o texto trocado.
+
+### Passo 1 em produção (PR #413, build `e1fa850a`)
+
+Conferido em 2026-12-03 no Chromium, contra `https://sleevu.app`:
+
+| Cenário | `/games` | `/novidades` |
+|---|---|---|
+| es | `lang=es`, "Juegos", "56 juegos de cartas coleccionables…" | `lang=es`, "Novedades" |
+| en | `lang=en`, "Games", "77,143 cards" | `lang=en`, "What's new" |
+| Googlebot | `lang=pt-BR`, "Jogos", nada traduzido | `lang=pt-BR`, "Novidades" |
+
+**Não rodado:** produção do passo 2 (depende do merge e do deploy; o roteiro
+está no IMPLEMENTATION, "Próximo passo recomendado") e o Search Console, que o
+Fernando acompanha por 1 a 2 semanas.
+
 ## 2026-12-03 · ADR-6, passo 1: tradução completa no cliente (PR #413)
 
 Sem mudança de URL, canonical, hreflang, sitemap ou robots. O que muda é o que

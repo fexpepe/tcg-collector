@@ -11,7 +11,7 @@
 // prerender com os MESMOS textos: por isso o SET_L10N e as réguas de título,
 // data e lista moram aqui e o prerender importa daqui.
 import { cardCode } from "./card-code.js";
-import { verLista } from "./indices.js";
+import { verLista, fixo } from "./indices.js";
 import { ORIGEM, escapeHtml, escapeAttr, imagemDePrevia, dataNaLingua, naData, partesDaData } from "./pagina-carta.js";
 
 // ORÇAMENTO DE TÍTULO. O Google mostra ~60-65 caracteres e corta o resto com
@@ -34,8 +34,18 @@ export function tituloSet(nome, variantes) {
 export function fmtDatePt(iso) { return dataNaLingua(iso, "pt"); }
 export function fmtDateEn(iso) { return dataNaLingua(iso, "en"); }
 
+// A lista do set é COMPLETA? (2026-12-03.) A descrição dizia "Lista completa
+// das N cartas" em todo set, e em 668 dos 3.047 o catálogo tem menos cartas
+// que o total impresso (medido no build de 03/12): a frase prometia o que a
+// página não tem. Completa é quando o catálogo tem, uma por número, pelo menos
+// o total impresso do set (o setTotal). Sem o total impresso não dá pra saber,
+// e a página não afirma. Nos dois casos o número é o de cartas na página.
+export const listaCompleta = (n, total) => Number(total) > 0 && Number(n) >= Number(total);
+
 // Textos da página de set nos DOIS idiomas (pt = o endereço sem sufixo, en =
-// a variante -en, que é também o x-default do hreflang).
+// a variante -en, que é também o x-default do hreflang; nos jogos de
+// JOGOS_RAIZ_EN, o inglês é o endereço sem sufixo, 2026-12-03).
+// desc(n, nome, jogo, data, total): `total` é o impresso (setTotal), 0 se não há.
 export const SET_L10N = {
   pt: {
     htmlLang: "pt-BR",
@@ -44,8 +54,15 @@ export const SET_L10N = {
     // "cartas do set Pokémon TCG" de antes lia como se o set se chamasse
     // "Pokémon TCG" (2026-10-13).
     title: (name, gameLabel) => tituloSet(name, [`lista de cartas de ${gameLabel}`, gameLabel]),
-    desc: (n, name, gameLabel, dateHuman) => `Lista completa das ${n} cartas do set ${name} de ${gameLabel}${dateHuman ? `, lançado em ${dateHuman}` : ""}. Veja imagens, números e raridades e monte sua coleção no Sleevu.`,
-    sub: (gameLabel, total, dateHuman, n) => `${gameLabel} · ${total} cartas oficiais${dateHuman ? ` · lançado em ${dateHuman}` : ""} · ${n} no catálogo do Sleevu`,
+    desc: (n, name, gameLabel, dateHuman, total) => {
+      const quais = listaCompleta(n, total)
+        ? (n === 1 ? "A única carta" : `Lista completa das ${n} cartas`)
+        : (n === 1 ? "A única carta catalogada" : `As ${n} cartas catalogadas`);
+      return `${quais} do set ${name} de ${gameLabel}${dateHuman ? `, lançado em ${dateHuman}` : ""}. Veja imagens, números e raridades e monte sua coleção no Sleevu.`;
+    },
+    // Sem o total impresso, sem "N cartas oficiais": o número seria o do
+    // catálogo com outro nome.
+    sub: (gameLabel, total, dateHuman, n) => `${gameLabel}${total ? ` · ${total} cartas oficiais` : ""}${dateHuman ? ` · lançado em ${dateHuman}` : ""} · ${n} no catálogo do Sleevu`,
     cta: "Abrir o set no Sleevu",
     othersAria: "Outros sets",
     others: (gameLabel) => `Outros sets de ${gameLabel}`,
@@ -58,8 +75,14 @@ export const SET_L10N = {
     htmlLang: "en",
     fmtDate: fmtDateEn,
     title: (name, gameLabel) => tituloSet(name, [`${gameLabel} card list`, gameLabel]),
-    desc: (n, name, gameLabel, dateHuman) => `Complete list of all ${n} cards in the ${name} set of ${gameLabel}${dateHuman ? `, released ${naData(dateHuman, "en")}` : ""}. See images, numbers and rarities and build your collection on Sleevu.`,
-    sub: (gameLabel, total, dateHuman, n) => `${gameLabel} · ${total} official cards${dateHuman ? ` · released ${dateHuman}` : ""} · ${n} in Sleevu's catalog`,
+    desc: (n, name, gameLabel, dateHuman, total) => {
+      const completa = listaCompleta(n, total);
+      const quais = n === 1
+        ? `The only ${completa ? "" : "catalogued "}card ${completa ? "in" : "of"} the`
+        : completa ? `Complete list of all ${n} cards in the` : `The ${n} catalogued cards of the`;
+      return `${quais} ${name} set of ${gameLabel}${dateHuman ? `, released ${naData(dateHuman, "en")}` : ""}. See images, numbers and rarities and build your collection on Sleevu.`;
+    },
+    sub: (gameLabel, total, dateHuman, n) => `${gameLabel}${total ? ` · ${total} official cards` : ""}${dateHuman ? ` · released ${dateHuman}` : ""} · ${n} in Sleevu's catalog`,
     cta: "Open this set on Sleevu",
     othersAria: "Other sets",
     others: (gameLabel) => `Other ${gameLabel} sets`,
@@ -108,15 +131,19 @@ export function nomeDoSetNoTitulo(nome, rep, jogo) {
   return ano && !String(nome).includes(ano) ? `${nome} (${ano})` : nome;
 }
 
-// As peças da página pt do set, pra borda pôr na tela do app.
+// As peças da página do set, pra borda pôr na tela do app.
 // jogo: a entrada do registro (functions/_lib/jogos.js); slug: o do set no
 // endereço; cartas: todas as da página (as do mapa, fora as aposentadas);
 // slugs: Map id -> nome da carta no endereço (slugsDasCartas).
+// lang: o idioma da página, "pt" ou "en" (os jogos de JOGOS_RAIZ_EN,
+// 2026-12-03); textos: a tabela do inglês da casca (TEXTOS_CASCA_EN), pro
+// texto fixo do índice.
 export const MAX_ITENS_LD = 300; // cartas no ItemList do JSON-LD (ver `colecao`)
-export function pecasDoSet({ jogo, slug, nome, cartas, slugs }) {
-  const L = SET_L10N.pt;
+export function pecasDoSet({ jogo, slug, nome, cartas, slugs, lang = "pt", textos = null }) {
+  const idioma = lang === "en" ? "en" : "pt";
+  const L = SET_L10N[idioma];
   const ordenadas = [...(cartas || [])].sort((a, b) => cmpNumber(a.number, b.number));
-  const lista = cardsForLang(ordenadas, "pt");
+  const lista = cardsForLang(ordenadas, idioma);
   const rep = repDoSet(ordenadas);
   const total = rep.setTotal || lista.length;
   const quando = L.fmtDate(rep.setReleaseDate);
@@ -128,12 +155,15 @@ export function pecasDoSet({ jogo, slug, nome, cartas, slugs }) {
   // ver atributosDoTitulo em decora-app.js). Inglês = o da página -en (o mesmo
   // SET_L10N.en que o prerender usa). Espanhol = o texto do português: "lista de
   // cartas de ..." é espanhol válido, e não há variante es do set.
-  const tituloEn = SET_L10N.en.title(nomeNoTitulo, jogo.nome);
-  const tituloEs = titulo;
-  const desc = L.desc(lista.length, nome, jogo.nome, quando);
+  const tituloPt = SET_L10N.pt.title(nomeNoTitulo, jogo.nome);
+  const titulos = idioma === "en"
+    ? { tituloPt, tituloEs: tituloPt }
+    : { tituloEn: SET_L10N.en.title(nomeNoTitulo, jogo.nome), tituloEs: tituloPt };
+  const desc = L.desc(lista.length, nome, jogo.nome, quando, Number(rep.setTotal) || 0);
   const urlDaCarta = (c) => `${base}/${slugs.get(String(c.id))}`;
   const codigo = (c) => (c.number ? cardCode({ id: c.id, number: c.number, setTotal: c.setTotal || total }) : "");
   const rotulo = (c) => `${c.name}${codigo(c) ? ` ${codigo(c)}` : ""}`;
+  const fixos = idioma === "en" ? textos : null;
 
   // CollectionPage com a lista (nome + endereço de cada carta). Sem a imagem de
   // cada uma, que a página estática antiga levava: aqui o JSON-LD viaja dentro
@@ -158,7 +188,7 @@ export function pecasDoSet({ jogo, slug, nome, cartas, slugs }) {
   };
   // Trilha Jogos > jogo > set: o Google troca a URL crua do resultado por ela.
   const trilha = [
-    { nome: "Jogos", url: `${ORIGEM}/games` },
+    { nome: idioma === "en" ? "Games" : "Jogos", url: `${ORIGEM}/games` },
     { nome: jogo.nome, url: `${ORIGEM}/games/${jogo.url}` },
     { nome, url: canonical }
   ];
@@ -177,21 +207,23 @@ export function pecasDoSet({ jogo, slug, nome, cartas, slugs }) {
   // cópia guardada que chegue pra OUTRO set.
   const corpoHtml = lista.length ? `<section class="set-indice" data-indice-set="${escapeAttr(base)}">
         <style>html[data-game] #detailGrid:empty~.set-indice{display:none}.set-indice{margin:40px 0 8px}.set-indice h2{font-size:1.05rem;margin:0 0 8px}.set-indice summary{cursor:pointer;color:var(--muted,#9aa0aa);min-height:44px;display:flex;align-items:center;gap:.3em}.set-indice ul{list-style:none;padding:0;margin:12px 0 0;columns:3 220px;column-gap:24px}.set-indice li{margin:0 0 6px;break-inside:avoid}.set-indice a{color:var(--accent,#e63946);text-decoration:none}.set-indice small{color:var(--muted,#9aa0aa)}</style>
-        <h2><span data-i18n="idx.cardsOf">Todas as cartas de</span> ${escapeHtml(nome)}</h2>
-        <details><summary>${verLista(lista.length)}</summary><ul>${lista.map((c) =>
+        <h2>${fixo("idx.cardsOf", fixos)} ${escapeHtml(nome)}</h2>
+        <details><summary>${verLista(lista.length, fixos)}</summary><ul>${lista.map((c) =>
           `<li><a href="${escapeAttr(urlDaCarta(c))}">${escapeHtml(c.name)}</a>${codigo(c) ? ` <small>${escapeHtml(codigo(c))}</small>` : ""}</li>`).join("")}</ul></details>
       </section>` : "";
 
   return {
+    lang: idioma,
     titulo,
-    tituloEn,
-    tituloEs,
+    ...titulos,
     desc,
     canonical,
     h1: nome,
     ogTitulo: `${nome} — ${jogo.nome}`,
     ogImagem: imagemDePrevia(rep.setLogo),
-    alternates: [
+    // Página em inglês na raiz (JOGOS_RAIZ_EN): um endereço só, sem variante
+    // pra apontar (o -en leva 301 pra cá).
+    alternates: idioma === "en" ? [] : [
       { hreflang: "pt-BR", href: canonical },
       { hreflang: "en", href: `${canonical}-en` },
       // x-default = inglês: é pra onde o Google manda quem busca num idioma

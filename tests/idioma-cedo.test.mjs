@@ -29,8 +29,8 @@ const comMapa = (mapa) => {
 // Navegador de mentira: o <html> guarda atributos, o document.write cria o
 // <script> (com ouvintes de load/error que o teste dispara) e os elementos
 // traduzíveis são objetos simples.
-function abre({ linguas = ["en-US", "en"], salvo = null, pacotes = "i18n", ua = "Mozilla/5.0 (Linux; Android 14)", mapa = MAPA, elementos = [] } = {}) {
-  const attrs = new Map([["lang", "pt-BR"]]);
+function abre({ linguas = ["en-US", "en"], salvo = null, pacotes = "i18n", ua = "Mozilla/5.0 (Linux; Android 14)", mapa = MAPA, elementos = [], htmlLang = "pt-BR" } = {}) {
+  const attrs = new Map([["lang", htmlLang]]);
   if (pacotes) attrs.set("data-i18n-packs", pacotes);
   const escritos = [], prazos = [];
   const html = {
@@ -93,6 +93,21 @@ test("em inglês: pacote com prioridade alta, texto em espera, e a tradução en
   assert.equal(els[3].innerHTML, "<b>en</b>");
   assert.equal(els[4].placeholder, "Search");
   assert.ok(!p.emEspera(), "espera solta junto com a tradução");
+});
+
+// Telas dos jogos com o endereço em inglês (JOGOS_RAIZ_EN, 2026-12-03): o HTML
+// vem em inglês SEM o data-idioma-padrao (quem não escolheu idioma segue o
+// navegador). Quem segura o texto é quem lê em OUTRO idioma que o do HTML: o
+// português espera o pacote, o inglês não espera nada.
+test("HTML em inglês: quem lê em português espera o pacote, quem lê em inglês não", () => {
+  const pt = abre({ htmlLang: "en", linguas: ["pt-BR"], elementos: [elemento("data-i18n", "search.title", "Search:")] });
+  assert.equal(pt.sandbox.SLEEVU_LANG, "pt");
+  assert.equal(pt.attrs.get("lang"), "pt-BR");
+  assert.match(pt.escritos[0].texto, /src\/i18n\.pt\.js" fetchpriority="high"/);
+  assert.ok(pt.emEspera(), "o inglês da casca não pisca pra quem lê em português");
+  const en = abre({ htmlLang: "en", linguas: ["en-US"] });
+  assert.equal(en.sandbox.SLEEVU_LANG, "en");
+  assert.ok(!en.emEspera(), "o texto já está no idioma de quem lê");
 });
 
 test("página com dois pacotes só traduz e solta depois do ÚLTIMO", () => {

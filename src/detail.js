@@ -138,18 +138,21 @@
   // grade inteira. O AdSense reprovou o site por "Low value content" vendo só
   // a tela de ação (Não tenho, +, preço). Aqui o parágrafo entra embaixo da
   // ficha enquanto o popup mostra a carta do endereço. No idioma da tela: o
-  // pt é o parágrafo que o robô lê (theme.js), e en/es vêm da borda em
-  // <template> (2026-10-13; antes quem usava o site em inglês ou espanhol
-  // não via o texto). Cópia guardada sem o template do idioma: sem texto.
+  // parágrafo à vista é o do idioma da página, o que o robô lê (theme.js), e
+  // os outros vêm da borda em <template> (2026-10-13; antes quem usava o site
+  // em inglês ou espanhol não via o texto). O idioma do parágrafo à vista é o
+  // do data-lingua dele, e sem o atributo é o pt (2026-12-03: nos jogos com o
+  // endereço em inglês ele é o inglês, e o pt vai em <template>). Cópia
+  // guardada sem o texto do idioma: sem texto.
   // open() recria o popup a cada troca de variante e close() o remove, por
   // isso os dois observadores (o do body vê o popup nascer).
   function textoDaCartaNoPopup() {
     const bloco = document.querySelector("[data-seo-carta]");
     if (!bloco) return;
     const lingua = shared.getLanguage();
-    const fonte = lingua === "pt"
-      ? bloco.querySelector(".seo-carta-texto")
-      : bloco.querySelector(`template[data-texto-carta="${lingua}"]`);
+    const aVista = bloco.querySelector(".seo-carta-texto");
+    const fonte = bloco.querySelector(`template[data-texto-carta="${lingua}"]`) ||
+      (aVista && (aVista.getAttribute("data-lingua") || "pt") === lingua ? aVista : null);
     const texto = fonte ? String((fonte.content || fonte).textContent || "").trim() : "";
     if (!texto) return;
     const alvo = bloco.getAttribute("data-seo-carta");

@@ -17,16 +17,16 @@ são os dele.
 | F1 · SEO-010 estados falsos no HTML (OBS-01 a 04) | **feito, no ar** | PR #412 (conferida em produção, ver QA_REPORT). Ver "Arquivos mexidos". |
 | F1 · SEO-023 h1 e trilha das linhas vintage | **feito, no ar** | PR #412. |
 | Inglês como idioma principal (ADR-6), passo 1: tradução completa no cliente | **feito** | PR #413. Ver [docs/IDIOMAS.md](../IDIOMAS.md). |
-| ADR-6, passo 2: piloto NDC + GCD em inglês na raiz, 301 dos `-en`, "Lista completa" | pendente (**próximo**) | Ver "Próximo passo recomendado". Depois, 1 a 2 semanas de GSC antes do passo 3. |
+| ADR-6, passo 2: piloto NDC + GCD em inglês na raiz, 301 dos `-en`, "Lista completa" | **feito** (PR do passo 2) | Ver "Passo 2, o que foi feito" no ADR-6. Agora: conferir em produção e **1 a 2 semanas de GSC** antes do passo 3 (ver "Próximo passo recomendado"). |
 | ADR-6, passo 3: o resto do `/games` | pendente | Em lotes, depois do piloto. |
 | ADR-6, passo 4: páginas fixas, `/en/` → `/`, robots, `llms.txt`, sitemap, docs/SEO.md | pendente | Os 47 HTML em inglês, com o `check.mjs` comparando com o en. A versão legal de Termos/Privacidade é **decisão do dono** nesse passo. |
-| F1 · SEO-010 teste do 503 | pendente (P0) | Teste unitário da `provisoria` (`functions/games/[[path]].js`) simulando a falha de leitura do chunk. |
+| F1 · SEO-010 teste do 503 | **em parte** | A falha da decoração já tem teste: 503 com `Retry-After` (`tests/raiz-en.test.mjs`). Falta a falha de leitura do **chunk**: o `jsonDoSite` devolve `null`, o set sai **200** com "0 cartas catalogadas" e fica um dia no cache da borda; a carta sai 404. Proposta: chunk que não veio (`null`, diferente de lista vazia) vira 503 sem cache. |
 | F1 · SEO-011 www → apex | **BLOQUEADO** (dono) | Regra no painel da Cloudflare (docs/SEO.md › "Fora do repositório", item 3). |
 | F1 · SEO-011 `?line=` em um salto | pendente (P2) | `/games/naruto?line=nrt-dc` hoje vai para `/games/naruto-card-game-2002?line=nrt-dc`. Resolver a linha pelo `LINHAS_VIRARAM_JOGO` antes do apelido. |
 | F1 · SEO-012 telas pessoais | **BLOQUEADO** (decisão do dono) | Disallow ou noindex: ver INDEXATION_POLICY › "Decisões pendentes". |
 | F2 · SEO-020 elegibilidade central | pendente (P1) | Extrair um módulo (ex.: `functions/_lib/indexavel.js`) que o prerender e a borda usem, partindo da tabela do INDEXATION_POLICY, sem mudar o resultado de hoje. |
 | F2 · SEO-023 `BreadcrumbList` na página de jogo | pendente (P2) | `metaDoJogo` / `telaDoJogo`. |
-| F3 · SEO-030/041 "Lista completa" | pendente (**P1**) | Entra no passo 2 do ADR-6 (a descrição do set é reescrita ali de qualquer jeito). Ver "Próximo passo recomendado". |
+| F3 · SEO-030/041 "Lista completa" | **feito** (PR do passo 2) | `listaCompleta` em `functions/_lib/pagina-set.js`, usada na borda, no prerender e na prévia do `/detail`. Muda a descrição de 809 páginas `-en` e das telas pt dos mesmos sets (QA_REPORT). |
 | F3 · SEO-032 `Product`/`Offer` | **BLOQUEADO** (decisão do dono) | INDEXATION_POLICY, decisões pendentes, item 2. |
 | F4 · SEO-040/042/043 | pendente (P1/P2) | Editorial, com revisão humana. Nada de texto gerado para encher página. |
 | F5 · SEO-050 `<img>` no set pt | pendente (P2) | O set pt sai sem `<img>` no HTML; o `-en` tem. Avaliar o custo no tamanho do HTML da borda. |
@@ -166,48 +166,70 @@ idiomas de interface (decisão do Fernando, 2026-12-03).**
   de "1 set · 1 carta" num jogo da `/games`. Detalhes no
   [docs/IDIOMAS.md](../IDIOMAS.md) e no QA_REPORT.
 
-## Próximo passo recomendado: passo 2 do ADR-6 (piloto), com o "Lista completa"
+- **Passo 2, o que foi feito (piloto).** Os jogos de `JOGOS_RAIZ_EN`
+  (`functions/_lib/jogos.js`: `naruto-data-carddass` e `gundam-carddass`)
+  servem a tela do jogo, do set e da carta **em inglês na raiz**, escrita pela
+  borda. O mapa completo está no [docs/IDIOMAS.md](../IDIOMAS.md), "O piloto".
+  Em resumo:
+  - `<html lang="en">`, título, descrição, og/twitter, "Sobre", JSON-LD,
+    índices, ficha, texto da carta e trilha em inglês. Os títulos pt e es vão
+    em `data-titulo-pt`/`-es`, e o texto da carta em pt e es em `<template>`;
+  - o texto de interface das cascas (`sets.html`, `detail.html`) também,
+    trocado na borda por uma tabela **gerada** do `src/i18n.js`
+    (`scripts/gen-casca-en.mjs`, mesmo desenho da home em inglês);
+  - `/games/<jogo>/<set>-en` → 301 pra raiz, com a query; set renomeado vai
+    direto pro nome de hoje sem o `-en`; o `/set/<slug>-en` antigo também, num
+    301 só;
+  - o set do piloto sem hreflang (a raiz é a única URL), o prerender sem a
+    `-en` deles e o `sitemap-sets-en.xml` sem elas;
+  - o theme.js passa a comparar o idioma de quem lê com o `<html lang>` que a
+    página trouxe: quem lê em português uma tela do piloto espera o pacote pt
+    em vez de ver o inglês piscar.
 
-O piloto é a NDC e o GCD servidos em inglês na raiz:
+  **"Lista completa" (SEO-041), junto.** `listaCompleta(n, total)`: o
+  catálogo tem, uma carta por número, pelo menos o total impresso
+  (`setTotal`). É a mesma régua do selo de set 100% (`src/badges.js`:
+  `total > 0 && have >= total`). Sem total impresso, a página não afirma
+  completude nem "N cartas oficiais". Vale pro catálogo inteiro (borda,
+  prerender e a prévia do `/detail`), não só pro piloto: das 2.967 páginas
+  `-en` que seguem no ar, 809 mudaram de descrição (664 sets incompletos, 124
+  sem total impresso, 21 de uma carta só). As 80 `-en` do piloto (42 da NDC,
+  38 do GCD) deixaram de ser geradas. Nada inventado: o número dito é o de cartas
+  na página.
 
-- o HTML do set e da carta em inglês na borda;
-- `<html lang="en">`;
-- canonical na raiz;
-- 301 do `-en` deles para a raiz;
-- o sitemap sem os `-en` deles.
+  O que **não** mudou: os outros jogos (pt na raiz, `-en` estática), o app
+  (a ponte já tira o `-en` do endereço) e o blog.
 
-A descrição do set é reescrita aí, então o "Lista completa", abaixo, entra
-junto. Antes de mexer, conferir o hreflang dos dois jogos e combinar com o
-Fernando a janela de observação no GSC.
+## Próximo passo recomendado: conferir o piloto no ar e observar o GSC
 
-### "Lista completa das N cartas" (SEO-041)
+Depois do deploy da PR do passo 2:
 
-A descrição do set (`functions/_lib/pagina-set.js`, `SET_L10N.pt.desc` e
-`.en.desc`, e `functions/detail.js:84`) afirma completude sem conferir. Nos
-pilotos, quatro sets estão abaixo do total impresso:
-
-- NDC: Narutimate Cross Ch. 4, 53/54;
-- GCD: dois sets com 20/21 e um com 41/42.
-
-Proposta, a ser validada com o Fernando antes de mexer:
-
-1. "Lista completa" só quando as cartas catalogadas (sem variante e sem
-   aposentada) alcançam o `setTotal` impresso.
-2. Abaixo disso, dizer "As N cartas catalogadas do set X…".
-3. Sem `setTotal`, também usar "catalogadas".
-4. A régua deve ser a mesma do selo de set completo, se já existir uma.
-   Procurar antes de escrever outra.
-5. Teste com os quatro sets reais.
-6. Isso muda a descrição de **todo** o catálogo, não só dos pilotos: medir
-   quantos sets mudam antes de subir (plano: piloto, depois expansão).
+1. **Conferir em produção** (com `curl` e um user-agent de navegador):
+   - `curl -sI https://sleevu.app/games/naruto-data-carddass/<set>-en` → 301
+     pra raiz, sem o `-en`;
+   - `curl -s https://sleevu.app/games/gundam-carddass | grep -o '<html[^>]*>'`
+     → `lang="en"`; o `<title>` em inglês com `data-titulo-pt`;
+   - `https://sleevu.app/sitemap-sets-en.xml` sem `naruto-data-carddass` nem
+     `gundam-carddass`;
+   - uma carta da NDC: "About this card", "Card details", sem "Sobre esta
+     carta" fora de `<template>`;
+   - controle: `pokemon-carddass/<set>-en` segue 200.
+2. **1 a 2 semanas de GSC**, comparando a olho (não há print de antes):
+   - páginas da NDC e do GCD em "Indexada" e em "Página com redirecionamento"
+     (os `-en`, esperado);
+   - impressões e cliques dessas páginas, e os países;
+   - nenhuma alta de "Cópia, o Google escolheu outra canônica" nelas;
+   - Core Web Vitals sem piora (a borda faz mais trocas no HTMLRewriter).
+3. Se estiver bom, **passo 3**: os outros jogos, em lotes, só acrescentando
+   em `JOGOS_RAIZ_EN`. Medir antes, por lote, quantos `-en` viram 301.
 
 ## Prompt para continuar numa sessão nova
 
 > Leia `docs/seo/IMPLEMENTATION.md`, `docs/seo/AUDIT.md`, `docs/IDIOMAS.md` e
 > o `CLAUDE.md`. Continue o plano de SEO/GEO a partir da tabela "Status por
 > tarefa", pegando o primeiro item pendente que não está BLOQUEADO (hoje: o
-> passo 2 do ADR-6, o piloto em inglês da NDC e do GCD, com o "Lista completa"
-> do SEO-041; o teste do 503 pode ir junto ou antes). Antes de cada mudança, confira no
+> conferir o piloto do passo 2 do ADR-6 em produção; depois de 1 a 2 semanas
+> de GSC, o passo 3; o 503 do chunk que falha, SEO-010, pode ir antes). Antes de cada mudança, confira no
 > código e em produção se ela já existe. Nada de inventar dado de carta ou de
 > set. Rode os checks do CLAUDE.md, atualize a tabela de status e o
 > `QA_REPORT.md`, e abra uma PR por item.

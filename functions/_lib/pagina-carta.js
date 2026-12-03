@@ -105,7 +105,6 @@ export function dataNaLingua(iso, lang) {
   const mes = (lang === "es" ? MESES_ES : MESES)[i];
   return p.dia ? `${p.dia} de ${mes} de ${p.ano}` : `${mes} de ${p.ano}`;
 }
-function dataPtBr(iso) { return dataNaLingua(iso, "pt"); }
 // A preposição antes da data: "on November 8, 2024" mas "in September 1997";
 // "el 8 de noviembre" mas "en septiembre de 1997". O pt diz "em" nos três.
 export function naData(dt, lang) {
@@ -219,10 +218,17 @@ const SERIES = {
   hgss: "HeartGold e SoulSilver", me: "Megaevolução", m: "Megaevolução", ex: "EX", neo: "Neo",
   ecard: "e-Card", e: "e-Card", pmcg: "Pocket Monsters Card Game"
 };
-export function serieDaCarta(card) {
+// Os nomes oficiais em inglês, pra página em inglês (JOGOS_RAIZ_EN, 2026-12-03).
+const SERIES_EN = {
+  sv: "Scarlet & Violet", swsh: "Sword & Shield", s: "Sword & Shield", sm: "Sun & Moon",
+  xy: "XY", bw: "Black & White", dp: "Diamond & Pearl", pl: "Platinum", pt: "Platinum", dpt: "Platinum",
+  hgss: "HeartGold & SoulSilver", me: "Mega Evolution", m: "Mega Evolution", ex: "EX", neo: "Neo",
+  ecard: "e-Card", e: "e-Card", pmcg: "Pocket Monsters Card Game"
+};
+export function serieDaCarta(card, lang = "pt") {
   const id = String((card && card.setSerieId) || "").trim().toLowerCase();
   const original = String((card && card.setSerieName) || "").trim();
-  const nome = SERIES[id] || "";
+  const nome = (lang === "en" ? SERIES_EN : SERIES)[id] || "";
   if (!nome) return original;
   return CJK_NOME.test(original) ? `${nome} (${original})` : nome;
 }
@@ -424,8 +430,9 @@ function frasesDoMercado(lang, m) {
 
 // O parágrafo "Sobre esta carta" num idioma (pt, en ou es). Frases curtas, só
 // com o que a carta tem: cada fato varia por carta, e é isso que separa a
-// página de um texto de molde. O pt é o que o robô lê (theme.js); en e es vão
-// em <template> pro popup de quem usa o site nesses idiomas (detail.js,
+// página de um texto de molde. O do idioma da página é o que o robô lê
+// (theme.js: pt, ou en nos jogos de JOGOS_RAIZ_EN); os outros vão em
+// <template> pro popup de quem usa o site nesses idiomas (detail.js,
 // textoDaCartaNoPopup). Até 2026-10-13 só o pt existia, e quem abria a carta
 // em inglês via só a tela de ação (Não tenho, +, preço): o que fez o AdSense
 // reprovar o site por "Low value content".
@@ -526,56 +533,83 @@ function cmpNumero(a, b) {
 }
 
 // Chinês simplificado e tradicional separados desde 2026-11-11 (ver EDICAO).
-const IDIOMA = { pt: "Português", ja: "Japonês", zh: "Chinês", "zh-cn": "Chinês simplificado", "zh-tw": "Chinês tradicional", ko: "Coreano", fr: "Francês", de: "Alemão", it: "Italiano", es: "Espanhol" };
-function rotuloDoIdioma(card) {
+// Em inglês pra página em inglês (JOGOS_RAIZ_EN, 2026-12-03).
+const IDIOMA = {
+  pt: { pt: "Português", ja: "Japonês", zh: "Chinês", "zh-cn": "Chinês simplificado", "zh-tw": "Chinês tradicional", ko: "Coreano", fr: "Francês", de: "Alemão", it: "Italiano", es: "Espanhol" },
+  en: { pt: "Portuguese", ja: "Japanese", zh: "Chinese", "zh-cn": "Simplified Chinese", "zh-tw": "Traditional Chinese", ko: "Korean", fr: "French", de: "German", it: "Italian", es: "Spanish" }
+};
+function rotuloDoIdioma(card, lang = "pt") {
   const l = String(card.language || "en").toLowerCase().slice(0, 2);
   if (l === "en") return "";
-  return IDIOMA[edicaoDaCarta(card)] || IDIOMA[l] || l.toUpperCase();
+  const nomes = IDIOMA[lang] || IDIOMA.pt;
+  return nomes[edicaoDaCarta(card)] || nomes[l] || l.toUpperCase();
 }
 
-// Os valores do Pokémon na ficha em português (2026-11-11): o catálogo guarda
-// "Pokemon", "Basic", "Psychic" (e "剣と盾" na série das japonesas). Termo que
-// a tabela não conhece sai como veio.
-function emPortugues(valor) {
+// Os valores do Pokémon na ficha no idioma da página (2026-11-11): o catálogo
+// guarda "Pokemon", "Basic", "Psychic" (e "剣と盾" na série das japonesas).
+// Termo que a tabela não conhece sai como veio.
+function naLingua(valor, lang) {
   const k = chaveDoTermo(valor);
-  return k ? termo(k, "pt") : String(valor == null ? "" : valor).trim();
+  return k ? termo(k, lang) : String(valor == null ? "" : valor).trim();
 }
-function tiposEmPortugues(v) {
+function tiposNaLingua(v, lang) {
   const lista = Array.isArray(v) ? v : String(v == null ? "" : v).split(/[;,]/);
-  return lista.map((s) => emPortugues(s)).filter(Boolean).join(", ");
+  return lista.map((s) => naLingua(s, lang)).filter(Boolean).join(", ");
 }
+
+// Os textos fixos da página da carta, no idioma dela: português, ou inglês
+// nos jogos com o endereço em inglês (JOGOS_RAIZ_EN, 2026-12-03).
+const TEXTOS_DA_CARTA = {
+  pt: {
+    ficha: "Ficha técnica", jogo: "Jogo", set: "Set", numero: "Número", idioma: "Idioma", raridade: "Raridade",
+    ilustrador: "Ilustrador", tipo: "Tipo", estagio: "Estágio", tipos: "Tipos", custo: "Custo", poder: "Poder",
+    cor: "Cor", hp: "HP", serie: "Série", dex: "Nº na Pokédex", acabamentos: "Acabamentos",
+    lancamento: "Lançamento do set", cartasNoSet: "Cartas no set",
+    sobre: "Sobre esta carta", impressoes: "Outras impressões desta carta", maisDoSet: (s) => `Mais cartas de ${s}`,
+    verSet: "Ver o set completo:", jogos: "Jogos"
+  },
+  en: {
+    ficha: "Card details", jogo: "Game", set: "Set", numero: "Number", idioma: "Language", raridade: "Rarity",
+    ilustrador: "Illustrator", tipo: "Type", estagio: "Stage", tipos: "Types", custo: "Cost", poder: "Power",
+    cor: "Color", hp: "HP", serie: "Series", dex: "Pokédex No.", acabamentos: "Finishes",
+    lancamento: "Set release", cartasNoSet: "Cards in set",
+    sobre: "About this card", impressoes: "Other prints of this card", maisDoSet: (s) => `More cards from ${s}`,
+    verSet: "See the whole set:", jogos: "Games"
+  }
+};
 
 // Ficha técnica: só as linhas que a carta TEM (cada jogo traz um subconjunto:
 // Magic tem custo de mana, Pokémon tem HP, One Piece tem cor).
-function fichaTecnica(card, jogo, set, sCode) {
+function fichaTecnica(card, jogo, set, sCode, lang = "pt") {
+  const T = TEXTOS_DA_CARTA[lang] || TEXTOS_DA_CARTA.pt;
   const poke = jogo.game === "pokemon";
   const tipoDaCarta = (() => {
     if (!poke || card.cardType) return card.cardType || card.category;
     const sub = card.trainerType || card.energyType;
-    return `${emPortugues(card.category)}${sub && card.category ? ` (${emPortugues(sub)})` : ""}`;
+    return `${naLingua(card.category, lang)}${sub && card.category ? ` (${naLingua(sub, lang)})` : ""}`;
   })();
   const linhas = [
-    ["Jogo", jogo.nome],
-    ["Set", sCode ? `${set.nome} (${sCode})` : set.nome],
-    ["Número", cardCode(card)],
-    ["Idioma", rotuloDoIdioma(card)],
-    ["Raridade", card.rarity && card.rarity !== "None" ? card.rarity : ""],
-    ["Ilustrador", card.artist],
-    ["Tipo", tipoDaCarta],
-    ["Estágio", poke ? emPortugues(card.stage) : card.stage],
-    ["Tipos", poke ? tiposEmPortugues(card.types) : (Array.isArray(card.types) ? card.types.join(", ") : card.types)],
-    ["Custo", card.manaCost || (card.cost != null && card.cost !== "" ? String(card.cost) : "")],
-    ["Poder", card.power],
-    ["Cor", card.color || card.colorId || card.ink || card.opColor],
-    ["HP", card.hp],
-    ["Série", poke ? serieDaCarta(card) : card.setSerieName],
-    ["Nº na Pokédex", card.dexId],
-    ["Acabamentos", Array.isArray(card.variants) ? card.variants.join(", ") : ""],
-    ["Lançamento do set", dataPtBr(card.setReleaseDate)],
-    ["Cartas no set", card.setTotal ? String(card.setTotal) : ""]
+    [T.jogo, jogo.nome],
+    [T.set, sCode ? `${set.nome} (${sCode})` : set.nome],
+    [T.numero, cardCode(card)],
+    [T.idioma, rotuloDoIdioma(card, lang)],
+    [T.raridade, card.rarity && card.rarity !== "None" ? card.rarity : ""],
+    [T.ilustrador, card.artist],
+    [T.tipo, tipoDaCarta],
+    [T.estagio, poke ? naLingua(card.stage, lang) : card.stage],
+    [T.tipos, poke ? tiposNaLingua(card.types, lang) : (Array.isArray(card.types) ? card.types.join(", ") : card.types)],
+    [T.custo, card.manaCost || (card.cost != null && card.cost !== "" ? String(card.cost) : "")],
+    [T.poder, card.power],
+    [T.cor, card.color || card.colorId || card.ink || card.opColor],
+    [T.hp, card.hp],
+    [T.serie, poke ? serieDaCarta(card, lang) : card.setSerieName],
+    [T.dex, card.dexId],
+    [T.acabamentos, Array.isArray(card.variants) ? card.variants.join(", ") : ""],
+    [T.lancamento, dataNaLingua(card.setReleaseDate, lang)],
+    [T.cartasNoSet, card.setTotal ? String(card.setTotal) : ""]
   ].filter(([, v]) => v != null && String(v).trim() !== "");
   if (!linhas.length) return "";
-  return `<h3>Ficha técnica</h3>
+  return `<h3>${escapeHtml(T.ficha)}</h3>
       <dl>${linhas.map(([k, v]) =>
     `<div><dt>${escapeHtml(k)}</dt><dd>${escapeHtml(String(v))}</dd></div>`).join("")}</dl>`;
 }
@@ -618,7 +652,7 @@ function rotuloDaCarta(c) {
 // As outras cartas da página que valem link: as outras IMPRESSÕES da mesma
 // carta (outro idioma, arte paralela) e as vizinhas de número no mesmo idioma.
 // Tudo sai da própria página do set, que é o que a borda tem em mão.
-function vizinhas(card, cartas, slugs, base) {
+function vizinhas(card, cartas, slugs, base, lang = "pt") {
   const nome = String(card.name || "").toLowerCase();
   const impressoes = cartas.filter((o) => o.id !== card.id && String(o.name || "").toLowerCase() === nome).slice(0, 12);
   const jaListadas = new Set(impressoes.map((o) => o.id));
@@ -628,7 +662,7 @@ function vizinhas(card, cartas, slugs, base) {
   const janela = mesmoIdioma.slice(Math.max(0, i - 6), i + 7)
     .filter((o) => o.id !== card.id && !jaListadas.has(o.id)).slice(0, 12);
   const href = (o) => `${base}/${slugs.get(String(o.id))}`;
-  const idiomaBit = (o) => (rotuloDoIdioma(o) ? ` (${rotuloDoIdioma(o)})` : "");
+  const idiomaBit = (o) => (rotuloDoIdioma(o, lang) ? ` (${rotuloDoIdioma(o, lang)})` : "");
   return {
     impressoes: impressoes.map((o) => ({ href: href(o), rotulo: `${o.name} ${cardCode(o)}${idiomaBit(o)}`.trim() })),
     irmas: janela.map((o) => ({ href: href(o), rotulo: `${o.name} ${cardCode(o)}`.trim() }))
@@ -696,7 +730,12 @@ export function esqueletoDaCarta(card, nome, espelhar = urlDoEspelho) {
 // preco: o valor (número) na `moeda` ("USD" ou "EUR", ver precoDeReferencia).
 // precoDe (opcional): carta -> entrada do chunk de preço ({ u, e, v, g }), pra
 // posição no set, preço por acabamento e PSA (ver mercadoDaCarta).
-export function pecasDaCarta({ card, jogo, set, cartas, slugs, preco, moeda = "USD", precoDe = null }) {
+// lang: o idioma da página, "pt" ou "en" (os jogos com o endereço em inglês,
+// JOGOS_RAIZ_EN, 2026-12-03). É o do título, da descrição, do texto e da ficha;
+// o texto de abertura nos outros idiomas vai em <template> (textoDaCarta).
+export function pecasDaCarta({ card, jogo, set, cartas, slugs, preco, moeda = "USD", precoDe = null, lang = "pt" }) {
+  const idioma = lang === "en" ? "en" : "pt";
+  const T = TEXTOS_DA_CARTA[idioma];
   const baseDoSet = `/games/${jogo.url}/${set.slug}`;
   const caminho = `${baseDoSet}/${slugs.get(String(card.id))}`;
   const canonical = `${ORIGEM}${caminho}`;
@@ -704,7 +743,7 @@ export function pecasDaCarta({ card, jogo, set, cartas, slugs, preco, moeda = "U
   // Carta com o mesmo nome e número de outra do set (edição chinesa,
   // raridade): o que a separa vai junto do número, no título, no h1, na
   // descrição e no Product (ver desempate-carta.js).
-  const desempate = rotuloDoDesempate(card, cartas);
+  const desempate = rotuloDoDesempate(card, cartas, { lang: idioma });
   const codeBit = `${code ? ` ${code}` : ""}${desempate ? ` (${desempate})` : ""}`;
   const altCodes = alternateCodes(card);
   const altBit = altCodes.length ? ` (${altCodes.join(", ")})` : "";
@@ -721,24 +760,28 @@ export function pecasDaCarta({ card, jogo, set, cartas, slugs, preco, moeda = "U
   const titulo = tituloDaCarta(`${card.name}${enBit}`, code, [sCode, desempate && `(${desempate})`].filter(Boolean).join(" "), set.nome, jogo.vintage ? jogo.nome : "");
   const valor = Number(preco) || 0;
   const moedaOk = SIMBOLO[moeda] ? moeda : "USD";
-  const precoTxt = valor > 0 ? precoPtBr(valor, moedaOk) : "";
-  const priceBit = valor > 0 ? ` Preço de referência: ${precoTxt}.` : "";
+  const precoTxt = valor > 0 ? precoNaLingua(valor, moedaOk, idioma) : "";
+  const priceBit = valor > 0 ? (idioma === "en" ? ` Reference price: ${precoTxt}.` : ` Preço de referência: ${precoTxt}.`) : "";
   const codeBitDesc = sCode ? ` (${sCode})` : "";
   // A edição na descrição (2026-11-11): o resultado da busca dizia "Xerneas
   // 012/028 (S8a) do set 25th Anniversary Collection" sem dizer que a carta
   // é a japonesa.
   const edicao = edicaoDaCarta(card);
-  const edicaoBit = edicao ? ` da edição ${EDICAO[edicao].pt}` : "";
   // Com a edição dita aqui, o rótulo do desempate entra sem ela: senão saía
   // "Charizard ex 006/165 (português) … da edição em português".
-  const desempateDesc = edicao ? rotuloDoDesempate(card, cartas, { semEdicao: true }) : desempate;
+  const desempateDesc = edicao ? rotuloDoDesempate(card, cartas, { semEdicao: true, lang: idioma }) : desempate;
   const codeBitDescricao = `${code ? ` ${code}` : ""}${desempateDesc ? ` (${desempateDesc})` : ""}`;
-  const desc = `${card.name}${enBit}${jpBit}${codeBitDescricao}${altBit}${codeBitDesc}${edicaoBit} do set ${set.nome} de ${jogo.nome}.${priceBit} Veja a imagem, acompanhe o preço e marque na sua coleção grátis no Sleevu.`;
+  const quem = `${card.name}${enBit}${jpBit}${codeBitDescricao}${altBit}${codeBitDesc}`;
+  // "the Base Set set": set cujo nome já termina em "Set" não ganha outro (a
+  // régua do textoDaCarta em inglês).
+  const desc = idioma === "en"
+    ? `${quem}${edicao ? `, ${EDICAO[edicao].en} edition,` : ""} from the ${set.nome}${/\bset$/i.test(set.nome) ? "" : " set"} of ${jogo.nome}.${priceBit} See the image, track the price and add it to your collection for free on Sleevu.`
+    : `${quem}${edicao ? ` da edição ${EDICAO[edicao].pt}` : ""} do set ${set.nome} de ${jogo.nome}.${priceBit} Veja a imagem, acompanhe o preço e marque na sua coleção grátis no Sleevu.`;
   const img = absUrl(card.image) || "";
-  const { impressoes, irmas } = vizinhas(card, cartas, slugs, baseDoSet);
+  const { impressoes, irmas } = vizinhas(card, cartas, slugs, baseDoSet, idioma);
 
-  // Parágrafo de abertura (ver textoDaCarta): o pt no corpo, en e es em
-  // <template> pro popup.
+  // Parágrafo de abertura (ver textoDaCarta): o do idioma da página no corpo,
+  // os outros em <template> pro popup.
   const rarOk = card.rarity && card.rarity !== "None" &&
     !/[^\x00-\x7F]/.test(card.rarity) && String(card.rarity).length <= 24;
   // Carta com nome em japonês/chinês leva o inglês junto, como no título
@@ -765,8 +808,8 @@ export function pecasDaCarta({ card, jogo, set, cartas, slugs, preco, moeda = "U
     valor,
     moeda: moedaOk
   };
-  const textoPt = textoDaCarta("pt", fatos);
-  const outrasLinguas = ["en", "es"]
+  const texto = textoDaCarta(idioma, fatos);
+  const outrasLinguas = ["pt", "en", "es"].filter((l) => l !== idioma)
     .map((l) => `<template data-texto-carta="${l}">${escapeHtml(textoDaCarta(l, fatos))}</template>`).join("");
 
   // Product SÓ com preço. O Google exige offers, review ou aggregateRating
@@ -818,7 +861,7 @@ export function pecasDaCarta({ card, jogo, set, cartas, slugs, preco, moeda = "U
   // Trilha Jogos > jogo > set > carta. O BreadcrumbList faz o Google mostrar o
   // caminho no lugar da URL crua, que é mais clicável.
   const trilha = [
-    { nome: "Jogos", url: `${ORIGEM}/games` },
+    { nome: T.jogos, url: `${ORIGEM}/games` },
     { nome: jogo.nome, url: `${ORIGEM}/games/${jogo.url}` },
     { nome: set.nome, url: `${ORIGEM}${baseDoSet}` },
     { nome: `${card.name}${codeBit}`, url: canonical }
@@ -834,24 +877,26 @@ export function pecasDaCarta({ card, jogo, set, cartas, slugs, preco, moeda = "U
   // roda JS lê daqui. data-seo-carta deixa o detail.js tirar o bloco de uma
   // cópia guardada que chegue pra OUTRA carta. O .seo-carta-texto também
   // aparece DENTRO da tela da carta, como "Sobre esta carta" (o detail.js
-  // copia, ver textoDaCartaNoPopup). O preço vem sem a nota "Preço de
+  // copia, ver textoDaCartaNoPopup; fora do português, o data-lingua diz em que
+  // idioma ele está). O preço vem sem a nota "Preço de
   // referência de mercado. No Sleevu você vê em reais…" (até 2026-11-11):
   // repetia a frase-molde do parágrafo, que hoje diz de onde vem o preço.
   const nomeCompleto = `${card.name}${codeBit}${codeBitDesc}`;
   const corpoHtml = `<details class="seo-carta" data-seo-carta="${escapeAttr(caminho)}">
         ${ESTILO}
-        <summary><h2>Sobre esta carta: ${escapeHtml(nomeCompleto)}</h2></summary>
+        <summary><h2>${escapeHtml(T.sobre)}: ${escapeHtml(nomeCompleto)}</h2></summary>
         ${img ? `<img class="seo-carta-img" src="${escapeAttr(img)}" alt="${escapeAttr(`${nomeCompleto} — ${set.nome}`)}" loading="lazy" decoding="async" width="180" height="251">` : ""}
         <p class="seo-carta-sub">${escapeHtml(`${jogo.nome} · ${set.nome}${card.rarity && card.rarity !== "None" ? ` · ${card.rarity}` : ""}`)}</p>
         ${valor > 0 ? `<p class="seo-carta-preco">${escapeHtml(precoTxt)}</p>` : ""}
-        <p class="seo-carta-texto">${escapeHtml(textoPt)}</p>${outrasLinguas}
-        ${fichaTecnica(card, jogo, set, sCode)}
-        ${listaDeCartas("Outras impressões desta carta", impressoes)}
-        ${listaDeCartas(`Mais cartas de ${set.nome}`, irmas)}
-        <p>Ver o set completo: <a href="${escapeAttr(baseDoSet)}">${escapeHtml(set.nome)}</a></p>
+        <p class="seo-carta-texto"${idioma === "pt" ? "" : ` data-lingua="${idioma}"`}>${escapeHtml(texto)}</p>${outrasLinguas}
+        ${fichaTecnica(card, jogo, set, sCode, idioma)}
+        ${listaDeCartas(T.impressoes, impressoes)}
+        ${listaDeCartas(T.maisDoSet(set.nome), irmas)}
+        <p>${escapeHtml(T.verSet)} <a href="${escapeAttr(baseDoSet)}">${escapeHtml(set.nome)}</a></p>
       </details>`;
 
   return {
+    lang: idioma,
     titulo,
     desc,
     canonical,

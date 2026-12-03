@@ -1,6 +1,6 @@
 # Idiomas: quem decide, o que se traduz, o que o robô lê
 
-Estado em **2026-12-03**, depois do passo 1 da troca de público (ver
+Estado em **2026-12-03**, depois do passo 2 da troca de público (ver
 "Decisão" abaixo). Quem mexer em idioma, texto de interface ou página
 pré-renderizada começa por aqui.
 
@@ -12,9 +12,10 @@ tráfego já vem de fora. O plano, uma PR por passo, está no
 [docs/seo/IMPLEMENTATION.md](seo/IMPLEMENTATION.md) (ADR-6):
 
 1. **Tradução completa no navegador**, com o português ainda como padrão e sem
-   mudança pro Google. *(Feito: esta é a página que descreve o resultado.)*
-2. Piloto: Naruto Data Carddass e Gundam Carddass servidos em inglês na raiz,
-   com 301 das páginas `-en` deles.
+   mudança pro Google. *(Feito: PR #413.)*
+2. **Piloto:** Naruto Data Carddass e Gundam Carddass servidos em inglês na
+   raiz, com 301 das páginas `-en` deles. *(Feito; 1 a 2 semanas de Search
+   Console antes do passo 3. Ver "O piloto" abaixo.)*
 3. O resto do `/games`.
 4. As páginas fixas, a `/en/`, o sitemap e o `llms.txt`.
 
@@ -50,15 +51,49 @@ o texto e depois o `lang` é o `src/estatica-textos.js`.
 
 | Página | Interface | Conteúdo | Como |
 |---|---|---|---|
-| Telas do app (home, hub, Sets do jogo, set, carta, coleção…) | sim | sim | `src/i18n*.js` + `data-i18n`. Na tela do jogo e do set, título por `data-titulo-en/-es` (`functions/_lib/decora-app.js`). "Sobre" dos jogos vintage pelo `src/sobre-jogo.js` + `data/sobre/*.json`. Texto de abertura da carta por `<template data-texto-carta="en\|es">` (`functions/_lib/pagina-carta.js`, lido pelo `src/detail.js`). |
+| Telas do app (home, hub, Sets do jogo, set, carta, coleção…) | sim | sim | `src/i18n*.js` + `data-i18n`. Na tela do jogo e do set, título dos outros idiomas em `data-titulo-pt/-en/-es` (`functions/_lib/decora-app.js`). "Sobre" dos jogos vintage pelo `src/sobre-jogo.js` + `data/sobre/*.json`. Texto de abertura da carta por `<template data-texto-carta="en\|es">` (`functions/_lib/pagina-carta.js`, lido pelo `src/detail.js`). |
 | `/games`, `/artist/<slug>`, `/deck/<slug>` | sim | sim | `src/estatica-textos.js`: o prerender escreve o texto no idioma do HTML com marcas `data-tx*`, e o mesmo arquivo, carregado pela página, troca o texto marcado. |
 | `/novidades` | sim | sim | `data/changelog.json`: toda nota em pt, en e es (o `tests/changelog-idiomas.test.mjs` cobra). |
 | Blog (`/blog/<slug>`) | sim | uma versão por idioma | Cada post tem uma URL por idioma. O theme.js leva quem lê pra versão do idioma dele (`data-versoes`). |
-| Set em inglês (`/games/<jogo>/<set>-en`) | só inglês | só inglês | Não é traduzido no cliente. Sai do ar com 301 nos passos 2 e 3. |
+| Set em inglês (`/games/<jogo>/<set>-en`) | só inglês | só inglês | Não é traduzido no cliente. Nos jogos do piloto já é 301 pra raiz; nos outros sai no passo 3. |
 
 Enquanto o texto marcado não chega no idioma de quem lê, ele fica invisível
 (`html[data-i18n-espera]`, no `styles.css`), com prazo de 3 s. Assim ele não
-pisca em português.
+pisca no idioma do HTML. Vale nos dois sentidos: o theme.js compara o idioma de
+quem lê com o `<html lang>` que a página trouxe (`htmlEm`), então quem lê em
+português uma tela do piloto (HTML em inglês) espera o pacote pt.
+
+## O piloto: a raiz em inglês (passo 2)
+
+Os jogos de `JOGOS_RAIZ_EN` (`functions/_lib/jogos.js`, hoje
+`naruto-data-carddass` e `gundam-carddass`) têm a tela do jogo, do set e da
+carta escritas **em inglês pela borda**, no endereço de sempre. É o que o robô
+lê. Quem decide é `idiomaDoJogo()`, e o resto segue em português.
+
+| O quê | Onde | Em inglês | Os outros idiomas |
+|---|---|---|---|
+| `<html lang>`, `<title>`, descrição, og/twitter | `functions/games/[[path]].js` (`metaDoJogo`), `functions/_lib/pagina-set.js`, `functions/_lib/pagina-carta.js` | o do HTML | título em `data-titulo-pt`/`-es` (o `src/app.js` troca) |
+| "Sobre" do jogo e JSON-LD | `src/sobre-jogo.js` com o idioma da página | o do HTML | o cliente redesenha o "Sobre"; o do HTML fica escondido até lá (`.sx-sobre[data-idioma]`, `styles.css`) |
+| Índices de sets e de cartas | `functions/_lib/indices.js` (`fixo`, `verLista`, `nCartas`) | texto fixo em inglês com `data-i18n` | o cliente troca |
+| Texto da casca (`sets.html`, `detail.html`) | `functions/_lib/casca-en.js` + a tabela gerada `casca-en-textos.js` | trocado na borda | o `shared.js` troca, como sempre |
+| Ficha, texto de abertura e trilha da carta | `functions/_lib/pagina-carta.js` (`TEXTOS_DA_CARTA`), `desempate-carta.js` | o do HTML, com `data-lingua="en"` no parágrafo | pt e es em `<template data-texto-carta>` |
+| `/games/<jogo>/<set>-en` | `telaDoSetDecorada` | 301 pra raiz (set renomeado: direto pro nome de hoje, sem o `-en`) | — |
+| `/set/<slug>-en` antigo | `functions/set/[slug].js` | 301 direto pra raiz | — |
+| Prerender e sitemap | `scripts/prerender-catalog.mjs` | não escreve a `-en` nem a põe no `sitemap-sets-en.xml` | — |
+
+A página do set no piloto não tem hreflang: a única URL indexada é a da raiz,
+em inglês.
+
+A tabela `casca-en-textos.js` **não é escrita à mão**: sai das chaves das
+cascas e do inglês do `src/i18n.js`, por `node scripts/gen-casca-en.mjs`. Mexeu
+num texto em inglês da casca, numa chave `data-i18n` do `sets.html` ou do
+`detail.html`, ou no `src/i18n.js`: rode o gerador. O
+`tests/casca-en.test.mjs` reprova se ela ficar pra trás. Elemento vazio na
+casca (o cartão da saída de emergência) e o `<title>` ficam de fora.
+
+**Jogo novo no piloto (passo 3):** o endereço em `JOGOS_RAIZ_EN`. A borda, o
+prerender, o sitemap e o `/set/` antigo seguem sozinhos. Confira no
+`tests/raiz-en.test.mjs` e no navegador (pt, en, es e robô).
 
 ## O que NÃO se traduz
 
@@ -128,7 +163,8 @@ Vale também como lista do que conferir quando um texto "sumir" num idioma.
      `tests/changelog-idiomas.test.mjs`.
 5. **Na borda:**
    - título da tela (`data-titulo-<l>` no `functions/_lib/decora-app.js` e
-     quem o calcula);
+     quem o calcula: `TEXTOS_DO_JOGO` do `functions/games/[[path]].js`,
+     `SET_L10N` do `functions/_lib/pagina-set.js`);
    - texto de abertura da carta (`outrasLinguas` e `textoDaCarta` no
      `functions/_lib/pagina-carta.js`, e o `textoDaCartaNoPopup` do
      `src/detail.js`);
@@ -138,7 +174,8 @@ Vale também como lista do que conferir quando um texto "sumir" num idioma.
    `scripts/seo-estatico.mjs`.
 7. **Avisos fora do site:** o `lang` da inscrição de push (`src/shared.js`) e
    os modelos de `docs/email-templates/`.
-8. **Conferir:** `node scripts/check.mjs`, a suíte inteira e uma volta no
+8. **Conferir:** `node scripts/check.mjs`, `node scripts/gen-casca-en.mjs
+   --check`, a suíte inteira e uma volta no
    navegador com `locale` fr e um user-agent de navegador de mesa. O Chromium
    headless se apresenta com "HeadlessChrome" e o `pareceRobo()` o trata como
    robô.

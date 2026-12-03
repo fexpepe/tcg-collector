@@ -13,6 +13,7 @@
 // (2026-10-08, os Starter Decks do One Piece davam 404). A maioria ganhou só
 // um prefixo e o setRenomeado acha; os de baixo mudaram no meio do nome.
 import { naoAchou, redireciona, jsonDoSite, hasOwn, setRenomeado, headDoGet } from "../_lib/borda.js";
+import { idiomaDoJogo } from "../_lib/jogos.js";
 
 // Slug antigo -> chave de hoje no legado-sets.json (renomeados pelo TCGCSV em
 // 30/09/2026).
@@ -37,7 +38,10 @@ export function destinoDoSetAntigo(mapa, slug) {
   if (direto) return `/games/${direto}`;
   const en = /^(.+)-en$/.exec(s);
   const doEn = en && acha(en[1]);
-  return doEn ? `/games/${doEn}-en` : null;
+  // Jogo com o endereço da raiz em inglês (JOGOS_RAIZ_EN, 2026-12-03): o -en
+  // dele é 301 pra raiz, então vai direto pra ela (um 301 só).
+  if (!doEn) return null;
+  return idiomaDoJogo(doEn.split("/")[0]) === "en" ? `/games/${doEn}` : `/games/${doEn}-en`;
 }
 
 export async function onRequestGet(context) {

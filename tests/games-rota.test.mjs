@@ -357,7 +357,9 @@ test("tela do set: título, descrição, canonical, hreflang, JSON-LD e índice 
   assert.equal(p.tituloEn, "Base Set — Pokémon TCG card list | Sleevu");
   assert.equal(p.tituloEs, p.titulo);
   assert.deepEqual(atributosDoTitulo(p), [["data-titulo-en", p.tituloEn], ["data-titulo-es", p.tituloEs]]);
-  assert.equal(p.desc, "Lista completa das 2 cartas do set Base Set de Pokémon TCG, lançado em 9 de janeiro de 1999. Veja imagens, números e raridades e monte sua coleção no Sleevu.");
+  // 2 cartas de um set de 102 impressas: a lista não é completa, e a
+  // descrição não diz que é (2026-12-03, ver listaCompleta).
+  assert.equal(p.desc, "As 2 cartas catalogadas do set Base Set de Pokémon TCG, lançado em 9 de janeiro de 1999. Veja imagens, números e raridades e monte sua coleção no Sleevu.");
   assert.equal(p.canonical, "https://sleevu.app/games/pokemon/base-set");
   assert.equal(p.h1, "Base Set");
   assert.equal(p.ogImagem, "https://sleevu.app/data/set-logos/en/base1.webp", "og:image precisa de URL absoluta");

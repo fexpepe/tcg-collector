@@ -13,7 +13,9 @@
 //                                   título, JSON-LD e índice de cartas DO SET
 //                                   (2026-10-01; antes era uma página estática
 //                                   à parte, e o app seguia em /detail?…)
-//   /games/<jogo>/<set>-en       -> a variante em inglês, estática (next())
+//   /games/<jogo>/<set>-en       -> a variante em inglês, estática (next());
+//                                   nos jogos de JOGOS_RAIZ_EN, 301 pra raiz,
+//                                   que já é em inglês (2026-12-03)
 //   /games/<jogo>/<set>/<carta>  -> a mesma casca, com a CARTA como página
 //                                   (2026-10-13) e o SEO da carta
 //   /games/<jogo>/_id/<id>?setName=  -> 301 pra página da carta (é o link
@@ -31,12 +33,14 @@
 // As páginas estáticas passarem por aqui custa uma execução de Function por
 // visita (a conta é Workers Paid desde 10/09/2026).
 import { buscaPagina, comVitrine } from "../_vitrine-csp.js";
-import { jogoDaUrl, urlOficial, jogoNovoDoSet } from "../_lib/jogos.js";
+import { jogoDaUrl, urlOficial, jogoNovoDoSet, idiomaDoJogo } from "../_lib/jogos.js";
 import { slugify, slugsDasCartas, cartasDoSet, cartaParecida } from "../_lib/slug-carta.js";
 import { pecasDaCarta, precoDeReferencia, escapeHtml, escapeAttr, ORIGEM } from "../_lib/pagina-carta.js";
 import { pecasDoSet } from "../_lib/pagina-set.js";
-import { verLista, nCartas } from "../_lib/indices.js";
+import { verLista, nCartas, fixo } from "../_lib/indices.js";
 import { decoraApp, tituloDaTela } from "../_lib/decora-app.js";
+import { traduzCasca } from "../_lib/casca-en.js";
+import { TEXTOS_CASCA_EN } from "../_lib/casca-en-textos.js";
 import { naoAchou, redireciona, jsonDoSite, daBorda, guardaNaBorda, hasOwn, setRenomeado, setDoDePara } from "../_lib/borda.js";
 import { jsonLdSeguro } from "../_lib/json-ld.js";
 import { basePricingId } from "../api/_search-sql.js";
@@ -107,59 +111,95 @@ export function listaDeSets(mapa) {
 // worker guarda cada /games/<jogo> na entrada dele; é só uma garantia).
 //
 // Jogo vintage com "Sobre" (data/sobre/<url>.json, `sobre` aqui): o bloco vai
-// pro HTML em pt (sobreHtml, antes da contagem de sets), com o JSON-LD do jogo
-// (jsonLd), e o título e a descrição passam a falar da história. A descrição
-// é o resumo do bloco: é o texto que diz o que o jogo FOI, e o Google mostra.
-export function metaDoJogo(jogo, sets, sobre) {
+// pro HTML no idioma da página (sobreHtml, antes da contagem de sets), com o
+// JSON-LD do jogo (jsonLd), e o título e a descrição passam a falar da
+// história. A descrição é o resumo do bloco: é o texto que diz o que o jogo
+// FOI, e o Google mostra.
+//
+// O IDIOMA da página (2026-12-03, passo 2 da troca de público): português, ou
+// inglês nos jogos de JOGOS_RAIZ_EN (jogos.js). É o idioma do <html>, do
+// título, da descrição, do "Sobre", do JSON-LD e do índice, ou seja, o que o
+// robô lê. Os outros dois idiomas vão como tradução: o título em
+// data-titulo-<idioma> (src/app.js) e o resto pelo cliente, como sempre.
+// `textos`: a tabela do inglês da casca (TEXTOS_CASCA_EN), pros índices.
+const TEXTOS_DO_JOGO = {
+  pt: {
+    completo: "história, sets e cartas", curto: "sets e cartas",
+    umSet: (j) => `O set de ${j}, com a lista de cartas. Acompanhe preços e o progresso da sua coleção no Sleevu, grátis.`,
+    nSets: (n, j, de, ate) => `Todos os ${n} sets de ${j}${de ? `, de ${de} a ${ate}` : ""}, com a lista de cartas de cada um. Acompanhe preços e o progresso da sua coleção no Sleevu, grátis.`,
+    semSets: (j) => `Sets e cartas de ${j} no Sleevu: acompanhe preços e o progresso da sua coleção, grátis.`,
+    colecao: (j) => `${j} — sets e cartas`,
+    lista: (j) => `Sets de ${j}`,
+    inLanguage: "pt-BR"
+  },
+  en: {
+    completo: "history, sets and cards", curto: "sets and cards",
+    umSet: (j) => `The ${j} set, with its card list. Track prices and your collection progress on Sleevu, for free.`,
+    nSets: (n, j, de, ate) => `All ${n} ${j} sets${de ? `, from ${de} to ${ate}` : ""}, each with its card list. Track prices and your collection progress on Sleevu, for free.`,
+    semSets: (j) => `${j} sets and cards on Sleevu: track prices and your collection progress, for free.`,
+    colecao: (j) => `${j} — sets and cards`,
+    lista: (j) => `${j} sets`,
+    inLanguage: "en"
+  },
+  es: { completo: "historia, sets y cartas", curto: "sets y cartas" }
+};
+export function metaDoJogo(jogo, sets, sobre, lang = "pt", textos = null) {
   const n = sets.length;
-  // O título nos três idiomas (2026-11-22): o <title> do HTML é o português
-  // (o que o robô lê); o inglês e o espanhol vão em data-titulo-en/-es do
+  const L = TEXTOS_DO_JOGO[lang] || TEXTOS_DO_JOGO.pt;
+  const idioma = L === TEXTOS_DO_JOGO.en ? "en" : "pt";
+  // O título nos três idiomas (2026-11-22): o <title> do HTML é o do idioma da
+  // página (o que o robô lê); os outros dois vão em data-titulo-<idioma> do
   // <title> e o cliente os põe no document.title de quem lê noutro idioma
   // (src/app.js). Mesma régua de 65 caracteres e mesma ordem de queda em cada.
-  const tituloEm = (completo, curto) => {
+  const tituloEm = (l) => {
+    const { completo, curto } = TEXTOS_DO_JOGO[l];
     const t = sobre ? `${jogo.nome} — ${completo} | Sleevu` : `${jogo.nome} — ${curto} | Sleevu`;
     if (t.length <= 65) return t;
     const c = `${jogo.nome} — ${curto} | Sleevu`;
     return c.length <= 65 ? c : `${jogo.nome} | Sleevu`;
   };
-  const titulo = tituloEm("história, sets e cartas", "sets e cartas");
-  const tituloEn = tituloEm("history, sets and cards", "sets and cards");
-  const tituloEs = tituloEm("historia, sets y cartas", "sets y cartas");
+  const titulos = { pt: tituloEm("pt"), en: tituloEm("en"), es: tituloEm("es") };
+  const titulo = titulos[idioma];
   const anos = sets.map((s) => String(s.data).slice(0, 4)).filter((a) => /^\d{4}$/.test(a)).sort();
-  const periodo = anos.length > 1 && anos[0] !== anos[anos.length - 1] ? `, de ${anos[0]} a ${anos[anos.length - 1]}` : "";
-  const resumo = sobre ? String(SOBRE.tx(sobre.resumo, "pt") || "").trim() : "";
+  const varios = anos.length > 1 && anos[0] !== anos[anos.length - 1];
+  const resumo = sobre ? String(SOBRE.tx(sobre.resumo, idioma) || "").trim() : "";
   const desc = resumo
     ? resumo
     : n === 1
-    ? `O set de ${jogo.nome}, com a lista de cartas. Acompanhe preços e o progresso da sua coleção no Sleevu, grátis.`
+    ? L.umSet(jogo.nome)
     : n
-    ? `Todos os ${n} sets de ${jogo.nome}${periodo}, com a lista de cartas de cada um. Acompanhe preços e o progresso da sua coleção no Sleevu, grátis.`
-    : `Sets e cartas de ${jogo.nome} no Sleevu: acompanhe preços e o progresso da sua coleção, grátis.`;
+    ? L.nSets(n, jogo.nome, varios ? anos[0] : "", varios ? anos[anos.length - 1] : "")
+    : L.semSets(jogo.nome);
   const canonical = `${ORIGEM}/games/${jogo.url}`;
-  const sobreHtml = sobre ? SOBRE.html(sobre, "pt") : "";
+  const sobreHtml = sobre ? SOBRE.html(sobre, idioma) : "";
   // Jogo sem "Sobre" (os modernos, 2026-11-14): uma CollectionPage que diz
   // de que jogo é a página e quantos sets ela lista. Sem isso, a página do
   // Pokémon (3.500 palavras no HTML) não dizia a robô nenhum que é do jogo
   // "Pokémon TCG", e busca e IA ligam página a assunto por essa entidade.
-  const ld = sobre ? SOBRE.jsonLd(sobre, canonical, "pt") : {
+  const ld = sobre ? SOBRE.jsonLd(sobre, canonical, idioma) : {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
-    name: `${jogo.nome} — sets e cartas`,
+    name: L.colecao(jogo.nome),
     url: canonical,
     description: desc,
-    inLanguage: "pt-BR",
+    inLanguage: L.inLanguage,
     about: { "@type": "Game", name: jogo.nome },
     isPartOf: { "@type": "WebSite", name: "Sleevu", url: `${ORIGEM}/` },
-    ...(n ? { mainEntity: { "@type": "ItemList", name: `Sets de ${jogo.nome}`, numberOfItems: n } } : {})
+    ...(n ? { mainEntity: { "@type": "ItemList", name: L.lista(jogo.nome), numberOfItems: n } } : {})
   };
   const jsonLd = `<script type="application/ld+json">${jsonLdSeguro(ld)}</script>`;
+  // Só a tabela do idioma da página: em português, os textos fixos de sempre.
+  const fixos = idioma === "en" ? textos : null;
   const indiceHtml = n ? `<section class="jogo-indice" data-indice-jogo="${escapeAttr(jogo.url)}">
         <style>html[data-game] #cardGrid:empty~.jogo-indice{display:none}.jogo-indice{margin:40px 0 8px}.jogo-indice h2{font-size:1.05rem;margin:0 0 8px}.jogo-indice summary{cursor:pointer;color:var(--muted,#9aa0aa)}.jogo-indice ul{list-style:none;padding:0;margin:12px 0 0;columns:3 220px;column-gap:24px}.jogo-indice li{margin:0 0 6px;break-inside:avoid}.jogo-indice a{color:var(--accent,#e63946);text-decoration:none}.jogo-indice small{color:var(--muted,#9aa0aa)}</style>
-        <h2><span data-i18n="idx.setsOf">Todos os sets de</span> ${escapeHtml(jogo.nome)}</h2>
-        <details><summary>${verLista(n)}</summary><ul>${sets.map((s) =>
-          `<li><a href="/games/${escapeAttr(jogo.url)}/${escapeAttr(s.slug)}">${escapeHtml(s.nome)}</a>${s.cartas ? ` <small>${nCartas(Number(s.cartas))}</small>` : ""}</li>`).join("")}</ul></details>
+        <h2>${fixo("idx.setsOf", fixos)} ${escapeHtml(jogo.nome)}</h2>
+        <details><summary>${verLista(n, fixos)}</summary><ul>${sets.map((s) =>
+          `<li><a href="/games/${escapeAttr(jogo.url)}/${escapeAttr(s.slug)}">${escapeHtml(s.nome)}</a>${s.cartas ? ` <small>${nCartas(Number(s.cartas), fixos)}</small>` : ""}</li>`).join("")}</ul></details>
       </section>` : "";
-  return { titulo, tituloEn, tituloEs, desc, canonical, ogTitulo: `${jogo.nome} — Sleevu`, indiceHtml, sobreHtml, jsonLd };
+  // Os títulos que vão nos atributos: os dos idiomas que NÃO são o da página.
+  const outros = Object.fromEntries(Object.entries(titulos).filter(([l]) => l !== idioma)
+    .map(([l, t]) => [`titulo${l[0].toUpperCase()}${l.slice(1)}`, t]));
+  return { lang: idioma, titulo, ...outros, desc, canonical, ogTitulo: `${jogo.nome} — Sleevu`, indiceHtml, sobreHtml, jsonLd };
 }
 
 const atributo = (nome, valor) => ({ element(el) { el.setAttribute(nome, valor); } });
@@ -174,12 +214,13 @@ async function telaDoJogo(context, jogo) {
       jsonDoSite(env, request, `/data/game-pages/${jogo.url}.json`),
       SOBRE.tem(jogo.url) ? jsonDoSite(env, request, `/data/sobre/${jogo.url}.json`) : null
     ]);
-    const meta = metaDoJogo(jogo, listaDeSets(mapa), sobre);
-    const rw = new HTMLRewriter()
+    const lang = idiomaDoJogo(jogo);
+    const meta = metaDoJogo(jogo, listaDeSets(mapa), sobre, lang, TEXTOS_CASCA_EN);
+    let rw = new HTMLRewriter()
       // O <title> da tela vem com data-i18n: sem tirar o atributo, a tradução do
       // cliente trocava o título do jogo por "Sets - Sleevu" (o mesmo cuidado do
       // functions/detail.js). O tituloDaTela (decora-app.js) tira o atributo, põe
-      // o português no texto e o inglês e o espanhol em data-titulo-en/-es.
+      // o título do idioma da página no texto e os outros em data-titulo-<idioma>.
       .on("title", tituloDaTela(meta))
       .on('meta[name="description"]', atributo("content", meta.desc))
       .on('link[rel="canonical"]', atributo("href", meta.canonical))
@@ -198,6 +239,10 @@ async function telaDoJogo(context, jogo) {
       .on("section.results-header", { element(el) { if (meta.sobreHtml) el.before(meta.sobreHtml, { html: true }); } })
       .on("head", { element(el) { if (meta.jsonLd) el.append(meta.jsonLd, { html: true }); } })
       .on("main", { element(el) { if (meta.indiceHtml) el.append(meta.indiceHtml, { html: true }); } });
+    // Jogo com o endereço em inglês (JOGOS_RAIZ_EN): o <html lang> e o texto
+    // de interface da casca também (casca-en.js). Depois dos manipuladores de
+    // cima: o do <title> tira o data-i18n antes.
+    if (lang === "en") rw = traduzCasca(rw.on("html", atributo("lang", "en")), TEXTOS_CASCA_EN, jogo.nome);
     return comVitrine(rw.transform(casca), request);
   } catch (e) {
     // A tela sem os dados do jogo continua funcionando: o game.js lê o jogo do
@@ -298,8 +343,13 @@ async function telaDoSetDecorada(context, rota) {
     // mesmo slug de set e de carta, outro /games/<jogo>. Vale pro -en também.
     const outroJogo = jogoNovoDoSet(rota.jogo.url, rota.set);
     if (outroJogo) return redireciona(request, `/games/${outroJogo}/${rota.set}${rota.carta ? `/${rota.carta}` : ""}${busca}`, 301);
-    // A variante em inglês (<set>-en) é página estática do prerender.
-    if (!rota.carta && /-en$/.test(rota.set) && hasOwn(sets, rota.set.slice(0, -3))) return context.next();
+    // A variante em inglês (<set>-en) é página estática do prerender. Nos
+    // jogos com o endereço da raiz em inglês (JOGOS_RAIZ_EN, 2026-12-03) ela
+    // não existe mais: 301 pra raiz, que é a página em inglês.
+    const raizEn = idiomaDoJogo(rota.jogo) === "en";
+    if (!rota.carta && /-en$/.test(rota.set) && hasOwn(sets, rota.set.slice(0, -3))) {
+      return raizEn ? redireciona(request, `/games/${rota.jogo.url}/${rota.set.slice(0, -3)}${busca}`, 301) : context.next();
+    }
     // Set renomeado: 301 pro nome de hoje, com a carta junto (se o nome dela
     // também mudou, o próximo pedido resolve). Primeiro o de-para do build
     // (setDoDePara), depois o prefixo ganho (setRenomeado).
@@ -308,7 +358,7 @@ async function telaDoSetDecorada(context, rota) {
     if (novo) return redireciona(request, `/games/${rota.jogo.url}/${novo}${rota.carta ? `/${rota.carta}` : ""}${busca}`, 301);
     const en = !rota.carta && /^(.+)-en$/.exec(rota.set);
     const novoEn = en && (setDoDePara(mapa, en[1]) || setRenomeado(chaves, en[1]));
-    if (novoEn) return redireciona(request, `/games/${rota.jogo.url}/${novoEn}-en${busca}`, 301);
+    if (novoEn) return redireciona(request, `/games/${rota.jogo.url}/${novoEn}${raizEn ? "" : "-en"}${busca}`, 301);
     return naoAchou(env, request);
   }
   const entrada = sets[rota.set];
@@ -328,6 +378,7 @@ async function telaDoSetDecorada(context, rota) {
 
   const { cartas, arquivo } = await cartasDaPagina(env, request, entrada);
   const slugs = slugsDasCartas(cartas);
+  const lang = idiomaDoJogo(rota.jogo);
   let pecas;
   let card = null;
   if (rota.carta) {
@@ -342,12 +393,13 @@ async function telaDoSetDecorada(context, rota) {
     const precoDe = await precosDaPagina(env, request, arquivo);
     const preco = precoDeReferencia(precoDe(card));
     pecas = pecasDaCarta({ card, jogo: rota.jogo, set: { slug: rota.set, nome: entrada.n }, cartas, slugs,
-      preco: preco ? preco.valor : 0, moeda: preco ? preco.moeda : "USD", precoDe });
+      preco: preco ? preco.valor : 0, moeda: preco ? preco.moeda : "USD", precoDe, lang });
   } else {
-    pecas = pecasDoSet({ jogo: rota.jogo, slug: rota.set, nome: entrada.n, cartas, slugs });
+    pecas = pecasDoSet({ jogo: rota.jogo, slug: rota.set, nome: entrada.n, cartas, slugs, lang, textos: TEXTOS_CASCA_EN });
   }
   const decorada = decoraApp(new Response(cascaHtml, casca), pecas,
-    { caminho, game: rota.jogo.game, set: entrada.n, card: card ? String(card.id) : "", arquivos: entrada.f, estreita });
+    { caminho, game: rota.jogo.game, nomeDoJogo: rota.jogo.nome, set: entrada.n, card: card ? String(card.id) : "", arquivos: entrada.f, estreita },
+    TEXTOS_CASCA_EN);
   // Os cabeçalhos da casca trazem a CSP e o resto do _headers; o comVitrine
   // troca a CSP pela com nonce a cada resposta, por isso o que vai pro cache
   // da borda é a página ANTES dele.

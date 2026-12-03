@@ -21,11 +21,23 @@ const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 // Sem JS ou sem tradução, o span some na leitura e a frase sai em português.
 // (O summary dos índices é flex: o espaço antes do "(N)" some na tela, e o
 // `gap` do CSS dele o devolve. No jogo, que não é flex, o espaço do texto basta.)
-export const verLista = (n) => `<span data-i18n="idx.viewList">Ver a lista</span> (${n})`;
+//
+// Nos jogos cujo endereço já é em inglês (JOGOS_RAIZ_EN, 2026-12-03), a borda
+// escreve o texto fixo em inglês: quem chama passa a tabela `textos` (a
+// TEXTOS_CASCA_EN, tirada do i18n.js; ver casca-en.js). Sem ela, português.
+const FIXOS_PT = {
+  "idx.viewList": "Ver a lista",
+  "idx.cardWord": "carta",
+  "idx.cardsWord": "cartas",
+  "idx.setsOf": "Todos os sets de",
+  "idx.cardsOf": "Todas as cartas de"
+};
+export const textoFixo = (chave, textos) => String((textos && textos[chave]) || FIXOS_PT[chave] || "");
+// <span data-i18n="chave">texto</span>, a parte fixa de uma frase do índice.
+export const fixo = (chave, textos) => `<span data-i18n="${chave}">${escapeHtml(textoFixo(chave, textos))}</span>`;
+export const verLista = (n, textos) => `${fixo("idx.viewList", textos)} (${n})`;
 // "1 carta" / "N cartas": a palavra concorda com o N também na tradução.
-export const nCartas = (n) => n === 1
-  ? `${n} <span data-i18n="idx.cardWord">carta</span>`
-  : `${n} <span data-i18n="idx.cardsWord">cartas</span>`;
+export const nCartas = (n, textos) => `${n} ${fixo(n === 1 ? "idx.cardWord" : "idx.cardsWord", textos)}`;
 
 // `esperando`: os seletores (no <main>, antes do índice) do conteúdo que a
 // tela ainda não desenhou.
