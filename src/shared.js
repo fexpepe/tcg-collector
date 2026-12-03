@@ -5831,12 +5831,18 @@
     if (!ref) return "";
     const cur = currentCurrency;
     const vars = card.variants || [];
-    const cell = (label, usd) => usd > 0 ? `<div class="market-cell"><span>${escapeHtml(label)}</span><strong>${fmtMoney(cur, toChosenCurrency(usd, "USD", fx))}</strong></div>` : "";
-    const cells = (vars.indexOf("Normal") >= 0 ? cell(t("market.nonfoil"), ref.u) : "")
-      + (vars.indexOf("Foil") >= 0 ? cell(t("market.foil"), ref.uf > 0 ? ref.uf : ref.u) : "");
+    const cell = (label, usd, med) => usd > 0 ? `<div class="market-cell${med ? " med" : ""}"><span>${escapeHtml(label)}</span><strong>${fmtMoney(cur, toChosenCurrency(usd, "USD", fx))}</strong></div>` : "";
+    // Vintage com preço por VENDAS REAIS (`vd` = data da coleta, 2026-12-03;
+    // ver scripts/lib/precos-vendas.mjs): a referência que vale na coleção é o
+    // meio entre os dois países, e cada país aparece ao lado.
+    const vendas = !!ref.vd;
+    const cells = vendas
+      ? cell(t("market.salesRef"), ref.u, 1) + cell(t("market.salesUs"), ref.vu) + cell(t("market.salesJp"), ref.vj)
+      : (vars.indexOf("Normal") >= 0 ? cell(t("market.nonfoil"), ref.u) : "")
+        + (vars.indexOf("Foil") >= 0 ? cell(t("market.foil"), ref.uf > 0 ? ref.uf : ref.u) : "");
     if (!cells) return "";
-    return `<div class="market-finish"><span class="market-finish-label">${escapeHtml(t("market.us"))}</span>`
-      + `<div class="market-cards"><div class="market-card"><span class="market-card-cur">TCGplayer</span><div class="market-cells">${cells}</div></div></div></div>`;
+    return `<div class="market-finish"><span class="market-finish-label">${escapeHtml(t(vendas ? "market.sales" : "market.us"))}</span>`
+      + `<div class="market-cards"><div class="market-card"><span class="market-card-cur">${vendas ? "eBay · Yahoo · Mercari" : "TCGplayer"}</span><div class="market-cells">${cells}</div></div></div></div>`;
   }
 
   function marketQuoteHtml(pricing, fx, card) {
@@ -5849,9 +5855,10 @@
     if (cardGame === "lorcana" || cardGame === "onepiece") {
       const lor = lorcanaMarketHtml(card, fx);
       if (!lor) return "";
-      const srcKey = cardGame === "lorcana" ? "market.lorcanaSource" : "market.onepieceSource";
+      const vd = ((window.TCG_PRICING || {})[card.id] || {}).vd;
+      const srcKey = vd ? "market.salesSource" : cardGame === "lorcana" ? "market.lorcanaSource" : "market.onepieceSource";
       return `<div class="market-quote-head"><h3>${escapeHtml(t("market.title"))}</h3></div>`
-        + lor + `<p class="market-source">${escapeHtml(t(srcKey))}</p>`;
+        + lor + `<p class="market-source">${escapeHtml(t(srcKey, { date: vd && new Date(vd + "T12:00:00").toLocaleDateString(getLocale()) }))}</p>`;
     }
     const data = pricing ? marketQuoteData(pricing, card) : { nonfoil: null, foil: null, updated: "" };
     let tcgdex = marketFinishRow(t("market.nonfoil"), data.nonfoil, fx) + marketFinishRow(t("market.foil"), data.foil, fx);
@@ -8215,7 +8222,12 @@
     if (!val.value) return "";
     const cls = val.source === "ref" ? "tile-price tile-price-ref" : "tile-price";
     const prefix = val.estimated ? "≈ " : "";
-    const title = val.source === "ref" ? t("price.refTitle") : t("price.manualTitle");
+    // Preço por vendas reais (vintage, `vd`): o mouse mostra a mediana de cada
+    // país, que somadas pela metade dão o valor do tile.
+    const ref = val.source === "ref" && pricingRefFor(card.id);
+    const pais = (k, usd) => (usd > 0 ? t(k) + " " + fmtMoney(val.currency, convertMoney(usd, "USD", val.currency)) : "");
+    const title = ref && ref.vd ? t("market.sales") + ": " + [pais("market.salesUs", ref.vu), pais("market.salesJp", ref.vj)].filter(Boolean).join(" · ")
+      : val.source === "ref" ? t("price.refTitle") : t("price.manualTitle");
     return `<p class="${cls}" title="${escapeAttribute(title)}">${escapeHtml(prefix + fmtMoney(val.currency, val.value))}</p>`;
   }
 

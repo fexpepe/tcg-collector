@@ -1,0 +1,63 @@
+// Preço de referência por vendas reais (vintage): a régua de
+// scripts/lib/precos-vendas.mjs e o arquivo que o build aplica no catálogo.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { aplicaPrecosVendas, lePrecosVendas, lerExportacao, precoDaCarta, referenciaDoMercado } from "../scripts/lib/precos-vendas.mjs";
+
+const vendas = (...pares) => pares.map(([d, u]) => [d, u]);
+
+test("mercado: mediana dos 90 dias quando tem 3 vendas ou mais", () => {
+  const r = referenciaDoMercado(vendas([5, 10], [20, 30], [80, 20], [200, 999]));
+  assert.deepEqual(r, { v: 20, n: 3 });
+});
+
+test("mercado: menos de 3 em 90 dias usa as 5 mais recentes do ano", () => {
+  const r = referenciaDoMercado(vendas([10, 50], [100, 10], [150, 20], [200, 30], [300, 40], [340, 60], [400, 1000]));
+  assert.deepEqual(r, { v: 30, n: 5 });
+});
+
+test("mercado: menos de 3 vendas em 12 meses fica de fora", () => {
+  assert.equal(referenciaDoMercado(vendas([10, 50], [100, 10], [500, 20])), null);
+  assert.equal(referenciaDoMercado([]), null);
+});
+
+test("carta: o preço é o meio entre EUA e Japão, e os dois ficam guardados", () => {
+  const e = precoDaCarta({ eua: vendas([1, 140], [2, 145], [3, 150]), japao: vendas([1, 50], [2, 55], [3, 60]) }, "2026-12-03");
+  assert.deepEqual(e, { u: 100, vu: 145, nu: 3, vj: 55, nj: 3, d: "2026-12-03" });
+});
+
+test("carta: país sem venda suficiente sai, e vale só o outro", () => {
+  const e = precoDaCarta({ eua: vendas([1, 140], [2, 145]), japao: vendas([1, 50], [2, 55], [3, 60]) }, "2026-12-03");
+  assert.deepEqual(e, { u: 55, vj: 55, nj: 3, d: "2026-12-03" });
+  assert.equal(precoDaCarta({ eua: [], japao: [] }, "2026-12-03"), null);
+});
+
+test("exportação do coletor: só o campo r entra", () => {
+  const t = "C04|n151|r=3:70,4:120|e=1:51:51:51|g=PSA10:8:3026|x=lote:2\nC06|n0|r=|e=|g=|x=\n";
+  assert.deepEqual(lerExportacao(t), { C04: [[3, 70], [4, 120]], C06: [] });
+});
+
+test("build: aplica só nos ids do catálogo e marca a data da coleta", () => {
+  const pricing = { "opcd-C01": { x: 1 }, "op-1": { u: 2 } };
+  const tabela = { cartas: { "opcd-C01": { u: 10, vu: 12, vj: 8, d: "2026-12-03" }, "opcd-ZZZ": { u: 5, vu: 5, d: "2026-12-03" } } };
+  aplicaPrecosVendas(pricing, tabela, new Set(["opcd-C01"]));
+  assert.deepEqual(pricing["opcd-C01"], { x: 1, u: 10, vd: "2026-12-03", vu: 12, vj: 8 });
+  assert.equal(pricing["opcd-ZZZ"], undefined);
+  assert.deepEqual(pricing["op-1"], { u: 2 });
+});
+
+test("precos-vendas.json: o First Stage inteiro, ids que existem e meio que bate", async () => {
+  const tabela = await lePrecosVendas();
+  const cards = await readFile(new URL("../data/onepiece/cards.js", import.meta.url), "utf8");
+  const fs = new Set([...cards.matchAll(/"id":"(opcd-[^"]+)","[^}]*?"setId":"opcd-first-stage"/g)].map((m) => m[1]));
+  const ids = new Set([...cards.matchAll(/"id":"(opcd-[^"]+)"/g)].map((m) => m[1]));
+  assert.equal(fs.size, 42, "o First Stage tem 42 cartas no catálogo");
+  for (const id of fs) assert.ok(tabela.cartas[id], `${id} sem preço`);
+  for (const [id, p] of Object.entries(tabela.cartas)) {
+    assert.ok(ids.has(id), `${id} não existe no catálogo`);
+    assert.match(p.d, /^\d{4}-\d{2}-\d{2}$/);
+    const meio = p.vu > 0 && p.vj > 0 ? (p.vu + p.vj) / 2 : p.vu || p.vj;
+    assert.ok(Math.abs(p.u - meio) < 0.01, `${id}: u ${p.u} ≠ ${meio}`);
+  }
+});
