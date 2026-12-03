@@ -6840,7 +6840,8 @@
         return `<div class="cs-price is-empty"><span class="cs-price-label">${rotulo}</span><strong class="cs-price-val">${escapeHtml(t("cs.noPrice"))}</strong></div>`;
       }
       const ref = pricingRefFor(activeCard.id);
-      const fonte = cv.source === "manual" ? "cs.srcManual" : cv.source === "myp" ? "cs.srcMyp"
+      // `vd`: referência por vendas reais (vintage), não é o TCGplayer.
+      const fonte = cv.source === "manual" ? "cs.srcManual" : cv.source === "myp" ? "cs.srcMyp" : ref && ref.vd ? "cs.srcSales"
         : (ref && usdForVariant(ref, v) > 0 ? ((activeCard.game || currentGame()) === "duelmasters" ? "cs.srcJp" : "cs.srcUs") : "cs.srcEu");
       return `<div class="cs-price"><span class="cs-price-label">${rotulo}</span>`
         + `<span class="cs-price-row"><strong class="cs-price-val">${escapeHtml(fmtMoney(cv.currency, cv.value))}</strong><span data-cs-delta></span></span>`
