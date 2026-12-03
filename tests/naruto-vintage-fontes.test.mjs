@@ -296,7 +296,9 @@ test("catálogo: o Vol. 0 (巻ノ零) tem exatamente as cinco -R da Jump de 2003
     // Data exata desconhecida: sem data, o set não vai pra frente do Vol. 1.
     assert.equal(c.setReleaseDate || "", "");
   }
-  // A PR忍-1-R NÃO veio no 巻ノ零 (prêmio do CF 2005): segue no set de torneio.
+  // A PR忍-1-R NÃO veio no 巻ノ零: estreou no começo de 2003 (lista oficial de
+  // 02/02/2003, canal 公認大会) e voltou como prêmio do CF 2005. Segue no set
+  // de torneio.
   assert.equal(porNumero.get("PR忍-1-R").setId, "nrt-tournament");
 });
 
