@@ -16,6 +16,7 @@
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { decodeEntities as decode, slug, readGlobalVar, readSnapshot, writeSnapshot, snapshotCardCount, sleep, writeGameCatalog } from "./lib/sync-common.mjs";
+import { aplicaPrecosVendas, lePrecosVendas } from "./lib/precos-vendas.mjs";
 
 const ROOT = new URL("../", import.meta.url);
 const OUT = new URL("data/onepiece/", ROOT);
@@ -212,7 +213,12 @@ async function run() {
     sets: [...bySet.entries()].map(([name, cardIds]) => ({ name, cardIds })).sort((a, b) => a.name.localeCompare(b.name)),
     artists: []
   };
-  const pricing = (await readGlobalVar(new URL("pricing.js", OUT), "TCG_PRICING")) || {}; // vintage não tem preço
+  const pricing = (await readGlobalVar(new URL("pricing.js", OUT), "TCG_PRICING")) || {};
+  // O vintage não tem preço em API nenhuma. Desde 2026-12-03 os sets que têm
+  // COLETA de vendas reais (data/vintage/precos-vendas.json, feito à mão por
+  // scripts/precos-vendas.mjs) ganham um preço de referência: o meio entre a
+  // mediana do eBay e a do Japão. Carta sem coleta continua sem preço.
+  aplicaPrecosVendas(pricing, await lePrecosVendas(), new Set(vintage.map((c) => c.id)));
 
   // Modo prod = manifest real + chunks por set (o front baixa sob demanda).
   await writeGameCatalog(OUT, { cards: merged, indexes, pricing, webDir: "data/onepiece/" });

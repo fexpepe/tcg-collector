@@ -10107,8 +10107,13 @@ html[data-i18n-espera] [data-i18n-placeholder]::placeholder { color: transparent
    MEDIANA à direita em números tabulares (tela da carta, 2026-10-13; antes
    eram caixas vermelhas com mín./mediana/máx. em três colunas). */
 .market-cards { display: grid; gap: 8px; }
+/* flex-wrap (2026-12-03): a referência por vendas reais do vintage tem TRÊS
+   números (Referência, EUA, Japão) e a 390px eles não cabiam ao lado do nome
+   da fonte — o Japão saía cortado pela direita. Agora os números descem pra
+   linha de baixo quando faltar espaço, alinhados à direita. */
 .market-card {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 6px 16px;
@@ -10117,7 +10122,7 @@ html[data-i18n-espera] [data-i18n-placeholder]::placeholder { color: transparent
   background: var(--panel);
 }
 .market-card-cur { min-width: 0; font-size: 14px; font-weight: 800; }
-.market-cells { flex: none; display: flex; gap: clamp(14px, 3vw, 22px); }
+.market-cells { flex: none; display: flex; gap: clamp(14px, 3vw, 22px); margin-left: auto; }
 .market-cell { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
 .market-cell span { font-size: 11px; font-weight: 800; letter-spacing: 0.03em; color: var(--subtle); }
 .market-cell strong { font-size: 15px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
