@@ -376,18 +376,22 @@
     }
   }
 
-  // Atalho de linha (?line=): título com a etiqueta da linha + link de volta ao
-  // jogo. A etiqueta padrão é VINTAGE (todas as linhas clássicas); uma linha
-  // pode trocar via tagKey (o NARUTO CARD GAME de 2027 usava "Em breve"
-  // enquanto foi linha do naruto, até 11/11/2026).
+  // Tela de uma linha (/games/naruto-data-carddass): trilha e link de volta ao
+  // jogo da marca. Desde 2026-12-03 o h1 e a trilha da linha são os de um
+  // jogo qualquer: a
+  // linha é jogo próprio no endereço (/games/naruto-data-carddass), a borda
+  // serve o h1 "Naruto Data Carddass Sets" e o JSON-LD das páginas de set diz
+  // "Jogos › Naruto Data Carddass › <set>". Até ali o JS trocava o h1 por
+  // "Data Carddass (arcade) Vintage · Data Carddass — arcade (2005–2010)" e a
+  // trilha passava pelo jogo da marca: o Google, que roda o JS, lia um h1 sem
+  // o "Naruto", e uma trilha que não batia com a do JSON-LD (docs/seo/AUDIT.md).
+  // O período e o "Vintage" seguem no "Sobre", logo abaixo do título; o "←
+  // <jogo da marca>" do celular fica.
   function applyLineTitle() {
     const head = document.querySelector(".page-head");
     const h1 = head && head.querySelector("h1");
     if (!h1) return;
-    const titulo = h1.querySelector(".h1-titulo") || h1;
-    titulo.removeAttribute("data-i18n");
-    titulo.innerHTML = `${escapeHtml(t(lineDef.titleKey))} <span class="line-tag">${escapeHtml(t(lineDef.tagKey || "hub.vintageTagShort"))}</span>`;
-    trilhaDoJogo(t(lineDef.titleKey));
+    shared.setCrumbs([{ label: lineDef.label }]);
     if (!head.querySelector(".serie-back")) {
       const back = document.createElement("a");
       back.className = "serie-back";

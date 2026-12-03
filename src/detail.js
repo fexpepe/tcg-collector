@@ -929,7 +929,7 @@
       a.setAttribute("href", telaDaLinha && href.indexOf("/games/") === 0 ? telaDaLinha : `${href.split("?")[0]}${sufixo}`);
     });
   }
-  // Trilha do set no desktop (2026-09-30): Jogos › <jogo> › [<linha> ›] <set>,
+  // Trilha do set no desktop (2026-09-30): Jogos › <jogo ou linha> › <set>,
   // cada nível um link — dá pra voltar pro jogo OU direto pra tela de jogos.
   // O nome é o mesmo do hero (setDisplayName: vintage japonês em inglês). Só
   // em set e fora do modo coleção: lá o "← Voltar" leva à Coleção, e a
@@ -943,9 +943,12 @@
     // /sets?game= só se o game.js não carregou o registro dos endereços.
     const urlDoJogo = window.SLEEVU.urlDoJogo;
     const tela = (l) => (urlDoJogo && urlDoJogo(jogo, l)) || `sets?game=${jogo}${l ? `&line=${l}` : ""}`;
-    const itens = [{ label: nome, href: tela("") }];
+    // Set de uma LINHA: a linha é jogo próprio no endereço, e a trilha é a do
+    // JSON-LD que a borda serve, "Jogos › Naruto Data Carddass › <set>"
+    // (2026-12-03). Antes passava pelo jogo da marca e pelo título antigo da
+    // linha ("Naruto Card Game › Vintage · Data Carddass — arcade…").
     const def = line && (shared.GAME_LINES[jogo] || {})[line];
-    if (def) itens.push({ label: t(def.titleKey), href: tela(line) });
+    const itens = [def ? { label: def.label, href: tela(line) } : { label: nome, href: tela("") }];
     itens.push({ label: shared.setDisplayName(sample.setId, sample.set, sample.language) });
     shared.setCrumbs(itens);
   }

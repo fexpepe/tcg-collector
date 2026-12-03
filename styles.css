@@ -4897,14 +4897,6 @@ html[data-carta] main > :not(#cardPreviewModal):not(.cs-more):not(.cs-esqueleto)
 }
 [data-theme="light"] .game-badge.vintage { color: #806336; }
 
-/* Tag "Vintage" ao lado do título na visão de uma linha (?line=). */
-.line-tag {
-  font-size: 12px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase;
-  color: #a67c46; background: rgba(159, 122, 66, 0.16);
-  border: 1px solid rgba(159, 122, 66, 0.3); border-radius: 999px;
-  padding: 3px 10px; vertical-align: middle;
-}
-
 /* Página HUB: grade de jogos (estilo Collectr) — escolha um jogo pra ver os sets.
    LARGURA CHEIA desde 2026-09-28, como Explorar, Decks e Sets: a grade morava
    numa coluna de 1140px centrada enquanto o título seguia na borda do `main`,
@@ -12857,7 +12849,6 @@ select,
 .game-tile,
 .game-logo,
 .game-badge,
-.line-tag,
 .hub-tile,
 .hub-logo-box,
 .source-chip,

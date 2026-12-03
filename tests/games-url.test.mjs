@@ -101,6 +101,35 @@ test("linhas e prefixos batem com o GAME_LINES do shared.js", () => {
   }
 });
 
+// O rótulo da linha é o que o JS põe no h1 e na trilha da tela dela (e na
+// trilha das páginas de set dela). Tem que ser o nome que a borda serve no h1
+// e no JSON-LD (o `nome` do registro): até 2026-12-03 a tela do Naruto Data
+// Carddass abria "Naruto Data Carddass Sets" e virava "Data Carddass (arcade)
+// Vintage · …" quando o JS rodava (docs/seo/AUDIT.md).
+test("o rótulo de cada linha no GAME_LINES é o nome dela no registro", () => {
+  const { GAME_LINES } = loadShared("").window.TCGShared;
+  for (const [game, linhas] of Object.entries(GAME_LINES)) {
+    for (const [linha, def] of Object.entries(linhas)) {
+      const r = JOGOS_URL.find((j) => j.game === game && j.linha === linha);
+      assert.equal(def.label, r && r.nome, `${game}/${linha}`);
+    }
+  }
+});
+
+// A tela da linha não troca mais o h1 pelo título antigo ("Vintage · …") nem
+// põe o jogo da marca na trilha: as duas coisas eram o que fazia o h1 e a
+// trilha renderizados divergirem do HTML e do JSON-LD da borda.
+test("tela e set de linha: h1 e trilha não voltam ao título antigo da linha", () => {
+  const app = ler("src/app.js");
+  const corpo = /function applyLineTitle\(\) \{([\s\S]*?)\n  \}\n/.exec(app)[1];
+  assert.doesNotMatch(corpo, /titleKey|\.h1-titulo|innerHTML/);
+  assert.match(corpo, /setCrumbs\(\[\{ label: lineDef\.label \}\]\)/);
+  const detail = ler("src/detail.js");
+  const trilha = /function trilhaDoSet\(line\) \{([\s\S]*?)\n  \}\n/.exec(detail)[1];
+  assert.doesNotMatch(trilha, /titleKey/);
+  assert.match(trilha, /def \? \{ label: def\.label, href: tela\(line\) \}/);
+});
+
 test("todo jogo do app tem endereço", () => {
   const { GAME_SLUGS } = loadShared("").window.TCGShared;
   for (const g of GAME_SLUGS) assert.ok(urlDoJogo(g, ""), `${g} sem /games/<url>`);
