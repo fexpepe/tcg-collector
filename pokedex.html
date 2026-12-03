@@ -46,9 +46,9 @@
   <body>
     <!-- Saída de emergência: só aparece se o app não subir (ver .falha-boot no styles.css). -->
     <div class="falha-boot" hidden>
-      <p data-i18n="boot.stuck">Esta tela não terminou de carregar.</p>
-      <a class="primary" href="" data-i18n="boot.retry">Tentar de novo</a>
-      <a class="secondary" href="/" data-i18n="boot.home">Ir para o início</a>
+      <p data-i18n="boot.stuck"></p>
+      <a class="primary" href="" data-i18n="boot.retry"></a>
+      <a class="secondary" href="/" data-i18n="boot.home"></a>
     </div>
     <header class="app-header">
       <div class="app-header-inner">
@@ -137,7 +137,7 @@
       <p id="resultCount" hidden></p>
 
       <section id="cardGrid" class="pdx-grid" data-view="pokedex" aria-live="polite"></section>
-      <p id="emptyState" class="empty-state" data-i18n="empty.pokedex" hidden>Nenhuma carta encontrada com esses filtros.</p>
+      <p id="emptyState" class="empty-state" data-i18n="empty.pokedex" hidden></p>
     </main>
 
     <script defer src="src/i18n.js"></script>

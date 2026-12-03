@@ -9343,10 +9343,15 @@
     return traduzido === chave ? token.charAt(0).toUpperCase() + token.slice(1) : traduzido;
   }
 
+  // `label` é o nome do jogo no registro dos endereços (o `nome` do
+  // functions/_lib/jogos.js; tests/games-url.test.mjs trava): desde 2026-09-30
+  // cada linha é jogo próprio em /games/<url>, e o h1 e a trilha que o JS
+  // monta têm que dizer o mesmo que a borda ("Naruto Data Carddass", não
+  // "Data Carddass (arcade)", que tirava o Naruto do h1; 2026-12-03).
   const GAME_LINES = {
     onepiece: {
-      "opcd": { prefix: "opcd-", label: "Carddass Hyper Battle", titleKey: "sets.category.vintage" },
-      "op2002": { prefix: "op2002-", label: "One Piece Card Game (2002)", titleKey: "sets.category.op2002" }
+      "opcd": { prefix: "opcd-", label: "One Piece Carddass Hyper Battle" },
+      "op2002": { prefix: "op2002-", label: "One Piece Card Game (2002)" }
     },
     // O Miracle Battle era linha aqui, no Naruto e no HxH até 2026-10-01; virou
     // o jogo mbc (as sete séries do crossover num jogo só).
@@ -9360,14 +9365,14 @@
       // Até 2026-09-30 Formation e Cross eram linhas à parte (nrt-nf/nrt-nx), e
       // o tile "Data Carddass" do hub parecia ser só dos dois primeiros. As
       // cartas não trocaram de id, por isso a linha tem três prefixos.
-      "nrt-dc": { prefixes: ["nrt-dc-", "nrt-nf-", "nrt-nx-"], label: "Data Carddass (arcade)", titleKey: "sets.category.dcnr" },
+      "nrt-dc": { prefixes: ["nrt-dc-", "nrt-nf-", "nrt-nx-"], label: "Naruto Data Carddass" },
       // O CCG americano (Bandai USA, 2006–2013) — o jogo EN, linha vintage.
-      "nrt-ccg": { prefix: "nrt-ccg-", label: "Naruto CCG (2006–2013)", titleKey: "sets.category.nrtccg" },
+      "nrt-ccg": { prefix: "nrt-ccg-", label: "Naruto Collectible Card Game" },
       // O jogo de mesa japonês do Shippuden (2007–2008), sucessor do de 2002:
       // outro jogo (regras e numeração 忍伝/術伝/作伝 novas), então linha própria.
       // Rótulo sem os anos, como o do gcd: com eles o shared.js passava 2 bytes
-      // gz do teto (2026-11-10). Os anos seguem no título (sets.category.nrtscg).
-      "nrt-scg": { prefix: "nrt-scg-", label: "Naruto Shippuden Card Game", titleKey: "sets.category.nrtscg" }
+      // gz do teto (2026-11-10). Os anos estão no "Sobre" da tela.
+      "nrt-scg": { prefix: "nrt-scg-", label: "Naruto Shippuden Card Game" }
       // O NARUTO CARD GAME de 2027 foi a linha nrt-ncg daqui até 2026-11-11 e
       // virou o jogo narutocg.
     }
@@ -13203,10 +13208,11 @@
     const nomeDoJogo = h1 && h1.querySelector(".h1-jogo");
     if (nomeDoJogo) { nomeDoJogo.textContent = rotulo; nomeDoJogo.hidden = false; }
     else if (h1) h1.dataset.game = rotulo;
-    // Trilha: "Jogos › Pokémon". Só se ninguém montou antes (a vista de série
-    // ou de linha, no app.js, estende a trilha com o próprio nível).
+    // Trilha: "Jogos › Pokémon" (na linha, "Jogos › Naruto Data Carddass").
+    // Só se ninguém montou antes (a vista de série, no app.js, estende a
+    // trilha com o próprio nível).
     const trilha = document.querySelector(".crumbs");
-    if (trilha && trilha.children.length === 1) setCrumbs([{ label: name }]);
+    if (trilha && trilha.children.length === 1) setCrumbs([{ label: rotulo }]);
   }
 
   // Trilha do cabeçalho (2026-09-30, pedido do Fernando, no molde do

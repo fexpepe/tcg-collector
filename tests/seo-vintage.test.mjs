@@ -107,5 +107,7 @@ test("h1 das telas de explorar: nome do jogo em texto, título traduzível à pa
   assert.match(borda, /\.on\("\.page-head h1 \.h1-jogo", \{ element\(el\) \{ el\.setInnerContent\(jogo\.nome\); el\.removeAttribute\("hidden"\); \} \}\)/);
   assert.doesNotMatch(borda, /\.on\("\.page-head h1", atributo\("data-game"/, "o data-game no h1 desenharia o nome duas vezes");
   const app = readFileSync(new URL("../src/app.js", import.meta.url), "utf8");
-  assert.equal((app.match(/const titulo = h1\.querySelector\("\.h1-titulo"\) \|\| h1;/g) || []).length, 2, "série e linha trocam só o título");
+  // A série troca só o título; a linha não troca nada desde 2026-12-03 (é jogo
+  // próprio: o h1 fica "<nome da linha> Sets", como a borda serve).
+  assert.equal((app.match(/const titulo = h1\.querySelector\("\.h1-titulo"\) \|\| h1;/g) || []).length, 1, "a série troca só o título");
 });

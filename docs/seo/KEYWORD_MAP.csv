@@ -1,0 +1,17 @@
+query,locale,country,intent,entity_id,target_url,priority,baseline_date,source,impressions,clicks,ctr,avg_position,notes
+Naruto card game 2002 checklist,en,,set checklist,naruto-card-game-2002,https://sleevu.app/games/naruto-card-game-2002,P1,,plano SEO-062,,,,,"métricas BLOQUEADAS (sem GSC); URL no sitemap-games em 2026-12-03"
+Naruto Japanese Bandai cards,en,,game,naruto-card-game-2002,https://sleevu.app/games/naruto-card-game-2002,P1,,plano SEO-062,,,,,"concorre com /games/naruto-data-carddass (também Bandai JP); sem hub de franquia (SEO-042)"
+Naruto tournament promo cards,en,,set,naruto-card-game-2002/tournament-trophy-cards,https://sleevu.app/games/naruto-card-game-2002/tournament-trophy-cards,P2,,plano SEO-062,,,,,"também existe /games/naruto-card-game-2002/promotion-cards; validar qual responde à intenção"
+Naruto Data Carddass card list,en,,game,naruto-data-carddass,https://sleevu.app/games/naruto-data-carddass,P1,,plano SEO-062,,,,,piloto
+Narutimate Mission checklist,en,,series,naruto-data-carddass,https://sleevu.app/games/naruto-data-carddass,P1,,plano SEO-062,,,,,"sem URL de série: a série Mission é seção da página do jogo (sets Mission Ch. 1–7 + promos)"
+Narutimate Cross promos,en,,set,naruto-data-carddass/narutimate-cross-promotional-cards,https://sleevu.app/games/naruto-data-carddass/narutimate-cross-promotional-cards,P1,,plano SEO-062,,,,,piloto
+Naruto NM-001 card,en,,card,nrt-dc-nm-001,https://sleevu.app/games/naruto-data-carddass/narutimate-mission-ch-1-blue-sky-a-new-departure/naruto-uzumaki-nm-001-jp,P1,,plano SEO-062,,,,,"piloto; 200 com CreativeWork+BreadcrumbList em 2026-12-03"
+Hunter x Hunter Hyper Battle card list,en,,game,hunter-x-hunter-carddass,https://sleevu.app/games/hunter-x-hunter-carddass,P2,,plano SEO-062,,,,,"o título da página é ""Hunter × Hunter Carddass Hyper Battle"""
+Hunter x Hunter Carddass checklist,en,,game,hunter-x-hunter-carddass,https://sleevu.app/games/hunter-x-hunter-carddass,P2,,plano SEO-062,,,,,
+Hyper Battle promotional cards,en,,set,hunter-x-hunter-carddass,https://sleevu.app/games/hunter-x-hunter-carddass,P2,,plano SEO-062,,,,,"sem set de promos identificado com segurança (hxh-hb-jf00..02? validar com fonte antes de apontar)"
+SD Gundam Carddass card list,en,,game,gundam-carddass,https://sleevu.app/games/gundam-carddass,P1,,plano SEO-062,,,,,piloto
+SD Gundam Gaiden checklist,en,,series,gundam-carddass,https://sleevu.app/games/gundam-carddass,P1,,plano SEO-062,,,,,"sem URL de série: os sets 外伝 (gcd-gd*) estão na página do jogo"
+SDガンダム カードダス,ja,JP,game,gundam-carddass,https://sleevu.app/games/gundam-carddass,P2,,plano SEO-062,,,,,"não há página em japonês; a página pt traz os nomes originais dos sets"
+all Naruto trading card games,en,,franchise,,,P2,,plano SEO-062,,,,,"sem página-alvo: não há hub de franquia (SEO-042); /vintage?marca=naruto é filtro com canonical /vintage e não cobre os jogos modernos"
+history of Dragon Ball trading cards,en,,franchise,,,P2,,plano SEO-062,,,,,sem página-alvo (SEO-042)
+vintage One Piece trading cards,en,,franchise,,https://sleevu.app/vintage,P2,,plano SEO-062,,,,,"/vintage cobre o vintage em geral; não há página só de One Piece vintage"
