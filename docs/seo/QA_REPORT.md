@@ -4,7 +4,7 @@ Cada rodada entra no topo, com data, o que foi rodado, o resultado e o que
 **não** foi rodado. Gate que não rodou por falta de acesso fica BLOQUEADO,
 nunca PASS (seção 10 do plano).
 
-## 2026-12-03 · ADR-6, passo 2: piloto em inglês na raiz (NDC e GCD) + "Lista completa"
+## 2026-12-03 · ADR-6, passo 2: piloto em inglês na raiz (NDC e GCD) + "Lista completa" (PR #415)
 
 Muda URL, idioma do HTML e sitemap, só nos dois jogos do piloto
 (`JOGOS_RAIZ_EN`). A descrição do set (SEO-041) muda no catálogo inteiro. Ver
@@ -100,9 +100,39 @@ Conferido em 2026-12-03 no Chromium, contra `https://sleevu.app`:
 | en | `lang=en`, "Games", "77,143 cards" | `lang=en`, "What's new" |
 | Googlebot | `lang=pt-BR`, "Jogos", nada traduzido | `lang=pt-BR`, "Novidades" |
 
-**Não rodado:** produção do passo 2 (depende do merge e do deploy; o roteiro
-está no IMPLEMENTATION, "Próximo passo recomendado") e o Search Console, que o
-Fernando acompanha por 1 a 2 semanas.
+### Depois do deploy (PR #415, squash `aad8e8d` na `main` em 2026-12-03, com autorização do Fernando)
+
+CI e "Build e deploy (Cloudflare Pages)" da `main` verdes; build no ar
+`e950d694`.
+
+Com `curl` (user-agent de Chrome de mesa e de Googlebot):
+
+| Pedido | Resultado |
+|---|---|
+| `naruto-data-carddass/narutimate-card-battle-promotional-cards-en?utm_source=x` | **301** → raiz do set, com a query |
+| `gundam-carddass/gcd-gd01-1-en` | **301** → `gundam-carddass/gcd-gd01-1` |
+| `/set/narutimate-card-battle-promotional-cards-en` (antigo) | **301** direto pra raiz, um salto só |
+| Controle: `pokemon-carddass/pcd-p1-1-en` | 200, a estática de sempre |
+| Tela do jogo da NDC e do GCD (robô) | `lang="en"`, título em inglês com `data-titulo-pt`/`-es`, descrição do "Sobre" em inglês, "All sets of", "Search:", "View the list"; nenhum texto pt; sem hreflang |
+| Set da NDC (robô) | `lang="en"`, "Complete list of all 36 cards…" (o set está completo: 36/36), "All cards of"; sem hreflang |
+| Carta da NDC (robô) | `lang="en"`, "About this card", "Card details"; pt só dentro de `<template>` |
+| Controle: `/games/pokemon-carddass` (robô) | `lang="pt-BR"`, em português, como antes |
+| `sitemap-sets-en.xml` | 4.241 URLs (o catálogo do deploy tem mais jogos que o do repositório); **0** da NDC, **0** do GCD; as 4 do Pokémon Carddass seguem |
+
+No Chromium, contra `https://sleevu.app` (en-US, pt-BR, es-ES e Googlebot,
+1280 px; jogo, set e carta da NDC, GCD e controle): o mesmo resultado do
+ensaio local. Quem lê em pt ou es vê título, "Sobre" e interface no próprio
+idioma, e o robô lê o piloto em inglês e o controle em pt. Nenhum erro de JS.
+
+Achado de passagem, **anterior a esta PR**: dentro da mesma sessão, um jogo
+ainda não visitado abre pela cópia genérica do `sets.html` que o service
+worker guarda (`reservaDaNavegacao`, `sw.js`, desde 2026-09-30), e a aba fica
+"Sets - Sleevu" até a próxima visita. Reproduz sem passar pelo piloto e não
+afeta o robô (sem service worker). Fica como melhoria à parte: o cliente
+montar o título pelo jogo do endereço.
+
+**Não rodado:** o Search Console, que o Fernando acompanha por 1 a 2 semanas
+antes do passo 3.
 
 ## 2026-12-03 · ADR-6, passo 1: tradução completa no cliente (PR #413)
 
