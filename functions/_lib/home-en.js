@@ -194,6 +194,11 @@ export function traduzHomeEn(html, textos) {
     saida += `<${nome}${novos}>`;
     if (minusculo === "head") saida += '<base href="/">';
     if (SEM_FECHAMENTO.has(minusculo) || /\/\s*$/.test(attrs)) continue;
+    // Elemento VAZIO no index.html fica vazio em inglês também (2026-12-03):
+    // é texto que só o navegador põe, como o do cartão da saída de emergência
+    // (o CSS o escreve; ver .falha-boot no styles.css). Enchê-lo aqui punha de
+    // volta no HTML o "This screen didn't finish loading." que o robô lê.
+    if (new RegExp(`^\\s*</${minusculo}\\s*>`, "i").test(fonte.slice(re.lastIndex, re.lastIndex + 80))) continue;
     const chaveHtml = lerAttr(attrs, "data-i18n-html");
     const chaveTexto = lerAttr(attrs, "data-i18n");
     const novoHtml = chaveHtml != null ? textoDa(textos, chaveHtml) : null;

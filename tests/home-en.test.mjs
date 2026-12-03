@@ -90,7 +90,10 @@ test("o texto visível sai em inglês no HTML, sem JS: cada elemento com a frase
     const re = new RegExp(`data-i18n="${chave.replace(/[.]/g, "\\.")}"[^>]*>([^<]*)<`, "g");
     const textos = [...SAIDA.matchAll(re)].map((m) => m[1]);
     assert.ok(textos.length > 0, chave);
-    for (const t of textos) assert.equal(t, esc(EN[chave]), chave);
+    // Vazio no index.html = texto que só o navegador põe (o cartão da saída
+    // de emergência, cujo texto vem do CSS): fica vazio em inglês também.
+    const vazio = new RegExp(`data-i18n="${chave.replace(/[.]/g, "\\.")}"[^>]*></`).test(HOME);
+    for (const t of textos) assert.equal(t, vazio ? "" : esc(EN[chave]), chave);
   }
   // O HTML de confiança (home.sources.lead tem <strong>) sai como HTML, não escapado.
   assert.ok(SAIDA.includes(EN["home.sources.lead"]));
@@ -123,7 +126,10 @@ test("<base href=\"/\">: primeira coisa do <head>, e o SVG e o \"Tentar de novo\
   assert.match(SAIDA, /<clipPath id="clip_1">/, "a definição do recorte não é mexida");
   // O href="" do cartão de falha resolveria na raiz (a home em português).
   assert.doesNotMatch(SAIDA, /href=""/);
-  assert.match(SAIDA, new RegExp(`<a class="primary" href="${CAMINHO_EN}" data-i18n="boot.retry">Try again</a>`));
+  // Vazio como no index.html (2026-12-03): o texto do cartão vem do CSS, na
+  // língua do <html lang="en">, e não fica no HTML que o robô lê.
+  assert.match(SAIDA, new RegExp(`<a class="primary" href="${CAMINHO_EN}" data-i18n="boot.retry"></a>`));
+  assert.doesNotMatch(SAIDA, /didn't finish loading/);
 });
 
 test("JSON-LD: o WebSite sai em inglês, a Organization não muda", () => {

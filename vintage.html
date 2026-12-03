@@ -45,9 +45,9 @@
   <body>
     <!-- Saída de emergência: só aparece se o app não subir (ver .falha-boot no styles.css). -->
     <div class="falha-boot" hidden>
-      <p data-i18n="boot.stuck">Esta tela não terminou de carregar.</p>
-      <a class="primary" href="" data-i18n="boot.retry">Tentar de novo</a>
-      <a class="secondary" href="/" data-i18n="boot.home">Ir para o início</a>
+      <p data-i18n="boot.stuck"></p>
+      <a class="primary" href="" data-i18n="boot.retry"></a>
+      <a class="secondary" href="/" data-i18n="boot.home"></a>
     </div>
     <header class="app-header">
       <div class="app-header-inner">
@@ -98,7 +98,7 @@
               <!-- A busca só aparece quando a lista passa de 12 marcas. -->
               <input type="search" class="vt-seletor-busca" id="vtMarcaBusca" autocomplete="off" data-i18n-placeholder="vt.findBrand" data-i18n-aria="vt.findBrand" placeholder="Buscar marca" aria-label="Buscar marca" hidden>
               <div class="vt-seletor-lista" id="vtMarcas" role="group" data-i18n-aria="vt.brands" aria-label="Marcas"></div>
-              <p class="vt-seletor-vazio" id="vtMarcaVazio" data-i18n="vt.noBrand" hidden>Nenhuma marca com esse nome.</p>
+              <p class="vt-seletor-vazio" id="vtMarcaVazio" data-i18n="vt.noBrand" hidden></p>
             </div>
           </div>
         </div>
@@ -436,7 +436,7 @@
             </a>
           </li>
         </ul>
-        <p class="vt-vazio" id="vtVazio" data-i18n="vt.empty" hidden>Nenhum jogo vintage dessa marca ainda.</p>
+        <p class="vt-vazio" id="vtVazio" data-i18n="vt.empty" hidden></p>
       </section>
       <p class="hub-more" data-i18n="vt.more">Mais jogos vintage a caminho.</p>
     </main>

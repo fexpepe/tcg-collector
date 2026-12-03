@@ -73,9 +73,9 @@
          do <head> troca o href="" pela URL da própria tela no toque (com o
          <base href="/"> desta página, o href="" sozinho levaria pro início). -->
     <div class="falha-boot" hidden>
-      <p data-i18n="boot.stuck">Esta tela não terminou de carregar.</p>
-      <a class="primary" href="" data-recarrega data-i18n="boot.retry">Tentar de novo</a>
-      <a class="secondary" href="/" data-i18n="boot.home">Ir para o início</a>
+      <p data-i18n="boot.stuck"></p>
+      <a class="primary" href="" data-recarrega data-i18n="boot.retry"></a>
+      <a class="secondary" href="/" data-i18n="boot.home"></a>
     </div>
     <header class="app-header">
       <div class="app-header-inner">
@@ -118,17 +118,21 @@
       <div class="detail-summary">
         <section id="detailHero" class="detail-hero" hidden></section>
 
+        <!-- Os números nascem "—" (2026-12-03, docs/seo/AUDIT.md): o detail.js
+             os escreve assim que a grade sai. O "0 cartas nessa página" que o
+             HTML trazia era o que o robô sem JS lia ao lado da lista de 50
+             cartas do set (OBS-03 do plano de SEO). -->
         <section class="stats-grid detail-stats" data-i18n-aria="aria.sumCollection" aria-label="Resumo da coleção">
           <article>
-            <span id="ownedCount">0</span>
+            <span id="ownedCount">—</span>
             <p data-i18n="stats.owned">cartas marcadas</p>
           </article>
           <article>
-            <span id="totalCount">0</span>
+            <span id="totalCount">—</span>
             <p data-i18n="stats.pageTotal">cartas nessa página</p>
           </article>
           <article>
-            <span id="completionRate">0%</span>
+            <span id="completionRate">—</span>
             <p data-i18n="stats.progress">progresso</p>
           </article>
         </section>
@@ -251,7 +255,7 @@
       </section>
 
       <section id="detailGrid" class="card-grid" aria-live="polite"></section>
-      <p id="emptyState" class="empty-state" data-i18n="empty.detail" hidden>Nenhuma carta encontrada nessa página.</p>
+      <p id="emptyState" class="empty-state" data-i18n="empty.detail" hidden></p>
     </main>
 
     <script defer src="src/i18n.js"></script>

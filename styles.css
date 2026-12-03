@@ -9886,6 +9886,33 @@ html:not([lang^="pt"]) .sx-sobre[data-idioma="pt"] { visibility: hidden; }
 html:not([data-app]) .falha-boot[hidden] { display: flex !important; animation: falha-boot-aparece 0s 15s both; }
 html:not([data-game]) .falha-boot[hidden] { display: flex !important; animation: none; }
 @keyframes falha-boot-aparece { from { visibility: hidden; } to { visibility: visible; } }
+/* O TEXTO do cartão mora aqui, e não no HTML (2026-12-03, SEO/GEO F1,
+   docs/seo/AUDIT.md). Robô sem JS e leitor de página das buscas de IA leem o
+   texto do HTML ignorando o hidden: a página de um jogo com 42 sets, lida
+   assim, "dizia" que a tela não tinha carregado (OBS-01 a 03 do plano de SEO).
+   No HTML o <p> e os dois links ficam vazios, com o data-i18n: quando o
+   shared.js roda, o applyTranslations os enche e o :empty deixa de valer.
+   Quando o cartão aparece, em geral o JS não rodou, e o texto vem daqui, na
+   língua do <html lang> (o theme.js o acerta cedo). As frases são as do
+   src/i18n.js (boot.stuck/retry/home); o tests/html-inicial.test.mjs trava. */
+.falha-boot p:empty::before { content: "Esta tela não terminou de carregar."; }
+.falha-boot [data-i18n="boot.retry"]:empty::before { content: "Tentar de novo"; }
+.falha-boot [data-i18n="boot.home"]:empty::before { content: "Ir para o início"; }
+html[lang^="en"] .falha-boot p:empty::before { content: "This screen didn't finish loading."; }
+html[lang^="en"] .falha-boot [data-i18n="boot.retry"]:empty::before { content: "Try again"; }
+html[lang^="en"] .falha-boot [data-i18n="boot.home"]:empty::before { content: "Go to the home page"; }
+html[lang^="es"] .falha-boot p:empty::before { content: "Esta pantalla no terminó de cargar."; }
+html[lang^="es"] .falha-boot [data-i18n="boot.retry"]:empty::before { content: "Intentar de nuevo"; }
+html[lang^="es"] .falha-boot [data-i18n="boot.home"]:empty::before { content: "Ir al inicio"; }
+/* Navegador com o JavaScript DESLIGADO (2026-12-03): sem JS o boot.js nunca
+   carimba o data-game e o cartão acendia na hora, por cima de uma página que
+   está inteira no HTML (título, "Sobre", índice de sets e cartas). Não é
+   falha nenhuma: some. Mesma especificidade das duas regras de cima, e vem
+   depois. Navegador sem a media query (scripting) segue como antes. */
+@media (scripting: none) {
+  html:not([data-app]) .falha-boot[hidden],
+  html:not([data-game]) .falha-boot[hidden] { display: none !important; }
+}
 
 /* Quem não lê português (2026-11-22): o HTML nasce em pt, e o texto traduzível
    fica INVISÍVEL enquanto o pacote do idioma não chega, em vez de piscar em
