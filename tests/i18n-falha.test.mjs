@@ -10,7 +10,7 @@
 //
 // Trava: (1) o theme.js cria o esqueleto { pt: {} } antes de escrever os
 // pacotes; (2) com SÓ esse esqueleto (nenhum pacote chegou), o shared.js sobe
-// até o data-app.
+// até o data-app; (3) desde 2026-12-03, nem sem o esqueleto o t() quebra.
 // Roda com: node --test tests/
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -101,8 +101,14 @@ test("sem nenhum pacote de idioma (só o esqueleto do theme.js), o shared.js sob
   assert.equal(r.t("nav.games"), "nav.games", "sem tabela, o t() devolve a chave crua");
 });
 
-test("controle: sem o esqueleto, o mesmo boot morre (é o que o theme.js previne)", () => {
+// Até 2026-12-03 este era o CONTROLE ao contrário: sem o esqueleto, o t()
+// lia MESSAGES.pt[chave] sem guarda e o boot morria com TypeError. Desde que o
+// t() cai no inglês e depois no português (docs/IDIOMAS.md), ele confere cada
+// tabela antes de ler, então nem sem o esqueleto a tela cai. O esqueleto do
+// theme.js continua (o primeiro teste trava), agora como segunda guarda.
+test("sem o esqueleto também: o t() confere cada tabela e a tela sobe com a chave crua", () => {
   const r = sobeShared(undefined);
-  assert.ok(r.erro instanceof Error || (r.erro && r.erro.name === "TypeError"), "esperava o TypeError do t() sem tabela");
-  assert.equal(r.dataApp, false);
+  assert.equal(r.erro, null, `o boot lançou: ${r.erro && r.erro.message}`);
+  assert.equal(r.dataApp, true);
+  assert.equal(r.t("nav.games"), "nav.games");
 });

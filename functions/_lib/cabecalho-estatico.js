@@ -50,17 +50,23 @@ export const ESTILO_DO_CABECALHO = `      @media (max-width: 860px) {
         .app-header--estatica .app-header-inner .page-nav > a { padding: 0 7px; font-size: 14px; }
       }`;
 
-// links: [[href, rótulo], ...] na ordem do menu. rotuloDoMenu: o aria-label do
-// <nav> no idioma da página (a variante em inglês do set dizia "Páginas").
-// O data-i18n-aria é o do app e aqui fica inerte (nada traduz a página no
-// cliente), mas a /games mora na RAIZ (games.html) e a guarda 3d do check.mjs
-// reprova aria-label sem ele em todo HTML de lá.
+// links: [[href, rótulo, chave?], ...] na ordem do menu. rotuloDoMenu: o
+// aria-label do <nav> no idioma da página (a variante em inglês do set dizia
+// "Páginas"). O data-i18n-aria é o do app e aqui fica inerte, mas a /games mora
+// na RAIZ (games.html) e a guarda 3d do check.mjs reprova aria-label sem ele em
+// todo HTML de lá.
+// chave (2026-12-03): a das páginas TRADUZÍVEIS (/games, artista, deck), que
+// carregam o src/estatica-textos.js. Com ela o link sai marcado (data-tx) e o
+// menu ganha o data-tx-aria; sem nenhuma (a variante em inglês do set, que não
+// é traduzida no cliente) a marcação é a de antes, byte a byte.
 export function cabecalhoEstatico(links, rotuloDoMenu = "Páginas") {
-  const itens = links.map(([href, rotulo]) => `<a href="${esc(href)}">${esc(rotulo)}</a>`).join("\n          ");
+  const traduzivel = links.some((l) => l[2]);
+  const itens = links.map(([href, rotulo, chave]) =>
+    `<a href="${esc(href)}"${chave ? ` data-tx="${esc(chave)}"` : ""}>${esc(rotulo)}</a>`).join("\n          ");
   return `<header class="app-header app-header--estatica">
       <div class="app-header-inner">
         <a class="brand" href="/">Sleevu</a>
-        <nav class="page-nav" data-i18n-aria="aria.pages" aria-label="${esc(rotuloDoMenu)}">
+        <nav class="page-nav" data-i18n-aria="aria.pages"${traduzivel ? ' data-tx-aria="aria.pages"' : ""} aria-label="${esc(rotuloDoMenu)}">
           ${itens}
         </nav>
       </div>

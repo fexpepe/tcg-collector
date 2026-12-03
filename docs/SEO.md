@@ -10,6 +10,14 @@ Master Plan* (auditoria, status por tarefa, decisões, QA e a política de
 indexação em vigor) mora em [docs/seo/](seo/IMPLEMENTATION.md). Uma sessão
 que for continuar esse trabalho começa pelo `docs/seo/IMPLEMENTATION.md`.
 
+**Inglês como idioma principal (2026-12-03, em andamento).** O inglês vai ser
+o único idioma indexado nas URLs da raiz, e pt/es viram idiomas de interface
+(o blog segue com pt-BR indexado). O plano em passos é o ADR-6 do
+`docs/seo/IMPLEMENTATION.md`; o modelo de idiomas (quem decide, o que se
+traduz, o que o robô lê, como entra um idioma novo) é o
+[docs/IDIOMAS.md](IDIOMAS.md). Até o passo 4, o que está descrito abaixo sobre
+pt-BR como idioma das URLs da raiz continua valendo.
+
 ## Ponto de partida (2026-09-30)
 
 Medido ao vivo no dia em que este registro nasceu:

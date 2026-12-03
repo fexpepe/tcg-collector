@@ -193,7 +193,8 @@ const TERMOS = {
 const CHAVE_DO_TERMO = new Map();
 for (const [k, v] of Object.entries(TERMOS)) for (const d of v.de) CHAVE_DO_TERMO.set(d.toLowerCase(), k);
 const chaveDoTermo = (s) => CHAVE_DO_TERMO.get(String(s == null ? "" : s).trim().toLowerCase()) || "";
-const termo = (k, lang) => (TERMOS[k] ? TERMOS[k][lang] || TERMOS[k].pt : "");
+// Idioma sem o termo cai no inglês, depois no pt (docs/IDIOMAS.md).
+const termo = (k, lang) => (TERMOS[k] ? TERMOS[k][lang] || TERMOS[k].en || TERMOS[k].pt : "");
 // "Darkness;Metal", "Psychic, Metal" ou array: os tipos conhecidos, sem repetir.
 const TIPOS_DE_ENERGIA = new Set(["grass", "fire", "water", "lightning", "psychic", "fighting", "darkness", "metal", "dragon", "fairy", "colorless"]);
 function chavesDosTipos(v) {

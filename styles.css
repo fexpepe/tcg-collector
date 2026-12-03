@@ -9912,9 +9912,12 @@ html[lang^="es"] .falha-boot [data-i18n="boot.home"]:empty::before { content: "I
    lento: a home ficava de 1,5 s a 8,0 s em português. Quem põe e tira o
    data-i18n-espera é o src/theme.js (só fora do pt, só em produção, com prazo
    de 3 s). visibility, não display: a caixa continua ocupando o lugar e nada
-   pula quando o texto entra. */
+   pula quando o texto entra. As páginas estáticas traduzíveis (/games,
+   artista e deck, 2026-12-03: texto marcado com data-tx, trocado pelo
+   src/estatica-textos.js) usam a mesma espera. */
 html[data-i18n-espera] [data-i18n],
-html[data-i18n-espera] [data-i18n-html] { visibility: hidden; }
+html[data-i18n-espera] [data-i18n-html],
+html[data-i18n-espera] [data-tx] { visibility: hidden; }
 html[data-i18n-espera] [data-i18n-placeholder]::placeholder { color: transparent; }
 .falha-boot {
   position: fixed; z-index: 90; left: 16px; right: 16px; margin: 0 auto; max-width: 440px;

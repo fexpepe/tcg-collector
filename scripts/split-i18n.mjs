@@ -24,9 +24,10 @@
 // tags estáticas dos monólitos continuam no HTML.
 //
 // A tabela de CADA idioma nasce completa (o check.mjs erra o build se en/es
-// perderem paridade com pt), então o fallback `MESSAGES.pt[chave]` do t() é
-// teórico — mas os arquivos en/es ainda declaram pt:{} vazio, porque esse
-// fallback lê MESSAGES.pt sem guarda e um undefined ali seria TypeError.
+// perderem paridade com pt, e o que faltar é preenchido aqui com o inglês),
+// então o fallback do t() pras outras tabelas é teórico. Os arquivos en/es
+// ainda declaram pt:{} vazio: até 2026-12-03 o t() lia MESSAGES.pt sem guarda
+// (um undefined ali era TypeError), e o esqueleto do theme.js conta com ele.
 import { readFileSync, writeFileSync, unlinkSync, readdirSync, existsSync } from "node:fs";
 import vm from "node:vm";
 
@@ -56,7 +57,12 @@ for (const arquivo of pacotes) {
   bytesAntes += readFileSync(`src/${arquivo}`, "utf8").length;
   mapa[base] = {};
   for (const lang of LANGS) {
-    const tabela = tabelas[lang] || {};
+    // Chave que falta no idioma entra no pacote dele em INGLÊS, e por último em
+    // português (2026-12-03): é a mesma ordem do t() no shared.js, que em
+    // produção não tem as outras tabelas carregadas pra cair nelas. Hoje é um
+    // no-op (o check.mjs cobra a paridade), mas um idioma novo que entre aos
+    // poucos mostra inglês no que faltar, não a chave crua nem o português.
+    const tabela = Object.assign({}, tabelas.pt || {}, lang === "pt" ? {} : tabelas.en || {}, tabelas[lang] || {});
     // pt:{} vazio nos não-pt: ver o comentário do cabeçalho (fallback do t()).
     const corpo = lang === "pt" ? { pt: tabela } : { pt: {}, [lang]: tabela };
     const js = `window.TCG_MESSAGES = window.TCG_MESSAGES || {};\n`

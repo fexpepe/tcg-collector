@@ -271,7 +271,8 @@
   //    carta e artista). O texto já nasce no HTML, em pt-BR ou em inglês, e
   //    nada o traduz depois. Trocar o lang aqui só fazia o documento mentir: a
   //    página em português anunciava "en" pro Googlebot e pro leitor de tela
-  //    de quem usa o navegador em inglês.
+  //    de quem usa o navegador em inglês. (As que TÊM tradução no cliente
+  //    levam também data-traduzivel: ver o caso logo abaixo.)
   //  - Robô. Ele não tem idioma: o navigator.languages do Googlebot é o
   //    padrão do servidor (en-US). Por isso a home, o hub e o FAQ entravam no
   //    índice traduzidos, com o título "Sleevu - For Collectors!", e sumiam da
@@ -284,6 +285,22 @@
     if (!LANGS[doHtml]) doHtml = "pt";
     if (raiz.hasAttribute("data-idioma-fixo")) {
       window.SLEEVU_LANG = doHtml;
+      // Página estática TRADUZÍVEL (data-traduzivel, 2026-12-03: /games,
+      // artista e deck). Ela carrega o src/estatica-textos.js, que troca o
+      // texto marcado e só DEPOIS o <html lang>: o documento nunca anuncia um
+      // idioma que o texto ainda não tem. Aqui só se decide o idioma de quem
+      // lê (escolha salva > navegador, como no app) e se esconde o texto
+      // marcado até a troca (a mesma espera de 3 s do bloco do i18n abaixo).
+      // O robô fica no idioma do HTML, como em toda página.
+      if (raiz.hasAttribute("data-traduzivel") && !pareceRobo()) {
+        var escolhido = localStorage.getItem("tcg-collector-ui-lang-v1");
+        var leitor = LANGS[escolhido] ? escolhido : detectLang();
+        if (leitor !== doHtml) {
+          window.SLEEVU_LANG = leitor;
+          raiz.setAttribute("data-i18n-espera", "");
+          setTimeout(soltaTexto, 3000);
+        }
+      }
     } else {
       var savedLang = localStorage.getItem("tcg-collector-ui-lang-v1");
       // data-idioma-padrao (2026-11-28): a home em inglês (/en/, functions/en.js)

@@ -20,14 +20,17 @@
         list.innerHTML = `<p class="empty-state">${t("news.empty")}</p>`;
         return;
       }
-      // O changelog é curado só em pt/en — quem usa o site em espanhol cai no
-      // pt de propósito (idioma-irmão; manter cada nota em 3 línguas não se paga).
-      const lang = shared.getLanguage && shared.getLanguage() === "en" ? "en" : "pt";
+      // Cada nota vem nos três idiomas (pt, en, es). Até 2026-12-03 o
+      // changelog era só pt/en e o espanhol caía no português de propósito; com
+      // o público principal virando o internacional, a tradução passou a ser
+      // completa (o tests/changelog-idiomas.test.mjs cobra os três em toda
+      // nota). Idioma que faltar cai no inglês, depois no português.
+      const lang = (shared.getLanguage && shared.getLanguage()) || "en";
       const byDay = new Map();
       items.forEach((it) => {
         if (!it || !it.d) return;
         if (!byDay.has(it.d)) byDay.set(it.d, []);
-        byDay.get(it.d).push(it[lang] || it.pt || "");
+        byDay.get(it.d).push(it[lang] || it.en || it.pt || "");
       });
       list.innerHTML = [...byDay.entries()]
         .sort((a, b) => b[0].localeCompare(a[0]))

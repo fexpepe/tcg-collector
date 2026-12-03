@@ -151,7 +151,8 @@
       leiaEm: "Leer en", emIdioma: { pt: "En portugués", en: "En inglés" }
     }
   };
-  const rotulos = (lang) => ROTULOS[lang] || ROTULOS.pt;
+  // Idioma sem rótulos cai no inglês, depois no pt (docs/IDIOMAS.md).
+  const rotulos = (lang) => ROTULOS[lang] || ROTULOS.en || ROTULOS.pt;
 
   // ── Versões (2026-10-06, migração 20261006a) ─────────────────────────────
   // Um post, até três idiomas: as colunas da tabela são a versão ORIGINAL
@@ -766,7 +767,7 @@
   }
   function nomeCategoria(cat, lang) {
     const c = CATEGORIAS[cat];
-    return c ? c[lang] || c.pt : "";
+    return c ? c[lang] || c.en || c.pt : "";
   }
   const URL_DO_POST = (slug) => "/blog/" + slug;
 
