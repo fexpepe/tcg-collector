@@ -84,11 +84,15 @@
     const l = String(lang || "").slice(0, 2).toLowerCase();
     return IDIOMAS.indexOf(l) >= 0 ? l : "pt";
   }
-  // Texto no idioma: string vale pros três; objeto cai no pt quando falta.
+  // Texto no idioma: string vale pros três; objeto sem o idioma cai no inglês
+  // e depois no pt (2026-12-03, a ordem do site todo: docs/IDIOMAS.md). Hoje
+  // os 27 arquivos têm os três idiomas em todo campo; a ordem vale pra um
+  // idioma novo que entre aos poucos.
   function tx(valor, lang) {
     if (valor == null) return "";
     if (typeof valor !== "object" || Array.isArray(valor)) return valor;
-    return valor[lang] != null ? valor[lang] : (valor.pt != null ? valor.pt : "");
+    if (valor[lang] != null) return valor[lang];
+    return valor.en != null ? valor.en : (valor.pt != null ? valor.pt : "");
   }
   // "1988-11" -> "Novembro de 1988" / "November 1988"; "1997" -> "1997".
   // Escrito à mão, e não com o Intl, pra borda e navegador darem o MESMO texto.

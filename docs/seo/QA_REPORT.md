@@ -4,6 +4,95 @@ Cada rodada entra no topo, com data, o que foi rodado, o resultado e o que
 **não** foi rodado. Gate que não rodou por falta de acesso fica BLOQUEADO,
 nunca PASS (seção 10 do plano).
 
+## 2026-12-03 · ADR-6, passo 1: tradução completa no cliente (PR #413)
+
+Sem mudança de URL, canonical, hreflang, sitemap ou robots. O que muda é o que
+**gente** lê em en/es nas páginas estáticas e nas Novidades, e a ordem de
+fallback (idioma → en → pt). Ver [docs/IDIOMAS.md](../IDIOMAS.md).
+
+### Checks do CI, rodados localmente na branch
+
+| Comando | Resultado |
+|---|---|
+| `node --test tests/*.test.mjs` | **2426/2426 pass**, 0 fail. Rodado com a árvore limpa: com o que o prerender local gera na raiz (`sitemap-*.xml`, `games.html`…), o `headers-link` reprova por arquivo que só existe no deploy. |
+| `node scripts/check.mjs` | "tudo certo" |
+| `node scripts/check-mobile.mjs` | "guardas no lugar" |
+| `node scripts/split-i18n.mjs` (simulação) | Mesmos bytes de antes nos 39 arquivos: o preenchimento com o inglês é no-op hoje. |
+| `split-indexes --check`, `check-logos` | não se aplicam |
+
+Testes novos:
+
+- `tests/estatica-textos.test.mjs` (15). Cobrem:
+  - paridade das chaves;
+  - igualdade com o i18n do app;
+  - fallback;
+  - plural e número;
+  - o escape das marcas;
+  - a tradução de texto, aria e alt;
+  - o theme.js com gente, escolha salva, robô e página sem `data-traduzivel`;
+  - a regra do CSS;
+  - o prerender.
+- `tests/changelog-idiomas.test.mjs` (4). Cobrem:
+  - as três línguas em toda nota;
+  - o fallback do news.js;
+  - o `t()` de verdade, tirado do shared.js;
+  - o split-i18n.
+- Ajustados:
+  - `theme-idioma` aceita o `data-traduzivel`;
+  - `idioma-cedo` aceita a regra do CSS com o `[data-tx]`;
+  - `i18n-falha`: o antigo "controle" esperava o TypeError do `t()` sem
+    tabela, que deixou de existir. Agora o teste trava que a tela sobe.
+
+### O robô lê o mesmo de antes
+
+O prerender rodou duas vezes, antes e depois, com o catálogo do repositório.
+Na saída, foram comparados o texto visível, `alt`, `aria-label`, `content`,
+`href`, `src`, `<title>` e JSON-LD, em 884 páginas de artista, 14 de deck e a
+`/games`:
+
+- **898 idênticas;**
+- 1 diferença: na `/games`, o jogo com um set e uma carta passou de
+  "1 sets · 1 cartas" a "1 set · 1 carta".
+
+Peso do HTML (marcas `data-tx*` e a tag do script):
+
+| Página | Antes | Depois |
+|---|---|---|
+| Artista, total | 38,2 MB (gzip 4,56 MB) | 38,9 MB (gzip 4,68 MB) |
+| Deck, total | 166 KB | 175 KB |
+| `/games` | 31,4 KB | 36,6 KB |
+
+O `src/estatica-textos.js` desce em `defer`: 13,7 KB no repositório, ~2,3 KB
+minificado e com gzip.
+
+### No navegador (Chromium do Playwright, user-agent de Chrome de mesa)
+
+As páginas saíram do prerender local e foram servidas com `http-server`. Os
+cenários:
+
+- `locale` pt-BR, en-US e es-ES;
+- en-US com a escolha "pt" salva;
+- Googlebot.
+
+Cada um passou pela `/games`, por `/artist/0313` (313 cartas, com o "E mais")
+e por um deck de Commander com duas zonas.
+
+| Cenário | Resultado |
+|---|---|
+| pt | Tudo em pt, `lang=pt-BR`, nada em espera |
+| en | Título, menu, `aria-label`, h1, contagens ("77,143 cards"), "And 193 more cards — see them all on Sleevu.", `alt` "…, art by 0313", "Commander · 1", CTA: tudo em inglês, `lang=en` |
+| es | Idem em espanhol ("Y 193 cartas más", "Portada del deck…", "Dónde aparece 0313"), `lang=es` |
+| en com "pt" salvo | pt (a escolha vence o navegador) |
+| Googlebot | pt, `lang=pt-BR`: nada traduzido nem escondido |
+
+Em todos os cenários: nenhum erro de JS, nenhum texto preso invisível e
+nenhuma rolagem lateral, a 1280 e a 390 px.
+
+O layout do deck a 390 px é o mesmo em pt e es. O CTA quebra em 4 linhas nas
+duas línguas, como antes.
+
+**Não rodado:** produção. O deploy depende do merge.
+
 ## 2026-12-03 · F0 + F1 (PR "SEO/GEO F0+F1")
 
 ### Checks do CI, rodados localmente na branch
@@ -56,7 +145,18 @@ scratchpad da sessão e não foram versionadas.
 | T14 Conteúdo | **FALHA conhecida** | "Lista completa das N cartas" em sets incompletos (4 nos pilotos). P1, fora desta PR. |
 | T15 Segurança | PASS | `jsonLdSeguro` testado; canonical por origem fixa; nada privado no HTML. |
 
-### Conferir depois do deploy (o deploy não foi feito: exige autorização)
+### Depois do deploy (PR #412, squash na `main` em 2026-12-03, com autorização do Fernando)
+
+O deploy foi conferido em produção com o comando abaixo e com o navegador
+(user-agent de Chrome de mesa):
+
+- **0** ocorrências dos textos de estado falso nas 4 URLs;
+- NDC e GCD com o h1 e a trilha do registro também depois do JS;
+- com o JS desligado, o cartão de falha fica escondido e os contadores
+  mostram "—".
+
+T02 passou a PASS também em produção.
+
 
 ```bash
 for u in /games/naruto-data-carddass /games/gundam-carddass \

@@ -139,7 +139,9 @@ test("em português, pra robô e em dev nada fica em espera", () => {
 
 test("a regra do CSS esconde só o que é traduzível, e mora no núcleo", () => {
   const css = ler("styles.css");
-  assert.match(css, /html\[data-i18n-espera\] \[data-i18n\],\nhtml\[data-i18n-espera\] \[data-i18n-html\] \{ visibility: hidden; \}/);
+  // O [data-tx] (2026-12-03) é o texto das páginas estáticas traduzíveis
+  // (/games, artista, deck), na mesma espera: tests/estatica-textos.test.mjs.
+  assert.match(css, /html\[data-i18n-espera\] \[data-i18n\],\nhtml\[data-i18n-espera\] \[data-i18n-html\],\nhtml\[data-i18n-espera\] \[data-tx\] \{ visibility: hidden; \}/);
   // sem classe de área no seletor: o split-css deixa a regra no núcleo, que
   // toda página carrega (regra roteada por prefixo sumiria de quase todas).
   const regra = css.slice(css.indexOf("html[data-i18n-espera]"), css.indexOf("html[data-i18n-espera]") + 220);

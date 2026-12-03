@@ -3118,9 +3118,16 @@
 
   const MESSAGES = window.TCG_MESSAGES || {};
 
+  // Chave que falta no idioma cai no INGLÊS, a versão internacional do site,
+  // e só depois no português (2026-12-03; antes caía direto no pt). Hoje as
+  // três tabelas estão completas (o check.mjs cobra), então isto vale pra um
+  // idioma novo que entre aos poucos: quem lê em francês vê inglês no que
+  // faltar, não português. Ver docs/IDIOMAS.md.
   function t(key, vars) {
-    const table = MESSAGES[currentLanguage] || MESSAGES.pt;
-    let text = table[key] != null ? table[key] : MESSAGES.pt[key];
+    const table = MESSAGES[currentLanguage] || MESSAGES.en || MESSAGES.pt || {};
+    let text = table[key];
+    if (text == null && MESSAGES.en) text = MESSAGES.en[key];
+    if (text == null && MESSAGES.pt) text = MESSAGES.pt[key];
     if (text == null) return key;
     // Multi-TCG: {game} vira o nome do jogo atual (Pokémon / Lorcana), pra uma
     // mesma chave servir todos os jogos (ex.: "Sua coleção de {game}").

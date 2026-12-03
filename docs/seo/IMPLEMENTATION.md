@@ -13,23 +13,27 @@ são os dele.
 
 | Tarefa | Status | PR / próximo passo |
 |---|---|---|
-| F0 · SEO-001 inventário | **feito** (com partes BLOQUEADAS) | AUDIT + URL_INVENTORY nesta PR. GSC, Bing, CWV e conta de teste dependem do dono. |
-| F1 · SEO-010 estados falsos no HTML (OBS-01 a 04) | **feito** | Nesta PR. Ver "Arquivos mexidos". |
-| F1 · SEO-023 h1 e trilha das linhas vintage | **feito** | Nesta PR. |
+| F0 · SEO-001 inventário | **feito** (com partes BLOQUEADAS) | AUDIT + URL_INVENTORY na PR #412. GSC, Bing, CWV e conta de teste dependem do dono. |
+| F1 · SEO-010 estados falsos no HTML (OBS-01 a 04) | **feito, no ar** | PR #412 (conferida em produção, ver QA_REPORT). Ver "Arquivos mexidos". |
+| F1 · SEO-023 h1 e trilha das linhas vintage | **feito, no ar** | PR #412. |
+| Inglês como idioma principal (ADR-6), passo 1: tradução completa no cliente | **feito** | PR #413. Ver [docs/IDIOMAS.md](../IDIOMAS.md). |
+| ADR-6, passo 2: piloto NDC + GCD em inglês na raiz, 301 dos `-en`, "Lista completa" | pendente (**próximo**) | Ver "Próximo passo recomendado". Depois, 1 a 2 semanas de GSC antes do passo 3. |
+| ADR-6, passo 3: o resto do `/games` | pendente | Em lotes, depois do piloto. |
+| ADR-6, passo 4: páginas fixas, `/en/` → `/`, robots, `llms.txt`, sitemap, docs/SEO.md | pendente | Os 47 HTML em inglês, com o `check.mjs` comparando com o en. A versão legal de Termos/Privacidade é **decisão do dono** nesse passo. |
 | F1 · SEO-010 teste do 503 | pendente (P0) | Teste unitário da `provisoria` (`functions/games/[[path]].js`) simulando a falha de leitura do chunk. |
 | F1 · SEO-011 www → apex | **BLOQUEADO** (dono) | Regra no painel da Cloudflare (docs/SEO.md › "Fora do repositório", item 3). |
 | F1 · SEO-011 `?line=` em um salto | pendente (P2) | `/games/naruto?line=nrt-dc` hoje vai para `/games/naruto-card-game-2002?line=nrt-dc`. Resolver a linha pelo `LINHAS_VIRARAM_JOGO` antes do apelido. |
 | F1 · SEO-012 telas pessoais | **BLOQUEADO** (decisão do dono) | Disallow ou noindex: ver INDEXATION_POLICY › "Decisões pendentes". |
 | F2 · SEO-020 elegibilidade central | pendente (P1) | Extrair um módulo (ex.: `functions/_lib/indexavel.js`) que o prerender e a borda usem, partindo da tabela do INDEXATION_POLICY, sem mudar o resultado de hoje. |
 | F2 · SEO-023 `BreadcrumbList` na página de jogo | pendente (P2) | `metaDoJogo` / `telaDoJogo`. |
-| F3 · SEO-030/041 "Lista completa" | pendente (**P1**, próximo) | Ver "Próximo passo recomendado". |
+| F3 · SEO-030/041 "Lista completa" | pendente (**P1**) | Entra no passo 2 do ADR-6 (a descrição do set é reescrita ali de qualquer jeito). Ver "Próximo passo recomendado". |
 | F3 · SEO-032 `Product`/`Offer` | **BLOQUEADO** (decisão do dono) | INDEXATION_POLICY, decisões pendentes, item 2. |
 | F4 · SEO-040/042/043 | pendente (P1/P2) | Editorial, com revisão humana. Nada de texto gerado para encher página. |
 | F5 · SEO-050 `<img>` no set pt | pendente (P2) | O set pt sai sem `<img>` no HTML; o `-en` tem. Avaliar o custo no tamanho do HTML da borda. |
 | F5/F6 · SEO-051/061/062 métricas | **BLOQUEADO** | Sem GSC, Bing ou CrUX. O KEYWORD_MAP já tem as URLs-alvo. |
 | Dados dos pilotos | pendente (dado) | 4 sets abaixo do total impresso; 977 cartas do GCD sem nome legível; 139 cartas da NDC sem imagem (AUDIT, seção 7). Só com fonte, pelo docs/CATALOGO.md. |
 
-## Arquivos mexidos nesta PR e por quê
+## Arquivos mexidos na PR #412 e por quê
 
 **Estados falsos no HTML (OBS-01 a 04):**
 
@@ -121,7 +125,62 @@ deve ser gerado a partir dessas fontes.
   produção foi feita com scripts de sessão, não versionados, porque batem em
   produção.
 
-## Próximo passo recomendado (P1): "Lista completa das N cartas"
+**ADR-6 · Inglês como único idioma indexado; português e espanhol viram
+idiomas de interface (decisão do Fernando, 2026-12-03).**
+
+- **Por quê.** O público principal passa a ser o internacional. O GSC mostra o
+  Brasil em primeiro, mas com tão pouca gente que a ordem não pesa, e a maior
+  parte do tráfego já vem de fora.
+- **O que muda no fim.**
+  - As URLs da raiz servem o HTML em inglês, e só ele é indexado.
+  - O português passa a ser tradução de interface, como o espanhol, sem URL
+    própria.
+  - As variantes `-en` dos sets saem com 301 para a raiz.
+  - A `/en/` vira 301 para `/`.
+- **O que não muda.** O blog segue com uma URL por idioma e o pt-BR indexado,
+  por ser a única parte com texto longo que não é interface.
+- **Condição (o "ajuste 3" do pedido).** A tradução tem de ser completa,
+  interface **e** conteúdo, em pt, es e qualquer idioma futuro. Texto que
+  faltar cai no inglês, nunca no português.
+- **Alternativas descartadas.**
+  - Prefixo `/pt/` com URLs próprias: dobraria páginas sem público que pague
+    por elas.
+  - Manter o pt como padrão: contraria o público.
+- **Ordem, uma PR por passo.**
+  1. Tradução completa no cliente, sem mudança de SEO.
+  2. Piloto (NDC e GCD) e 1 a 2 semanas de GSC.
+  3. O resto do `/games`, em lotes.
+  4. As páginas fixas.
+- **Passo 1, o que foi feito.** O levantamento mostrou que as telas do app
+  (jogo, set, carta) **já** traduziam o conteúdo no cliente: o "Sobre" dos 27
+  jogos (514 campos) em pt/en/es, o título da tela, o texto de abertura da
+  carta. Faltavam três coisas:
+  - as páginas estáticas `/games`, `/artist/*` e `/deck/*`, em português pra
+    todo mundo. Agora são traduzidas pelo `src/estatica-textos.js`;
+  - as Novidades, que em espanhol caíam no português. As 69 notas ganharam o
+    espanhol;
+  - a ordem de fallback, que caía no português. Agora cai no inglês.
+
+  O robô segue lendo o HTML em pt: o texto que ele lê nas 899 páginas
+  estáticas foi comparado com o de antes. A única diferença é a concordância
+  de "1 set · 1 carta" num jogo da `/games`. Detalhes no
+  [docs/IDIOMAS.md](../IDIOMAS.md) e no QA_REPORT.
+
+## Próximo passo recomendado: passo 2 do ADR-6 (piloto), com o "Lista completa"
+
+O piloto é a NDC e o GCD servidos em inglês na raiz:
+
+- o HTML do set e da carta em inglês na borda;
+- `<html lang="en">`;
+- canonical na raiz;
+- 301 do `-en` deles para a raiz;
+- o sitemap sem os `-en` deles.
+
+A descrição do set é reescrita aí, então o "Lista completa", abaixo, entra
+junto. Antes de mexer, conferir o hreflang dos dois jogos e combinar com o
+Fernando a janela de observação no GSC.
+
+### "Lista completa das N cartas" (SEO-041)
 
 A descrição do set (`functions/_lib/pagina-set.js`, `SET_L10N.pt.desc` e
 `.en.desc`, e `functions/detail.js:84`) afirma completude sem conferir. Nos
@@ -144,10 +203,11 @@ Proposta, a ser validada com o Fernando antes de mexer:
 
 ## Prompt para continuar numa sessão nova
 
-> Leia `docs/seo/IMPLEMENTATION.md`, `docs/seo/AUDIT.md` e o `CLAUDE.md`.
-> Continue o plano de SEO/GEO a partir da tabela "Status por tarefa", pegando o
-> primeiro item pendente que não está BLOQUEADO (hoje: o teste do 503, e
-> depois o "Lista completa" do SEO-041). Antes de cada mudança, confira no
+> Leia `docs/seo/IMPLEMENTATION.md`, `docs/seo/AUDIT.md`, `docs/IDIOMAS.md` e
+> o `CLAUDE.md`. Continue o plano de SEO/GEO a partir da tabela "Status por
+> tarefa", pegando o primeiro item pendente que não está BLOQUEADO (hoje: o
+> passo 2 do ADR-6, o piloto em inglês da NDC e do GCD, com o "Lista completa"
+> do SEO-041; o teste do 503 pode ir junto ou antes). Antes de cada mudança, confira no
 > código e em produção se ela já existe. Nada de inventar dado de carta ou de
 > set. Rode os checks do CLAUDE.md, atualize a tabela de status e o
 > `QA_REPORT.md`, e abra uma PR por item.

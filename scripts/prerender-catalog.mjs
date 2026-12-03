@@ -44,6 +44,18 @@ import { paginasDoJogo } from "./lib/paginas-de-set.mjs";
 import { destinosDasMovidas } from "./lib/cartas-movidas.mjs";
 // Cabeçalho das páginas estáticas (marcação + CSS do celular).
 import { ESTILO_DO_CABECALHO, cabecalhoEstatico } from "../functions/_lib/cabecalho-estatico.js";
+// Textos da /games, do artista e do deck nos três idiomas (2026-12-03): o
+// HTML sai no idioma da página e com as marcas data-tx*, e o mesmo arquivo,
+// carregado pela página, traduz pra quem lê em outro idioma. Script clássico:
+// pendura globalThis.SleevuEstatica.
+import "../src/estatica-textos.js";
+const { tx: TX, marca: MARCA } = globalThis.SleevuEstatica;
+// O idioma em que estas três páginas saem. Um lugar só: a troca pro inglês
+// (passo 4 do plano em docs/seo/IMPLEMENTATION.md) começa aqui.
+const IDIOMA_ESTATICA = "pt";
+const tEst = (chave, vars) => TX(IDIOMA_ESTATICA, chave, vars);
+// Script que traduz estas páginas no navegador, logo depois do theme.js.
+const SCRIPT_ESTATICA = '<script defer src="/src/estatica-textos.js"></script>';
 // Textos e réguas da página de set (título, data, uma carta por número): a
 // página pt é a tela do app decorada NA BORDA (functions/games/) e a -en sai
 // daqui, então os dois lados leem o mesmo módulo.
@@ -513,7 +525,7 @@ function artistPageHtml(ap) {
   const total = cards.length;
   const mostra = cards.slice(0, ARTIST_CARDS);
   const jogos = porJogo.map((x) => x.label).join(", ");
-  const title = `Cartas ilustradas por ${name} — Sleevu`;
+  const title = tEst("artista.titulo", { nome: name });
   const desc = `${total} carta${total === 1 ? "" : "s"} ilustrada${total === 1 ? "" : "s"} por ${name} em ${jogos}. Veja a arte, o set de cada uma e marque as que você tem.`;
   const canonical = `${ORIGIN}/${ARTIST_OUT_DIR}/${slug}`;
   const ogImage = absUrl(mostra[0] && mostra[0].image) || `${ORIGIN}/og-image.png`;
@@ -550,7 +562,9 @@ function artistPageHtml(ap) {
     const prioridade = i < ACIMA_DA_DOBRA
       ? ` loading="eager"${i === 0 ? ' fetchpriority="high"' : ""}`
       : ` loading="lazy"`;
-    const alt = `${c.name}${c.set ? ` — ${c.set}` : ""}, arte de ${name}`;
+    // O final ", arte de X" é o que o tradutor troca (data-tx-sufixo-alt na
+    // grade): uma marca só pras 120 imagens.
+    const alt = `${c.name}${c.set ? ` — ${c.set}` : ""}${tEst("artista.alt", { nome: name })}`;
     const img = c.image
       ? imgDaGrade(c, alt, prioridade)
       : `<span class="pr-card-noimg">${escapeHtml(c.name)}</span>`;
@@ -559,18 +573,21 @@ function artistPageHtml(ap) {
 
   const restante = total - mostra.length;
   const maisHtml = restante > 0
-    ? `<p class="pr-more">E mais ${restante} carta${restante === 1 ? "" : "s"} — <a href="${escapeAttr(appUrl(mostra[0] || { game: porJogo[0].game }))}">ver todas no Sleevu</a>.</p>`
+    ? `<p class="pr-more"><span${MARCA("artista.mais", { n: restante })}>${escapeHtml(tEst("artista.mais", { n: restante }))}</span> — <a href="${escapeAttr(appUrl(mostra[0] || { game: porJogo[0].game }))}"${MARCA("artista.verTodas")}>${escapeHtml(tEst("artista.verTodas"))}</a>.</p>`
     : "";
 
   const jogosHtml = porJogo
-    .map((x) => `<li><a href="/artists?game=${escapeAttr(x.game)}">${escapeHtml(x.label)} · ${x.n} carta${x.n === 1 ? "" : "s"}</a></li>`).join("");
+    .map((x) => {
+      const v = { jogo: x.label, n: x.n };
+      return `<li><a href="/artists?game=${escapeAttr(x.game)}"${MARCA("artista.noJogo", v)}>${escapeHtml(tEst("artista.noJogo", v))}</a></li>`;
+    }).join("");
 
   return `<!doctype html>
-<html lang="pt-BR" data-idioma-fixo>
+<html lang="pt-BR" data-idioma-fixo data-traduzivel>
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>${escapeHtml(title)}</title>
+    <title${MARCA("artista.titulo", { nome: name })}>${escapeHtml(title)}</title>
     <meta name="description" content="${escapeAttr(desc)}">
     <link rel="canonical" href="${escapeAttr(canonical)}">
     <meta property="og:site_name" content="Sleevu">
@@ -584,23 +601,24 @@ function artistPageHtml(ap) {
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">${preconexaoHtml(mostra)}
     <script type="application/ld+json">${jsonLdSeguro(jsonLd)}</script>
     <script src="/src/theme.js"></script>
+    ${SCRIPT_ESTATICA}
     <link rel="stylesheet" href="/styles.css">
 ${PR_STYLE}
   </head>
   <body>
-    ${cabecalhoEstatico([["/artists", "Artistas"], ["/games", "Sets"], ["/collection", "Coleção"]])}
+    ${cabecalhoEstatico([["/artists", tEst("nav.artists"), "nav.artists"], ["/games", tEst("nav.sets"), "nav.sets"], ["/collection", tEst("nav.collection"), "nav.collection"]], tEst("aria.pages"))}
     <main class="pr-wrap">
       <div class="pr-hero">
         <div>
-          <h1>Cartas ilustradas por ${escapeHtml(name)}</h1>
-          <p class="pr-hero-meta">${escapeHtml(`${total} carta${total === 1 ? "" : "s"} · ${jogos}`)}</p>
-          <a class="pr-cta" href="${escapeAttr(appUrl(mostra[0] || { game: porJogo[0].game }))}">Ver no Sleevu</a>
+          <h1${MARCA("artista.h1", { nome: name })}>${escapeHtml(tEst("artista.h1", { nome: name }))}</h1>
+          <p class="pr-hero-meta"${MARCA("artista.meta", { n: total, jogos })}>${escapeHtml(tEst("artista.meta", { n: total, jogos }))}</p>
+          <a class="pr-cta" href="${escapeAttr(appUrl(mostra[0] || { game: porJogo[0].game }))}"${MARCA("artista.cta")}>${escapeHtml(tEst("artista.cta"))}</a>
         </div>
       </div>
-      <ul class="pr-grid">${cardsHtml}</ul>
+      <ul class="pr-grid"${MARCA("artista.alt", { nome: name }, "sufixo-alt")}>${cardsHtml}</ul>
       ${maisHtml}
-      <nav class="pr-others" aria-label="Onde este artista aparece">
-        <h2>Onde ${escapeHtml(name)} aparece</h2>
+      <nav class="pr-others" aria-label="${escapeAttr(tEst("artista.ondeAria"))}"${MARCA("artista.ondeAria", null, "aria")}>
+        <h2${MARCA("artista.onde", { nome: name })}>${escapeHtml(tEst("artista.onde", { nome: name }))}</h2>
         <ul>${jogosHtml}</ul>
       </nav>
     </main>
@@ -741,15 +759,11 @@ function cardNamesFor(game) {
 }
 
 // Zonas na ordem da página: comandante/líder (a cara do deck) primeiro. Os
-// rótulos são os do i18n-decks.js em pt (as zonas do lote de 14/11/2026 —
-// Gundam, SWU, FAB, Riftbound, Vanguard, FFTCG e Grand Archive — inclusive);
-// zona sem rótulo aqui sai com a chave crua.
-const DECK_ZONA_ROTULO = {
-  commander: "Comandante", leader: "Líder", hero: "Herói", legend: "Lenda", base: "Base", main: "Deck",
-  side: "Side Deck", extra: "Extra Deck", egg: "Deck de Ovos", maybe: "Talvez",
-  resource: "Deck de Recursos", equipment: "Equipamento e armas", rune: "Deck de Runas",
-  battlefield: "Campos de batalha", ride: "Ride Deck", gdeck: "Deck G", lb: "Deck LB", material: "Deck de Material"
-};
+// rótulos são os deck.zona.* do src/estatica-textos.js, iguais aos
+// decks.zone.* do i18n-decks.js nos três idiomas (as zonas do lote de 14/11/2026 — Gundam,
+// SWU, FAB, Riftbound, Vanguard, FFTCG e Grand Archive — inclusive; o
+// tests/estatica-textos.test.mjs confere). Zona sem rótulo lá sai com a chave
+// crua, sem marca.
 const DECK_ZONA_TOPO = ["commander", "leader", "hero", "legend", "base"];
 const ordemDasZonas = (zonas) => Object.keys(zonas).sort((a, b) => {
   const ia = DECK_ZONA_TOPO.indexOf(a), ib = DECK_ZONA_TOPO.indexOf(b);
@@ -802,8 +816,8 @@ function deckPageHtml(dp) {
   const { deck, slug, cardsList, total, priceUSD, image, capa } = dp;
   const gameLabel = DECK_GAME_LABELS[deck.game] || deck.game;
   const canonical = `${ORIGIN}/deck/${slug}`;
-  const priceBit = priceUSD > 0 ? ` — US$ ${priceUSD.toFixed(2)}` : "";
-  const title = `${deck.name} — deck de ${gameLabel} (${total} cartas)${priceBit} | Sleevu`;
+  const varsDoTitulo = { deck: deck.name, jogo: gameLabel, n: total, preco: priceUSD > 0 ? priceUSD.toFixed(2) : "" };
+  const title = tEst("deck.titulo", varsDoTitulo);
   const topNames = cardsList.slice(0, 6).map((c) => c.name).join(", ");
   const desc = `Lista completa do deck "${deck.name}" de ${gameLabel}: ${topNames}${cardsList.length > 6 ? "…" : ""}${priceUSD > 0 ? ` Custo de referência: US$ ${priceUSD.toFixed(2)}.` : ""} Veja a curva, o que falta na sua coleção e copie pra sua conta no Sleevu.`;
   const appUrl = `/decks?s=${encodeURIComponent(deck.shareId)}`;
@@ -832,16 +846,20 @@ function deckPageHtml(dp) {
   const rows = zonas.map((z) => {
     const itens = cardsList.filter((c) => c.zone === z);
     const n = itens.reduce((a, c) => a + c.qty, 0);
-    const rotulo = zonas.length > 1 ? `<h3 class="dk-zona">${escapeHtml(DECK_ZONA_ROTULO[z] || z)} · ${n}</h3>` : "";
+    const chave = `deck.zona.${z}`;
+    const nome = tEst(chave);
+    const rotulo = zonas.length > 1
+      ? `<h3 class="dk-zona">${nome == null ? escapeHtml(z) : `<span${MARCA(chave)}>${escapeHtml(nome)}</span>`} · ${n}</h3>`
+      : "";
     return `${rotulo}<ul class="dk-list">${itens.map(linhaDe).join("")}</ul>`;
   }).join("\n      ");
   const banner = absUrl(capa || image);
   return `<!doctype html>
-<html lang="pt-BR" data-idioma-fixo>
+<html lang="pt-BR" data-idioma-fixo data-traduzivel>
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>${escapeHtml(title)}</title>
+    <title${MARCA("deck.titulo", varsDoTitulo)}>${escapeHtml(title)}</title>
     <meta name="description" content="${escapeAttr(desc)}">
     <link rel="canonical" href="${escapeAttr(canonical)}">
     <meta property="og:site_name" content="Sleevu">
@@ -856,30 +874,31 @@ function deckPageHtml(dp) {
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
     <script type="application/ld+json">${jsonLdSeguro(jsonLd)}</script>
     <script src="/src/theme.js"></script>
+    ${SCRIPT_ESTATICA}
     <link rel="stylesheet" href="/styles.css">
 ${DECK_STYLE}
   </head>
   <body>
-    ${cabecalhoEstatico([["/decks", "Decks"], ["/explore", "Explorar"], ["/collection", "Coleção"]])}
+    ${cabecalhoEstatico([["/decks", tEst("nav.decks"), "nav.decks"], ["/explore", tEst("nav.explore"), "nav.explore"], ["/collection", tEst("nav.collection"), "nav.collection"]], tEst("aria.pages"))}
     <main class="dk-wrap">
       <section class="dk-banner">
         ${banner ? `<img class="dk-bg" src="${escapeAttr(banner)}" alt="" aria-hidden="true" decoding="async">` : ""}
         <div class="dk-in">
-          <a class="dk-back" href="/decks">← Decks da comunidade</a>
+          <a class="dk-back" href="/decks"${MARCA("deck.voltar")}>${escapeHtml(tEst("deck.voltar"))}</a>
           <div class="dk-grid">
-            ${banner ? `<img class="dk-card" src="${escapeAttr(banner)}" alt="${escapeAttr(`Capa do deck ${deck.name}`)}" width="245" height="342" decoding="async">` : "<span></span>"}
+            ${banner ? `<img class="dk-card" src="${escapeAttr(banner)}" alt="${escapeAttr(tEst("deck.capa", { nome: deck.name }))}"${MARCA("deck.capa", { nome: deck.name }, "alt")} width="245" height="342" decoding="async">` : "<span></span>"}
             <div>
-              <p class="dk-meta"><span class="dk-tag">${escapeHtml(gameLabel)}</span><span>${total} cartas</span>${deck.author ? `<span>por @${escapeHtml(deck.author)}</span>` : ""}</p>
+              <p class="dk-meta"><span class="dk-tag">${escapeHtml(gameLabel)}</span><span${MARCA("deck.cartas", { n: total })}>${escapeHtml(tEst("deck.cartas", { n: total }))}</span>${deck.author ? `<span${MARCA("deck.por", { autor: deck.author })}>${escapeHtml(tEst("deck.por", { autor: deck.author }))}</span>` : ""}</p>
               <h1>${escapeHtml(deck.name)}</h1>
-              ${priceUSD > 0 ? `<p class="dk-price">Custo de referência <strong>US$ ${priceUSD.toFixed(2)}</strong></p>` : ""}
-              <a class="dk-cta" href="${escapeAttr(appUrl)}">Abrir no Sleevu — valor, curva de custo e copiar o deck</a>
+              ${priceUSD > 0 ? `<p class="dk-price"><span${MARCA("deck.custo")}>${escapeHtml(tEst("deck.custo"))}</span> <strong>US$ ${priceUSD.toFixed(2)}</strong></p>` : ""}
+              <a class="dk-cta" href="${escapeAttr(appUrl)}"${MARCA("deck.cta")}>${escapeHtml(tEst("deck.cta"))}</a>
             </div>
           </div>
         </div>
       </section>
-      <h2 class="dk-list-h">Lista de cartas</h2>
+      <h2 class="dk-list-h"${MARCA("deck.lista")}>${escapeHtml(tEst("deck.lista"))}</h2>
       ${rows}
-      <p class="dk-foot"><a href="${escapeAttr(appUrl)}">Ver este deck com preços e análise no Sleevu →</a></p>
+      <p class="dk-foot"><a href="${escapeAttr(appUrl)}"${MARCA("deck.rodape")}>${escapeHtml(tEst("deck.rodape"))}</a></p>
     </main>
   </body>
 </html>
@@ -1154,9 +1173,6 @@ async function mapaDasCartasAntigas(pages) {
 // ("Jogos"), e é por ela que o robô chega em cada /games/<jogo>. Na ordem do
 // hub, modernos primeiro e vintage por ano. Jogo sem nenhum set no catálogo
 // (ainda "em breve") fica de fora.
-function milhar(n) {
-  return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-}
 // Sets e cartas de cada /games/<jogo> (o endereço é a chave).
 function setsECartasPorJogo(pages) {
   const porUrl = new Map();
@@ -1177,14 +1193,15 @@ function paginaDosJogos(pages) {
   const porUrl = setsECartasPorJogo(pages);
   const jogos = JOGOS_URL.filter((j) => porUrl.has(j.url));
   const canonical = `${ORIGIN}/games`;
-  const title = "Jogos de cartas colecionáveis: sets e cartas | Sleevu";
+  const title = tEst("jogos.titulo");
   const desc = `Pokémon, Magic, Lorcana, One Piece e mais: ${jogos.length} jogos de cartas colecionáveis, modernos e vintage, com todos os sets e cartas no Sleevu.`;
   const item = (j) => {
     const e = porUrl.get(j.url);
     // Caixa branca atrás do logo, como no hub: vários logos são escuros (One
     // Piece, Gundam) e sumiam no fundo do cartão no tema escuro.
     const logo = j.logo ? `<span class="pj-logo-box"><img class="pj-logo" src="/${escapeAttr(j.logo)}" alt="" loading="lazy" decoding="async"></span>` : "";
-    return `<li><a class="pj-jogo" href="/games/${escapeAttr(j.url)}">${logo}<span class="pj-nome">${escapeHtml(j.nome)}</span><span class="pj-meta">${e.sets} sets · ${milhar(e.cartas)} cartas${j.vintage ? ` · ${escapeHtml(j.vintage)}` : ""}</span></a></li>`;
+    const v = { sets: e.sets, cartas: e.cartas };
+    return `<li><a class="pj-jogo" href="/games/${escapeAttr(j.url)}">${logo}<span class="pj-nome">${escapeHtml(j.nome)}</span><span class="pj-meta"><span${MARCA("jogos.meta", v)}>${escapeHtml(tEst("jogos.meta", v))}</span>${j.vintage ? ` · ${escapeHtml(j.vintage)}` : ""}</span></a></li>`;
   };
   const modernos = jogos.filter((j) => !j.vintage);
   const vintage = jogos.filter((j) => j.vintage);
@@ -1202,11 +1219,11 @@ function paginaDosJogos(pages) {
     }
   };
   return `<!doctype html>
-<html lang="pt-BR" data-idioma-fixo>
+<html lang="pt-BR" data-idioma-fixo data-traduzivel>
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>${escapeHtml(title)}</title>
+    <title${MARCA("jogos.titulo")}>${escapeHtml(title)}</title>
     <meta name="description" content="${escapeAttr(desc)}">
     <link rel="canonical" href="${canonical}">
     <meta property="og:site_name" content="Sleevu">
@@ -1227,6 +1244,7 @@ function paginaDosJogos(pages) {
     <meta name="apple-mobile-web-app-capable" content="yes">
     <script type="application/ld+json">${jsonLdSeguro(jsonLd)}</script>
     <script src="/src/theme.js"></script>
+    ${SCRIPT_ESTATICA}
     <link rel="stylesheet" href="/styles.css">
 ${PR_STYLE}
     <style>
@@ -1241,12 +1259,12 @@ ${PR_STYLE}
     </style>
   </head>
   <body>
-    ${cabecalhoEstatico([["/explore", "Explorar"], ["/collection", "Coleção"]])}
+    ${cabecalhoEstatico([["/explore", tEst("nav.explore"), "nav.explore"], ["/collection", tEst("nav.collection"), "nav.collection"]], tEst("aria.pages"))}
     <main class="pr-wrap">
       <div class="pr-hero">
         <div>
-          <h1>Jogos</h1>
-          <p class="pr-sub">${escapeHtml(`${jogos.length} jogos de cartas colecionáveis, com todos os sets e cartas. Escolha um pra ver a coleção completa.`)}</p>
+          <h1${MARCA("nav.games")}>${escapeHtml(tEst("nav.games"))}</h1>
+          <p class="pr-sub"${MARCA("jogos.sub", { n: jogos.length })}>${escapeHtml(tEst("jogos.sub", { n: jogos.length }))}</p>
         </div>
       </div>
       <ul class="pj-grade">${modernos.map(item).join("")}</ul>
