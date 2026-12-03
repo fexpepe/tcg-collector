@@ -113,6 +113,26 @@ test("catálogo: o Vol. 1 do Naruto sai na ordem da lista oficial da Bandai", ()
   assert.deepEqual(nossa, oficial.filter((n) => nossa.includes(n)));
 });
 
+// A PR忍-1-R é a primeira carta de prêmio do jogo (lista oficial de
+// 02/02/2003) e abre o set de torneio, na frente dos certificados TR- — pedido
+// do Fernando, 2026-12-03. A PR忍-1 comum (sem -R) segue no lugar dela.
+test("Naruto vintage: a PR忍-1-R abre as promos, na frente dos TR-; a PR忍-1 comum não", () => {
+  const { porCarta: ord } = carrega("naruto");
+  const c = (number) => ({ number, vintageLine: "nrtcg" });
+  const lista = [c("PR作-5"), c("TR-2003-A"), c("PR忍-4"), c("PR忍-1"), c("PR忍-1-R"), c("作-1")];
+  assert.deepEqual(numeros(lista.sort(ord)), ["作-1", "PR忍-1-R", "TR-2003-A", "PR忍-1", "PR忍-4", "PR作-5"]);
+});
+
+test("catálogo: o set de torneio do Naruto começa pela PR忍-1-R", () => {
+  const t = ler("data/naruto/cards.js");
+  const cartas = JSON.parse(t.slice(t.indexOf("["), t.lastIndexOf("]") + 1)).filter((c) => c.setId === "nrt-tournament");
+  assert.ok(cartas.length > 20, "o set de torneio do Naruto sumiu do catálogo");
+  const { porCarta: ord } = carrega("naruto");
+  const nums = numeros(cartas.slice().sort(ord));
+  assert.equal(nums[0], "PR忍-1-R");
+  assert.match(nums[1], /^TR-/);
+});
+
 test("catálogo: o Skyridge sai 1–150 e depois H01–H32", () => {
   const cartas = JSON.parse(ler("data/sets/en/ecard3.json"));
   const nums = numeros(cartas.slice().sort(porCarta));

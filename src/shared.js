@@ -10210,6 +10210,8 @@
   //           vem depois, pelo texto.
   //   depois: prefixos que vêm depois de tudo isso (promos e afins), na ordem
   //           dada. Prefixo que não está em lista nenhuma fica no fim.
+  //   abre:   números INTEIROS que vêm na frente do `depois` (carta que abre
+  //           o bloco das promos por ser a primeira da história).
   //   cores:  o campo `color` da carta, na ordem do jogo. Sem cor, no fim.
   //   cor:    quando a cor da ordem não é o `color` (a dual do Gundam War).
   const ORDEM_DOS_TIPOS = [
@@ -10218,8 +10220,12 @@
     // todos os volumes. A fonte de fã do catálogo listava ao contrário. As
     // promos vêm depois, na ordem da página "promo" da mesma lista. TR- são os
     // 任務完遂証明書 (número do Sleevu), na frente das promos no set de torneio.
+    // A PR忍-1-R abre tudo isso (2026-12-03, pedido do Fernando): é a primeira
+    // carta de prêmio do jogo (lista oficial de 02/02/2003, data/vintage/
+    // naruto-torneio.json), então é a primeira do set de torneio em Ordem do
+    // set, Número e Lançamento.
     {
-      jogo: "naruto", linha: "nrtcg", tipos: ["忍-", "騎-", "術-", "作-", "依-"],
+      jogo: "naruto", linha: "nrtcg", tipos: ["忍-", "騎-", "術-", "作-", "依-"], abre: ["PR忍-1-R"],
       depois: ["TR-", "PR忍-", "OP忍-", "CAN-", "PR騎士-", "PR術-", "PR作-", "PR依-", "COIN-", "あたり-"]
     },
     // NARUTO 疾風伝 カードゲーム: os mesmos tipos com 伝, na ordem da fonte, que
@@ -10276,6 +10282,9 @@
     const c = cores ? cores.indexOf(regra.cor ? regra.cor(card) : card.color) : 0;
     const cor = c < 0 ? cores.length : c;
     if (!p) return [cor, -1, 0, "", 0];
+    // `abre`: posição negativa no bloco do `depois`, na frente do primeiro.
+    const a = regra.abre ? regra.abre.indexOf(textoDoNumero(card.number)) : -1;
+    if (a >= 0) return [cor, 1, a - regra.abre.length, "", 0];
     let tipo = -1;
     let tam = -1;
     regra.tipos.forEach((t, i) => { if (t.length > tam && p.startsWith(t)) { tipo = i; tam = t.length; } });
