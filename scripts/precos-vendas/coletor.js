@@ -4,18 +4,19 @@
 // sessão normal de quem coleta. As lojas não têm API aberta pra isso; ler a
 // página como uma pessoa leria, devagar, foi o caminho.
 //
-// Como coletar um set:
-//   1. Troque SLV.cards pela lista do set: [número, nome em inglês, nome em
-//      japonês] de cada carta (sai do data/onepiece/cards.js: number/name/nameJp).
-//      Confira também a regra "outro-set" do classificador: ela descarta as
-//      reimpressões e os sets irmãos do First Stage e muda de set pra set.
+// Como coletar um set (ou vários de uma vez):
+//   1. Gere a lista de cartas com scripts/precos-vendas/lista.mjs (sai um
+//      window.SLV_CARDS = [...] do catálogo) e cole no console ANTES deste
+//      arquivo. Sem ela, o coletor usa a lista do First Stage (o piloto).
+//      Opcional: window.SLV_KEY troca a chave do localStorage, pra uma coleta
+//      nova não misturar com a anterior na mesma loja.
 //   2. Abra uma aba em cada loja e cole este arquivo inteiro no console:
 //        https://130point.com/search          eBay (EUA)
 //        https://auctions.yahoo.co.jp/        Yahoo Leilões (Japão)
 //        https://jp.mercari.com/              Mercari (Japão)
 //      A última linha detecta a loja pelo endereço e começa a rodar.
 //   3. Espere: 25–40 s entre cartas e +60 s a cada 10 (~30 min por loja em 42
-//      cartas). No piloto, nenhuma das três bloqueou nesse ritmo. O timer mora
+//      cartas; ~8 h nas 744 dos outros sets do Hyper Battle). No piloto, nenhuma das três bloqueou nesse ritmo. O timer mora
 //      num Worker pra aba em segundo plano não ser freada pelo navegador.
 //      SLV.progresso() diz onde está; o que já foi buscado fica no localStorage
 //      da loja (chave SLV.KEY), então recarregar e colar de novo RETOMA.
@@ -36,35 +37,88 @@
 // Iene → dólar pelo câmbio fixo SLV.JPY (BCE no dia da coleta).
 (async () => {
   const S = (window.SLV = window.SLV || {});
-  S.cards = [["C01","Luffy","ルフィ"],["C02","Luffy","ルフィ"],["C03","Luffy","ルフィ"],["C04","Luffy","ルフィ"],["C05","Luffy","ルフィの帽子"],["C06","Zoro","ゾロ"],["C07","Zoro","ゾロ"],["C08","Zoro","ゾロ"],["C09","Nami","ナミ"],["C10","Nami","ナミ"],["C11","Nami","ナミ"],["C12","Usopp","ウソップ"],["C13","Usopp","ウソップ"],["C14","Shanks","シャンクス"],["C15","Beckman","ベックマン"],["C16","Kuina","くいな"],["C17","Koby","コビー"],["C18","Rika","リカ"],["C19","Boodle","ブードル"],["C20","Chou","シュシュ"],["C21","Alvida","アルビダ"],["C22","Morgan","モーガン"],["C23","Helmeppo","ヘルメッポ"],["C24","Buggy","バギー"],["C25","Buggy","バギー"],["C26","Buggy","バギー砲"],["C27","Mohji","モージ"],["C28","Richie","リッチー"],["C29","Cabaji","カバジ"],["C30","Lord of the Coast","近海の主"],["C31","Alvida","アルビダ一家"],["C32","Morgan","モーガン部隊"],["C33","Buggy","バギー一味"],["C34","Red Hair","赤髪海賊団"],["S01","Luffy","ルフィ海賊団"],["S02","Luffy","ルフィ"],["S03","Gum","ゴムゴムの実"],["S04","Zoro","ゾロ"],["S05","Nami","ナミ"],["S06","Shanks","シャンクス"],["S07","Morgan","モーガン"],["S08","Buggy","バギー"]];
+  // Lista padrão = First Stage, o piloto ([número, nome EN, nome JP]). A do
+  // lista.mjs (window.SLV_CARDS) troca. Cada carta vira { k: chave do id,
+  // n: número impresso, en, jp, s: família do set, ano: do lançamento }.
+  const PILOTO = [["C01","Luffy","ルフィ"],["C02","Luffy","ルフィ"],["C03","Luffy","ルフィ"],["C04","Luffy","ルフィ"],["C05","Luffy","ルフィの帽子"],["C06","Zoro","ゾロ"],["C07","Zoro","ゾロ"],["C08","Zoro","ゾロ"],["C09","Nami","ナミ"],["C10","Nami","ナミ"],["C11","Nami","ナミ"],["C12","Usopp","ウソップ"],["C13","Usopp","ウソップ"],["C14","Shanks","シャンクス"],["C15","Beckman","ベックマン"],["C16","Kuina","くいな"],["C17","Koby","コビー"],["C18","Rika","リカ"],["C19","Boodle","ブードル"],["C20","Chou","シュシュ"],["C21","Alvida","アルビダ"],["C22","Morgan","モーガン"],["C23","Helmeppo","ヘルメッポ"],["C24","Buggy","バギー"],["C25","Buggy","バギー"],["C26","Buggy","バギー砲"],["C27","Mohji","モージ"],["C28","Richie","リッチー"],["C29","Cabaji","カバジ"],["C30","Lord of the Coast","近海の主"],["C31","Alvida","アルビダ一家"],["C32","Morgan","モーガン部隊"],["C33","Buggy","バギー一味"],["C34","Red Hair","赤髪海賊団"],["S01","Luffy","ルフィ海賊団"],["S02","Luffy","ルフィ"],["S03","Gum","ゴムゴムの実"],["S04","Zoro","ゾロ"],["S05","Nami","ナミ"],["S06","Shanks","シャンクス"],["S07","Morgan","モーガン"],["S08","Buggy","バギー"]];
+  S.cards = (window.SLV_CARDS || PILOTO.map(([n, en, jp]) => [n, n, en, jp, "st1", 1999])).map(([k, n, en, jp, s, ano]) => ({ k, n, en, jp, s, ano }));
+  // Mesmo número em duas cartas do MESMO set: o título só serve se disser o
+  // nome (o lista.mjs já tira as que nem nome japonês têm).
+  S.irmas = {};
+  for (const c of S.cards) (S.irmas[c.s + "|" + c.n] = S.irmas[c.s + "|" + c.n] || []).push(c);
   S.JPY = 160.35;
-  S.KEY = "slv-hb1";
+  S.KEY = window.SLV_KEY || "slv-hb1";
   S.BUSCA_EN = "hyper battle ";
   S.BUSCA_JP = "ハイパーバトル ";
 
   S.N = (s) => (s || "").normalize("NFKC").toUpperCase();
-  S.pad = (n) => n[0] + String(parseInt(n.slice(1), 10)).padStart(2, "0");
-  S.alvo = (n) => new RegExp("(?<![A-Z0-9-])" + n[0] + "[-.]?0*" + parseInt(n.slice(1), 10) + "(?![0-9])");
-  S.nums = (t) => [...t.matchAll(/(?<![A-Z0-9-])([CSH])[-.]?0*(\d{1,3})(?![0-9])/g)].map((m) => m[1] + String(+m[2]).padStart(2, "0"));
+  // Número = prefixo + dígitos: C (personagem), S (especial), H (habilidade),
+  // FP (campo). "C-05", "C5" e "C05" são o mesmo número.
+  S.parte = (n) => { const m = /^([A-Z]+)(\d+)$/.exec(n); return [m[1], +m[2]]; };
+  S.pad = (n) => { const [p, d] = S.parte(n); return p + String(d).padStart(2, "0"); };
+  S.alvo = (n) => { const [p, d] = S.parte(n); return new RegExp("(?<![A-Z0-9-])" + p + "[-.]?0*" + d + "(?![0-9])"); };
+  S.nums = (t) => [...t.matchAll(/(?<![A-Z0-9-])(FP|[CSH])[-.]?0*(\d{1,3})(?![0-9])/g)].map((m) => m[1] + String(+m[2]).padStart(2, "0"));
+
+  // O anúncio cita OUTRO set que não o da carta? Os números do Hyper Battle
+  // seguem corridos entre os sets, então isso pega reimpressão (Treasure Pack,
+  // o Grand Box DX repetindo números da Grand Line Compilation 1 e do Grand
+  // Box 4) e anúncio com o set trocado. Etiquetas: st1…st7 (Nth Stage),
+  // gb1…gb5 e gbdx (Grand Box), glc1…glc3 (Grand Line Compilation).
+  S.outroSet = (t, c) => {
+    if (/TREASURE|トレジャー/.test(t)) return true;
+    const fam = c.s.replace(/\d+$|dx$/, ""), num = c.s === "gbdx" ? "dx" : +c.s.replace(/\D/g, "");
+    const gb = /GRAND ?BOX|グランドボックス/.test(t);
+    const glc = /COMPILATION|コンピ/.test(t);
+    const dx = /(?<![A-Z])DX(?![A-Z])|DELUXE|デラックス/.test(t);
+    const st = new Set([...t.matchAll(/(?<![0-9A-Z])([1-7])(?:ST|ND|RD|TH)(?![A-Z])/g)].map((m) => +m[1]));
+    for (const m of t.matchAll(/(?<![0-9])([1-7])弾/g)) st.add(+m[1]);
+    if (/\bSECOND\b|セカンド/.test(t)) st.add(2);
+    if (/\bTHIRD\b|サード/.test(t)) st.add(3);
+    if ((num === "dx") !== dx) return true;
+    if (fam === "st") return gb || glc || [...st].some((x) => x !== num);
+    // Grand Box e Compilation: "第2弾"/"2nd" podem ser o número da própria
+    // caixa; só "STAGE" com ordinal aponta pra um Nth Stage.
+    if (/STAGE|ステージ/.test(t) && st.size) return true;
+    const vol = (re) => { const m = t.match(re); return m ? +m[1] : null; };
+    if (fam === "gb") {
+      if (glc) return true;
+      const v = vol(/(?:GRAND ?BOX|グランドボックス)\s*(?:VOL\.?\s*|第\s*)?([1-5])(?![0-9])/);
+      return num !== "dx" && v !== null && v !== num;
+    }
+    if (fam === "glc") {
+      if (gb) return true;
+      const v = vol(/(?:COMPILATION|コンピレーション|コンピ)\s*(?:VOL\.?\s*|第\s*)?([1-3])(?![0-9])/);
+      return v !== null && v !== num;
+    }
+    return false;
+  };
 
   // Classifica um anúncio pelo título. b: "r" = avulsa (entra no preço), "e" =
   // versão com erro de impressão (à parte), "g" = graduada (g = empresa+nota),
   // "x" = descartada (w = motivo). A ordem importa: cada regra veio de um falso
   // positivo do piloto ("1ST EVER SET" virava lote; "S05 Card" virava 5 cartas;
   // reimpressão do Treasure Pack 2001 sem o nome do pack).
-  S.classifica = (titulo, n, en, jp) => {
+  S.classifica = (titulo, c) => {
     const t = S.N(titulo);
-    if (!S.alvo(n).test(t)) return { b: "x", w: "sem-numero" };
+    if (!S.alvo(c.n).test(t)) return { b: "x", w: "sem-numero" };
     const op = /ONE ?PIECE|ワンピース/.test(t);
     if (!op && /HUNTER|ハンター|DRAGON ?BALL|ドラゴンボール|NARUTO|ナルト|DIGIMON|デジモン|POKEMON|ポケモン|遊戯王|幽遊白書|YU ?YU/.test(t)) return { b: "x", w: "outro-jogo" };
-    const nome = t.includes(S.N(jp)) || t.includes(S.N(en.split(" ")[0]));
+    // Nome vazio não conta como achado ("".includes vale sempre).
+    const nome = (c.jp && t.includes(S.N(c.jp))) || (c.en && t.includes(S.N(c.en.split(/[\s']/)[0])));
     if (!op && !nome) return { b: "x", w: "sem-one-piece" };
     if (!/HYPER ?BATTLE|ハイパーバトル|CARDDASS|カードダス/.test(t) && !(op && nome)) return { b: "x", w: "sem-hyper-battle" };
-    if ([...new Set(S.nums(t))].some((x) => x !== S.pad(n))) return { b: "x", w: "varios-numeros" };
+    if ([...new Set(S.nums(t))].some((x) => x !== S.pad(c.n))) return { b: "x", w: "varios-numeros" };
+    const irmas = S.irmas[c.s + "|" + c.n] || [];
+    if (irmas.length > 1) {
+      const meu = S.N(c.jp);
+      if (!t.includes(meu) || irmas.some((o) => o !== c && S.N(o.jp).length > meu.length && t.includes(S.N(o.jp)))) return { b: "x", w: "mesmo-numero" };
+    }
     const q = t.match(/(?<![A-Z0-9])(\d+)\s*(枚|点|CARDS?\b|PCS\b)/);
     if (/\bLOTS?\b|SET OF|COMPLETE SET|FULL SET|BUNDLE|まとめ|セット|コンプ|全種/.test(t) || (q && +q[1] >= 2 && +q[1] < 1900)) return { b: "x", w: "lote" };
-    if (/2ND|3RD|[4-7]TH|SECOND|THIRD|GRAND ?BOX|COMPILATION|TREASURE|グランドボックス|コンピ|トレジャー|セカンド|サード|[2-7]弾/.test(t)) return { b: "x", w: "outro-set" };
-    if (/(?<![0-9])200[0-2](?![0-9円])/.test(t) && !/1999/.test(t)) return { b: "x", w: "ano-diferente" };
+    if (S.outroSet(t, c)) return { b: "x", w: "outro-set" };
+    // Ano no título que não é o do set = reimpressão (ou set trocado).
+    const anos = [...t.matchAll(/(?<![0-9])(199[89]|200[0-6])(?![0-9円])/g)].map((m) => +m[1]);
+    if (anos.length && c.ano && !anos.includes(c.ano)) return { b: "x", w: "ano-diferente" };
     if (/PROXY|REPRINT|FAKE|REPLICA|オリカ|レプリカ|CUSTOM|複製/.test(t)) return { b: "x", w: "replica" };
     const g = t.match(/(PSA|BGS|CGC|SGC|TAG|ARS|AGS|BECKETT)\s*-?\s*(10|[1-9](?:\.5)?)(?![0-9])/);
     if (g) return { b: "g", g: (g[1] === "BECKETT" ? "BGS" : g[1]) + g[2] };
@@ -90,48 +144,65 @@
   // Guarda as linhas CRUAS (data, US$, título, id) e classifica só na
   // exportação: mudar o classificador não exige buscar de novo.
   S.db = () => { try { return JSON.parse(localStorage.getItem(S.KEY)) || { cartas: {} }; } catch (e) { return { cartas: {} }; } };
+  // Coleta longa (744 cartas ≈ 8 h por loja) roda sem ninguém olhando: um
+  // bloqueio ou erro PAUSA 10 min e tenta a mesma carta de novo; só a 3ª
+  // falha seguida para. 12 buscas vazias seguidas também param (bloqueio
+  // calado) — as vazias ficam gravadas; apague-as do localStorage pra refazer.
   S.roda = async (fonte, busca, lista) => {
     S.estado = "rodando"; S.parar = false;
     let zeros = 0, i = 0;
-    for (const [n] of S.cards) {
-      if (lista && !lista.includes(n)) continue;
+    for (const c of S.cards) {
+      const k = c.k;
+      if (lista && !lista.includes(k)) continue;
       if (S.parar) { S.estado = "parado"; return; }
       let db = S.db();
-      if (db.cartas[n]) continue;
-      let rows;
-      try { rows = await busca(n); } catch (e) { S.estado = "erro em " + n + ": " + e.message; return; }
-      if (rows === null) { S.estado = "bloqueio em " + n; return; }
-      zeros = rows.length ? 0 : zeros + 1;
-      if (zeros >= 6) { S.estado = "6 vazias seguidas em " + n; return; }
+      if (db.cartas[k]) continue;
+      // Número repetido (Grand Box DX × Compilation 1): mesma busca, reaproveita.
+      const igual = Object.values(db.cartas).find((v) => v.q === c.n);
+      let rows = igual ? null : undefined;
+      for (let tent = 1; !igual && rows === undefined; tent++) {
+        let r, motivo;
+        try { r = await busca(c.n); if (r === null) motivo = "bloqueio"; } catch (e) { motivo = "erro: " + e.message; }
+        if (!motivo) { rows = r; break; }
+        if (tent >= 3) { S.estado = motivo + " em " + k + " (3 tentativas)"; return; }
+        S.estado = "pausa 10 min (" + motivo + " em " + k + ", tentativa " + tent + ")";
+        await S.sleep(600000);
+        if (S.parar) { S.estado = "parado"; return; }
+        S.estado = "rodando";
+      }
       db = S.db();
       db.fonte = fonte;
-      db.cartas[n] = { rows: rows.filter((v) => v.usd > 0 && v.ms > 0).map((v) => [v.ms, Math.round(v.usd * 100) / 100, (v.t || "").slice(0, 120), v.id]) };
+      db.cartas[k] = igual ? { q: c.n, rows: igual.rows } : { q: c.n, rows: rows.filter((v) => v.usd > 0 && v.ms > 0).map((v) => [v.ms, Math.round(v.usd * 100) / 100, (v.t || "").slice(0, 120), v.id]) };
       db.at = Date.now();
       localStorage.setItem(S.KEY, JSON.stringify(db));
-      S.ultima = n; i++;
+      S.ultima = k;
+      if (igual) continue;
+      zeros = rows.length ? 0 : zeros + 1;
+      if (zeros >= 12) { S.estado = "12 vazias seguidas até " + k; return; }
+      i++;
       await S.sleep(25000 + Math.random() * 15000 + (i % 10 === 0 ? 60000 : 0));
     }
     S.estado = "fim";
   };
-  S.progresso = () => (S.estado || "-") + " | feitas " + Object.keys(S.db().cartas).length + "/" + S.cards.length + " | última " + S.ultima + " | worker " + !!S.w;
+  S.progresso = () => (S.estado || "-") + " | feitas " + Object.keys(S.db().cartas).filter((n) => S.cards.some((x) => x.k === n)).length + "/" + S.cards.length + " | última " + S.ultima + " | worker " + !!S.w;
 
-  S.analisa = (n) => {
-    const c = S.db().cartas[n];
-    const card = S.cards.find((x) => x[0] === n);
+  S.analisa = (chave) => {
+    const c = S.db().cartas[chave];
+    const card = S.cards.find((x) => x.k === chave);
     const k = [], x = {};
     for (const [ms, usd, t, id] of c.rows) {
-      const cl = S.classifica(t, n, card[1], card[2]);
+      const cl = S.classifica(t, card);
       if (cl.b === "x") { x[cl.w] = (x[cl.w] || 0) + 1; continue; }
       k.push([Math.round((Date.now() - ms) / 864e5), usd, cl.b === "g" ? cl.g : cl.b, t, id]);
     }
     return { n: c.rows.length, k, x };
   };
   S.fmt = (v) => (v < 20 ? v.toFixed(1) : String(Math.round(v)));
-  // Uma linha por carta: C04|n151|r=dias:US$,...|e=n:med:mín:máx|g=PSA10:n:med,...|x=motivo:n,...
+  // Uma linha por carta (chave = id sem o prefixo): C04|n151|r=dias:US$,...|e=n:med:mín:máx|g=PSA10:n:med,...|x=motivo:n,...
   // r = até 40 avulsas do último ano, as mais recentes primeiro.
   S.exporta = () => {
     const med = (xs) => { const s = [...xs].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
-    return Object.keys(S.db().cartas).map((n) => {
+    return Object.keys(S.db().cartas).filter((n) => S.cards.some((x) => x.k === n)).map((n) => {
       const c = S.analisa(n);
       const k = c.k.filter((v) => v[0] <= 365).sort((a, b) => a[0] - b[0]);
       const r = k.filter((v) => v[2] === "r").slice(0, 40).map((v) => v[0] + ":" + S.fmt(v[1])).join(",");
@@ -210,7 +281,10 @@
         const tx = (fr.contentDocument && fr.contentDocument.body && fr.contentDocument.body.innerText) || "";
         if (!its && k > 8 && /見つかりません|ありません/.test(tx)) its = [];
       }
-      return (its || []).filter((i) => /SOLD_OUT|TRADING/.test(i.status)).map((i) => ({ t: i.name, usd: (+i.price) / S.JPY, ms: (+i.updated) * 1000, id: i.id }));
+      // Nem item nem "não encontrado": página não carregou ou bloqueou (o
+      // S.roda pausa e tenta de novo).
+      if (its === null) return null;
+      return its.filter((i) => /SOLD_OUT|TRADING/.test(i.status)).map((i) => ({ t: i.name, usd: (+i.price) / S.JPY, ms: (+i.updated) * 1000, id: i.id }));
     }
   };
 
