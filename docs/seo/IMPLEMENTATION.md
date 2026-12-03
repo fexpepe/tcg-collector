@@ -16,7 +16,7 @@ são os dele.
 | F0 · SEO-001 inventário | **feito** (com partes BLOQUEADAS) | AUDIT + URL_INVENTORY na PR #412. GSC, Bing, CWV e conta de teste dependem do dono. |
 | F1 · SEO-010 estados falsos no HTML (OBS-01 a 04) | **feito, no ar** | PR #412 (conferida em produção, ver QA_REPORT). Ver "Arquivos mexidos". |
 | F1 · SEO-023 h1 e trilha das linhas vintage | **feito, no ar** | PR #412. |
-| Inglês como idioma principal (ADR-6), passo 1: tradução completa no cliente | **feito** | PR "Idiomas, passo 1". Ver [docs/IDIOMAS.md](../IDIOMAS.md). |
+| Inglês como idioma principal (ADR-6), passo 1: tradução completa no cliente | **feito** | PR #413. Ver [docs/IDIOMAS.md](../IDIOMAS.md). |
 | ADR-6, passo 2: piloto NDC + GCD em inglês na raiz, 301 dos `-en`, "Lista completa" | pendente (**próximo**) | Ver "Próximo passo recomendado". Depois, 1 a 2 semanas de GSC antes do passo 3. |
 | ADR-6, passo 3: o resto do `/games` | pendente | Em lotes, depois do piloto. |
 | ADR-6, passo 4: páginas fixas, `/en/` → `/`, robots, `llms.txt`, sitemap, docs/SEO.md | pendente | Os 47 HTML em inglês, com o `check.mjs` comparando com o en. A versão legal de Termos/Privacidade é **decisão do dono** nesse passo. |

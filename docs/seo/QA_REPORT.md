@@ -4,7 +4,7 @@ Cada rodada entra no topo, com data, o que foi rodado, o resultado e o que
 **não** foi rodado. Gate que não rodou por falta de acesso fica BLOQUEADO,
 nunca PASS (seção 10 do plano).
 
-## 2026-12-03 · ADR-6, passo 1: tradução completa no cliente (PR "Idiomas, passo 1")
+## 2026-12-03 · ADR-6, passo 1: tradução completa no cliente (PR #413)
 
 Sem mudança de URL, canonical, hreflang, sitemap ou robots. O que muda é o que
 **gente** lê em en/es nas páginas estáticas e nas Novidades, e a ordem de
@@ -14,7 +14,7 @@ fallback (idioma → en → pt). Ver [docs/IDIOMAS.md](../IDIOMAS.md).
 
 | Comando | Resultado |
 |---|---|
-| `node --test tests/*.test.mjs` | ver a seção "Resultado final" da PR (rodada depois de limpar os arquivos gerados pelo prerender local) |
+| `node --test tests/*.test.mjs` | **2426/2426 pass**, 0 fail. Rodado com a árvore limpa: com o que o prerender local gera na raiz (`sitemap-*.xml`, `games.html`…), o `headers-link` reprova por arquivo que só existe no deploy. |
 | `node scripts/check.mjs` | "tudo certo" |
 | `node scripts/check-mobile.mjs` | "guardas no lugar" |
 | `node scripts/split-i18n.mjs` (simulação) | Mesmos bytes de antes nos 39 arquivos: o preenchimento com o inglês é no-op hoje. |
