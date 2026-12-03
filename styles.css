@@ -9287,12 +9287,14 @@ html[data-collector-mode] .hb-worth .collector-badge { font-size: 28px; font-wei
    No topo da tela de um jogo que acabou, no lugar do destaque do "Último
    set": logo no mesmo chip claro do destaque, nome oficial e o original, o
    resumo e a ficha; embaixo, a história (à esquerda) e a linha do tempo. A
-   borda desenha o bloco em pt no HTML; o app.js o redesenha no idioma da
-   pessoa. Até lá, quem lê em outro idioma não vê o pt piscar (o espaço fica
+   borda desenha o bloco no idioma da página (pt, ou en nos jogos com o
+   endereço em inglês, 2026-12-03); o app.js o redesenha no idioma da pessoa.
+   Até lá, quem lê em outro idioma não vê o da página piscar (o espaço fica
    guardado, sem pulo). */
 .sx-sobre { display: grid; gap: 12px; margin: 2px 0 18px; }
 .sx-sobre[hidden] { display: none; }
-html:not([lang^="pt"]) .sx-sobre[data-idioma="pt"] { visibility: hidden; }
+html:not([lang^="pt"]) .sx-sobre[data-idioma="pt"],
+html:not([lang^="en"]) .sx-sobre[data-idioma="en"] { visibility: hidden; }
 .sx-sobre-topo {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
   min-height: 236px; background: var(--panel); border: 1px solid var(--line);

@@ -11,6 +11,7 @@
 // chegue pra OUTRO endereço, o detail.js vê que não bate e acha a rota sozinho.
 import { escapeAttr } from "./pagina-carta.js";
 import { jsonLdSeguro } from "./json-ld.js";
+import { traduzCasca } from "./casca-en.js";
 
 // O que entra no <head> além do que a casca já tem. Pura (o HTMLRewriter não
 // roda em node; tests/games-rota.test.mjs testa daqui).
@@ -48,15 +49,19 @@ const remove = { element(el) { el.remove(); } };
 // tradução do cliente trocava o texto do set por "Detalhe"/"Carregando".
 const texto = (valor) => ({ element(el) { el.removeAttribute("data-i18n"); el.setInnerContent(valor, { html: false }); } });
 
-// Os títulos em inglês e espanhol, nos atributos do <title> (2026-11-22). O
-// <title> da borda é o português (é o que o robô do Google lê, e ele roda o JS
-// em português) e o cliente nunca o traduzia: quem lê em inglês ou espanhol via
-// o título da aba em português. O data-i18n NÃO volta pro <title> (indexaria o
-// genérico "Sets - Sleevu"); o cliente só troca o document.title pelo atributo
-// do idioma quando o idioma não é o português. Sem título no idioma, sem
-// atributo (a página da carta, por exemplo, não tem idioma).
+// Os títulos nos OUTROS idiomas, nos atributos do <title> (2026-11-22). O
+// <title> da borda é o do idioma da página (é o que o robô do Google lê, e ele
+// roda o JS nesse idioma) e o cliente nunca o traduzia: quem lia em outro
+// idioma via o título da aba no da página. O data-i18n NÃO volta pro <title>
+// (indexaria o genérico "Sets - Sleevu"); o cliente troca o document.title
+// pelo atributo do idioma de quem lê, quando ele existe (src/app.js e
+// src/detail.js). Na página em português vão o inglês e o espanhol; nos jogos
+// com o endereço em inglês (JOGOS_RAIZ_EN, 2026-12-03), o português e o
+// espanhol. Sem título no idioma, sem atributo (a página da carta, por
+// exemplo, não tem idioma).
 export function atributosDoTitulo(pecas) {
   const attrs = [];
+  if (pecas.tituloPt) attrs.push(["data-titulo-pt", pecas.tituloPt]);
   if (pecas.tituloEn) attrs.push(["data-titulo-en", pecas.tituloEn]);
   if (pecas.tituloEs) attrs.push(["data-titulo-es", pecas.tituloEs]);
   return attrs;
@@ -68,11 +73,18 @@ export const tituloDaTela = (pecas) => ({ element(el) {
 } });
 
 // Resposta da casca -> resposta decorada (streaming).
-export function decoraApp(casca, pecas, rota) {
+// `pecas.lang` (2026-12-03): "en" nos jogos com o endereço em inglês
+// (JOGOS_RAIZ_EN). O <html lang> e o texto de interface da casca vão em inglês
+// (casca-en.js, com a tabela `textosEn`); sem ele, a casca fica como é.
+export function decoraApp(casca, pecas, rota, textosEn = null) {
+  const emIngles = pecas.lang === "en" && textosEn;
   let rw = new HTMLRewriter()
     // O CSS esconde o cabeçalho de texto das páginas de SET antes do 1º paint
     // (html[data-detail]); o game.js carimba o mesmo, isto só adianta.
-    .on("html", { element(el) { el.setAttribute("data-detail", "set"); } })
+    .on("html", { element(el) {
+      el.setAttribute("data-detail", "set");
+      if (emIngles) el.setAttribute("lang", "en");
+    } })
     .on("title", tituloDaTela(pecas))
     .on('meta[name="description"]', conteudo(pecas.desc))
     // A casca é noindex (em /detail?type=set a indexável é esta); aqui é ela.
@@ -100,5 +112,7 @@ export function decoraApp(casca, pecas, rota) {
       .on('meta[property="og:image:width"]', remove)
       .on('meta[property="og:image:height"]', remove);
   }
+  // Por último: o <title> e o h1 acima já tiraram o data-i18n deles.
+  if (emIngles) rw = traduzCasca(rw, textosEn, rota && rota.nomeDoJogo);
   return rw.transform(casca);
 }

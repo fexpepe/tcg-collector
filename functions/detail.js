@@ -17,7 +17,8 @@
 // Qualquer erro cai no asset original — a página do app não pode depender disto.
 //
 // O mapa set -> página estática vem do build (prerender-catalog.mjs escreve
-// data/set-pages/<jogo>.json): [caminho, nome, imagem, nº de cartas, lançamento],
+// data/set-pages/<jogo>.json): [caminho, nome, imagem, nº de cartas, lançamento,
+// total impresso (desde 2026-12-03)],
 // com o caminho em /games/ ("star-wars-unlimited/spark-of-rebellion") desde
 // 2026-09-30; antes era o slug do diretório plano /set/.
 //
@@ -39,6 +40,7 @@ import { buscaPagina, comVitrine } from "./_vitrine-csp.js";
 import { JOGOS_URL, urlDoSet } from "./_lib/jogos.js";
 import { jsonDoSite, redireciona } from "./_lib/borda.js";
 import { slugsDasCartas, cartasDoSet } from "./_lib/slug-carta.js";
+import { listaCompleta } from "./_lib/pagina-set.js";
 
 const ORIGIN = "https://sleevu.app";
 
@@ -72,16 +74,19 @@ export function metaDoSet(mapa, setId, nome) {
   let linha = id && Object.prototype.hasOwnProperty.call(mapa, id) ? mapa[id] : null;
   if (!linha && nome) linha = Object.values(mapa).find((l) => l[1] === String(nome)) || null;
   if (!Array.isArray(linha)) return null;
-  const [slug, setNome, imagem, total, lancamento] = linha;
+  // `impresso`: o total impresso do set (0 sem ele; ausente nos mapas de antes
+  // de 2026-12-03). Só com ele a lista é "completa" (listaCompleta).
+  const [slug, setNome, imagem, total, lancamento, impresso] = linha;
   if (!slug || !setNome) return null;
   const quando = dataBR(lancamento);
+  const quais = listaCompleta(total, impresso) ? `Lista completa das ${total} cartas` : `As ${total} cartas catalogadas`;
   return {
     slug,
     setNome,
     imagem: imagem || "",
     canonical: `${ORIGIN}/games/${slug}`,
     titulo: `${setNome} — lista de cartas | Sleevu`,
-    desc: `Lista completa das ${total} cartas do set ${setNome}${quando ? `, lançado em ${quando}` : ""}. Veja imagens, números e raridades e marque a sua coleção no Sleevu.`
+    desc: `${quais} do set ${setNome}${quando ? `, lançado em ${quando}` : ""}. Veja imagens, números e raridades e marque a sua coleção no Sleevu.`
   };
 }
 

@@ -21,13 +21,14 @@ import { metaDoSet } from "../functions/detail.js";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
 
-// [caminho, nome, imagem, nº de cartas, lançamento] — o formato que o
-// prerender-catalog.mjs escreve em data/set-pages/<jogo>.json, com o caminho
-// dentro de /games/.
+// [caminho, nome, imagem, nº de cartas, lançamento, total impresso] — o
+// formato que o prerender-catalog.mjs escreve em data/set-pages/<jogo>.json,
+// com o caminho dentro de /games/. O total impresso entrou em 2026-12-03; o
+// cel30cc fica sem ele, como os mapas de antes.
 const MAPA = {
-  cel30: ["pokemon/30th-celebration", "30th Celebration", "https://sleevu.app/data/set-logos/en/cel30.webp", 154, "2026-09-16"],
+  cel30: ["pokemon/30th-celebration", "30th Celebration", "https://sleevu.app/data/set-logos/en/cel30.webp", 154, "2026-09-16", 154],
   cel30cc: ["pokemon/30th-celebration-classic-collection", "30th Celebration Classic Collection", "", 30, ""],
-  base1: ["pokemon/base-set", "Base Set", "https://exemplo/logo.png", 102, "1999-01-09"]
+  base1: ["pokemon/base-set", "Base Set", "https://exemplo/logo.png", 100, "1999-01-09", 102]
 };
 
 test("acha o set pelo setId e monta canonical, título e descrição", () => {
@@ -37,6 +38,14 @@ test("acha o set pelo setId e monta canonical, título e descrição", () => {
   assert.match(m.desc, /154 cartas/);
   assert.match(m.desc, /16 de setembro de 2026/);
   assert.equal(m.imagem, "https://sleevu.app/data/set-logos/en/cel30.webp");
+});
+
+// "Lista completa" só quando o catálogo tem o total impresso (2026-12-03):
+// com menos cartas, ou sem o total, a prévia diz quantas estão catalogadas.
+test("a prévia só diz \"lista completa\" quando o set está completo", () => {
+  assert.match(metaDoSet(MAPA, "cel30", "").desc, /^Lista completa das 154 cartas do set 30th Celebration/);
+  assert.match(metaDoSet(MAPA, "base1", "").desc, /^As 100 cartas catalogadas do set Base Set/);
+  assert.match(metaDoSet(MAPA, "cel30cc", "").desc, /^As 30 cartas catalogadas do set/, "sem o total impresso, nada de \"completa\"");
 });
 
 test("sem setId, acha pelo nome exato", () => {
@@ -83,10 +92,11 @@ test("mapa gerado (se existir) casa com o formato esperado", () => {
   assert.ok(ids.length > 0, "mapa vazio");
   for (const id of ids.slice(0, 20)) {
     const linha = mapa[id];
-    assert.ok(Array.isArray(linha) && linha.length === 5, `linha fora do formato em ${id}`);
+    assert.ok(Array.isArray(linha) && linha.length === 6, `linha fora do formato em ${id}`);
     assert.equal(typeof linha[0], "string");
     assert.equal(typeof linha[1], "string");
     assert.equal(typeof linha[3], "number");
+    assert.equal(typeof linha[5], "number", "o total impresso (0 sem ele)");
   }
   const m = metaDoSet(mapa, ids[0], "");
   assert.ok(m && m.canonical.startsWith("https://sleevu.app/games/"), m && m.canonical);

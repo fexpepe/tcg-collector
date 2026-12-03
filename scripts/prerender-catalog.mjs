@@ -32,7 +32,7 @@ import { montaSitemaps, enderecosDoPost, paresDaHome } from "./lib/sitemap.mjs";
 import { CAMINHO_EN } from "../functions/_lib/home-en.js";
 // Endereço de cada jogo (/games/<url>) e o nome de cada carta no endereço:
 // moram em functions/_lib porque a borda usa a mesma régua (ver lá).
-import { JOGOS_URL, jogoDaUrl } from "../functions/_lib/jogos.js";
+import { JOGOS_URL, jogoDaUrl, idiomaDoJogo } from "../functions/_lib/jogos.js";
 import { slugify } from "../functions/_lib/slug-carta.js";
 import { fatiaDoLegado } from "../functions/_lib/borda.js";
 // De-para dos sets renomeados (endereço antigo -> setId), ver o módulo.
@@ -343,9 +343,12 @@ function setPageHtml(page, canonical, otherSets, lang) {
   // ranking de cartas top precisa de cada impressão, que tem página própria.
   const cards = cardsForLang(page.cards, isEn ? "en" : "pt");
   const total = rep.setTotal || cards.length;
+  // O total IMPRESSO, 0 quando o catálogo não o tem: é o que decide se a lista
+  // é "completa" e se há "N cartas oficiais" pra dizer (ver listaCompleta).
+  const impresso = Number(rep.setTotal) || 0;
   const dateHuman = L.fmtDate(rep.setReleaseDate);
   const title = L.title(nomeDoSetNoTitulo(name, rep, jogoDaUrl(page.url)), gameLabel);
-  const desc = L.desc(cards.length, name, gameLabel, dateHuman);
+  const desc = L.desc(cards.length, name, gameLabel, dateHuman, impresso);
   const ogImage = imagemDePrevia(rep.setLogo) || `${ORIGIN}/og-image.png`;
   const baseDoJogo = `/games/${page.url}`;
   const baseDoSet = `${baseDoJogo}/${page.slug}`;
@@ -482,7 +485,7 @@ ${PR_STYLE}
         <div class="pr-hero-art">${logoHtml}</div>
         <div>
           <h1>${escapeHtml(name)}</h1>
-          <p class="pr-sub">${escapeHtml(L.sub(gameLabel, total, dateHuman, cards.length))}</p>
+          <p class="pr-sub">${escapeHtml(L.sub(gameLabel, impresso, dateHuman, cards.length))}</p>
           <a class="pr-cta" href="${escapeAttr(appUrl)}">${escapeHtml(L.cta)}</a>
         </div>
       </div>
@@ -667,7 +670,9 @@ function buildSitemaps(setPages, deckPages, artistPages, blogPosts) {
       .flatMap((p) => (p === "/" ? paresDaHome(ORIGIN, CAMINHO_EN) : [ORIGIN + p]))],
     ["sitemap-games.xml", jogos.map((url) => `${ORIGIN}/games/${url}`)],
     ["sitemap-sets.xml", setPages.map((s) => `${ORIGIN}/games/${s.url}/${s.slug}`)],
-    ["sitemap-sets-en.xml", setPages.map((s) => `${ORIGIN}/games/${s.url}/${s.slug}-en`)],
+    // Sem os jogos com o endereço da raiz em inglês (JOGOS_RAIZ_EN): neles o
+    // -en é 301 pra raiz, e endereço que redireciona não entra no sitemap.
+    ["sitemap-sets-en.xml", setPages.filter((s) => idiomaDoJogo(s.url) !== "en").map((s) => `${ORIGIN}/games/${s.url}/${s.slug}-en`)],
     ...gruposDeCartas,
     ["sitemap-artists.xml", (artistPages || []).map((a) => `${ORIGIN}/artist/${a.slug}`)],
     ["sitemap-decks.xml", (deckPages || []).map((d) => `${ORIGIN}/deck/${d.slug}`)],
@@ -1024,7 +1029,9 @@ function escreveMapaDeSets(pages) {
     const data = page.rep.setReleaseDate || "";
     // Nº de cartas como a página do set conta (uma por número, ver
     // cardsForLang): o page.cards junta as edições, e o "151" anunciava 415.
-    const linha = [`${page.url}/${page.slug}`, page.name, img, cardsForLang(page.cards, "pt").length, data];
+    // Por último, o total IMPRESSO (0 sem ele, 2026-12-03): é o que diz se a
+    // lista é completa (listaCompleta, em functions/_lib/pagina-set.js).
+    const linha = [`${page.url}/${page.slug}`, page.name, img, cardsForLang(page.cards, "pt").length, data, Number(page.rep.setTotal) || 0];
     // Uma entrada por setId do grupo: a página junta os chunks do mesmo set
     // (edições/línguas), e o link do app carrega UM desses ids.
     for (const id of new Set(page.cards.map((c) => c.setId).filter(Boolean))) mapa[id] = linha;
@@ -1326,8 +1333,10 @@ async function main() {
     // do set do app, decorada na borda com os mesmos textos (functions/games/
     // e functions/_lib/pagina-set.js). As duas se referenciam via
     // <link rel=alternate>.
+    // Nos jogos com o endereço da raiz em inglês (JOGOS_RAIZ_EN, 2026-12-03),
+    // o -en não existe: a borda responde 301 pra raiz.
     const base = `${ORIGIN}/games/${page.url}/${page.slug}`;
-    writeFileSync(join(dir, `${page.slug}-en.html`), setPageHtml(page, `${base}-en`, others, "en"), "utf8");
+    if (idiomaDoJogo(page.url) !== "en") writeFileSync(join(dir, `${page.slug}-en.html`), setPageHtml(page, `${base}-en`, others, "en"), "utf8");
   }
   writeFileSync("games.html", paginaDosJogos(pages), "utf8");
 

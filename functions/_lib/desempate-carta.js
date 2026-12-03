@@ -32,22 +32,26 @@
 // Sem um fato que as separe, ficam sem rótulo: nada inventado.
 import { cardCode } from "./card-code.js";
 
-// Edição no rótulo, em português (o texto da página é em português). Os
-// outros idiomas separam o endereço ("-jp", "-pt"), mas não o título; zh-cn
-// e zh-tw nem o endereço ("-zh" os dois).
+// Edição no rótulo, no idioma da página: português, ou inglês nos jogos com o
+// endereço em inglês (JOGOS_RAIZ_EN, 2026-12-03). Os outros idiomas separam o
+// endereço ("-jp", "-pt"), mas não o título; zh-cn e zh-tw nem o endereço
+// ("-zh" os dois).
 const EDICAO = {
-  "zh-cn": "chinês simplificado",
-  "zh-tw": "chinês tradicional",
-  "zh-hk": "chinês tradicional",
-  ja: "japonês",
-  ko: "coreano",
-  pt: "português",
-  en: "inglês"
+  "zh-cn": { pt: "chinês simplificado", en: "Simplified Chinese" },
+  "zh-tw": { pt: "chinês tradicional", en: "Traditional Chinese" },
+  ja: { pt: "japonês", en: "Japanese" },
+  ko: { pt: "coreano", en: "Korean" },
+  pt: { pt: "português", en: "Portuguese" },
+  en: { pt: "inglês", en: "English" }
 };
+// A chave da edição (o `language` do catálogo, com zh-cn e zh-tw à parte; o
+// de Hong Kong é o mesmo chinês tradicional de Taiwan, e a mesma edição).
 function edicao(card) {
   const l = String((card && card.language) || "en").toLowerCase();
-  return EDICAO[l] || EDICAO[l.slice(0, 2)] || l;
+  if (l === "zh-hk") return "zh-tw";
+  return EDICAO[l] ? l : EDICAO[l.slice(0, 2)] ? l.slice(0, 2) : l;
 }
+const nomeDaEdicao = (k, lang) => (EDICAO[k] ? EDICAO[k][lang] : k);
 function raridade(card) {
   const r = String((card && card.rarity) || "").trim();
   return r && r !== "None" ? r : "";
@@ -55,18 +59,20 @@ function raridade(card) {
 // Acabamento no rótulo como o colecionador diz: o catálogo guarda "Reverse" e
 // "1st Edition" (as promos chinesas em normal e em reverse holo, a mesma
 // carta do FAB em Normal e em Rainbow Foil).
-const ACABAMENTO = { Reverse: "Reverse Holo", "1st Edition": "1ª Edição" };
-function acabamentos(card) {
-  return Array.isArray(card && card.variants) ? card.variants.filter(Boolean).map((v) => ACABAMENTO[v] || v).join(", ") : "";
+const ACABAMENTO = { pt: { Reverse: "Reverse Holo", "1st Edition": "1ª Edição" }, en: { Reverse: "Reverse Holo" } };
+function acabamentos(card, lang) {
+  const nomes = ACABAMENTO[lang] || ACABAMENTO.pt;
+  return Array.isArray(card && card.variants) ? card.variants.filter(Boolean).map((v) => nomes[v] || v).join(", ") : "";
 }
 // Cor: o Gundam War imprime a mesma carta de Operação ou Comando nas seis
 // cores, com o mesmo nome e o mesmo número ("名も無き兵士 VO-1" em azul,
 // verde, preto…), e cada cor é uma carta. Em português, como o resto da
-// página; cor que a tabela não conhece sai como veio.
+// página; cor que a tabela não conhece sai como veio. Em inglês, como o
+// catálogo guarda.
 const CORES = { Blue: "azul", Green: "verde", Black: "preto", Red: "vermelho", Brown: "marrom", White: "branco", Purple: "roxo", Yellow: "amarelo" };
-function cor(card) {
+function cor(card, lang) {
   const c = String((card && (card.color || card.colorId || card.ink || card.opColor)) || "").trim();
-  return CORES[c] || c;
+  return lang === "en" ? c : CORES[c] || c;
 }
 
 // Dentro da mesma edição, o que pode separar, na ordem em que o colecionador diz.
@@ -86,7 +92,9 @@ const FATOS = [raridade, cor, acabamentos];
 // semEdicao: o rótulo sem a parte da edição, pra quem já diz a edição em
 // outro lugar (a descrição da página fala "da edição em português"; com o
 // rótulo inteiro saía "(português) … da edição em português").
-export function rotuloDoDesempate(card, cartas, { semEdicao = false } = {}) {
+// lang: o idioma da página, "pt" (padrão) ou "en".
+export function rotuloDoDesempate(card, cartas, { semEdicao = false, lang = "pt" } = {}) {
+  const idioma = lang === "en" ? "en" : "pt";
   if (!card) return "";
   const nome = String(card.name || "");
   const codigo = cardCode(card);
@@ -95,11 +103,11 @@ export function rotuloDoDesempate(card, cartas, { semEdicao = false } = {}) {
   if (!iguais.length) return "";
   const minha = edicao(card);
   const mesmaEdicao = iguais.filter((c) => edicao(c) === minha);
-  const rotuloDaEdicao = minha === EDICAO.en || semEdicao ? "" : minha;
+  const rotuloDaEdicao = minha === "en" || semEdicao ? "" : nomeDaEdicao(minha, idioma);
   if (!mesmaEdicao.length) return rotuloDaEdicao;
   for (const fato of FATOS) {
-    const meu = fato(card);
-    if (!meu || !mesmaEdicao.every((c) => fato(c) !== meu)) continue;
+    const meu = fato(card, idioma);
+    if (!meu || !mesmaEdicao.every((c) => fato(c, idioma) !== meu)) continue;
     const outraEdicao = mesmaEdicao.length < iguais.length;
     return rotuloDaEdicao && outraEdicao ? `${rotuloDaEdicao}, ${meu}` : meu;
   }

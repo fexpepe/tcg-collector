@@ -372,12 +372,15 @@
       // deixar a tela muda. Em português e pra robô (que fica no idioma do
       // HTML) nada disto acontece. Em dev também não: lá não há pacote por
       // idioma (I18N é null).
-      // O idioma em que os textos do HTML JÁ vêm: pt, e en na home em inglês
-      // (/en/). Quem lê no idioma do HTML não espera pacote nenhum: segurar o
-      // texto que já está certo atrasaria a página à toa; quem escolheu outro
-      // idioma (pt no /en/, por exemplo) segue o mesmo caminho de quem lê en na
-      // home em português.
-      var htmlEm = document.documentElement.getAttribute("data-idioma-padrao") === "en" ? "en" : "pt";
+      // O idioma em que os textos do HTML JÁ vêm: o do <html lang> que a página
+      // trouxe (doHtml, lido antes de o bloco de cima trocá-lo): pt, e en na
+      // home em inglês (/en/) e nas telas dos jogos com o endereço em inglês
+      // (JOGOS_RAIZ_EN, 2026-12-03; até ali era o data-idioma-padrao, que só
+      // a /en/ tem). Quem lê no idioma do HTML não espera pacote nenhum:
+      // segurar o texto que já está certo atrasaria a página à toa; quem lê
+      // em outro (pt no /en/, por exemplo) segue o mesmo caminho de quem lê
+      // en na home em português.
+      var htmlEm = doHtml || "pt";
       var cedo = uiLang !== htmlEm;
       var faltam = 0;
       var chegou = function () { if (--faltam > 0) return; traduzCedo(); soltaTexto(); };
