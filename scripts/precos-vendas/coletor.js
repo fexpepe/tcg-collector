@@ -147,7 +147,7 @@
   // Coleta longa (744 cartas ≈ 8 h por loja) roda sem ninguém olhando: um
   // bloqueio ou erro PAUSA 10 min e tenta a mesma carta de novo; só a 3ª
   // falha seguida para. 12 buscas vazias seguidas também param (bloqueio
-  // calado) — as vazias ficam gravadas; apague-as do localStorage pra refazer.
+  // calado), a não ser que uma carta que já veio cheia volte cheia de novo.
   S.roda = async (fonte, busca, lista) => {
     S.estado = "rodando"; S.parar = false;
     let zeros = 0, i = 0;
@@ -178,7 +178,16 @@
       S.ultima = k;
       if (igual) continue;
       zeros = rows.length ? 0 : zeros + 1;
-      if (zeros >= 12) { S.estado = "12 vazias seguidas até " + k; return; }
+      // 12 vazias seguidas: bloqueio calado OU set sem venda mesmo (no eBay,
+      // o 3rd Stage tem dezenas de cartas seguidas sem nenhuma). Refaz uma
+      // carta que já veio cheia: voltou cheia de novo, era o set, e segue.
+      if (zeros >= 12) {
+        const cheia = Object.values(S.db().cartas).find((v) => v.rows.length >= 5);
+        await S.sleep(30000);
+        const teste = cheia ? await busca(cheia.q).catch(() => null) : null;
+        if (!teste || !teste.length) { S.estado = "12 vazias seguidas até " + k + " (e a carta de teste também)"; return; }
+        zeros = 0;
+      }
       i++;
       await S.sleep(25000 + Math.random() * 15000 + (i % 10 === 0 ? 60000 : 0));
     }
