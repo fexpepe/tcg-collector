@@ -5,6 +5,11 @@ buscas de IA) e como conferir se entrou. Uma parte mora no código; a outra é
 configuração fora do repositório (Search Console, Bing Webmaster Tools,
 Cloudflare), que só o Fernando consegue mexer.
 
+**Plano de SEO/GEO de 2026-12 (em andamento).** A execução do *SEO & GEO
+Master Plan* (auditoria, status por tarefa, decisões, QA e a política de
+indexação em vigor) mora em [docs/seo/](seo/IMPLEMENTATION.md). Uma sessão
+que for continuar esse trabalho começa pelo `docs/seo/IMPLEMENTATION.md`.
+
 ## Ponto de partida (2026-09-30)
 
 Medido ao vivo no dia em que este registro nasceu:
