@@ -53,7 +53,7 @@ Medido ao vivo no dia em que este registro nasceu:
 | `index.html` | JSON-LD `WebSite` + `Organization`: nome do site, logo, perfis oficiais (`sameAs`); o trio `hreflang` da home (pt-BR `/`, en `/en/`, x-default `/en/`) |
 | `functions/en.js` + `functions/_lib/home-en.js` | a home em inglês em `/en/` (2026-11-28): o mesmo `index.html` com `lang="en"`, título, descrição, Open Graph, canonical, JSON-LD e os textos `data-i18n` já em inglês no HTML. O texto sai do `src/i18n.js` pela tabela `functions/_lib/home-en-textos.js`, gerada por `node scripts/gen-home-en.mjs` (o `tests/home-en.test.mjs` reprova se ela ficar pra trás). O endereço termina em barra de propósito: o rodapé da home só nasce quando o último segmento do caminho é vazio. `/en` leva 301 pra `/en/` |
 | `scripts/indexnow.mjs` + `deploy.yml` | a cada deploy da main, avisa Bing, Yandex, Seznam, Naver e Yep do que entrou e saiu do sitemap |
-| `robots.txt` | o que fica fora: telas pessoais, conta e parâmetros de filtro |
+| `robots.txt` | o que fica fora: ferramentas internas e parâmetros de filtro; pros robôs de treino, também as telas pessoais, a conta, as imagens e os dados. As telas pessoais saem do índice pelo noindex delas (2026-12-04, docs/seo/INDEXATION_POLICY.md) |
 
 | Sitemap | Conteúdo |
 |---|---|
