@@ -197,7 +197,10 @@
         zeros = 0;
       }
       i++;
-      await S.sleep(25000 + Math.random() * 15000 + (i % 10 === 0 ? 60000 : 0));
+      // window.SLV_PAUSA = [mínimo, variação] em ms troca os 25–40 s (no
+      // 130point, depois da verificação do Cloudflare apertar, foi 35–55 s).
+      const [pmin, pvar] = window.SLV_PAUSA || [25000, 15000];
+      await S.sleep(pmin + Math.random() * pvar + (i % 10 === 0 ? 60000 : 0));
     }
     S.estado = "fim";
   };
@@ -274,6 +277,12 @@
     if (!inp) return null;
     espia130();
     const ids = () => [...document.querySelectorAll("a[data-sold-result]")].map((a) => a.dataset.itemId).join("|");
+    const lista = () => [...document.querySelectorAll("a[data-sold-result]")].map((a) => ({ id: a.dataset.itemId, t: a.dataset.itemTitle, p: parseFloat(a.dataset.itemPrice), cur: a.dataset.itemCurrency, end: a.dataset.itemEndtime }));
+    // Depois de recarregar, a página refaz sozinha a última busca, que é a
+    // carta que o coletor vai retomar; repetir a mesma busca não chama a API
+    // e a lista não muda (2026-12-04: o C251 saiu 0 com 3 vendas na tela). A
+    // lista na tela já é dessa busca; vazia, fica 0 sem confirmação.
+    if (inp.value === q) return lista();
     const antes = ids();
     S.api130 = null;
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(inp, q);
@@ -294,7 +303,7 @@
     // (SLV_REFAZ_ZEROS refaz depois).
     if (!mudou) { const r = []; if (api && api.ok) r.ok = true; else if (S.viuApi) return null; return r; }
     await S.sleep(1000);
-    const r = [...document.querySelectorAll("a[data-sold-result]")].map((a) => ({ id: a.dataset.itemId, t: a.dataset.itemTitle, p: parseFloat(a.dataset.itemPrice), cur: a.dataset.itemCurrency, end: a.dataset.itemEndtime }));
+    const r = lista();
     if (api && api.ok) r.ok = true;
     return r;
   };
