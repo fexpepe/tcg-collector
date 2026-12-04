@@ -11,7 +11,8 @@
 // (scripts/precos-vendas/coletor.js, que saiu com a extensão; a última versão
 // está em `git show bc5f00b0:scripts/precos-vendas/coletor.js`), copiados sem
 // mudar uma regra: 200 mil títulos sorteados deram a mesma classificação nos
-// dois, e a exportação as mesmas linhas. A CLI (scripts/precos-vendas.mjs →
+// dois, e a exportação as mesmas linhas. Depois disso só entrou a correção
+// do Grand Box DX que o coletor.js ganhou na #432 (S.numDx). A CLI (scripts/precos-vendas.mjs →
 // lerExportacao) lê esta saída, e a régua do preço mora lá
 // (scripts/lib/precos-vendas.mjs), não aqui.
 (function (raiz) {
@@ -80,6 +81,9 @@
     // nome (o lista.mjs já tira as que nem nome japonês têm).
     S.irmas = {};
     for (const c of S.cards) (S.irmas[c.s + "|" + c.n] = S.irmas[c.s + "|" + c.n] || []).push(c);
+    // Números que o Grand Box DX divide com outro set (C400…, H12, S94, FP31…):
+    // só nesses o "DX" do título decide de qual set é o anúncio.
+    S.numDx = new Set(S.cards.filter((c) => c.s === "gbdx" && S.cards.some((x) => x.n === c.n && x.s !== "gbdx")).map((c) => c.n));
 
     S.N = (s) => (s || "").normalize("NFKC").toUpperCase();
     // Número = prefixo + dígitos: C (personagem), S (especial), H (habilidade),
@@ -104,7 +108,12 @@
       for (const m of t.matchAll(/(?<![0-9])([1-7])弾/g)) st.add(+m[1]);
       if (/\bSECOND\b|セカンド/.test(t)) st.add(2);
       if (/\bTHIRD\b|サード/.test(t)) st.add(3);
-      if ((num === "dx") !== dx) return true;
+      // Carta do Grand Box DX com número só dela (C520–C546, S127–S137,
+      // H36–H40, FP43–FP46) não tem com quem confundir, e o eBay quase nunca
+      // escreve "DX" no título: exigir o "DX" deixou as 47 sem preço nenhum
+      // (2026-12-04, ex.: "C520 Monkey D. Luffy Holo ... Hyper Battle" caía
+      // como outro set). Mesma correção do coletor.js na #432.
+      if ((num === "dx") !== dx && !(num === "dx" && !S.numDx.has(c.n))) return true;
       if (fam === "st") return gb || glc || [...st].some((x) => x !== num);
       // Grand Box e Compilation: "第2弾"/"2nd" podem ser o número da própria
       // caixa; só "STAGE" com ordinal aponta pra um Nth Stage.

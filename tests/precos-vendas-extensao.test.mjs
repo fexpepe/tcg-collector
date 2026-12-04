@@ -28,6 +28,9 @@ const LISTA = [
   ["C300", "C300", "Nami", "ナミ", "gb2", 2002],
   ["C400-grand-box-dx", "C400", "Sanji", "サンジ", "gbdx", 2003],
   ["C113", "C113", "", "クロ", "st3", 2000],
+  // O Grand Box DX repete o C400 da Grand Line Compilation 1; o C520 é só dele.
+  ["C400", "C400", "Sanji", "サンジ", "glc1", 2002],
+  ["C520", "C520", "Monkey D. Luffy", "モンキー・D・ルフィ", "gbdx", 2003],
 ];
 const col = N.criaColeta(LISTA);
 const carta = (k) => col.cards.find((c) => c.k === k);
@@ -81,6 +84,19 @@ test("classificador: lote, outro set, reimpressão e réplica", () => {
   assert.deepEqual(cl("One Piece Hyper Battle C04 Luffy 2001"), { b: "x", w: "ano-diferente" });
   assert.deepEqual(cl("One Piece Hyper Battle C04 Luffy Proxy"), { b: "x", w: "replica" });
   assert.deepEqual(cl("ワンピース ハイパーバトル C04 ルフィ オリカ"), { b: "x", w: "replica" });
+});
+
+test("classificador: o \"DX\" no título só decide nos números que o Grand Box DX divide", () => {
+  // C400 existe no DX e na Compilation 1: sem "DX", o anúncio é da original.
+  assert.deepEqual(cl("One Piece Hyper Battle Compilation C400 Sanji", "C400"), { b: "r" });
+  assert.deepEqual(cl("One Piece Hyper Battle Grand Box DX C400 Sanji", "C400"), { b: "x", w: "outro-set" });
+  // C520 só existe no DX: o eBay quase nunca escreve "DX" e o Grand Box DX
+  // inteiro ficou sem preço (0 de 65) enquanto o "DX" era exigido (2026-12-04).
+  assert.deepEqual(cl("C520 Monkey D. Luffy Holo ONE PIECE Hyper Battle", "C520"), { b: "r" });
+  assert.deepEqual(cl("One Piece Hyper Battle Grand Box DX C520 Luffy", "C520"), { b: "r" });
+  // Mas outro set no título continua tirando a carta ("2nd" sozinho pode ser
+  // a própria caixa; com "Stage" é o 2nd Stage).
+  assert.deepEqual(cl("One Piece Hyper Battle 2nd Stage C520 Luffy", "C520"), { b: "x", w: "outro-set" });
 });
 
 test("classificador: graduada, danificada e erro de impressão", () => {
