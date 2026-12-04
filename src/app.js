@@ -105,6 +105,21 @@
     const tituloDaAba = document.querySelector("title");
     const tituloNoIdioma = tituloDaAba && tituloDaAba.getAttribute(`data-titulo-${shared.getLanguage()}`);
     if (tituloNoIdioma) document.title = tituloNoIdioma;
+    // Cópia GENÉRICA do sets.html num /games/<jogo> (2026-12-04): a reserva que
+    // o service worker abre pra um jogo ainda não visitado (reservaDaNavegacao,
+    // sw.js) e o app nativo. O <title> dela ainda tem o data-i18n de "Sets -
+    // Sleevu", e a aba ficava assim até a próxima visita. Aqui ele ganha o
+    // nome do jogo (ou da linha), no molde do título da borda. O data-i18n
+    // sai, senão a tradução o devolveria pro genérico. A página que a borda
+    // montou não tem data-i18n no <title> (decora-app.js) e não entra aqui;
+    // o robô não tem service worker e lê o da borda.
+    else if (tituloDaAba && tituloDaAba.hasAttribute("data-i18n") && /^\/games\/[a-z0-9-]+$/.test(location.pathname)) {
+      const nome = (lineDef && lineDef.label) || (window.SLEEVU && window.SLEEVU.name) || "";
+      if (nome) {
+        tituloDaAba.removeAttribute("data-i18n");
+        document.title = shared.t("title.gameSets", { nome });
+      }
+    }
   }
   // "Sobre" do jogo vintage (src/sobre-jogo.js, 2026-11-12): o bloco com a
   // história no topo da tela, no lugar do destaque do "Último set". A borda já

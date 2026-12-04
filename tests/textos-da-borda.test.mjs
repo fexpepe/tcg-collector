@@ -74,6 +74,26 @@ test("vendas: a data da venda segue o idioma e valor fora do formato ISO sai com
   }
 });
 
+// 2026-12-04: a cópia genérica do sets.html (a reserva do service worker pra
+// um jogo ainda não visitado, e o app nativo) deixava a aba em "Sets - Sleevu".
+test("título da aba na cópia genérica do sets.html: o nome do jogo, sem data-i18n", () => {
+  const app = ler("src/app.js");
+  const i = app.indexOf("document.title = tituloNoIdioma");
+  const ramo = app.slice(i, i + 1600);
+  assert.match(ramo, /else if \(tituloDaAba && tituloDaAba\.hasAttribute\("data-i18n"\) && \/\^\\\/games\\\/\[a-z0-9-\]\+\$\/\.test\(location\.pathname\)\)/,
+    "só na cópia que ainda tem o data-i18n, e só em /games/<jogo>");
+  assert.match(ramo, /lineDef && lineDef\.label/, "a linha vintage usa o nome dela");
+  assert.match(ramo, /tituloDaAba\.removeAttribute\("data-i18n"\)/, "senão a tradução devolve o genérico");
+  assert.match(ramo, /shared\.t\("title\.gameSets", \{ nome \}\)/);
+  // O texto, nos três idiomas, no molde do título curto da borda.
+  const i18n = ler("src/i18n.js");
+  for (const t of ["{nome} — sets e cartas | Sleevu", "{nome} — sets and cards | Sleevu", "{nome} — sets y cartas | Sleevu"]) {
+    assert.ok(i18n.includes(`"title.gameSets": "${t}"`), t);
+  }
+  // A reserva do service worker segue a mesma (é ela que abre offline).
+  assert.match(ler("sw.js"), /if \(\/\^\\\/games\\\/\[a-z0-9-\]\+\$\/\.test\(p\)\) return new URL\("sets\.html", self\.location\)\.href;/);
+});
+
 test("página de set em inglês: a trilha 'Games' aponta pro /hub, no link visível e no JSON-LD", () => {
   const fonte = ler("scripts/prerender-catalog.mjs");
   // O 1º nível da trilha: /hub em inglês, /games em português (o /games é uma
