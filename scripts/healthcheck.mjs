@@ -132,6 +132,11 @@ await checkPage("página /games", "/games", { contains: "Pokémon TCG" });
 await checkPage("tela de um jogo", "/games/star-wars-unlimited", { contains: "Star Wars: Unlimited" });
 await checkPage("página de set (SEO)", "/games/pokemon/base-set", { contains: "Base Set" });
 await checkPage("página de carta (borda)", "/games/pokemon/base-set/charizard-4-102", { contains: "Charizard" });
+// Desde o passo 3 da troca de público (2026-12-04) a raiz de todo jogo é a
+// página em inglês: o HTML do set já sai em inglês, e a variante -en de antes
+// é 301 pra ela (docs/IDIOMAS.md).
+await checkPage("página de set em inglês", "/games/pokemon/base-set", { contains: '<html lang="en"' });
+await checkPage("variante -en do set (301 pra raiz)", "/games/pokemon/base-set-en", { status: 301 });
 // Os endereços antigos seguem valendo, agora como 301 pro endereço novo.
 await checkPage("set no endereço antigo (301)", "/set/base-set", { status: 301 });
 await checkPage("tela de Sets no endereço antigo (301)", "/sets?game=swu", { status: 301 });

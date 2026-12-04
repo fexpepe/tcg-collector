@@ -17,8 +17,8 @@ são os dele.
 | F1 · SEO-010 estados falsos no HTML (OBS-01 a 04) | **feito, no ar** | PR #412 (conferida em produção, ver QA_REPORT). Ver "Arquivos mexidos". |
 | F1 · SEO-023 h1 e trilha das linhas vintage | **feito, no ar** | PR #412. |
 | Inglês como idioma principal (ADR-6), passo 1: tradução completa no cliente | **feito** | PR #413. Ver [docs/IDIOMAS.md](../IDIOMAS.md). |
-| ADR-6, passo 2: piloto NDC + GCD em inglês na raiz, 301 dos `-en`, "Lista completa" | **feito, no ar** | PR #415 (squash `aad8e8d`), conferido em produção em 2026-12-03 (QA_REPORT). Ver "Passo 2, o que foi feito" no ADR-6. Agora: **1 a 2 semanas de GSC** antes do passo 3 (ver "Próximo passo recomendado"). |
-| ADR-6, passo 3: o resto do `/games` | pendente | Em lotes, depois do piloto. |
+| ADR-6, passo 2: piloto NDC + GCD em inglês na raiz, 301 dos `-en`, "Lista completa" | **feito, no ar** | PR #415 (squash `aad8e8d`), conferido em produção em 2026-12-03 (QA_REPORT). Ver "Passo 2, o que foi feito" no ADR-6. O passo 3 veio no dia seguinte, sem esperar a janela de GSC, a pedido do dono. |
+| ADR-6, passo 3: o resto do `/games` | **feito** (branch `claude/games-em-ingles-3z8lb9`) | Todos os jogos de uma vez, a pedido do Fernando (2026-12-04): a raiz de todo jogo em inglês, 301 de toda `-en`, `/games`, artista e deck em inglês. Ver "Passo 3, o que foi feito". Depois do deploy: o roteiro de "Próximo passo recomendado". |
 | ADR-6, passo 4: páginas fixas, `/en/` → `/`, robots, `llms.txt`, sitemap, docs/SEO.md | pendente | Os 47 HTML em inglês, com o `check.mjs` comparando com o en. A versão legal de Termos/Privacidade é **decisão do dono** nesse passo. |
 | F1 · SEO-010 teste do 503 | **em parte** | A falha da decoração já tem teste: 503 com `Retry-After` (`tests/raiz-en.test.mjs`). Falta a falha de leitura do **chunk**: o `jsonDoSite` devolve `null`, o set sai **200** com "0 cartas catalogadas" e fica um dia no cache da borda; a carta sai 404. Proposta: chunk que não veio (`null`, diferente de lista vazia) vira 503 sem cache. |
 | F1 · SEO-011 www → apex | **BLOQUEADO** (dono) | Regra no painel da Cloudflare (docs/SEO.md › "Fora do repositório", item 3). |
@@ -200,7 +200,51 @@ idiomas de interface (decisão do Fernando, 2026-12-03).**
   O que **não** mudou: os outros jogos (pt na raiz, `-en` estática), o app
   (a ponte já tira o `-en` do endereço) e o blog.
 
-## Próximo passo recomendado: observar o GSC do piloto
+- **Passo 3, o que foi feito (2026-12-04).** O Fernando pediu pra fazer de uma
+  vez tudo o que desse, sem esperar a janela de GSC do piloto nem ir em
+  lotes. Então:
+  - `JOGOS_RAIZ_EN` passou a ser **todo jogo do `JOGOS_URL`** (jogo novo entra
+    sozinho). A borda, o prerender e o sitemap já seguiam a lista desde o
+    passo 2: a tela do jogo, do set e da carta dos 56 jogos do registro sai em
+    inglês na raiz, e as páginas `-en` que restavam viram 301 (2.967 no
+    catálogo do repositório, que não tem Magic nem Yu-Gi-Oh!; 4.241 no
+    `sitemap-sets-en.xml` de produção depois do piloto). O sitemap sai do
+    índice (vazio), e o deploy fica com esse tanto de arquivos a menos (o
+    teto do Cloudflare Pages é 20 mil);
+  - nada foi apagado: devolver um jogo ao português é tirá-lo da lista, e a
+    `-en` dele volta (o porquê está no comentário do `JOGOS_RAIZ_EN`);
+  - `/games`, as 884 páginas de artista e as 14 de deck saem **em inglês**
+    (`IDIOMA_ESTATICA = "en"` no prerender, `<html lang>` derivado dele). A
+    descrição, o og e o JSON-LD delas, que eram português fixo no prerender,
+    passaram pro dicionário (`src/estatica-textos.js`), nos três idiomas;
+  - a prévia do link de set (`/detail?type=set&…`, `metaDoSet`) em inglês,
+    com o `SET_L10N.en`, como a página pra onde a canonical aponta;
+  - um 301 só em dois casos que davam dois: set que mudou de jogo com `-en`
+    (as séries do dbc) e o `/set/<slug>-en` antigo de qualquer jogo;
+  - "the Base Set set": a descrição do set em inglês não repete "set" quando
+    o nome já termina nele (48 dos 3.047 sets), a régua que a carta já
+    tinha;
+  - o healthcheck do deploy confere o `<html lang="en">` do set e o 301 da
+    `-en`.
+
+  O que **não** mudou: as páginas fixas (passo 4), o app (a ponte já tira o
+  `-en` do endereço), o blog e o padrão do site pra quem chega sem idioma
+  escolhido (ainda o português, até o passo 4).
+
+## Próximo passo recomendado: conferir o passo 3 no ar e observar o GSC
+
+Roteiro do passo 3 (depois do deploy da main):
+
+- `curl -sI https://sleevu.app/games/pokemon/base-set-en` → 301 pra
+  `/games/pokemon/base-set`; o mesmo num set do Lorcana e do One Piece;
+- `curl -s https://sleevu.app/games/pokemon/base-set | grep -o '<html[^>]*>'`
+  → `lang="en"`, `<title>` em inglês com `data-titulo-pt`/`-es`, sem
+  hreflang;
+- `https://sleevu.app/sitemap.xml` sem o `sitemap-sets-en.xml`;
+- `https://sleevu.app/games` e uma `/artist/<slug>` com `<html lang="en">`;
+- no navegador em pt e es, a tela traduzida sem piscar o inglês.
+
+Roteiro do piloto (passo 2), já conferido:
 
 1. **Conferir em produção:** *feito em 2026-12-03, build `e950d694`, tudo como
    esperado (QA_REPORT, "Depois do deploy").* O roteiro, pra repetir:
@@ -219,16 +263,18 @@ idiomas de interface (decisão do Fernando, 2026-12-03).**
    - impressões e cliques dessas páginas, e os países;
    - nenhuma alta de "Cópia, o Google escolheu outra canônica" nelas;
    - Core Web Vitals sem piora (a borda faz mais trocas no HTMLRewriter).
-3. Se estiver bom, **passo 3**: os outros jogos, em lotes, só acrescentando
-   em `JOGOS_RAIZ_EN`. Medir antes, por lote, quantos `-en` viram 301.
+3. O passo 3 veio antes da janela (pedido do dono). O que olhar no GSC nas
+   semanas seguintes é o mesmo do item 2, agora pro `/games` inteiro: a linha
+   "Página com redirecionamento" sobe com as ~3 mil `-en` (esperado), e as
+   páginas de set e carta não podem cair de "Indexada". Se um jogo piorar
+   muito, ele volta ao português tirando-o do `JOGOS_RAIZ_EN`.
 
 ## Prompt para continuar numa sessão nova
 
 > Leia `docs/seo/IMPLEMENTATION.md`, `docs/seo/AUDIT.md`, `docs/IDIOMAS.md` e
 > o `CLAUDE.md`. Continue o plano de SEO/GEO a partir da tabela "Status por
-> tarefa", pegando o primeiro item pendente que não está BLOQUEADO (hoje: o
-> piloto do passo 2 do ADR-6 está no ar desde 2026-12-03 e o passo 3 espera
-> 1 a 2 semanas de GSC; o 503 do chunk que falha, SEO-010, pode ir antes).
+> tarefa", pegando o primeiro item pendente que não está BLOQUEADO (hoje: os
+> passos 2 e 3 do ADR-6 estão feitos; falta o passo 4, as páginas fixas).
 > Antes de cada mudança, confira no
 > código e em produção se ela já existe. Nada de inventar dado de carta ou de
 > set. Rode os checks do CLAUDE.md, atualize a tabela de status e o

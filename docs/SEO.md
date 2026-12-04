@@ -15,8 +15,10 @@ o único idioma indexado nas URLs da raiz, e pt/es viram idiomas de interface
 (o blog segue com pt-BR indexado). O plano em passos é o ADR-6 do
 `docs/seo/IMPLEMENTATION.md`; o modelo de idiomas (quem decide, o que se
 traduz, o que o robô lê, como entra um idioma novo) é o
-[docs/IDIOMAS.md](IDIOMAS.md). Até o passo 4, o que está descrito abaixo sobre
-pt-BR como idioma das URLs da raiz continua valendo.
+[docs/IDIOMAS.md](IDIOMAS.md). Desde o passo 3 (2026-12-04), todo o `/games`
+(jogo, set, carta, a lista de jogos, artista e deck) sai em inglês na raiz.
+Até o passo 4, o que está descrito abaixo sobre pt-BR como idioma das URLs da
+raiz continua valendo pras páginas fixas (home, hub, FAQ…).
 
 ## Ponto de partida (2026-09-30)
 
@@ -42,10 +44,10 @@ Medido ao vivo no dia em que este registro nasceu:
 
 | Onde | O quê |
 |---|---|
-| `scripts/prerender-catalog.mjs` | páginas estáticas da lista de jogos, da variante em inglês de cada set (`<set>-en`), de artista e de deck, com o texto já no HTML; os mapas que a borda lê (`data/game-pages/`) |
+| `scripts/prerender-catalog.mjs` | páginas estáticas da lista de jogos, de artista e de deck, com o texto já no HTML, em inglês desde 2026-12-04 (`IDIOMA_ESTATICA`); os mapas que a borda lê (`data/game-pages/`). A variante em inglês de cada set (`<set>-en`) só sai pra jogo fora de `JOGOS_RAIZ_EN`, e hoje não há nenhum |
 | `functions/games/[[path]].js` | as telas do app nos endereços /games: a de cada jogo (por cima do `sets.html`) e a de cada set e cada carta (por cima do `detail.html`), com título, descrição, JSON-LD e o texto que o robô sem JS lê |
 | `functions/_lib/pagina-set.js`, `pagina-carta.js`, `decora-app.js` | os textos e o JSON-LD do set e da carta, e o que a borda põe no HTML da tela (inclusive a rota que o `detail.js` lê) |
-| `functions/_lib/jogos.js` | o registro dos jogos: endereço oficial, apelidos e linhas (a cópia do `src/game.js` tem que bater). `JOGOS_RAIZ_EN` (2026-12-03): os jogos cuja raiz é servida em inglês (piloto do ADR-6, [docs/IDIOMAS.md](IDIOMAS.md)) |
+| `functions/_lib/jogos.js` | o registro dos jogos: endereço oficial, apelidos e linhas (a cópia do `src/game.js` tem que bater). `JOGOS_RAIZ_EN`: os jogos cuja raiz é servida em inglês (o piloto do ADR-6 em 2026-12-03; todos desde 2026-12-04, [docs/IDIOMAS.md](IDIOMAS.md)) |
 | `functions/_lib/casca-en.js` + `casca-en-textos.js` | nos jogos de `JOGOS_RAIZ_EN`, o texto de interface do `sets.html` e do `detail.html` em inglês já no HTML. A tabela sai do `src/i18n.js` por `node scripts/gen-casca-en.mjs` (o `tests/casca-en.test.mjs` reprova se ela ficar pra trás) |
 | `scripts/lib/sitemap.mjs` | o `sitemap.xml` é um índice, com um arquivo por tipo de página (tabela abaixo) |
 | `scripts/seo-estatico.mjs` | o que o robô sem JS lê: o texto das páginas institucionais, o JSON-LD da `/vintage` e o `/llms.txt` (jogos, posts do blog e páginas de referência) |
@@ -59,8 +61,8 @@ Medido ao vivo no dia em que este registro nasceu:
 |---|---|
 | `sitemap-pages.xml` | páginas fixas (home e home em inglês `/en/`, as duas com o `hreflang` uma da outra; hub, /games, FAQ…); o `/blog` só com post publicado |
 | `sitemap-games.xml` | a tela de cada jogo (`/games/<jogo>`) |
-| `sitemap-sets.xml` | páginas de set em português |
-| `sitemap-sets-en.xml` | as mesmas em inglês, menos as dos jogos de `JOGOS_RAIZ_EN` (a `-en` deles é 301) |
+| `sitemap-sets.xml` | páginas de set (em inglês desde 2026-12-04) |
+| `sitemap-sets-en.xml` | a variante `-en` dos jogos fora de `JOGOS_RAIZ_EN`. Desde 2026-12-04 não há nenhum: a lista sai vazia e o arquivo sai do índice (a `-en` é 301) |
 | `sitemap-cards-<jogo>.xml` | todas as cartas do jogo; acima de 45 mil, `-2`, `-3`… (o limite do protocolo é 50 mil por arquivo) |
 | `sitemap-artists.xml` | artistas |
 | `sitemap-decks.xml` | decks da comunidade |
@@ -149,7 +151,7 @@ página estática própria e o app seguia em `/detail?…`).
 | `/games/<jogo>` | a tela de Sets do app, com título, descrição e índice de sets próprios | borda, por cima do `sets.html` |
 | `/games/<jogo>/<set>` | a tela do set do app, com título, JSON-LD (CollectionPage) e o índice das cartas | borda, por cima do `detail.html`, dos mesmos chunks do app |
 | `/games/<jogo>/<set>/<carta>` | a CARTA como página (desde 2026-10-13; antes, a tela do set com o popup por cima), com o `h1` da carta, o título, o JSON-LD (Product só quando a carta tem preço; sem preço, só a trilha) e o texto da carta | borda, idem |
-| `/games/<jogo>/<set>-en` | a variante em inglês do set (hreflang). Nos jogos de `JOGOS_RAIZ_EN` (2026-12-03), 301 pra raiz, que já é em inglês | estática (`prerender-catalog`); o 301, borda |
+| `/games/<jogo>/<set>-en` | era a variante em inglês do set (hreflang). Desde 2026-12-04, em todo jogo, 301 pra raiz, que já é em inglês (o piloto foi em 2026-12-03) | borda (301) |
 | `/games/<jogo>/_id/<id>` | link de compartilhar do app | 301 pra carta |
 
 - **A rota** vai no HTML num `<meta name="sleevu-rota">` (nome do set, jogo e
@@ -322,8 +324,9 @@ raspador de servidor de qualquer jeito.
 - O `site:` do Google é amostra, não contagem. A conta certa é o relatório de
   Páginas do Search Console, por sitemap.
 - Bing: Webmaster Tools → URLs enviadas por IndexNow, e o Site Explorer.
-- O robô vê o texto do HTML, em pt-BR. O que o Google renderizou aparece na
-  Inspeção de URL → HTML renderizado.
+- O robô vê o texto do HTML: em inglês no `/games` (desde 2026-12-04) e, até
+  o passo 4 do ADR-6, em pt-BR nas páginas fixas. O que o Google renderizou
+  aparece na Inspeção de URL → HTML renderizado.
 
 ## Relatório de Páginas (2026-10-08)
 

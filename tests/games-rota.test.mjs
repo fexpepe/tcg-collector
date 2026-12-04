@@ -77,7 +77,9 @@ test("/sets?game= vai pro endereço do jogo, com a linha e o resto da query", ()
 test("/set/<slug> antigo acha o endereço novo, inclusive a variante em inglês", () => {
   const mapa = { "base-set": "pokemon/base-set", "unleashed-2": "riftbound/unleashed" };
   assert.equal(destinoDoSetAntigo(mapa, "base-set"), "/games/pokemon/base-set");
-  assert.equal(destinoDoSetAntigo(mapa, "base-set-en"), "/games/pokemon/base-set-en");
+  // A variante em inglês vai direto pra raiz, que é a página em inglês desde
+  // o passo 3 (2026-12-04): um 301 só.
+  assert.equal(destinoDoSetAntigo(mapa, "base-set-en"), "/games/pokemon/base-set");
   assert.equal(destinoDoSetAntigo(mapa, "unleashed-2"), "/games/riftbound/unleashed");
   assert.equal(destinoDoSetAntigo(mapa, "BASE-SET.html"), "/games/pokemon/base-set");
   assert.equal(destinoDoSetAntigo(mapa, "nao-existe"), null);
@@ -96,11 +98,11 @@ test("/set/<slug> antigo de set renomeado: prefixo novo e os que mudaram no meio
     "st-01-starter-deck-1-straw-hat-crew-super-pre-release-edition": "one-piece-card-game/st-01-starter-deck-1-straw-hat-crew-super-pre-release-edition"
   };
   assert.equal(destinoDoSetAntigo(mapa, "starter-deck-11-uta"), "/games/one-piece-card-game/st-11-starter-deck-11-uta");
-  assert.equal(destinoDoSetAntigo(mapa, "starter-deck-11-uta-en"), "/games/one-piece-card-game/st-11-starter-deck-11-uta-en");
+  assert.equal(destinoDoSetAntigo(mapa, "starter-deck-11-uta-en"), "/games/one-piece-card-game/st-11-starter-deck-11-uta");
   assert.equal(destinoDoSetAntigo(mapa, "starter-deck-ex-gear-5"), "/games/one-piece-card-game/st-21-starter-deck-21-ex-gear-5");
   assert.equal(destinoDoSetAntigo(mapa, "starter-deck-1-straw-hat-crew"), "/games/one-piece-card-game/st-01-starter-deck-1-straw-hat-crew");
   assert.equal(destinoDoSetAntigo(mapa, "super-pre-release-starter-deck-1-straw-hat-crew-en"),
-    "/games/one-piece-card-game/st-01-starter-deck-1-straw-hat-crew-super-pre-release-edition-en");
+    "/games/one-piece-card-game/st-01-starter-deck-1-straw-hat-crew-super-pre-release-edition");
   assert.equal(destinoDoSetAntigo(mapa, "starter-deck-99-ninguem"), null);
 });
 

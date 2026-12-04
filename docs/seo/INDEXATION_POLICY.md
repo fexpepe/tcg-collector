@@ -16,7 +16,7 @@ testes que já a travam.
 | Jogo | `/games/<jogo>` | sim, se o jogo tem ao menos um set com página | `sitemap-games.xml` | `buildSitemaps` (filtro `jogos`), `functions/games/[[path]].js` |
 | Linha que virou jogo | `/games/naruto-data-carddass` etc. | sim (é jogo próprio no `JOGOS_URL`) | `sitemap-games.xml` | `functions/_lib/jogos.js` |
 | Set | `/games/<jogo>/<set>` | sim, todo set com ao menos uma carta não aposentada | `sitemap-sets.xml` | `prerender-catalog.mjs` (`setPages`) |
-| Set em inglês | `/games/<jogo>/<set>-en` | sim, hreflang recíproco com o pt | `sitemap-sets-en.xml` | `prerender-catalog.mjs`, `functions/_lib/pagina-set.js` |
+| Set em inglês (antigo) | `/games/<jogo>/<set>-en` | não: **301** pra raiz, que é a página em inglês (todo jogo desde 2026-12-04, ADR-6 passo 3) | não (o `sitemap-sets-en.xml` sai do índice, vazio) | `telaDoSetDecorada` em `functions/games/[[path]].js`, `JOGOS_RAIZ_EN` em `functions/_lib/jogos.js` |
 | Carta | `/games/<jogo>/<set>/<carta>` | sim, toda carta não aposentada de um set com página | `sitemap-cards-<jogo>[-N].xml`, até 45.000 por arquivo e sem `lastmod` | `buildSitemaps`, `functions/_lib/slug-carta.js` |
 | Artista | `/artist/<slug>` | os 900 primeiros (`ARTIST_PAGES`) | `sitemap-artists.xml` | `prerender-catalog.mjs` |
 | Deck da comunidade | `/deck/<slug>` | os públicos | `sitemap-decks.xml` | `prerender-catalog.mjs` |

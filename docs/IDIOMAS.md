@@ -1,6 +1,6 @@
 # Idiomas: quem decide, o que se traduz, o que o robô lê
 
-Estado em **2026-12-03**, depois do passo 2 da troca de público (ver
+Estado em **2026-12-04**, depois do passo 3 da troca de público (ver
 "Decisão" abaixo). Quem mexer em idioma, texto de interface ou página
 pré-renderizada começa por aqui.
 
@@ -14,9 +14,12 @@ tráfego já vem de fora. O plano, uma PR por passo, está no
 1. **Tradução completa no navegador**, com o português ainda como padrão e sem
    mudança pro Google. *(Feito: PR #413.)*
 2. **Piloto:** Naruto Data Carddass e Gundam Carddass servidos em inglês na
-   raiz, com 301 das páginas `-en` deles. *(Feito; 1 a 2 semanas de Search
-   Console antes do passo 3. Ver "O piloto" abaixo.)*
-3. O resto do `/games`.
+   raiz, com 301 das páginas `-en` deles. *(Feito: PR #415, no ar desde
+   2026-12-03.)*
+3. **Todo o `/games`** em inglês na raiz, com 301 de toda `-en`, e as páginas
+   estáticas (`/games`, artista, deck) escritas em inglês. *(Feito em
+   2026-12-04, sem esperar a janela de Search Console do piloto, a pedido do
+   Fernando. Ver "A raiz em inglês" abaixo.)*
 4. As páginas fixas, a `/en/`, o sitemap e o `llms.txt`.
 
 No fim, o **inglês é o único idioma indexado** nas URLs da raiz, e português e
@@ -52,23 +55,24 @@ o texto e depois o `lang` é o `src/estatica-textos.js`.
 | Página | Interface | Conteúdo | Como |
 |---|---|---|---|
 | Telas do app (home, hub, Sets do jogo, set, carta, coleção…) | sim | sim | `src/i18n*.js` + `data-i18n`. Na tela do jogo e do set, título dos outros idiomas em `data-titulo-pt/-en/-es` (`functions/_lib/decora-app.js`). "Sobre" dos jogos vintage pelo `src/sobre-jogo.js` + `data/sobre/*.json`. Texto de abertura da carta por `<template data-texto-carta="en\|es">` (`functions/_lib/pagina-carta.js`, lido pelo `src/detail.js`). |
-| `/games`, `/artist/<slug>`, `/deck/<slug>` | sim | sim | `src/estatica-textos.js`: o prerender escreve o texto no idioma do HTML com marcas `data-tx*`, e o mesmo arquivo, carregado pela página, troca o texto marcado. |
+| `/games`, `/artist/<slug>`, `/deck/<slug>` | sim | sim | `src/estatica-textos.js`: o prerender escreve o texto no idioma do HTML (o `IDIOMA_ESTATICA`, inglês desde o passo 3) com marcas `data-tx*`, e o mesmo arquivo, carregado pela página, troca o texto marcado. A descrição, o og e o JSON-LD também saem do dicionário (chaves `*.desc`, `jogos.ldNome`, `deck.headline`), no idioma do HTML. |
 | `/novidades` | sim | sim | `data/changelog.json`: toda nota em pt, en e es (o `tests/changelog-idiomas.test.mjs` cobra). |
 | Blog (`/blog/<slug>`) | sim | uma versão por idioma | Cada post tem uma URL por idioma. O theme.js leva quem lê pra versão do idioma dele (`data-versoes`). |
-| Set em inglês (`/games/<jogo>/<set>-en`) | só inglês | só inglês | Não é traduzido no cliente. Nos jogos do piloto já é 301 pra raiz; nos outros sai no passo 3. |
+| Set em inglês (`/games/<jogo>/<set>-en`) | — | — | Não existe mais: 301 pra raiz, que é a página em inglês (todo jogo desde o passo 3). |
 
 Enquanto o texto marcado não chega no idioma de quem lê, ele fica invisível
 (`html[data-i18n-espera]`, no `styles.css`), com prazo de 3 s. Assim ele não
 pisca no idioma do HTML. Vale nos dois sentidos: o theme.js compara o idioma de
 quem lê com o `<html lang>` que a página trouxe (`htmlEm`), então quem lê em
-português uma tela do piloto (HTML em inglês) espera o pacote pt.
+português uma tela de jogo (HTML em inglês) espera o pacote pt.
 
-## O piloto: a raiz em inglês (passo 2)
+## A raiz em inglês (passos 2 e 3)
 
-Os jogos de `JOGOS_RAIZ_EN` (`functions/_lib/jogos.js`, hoje
-`naruto-data-carddass` e `gundam-carddass`) têm a tela do jogo, do set e da
-carta escritas **em inglês pela borda**, no endereço de sempre. É o que o robô
-lê. Quem decide é `idiomaDoJogo()`, e o resto segue em português.
+Os jogos de `JOGOS_RAIZ_EN` (`functions/_lib/jogos.js`) têm a tela do jogo,
+do set e da carta escritas **em inglês pela borda**, no endereço de sempre. É
+o que o robô lê. Quem decide é `idiomaDoJogo()`. O piloto (passo 2,
+2026-12-03) foi `naruto-data-carddass` e `gundam-carddass`; desde o passo 3
+(2026-12-04) a lista é **todo jogo do registro** (`JOGOS_URL`).
 
 | O quê | Onde | Em inglês | Os outros idiomas |
 |---|---|---|---|
@@ -79,10 +83,12 @@ lê. Quem decide é `idiomaDoJogo()`, e o resto segue em português.
 | Ficha, texto de abertura e trilha da carta | `functions/_lib/pagina-carta.js` (`TEXTOS_DA_CARTA`), `desempate-carta.js` | o do HTML, com `data-lingua="en"` no parágrafo | pt e es em `<template data-texto-carta>` |
 | `/games/<jogo>/<set>-en` | `telaDoSetDecorada` | 301 pra raiz (set renomeado: direto pro nome de hoje, sem o `-en`) | — |
 | `/set/<slug>-en` antigo | `functions/set/[slug].js` | 301 direto pra raiz | — |
-| Prerender e sitemap | `scripts/prerender-catalog.mjs` | não escreve a `-en` nem a põe no `sitemap-sets-en.xml` | — |
+| Prerender e sitemap | `scripts/prerender-catalog.mjs` | não escreve a `-en` (nem a pasta do jogo em `games/`) nem a põe no `sitemap-sets-en.xml`, que sai do índice por ficar vazio | — |
+| Set que mudou de jogo (`jogoNovoDoSet`) com `-en` | `telaDoSetDecorada` | 301 direto pra raiz do jogo novo, sem o `-en` | — |
+| Prévia do link de set (`/detail?type=set&…` que não vira 301) | `functions/detail.js` (`metaDoSet`) | título e descrição do `SET_L10N.en`, como a página pra onde a canonical aponta | — |
 
-A página do set no piloto não tem hreflang: a única URL indexada é a da raiz,
-em inglês.
+A página do set não tem hreflang: a única URL indexada é a da raiz, em
+inglês.
 
 A tabela `casca-en-textos.js` **não é escrita à mão**: sai das chaves das
 cascas e do inglês do `src/i18n.js`, por `node scripts/gen-casca-en.mjs`. Mexeu
@@ -91,8 +97,13 @@ num texto em inglês da casca, numa chave `data-i18n` do `sets.html` ou do
 `tests/casca-en.test.mjs` reprova se ela ficar pra trás. Elemento vazio na
 casca (o cartão da saída de emergência) e o `<title>` ficam de fora.
 
-**Jogo novo no piloto (passo 3):** o endereço em `JOGOS_RAIZ_EN`. A borda, o
-prerender, o sitemap e o `/set/` antigo seguem sozinhos. Confira no
+**Jogo novo** entra sozinho: a lista sai do `JOGOS_URL`.
+
+**Devolver um jogo ao português** (se o Search Console pedir): tirá-lo da
+lista (um filtro no `JOGOS_RAIZ_EN`). A borda volta a escrever a tela dele em
+pt, com o hreflang pra `-en`; o prerender volta a escrever a `-en` dele e a
+pô-la no `sitemap-sets-en.xml`; o `/set/` antigo volta a apontar pra `-en`.
+Nada disso foi apagado no passo 3, só deixou de rodar. Confira no
 `tests/raiz-en.test.mjs` e no navegador (pt, en, es e robô).
 
 ## O que NÃO se traduz

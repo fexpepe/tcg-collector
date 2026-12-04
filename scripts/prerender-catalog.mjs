@@ -49,10 +49,13 @@ import { ESTILO_DO_CABECALHO, cabecalhoEstatico } from "../functions/_lib/cabeca
 // carregado pela página, traduz pra quem lê em outro idioma. Script clássico:
 // pendura globalThis.SleevuEstatica.
 import "../src/estatica-textos.js";
-const { tx: TX, marca: MARCA } = globalThis.SleevuEstatica;
-// O idioma em que estas três páginas saem. Um lugar só: a troca pro inglês
-// (passo 4 do plano em docs/seo/IMPLEMENTATION.md) começa aqui.
-const IDIOMA_ESTATICA = "pt";
+const { tx: TX, marca: MARCA, LOCALE: LOCALE_ESTATICA } = globalThis.SleevuEstatica;
+// O idioma em que estas três páginas saem: o do <html lang>, do título, da
+// descrição, do og e do JSON-LD, que é o que o robô lê. Inglês desde o passo 3
+// da troca de público (2026-12-04, ADR-6 do docs/seo/IMPLEMENTATION.md); até
+// ali era o português. Um lugar só: o <html lang> sai daqui também.
+const IDIOMA_ESTATICA = "en";
+const LANG_ESTATICA = LOCALE_ESTATICA[IDIOMA_ESTATICA];
 const tEst = (chave, vars) => TX(IDIOMA_ESTATICA, chave, vars);
 // Script que traduz estas páginas no navegador, logo depois do theme.js.
 const SCRIPT_ESTATICA = '<script defer src="/src/estatica-textos.js"></script>';
@@ -529,7 +532,7 @@ function artistPageHtml(ap) {
   const mostra = cards.slice(0, ARTIST_CARDS);
   const jogos = porJogo.map((x) => x.label).join(", ");
   const title = tEst("artista.titulo", { nome: name });
-  const desc = `${total} carta${total === 1 ? "" : "s"} ilustrada${total === 1 ? "" : "s"} por ${name} em ${jogos}. Veja a arte, o set de cada uma e marque as que você tem.`;
+  const desc = tEst("artista.desc", { n: total, nome: name, jogos });
   const canonical = `${ORIGIN}/${ARTIST_OUT_DIR}/${slug}`;
   const ogImage = absUrl(mostra[0] && mostra[0].image) || `${ORIGIN}/og-image.png`;
   const appUrl = (c) => `/detail?type=artist&name=${encodeURIComponent(name)}&game=${c.game}`;
@@ -542,7 +545,7 @@ function artistPageHtml(ap) {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
-    name: `Cartas ilustradas por ${name}`,
+    name: tEst("artista.h1", { nome: name }),
     url: canonical,
     description: desc,
     isPartOf: { "@type": "WebSite", "@id": ORIGIN + "/#website", name: "Sleevu", url: ORIGIN + "/" },
@@ -586,7 +589,7 @@ function artistPageHtml(ap) {
     }).join("");
 
   return `<!doctype html>
-<html lang="pt-BR" data-idioma-fixo data-traduzivel>
+<html lang="${LANG_ESTATICA}" data-idioma-fixo data-traduzivel>
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -596,7 +599,7 @@ function artistPageHtml(ap) {
     <meta property="og:site_name" content="Sleevu">
     <meta property="og:type" content="website">
     <meta property="og:url" content="${escapeAttr(canonical)}">
-    <meta property="og:title" content="${escapeAttr(`Cartas ilustradas por ${name}`)}">
+    <meta property="og:title" content="${escapeAttr(tEst("artista.h1", { nome: name }))}">
     <meta property="og:description" content="${escapeAttr(desc)}">
     <meta property="og:image" content="${escapeAttr(ogImage)}">
     <meta name="twitter:card" content="summary_large_image">
@@ -672,6 +675,8 @@ function buildSitemaps(setPages, deckPages, artistPages, blogPosts) {
     ["sitemap-sets.xml", setPages.map((s) => `${ORIGIN}/games/${s.url}/${s.slug}`)],
     // Sem os jogos com o endereço da raiz em inglês (JOGOS_RAIZ_EN): neles o
     // -en é 301 pra raiz, e endereço que redireciona não entra no sitemap.
+    // Com todos na lista (2026-12-04) a lista sai vazia, e o montaSitemaps
+    // tira o arquivo do índice.
     ["sitemap-sets-en.xml", setPages.filter((s) => idiomaDoJogo(s.url) !== "en").map((s) => `${ORIGIN}/games/${s.url}/${s.slug}-en`)],
     ...gruposDeCartas,
     ["sitemap-artists.xml", (artistPages || []).map((a) => `${ORIGIN}/artist/${a.slug}`)],
@@ -824,7 +829,7 @@ function deckPageHtml(dp) {
   const varsDoTitulo = { deck: deck.name, jogo: gameLabel, n: total, preco: priceUSD > 0 ? priceUSD.toFixed(2) : "" };
   const title = tEst("deck.titulo", varsDoTitulo);
   const topNames = cardsList.slice(0, 6).map((c) => c.name).join(", ");
-  const desc = `Lista completa do deck "${deck.name}" de ${gameLabel}: ${topNames}${cardsList.length > 6 ? "…" : ""}${priceUSD > 0 ? ` Custo de referência: US$ ${priceUSD.toFixed(2)}.` : ""} Veja a curva, o que falta na sua coleção e copie pra sua conta no Sleevu.`;
+  const desc = tEst("deck.desc", { deck: deck.name, jogo: gameLabel, top: topNames, mais: cardsList.length > 6, preco: varsDoTitulo.preco });
   const appUrl = `/decks?s=${encodeURIComponent(deck.shareId)}`;
   // Prévia no WhatsApp/X (2026-10-06): a página de deck era a única do site sem
   // og:image — o link colado num grupo chegava como texto puro. A imagem é a
@@ -833,7 +838,7 @@ function deckPageHtml(dp) {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Article",
-    headline: `${deck.name} — deck de ${gameLabel}`,
+    headline: tEst("deck.headline", { deck: deck.name, jogo: gameLabel }),
     datePublished: deck.createdAt || undefined,
     author: deck.author ? { "@type": "Person", name: deck.author } : undefined,
     publisher: { "@type": "Organization", "@id": ORIGIN + "/#organization", name: "Sleevu" },
@@ -860,7 +865,7 @@ function deckPageHtml(dp) {
   }).join("\n      ");
   const banner = absUrl(capa || image);
   return `<!doctype html>
-<html lang="pt-BR" data-idioma-fixo data-traduzivel>
+<html lang="${LANG_ESTATICA}" data-idioma-fixo data-traduzivel>
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1201,7 +1206,7 @@ function paginaDosJogos(pages) {
   const jogos = JOGOS_URL.filter((j) => porUrl.has(j.url));
   const canonical = `${ORIGIN}/games`;
   const title = tEst("jogos.titulo");
-  const desc = `Pokémon, Magic, Lorcana, One Piece e mais: ${jogos.length} jogos de cartas colecionáveis, modernos e vintage, com todos os sets e cartas no Sleevu.`;
+  const desc = tEst("jogos.desc", { n: jogos.length });
   const item = (j) => {
     const e = porUrl.get(j.url);
     // Caixa branca atrás do logo, como no hub: vários logos são escuros (One
@@ -1215,7 +1220,7 @@ function paginaDosJogos(pages) {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
-    name: "Jogos de cartas colecionáveis no Sleevu",
+    name: tEst("jogos.ldNome"),
     url: canonical,
     description: desc,
     isPartOf: { "@type": "WebSite", "@id": ORIGIN + "/#website", name: "Sleevu", url: ORIGIN + "/" },
@@ -1226,7 +1231,7 @@ function paginaDosJogos(pages) {
     }
   };
   return `<!doctype html>
-<html lang="pt-BR" data-idioma-fixo data-traduzivel>
+<html lang="${LANG_ESTATICA}" data-idioma-fixo data-traduzivel>
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1324,19 +1329,22 @@ async function main() {
   if (existsSync(GAMES_DIR)) rmSync(GAMES_DIR, { recursive: true, force: true });
   mkdirSync(GAMES_DIR, { recursive: true });
   for (const page of pages) {
-    const dir = join(GAMES_DIR, page.url);
-    mkdirSync(dir, { recursive: true });
-    // "Outros sets" só do MESMO /games/<jogo> (linkar 700 sets de outro jogo
-    // em cada página viraria ruído pro leitor e pro crawler).
-    const others = pages.filter((p) => p.url === page.url && p.slug !== page.slug).map((p) => ({ name: p.name, slug: p.slug }));
     // Só a variante en (hreflang, e o x-default) é arquivo: a pt é a tela
     // do set do app, decorada na borda com os mesmos textos (functions/games/
     // e functions/_lib/pagina-set.js). As duas se referenciam via
     // <link rel=alternate>.
     // Nos jogos com o endereço da raiz em inglês (JOGOS_RAIZ_EN, 2026-12-03),
-    // o -en não existe: a borda responde 301 pra raiz.
+    // o -en não existe: a borda responde 301 pra raiz. Desde 2026-12-04 são
+    // todos, e nada é escrito aqui (nem a pasta do jogo); jogo que voltasse ao
+    // português voltaria a ter a -en, sem mexer neste arquivo.
+    if (idiomaDoJogo(page.url) === "en") continue;
+    const dir = join(GAMES_DIR, page.url);
+    mkdirSync(dir, { recursive: true });
+    // "Outros sets" só do MESMO /games/<jogo> (linkar 700 sets de outro jogo
+    // em cada página viraria ruído pro leitor e pro crawler).
+    const others = pages.filter((p) => p.url === page.url && p.slug !== page.slug).map((p) => ({ name: p.name, slug: p.slug }));
     const base = `${ORIGIN}/games/${page.url}/${page.slug}`;
-    if (idiomaDoJogo(page.url) !== "en") writeFileSync(join(dir, `${page.slug}-en.html`), setPageHtml(page, `${base}-en`, others, "en"), "utf8");
+    writeFileSync(join(dir, `${page.slug}-en.html`), setPageHtml(page, `${base}-en`, others, "en"), "utf8");
   }
   writeFileSync("games.html", paginaDosJogos(pages), "utf8");
 

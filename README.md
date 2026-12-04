@@ -1021,10 +1021,12 @@ set. Os endereços antigos (`/set/…`, `/card/…`, `/sets?game=…`) respondem
 pro novo. Registro dos jogos em `functions/_lib/jogos.js`; regras e armadilhas
 em [docs/SEO.md](docs/SEO.md).
 
-Pré-renderizadas no build: `games.html`, `games/<jogo>/<set>-en.html` (a
-variante em inglês de cada set) e `deck/<slug>.html` — HTML estático com
-título, meta, Open Graph, JSON-LD e a lista já dentro, pra o Google indexar
-conteúdo em vez da casca da SPA.
+Pré-renderizadas no build: `games.html`, `artist/<slug>.html` e
+`deck/<slug>.html` — HTML estático em inglês com título, meta, Open Graph,
+JSON-LD e a lista já dentro, pra o Google indexar conteúdo em vez da casca da
+SPA. A variante `games/<jogo>/<set>-en.html` deixou de ser escrita em
+2026-12-04: a raiz de todo jogo já é em inglês, e o `-en` leva 301 pra ela
+([docs/IDIOMAS.md](docs/IDIOMAS.md)).
 
 ---
 

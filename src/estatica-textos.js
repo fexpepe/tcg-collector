@@ -101,7 +101,15 @@
       "deck.zona.ride": "Ride Deck",
       "deck.zona.gdeck": "Deck G",
       "deck.zona.lb": "Deck LB",
-      "deck.zona.material": "Deck de Material"
+      "deck.zona.material": "Deck de Material",
+
+      // Só o prerender usa (descrição, og e JSON-LD): o robô lê o idioma do
+      // HTML, e o navegador não troca o <head>.
+      "jogos.desc": (v) => `Pokémon, Magic, Lorcana, One Piece e mais: ${v.n} jogos de cartas colecionáveis, modernos e vintage, com todos os sets e cartas no Sleevu.`,
+      "jogos.ldNome": "Jogos de cartas colecionáveis no Sleevu",
+      "artista.desc": (v) => `${v.n} ${pl(v.n, "carta ilustrada", "cartas ilustradas")} por ${v.nome} em ${v.jogos}. Veja a arte, o set de cada uma e marque as que você tem.`,
+      "deck.desc": (v) => `Lista completa do deck "${v.deck}" de ${v.jogo}: ${v.top}${v.mais ? "…" : "."}${v.preco ? ` Custo de referência: US$ ${v.preco}.` : ""} Veja a curva, o que falta na sua coleção e copie pra sua conta no Sleevu.`,
+      "deck.headline": (v) => `${v.deck} — deck de ${v.jogo}`
     },
 
     en: {
@@ -154,7 +162,13 @@
       "deck.zona.ride": "Ride Deck",
       "deck.zona.gdeck": "G Deck",
       "deck.zona.lb": "LB Deck",
-      "deck.zona.material": "Material Deck"
+      "deck.zona.material": "Material Deck",
+
+      "jogos.desc": (v) => `Pokémon, Magic, Lorcana, One Piece and more: ${v.n} trading card games, modern and vintage, with every set and card on Sleevu.`,
+      "jogos.ldNome": "Trading card games on Sleevu",
+      "artista.desc": (v) => `${v.n} ${pl(v.n, "card", "cards")} illustrated by ${v.nome} in ${v.jogos}. See the art and the set of each one, and mark the ones you own.`,
+      "deck.desc": (v) => `Full card list of the "${v.deck}" ${v.jogo} deck: ${v.top}${v.mais ? "…" : "."}${v.preco ? ` Reference cost: US$ ${v.preco}.` : ""} See the cost curve and what your collection is missing, and copy it to your account on Sleevu.`,
+      "deck.headline": (v) => `${v.deck} — ${v.jogo} deck`
     },
 
     es: {
@@ -207,7 +221,13 @@
       "deck.zona.ride": "Ride Deck",
       "deck.zona.gdeck": "Mazo G",
       "deck.zona.lb": "Mazo LB",
-      "deck.zona.material": "Mazo de Material"
+      "deck.zona.material": "Mazo de Material",
+
+      "jogos.desc": (v) => `Pokémon, Magic, Lorcana, One Piece y más: ${v.n} juegos de cartas coleccionables, modernos y vintage, con todos los sets y cartas en Sleevu.`,
+      "jogos.ldNome": "Juegos de cartas coleccionables en Sleevu",
+      "artista.desc": (v) => `${v.n} ${pl(v.n, "carta ilustrada", "cartas ilustradas")} por ${v.nome} en ${v.jogos}. Mira el arte y el set de cada una y marca las que tienes.`,
+      "deck.desc": (v) => `Lista completa del deck "${v.deck}" de ${v.jogo}: ${v.top}${v.mais ? "…" : "."}${v.preco ? ` Costo de referencia: US$ ${v.preco}.` : ""} Mira la curva y lo que le falta a tu colección, y cópialo a tu cuenta en Sleevu.`,
+      "deck.headline": (v) => `${v.deck} — deck de ${v.jogo}`
     }
   };
 

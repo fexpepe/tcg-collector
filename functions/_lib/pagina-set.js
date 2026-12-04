@@ -80,7 +80,9 @@ export const SET_L10N = {
       const quais = n === 1
         ? `The only ${completa ? "" : "catalogued "}card ${completa ? "in" : "of"} the`
         : completa ? `Complete list of all ${n} cards in the` : `The ${n} catalogued cards of the`;
-      return `${quais} ${name} set of ${gameLabel}${dateHuman ? `, released ${naData(dateHuman, "en")}` : ""}. See images, numbers and rarities and build your collection on Sleevu.`;
+      // "the Base Set set": set cujo nome já termina em "Set" não ganha outro
+      // (a régua da descrição da carta, em pagina-carta.js).
+      return `${quais} ${name}${/\bset$/i.test(name) ? "" : " set"} of ${gameLabel}${dateHuman ? `, released ${naData(dateHuman, "en")}` : ""}. See images, numbers and rarities and build your collection on Sleevu.`;
     },
     sub: (gameLabel, total, dateHuman, n) => `${gameLabel}${total ? ` · ${total} official cards` : ""}${dateHuman ? ` · released ${dateHuman}` : ""} · ${n} in Sleevu's catalog`,
     cta: "Open this set on Sleevu",
