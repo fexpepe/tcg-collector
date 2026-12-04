@@ -1,6 +1,9 @@
-// Monta a lista de cartas que o coletor do navegador (coletor.js) busca, a
-// partir do catálogo. Sai um trecho de JS pra colar no console ANTES do
-// coletor: window.SLV_CARDS = [[chave, número, nome EN, nome JP, set, ano], ...].
+// Monta a lista de cartas que o coletor de vendas (a extensão do Chrome em
+// scripts/precos-vendas/extensao/) busca, a partir do catálogo. Sai um JSON
+// pra escolher no popup da extensão ("Escolher lista…"):
+//   { jogo, prefixo, nome, sets, cartas: [[chave, número, nome EN, nome JP, set, ano], ...] }
+// (Até 2026-12-04 saía window.SLV_CARDS=[...]; pra colar no console antes do
+// coletor antigo; o popup ainda aceita esse formato.)
 //
 //   chave   o id do catálogo sem o prefixo (C01, C400-grand-box-dx): é com ela
 //           que scripts/precos-vendas.mjs volta pro id (--prefixo + chave).
@@ -10,8 +13,10 @@
 //   ano     ano de lançamento do set: anúncio com outro ano é reimpressão.
 //
 // Uso:
-//   node scripts/precos-vendas/lista.mjs onepiece opcd- opcd-2nd-stage opcd-grand-box ... > lista.js
-//   node scripts/precos-vendas/lista.mjs onepiece opcd- --todos-menos opcd-first-stage > lista.js
+//   node scripts/precos-vendas/lista.mjs onepiece opcd- opcd-2nd-stage opcd-grand-box ... > lista.json
+//   node scripts/precos-vendas/lista.mjs onepiece opcd- --todos-menos opcd-first-stage > lista.json
+//   --nome <nome>  o nome da coleta (vira a pasta da exportação, com a data
+//                  no fim); sem ele, o setId quando é um set só.
 //
 // Correções de cadastro que a busca precisa (2026-12-03, Hyper Battle):
 //   - opcd-159 (Gaimon, 4th Stage) está com o número sem o "C"; entre o C158 e
@@ -23,9 +28,12 @@
 //     fora: o título do anúncio não diz qual das duas é.
 import { readFile } from "node:fs/promises";
 
-const [jogo, prefixo, ...resto] = process.argv.slice(2);
+const args = process.argv.slice(2);
+const iNome = args.indexOf("--nome");
+const nomeDado = iNome >= 0 ? args.splice(iNome, 2)[1] : "";
+const [jogo, prefixo, ...resto] = args;
 if (!jogo || !prefixo || !resto.length) {
-  console.error("uso: node scripts/precos-vendas/lista.mjs <jogo> <prefixo> <setId...> | --todos-menos <setId...>");
+  console.error("uso: node scripts/precos-vendas/lista.mjs <jogo> <prefixo> <setId...> | --todos-menos <setId...> [--nome <nome>]");
   process.exit(1);
 }
 const src = await readFile(new URL(`../../data/${jogo}/cards.js`, import.meta.url), "utf8");
@@ -62,5 +70,10 @@ for (const c of escolhidas) {
   const en = /^[A-Z]{0,2}\d+$/.test(c.name || "") ? "" : c.name || "";
   lista.push([c.id.slice(prefixo.length), numero(c), en, c.nameJp || "", etiqueta(c.setId), +String(c.setReleaseDate || "").slice(0, 4) || 0]);
 }
-console.error(`${lista.length} cartas de ${new Set(escolhidas.map((c) => c.setId)).size} sets`);
-console.log("window.SLV_CARDS=" + JSON.stringify(lista) + ";");
+const setsUsados = [...new Set(escolhidas.map((c) => c.setId))];
+console.error(`${lista.length} cartas de ${setsUsados.length} sets`);
+const nome = nomeDado || (setsUsados.length === 1 ? setsUsados[0] : `${prefixo}${setsUsados.length}-sets`);
+// Uma carta por linha: o diff de duas listas fica legível.
+console.log(`{"jogo":${JSON.stringify(jogo)},"prefixo":${JSON.stringify(prefixo)},"nome":${JSON.stringify(nome)},"sets":${JSON.stringify(setsUsados)},"cartas":[`);
+console.log(lista.map((c) => JSON.stringify(c)).join(",\n"));
+console.log("]}");
