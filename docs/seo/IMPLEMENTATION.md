@@ -25,7 +25,7 @@ são os dele.
 | F1 · SEO-011 `?line=` em um salto | pendente (P2) | `/games/naruto?line=nrt-dc` hoje vai para `/games/naruto-card-game-2002?line=nrt-dc`. Resolver a linha pelo `LINHAS_VIRARAM_JOGO` antes do apelido. |
 | F1 · SEO-012 telas pessoais | **BLOQUEADO** (decisão do dono) | Disallow ou noindex: ver INDEXATION_POLICY › "Decisões pendentes". |
 | F2 · SEO-020 elegibilidade central | pendente (P1) | Extrair um módulo (ex.: `functions/_lib/indexavel.js`) que o prerender e a borda usem, partindo da tabela do INDEXATION_POLICY, sem mudar o resultado de hoje. |
-| F2 · SEO-023 `BreadcrumbList` na página de jogo | **feito** (branch `claude/breadcrumb-jogo-3z8lb9`) | `metaDoJogo` devolve o `trilhaLd` (Jogos › jogo, no idioma da página, o último item é o canonical) e o `telaDoJogo` põe no `<head>` num `<script>` à parte, como no set e na carta. O grafo do jogo (`Game` ou `CollectionPage`) não muda. |
+| F2 · SEO-023 `BreadcrumbList` na página de jogo | **feito** (PR #423) | `metaDoJogo` devolve o `trilhaLd` (Jogos › jogo, no idioma da página, o último item é o canonical) e o `telaDoJogo` põe no `<head>` num `<script>` à parte, como no set e na carta. O grafo do jogo (`Game` ou `CollectionPage`) não muda. |
 | F3 · SEO-030/041 "Lista completa" | **feito, no ar** (PR #415) | `listaCompleta` em `functions/_lib/pagina-set.js`, usada na borda, no prerender e na prévia do `/detail`. Muda a descrição de 809 páginas `-en` e das telas pt dos mesmos sets (QA_REPORT). |
 | F3 · SEO-032 `Product`/`Offer` | **BLOQUEADO** (decisão do dono) | INDEXATION_POLICY, decisões pendentes, item 2. |
 | F4 · SEO-040/042/043 | pendente (P1/P2) | Editorial, com revisão humana. Nada de texto gerado para encher página. |
