@@ -132,14 +132,16 @@ const PERFIL = {
 
 test("meta da pasta: título com pasta e dono, total, canonical e imagem da carta mais cara", () => {
   const m = metaDaPastaDeVenda(PERFIL, "fexpepe", "cartas-raras");
-  assert.equal(m.titulo, "Cartas Raras · Vendas de Fernando (@fexpepe) · Sleevu");
-  assert.match(m.desc, /^3 cartas à venda · R\$\s?500,00 — /);
-  assert.match(m.desc, /"Cartas Raras" de Fernando/);
+  // Em inglês desde o passo 4 da troca de público (2026-12-04); o nome da
+  // pasta é da pessoa e vai como ela escreveu.
+  assert.equal(m.titulo, "Cartas Raras · Sales by Fernando (@fexpepe) · Sleevu");
+  assert.match(m.desc, /^3 cards for sale · R\$500\.00 — /);
+  assert.match(m.desc, /"Cartas Raras" folder by Fernando on Sleevu\.$/);
   assert.equal(m.canonical, "https://sleevu.app/users/fexpepe/vendas/cartas-raras");
   // png/jpg primeiro (webp falha no WhatsApp), avif nunca; caminho relativo absolutizado.
   assert.equal(m.imagem, "https://sleevu.app/data/x/blastoise.png");
   const uma = metaDaPastaDeVenda(PERFIL, "fexpepe", "feira-de-domingo");
-  assert.match(uma.desc, /^1 carta à venda/);
+  assert.match(uma.desc, /^1 card for sale/);
 });
 
 test("meta da pasta: pasta inexistente, perfil sem pastas ou sem cartas na pasta -> null", () => {
@@ -181,7 +183,7 @@ const ok = (rows) => ({ ok: true, status: 200, json: async () => rows });
 
 test("rota da pasta: acha a pasta pelo slug e troca título, descrição, canonical e imagem", async () => {
   const r = await comFetch(ok([PERFIL]), () => rotaDaPasta(contexto({ handle: "FexPepe", pasta: "cartas-raras" })));
-  assert.equal(r.rw.valor("title"), "Cartas Raras · Vendas de Fernando (@fexpepe) · Sleevu");
+  assert.equal(r.rw.valor("title"), "Cartas Raras · Sales by Fernando (@fexpepe) · Sleevu");
   assert.equal(r.rw.valor('link[rel="canonical"]'), "https://sleevu.app/users/fexpepe/vendas/cartas-raras");
   assert.equal(r.rw.valor('meta[property="og:image"]'), "https://sleevu.app/data/x/blastoise.png");
   assert.equal(r.rw.valor('meta[property="og:image:width"]'), "REMOVIDO");
@@ -218,7 +220,7 @@ test("rota do perfil segue igual depois de a consulta ir pro _perfil.js", async 
   const perfil = { ...PERFIL, data: { ...PERFIL.data, collection: { items: [{ id: "a", vbrl: 10, q: 2, img: "https://img/a.jpg" }] } } };
   const r = await comFetch(ok([perfil]), () => rotaDoPerfil(contexto({ handle: "fexpepe" })));
   assert.equal(r.rw.valor("title"), "Fernando (@fexpepe) · Sleevu");
-  assert.match(r.rw.valor('meta[name="description"]'), /^1 cartas · R\$ 20,00 — veja a coleção e a lista de Vendas e Trocas de Fernando/);
+  assert.match(r.rw.valor('meta[name="description"]'), /^1 card · R\$20\.00 — see the collection and the Sales & Trades list of Fernando on Sleevu\.$/);
   assert.equal(r.rw.valor('meta[property="og:image"]'), "https://img/a.jpg");
   const inexistente = await comFetch(ok([]), () => rotaDoPerfil(contexto({ handle: "ninguem" })));
   assert.equal(inexistente.status, 404);

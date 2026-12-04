@@ -139,7 +139,10 @@ for (const k of enKeys) if (!ptKeys.has(k)) fail(`i18n: "${k}" existe em en mas 
 for (const k of esKeys) if (!ptKeys.has(k)) fail(`i18n: "${k}" existe em es mas falta em pt`);
 for (const k of ptKeys) if (!esKeys.has(k)) fail(`i18n: "${k}" existe em pt mas falta em es`);
 
-// 3c) O FALLBACK do HTML tem que dizer a mesma coisa que o i18n(pt).
+// 3c) O FALLBACK do HTML tem que dizer a mesma coisa que o i18n no idioma do
+//     <html lang> da página: o inglês desde o passo 4 da troca de público
+//     (2026-12-04; o scripts/html-en.mjs escreve esse texto), o português no
+//     blog. Até ali era sempre o i18n(pt).
 //     Por que isto virou guarda: o subtítulo do Portfólio passou semanas
 //     dizendo, EM RUNTIME e nos três idiomas, que o valor da coleção vinha
 //     "dos preços que você registrou" — negando o preço automático de mercado
@@ -155,15 +158,20 @@ for (const k of ptKeys) if (!esKeys.has(k)) fail(`i18n: "${k}" existe em pt mas 
 //     Fallback com MARKUP dentro fica de fora: ali o HTML é estrutura, não
 //     texto (o data-i18n-html tem outro contrato).
 const semTags = (t) => t.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+const ENTIDADES_3C = { "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#39;": "'" };
+const decodifica3c = (t) => t.replace(/&(?:amp|lt|gt|quot|#39);/g, (e) => ENTIDADES_3C[e]);
 for (const arquivo of htmlFiles) {
   const txt = read(arquivo);
+  const idioma = /^\s*<!doctype html>\s*<html[^>]*\slang="en"/i.test(txt) ? "en" : "pt";
   for (const m of txt.matchAll(/<([a-z0-9]+)[^>]*\sdata-i18n="([^"]+)"[^>]*>([\s\S]*?)<\/\1>/g)) {
     const [, , chave, dentro] = m;
     if (dentro.includes("<")) continue;
-    const valor = (MESSAGES.pt || {})[chave];
-    if (!valor || !dentro.trim()) continue;
-    if (semTags(dentro) !== semTags(valor)) {
-      fail(`${arquivo}: o fallback de "${chave}" diverge do i18n(pt)\n      HTML: ${semTags(dentro).slice(0, 60)}…\n      i18n: ${semTags(valor).slice(0, 60)}…`);
+    const bruto = (MESSAGES[idioma] || {})[chave];
+    if (!bruto || !dentro.trim()) continue;
+    // {game}: nas páginas da raiz o jogo é o padrão (a mesma troca do t()).
+    const valor = String(bruto).split("{game}").join("Pokémon");
+    if (semTags(decodifica3c(dentro)) !== semTags(valor)) {
+      fail(`${arquivo}: o fallback de "${chave}" diverge do i18n(${idioma})\n      HTML: ${semTags(dentro).slice(0, 60)}…\n      i18n: ${semTags(valor).slice(0, 60)}…`);
     }
   }
 }

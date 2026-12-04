@@ -10,13 +10,14 @@ testes que já a travam.
 
 | Tipo | URL | Indexa? | Sitemap | Onde a regra mora |
 |---|---|---|---|---|
-| Home | `/` e `/en/` | sim, com hreflang pt-BR/en/x-default | `sitemap-pages.xml` (com o par de hreflang) | `scripts/prerender-catalog.mjs` (`paresDaHome`), `functions/en.js` |
-| Páginas públicas | `/hub`, `/vintage`, `/explore`, `/search`, `/cards`, `/games`, `/tools`, `/about`… | sim | `sitemap-pages.xml` | `STATIC_URLS` no `prerender-catalog.mjs` |
+| Home | `/` | sim, em inglês, sem hreflang (ADR-6 passo 4, 2026-12-04) | `sitemap-pages.xml` | `STATIC_URLS` no `prerender-catalog.mjs` |
+| Home em inglês (antiga) | `/en/`, `/en` | não: **301** pra `/` (a home já é em inglês) | não | `functions/en.js` |
+| Páginas públicas | `/hub`, `/vintage`, `/explore`, `/search`, `/cards`, `/games`, `/tools`, `/about`… | sim, em inglês (o HTML nasce assim desde o passo 4; pt e es são tradução de interface no mesmo endereço) | `sitemap-pages.xml` | `STATIC_URLS` no `prerender-catalog.mjs`; o texto, `scripts/html-en.mjs` |
 | Blog | `/blog`, `/blog/<slug>` | `/blog` só com post publicado; com zero posts leva noindex | `sitemap-blog.xml` | `prerender-catalog.mjs`, Function do blog |
 | Jogo | `/games/<jogo>` | sim, se o jogo tem ao menos um set com página | `sitemap-games.xml` | `buildSitemaps` (filtro `jogos`), `functions/games/[[path]].js` |
 | Linha que virou jogo | `/games/naruto-data-carddass` etc. | sim (é jogo próprio no `JOGOS_URL`) | `sitemap-games.xml` | `functions/_lib/jogos.js` |
 | Set | `/games/<jogo>/<set>` | sim, todo set com ao menos uma carta não aposentada | `sitemap-sets.xml` | `prerender-catalog.mjs` (`setPages`) |
-| Set em inglês | `/games/<jogo>/<set>-en` | sim, hreflang recíproco com o pt | `sitemap-sets-en.xml` | `prerender-catalog.mjs`, `functions/_lib/pagina-set.js` |
+| Set em inglês (antigo) | `/games/<jogo>/<set>-en` | não: **301** pra raiz, que é a página em inglês (todo jogo desde 2026-12-04, ADR-6 passo 3) | não (o `sitemap-sets-en.xml` sai do índice, vazio) | `telaDoSetDecorada` em `functions/games/[[path]].js`, `JOGOS_RAIZ_EN` em `functions/_lib/jogos.js` |
 | Carta | `/games/<jogo>/<set>/<carta>` | sim, toda carta não aposentada de um set com página | `sitemap-cards-<jogo>[-N].xml`, até 45.000 por arquivo e sem `lastmod` | `buildSitemaps`, `functions/_lib/slug-carta.js` |
 | Artista | `/artist/<slug>` | os 900 primeiros (`ARTIST_PAGES`) | `sitemap-artists.xml` | `prerender-catalog.mjs` |
 | Deck da comunidade | `/deck/<slug>` | os públicos | `sitemap-decks.xml` | `prerender-catalog.mjs` |
@@ -24,10 +25,10 @@ testes que já a travam.
 | Filtros e busca | `?q=`, `?set=`, `?rarity=`, `?sort=`, `?pmin=`, `?pmax=` | não (**Disallow**) | não | `robots.txt` |
 | Query de rastreio ou sem efeito | `?utm_*`, `?page=` | canonical sem a query | não | borda (canonical fixo por entidade) |
 | Filtro do vintage | `/vintage?marca=` | canonical `/vintage` | não | `vintage.html` / `src/vintage.js` |
-| Telas pessoais e conta | `/collection`, `/account`, `/dashboard`, `/wishlist`, `/login`… | **Disallow**, sem noindex (ver "Decisões pendentes") | não | `robots.txt`, `STATIC_URLS` (estão fora) |
+| Telas pessoais e conta | `/collection`, `/account`, `/dashboard`, `/wishlist`, `/login`… | **noindex** na página, rastreio liberado pro buscador (2026-12-04; ver "Decisões") | não | o `<meta name="robots">` de cada `*.html`; `robots.txt` só as barra pros robôs de treino; o perfil público (`/users/<nome>`) tira o noindex da shell |
 | Admin | `/admin` | **noindex** + Disallow | não | `admin.html` |
 | Inexistente | jogo, set ou carta que não existe | **404** de verdade, com noindex | não | `functions/games/[[path]].js` |
-| Falha da borda | erro ao decorar | **503** + `Retry-After` | — | `provisoria` em `functions/games/[[path]].js` |
+| Falha da borda | erro ao decorar, ou ao ler o mapa do jogo, o Sobre ou o chunk de cartas (2026-12-04) | **503** + `Retry-After`, sem cache | — | `provisoria` e `jsonDoSiteOuFalha` (`functions/games/[[path]].js`, `functions/_lib/borda.js`) |
 | Endereço antigo | apelido de jogo, set renomeado, carta movida, linha que virou jogo, `.html` | **301/308** para o destino, em um salto | só o destino | `_redirects`, `data/cartas-movidas.json`, `data/sets-renomeados*.json`, `LINHAS_VIRARAM_JOGO`, `cartaParecida` |
 | Host alternativo | `www.sleevu.app`, `tcg-collector.pages.dev` | 200 com canonical para `https://sleevu.app` (o 301 do www está pendente, com o dono) | não | `docs/SEO.md` › "Fora do repositório" |
 
@@ -44,18 +45,38 @@ testes que já a travam.
 - A ausência de imagem não tira a carta do índice. As 139 cartas sem imagem
   da NDC estão no sitemap, o que bate com o plano ("não é veto automático").
 
-## Decisões pendentes (dono)
+## Decisões do dono (as tomadas e as pendentes)
 
-1. **Telas pessoais: Disallow ou noindex.** Hoje respondem 200 com canonical
-   próprio e só o Disallow, então o robô nunca lê um noindex. Se alguma já
-   estiver no índice como "indexada, mas bloqueada", o caminho do plano é:
-   - pôr `noindex` (meta ou `X-Robots-Tag`);
-   - liberar o rastreio até ela sair do índice;
-   - depois voltar o Disallow.
+1. **Telas pessoais: noindex, com o rastreio liberado** *(decidido em
+   2026-12-04, pela recomendação do Claude, com o aval do Fernando)*. Antes
+   respondiam 200 com só o Disallow, e o robô nunca lia um noindex: URL
+   barrada pode entrar no índice só pelo link ("indexada, mas bloqueada"), e
+   o menu de toda página aponta pra elas. Agora:
+   - todas as 13 têm `<meta name="robots" content="noindex">`;
+   - o `robots.txt` não as barra mais no grupo `*` (seguem barradas pros
+     robôs de treino, que não indexam);
+   - o perfil público e a pasta de vendas publicada, que usam a shell da
+     `/collection`, tiram o noindex na borda;
+   - o Disallow **não volta** depois: são endereços fixos e poucos, e o
+     noindex resolve sozinho. No GSC elas passam de "Bloqueada pelo
+     robots.txt" a "Excluída pela tag noindex" (esperado).
 
-   Sem dado do GSC, não dá para saber se isso acontece. Não foi mexido.
-2. **Carta com preço como `Product` + `Offer`.** O preço é referência de
-   mercado, não oferta do Sleevu. O plano desaconselha declarar `Offer` sem
-   venda real. Mudar afeta o rich result atual: é decisão do dono, com dado
-   do GSC.
+   Travado em `tests/robots.test.mjs`.
+2. **Carta com preço: sem `Product` + `Offer`, `CreativeWork` como as
+   outras** *(decidido em 2026-12-04, pela recomendação do Claude, com o aval
+   do Fernando)*. A carta com preço saía como `Product` com uma
+   `AggregateOffer` "InStock" de uma oferta só. O Sleevu não vende carta: o
+   preço é referência de mercado (vendas e anúncios de outras lojas), e o
+   Google pede que oferta marcada seja oferta de verdade na página. Sem
+   oferta, o `Product` vira item inválido (precisa de `offers`, `review` ou
+   `aggregateRating`), então não há `Product` honesto aqui.
+   - Toda carta sai com o `CreativeWork` que o vintage já usava (outros
+     nomes, os outros formatos do número, edição, data, ilustrador, set e
+     jogo) e a trilha.
+   - O preço segue no texto da página e na descrição.
+   - Custo: o preço deixa de poder aparecer como resultado rico no Google.
+     Risco evitado: ação manual por dado estruturado enganoso e a promessa
+     de "em estoque" pra quem clica.
+
+   Travado em `tests/pagina-carta.test.mjs` e `tests/seo-vintage.test.mjs`.
 3. **www → apex (301).** É uma regra no painel da Cloudflare.

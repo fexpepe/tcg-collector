@@ -4,6 +4,124 @@ Cada rodada entra no topo, com data, o que foi rodado, o resultado e o que
 **não** foi rodado. Gate que não rodou por falta de acesso fica BLOQUEADO,
 nunca PASS (seção 10 do plano).
 
+## 2026-12-04 · ADR-6, passo 4: as páginas fixas em inglês
+
+Muda o idioma do HTML (o que o robô lê) de todas as páginas da raiz menos o
+blog: home, hub, explorar, FAQ, ajuda, sobre, coleção, 404… (42 arquivos,
+`scripts/html-en.mjs`). A `/en/` vira 301 pra `/` e a home perde o hreflang.
+O blog e as ferramentas do dono seguem em português. Empilhado no passo 3
+(#420). Ver "As páginas fixas em inglês (passo 4)" no
+[docs/IDIOMAS.md](../IDIOMAS.md).
+
+### Checks do CI, rodados localmente na branch
+
+| Comando | Resultado |
+|---|---|
+| `node --test tests/*.test.mjs` | **2449/2449 pass**, 0 fail (árvore limpa) |
+| `node scripts/check.mjs` | "tudo certo" (a conferência 3c agora compara a página com o i18n do idioma dela: inglês na raiz, português no blog) |
+| `node scripts/check-mobile.mjs` | "guardas no lugar" |
+| `node scripts/html-en.mjs --check` | "páginas da raiz em dia com o inglês do i18n" (também depois do `seo-estatico --write`, que enche os blocos no deploy) |
+| `node scripts/gen-casca-en.mjs --check` | em dia |
+| `split-indexes --check`, `check-logos` | não se aplicam |
+
+São 6 testes a menos que no passo 3: o `tests/home-en.test.mjs` travava a
+máquina da `/en/` (21 testes) e foi reescrito pro que fica (8); entram o
+`tests/html-en.test.mjs` (6) e um caso no `tests/indices.test.mjs` (o índice
+sem tabela cai no português). Ajustados pro HTML em inglês: `admin-v3`,
+`sobre-jogo`, `casca-en`, `indices`, `sale-folders`, `seo-estatico`,
+`textos-da-borda` e `admin-charts` (número com vírgula de milhar).
+
+### No navegador (ensaio local da borda, `/en` pela Function de verdade)
+
+`/`, `/faq`, `/hub`, `/explore`, `/cards`, `/sets`, `/settings`, `/about`,
+`/help` e `/collection`, com leitores en, pt e es (Chrome de mesa) e o
+Googlebot (navegador em pt-BR), a 1280 e a 390 px:
+
+- en e robô: `lang="en"`, título, h1 e menu em inglês. O Googlebot fica no
+  inglês do HTML mesmo com o navegador em português;
+- pt e es: `lang` do leitor, título e texto traduzidos (a home em pt mostra
+  "R$ 12.480,00" no celular de exemplo), sem `data-i18n-espera` sobrando;
+- nenhuma página mais larga que a tela a 390 px;
+- `/en/?utm_source=x` → **301** pra `/?utm_source=x`; `/404.html` com
+  `lang="en"`;
+- um erro de console, só em `/collection` sem sessão ("Transition was
+  aborted…", o Chromium cancelando a view transition do redirecionamento pro
+  `/login`): é intermitente e aparece igual na `main` (`840eecb`), então não
+  é deste passo;
+- o "Pokémon Cartas" do h1 de `/cards` em português é o h1 de sempre (jogo +
+  "Cartas"), não mudou aqui.
+
+### Não rodado
+
+- Produção: só depois do merge do #420 e deste, e do deploy (roteiro no
+  IMPLEMENTATION.md, "Próximo passo recomendado").
+- GSC e métricas: **BLOQUEADO** (sem acesso).
+- Termos e Privacidade: o texto em inglês é o do i18n, que já existia; qual
+  versão vale juridicamente é decisão do dono (anotado no IMPLEMENTATION.md).
+
+## 2026-12-04 · ADR-6, passo 3: todo o `/games` em inglês na raiz
+
+Muda o idioma do HTML (o que o robô lê) de todas as telas de jogo, set e
+carta, da `/games`, das páginas de artista e de deck; toda `-en` vira 301 pra
+raiz; o `sitemap-sets-en.xml` sai do índice. Feito de uma vez, sem esperar a
+janela de GSC do piloto, a pedido do Fernando. Ver o ADR-6 no
+[IMPLEMENTATION.md](IMPLEMENTATION.md) e "A raiz em inglês" no
+[docs/IDIOMAS.md](../IDIOMAS.md).
+
+### Checks do CI, rodados localmente na branch
+
+| Comando | Resultado |
+|---|---|
+| `node --test tests/*.test.mjs` | **2455/2455 pass**, 0 fail (árvore limpa, sem a saída do prerender local) |
+| `node scripts/check.mjs` | "tudo certo" |
+| `node scripts/check-mobile.mjs` | "guardas no lugar" |
+| `node scripts/gen-casca-en.mjs --check`, `gen-home-en.mjs --check` | em dia |
+| `split-indexes --check`, `check-logos` | não se aplicam |
+
+Testes ajustados (nenhum novo arquivo):
+
+- `tests/raiz-en.test.mjs`: o registro é todo o `JOGOS_URL`; `<set>-en` leva
+  301 em todo jogo (pela `onRequestGet` de verdade), inclusive o set que mudou
+  de jogo, num 301 só; o set renomeado com `-en` sem o `-en`; o prerender com
+  `IDIOMA_ESTATICA = "en"` e o `<html lang>` derivado nas três páginas.
+- `tests/games-rota.test.mjs` e `tests/endereco-set-pelo-codigo.test.mjs`: o
+  `/set/<slug>-en` antigo e o endereço antigo com `-en` vão direto pra raiz.
+- `tests/detail-og.test.mjs`: a prévia do link de set em inglês, sem "the
+  Base Set set".
+
+### Medidas no prerender (catálogo do repositório, sem Magic e Yu-Gi-Oh!)
+
+- Páginas `-en` escritas: 2.967 → **0**; nenhuma pasta em `games/`. O índice
+  do sitemap vai de 62 a 61 arquivos. Em produção o `sitemap-sets-en.xml`
+  tinha 4.241 URLs depois do piloto: é o que vira 301 e sai do deploy.
+- `/games`, 884 artistas e 14 decks com `<html lang="en">`, título,
+  descrição, og e JSON-LD em inglês (conferido no HTML gerado).
+- 48 dos 3.047 sets têm o nome terminando em "Set" e perdem o "set" repetido
+  na descrição em inglês.
+
+### No navegador (ensaio local da borda, Function de verdade)
+
+Lorcana e Pokémon (tela do jogo), o set 151 e uma carta dele, `/games`, um
+artista e um deck. Leitores en, pt e es (Chrome de mesa) a 1280 e 390 px, e
+o Googlebot a 1280:
+
+- en e robô: `lang="en"`, título e texto em inglês, nada de português fora
+  dos atributos `data-titulo-*` e dos `<template>`;
+- pt e es: `lang` do leitor, título e interface traduzidos (as palavras que o
+  filtro marcou no es, "Ordenar" e "cartas marcadas", são do bloco `es` do
+  i18n), sem `data-i18n-espera` sobrando;
+- nenhum erro de console. `301` conferido em `azurite-sea-en` (com a query),
+  `sv03-5-151-en` e `dragon-ball-carddass/dbc-sb01-1-en` → raiz do jogo novo.
+- Limite do ensaio: o `data/cards.js` do repositório é um esboço, então a
+  grade da 151 sai vazia no cliente (a borda escreve o índice certo); o set
+  do Lorcana renderiza com as cartas, a 390 px em pt.
+
+### Não rodado
+
+- Produção: só depois do merge e do deploy (roteiro no IMPLEMENTATION.md,
+  "Próximo passo recomendado").
+- GSC e métricas: **BLOQUEADO** (sem acesso).
+
 ## 2026-12-03 · ADR-6, passo 2: piloto em inglês na raiz (NDC e GCD) + "Lista completa" (PR #415)
 
 Muda URL, idioma do HTML e sitemap, só nos dois jogos do piloto

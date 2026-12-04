@@ -145,11 +145,12 @@ test("area: desenha dentro da caixa, rotula o dia 1 de cada mês e marca o últi
 });
 
 test("kit: o tamanho do catálogo é o mesmo da home e do og-image", () => {
-  // "240.000+" (home), "240 mil+" (og-image e kit), "2.200+": a mesma conta
-  // escrita de três jeitos. Recontou o catálogo? Muda nos três lugares.
+  // "240,000+" (home, em inglês desde 2026-12-04), "240 mil+" (og-image e
+  // kit), "2.200+": a mesma conta escrita de três jeitos. Recontou o catálogo?
+  // Muda nos três lugares.
   const numero = (t) => {
-    const m = /([\d.]+)\s*(mil)?/.exec(t);
-    return Number(m[1].replace(/\./g, "")) * (m[2] ? 1000 : 1);
+    const m = /([\d.,]+)\s*(mil)?/.exec(t);
+    return Number(m[1].replace(/[.,]/g, "")) * (m[2] ? 1000 : 1);
   };
   const admin = readFileSync(join(raiz, "src", "admin.js"), "utf8");
   const kit = /const KIT_CATALOGO = \{ cartas: "([^"]+)", sets: "([^"]+)" \}/.exec(admin);

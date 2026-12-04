@@ -1,24 +1,24 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title data-i18n="title.ferramentas">Ferramentas pra quem coleciona cartas - Sleevu</title>
-    <meta name="description" content="Ferramentas grátis pra colecionador de cartas: guia de condição (NM, SP, MP), Centering Tool (centralização com a nota de PSA, BGS, CGC, SGC e TAG), calculadora de sleeves e fichários e analisador de troca.">
+    <title data-i18n="title.ferramentas">Tools for card collectors - Sleevu</title>
+    <meta name="description" content="Free tools for card collectors: condition guide (NM, SP, MP), Centering Tool (centering with the PSA, BGS, CGC, SGC and TAG grade), sleeve and binder calculator and trade analyzer.">
     <!-- Endereço em inglês (/tools) desde 2026-10-01, a pedido do Fernando;
          /ferramentas tem 301 no _redirects. -->
     <link rel="canonical" href="https://sleevu.app/tools">
     <meta property="og:site_name" content="Sleevu">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://sleevu.app/tools">
-    <meta property="og:title" content="Ferramentas pra quem coleciona cartas">
-    <meta property="og:description" content="Guia de condição, Centering Tool (centralização e nota estimada), calculadora de sleeves e fichários e analisador de troca. Grátis.">
+    <meta property="og:title" content="Tools for card collectors">
+    <meta property="og:description" content="Condition guide, Centering Tool (centering and estimated grade), sleeve and binder calculator and trade analyzer. Free.">
     <meta property="og:image" content="https://sleevu.app/og-image.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Ferramentas pra quem coleciona cartas">
-    <meta name="twitter:description" content="Guia de condição, Centering Tool (centralização e nota estimada), calculadora de sleeves e fichários e analisador de troca. Grátis.">
+    <meta name="twitter:title" content="Tools for card collectors">
+    <meta name="twitter:description" content="Condition guide, Centering Tool (centering and estimated grade), sleeve and binder calculator and trade analyzer. Free.">
     <meta name="twitter:image" content="https://sleevu.app/og-image.png">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
@@ -46,7 +46,7 @@
     <header class="app-header">
       <div class="app-header-inner">
         <a class="brand" href="/">Sleevu</a>
-        <nav class="page-nav" data-i18n-aria="aria.pages" aria-label="Páginas" data-active-page="tools"></nav>
+        <nav class="page-nav" data-i18n-aria="aria.pages" aria-label="Pages" data-active-page="tools"></nav>
         <div class="header-actions">
           <select id="languageSwitcher" class="lang-select"></select>
         </div>
@@ -55,9 +55,9 @@
 
     <main class="fer-page">
       <div class="page-head">
-        <h1 data-i18n="dash.tools">Ferramentas</h1>
+        <h1 data-i18n="dash.tools">Tools</h1>
       </div>
-      <p class="collection-subtitle" data-i18n="fer.subtitle">Pra quem coleciona e negocia carta: conferir a condição, medir a centralização, calcular a proteção e fechar uma troca justa.</p>
+      <p class="collection-subtitle" data-i18n="fer.subtitle">For people who collect and trade cards: check condition, measure centering, work out protection and make fair trades.</p>
 
       <!-- Conteúdo ESTÁTICO de propósito: é a página que o buscador lê. Cada
            cartão é uma ferramenta; o nome é o mesmo do HUB e do menu (i18n.js). -->
@@ -69,13 +69,13 @@
                  chega aqui pelo 301 com o fragmento. Dentro do .fer-tool-b,
                  nunca filho do <article> ou do .fer-grid (os dois são grid). -->
             <span id="condicao"></span>
-            <h2><a href="condition" data-i18n="nav.condicao">Guia de condição</a></h2>
-            <p data-i18n="fer.cond.d">Cinco perguntas sobre cantos, bordas, verso e superfície, e a condição na escala que as lojas usam, com o texto pronto pra mandar na negociação.</p>
+            <h2><a href="condition" data-i18n="nav.condicao">Condition guide</a></h2>
+            <p data-i18n="fer.cond.d">Five questions about corners, edges, back and surface, and the condition on the scale stores use, with ready-to-send text for your trade.</p>
             <ul class="fer-tags">
-              <li class="is-open" data-i18n="fer.tag.open">Sem conta</li>
-              <li data-i18n="fer.tag.scale">Escala M · NM · SP · MP · HP · D</li>
+              <li class="is-open" data-i18n="fer.tag.open">No account</li>
+              <li data-i18n="fer.tag.scale">M · NM · SP · MP · HP · D scale</li>
             </ul>
-            <a class="primary fer-btn" href="condition" data-i18n="fer.cond.cta">Avaliar uma carta</a>
+            <a class="primary fer-btn" href="condition" data-i18n="fer.cond.cta">Check a card</a>
           </div>
         </article>
 
@@ -88,44 +88,44 @@
                  uma carta" está logo abaixo. Sem JS (CSP sem inline). -->
             <span id="medir"></span><span id="centralizacao"></span>
             <h2><a href="centering" data-i18n="ctr.title">Centering Tool</a></h2>
-            <p data-i18n="fer.ctr.d">Tire ou escolha a foto da carta, endireite pelos quatro cantos e ajuste as linhas da borda: a centralização sai em porcentagem, frente e verso, com a nota de PSA, BGS, CGC, SGC e TAG.</p>
+            <p data-i18n="fer.ctr.d">Take or pick a photo of the card, straighten it by its four corners and set the border lines: centering comes out as a percentage, front and back, with the PSA, BGS, CGC, SGC and TAG grade.</p>
             <ul class="fer-tags">
-              <li class="is-open" data-i18n="fer.tag.open">Sem conta</li>
-              <li data-i18n="fer.tag.local">A foto não sai do aparelho</li>
+              <li class="is-open" data-i18n="fer.tag.open">No account</li>
+              <li data-i18n="fer.tag.local">Your photo never leaves the device</li>
             </ul>
             <!-- Página própria desde a v2 (centering.html); o modal da v1 saiu. -->
-            <a class="primary fer-btn" href="centering" data-i18n="fer.ctr.cta">Medir uma carta</a>
+            <a class="primary fer-btn" href="centering" data-i18n="fer.ctr.cta">Measure a card</a>
           </div>
         </article>
 
         <article class="fer-card fer-tool" id="sleeves">
           <span class="fer-tool-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7v13a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V7"/><rect x="6.5" y="3" width="11" height="15" rx="1.5"/></svg></span>
           <div class="fer-tool-b">
-            <h2><a href="sleeves" data-i18n="nav.sleeves">Sleeves e fichários</a></h2>
-            <p data-i18n="fer.slv.d">Quantas sleeves, inners, folhas de fichário e toploaders comprar, a partir da sua coleção e dos seus decks.</p>
+            <h2><a href="sleeves" data-i18n="nav.sleeves">Sleeves &amp; binders</a></h2>
+            <p data-i18n="fer.slv.d">How many sleeves, inners, binder pages and toploaders to buy, based on your collection and decks.</p>
             <ul class="fer-tags">
-              <li data-i18n="fer.tag.account">Com conta</li>
-              <li data-i18n="fer.tag.collection">Usa a sua coleção</li>
+              <li data-i18n="fer.tag.account">Account needed</li>
+              <li data-i18n="fer.tag.collection">Uses your collection</li>
             </ul>
-            <a class="primary fer-btn" href="sleeves" data-i18n="fer.slv.cta">Calcular</a>
+            <a class="primary fer-btn" href="sleeves" data-i18n="fer.slv.cta">Calculate</a>
           </div>
         </article>
 
         <article class="fer-card fer-tool" id="troca">
           <span class="fer-tool-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h13"/><path d="m14 4 3 3-3 3"/><path d="M20 17H7"/><path d="m10 14-3 3 3 3"/></svg></span>
           <div class="fer-tool-b">
-            <h2><a href="troca" data-i18n="trade.title">Analisador de troca</a></h2>
-            <p data-i18n="fer.trade.d">Some os dois lados de uma troca, com condição e quantidade, e veja se ela está equilibrada pela cotação de mercado.</p>
+            <h2><a href="troca" data-i18n="trade.title">Trade analyzer</a></h2>
+            <p data-i18n="fer.trade.d">Add up both sides of a trade, with condition and quantity, and see if it's balanced at market prices.</p>
             <ul class="fer-tags">
-              <li class="is-open" data-i18n="fer.tag.open">Sem conta</li>
-              <li data-i18n="fer.tag.market">Cotação de mercado</li>
+              <li class="is-open" data-i18n="fer.tag.open">No account</li>
+              <li data-i18n="fer.tag.market">Market prices</li>
             </ul>
-            <a class="primary fer-btn" href="troca" data-i18n="fer.trade.cta">Analisar uma troca</a>
+            <a class="primary fer-btn" href="troca" data-i18n="fer.trade.cta">Analyze a trade</a>
           </div>
         </article>
       </section>
 
-      <p class="fer-fine" data-i18n="fer.note">As ferramentas são grátis e fazem a conta no seu navegador.</p>
+      <p class="fer-fine" data-i18n="fer.note">The tools are free and do the math in your browser.</p>
     </main>
 
     <script defer src="src/i18n.js"></script>

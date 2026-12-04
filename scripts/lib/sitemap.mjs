@@ -36,16 +36,6 @@ function linha(u) {
 }
 const temAlternates = (urls) => urls.some((u) => typeof u !== "string" && u.alternates && u.alternates.length);
 
-// O par da home: (pt-BR) / e (en) /en/, com o inglês como x-default (o mesmo
-// desenho do <link rel="alternate"> do index.html; tests/home-en.test.mjs
-// confere os dois). `caminhoEn` é o CAMINHO_EN de functions/_lib/home-en.js.
-export function paresDaHome(origin, caminhoEn) {
-  const pt = `${origin}/`;
-  const en = `${origin}${caminhoEn}`;
-  const alternates = [{ hreflang: "pt-BR", href: pt }, { hreflang: "en", href: en }, { hreflang: "x-default", href: en }];
-  return [{ loc: pt, alternates }, { loc: en, alternates }];
-}
-
 // grupos: [[nomeDoArquivo, [entrada, ...]], ...], na ordem em que entram no
 // índice. Grupo vazio fica de fora: sitemap sem URL é aviso no Search Console
 // e não informa nada. Devolve { nomeDoArquivo: xml }, com o sitemap.xml.

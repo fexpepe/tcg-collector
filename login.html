@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title data-i18n="login.title">Entrar - Sleevu</title>
-    <meta name="description" content="Entre no Sleevu com um link mágico por e-mail — sem senha — para sincronizar sua coleção entre dispositivos.">
+    <title data-i18n="login.title">Sign in - Sleevu</title>
+    <meta name="description" content="Sign in to Sleevu with a magic link by email — no password — to sync your collection across devices.">
     <meta name="robots" content="noindex, follow">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
@@ -56,7 +56,7 @@
              o texto "Sleevu" segue no DOM pra leitor de tela e SEO. Este era o
              último lugar do site visível com a marca antiga "TCG COLLECTR". -->
         <div class="login-logo login-logo-mark">Sleevu</div>
-        <p class="login-tagline" data-i18n="login.tagline">Colecione · Sincronize · Grátis</p>
+        <p class="login-tagline" data-i18n="login.tagline">Collect · Sync · Free</p>
 
         <!-- Tela de ENTRANDO: é o que aparece na volta do link mágico e do
              Google, no lugar do formulário (o login-boot.js marca o <html>
@@ -64,25 +64,25 @@
              anunciar sozinho que está carregando. -->
         <div class="login-entering" role="status">
           <span class="login-entering-spin" aria-hidden="true"></span>
-          <h1 data-i18n="login.entering">Entrando…</h1>
-          <p data-i18n="login.enteringSub">Carregando sua coleção. Leva alguns segundos — não feche esta página.</p>
+          <h1 data-i18n="login.entering">Signing in…</h1>
+          <p data-i18n="login.enteringSub">Loading your collection. This takes a few seconds — please don't close this page.</p>
         </div>
 
         <div class="login-panel">
-          <h1 data-i18n="login.heading">Entrar</h1>
-          <p class="login-sub" data-i18n="login.sub">Entre pra registrar sua coleção — grátis, sem senha, só o seu e-mail.</p>
+          <h1 data-i18n="login.heading">Sign in</h1>
+          <p class="login-sub" data-i18n="login.sub">Sign in to track your collection — free, passwordless, just your email.</p>
 
           <!-- App (Capacitor, mobile/README.md). DENTRO do app o login não roda
                aqui: o botão abre esta mesma página no navegador do sistema, e
                a volta chega pela ponte do app. O CSS só mostra este bloco
                (e esconde o formulário) com html[data-iab="app"]. -->
           <div class="login-app">
-            <p class="login-app-texto" data-i18n="login.app.intro">Pra sua segurança, o login abre numa janela do navegador. Depois de entrar, você volta pro app sozinho.</p>
-            <button type="button" id="loginApp" class="primary login-app-botao" data-i18n="login.app.button">Entrar</button>
+            <p class="login-app-texto" data-i18n="login.app.intro">For your security, sign-in opens in a browser window. Once you're in, you'll come back to the app automatically.</p>
+            <button type="button" id="loginApp" class="primary login-app-botao" data-i18n="login.app.button">Sign in</button>
           </div>
           <!-- E no navegador que o app abriu (html[data-login-app]): avisa pra
                onde o login vai voltar. -->
-          <p class="login-app-web" data-i18n="login.app.webNote">Você está entrando no app do Sleevu. Ao concluir, ele abre sozinho.</p>
+          <p class="login-app-web" data-i18n="login.app.webNote">You're signing in to the Sleevu app. When you're done, it opens automatically.</p>
 
           <!-- Atalho da ÚLTIMA CONTA. Quem já entrou pelo Google neste navegador
                volta e vê o próprio e-mail: um clique e pronto, sem seletor de
@@ -104,7 +104,7 @@
               <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
             </svg>
           </button>
-          <button type="button" id="loginOther" class="login-other" hidden data-i18n="login.otherAccount">Entrar com outra conta</button>
+          <button type="button" id="loginOther" class="login-other" hidden data-i18n="login.otherAccount">Use another account</button>
 
           <!-- Login social primeiro: quem tem conta Google entra em dois toques,
                sem trocar de app nem esperar e-mail chegar. O link mágico segue
@@ -118,7 +118,7 @@
               <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
               <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
             </svg>
-            <span data-i18n="login.google">Continuar com Google</span>
+            <span data-i18n="login.google">Continue with Google</span>
           </button>
 
           <!-- Navegador embutido de app (Instagram, Facebook, TikTok…): o
@@ -128,15 +128,15 @@
                este aviso, e o link mágico vira o caminho. -->
           <div class="login-iab" role="note">
             <svg class="login-iab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
-            <p data-i18n="login.iab">O Google não deixa entrar pelo navegador de dentro de apps como o Instagram. Receba o link de acesso no seu e-mail aqui embaixo — ou abra o Sleevu no navegador (menu ⋯ › Abrir no navegador) pra usar o Google.</p>
+            <p data-i18n="login.iab">Google doesn't allow signing in from the browser inside apps like Instagram. Get a sign-in link by email below — or open Sleevu in your browser (⋯ menu › Open in browser) to use Google.</p>
           </div>
 
-          <div class="login-sep"><span data-i18n="login.or">ou</span></div>
+          <div class="login-sep"><span data-i18n="login.or">or</span></div>
 
           <form id="loginForm" class="login-form">
             <label class="login-field">
-              <span data-i18n="login.emailLabel">E-mail</span>
-              <input id="loginEmail" type="email" required autocomplete="email" inputmode="email" data-i18n-placeholder="login.emailPlaceholder" placeholder="voce@email.com">
+              <span data-i18n="login.emailLabel">Email</span>
+              <input id="loginEmail" type="email" required autocomplete="email" inputmode="email" data-i18n-placeholder="login.emailPlaceholder" placeholder="you@email.com">
             </label>
             <!-- Turnstile (Cloudflare): verificação anti-bot, quase sempre invisível.
                  O Supabase valida o token no siteverify (Attack Protection).
@@ -146,17 +146,17 @@
                  MÍNIMO de 300px (e no celular o cartão tem menos que isso), o
                  login.js ainda encolhe o que sobrar. -->
             <div class="cf-turnstile login-turnstile" data-sitekey="0x4AAAAAAD5d9S3IBkZHZ2-G" data-action="turnstile-spin-v2" data-theme="auto" data-size="flexible"></div>
-            <button type="submit" class="primary login-submit" data-i18n="login.submit">Enviar link de acesso</button>
+            <button type="submit" class="primary login-submit" data-i18n="login.submit">Send magic link</button>
           </form>
 
           <p id="loginMsg" class="login-msg" role="status" hidden></p>
 
-          <p class="login-how" data-i18n="login.how">Enviamos um link mágico pro seu e-mail (sem senha). Clique nele para entrar — vale por alguns minutos. Confira o spam, se não chegar.</p>
+          <p class="login-how" data-i18n="login.how">We send a magic link to your email (no password). Click it to sign in — valid for a few minutes. Check spam if it doesn't arrive.</p>
 
           <div class="login-foot">
-            <a href="/" data-i18n="login.back">← Voltar ao site</a>
+            <a href="/" data-i18n="login.back">← Back to the site</a>
             <span aria-hidden="true">·</span>
-            <a href="privacy" data-i18n="footer.privacy">Privacidade</a>
+            <a href="privacy" data-i18n="footer.privacy">Privacy</a>
           </div>
         </div>
       </div>

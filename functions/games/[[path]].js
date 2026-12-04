@@ -13,9 +13,11 @@
 //                                   título, JSON-LD e índice de cartas DO SET
 //                                   (2026-10-01; antes era uma página estática
 //                                   à parte, e o app seguia em /detail?…)
-//   /games/<jogo>/<set>-en       -> a variante em inglês, estática (next());
-//                                   nos jogos de JOGOS_RAIZ_EN, 301 pra raiz,
-//                                   que já é em inglês (2026-12-03)
+//   /games/<jogo>/<set>-en       -> 301 pra raiz, que já é em inglês (os
+//                                   jogos de JOGOS_RAIZ_EN, todos desde
+//                                   2026-12-04). Jogo que saísse da lista
+//                                   voltaria a servir a variante estática
+//                                   do prerender (next())
 //   /games/<jogo>/<set>/<carta>  -> a mesma casca, com a CARTA como página
 //                                   (2026-10-13) e o SEO da carta
 //   /games/<jogo>/_id/<id>?setName=  -> 301 pra página da carta (é o link
@@ -41,7 +43,7 @@ import { verLista, nCartas, fixo } from "../_lib/indices.js";
 import { decoraApp, tituloDaTela } from "../_lib/decora-app.js";
 import { traduzCasca } from "../_lib/casca-en.js";
 import { TEXTOS_CASCA_EN } from "../_lib/casca-en-textos.js";
-import { naoAchou, redireciona, jsonDoSite, daBorda, guardaNaBorda, hasOwn, setRenomeado, setDoDePara } from "../_lib/borda.js";
+import { naoAchou, redireciona, jsonDoSite, jsonDoSiteOuFalha, daBorda, guardaNaBorda, hasOwn, setRenomeado, setDoDePara } from "../_lib/borda.js";
 import { jsonLdSeguro } from "../_lib/json-ld.js";
 import { basePricingId } from "../api/_search-sql.js";
 // O "Sobre" dos jogos vintage: o MESMO renderizador que o navegador usa (ver o
@@ -234,8 +236,9 @@ async function telaDoJogo(context, jogo) {
     // Sem o arquivo (null), a tela sai como a dos modernos.
     const [casca, mapa, sobre] = await Promise.all([
       buscaPagina(env, request, "/sets.html"),
-      jsonDoSite(env, request, `/data/game-pages/${jogo.url}.json`),
-      SOBRE.tem(jogo.url) ? jsonDoSite(env, request, `/data/sobre/${jogo.url}.json`) : null
+      // Mapa ou Sobre que falhou (não o que não existe) lança: o catch dá 503.
+      jsonDoSiteOuFalha(env, request, `/data/game-pages/${jogo.url}.json`),
+      SOBRE.tem(jogo.url) ? jsonDoSiteOuFalha(env, request, `/data/sobre/${jogo.url}.json`) : null
     ]);
     const lang = idiomaDoJogo(jogo);
     const meta = metaDoJogo(jogo, listaDeSets(mapa), sobre, lang, TEXTOS_CASCA_EN);
@@ -297,10 +300,16 @@ export function buildDaCasca(html) {
 
 // As cartas da página do set: os chunks listados no mapa (os mesmos que o app
 // baixa), filtrados pelo nome do set. `arquivo` diz de qual chunk cada carta
-// veio, pra achar o preço no chunk de preço irmão.
+// veio, pra achar o preço no chunk de preço irmão. Chunk que não veio LANÇA
+// (2026-12-04): o mapa o lista, então faltar é falha, e seguir sem ele dava a
+// página do set com "0 cartas" e a da carta com 404 (ver jsonDoSiteOuFalha).
 async function cartasDaPagina(env, request, entrada) {
   const arquivos = Array.isArray(entrada.f) ? entrada.f : [];
-  const listas = await Promise.all(arquivos.map((f) => jsonDoSite(env, request, "/" + f)));
+  const listas = await Promise.all(arquivos.map(async (f) => {
+    const lista = await jsonDoSiteOuFalha(env, request, "/" + f);
+    if (!Array.isArray(lista)) throw new Error(`/${f}: chunk ausente ou sem lista`);
+    return lista;
+  }));
   const arquivo = new Map();
   const todas = [];
   listas.forEach((lista, i) => {
@@ -356,7 +365,9 @@ async function telaDoSet(context, rota) {
 }
 async function telaDoSetDecorada(context, rota) {
   const { env, request } = context;
-  const mapa = await jsonDoSite(env, request, `/data/game-pages/${rota.jogo.url}.json`);
+  // Mapa que falhou lança (503 pelo telaDoSet); o que não existe (jogo sem
+  // sets) segue null e o set dá 404, como sempre.
+  const mapa = await jsonDoSiteOuFalha(env, request, `/data/game-pages/${rota.jogo.url}.json`);
   const sets = (mapa && mapa.s) || {};
   const busca = new URL(request.url).search;
   const movida = rota.carta ? cartaQueMudouDeSet(mapa, rota.set, rota.carta) : null;
@@ -364,8 +375,13 @@ async function telaDoSetDecorada(context, rota) {
   if (!hasOwn(sets, rota.set)) {
     // Set que mudou de JOGO (as séries do dbc que viraram jogo, 2026-11-13):
     // mesmo slug de set e de carta, outro /games/<jogo>. Vale pro -en também.
+    // A -en vai direto pra raiz do jogo novo quando ele é em inglês: um 301
+    // só, em vez de um pro -en do jogo novo e outro dali pra raiz (2026-12-04).
     const outroJogo = jogoNovoDoSet(rota.jogo.url, rota.set);
-    if (outroJogo) return redireciona(request, `/games/${outroJogo}/${rota.set}${rota.carta ? `/${rota.carta}` : ""}${busca}`, 301);
+    if (outroJogo) {
+      const setNoNovo = !rota.carta && /-en$/.test(rota.set) && idiomaDoJogo(outroJogo) === "en" ? rota.set.slice(0, -3) : rota.set;
+      return redireciona(request, `/games/${outroJogo}/${setNoNovo}${rota.carta ? `/${rota.carta}` : ""}${busca}`, 301);
+    }
     // A variante em inglês (<set>-en) é página estática do prerender. Nos
     // jogos com o endereço da raiz em inglês (JOGOS_RAIZ_EN, 2026-12-03) ela
     // não existe mais: 301 pra raiz, que é a página em inglês.
@@ -474,7 +490,9 @@ export async function onRequestGet(context) {
     case "jogo": return telaDoJogo(context, rota.jogo);
     case "set":
     case "carta": return telaDoSet(context, rota);
-    case "id": return cartaPeloId(context, rota);
+    // Link de compartilhar com o mapa ou o chunk fora do ar: leva pro jogo
+    // (302, passageiro), em vez de derrubar a Function.
+    case "id": return cartaPeloId(context, rota).catch(() => redireciona(request, `/games/${rota.jogo.url}`, 302));
     default: return naoAchou(env, request);
   }
 }

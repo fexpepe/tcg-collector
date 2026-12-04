@@ -79,3 +79,33 @@ test("os links da política apontam pra seção que existe nos Termos", () => {
   const docs = readFileSync(join(raiz, "src/i18n-docs.js"), "utf8");
   assert.equal((docs.match(/"terms\.s\.reuse": /g) || []).length, 3, "a seção nos três idiomas");
 });
+
+// Telas pessoais e fluxos de conta (2026-12-04, decisão do plano de SEO/GEO,
+// docs/seo/INDEXATION_POLICY.md): fora do ÍNDICE pelo noindex de cada página,
+// não pelo Disallow. URL barrada no robots.txt pode entrar no índice só pelo
+// link ("indexada, mas bloqueada"), e o robô nunca lê o noindex dela. Pros
+// robôs de treino seguem barradas (não indexam; não há o que ler).
+const PESSOAIS = ["dashboard", "collection", "wishlist", "portfolio", "binders", "sales", "badges", "my-decks",
+  "profile", "settings", "account", "login", "backup"];
+
+test("telas pessoais: noindex na página, rastreio liberado pro buscador e barrado pro treino", () => {
+  for (const p of PESSOAIS) {
+    assert.ok(!todos.regras.includes(`Disallow: /${p}`), `/${p} barrada no grupo *: o buscador não leria o noindex`);
+    assert.ok(treino.regras.includes(`Disallow: /${p}`), `/${p} solta pros robôs de treino`);
+    assert.match(readFileSync(join(raiz, `${p}.html`), "utf8"), /<meta name="robots" content="noindex[^"]*">/, `${p}.html sem noindex`);
+  }
+  // As ferramentas internas seguem barradas pra todo mundo.
+  for (const p of ["/admin", "/parceiro", "/blog-editor", "/blog-post"]) assert.ok(todos.regras.includes(`Disallow: ${p}`), p);
+});
+
+test("o perfil público e a pasta de vendas publicada tiram o noindex da shell da /collection", () => {
+  const remove = /\.on\('meta\[name="robots"\]', remove\)/g;
+  const perfil = readFileSync(join(raiz, "functions/users/[handle].js"), "utf8");
+  const pasta = readFileSync(join(raiz, "functions/users/[handle]/vendas/[pasta].js"), "utf8");
+  // Dois em cada: no caminho publicado (sai) e no degradado (sai e entra o da borda).
+  assert.equal((perfil.match(remove) || []).length, 2);
+  assert.equal((pasta.match(remove) || []).length, 2);
+  const publicado = perfil.slice(perfil.indexOf("let rw = new HTMLRewriter()"));
+  assert.match(publicado.slice(0, 120), remove, "o perfil publicado tem de sair indexável");
+  assert.doesNotMatch(publicado, /addNoindex/);
+});

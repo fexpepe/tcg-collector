@@ -9,7 +9,7 @@
 //     acabamento), e a edição inglesa, a padrão, não ganha rótulo;
 //   - carta sem igual, ou com igual que nada no catálogo separa, fica sem
 //     rótulo (nada inventado);
-//   - o rótulo entra no título, no h1, na descrição e no Product, e o
+//   - o rótulo entra no título, no h1, na descrição e no JSON-LD da carta, e o
 //     endereço não muda.
 // Roda com: node --test tests/
 import { test } from "node:test";
@@ -72,7 +72,7 @@ test("sem igual, ou com igual que nada separa, a carta fica sem rótulo", () => 
   assert.equal(rotuloDoDesempate(null, [en]), "");
 });
 
-test("o rótulo vai pro título, h1, descrição e Product; o endereço não muda", () => {
+test("o rótulo vai pro título, h1, descrição e JSON-LD; o endereço não muda", () => {
   const jogo = jogoDaUrl("pokemon");
   const set = { slug: "sv03-5-151", nome: "151" };
   const cartas = [en, pt];
@@ -91,8 +91,8 @@ test("o rótulo vai pro título, h1, descrição e Product; o endereço não mud
   assert.equal(d4.h1, "Charizard ex 006/165 (português, Double Rare)");
   assert.match(d4.desc, /^Charizard ex 006\/165 \(Double Rare\) \(6\/165\) da edição em português /);
   assert.equal(p.canonical, "https://sleevu.app/games/pokemon/sv03-5-151/charizard-ex-006-165-pt");
-  const [produto] = [...cabecaDaRota(p, { caminho: "/x" }).matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
-  assert.equal(produto.name, "Charizard ex 006/165 (português) — 151");
+  const [carta] = [...cabecaDaRota(p, { caminho: "/x" }).matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+  assert.equal(carta.name, "Charizard ex 006/165 (português) — 151");
   // A inglesa segue como era.
   assert.equal(pecasDaCarta({ card: en, jogo, set, cartas, slugs, preco: 12 }).titulo, "Charizard ex 006/165 · 151 | Sleevu");
   // As duas chinesas na mesma página: títulos diferentes, endereços de sempre (-zh, -zh-2).

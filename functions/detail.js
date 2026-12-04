@@ -37,10 +37,10 @@
 // Só o link de set "puro" redireciona (ver pedidoDeSet); o resto, e o que não
 // dá pra resolver com certeza, segue na casca de sempre.
 import { buscaPagina, comVitrine } from "./_vitrine-csp.js";
-import { JOGOS_URL, urlDoSet } from "./_lib/jogos.js";
+import { JOGOS_URL, urlDoSet, jogoDaUrl } from "./_lib/jogos.js";
 import { jsonDoSite, redireciona } from "./_lib/borda.js";
 import { slugsDasCartas, cartasDoSet } from "./_lib/slug-carta.js";
-import { listaCompleta } from "./_lib/pagina-set.js";
+import { SET_L10N } from "./_lib/pagina-set.js";
 
 const ORIGIN = "https://sleevu.app";
 
@@ -56,14 +56,6 @@ const JOGOS = [
   "digimon", "riftbound", "unionarena", "narutocg", "naruto", "hxh", "dbc", "dbsb", "dbva", "dbbw", "dbz", "wow", "lotr", "harrypotter", "weiss", "godzilla", "palworld", "fftcg", "grandarchive", "hololive", "shadowverse", "vanguard", "duelmasters", "narutomythos", "narutokayou", "herorush", "ikorr", "mbc", "cdm", "gcd", "gw", "seiya", "seiyatc", "seiyacr", "fma", "pcd", "pcda", "narutoboruto", "narutotc", "jump"
 ];
 
-function dataBR(iso) {
-  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ""));
-  if (!m) return "";
-  const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho",
-    "agosto", "setembro", "outubro", "novembro", "dezembro"];
-  return `${Number(m[3])} de ${MESES[Number(m[2]) - 1]} de ${m[1]}`;
-}
-
 // Metadados do set a partir do mapa do build. Separado (e exportado) porque é
 // a única parte com regra de verdade — a de cima é encanamento da borda, que
 // não roda em node; ver tests/detail-og.test.mjs.
@@ -78,15 +70,20 @@ export function metaDoSet(mapa, setId, nome) {
   // de 2026-12-03). Só com ele a lista é "completa" (listaCompleta).
   const [slug, setNome, imagem, total, lancamento, impresso] = linha;
   if (!slug || !setNome) return null;
-  const quando = dataBR(lancamento);
-  const quais = listaCompleta(total, impresso) ? `Lista completa das ${total} cartas` : `As ${total} cartas catalogadas`;
+  // Em inglês, o idioma da página do set pra onde a canonical aponta (passo 3
+  // da troca de público, 2026-12-04), e com a mesma régua dela: o título e a
+  // descrição saem do SET_L10N.en, com "complete list" só quando o set tem
+  // todas as cartas impressas (listaCompleta, lá dentro).
+  const jogo = jogoDaUrl(String(slug).split("/")[0]);
+  if (!jogo) return null;
+  const L = SET_L10N.en;
   return {
     slug,
     setNome,
     imagem: imagem || "",
     canonical: `${ORIGIN}/games/${slug}`,
-    titulo: `${setNome} — lista de cartas | Sleevu`,
-    desc: `${quais} do set ${setNome}${quando ? `, lançado em ${quando}` : ""}. Veja imagens, números e raridades e marque a sua coleção no Sleevu.`
+    titulo: L.title(setNome, jogo.nome),
+    desc: L.desc(Number(total) || 0, setNome, jogo.nome, L.fmtDate(lancamento), Number(impresso) || 0)
   };
 }
 

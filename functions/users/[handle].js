@@ -12,9 +12,11 @@
 import { normalizaHandle, buscaPerfil, notFound, setMeta, setText, setHref, remove, addNoindex, ogImagem } from "./_perfil.js";
 import { headDoGet } from "../_lib/borda.js";
 
+// Em inglês desde o passo 4 da troca de público (2026-12-04), como o resto do
+// HTML: o valor segue em reais (é a moeda do vbrl), no formato do inglês.
 function moneyBR(v) {
-  try { return "R$ " + Number(v).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
-  catch (e) { return "R$ " + (Math.round(v * 100) / 100); }
+  try { return new Intl.NumberFormat("en-US", { style: "currency", currency: "BRL" }).format(Number(v)); }
+  catch (e) { return "R$" + (Math.round(v * 100) / 100); }
 }
 
 export async function onRequestGet(context) {
@@ -46,6 +48,9 @@ export async function onRequestGet(context) {
     return new HTMLRewriter()
       .on('link[rel="canonical"]', setHref(url))
       .on('meta[property="og:url"]', setMeta(url))
+      // A shell já traz o noindex da /collection (2026-12-04): troca por um
+      // só, posto aqui, pra não depender dela.
+      .on('meta[name="robots"]', remove)
       .on("head", addNoindex)
       .transform(shell);
   }
@@ -65,17 +70,21 @@ export async function onRequestGet(context) {
   }
 
   const title = `${name} (@${handle}) · Sleevu`;
-  let desc = `${distinct} cartas`;
+  let desc = `${distinct} card${distinct === 1 ? "" : "s"}`;
   if (slabs.length) desc += ` · ${slabs.length} slab${slabs.length > 1 ? "s" : ""}`;
   if (value > 0) desc += ` · ${moneyBR(value)}`;
-  desc += ` — veja a coleção${(prof.data.sales && prof.data.sales.items && prof.data.sales.items.length) ? " e a lista de Vendas e Trocas" : ""} de ${name} no Sleevu.`;
+  desc += ` — see the collection${(prof.data.sales && prof.data.sales.items && prof.data.sales.items.length) ? " and the Sales & Trades list" : ""} of ${name} on Sleevu.`;
 
   // og:image = carta mais valiosa do perfil (items já vem ordenado por valor
   // desc) — ver ogImagem no _perfil.js. Imagem real → renderiza em todo lugar,
   // ao contrário do .svg genérico.
   const ogImage = ogImagem(items);
 
+  // O perfil publicado é página PÚBLICA e indexável, mas a shell é a da
+  // /collection, tela pessoal com noindex (2026-12-04, telas pessoais fora do
+  // índice pelo noindex, não pelo robots.txt): o perfil tira o dela.
   let rw = new HTMLRewriter()
+    .on('meta[name="robots"]', remove)
     .on("title", setText(title))
     .on('meta[property="og:title"]', setMeta(title))
     .on('meta[name="twitter:title"]', setMeta(title))

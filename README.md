@@ -1021,10 +1021,12 @@ set. Os endereços antigos (`/set/…`, `/card/…`, `/sets?game=…`) respondem
 pro novo. Registro dos jogos em `functions/_lib/jogos.js`; regras e armadilhas
 em [docs/SEO.md](docs/SEO.md).
 
-Pré-renderizadas no build: `games.html`, `games/<jogo>/<set>-en.html` (a
-variante em inglês de cada set) e `deck/<slug>.html` — HTML estático com
-título, meta, Open Graph, JSON-LD e a lista já dentro, pra o Google indexar
-conteúdo em vez da casca da SPA.
+Pré-renderizadas no build: `games.html`, `artist/<slug>.html` e
+`deck/<slug>.html` — HTML estático em inglês com título, meta, Open Graph,
+JSON-LD e a lista já dentro, pra o Google indexar conteúdo em vez da casca da
+SPA. A variante `games/<jogo>/<set>-en.html` deixou de ser escrita em
+2026-12-04: a raiz de todo jogo já é em inglês, e o `-en` leva 301 pra ela
+([docs/IDIOMAS.md](docs/IDIOMAS.md)).
 
 ---
 
@@ -1528,7 +1530,11 @@ Dois eixos independentes:
 
 - **Idioma do site**: português, inglês e espanhol. Chave nova exige os três — o
   `check.mjs` quebra o CI se faltar. As páginas de conteúdo (Sobre/Ajuda/FAQ/
-  Privacidade/Termos) usam o `i18n-docs.js`, carregado só por elas.
+  Privacidade/Termos) usam o `i18n-docs.js`, carregado só por elas. Desde
+  2026-12-04 o **inglês é o idioma do HTML** (o que o robô lê) em todo o site
+  menos o blog: o texto marcado das páginas da raiz sai do i18n por
+  `node scripts/html-en.mjs` (rode depois de mexer num texto em inglês), e pt e
+  es são tradução de interface no mesmo endereço ([docs/IDIOMAS.md](docs/IDIOMAS.md)).
 - **Idioma das cartas** (`tcg-collector-card-lang-v1`): Todas / PT / EN / JA /
   ZH. É o eixo das listas e do progresso, e faz as páginas baixarem só os chunks
   daquele idioma. **"ZH" é um chinês único**: cobre zh-cn (simplificado, o

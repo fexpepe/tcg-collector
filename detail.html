@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
   <head>
     <meta charset="utf-8">
     <!-- Base na raiz: esta tela também é servida no endereço de cada set e de
@@ -20,8 +20,8 @@
          (functions/_vitrine-csp.js); sem nonce, a reserva é a do theme.js. -->
     <script>document.addEventListener("click", function (e) { var a = e.target && e.target.closest && e.target.closest(".falha-boot [data-recarrega]"); if (a) a.href = location.href; }, true);</script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title data-i18n="title.detail">Detalhe - Sleevu</title>
-    <meta name="description" content="Detalhes e cartas de um Pokémon, set ou artista no Sleevu.">
+    <title data-i18n="title.detail">Detail - Sleevu</title>
+    <meta name="description" content="Details and cards of a Pokémon, set or artist on Sleevu.">
     <meta name="robots" content="noindex, follow">
     <!-- Prévia do link COLADO (WhatsApp, Discord, X…) e canonical. Esta é a
          casca do app: sem conteúdo no HTML, o link compartilhado aparecia como
@@ -34,13 +34,13 @@
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://sleevu.app/sets">
     <meta property="og:title" content="Sleevu">
-    <meta property="og:description" content="Detalhes e cartas de um Pokémon, set ou artista no Sleevu.">
+    <meta property="og:description" content="Details and cards of a Pokémon, set or artist on Sleevu.">
     <meta property="og:image" content="https://sleevu.app/og-image.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Sleevu">
-    <meta name="twitter:description" content="Detalhes e cartas de um Pokémon, set ou artista no Sleevu.">
+    <meta name="twitter:description" content="Details and cards of a Pokémon, set or artist on Sleevu.">
     <meta name="twitter:image" content="https://sleevu.app/og-image.png">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
@@ -80,7 +80,7 @@
     <header class="app-header">
       <div class="app-header-inner">
         <a class="brand" href="/">Sleevu</a>
-        <nav class="page-nav" data-i18n-aria="aria.pages" aria-label="Páginas" data-active-page="detail"></nav>
+        <nav class="page-nav" data-i18n-aria="aria.pages" aria-label="Pages" data-active-page="detail"></nav>
         <div class="header-actions">
           <select id="languageSwitcher" class="lang-select"></select>
         </div>
@@ -97,21 +97,21 @@
         <div class="page-head-bar-text">
           <!-- Trilha "Jogos › <jogo> › <set>" (desktop, só página de set): o detail.js
                completa e mostra; no celular e nas outras páginas vale o Voltar. -->
-          <nav class="crumbs" hidden data-i18n-aria="aria.breadcrumb" aria-label="Você está em"><a href="hub" data-i18n="nav.games">Jogos</a></nav>
-          <a id="detailBack" class="detail-back-link" href="pokedex" data-i18n="detail.back">← Voltar</a>
-          <p id="detailType" class="eyebrow" data-i18n="detail.label">Detalhe</p>
-          <h1 id="detailTitle" data-i18n="detail.loading">Carregando</h1>
+          <nav class="crumbs" hidden data-i18n-aria="aria.breadcrumb" aria-label="Breadcrumb"><a href="hub" data-i18n="nav.games">Games</a></nav>
+          <a id="detailBack" class="detail-back-link" href="pokedex" data-i18n="detail.back">← Back</a>
+          <p id="detailType" class="eyebrow" data-i18n="detail.label">Detail</p>
+          <h1 id="detailTitle" data-i18n="detail.loading">Loading</h1>
         </div>
         <!-- Preenchido por buildExploreSubnav (shared.js). Vem VAZIO, como nas
              outras telas do Explorar: sem ele a faixa nascia com DUAS colunas
              (a regra `:has(> .explore-subnav)` do styles.css só passa a valer
              quando a nav existe) e a busca pulava de lugar no meio do boot.
              Vem antes da busca porque vem antes dela na tela. -->
-        <nav class="explore-subnav chip-filter" data-placeholder data-i18n-aria="nav.explore" aria-label="Explorar"></nav>
-        <label class="page-search-label" for="searchInput" data-i18n="search.title">Procurar:</label>
+        <nav class="explore-subnav chip-filter" data-placeholder data-i18n-aria="nav.explore" aria-label="Explore"></nav>
+        <label class="page-search-label" for="searchInput" data-i18n="search.title">Search:</label>
         <section class="page-search">
         <svg class="page-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.5" y2="16.5"/></svg>
-        <input id="searchInput" type="search" enterkeyhint="search" data-i18n-placeholder="search.placeholder.detail" placeholder="Procurar por cartas…">
+        <input id="searchInput" type="search" enterkeyhint="search" data-i18n-placeholder="search.placeholder.detail" placeholder="Search for cards…">
         </section>
       </div>
 
@@ -122,37 +122,37 @@
              os escreve assim que a grade sai. O "0 cartas nessa página" que o
              HTML trazia era o que o robô sem JS lia ao lado da lista de 50
              cartas do set (OBS-03 do plano de SEO). -->
-        <section class="stats-grid detail-stats" data-i18n-aria="aria.sumCollection" aria-label="Resumo da coleção">
+        <section class="stats-grid detail-stats" data-i18n-aria="aria.sumCollection" aria-label="Collection summary">
           <article>
             <span id="ownedCount">—</span>
-            <p data-i18n="stats.owned">cartas marcadas</p>
+            <p data-i18n="stats.owned">cards owned</p>
           </article>
           <article>
             <span id="totalCount">—</span>
-            <p data-i18n="stats.pageTotal">cartas nessa página</p>
+            <p data-i18n="stats.pageTotal">cards on this page</p>
           </article>
           <article>
             <span id="completionRate">—</span>
-            <p data-i18n="stats.progress">progresso</p>
+            <p data-i18n="stats.progress">progress</p>
           </article>
         </section>
-        <div id="completionBar" class="completion-bar" role="progressbar" data-i18n-aria="aria.setProgress" aria-label="Progresso do set" aria-valuemin="0" aria-valuemax="100"><span id="completionFill" class="completion-fill"></span><span id="completionFillAlt" class="completion-fill-alt" hidden></span></div>
+        <div id="completionBar" class="completion-bar" role="progressbar" data-i18n-aria="aria.setProgress" aria-label="Set progress" aria-valuemin="0" aria-valuemax="100"><span id="completionFill" class="completion-fill"></span><span id="completionFillAlt" class="completion-fill-alt" hidden></span></div>
         <!-- Parte do progresso que vem da mesma carta em OUTRA língua ("Inclui
              12 em inglês") — só com "Contar qualquer idioma" e quando há. -->
         <p id="altLangNote" class="alt-lang-note" hidden></p>
 
-        <section id="detailValues" class="stats-grid detail-values" data-i18n-aria="aria.values" aria-label="Valores" hidden>
+        <section id="detailValues" class="stats-grid detail-values" data-i18n-aria="aria.values" aria-label="Values" hidden>
           <article>
             <span id="valueTotal">—</span>
-            <p data-i18n="value.total">Valor total</p>
+            <p data-i18n="value.total">Total value</p>
           </article>
           <article>
             <span id="valueOwned">—</span>
-            <p data-i18n="value.owned">Já gasto (tenho)</p>
+            <p data-i18n="value.owned">Owned value</p>
           </article>
           <article>
             <span id="valueToBuy">—</span>
-            <p data-i18n="value.toBuy">Falta (a comprar)</p>
+            <p data-i18n="value.toBuy">Left to buy</p>
           </article>
         </section>
       </div>
@@ -163,7 +163,7 @@
            celular o cartão seguinte fica de propósito com uma ponta à mostra
            (ver .set-insights no styles.css), pra dizer que dá pra rolar. O
            miolo é montado pelo detail.js (renderInsights). -->
-      <section id="setInsights" class="set-insights" data-i18n-aria="insights.aria" aria-label="Resumo do set" hidden></section>
+      <section id="setInsights" class="set-insights" data-i18n-aria="insights.aria" aria-label="Set overview" hidden></section>
 
       <!-- Fileira de controles da grade: Ordenar, Filtros e Visualização
            (grade/lista/compacta/fichário) na ponta direita — a MESMA ordem da Coleção e da
@@ -176,19 +176,19 @@
       <section class="results-header">
         <div class="results-actions">
           <div class="results-sort srt-host">
-            <label for="sortSelect" data-i18n="sort.label">Ordenar:</label>
+            <label for="sortSelect" data-i18n="sort.label">Sort:</label>
             <select id="sortSelect" data-ordenar="value change set num name pct views rarity release"></select>
           </div>
-          <button type="button" id="detailFiltersBtn" class="secondary" aria-expanded="false" aria-controls="detailFilters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M7.5 12h9M10.5 18h3"/></svg><span data-i18n="filters.show">Filtros</span></button>
-          <div id="viewToggle" class="view-toggle" role="group" data-i18n-aria="toolbar.view" aria-label="Visualização">
-            <button type="button" class="view-toggle-btn" data-grid-view="grid" aria-pressed="true" data-i18n-aria="aria.viewGrid" data-i18n-title="aria.viewGrid" aria-label="Grade" title="Grade"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5"/></svg></button>
-            <button type="button" class="view-toggle-btn" data-grid-view="list" aria-pressed="false" data-i18n-aria="aria.viewList" data-i18n-title="aria.viewList" aria-label="Lista" title="Lista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h1M4 12h1M4 18h1"/></svg></button>
-            <button type="button" class="view-toggle-btn" data-grid-view="compact" aria-pressed="false" data-i18n-title="view.compact" data-i18n-aria="view.compact" aria-label="Compacta" title="Compacta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4.5h16M4 9.5h16M4 14.5h16M4 19.5h16"/></svg></button>
+          <button type="button" id="detailFiltersBtn" class="secondary" aria-expanded="false" aria-controls="detailFilters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M7.5 12h9M10.5 18h3"/></svg><span data-i18n="filters.show">Filters</span></button>
+          <div id="viewToggle" class="view-toggle" role="group" data-i18n-aria="toolbar.view" aria-label="View">
+            <button type="button" class="view-toggle-btn" data-grid-view="grid" aria-pressed="true" data-i18n-aria="aria.viewGrid" data-i18n-title="aria.viewGrid" aria-label="Grid" title="Grid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5"/></svg></button>
+            <button type="button" class="view-toggle-btn" data-grid-view="list" aria-pressed="false" data-i18n-aria="aria.viewList" data-i18n-title="aria.viewList" aria-label="List" title="List"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h1M4 12h1M4 18h1"/></svg></button>
+            <button type="button" class="view-toggle-btn" data-grid-view="compact" aria-pressed="false" data-i18n-title="view.compact" data-i18n-aria="view.compact" aria-label="Compact" title="Compact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4.5h16M4 9.5h16M4 14.5h16M4 19.5h16"/></svg></button>
             <!-- Fichário (2026-09-14): só as imagens, em páginas de N bolsos com
                  rolagem lateral. Clicar de novo com ele ativo troca o tamanho
                  (9 → 12 → 16 → 4); o número no canto diz quantos bolsos. O
                  título/aria são reescritos pelo detail.js a cada troca. -->
-            <button type="button" class="view-toggle-btn view-toggle-binder" data-grid-view="binder" aria-pressed="false" data-i18n-title="view.binder" data-i18n-aria="view.binder" aria-label="Fichário" title="Fichário"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="14" height="18" rx="2"/><path d="M4 7.5h4M4 12h4M4 16.5h4"/></svg><span class="view-toggle-badge" data-binder-badge aria-hidden="true">9</span></button>
+            <button type="button" class="view-toggle-btn view-toggle-binder" data-grid-view="binder" aria-pressed="false" data-i18n-title="view.binder" data-i18n-aria="view.binder" aria-label="Binder" title="Binder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="14" height="18" rx="2"/><path d="M4 7.5h4M4 12h4M4 16.5h4"/></svg><span class="view-toggle-badge" data-binder-badge aria-hidden="true">9</span></button>
           </div>
         </div>
       </section>
@@ -198,10 +198,10 @@
            "Coleção" tem). No desktop é UMA linha (2026-09-30). Só decisões
            de ESCOPO aqui: Ordenar e Visualização (apresentação) subiram pra
            linha do título "Cartas", ao lado do botão Filtros (2026-09-02). -->
-      <section id="detailFilters" class="toolbar detail-toolbar is-collapsed" data-i18n-aria="filters.show" aria-label="Filtros" data-own-toggle>
+      <section id="detailFilters" class="toolbar detail-toolbar is-collapsed" data-i18n-aria="filters.show" aria-label="Filters" data-own-toggle>
         <div>
-          <label data-i18n="toolbar.collection">Coleção</label>
-          <div id="ownedChips" class="segmented" role="group" data-i18n-aria="nav.collection" aria-label="Coleção"></div>
+          <label data-i18n="toolbar.collection">Collection</label>
+          <div id="ownedChips" class="segmented" role="group" data-i18n-aria="nav.collection" aria-label="Collection"></div>
         </div>
         <!-- Modos de contagem (só páginas de set): master set conta CADA
              variante como slot; "qualquer idioma" casa a carta base (EN/PT do
@@ -211,36 +211,36 @@
              empilhavam embaixo dos botões e a barra virava duas linhas no
              desktop. Rótulo curto, a explicação foi pro title. -->
         <div id="progressModes" class="progress-modes-field" hidden>
-          <label data-i18n="toolbar.counting">Contagem</label>
+          <label data-i18n="toolbar.counting">Counting</label>
           <div class="progress-modes">
-            <label class="progress-mode" data-i18n-title="master.toggleDesc" title="Conta cada variante (Normal, Reverse, Foil…) como um espaço do set, em vez de só a carta."><input type="checkbox" id="modeMaster"> <span data-i18n="master.toggle">Master set</span></label>
-            <label class="progress-mode" data-i18n-title="master.anyLangDesc" title="A carta conta como sua em qualquer idioma do mesmo set (EN e PT juntas)."><input type="checkbox" id="modeAnyLang"> <span data-i18n="master.anyLang">Qualquer idioma</span></label>
+            <label class="progress-mode" data-i18n-title="master.toggleDesc" title="Counts each variant (Normal, Reverse, Foil…) as its own slot in the set, instead of just the card."><input type="checkbox" id="modeMaster"> <span data-i18n="master.toggle">Master set</span></label>
+            <label class="progress-mode" data-i18n-title="master.anyLangDesc" title="A card counts as yours in any language of the same set (EN and PT together)."><input type="checkbox" id="modeAnyLang"> <span data-i18n="master.anyLang">Any language</span></label>
           </div>
         </div>
         <!-- Mesmo liga-desliga de Configurações → "Agrupar versões da carta"
              (ver o chip no cards.html). Religa a grade sem reload. -->
         <div class="view-toggle-field">
-          <label for="groupVariantsChip" data-i18n="toolbar.variants">Versões</label>
-          <button type="button" id="groupVariantsChip" class="chip" aria-pressed="false" data-i18n="filter.groupVariants" data-i18n-title="settings.groupVariantsDesc" title="Nas listas de cartas e na busca, mostra uma carta só em vez de uma entrada por versão (Normal, Foil, Reverse…). O + abre a carta pra você escolher qual versão adicionar. A Coleção e a Wishlist continuam mostrando cada versão que você tem.">Agrupar</button>
+          <label for="groupVariantsChip" data-i18n="toolbar.variants">Versions</label>
+          <button type="button" id="groupVariantsChip" class="chip" aria-pressed="false" data-i18n="filter.groupVariants" data-i18n-title="settings.groupVariantsDesc" title="In card lists and search, shows a single card instead of one entry per version (Normal, Foil, Reverse…). The + opens the card so you can pick which version to add. Your Collection and Wishlist still show every version you own.">Group</button>
         </div>
         <div>
-          <label for="languageFilter" data-i18n="toolbar.language">Idioma</label>
+          <label for="languageFilter" data-i18n="toolbar.language">Language</label>
           <select id="languageFilter">
-            <option value="" data-i18n="filter.all.m">Todos</option>
+            <option value="" data-i18n="filter.all.m">All</option>
           </select>
         </div>
         <div id="rarityField" hidden>
-          <label for="rarityFilter" data-i18n="toolbar.rarity">Raridade</label>
+          <label for="rarityFilter" data-i18n="toolbar.rarity">Rarity</label>
           <select id="rarityFilter">
-            <option value="" data-i18n="filter.all.f">Todas</option>
+            <option value="" data-i18n="filter.all.f">All</option>
           </select>
         </div>
         <!-- Acabamento (Normal, Foil, Holo, Prism…): a versão do tile. Some
              quando o set só tem um (ver renderFinishFilter no detail.js). -->
         <div id="finishField" hidden>
-          <label for="finishFilter" data-i18n="toolbar.finish">Acabamento</label>
+          <label for="finishFilter" data-i18n="toolbar.finish">Finish</label>
           <select id="finishFilter">
-            <option value="" data-i18n="filter.all.m">Todos</option>
+            <option value="" data-i18n="filter.all.m">All</option>
           </select>
         </div>
         <!-- Facetas por JOGO (GAME_FACETS no shared.js): grupos de caixinhas com
@@ -249,7 +249,7 @@
              renderFacets esconde quando o jogo não tem faceta (esconder só o
              miolo deixaria um "Filtros" órfão na barra). -->
         <div id="facetsField" hidden>
-          <label data-i18n="filters.show">Filtros</label>
+          <label data-i18n="filters.show">Filters</label>
           <div id="detailFacets" class="detail-facets"></div>
         </div>
       </section>

@@ -14,8 +14,10 @@
 import { normalizaHandle, buscaPerfil, notFound, setMeta, setText, setHref, remove, addNoindex, ogImagem } from "../../_perfil.js";
 import { headDoGet } from "../../../_lib/borda.js";
 
+// Em inglês desde o passo 4 da troca de público (2026-12-04), como o resto do
+// HTML; a moeda é a da lista de vendas.
 function dinheiro(cur, v) {
-  try { return new Intl.NumberFormat("pt-BR", { style: "currency", currency: cur || "BRL" }).format(v); }
+  try { return new Intl.NumberFormat("en-US", { style: "currency", currency: cur || "BRL" }).format(v); }
   catch (e) { return `${cur || "R$"} ${Math.round(v * 100) / 100}`; }
 }
 
@@ -32,10 +34,10 @@ export function metaDaPastaDeVenda(prof, handle, pasta) {
   const nome = String(prof.display_name || ("@" + handle)).trim();
   const pastaNome = String(grupo.name || grupo.id).trim();
   const total = itens.reduce((s, it) => s + (Number(it.sp) || 0), 0);
-  const titulo = `${pastaNome} · Vendas de ${nome} (@${handle}) · Sleevu`;
-  let desc = `${itens.length} ${itens.length === 1 ? "carta" : "cartas"} à venda`;
+  const titulo = `${pastaNome} · Sales by ${nome} (@${handle}) · Sleevu`;
+  let desc = `${itens.length} ${itens.length === 1 ? "card" : "cards"} for sale`;
   if (total > 0) desc += ` · ${dinheiro(sales.cur, total)}`;
-  desc += ` — preço e condição de cada carta da pasta "${pastaNome}" de ${nome} no Sleevu.`;
+  desc += ` — price and condition of every card in the "${pastaNome}" folder by ${nome} on Sleevu.`;
   // A imagem é a carta mais cara da pasta (a que vende o link).
   const porPreco = itens.slice().sort((a, b) => (Number(b.sp) || 0) - (Number(a.sp) || 0));
   return {
@@ -67,11 +69,15 @@ export async function onRequestGet(context) {
     return new HTMLRewriter()
       .on('link[rel="canonical"]', setHref(aba))
       .on('meta[property="og:url"]', setMeta(aba))
+      .on('meta[name="robots"]', remove)
       .on("head", addNoindex)
       .transform(shell);
   }
 
+  // A pasta publicada é pública e indexável; a shell (/collection) traz o
+  // noindex de tela pessoal (2026-12-04), que sai aqui, como no perfil.
   let rw = new HTMLRewriter()
+    .on('meta[name="robots"]', remove)
     .on("title", setText(meta.titulo))
     .on('meta[property="og:title"]', setMeta(meta.titulo))
     .on('meta[name="twitter:title"]', setMeta(meta.titulo))

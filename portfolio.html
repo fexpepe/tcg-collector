@@ -1,22 +1,23 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title data-i18n="title.portfolio">Portfólio - Sleevu</title>
-    <meta name="description" content="Visão financeira da sua coleção de card games: patrimônio em cartas e graded, por jogo, com a progressão de valor no tempo.">
+    <title data-i18n="title.portfolio">Portfolio - Sleevu</title>
+    <meta name="description" content="A financial view of your card game collection: net worth in raw and graded cards, by game, with how the value has moved over time.">
+    <meta name="robots" content="noindex">
     <link rel="canonical" href="https://sleevu.app/portfolio">
     <meta property="og:site_name" content="Sleevu">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://sleevu.app/portfolio">
-    <meta property="og:title" content="Portfólio - Sleevu">
-    <meta property="og:description" content="Visão financeira da sua coleção de card games: patrimônio em cartas e graded, por jogo, com a progressão de valor no tempo.">
+    <meta property="og:title" content="Portfolio - Sleevu">
+    <meta property="og:description" content="A financial view of your card game collection: net worth in raw and graded cards, by game, with how the value has moved over time.">
     <meta property="og:image" content="https://sleevu.app/og-image.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Portfólio - Sleevu">
-    <meta name="twitter:description" content="Visão financeira da sua coleção de card games: patrimônio em cartas e graded, por jogo, com a progressão de valor no tempo.">
+    <meta name="twitter:title" content="Portfolio - Sleevu">
+    <meta name="twitter:description" content="A financial view of your card game collection: net worth in raw and graded cards, by game, with how the value has moved over time.">
     <meta name="twitter:image" content="https://sleevu.app/og-image.png">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
@@ -53,7 +54,7 @@
     <header class="app-header">
       <div class="app-header-inner">
         <a class="brand" href="/">Sleevu</a>
-        <nav class="page-nav" data-i18n-aria="aria.pages" aria-label="Páginas" data-active-page="portfolio"></nav>
+        <nav class="page-nav" data-i18n-aria="aria.pages" aria-label="Pages" data-active-page="portfolio"></nav>
         <div class="header-actions">
           <select id="languageSwitcher" class="lang-select"></select>
         </div>
@@ -62,7 +63,7 @@
 
     <main class="pf-main">
       <div class="page-head pf-head dash-head">
-        <h1 data-i18n="nav.portfolio">Portfólio</h1>
+        <h1 data-i18n="nav.portfolio">Portfolio</h1>
         <!-- Linha de baixo do cabeçalho (2026-09-10): "← Hub" à esquerda e as
              três ações à direita, SÓ-ÍCONE (padrão .icon-btn: o rótulo fica
              no <span> escondido pro leitor de tela e no title). No celular o
@@ -80,7 +81,7 @@
                  "wrapped" usam. -->
             <button type="button" id="pfRecap" class="secondary icon-btn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9z"/><path d="M5 3.5v3M3.5 5h3M19 17.5v3M17.5 19h3"/></svg><span></span></button>
             <!-- Exportar CSV: a mesma seta-pra-baixo do Exportar da Coleção. -->
-            <button type="button" id="pfExport" class="secondary icon-btn" data-i18n-title="portfolio.export" title="Exportar CSV" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11"/><path d="m8 10.5 4 4 4-4"/><path d="M4.5 16.5v2a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-2"/></svg><span data-i18n="portfolio.export">Exportar CSV</span></button>
+            <button type="button" id="pfExport" class="secondary icon-btn" data-i18n-title="portfolio.export" title="Export CSV" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11"/><path d="m8 10.5 4 4 4-4"/><path d="M4.5 16.5v2a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-2"/></svg><span data-i18n="portfolio.export">Export CSV</span></button>
           </div>
         </div>
       </div>
@@ -88,8 +89,8 @@
       <!-- Os chips saem do GAME_SLUGS (shared.initGameFilterChips) e depois são
            reduzidos aos jogos em que você tem alguma coisa (setGameFilterScope),
            como na Coleção/Graded/Vendas. No celular viram o <select> da gaveta. -->
-      <div id="gameFilter" class="chip-filter game-filter pf-game-filter" role="group" data-i18n-aria="pfmi.game" aria-label="Jogo">
-        <button type="button" class="chip" data-game-filter="all" aria-pressed="true" data-i18n="filter.gameAll">Todos</button>
+      <div id="gameFilter" class="chip-filter game-filter pf-game-filter" role="group" data-i18n-aria="pfmi.game" aria-label="Game">
+        <button type="button" class="chip" data-game-filter="all" aria-pressed="true" data-i18n="filter.gameAll">All</button>
       </div>
 
       <!-- TOPO (2026-10-09, Portfólio 3.0): o patrimônio É o cabeçalho do
@@ -98,9 +99,9 @@
            polegar de distância e às vezes discordando no centavo. Ao lado, o
            resumo em quatro peças; no celular ele vira uma grade 2×2 embaixo. -->
       <div class="pf-top">
-        <section id="portfolioChart" class="pf-hero" data-i18n-aria="portfolio.chart.title" aria-label="Progressão do portfólio">
+        <section id="portfolioChart" class="pf-hero" data-i18n-aria="portfolio.chart.title" aria-label="Portfolio progression">
           <div class="pf-hero-head">
-            <p class="pf-eyebrow"><span data-i18n="portfolio.eyebrow">Patrimônio</span> <small data-i18n="portfolio.eyebrowSub">cartas + graded</small></p>
+            <p class="pf-eyebrow"><span data-i18n="portfolio.eyebrow">Net worth</span> <small data-i18n="portfolio.eyebrowSub">cards + graded</small></p>
             <strong id="grandTotal" class="pf-hero-value sensitive-value">—</strong>
             <!-- Variação da FAIXA escolhida (ou do dia sob o dedo, no scrub). -->
             <p id="pfChartDelta" class="pf-hero-delta"></p>
@@ -109,17 +110,17 @@
           </div>
           <div class="pf-chart-tools">
             <!-- Total × Por jogo (+ o % e o Mercado). Só com 2+ jogos com histórico. -->
-            <div id="pfChartModes" class="pf-modes" role="group" data-i18n-aria="aria.chartMode" aria-label="Modo do gráfico" hidden></div>
-            <div id="pfSeries" class="pf-legend" role="group" data-i18n-aria="portfolio.chart.modeSeries" aria-label="Séries"></div>
+            <div id="pfChartModes" class="pf-modes" role="group" data-i18n-aria="aria.chartMode" aria-label="Chart mode" hidden></div>
+            <div id="pfSeries" class="pf-legend" role="group" data-i18n-aria="portfolio.chart.modeSeries" aria-label="Series"></div>
           </div>
           <div id="pfChartBody" class="pf-chart-body"></div>
-          <div id="pfRanges" class="pf-seg pf-ranges" role="group" data-i18n-aria="aria.period" aria-label="Período"></div>
+          <div id="pfRanges" class="pf-seg pf-ranges" role="group" data-i18n-aria="aria.period" aria-label="Period"></div>
         </section>
 
-        <section id="pfSummary" class="pf-summary" data-i18n-aria="aria.sumPortfolio" aria-label="Resumo do portfólio">
+        <section id="pfSummary" class="pf-summary" data-i18n-aria="aria.sumPortfolio" aria-label="Portfolio summary">
           <div id="pfKpis" class="pf-kpis">
             <a class="pf-kpi" href="collection">
-              <span class="pf-kpi-label" data-i18n="portfolio.series.collection">Cartas (raw)</span>
+              <span class="pf-kpi-label" data-i18n="portfolio.series.collection">Cards (raw)</span>
               <strong id="rawValue" class="pf-kpi-value sensitive-value">—</strong>
               <small id="rawCopies" class="pf-kpi-sub"></small>
             </a>
@@ -134,24 +135,24 @@
       </div>
 
       <div class="pf-grid2 pf-mid">
-        <section id="pfAlloc" class="pf-card" data-i18n-aria="aria.portfolioMix" aria-label="Composição do portfólio" hidden></section>
-        <section id="pfMovers" class="pf-card" data-i18n-aria="aria.weekMovers" aria-label="Maiores altas e quedas da semana" hidden></section>
+        <section id="pfAlloc" class="pf-card" data-i18n-aria="aria.portfolioMix" aria-label="Portfolio composition" hidden></section>
+        <section id="pfMovers" class="pf-card" data-i18n-aria="aria.weekMovers" aria-label="Biggest gainers and losers of the week" hidden></section>
       </div>
 
       <section id="pfTop" class="pf-card" aria-live="polite" hidden></section>
-      <p id="emptyState" class="empty-state" data-i18n-html="portfolio.empty" hidden>Nenhuma carta com preço ainda. Abra uma carta da sua <a href="collection">coleção</a>, confira o valor nos sites (Liga, LigaBRA, MYP) e registre no campo "Preço BR".</p>
+      <p id="emptyState" class="empty-state" data-i18n-html="portfolio.empty" hidden>No priced cards yet. Add cards to your <a href="collection">collection</a> — the reference value shows up automatically. You can also set your own price by opening a card.</p>
 
-      <section id="pfInvest" class="pf-card" data-i18n-aria="aria.positions" aria-label="Posições (custo e lucro potencial)" hidden></section>
+      <section id="pfInvest" class="pf-card" data-i18n-aria="aria.positions" aria-label="Positions (cost and potential profit)" hidden></section>
 
       <!-- Metas e selados: FORA do patrimônio (o total tem que bater com a
            Coleção no centavo). A seção de selados fica visível mesmo vazia DE
            PROPÓSITO: é o único ponto de entrada dela. -->
       <div class="pf-grid2 pf-end">
-        <section id="pfGoals" class="pf-card" data-i18n-aria="aria.listsBindersValue" aria-label="Valor das listas e binders" hidden></section>
-        <section id="pfManual" class="pf-card pf-manual" data-i18n-aria="pfmi.title" aria-label="Selados e itens manuais"></section>
+        <section id="pfGoals" class="pf-card" data-i18n-aria="aria.listsBindersValue" aria-label="Folders and binders value" hidden></section>
+        <section id="pfManual" class="pf-card pf-manual" data-i18n-aria="pfmi.title" aria-label="Sealed &amp; manual items"></section>
       </div>
 
-      <p class="portfolio-note" data-i18n="portfolio.note">Patrimônio = tudo o que você tem (cartas + graded), igual à sua Coleção. Binders e wishlist são visões, não somam ao patrimônio. Valores na moeda do topo; condições sem preço próprio são estimadas a partir do NM.</p>
+      <p class="portfolio-note" data-i18n="portfolio.note">Net worth = everything you own (cards + graded), matching your Collection. Binders and wishlist are views, they do not add to it. Values in the currency at the top; conditions without their own price are estimated from NM.</p>
     </main>
 
     <script defer src="src/i18n.js"></script>

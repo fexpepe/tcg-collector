@@ -34,24 +34,26 @@ const MAPA = {
 test("acha o set pelo setId e monta canonical, título e descrição", () => {
   const m = metaDoSet(MAPA, "cel30", "30th Celebration");
   assert.equal(m.canonical, "https://sleevu.app/games/pokemon/30th-celebration");
-  assert.equal(m.titulo, "30th Celebration — lista de cartas | Sleevu");
-  assert.match(m.desc, /154 cartas/);
-  assert.match(m.desc, /16 de setembro de 2026/);
+  // Em inglês, como a página do set (passo 3 da troca de público, 2026-12-04).
+  assert.equal(m.titulo, "30th Celebration — Pokémon TCG card list | Sleevu");
+  assert.match(m.desc, /154 cards/);
+  assert.match(m.desc, /released on September 16, 2026/);
   assert.equal(m.imagem, "https://sleevu.app/data/set-logos/en/cel30.webp");
 });
 
 // "Lista completa" só quando o catálogo tem o total impresso (2026-12-03):
 // com menos cartas, ou sem o total, a prévia diz quantas estão catalogadas.
 test("a prévia só diz \"lista completa\" quando o set está completo", () => {
-  assert.match(metaDoSet(MAPA, "cel30", "").desc, /^Lista completa das 154 cartas do set 30th Celebration/);
-  assert.match(metaDoSet(MAPA, "base1", "").desc, /^As 100 cartas catalogadas do set Base Set/);
-  assert.match(metaDoSet(MAPA, "cel30cc", "").desc, /^As 30 cartas catalogadas do set/, "sem o total impresso, nada de \"completa\"");
+  assert.match(metaDoSet(MAPA, "cel30", "").desc, /^Complete list of all 154 cards in the 30th Celebration set of Pokémon TCG/);
+  // "the Base Set set" não: o nome que já termina em "Set" não ganha outro.
+  assert.match(metaDoSet(MAPA, "base1", "").desc, /^The 100 catalogued cards of the Base Set of Pokémon TCG/);
+  assert.match(metaDoSet(MAPA, "cel30cc", "").desc, /^The 30 catalogued cards of the/, "sem o total impresso, nada de \"complete\"");
 });
 
 test("sem setId, acha pelo nome exato", () => {
   const m = metaDoSet(MAPA, "", "Base Set");
   assert.equal(m.canonical, "https://sleevu.app/games/pokemon/base-set");
-  assert.match(m.desc, /9 de janeiro de 1999/);
+  assert.match(m.desc, /January 9, 1999/);
 });
 
 // O setId manda: os dois sets de 30 anos têm nomes em que um é PREFIXO do
@@ -59,12 +61,12 @@ test("sem setId, acha pelo nome exato", () => {
 test("setId vence o nome quando os dois vêm no link", () => {
   const m = metaDoSet(MAPA, "cel30cc", "30th Celebration");
   assert.equal(m.setNome, "30th Celebration Classic Collection");
-  assert.match(m.desc, /30 cartas/);
+  assert.match(m.desc, /30 catalogued cards/);
 });
 
 test("set sem lançamento não inventa data na descrição", () => {
   const m = metaDoSet(MAPA, "cel30cc", "");
-  assert.doesNotMatch(m.desc, /lançado em/);
+  assert.doesNotMatch(m.desc, /released/);
   assert.equal(m.imagem, ""); // sem logo, a prévia fica com a imagem genérica
 });
 

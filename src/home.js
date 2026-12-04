@@ -5,8 +5,10 @@
   // A landing (lp-*) já nasce pronta no HTML — os textos vêm do i18n via
   // data-i18n; aqui só fica o comportamento (Pix) e os números da ilustração.
   //
-  // Celular ilustrativo e mini-gráfico do portfólio: o HTML nasce em reais e
-  // no formato brasileiro (é o que o robô sem JS lê), e aqui os números passam
+  // Celular ilustrativo e mini-gráfico do portfólio: o HTML nasce em dólar e
+  // no formato americano desde o passo 4 da troca de público (2026-12-04; até
+  // ali, reais e formato brasileiro): é o que o robô sem JS lê, no idioma do
+  // HTML. Aqui os números passam
   // pra moeda do site e o formato do idioma de quem abre. Em inglês o desenho
   // dizia "R$ 12.480,00" ao lado de um topo todo em dólar (2026-10-27). São os
   // MESMOS números em toda moeda: é desenho, não cotação. O símbolo sai do
@@ -31,15 +33,17 @@
       const v = Number(el.dataset.lpPct);
       el.textContent = `${v < 0 ? "−" : "+"}${pct(v)}`;
     });
-    // Números da faixa "Sleevu em números" (2026-11-22): o HTML traz "300.000+"
-    // e "2.800+" com o ponto de milhar do português (é o que o robô lê, e o
-    // admin-charts.test trava o <strong>); em inglês viram "300,000+". O
+    // Números da faixa "Sleevu em números" (2026-11-22): o HTML traz "440,000+"
+    // e "4,200+" com a vírgula de milhar do inglês (é o que o robô lê, e o
+    // admin-charts.test trava o <strong>; até o passo 4, em 2026-12-04, era o
+    // ponto do português); em português e espanhol viram "440.000+". O
     // useGrouping "always" mantém o separador também nos 4 dígitos (o es põe
-    // "2800" sem ele). Só o que é número puro (dígitos, pontos e um "+" no
-    // fim); o "+" fica só onde já estava (o "48" de jogos não ganha um).
+    // "4200" sem ele). Só o que é número inteiro puro (dígitos, separador de
+    // milhar e um "+" no fim); o "+" fica só onde já estava (o "51" de jogos
+    // não ganha um).
     document.querySelectorAll(".lp-stat strong").forEach((el) => {
-      const m = /^(\d[\d.]*)(\+?)$/.exec(el.textContent.trim());
-      if (m) el.textContent = Number(m[1].replace(/\./g, "")).toLocaleString(locale, { useGrouping: "always" }) + m[2];
+      const m = /^(\d[\d.,]*)(\+?)$/.exec(el.textContent.trim());
+      if (m) el.textContent = Number(m[1].replace(/[.,]/g, "")).toLocaleString(locale, { useGrouping: "always" }) + m[2];
     });
   }
 

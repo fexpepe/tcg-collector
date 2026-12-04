@@ -12,8 +12,18 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
+import vm from "node:vm";
 import { chavesDaCasca, CHAVES_DA_BORDA } from "../functions/_lib/casca-en.js";
-import { tabelaDoIdioma } from "./gen-home-en.mjs";
+
+// A tabela de um idioma do src/i18n.js, como o navegador a monta. (Morava no
+// scripts/gen-home-en.mjs, que saiu com a home em /en/ no passo 4, 2026-12-04.)
+export function tabelaDoIdioma(fonteI18n, lang) {
+  const sandbox = { window: {} };
+  vm.runInNewContext(fonteI18n, sandbox);
+  const M = sandbox.window.TCG_MESSAGES;
+  if (!M || !M[lang]) throw new Error(`src/i18n.js sem a tabela "${lang}"`);
+  return M[lang];
+}
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const DESTINO = join(raiz, "functions", "_lib", "casca-en-textos.js");

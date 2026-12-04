@@ -110,10 +110,15 @@ export const JOGOS_URL = [
 // que o robô lê), e o português e o espanhol viram tradução no navegador,
 // como o espanhol já era. A variante estática /<set>-en deles deixa de
 // existir: o endereço leva 301 pra raiz, e o prerender e o sitemap a pulam.
-// Começa por dois jogos vintage, de pouco tráfego, pra ver no Search Console
-// como o Google reage antes de virar o resto (passo 3). Quando todo jogo
-// estiver aqui, a lista some e o inglês vira o padrão.
-export const JOGOS_RAIZ_EN = new Set(["naruto-data-carddass", "gundam-carddass"]);
+// Começou (passo 2) por dois jogos vintage, de pouco tráfego: Naruto Data
+// Carddass e Gundam Carddass. No passo 3 (2026-12-04) entram TODOS os jogos do
+// registro, e jogo novo entra sozinho.
+// A lista segue sendo a chave do idioma de cada jogo, de propósito: pra
+// devolver um jogo ao português (se o Search Console pedir), basta tirá-lo
+// daqui. A borda volta a escrever a tela dele em pt, e o prerender volta a
+// escrever a variante -en dele e a pô-la no sitemap-sets-en.xml. Nada disso
+// foi apagado, só deixou de rodar.
+export const JOGOS_RAIZ_EN = new Set(JOGOS_URL.map((j) => j.url));
 // O idioma do HTML das páginas do jogo (a entrada do registro ou o endereço).
 export function idiomaDoJogo(jogo) {
   const url = jogo && typeof jogo === "object" ? jogo.url : jogo;

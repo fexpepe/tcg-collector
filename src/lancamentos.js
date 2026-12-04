@@ -37,7 +37,7 @@
 
   // Nome no idioma da pessoa quando a fonte tem; senão o que veio.
   function nomeDo(s) {
-    const lang = shared.getLanguage ? shared.getLanguage() : "pt";
+    const lang = shared.getLanguage ? shared.getLanguage() : "en";
     return (s.nomes && (s.nomes[lang] || s.nomes.en)) || s.n || s.id;
   }
 

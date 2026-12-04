@@ -82,7 +82,7 @@
 
   function idioma(lang) {
     const l = String(lang || "").slice(0, 2).toLowerCase();
-    return IDIOMAS.indexOf(l) >= 0 ? l : "pt";
+    return IDIOMAS.indexOf(l) >= 0 ? l : "en";
   }
   // Texto no idioma: string vale pros três; objeto sem o idioma cai no inglês
   // e depois no pt (2026-12-03, a ordem do site todo: docs/IDIOMAS.md). Hoje

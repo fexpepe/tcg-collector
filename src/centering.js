@@ -28,7 +28,7 @@
   const core = window.TCGCenteringCore || {};
   const grad = window.TCGCenteringGraders || null;
   const tem = (...nomes) => nomes.every((n) => typeof core[n] === "function");
-  const lang = () => { try { return shared.getLanguage() || "pt"; } catch (e) { return "pt"; } };
+  const lang = () => { try { return shared.getLanguage() || "en"; } catch (e) { return "en"; } };
 
   // ── Constantes ────────────────────────────────────────────────────────────
   const CHAVE = "ctr-sessao-v1";        // números da medição (pixels, nunca)

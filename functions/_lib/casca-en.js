@@ -22,8 +22,11 @@
 // mexe em chave que está na tabela. O <title> também fica de fora: quem o
 // escreve é a borda (tituloDaTela, em decora-app.js).
 //
-// Some no passo 4, quando os próprios sets.html e detail.html passarem a ser
-// escritos em inglês.
+// Desde o passo 4 (2026-12-04) os próprios sets.html e detail.html são
+// escritos em inglês (scripts/html-en.mjs), e esta troca dá o mesmo texto que
+// já está lá. Ela fica: é a rede se o HTML escorregar (o tests/html-en.test.mjs
+// reprova, mas o deploy de um commit sem o teste passaria), e a tabela dela
+// (casca-en-textos.js) é a que os índices escritos pela borda leem.
 
 // Texto que a casca traz SEM data-i18n porque é o cliente quem o escreve, com
 // um número (o contador de resultados do sets.html: "0 resultados", até o
@@ -31,10 +34,10 @@
 // número; a borda põe o mesmo molde em inglês, com o número da casca.
 export const TROCAS_SEM_CHAVE = [{ seletor: "#resultCount", chave: "results.count.other", n: 0 }];
 
-// Textos que a BORDA escreve na tela (os índices de sets e de cartas, em
-// indices.js, e as trocas sem chave acima) e que a casca não marca: vão na
-// mesma tabela.
-export const CHAVES_DA_BORDA = ["idx.cardWord", "idx.cardsOf", "idx.cardsWord", "idx.setsOf", "idx.viewList",
+// Textos que a BORDA escreve na tela (os índices de sets e de cartas, e os de
+// artistas e de decks no pé de /artists e /decks, em indices.js, e as trocas
+// sem chave acima) e que a casca não marca: vão na mesma tabela.
+export const CHAVES_DA_BORDA = ["idx.artistsTitle", "idx.cardWord", "idx.cardsOf", "idx.cardsWord", "idx.decksTitle", "idx.setsOf", "idx.viewList",
   ...TROCAS_SEM_CHAVE.map((x) => x.chave)];
 
 const tem = (o, k) => Object.prototype.hasOwnProperty.call(o, k);

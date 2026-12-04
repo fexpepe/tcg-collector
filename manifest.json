@@ -2,8 +2,8 @@
   "name": "Sleevu",
   "short_name": "Sleevu",
   "id": "/",
-  "description": "Suas coleções de TCG — Pokémon, Lorcana e mais. Grátis, local-first, com preços de marketplace.",
-  "lang": "pt-BR",
+  "description": "Your TCG collections — Pokémon, Lorcana and more. Free, local-first, with marketplace prices.",
+  "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -15,8 +15,8 @@
   ],
   "shortcuts": [
     {
-      "name": "Coleção",
-      "short_name": "Coleção",
+      "name": "Collection",
+      "short_name": "Collection",
       "url": "/collection",
       "icons": [
         {
@@ -27,8 +27,8 @@
       ]
     },
     {
-      "name": "Explorar",
-      "short_name": "Explorar",
+      "name": "Explore",
+      "short_name": "Explore",
       "url": "/explore",
       "icons": [
         {

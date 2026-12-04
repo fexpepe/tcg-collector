@@ -117,11 +117,14 @@ function checkJson(name, path, validate) {
 log(`Healthcheck ${PROD} — ${new Date().toISOString()}`);
 
 log("\n[páginas]");
-await checkPage("home", "/", { contains: "Sleevu" });
-// A home em inglês (functions/en.js, 2026-11-28): o HTML já sai em inglês, sem
-// depender do JS, e /en leva 301 pra /en/.
-await checkPage("home em inglês", "/en/", { contains: '<html lang="en"' });
-await checkPage("home em inglês sem a barra (301)", "/en", { status: 301 });
+// A home e as páginas fixas são em inglês desde o passo 4 da troca de público
+// (2026-12-04): o HTML já sai em inglês, sem depender do JS. A antiga home em
+// inglês, /en/ (2026-11-28), leva 301 pra / (functions/en.js). O blog segue
+// em português.
+await checkPage("home em inglês", "/", { contains: '<html lang="en"' });
+await checkPage("FAQ em inglês, com o texto no HTML", "/faq", { contains: "Frequently asked questions" });
+await checkPage("/en/ (301 pra home)", "/en/", { status: 301 });
+await checkPage("/en (301 pra home)", "/en", { status: 301 });
 // O sitemap.xml é um ÍNDICE desde 2026-09-30 (um arquivo por tipo de página,
 // ver prerender-catalog.mjs); as URLs de set moram no sitemap-sets.xml.
 await checkPage("sitemap (índice)", "/sitemap.xml", { contains: "<sitemapindex" });
@@ -132,6 +135,11 @@ await checkPage("página /games", "/games", { contains: "Pokémon TCG" });
 await checkPage("tela de um jogo", "/games/star-wars-unlimited", { contains: "Star Wars: Unlimited" });
 await checkPage("página de set (SEO)", "/games/pokemon/base-set", { contains: "Base Set" });
 await checkPage("página de carta (borda)", "/games/pokemon/base-set/charizard-4-102", { contains: "Charizard" });
+// Desde o passo 3 da troca de público (2026-12-04) a raiz de todo jogo é a
+// página em inglês: o HTML do set já sai em inglês, e a variante -en de antes
+// é 301 pra ela (docs/IDIOMAS.md).
+await checkPage("página de set em inglês", "/games/pokemon/base-set", { contains: '<html lang="en"' });
+await checkPage("variante -en do set (301 pra raiz)", "/games/pokemon/base-set-en", { status: 301 });
 // Os endereços antigos seguem valendo, agora como 301 pro endereço novo.
 await checkPage("set no endereço antigo (301)", "/set/base-set", { status: 301 });
 await checkPage("tela de Sets no endereço antigo (301)", "/sets?game=swu", { status: 301 });

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
   <head>
     <meta charset="utf-8">
     <!-- Base na raiz: esta tela também é servida em /games/<jogo> (a tela de Sets
@@ -20,19 +20,19 @@
     <script>document.addEventListener("click", function (e) { var a = e.target && e.target.closest && e.target.closest(".falha-boot [data-recarrega]"); if (a) a.href = location.href; }, true);</script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title data-i18n="title.sets">Sets - Sleevu</title>
-    <meta name="description" content="Todos os sets de Pokémon TCG — internacionais, japoneses e chineses — com progresso de coleção e datas de lançamento.">
+    <meta name="description" content="Every Pokémon TCG set — international, Japanese and Chinese — with collection progress and release dates.">
     <link rel="canonical" href="https://sleevu.app/sets">
     <meta property="og:site_name" content="Sleevu">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://sleevu.app/sets">
     <meta property="og:title" content="Sets - Sleevu">
-    <meta property="og:description" content="Todos os sets de Pokémon TCG — internacionais, japoneses e chineses — com progresso de coleção e datas de lançamento.">
+    <meta property="og:description" content="Every Pokémon TCG set — international, Japanese and Chinese — with collection progress and release dates.">
     <meta property="og:image" content="https://sleevu.app/og-image.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Sets - Sleevu">
-    <meta name="twitter:description" content="Todos os sets de Pokémon TCG — internacionais, japoneses e chineses — com progresso de coleção e datas de lançamento.">
+    <meta name="twitter:description" content="Every Pokémon TCG set — international, Japanese and Chinese — with collection progress and release dates.">
     <meta name="twitter:image" content="https://sleevu.app/og-image.png">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
@@ -72,7 +72,7 @@
     <header class="app-header">
       <div class="app-header-inner">
         <a class="brand" href="/">Sleevu</a>
-        <nav class="page-nav" data-i18n-aria="aria.pages" aria-label="Páginas" data-active-page="sets"></nav>
+        <nav class="page-nav" data-i18n-aria="aria.pages" aria-label="Pages" data-active-page="sets"></nav>
         <div class="header-actions">
           <select id="languageSwitcher" class="lang-select"></select>
         </div>
@@ -86,7 +86,7 @@
       <div class="page-head page-head-bar page-head-stack page-head-explore">
         <div class="page-head-bar-text">
           <!-- Trilha "Jogos › <jogo>" (desktop): o 1º nível vem daqui, o resto o shared.js monta. -->
-          <nav class="crumbs" data-i18n-aria="aria.breadcrumb" aria-label="Você está em"><a href="hub" data-i18n="nav.games">Jogos</a></nav>
+          <nav class="crumbs" data-i18n-aria="aria.breadcrumb" aria-label="Breadcrumb"><a href="hub" data-i18n="nav.games">Games</a></nav>
           <h1><span class="h1-jogo" hidden></span> <span class="h1-titulo" data-i18n="nav.sets">Sets</span></h1>
         </div>
         <!-- Preenchido por buildExploreSubnav (shared.js). Vem VAZIO e com a
@@ -95,11 +95,11 @@
              Mora DENTRO da faixa: topo de UMA fileira so (titulo · abas ·
              busca). Vem ANTES da busca no HTML porque vem antes dela na tela —
              o TAB anda na ordem que o olho le. -->
-        <nav class="explore-subnav chip-filter" data-placeholder data-i18n-aria="nav.explore" aria-label="Explorar"></nav>
-        <label class="page-search-label" for="searchInput" data-i18n="search.title">Procurar:</label>
+        <nav class="explore-subnav chip-filter" data-placeholder data-i18n-aria="nav.explore" aria-label="Explore"></nav>
+        <label class="page-search-label" for="searchInput" data-i18n="search.title">Search:</label>
         <section class="page-search">
         <svg class="page-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.5" y2="16.5"/></svg>
-        <input id="searchInput" type="search" enterkeyhint="search" data-i18n-placeholder="search.placeholder.sets" placeholder="Nome do set, série ou sigla...">
+        <input id="searchInput" type="search" enterkeyhint="search" data-i18n-placeholder="search.placeholder.sets" placeholder="Set name, series or code...">
         </section>
       </div>
 
@@ -107,9 +107,9 @@
            quem abre esta pagina quase sempre quer o CATALOGO. Abre no botao
            "Mercado", que o mercado.js poe no fim da fileira de abas acima, e a
            requisicao so sai no primeiro clique. -->
-      <section id="marketRail" class="mkt" data-i18n-aria="mkt.title" aria-label="Mercado do jogo" hidden></section>
+      <section id="marketRail" class="mkt" data-i18n-aria="mkt.title" aria-label="Pokémon market today" hidden></section>
 
-      <section class="toolbar" data-i18n-aria="filters.show" aria-label="Filtros">
+      <section class="toolbar" data-i18n-aria="filters.show" aria-label="Filters">
       </section>
 
       <!-- Topo do jogo moderno: o lançamento em destaque (o pintaTopo do app.js).
@@ -128,21 +128,21 @@
            sincronia. Segue escondido fora do Pokémon e com idioma de carta fixo
            (regra do #setRegionChips no styles.css + hidden do app.js). -->
       <section class="results-header results-header-sets">
-        <p id="resultCount">0 resultados</p>
-        <div id="setRegionChips" class="set-region" role="group" data-i18n-aria="aria.setOrigin" aria-label="Origem dos sets">
+        <p id="resultCount">0 results</p>
+        <div id="setRegionChips" class="set-region" role="group" data-i18n-aria="aria.setOrigin" aria-label="Set origin">
           <div class="chip-filter set-region-chips">
-            <button type="button" class="chip" data-lang-region="english" aria-pressed="true" data-i18n="setRegion.english">Inglês</button>
-            <button type="button" class="chip" data-lang-region="portuguese" aria-pressed="false" data-i18n="setRegion.portuguese">Português</button>
-            <button type="button" class="chip" data-lang-region="japanese" aria-pressed="false" data-i18n="setRegion.japanese">Japonês</button>
-            <button type="button" class="chip" data-lang-region="chinese" aria-pressed="false" data-i18n="setRegion.chinese">Chinês</button>
+            <button type="button" class="chip" data-lang-region="english" aria-pressed="true" data-i18n="setRegion.english">English</button>
+            <button type="button" class="chip" data-lang-region="portuguese" aria-pressed="false" data-i18n="setRegion.portuguese">Portuguese</button>
+            <button type="button" class="chip" data-lang-region="japanese" aria-pressed="false" data-i18n="setRegion.japanese">Japanese</button>
+            <button type="button" class="chip" data-lang-region="chinese" aria-pressed="false" data-i18n="setRegion.chinese">Chinese</button>
           </div>
           <label class="set-region-select">
-            <span data-i18n="aria.setOrigin">Origem dos sets</span>
+            <span data-i18n="aria.setOrigin">Set origin</span>
             <select data-lang-region-select>
-              <option value="english" selected data-i18n="setRegion.english">Inglês</option>
-              <option value="portuguese" data-i18n="setRegion.portuguese">Português</option>
-              <option value="japanese" data-i18n="setRegion.japanese">Japonês</option>
-              <option value="chinese" data-i18n="setRegion.chinese">Chinês</option>
+              <option value="english" selected data-i18n="setRegion.english">English</option>
+              <option value="portuguese" data-i18n="setRegion.portuguese">Portuguese</option>
+              <option value="japanese" data-i18n="setRegion.japanese">Japanese</option>
+              <option value="chinese" data-i18n="setRegion.chinese">Chinese</option>
             </select>
           </label>
         </div>
@@ -151,19 +151,19 @@
              de SET e o app.js lê o select (ordenaSets). "Progresso" some sem
              carta no jogo e "Valor" no modo colecionador (ordemDosSets). -->
         <div class="results-sort srt-host">
-          <label for="setsSort" data-i18n="sort.label">Ordenar:</label>
+          <label for="setsSort" data-i18n="sort.label">Sort:</label>
           <select id="setsSort" data-ordenar>
-            <option value="padrao" selected data-i18n="sets.sort.default">Padrão</option>
-            <option value="progresso" data-i18n="sets.sort.progress">Progresso: mais completos primeiro</option>
-            <option value="recentes" data-i18n="sets.sort.newest">Lançamento: mais recentes primeiro</option>
-            <option value="antigos" data-i18n="sets.sort.oldest">Lançamento: mais antigos primeiro</option>
-            <option value="nome" data-i18n="sets.sort.name">Nome: A a Z</option>
-            <option value="valor" data-i18n="sets.sort.value">Valor: maior para menor</option>
+            <option value="padrao" selected data-i18n="sets.sort.default">Default</option>
+            <option value="progresso" data-i18n="sets.sort.progress">Progress: Most Complete First</option>
+            <option value="recentes" data-i18n="sets.sort.newest">Release Date: Newest First</option>
+            <option value="antigos" data-i18n="sets.sort.oldest">Release Date: Oldest First</option>
+            <option value="nome" data-i18n="sets.sort.name">Name: A to Z</option>
+            <option value="valor" data-i18n="sets.sort.value">Value: High to Low</option>
           </select>
         </div>
-        <div id="setsViewToggle" class="view-toggle" role="group" data-i18n-aria="toolbar.view" aria-label="Visualização">
-          <button type="button" class="view-toggle-btn" data-grid-view="grid" aria-pressed="true" data-i18n-aria="aria.viewGrid" data-i18n-title="aria.viewGrid" aria-label="Grade" title="Grade"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5"/></svg></button>
-          <button type="button" class="view-toggle-btn" data-grid-view="list" aria-pressed="false" data-i18n-aria="aria.viewList" data-i18n-title="aria.viewList" aria-label="Lista" title="Lista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h1M4 12h1M4 18h1"/></svg></button>
+        <div id="setsViewToggle" class="view-toggle" role="group" data-i18n-aria="toolbar.view" aria-label="View">
+          <button type="button" class="view-toggle-btn" data-grid-view="grid" aria-pressed="true" data-i18n-aria="aria.viewGrid" data-i18n-title="aria.viewGrid" aria-label="Grid" title="Grid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5"/></svg></button>
+          <button type="button" class="view-toggle-btn" data-grid-view="list" aria-pressed="false" data-i18n-aria="aria.viewList" data-i18n-title="aria.viewList" aria-label="List" title="List"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h1M4 12h1M4 18h1"/></svg></button>
         </div>
       </section>
 

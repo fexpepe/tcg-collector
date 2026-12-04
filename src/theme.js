@@ -276,13 +276,17 @@
   //  - Robô. Ele não tem idioma: o navigator.languages do Googlebot é o
   //    padrão do servidor (en-US). Por isso a home, o hub e o FAQ entravam no
   //    índice traduzidos, com o título "Sleevu - For Collectors!", e sumiam da
-  //    busca em português, que é o público do site. O robô vê o idioma que o
-  //    HTML declara, o mesmo do canonical. Gente segue com a detecção.
+  //    busca em português, que era o público do site. O robô vê o idioma que o
+  //    HTML declara, o mesmo do canonical (o inglês desde o passo 4 da troca
+  //    de público, 2026-12-04; o português no blog). Gente segue com a
+  //    detecção.
   try {
     var LANGS = { pt: "pt-BR", en: "en", es: "es" };
     var raiz = document.documentElement;
     var doHtml = String(raiz.getAttribute("lang") || "").slice(0, 2).toLowerCase();
-    if (!LANGS[doHtml]) doHtml = "pt";
+    // Página sem lang: o idioma do site, o inglês desde o passo 4 da troca de
+    // público (2026-12-04; até ali, o português).
+    if (!LANGS[doHtml]) doHtml = "en";
     if (raiz.hasAttribute("data-idioma-fixo")) {
       window.SLEEVU_LANG = doHtml;
       // Página estática TRADUZÍVEL (data-traduzivel, 2026-12-03: /games,
@@ -303,13 +307,10 @@
       }
     } else {
       var savedLang = localStorage.getItem("tcg-collector-ui-lang-v1");
-      // data-idioma-padrao (2026-11-28): a home em inglês (/en/, functions/en.js)
-      // vem com o HTML já em inglês e esse atributo. Quem NÃO escolheu idioma
-      // abre nele, e não no do navegador: o endereço /en/ é a escolha. Quem
-      // escolheu continua na escolha (é a regra do app).
-      var padrao = raiz.getAttribute("data-idioma-padrao");
-      var lang = LANGS[savedLang] ? savedLang
-        : (LANGS[padrao] ? padrao : (pareceRobo() ? doHtml : detectLang()));
+      // (De 2026-11-28 ao passo 4 da troca de público, 2026-12-04, havia aqui o
+      // data-idioma-padrao da home em inglês em /en/. A /en/ virou 301 pra
+      // home, que já é em inglês, e o atributo saiu.)
+      var lang = LANGS[savedLang] ? savedLang : (pareceRobo() ? doHtml : detectLang());
       window.SLEEVU_LANG = lang;
       raiz.setAttribute("lang", LANGS[lang]);
       // Post do blog com mais de um idioma (2026-10-06): a borda põe no <html>
@@ -359,7 +360,7 @@
     var nonce = (eu && (eu.nonce || eu.getAttribute("nonce"))) || "";
     if (!/^[A-Za-z0-9+\/=]+$/.test(nonce)) nonce = "";
     if (I18N && pacotes) {
-      var uiLang = window.SLEEVU_LANG || "pt";
+      var uiLang = window.SLEEVU_LANG || "en";
       // Quem NÃO lê português (2026-11-22). O HTML nasce em pt e quem traduzia
       // era só o shared.js, o último script a rodar: medido em produção com o
       // navegador em inglês, 4G lento, a home pintava em português aos 1,5 s e
@@ -368,19 +369,19 @@
       // chega (data-i18n-espera + uma regra no styles.css; o layout não muda) e
       // (3) assim que o ÚLTIMO pacote da página executa, o traduzCedo() abaixo
       // já troca o texto, sem esperar o shared.js, que depois reaplica o mesmo.
-      // Prazo de 3 s: pacote lento ou perdido solta o português em vez de
-      // deixar a tela muda. Em português e pra robô (que fica no idioma do
-      // HTML) nada disto acontece. Em dev também não: lá não há pacote por
-      // idioma (I18N é null).
+      // Prazo de 3 s: pacote lento ou perdido solta o texto do HTML em vez de
+      // deixar a tela muda. No idioma do HTML e pra robô (que fica nele) nada
+      // disto acontece. Em dev também não: lá não há pacote por idioma (I18N é
+      // null). Desde o passo 4 da troca de público (2026-12-04) o HTML nasce
+      // em inglês, e é quem lê em português ou espanhol que espera.
       // O idioma em que os textos do HTML JÁ vêm: o do <html lang> que a página
-      // trouxe (doHtml, lido antes de o bloco de cima trocá-lo): pt, e en na
-      // home em inglês (/en/) e nas telas dos jogos com o endereço em inglês
-      // (JOGOS_RAIZ_EN, 2026-12-03; até ali era o data-idioma-padrao, que só
-      // a /en/ tem). Quem lê no idioma do HTML não espera pacote nenhum:
-      // segurar o texto que já está certo atrasaria a página à toa; quem lê
-      // em outro (pt no /en/, por exemplo) segue o mesmo caminho de quem lê
-      // en na home em português.
-      var htmlEm = doHtml || "pt";
+      // trouxe (doHtml, lido antes de o bloco de cima trocá-lo). Desde o passo
+      // 4 da troca de público (2026-12-04) é o inglês em todo o site, menos o
+      // blog, que segue em português (docs/IDIOMAS.md). Quem lê no idioma do
+      // HTML não espera pacote nenhum: segurar o texto que já está certo
+      // atrasaria a página à toa; quem lê em outro (pt ou es no site, en no
+      // blog) espera o pacote dele, como quem lia en no site em português.
+      var htmlEm = doHtml || "en";
       var cedo = uiLang !== htmlEm;
       var faltam = 0;
       var chegou = function () { if (--faltam > 0) return; traduzCedo(); soltaTexto(); };

@@ -1,17 +1,19 @@
-// Passo 2 da troca de público (2026-12-03, docs/IDIOMAS.md e ADR-6 em
-// docs/seo/IMPLEMENTATION.md): o piloto em que o endereço da RAIZ de um jogo
-// é a página em inglês. Naruto Data Carddass e Gundam Carddass. O que se trava:
-//   - o registro (JOGOS_RAIZ_EN) só tem jogo que existe, e o resto segue pt;
+// Passos 2 e 3 da troca de público (docs/IDIOMAS.md e ADR-6 em
+// docs/seo/IMPLEMENTATION.md): o endereço da RAIZ de um jogo é a página em
+// inglês. O piloto (2026-12-03) foi Naruto Data Carddass e Gundam Carddass, e
+// no passo 3 (2026-12-04) entraram todos os jogos. O que se trava:
+//   - o registro (JOGOS_RAIZ_EN) tem todo jogo do catálogo, e só ele;
 //   - a tela do jogo, a do set e a da carta escritas em inglês (o <html lang>,
 //     título, descrição, "Sobre", JSON-LD, índices, ficha, trilha), com o
 //     português e o espanhol como tradução (títulos em data-titulo-*, o texto
 //     da carta em <template>);
 //   - a página do set sem hreflang (a -en deixa de existir);
-//   - os 301: <set>-en pra raiz, set renomeado sem o -en, o /set/<slug> antigo
-//     direto pra raiz; o jogo fora do piloto segue servindo a -en estática;
+//   - os 301: <set>-en pra raiz em todo jogo, set renomeado e set que mudou
+//     de jogo sem o -en, o /set/<slug> antigo direto pra raiz (um 301 só);
 //   - "lista completa" / "complete list" só quando o set tem todas as cartas
 //     impressas (listaCompleta), também na prévia do /detail;
-//   - o prerender não escreve a -en do piloto nem a põe no sitemap.
+//   - o prerender não escreve a -en nem a põe no sitemap, e as páginas
+//     estáticas (/games, artista, deck) saem em inglês.
 // Roda com: node --test tests/
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -40,13 +42,15 @@ const CARTAS = [
 ];
 const semTags = (html) => html.replace(/<style>[\s\S]*?<\/style>/g, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 
-test("o registro do piloto: os dois jogos, que existem; o resto segue em português", () => {
-  assert.deepEqual([...JOGOS_RAIZ_EN].sort(), ["gundam-carddass", "naruto-data-carddass"]);
-  for (const url of JOGOS_RAIZ_EN) assert.ok(JOGOS_URL.some((j) => j.url === url), `${url} não é jogo do catálogo`);
+test("o registro: todo jogo do catálogo com a raiz em inglês (passo 3), e só ele", () => {
+  assert.deepEqual([...JOGOS_RAIZ_EN].sort(), JOGOS_URL.map((j) => j.url).sort());
+  for (const j of JOGOS_URL) assert.equal(idiomaDoJogo(j), "en", j.url);
   assert.equal(idiomaDoJogo("naruto-data-carddass"), "en");
   assert.equal(idiomaDoJogo(GCD), "en", "aceita o objeto do jogo");
-  assert.equal(idiomaDoJogo("pokemon"), "pt");
-  assert.equal(idiomaDoJogo(jogoDaUrl("pokemon-carddass")), "pt");
+  assert.equal(idiomaDoJogo("pokemon"), "en");
+  assert.equal(idiomaDoJogo(jogoDaUrl("pokemon-carddass")), "en");
+  // O que não é jogo do registro fica no padrão antigo.
+  assert.equal(idiomaDoJogo("nao-existe"), "pt");
   assert.equal(idiomaDoJogo(null), "pt");
   assert.equal(idiomaDoJogo(""), "pt");
 });
@@ -108,7 +112,8 @@ test("tela do set em inglês: título, descrição honesta, sem hreflang, trilha
   const lds = [...cabeca.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((x) => JSON.parse(x[1]));
   const trilha = lds.find((x) => x["@type"] === "BreadcrumbList");
   assert.equal(trilha.itemListElement[0].name, "Games");
-  // Fora do piloto, a página do set segue em português com o hreflang pra -en.
+  // A página em português (a de um jogo que saísse da lista) segue com o
+  // hreflang pra -en.
   const pk = pecasDoSet({ jogo: jogoDaUrl("pokemon-carddass"), slug: "x", nome: "X", cartas: CARTAS, slugs });
   assert.equal(pk.lang, "pt");
   assert.equal(pk.alternates.length, 3);
@@ -129,8 +134,8 @@ test("\"lista completa\" só com todas as cartas impressas, nos dois idiomas", (
   assert.match(SET_L10N.pt.desc(3, "X", "Jogo", "1 de março de 2005", 3), /^Lista completa das 3 cartas/);
   assert.match(SET_L10N.pt.desc(2, "X", "Jogo", "1 de março de 2005", 3), /^As 2 cartas catalogadas/);
   assert.match(SET_L10N.pt.desc(1, "X", "Jogo", "1 de março de 2005", 9), /^A única carta catalogada/);
-  // A prévia do /detail (functions/detail.js) usa a mesma régua.
-  assert.match(ler("functions", "detail.js"), /listaCompleta\(total, impresso\)/);
+  // A prévia do /detail (functions/detail.js) usa a mesma régua, em inglês.
+  assert.match(ler("functions", "detail.js"), /L\.desc\(Number\(total\) \|\| 0, setNome, jogo\.nome, L\.fmtDate\(lancamento\), Number\(impresso\) \|\| 0\)/);
 });
 
 test("tela da carta em inglês: descrição, ficha, texto e trilha; pt e es em <template>", () => {
@@ -214,11 +219,18 @@ test("piloto: <set>-en leva 301 pra raiz, com a query, sem ler casca nem chunk",
   assert.notEqual(c.status, 301);
 });
 
-test("fora do piloto, a -en segue sendo a página estática do prerender", async () => {
+test("todo jogo: <set>-en leva 301 pra raiz (passo 3); set que mudou de jogo vai num 301 só", async () => {
   const { pede } = borda("pokemon-carddass", SETS);
   const r = await pede("/games/pokemon-carddass/narutimate-en");
-  assert.equal(r.status, 200);
-  assert.equal(await r.text(), "estatica");
+  assert.equal(r.status, 301);
+  assert.equal(r.headers.get("location"), "https://sleevu.app/games/pokemon-carddass/narutimate");
+  // As séries do dbc que viraram jogo (jogoNovoDoSet): a -en vai direto pra
+  // raiz do jogo novo, sem passar pelo -en de lá.
+  const dbc = borda("dragon-ball-carddass", {});
+  const s = await dbc.pede("/games/dragon-ball-carddass/dbc-sb01-1-en");
+  assert.equal(s.headers.get("location"), "https://sleevu.app/games/dragon-ball-super-battle/dbc-sb01-1");
+  const c = await dbc.pede("/games/dragon-ball-carddass/dbc-sb01-1/goku-1");
+  assert.equal(c.headers.get("location"), "https://sleevu.app/games/dragon-ball-super-battle/dbc-sb01-1/goku-1");
 });
 
 test("piloto: set renomeado com -en vai pro nome de hoje SEM o -en (um 301 só)", async () => {
@@ -232,9 +244,9 @@ test("piloto: set renomeado com -en vai pro nome de hoje SEM o -en (um 301 só)"
   const dePara = borda("gundam-carddass", { "nome-novo": SETS.narutimate }, { "nome-antigo": "nome-novo" });
   const r3 = await dePara.pede("/games/gundam-carddass/nome-antigo-en");
   assert.equal(r3.headers.get("location"), "https://sleevu.app/games/gundam-carddass/nome-novo");
-  const fora = borda("pokemon-carddass", sets);
-  const r2 = await fora.pede("/games/pokemon-carddass/card-battle-promos-en");
-  assert.equal(r2.headers.get("location"), "https://sleevu.app/games/pokemon-carddass/st-01-card-battle-promos-en");
+  const pk = borda("pokemon-carddass", sets);
+  const r2 = await pk.pede("/games/pokemon-carddass/card-battle-promos-en");
+  assert.equal(r2.headers.get("location"), "https://sleevu.app/games/pokemon-carddass/st-01-card-battle-promos");
 });
 
 test("piloto: se a decoração falha, a tela sai provisória (503 + Retry-After), nunca 200 com a casca", async () => {
@@ -248,17 +260,21 @@ test("piloto: se a decoração falha, a tela sai provisória (503 + Retry-After)
   assert.equal(provisoria(new Response("x", { status: 404 })).status, 404, "erro de verdade fica como é");
 });
 
-test("/set/<slug>-en antigo de jogo do piloto vai direto pra raiz", () => {
+test("/set/<slug>-en antigo vai direto pra raiz", () => {
   const mapa = { narutimate: "naruto-data-carddass/narutimate", "base-set": "pokemon-carddass/base-set" };
   assert.equal(destinoDoSetAntigo(mapa, "narutimate-en"), "/games/naruto-data-carddass/narutimate");
   assert.equal(destinoDoSetAntigo(mapa, "narutimate"), "/games/naruto-data-carddass/narutimate");
-  assert.equal(destinoDoSetAntigo(mapa, "base-set-en"), "/games/pokemon-carddass/base-set-en");
+  assert.equal(destinoDoSetAntigo(mapa, "base-set-en"), "/games/pokemon-carddass/base-set");
 });
 
-test("prerender: a -en do piloto não é escrita nem entra no sitemap; o mapa da prévia leva o total impresso", () => {
+test("prerender: a -en não é escrita nem entra no sitemap; o mapa da prévia leva o total impresso; as estáticas em inglês", () => {
   const pre = ler("scripts", "prerender-catalog.mjs");
+  assert.match(pre, /const IDIOMA_ESTATICA = "en";/);
+  assert.match(pre, /const LANG_ESTATICA = LOCALE_ESTATICA\[IDIOMA_ESTATICA\];/);
+  assert.equal((pre.match(/<html lang="\$\{LANG_ESTATICA\}" data-idioma-fixo data-traduzivel>/g) || []).length, 3, "/games, artista e deck");
+  assert.doesNotMatch(pre, /<html lang="pt-BR"/);
   assert.match(pre, /\["sitemap-sets-en\.xml", setPages\.filter\(\(s\) => idiomaDoJogo\(s\.url\) !== "en"\)/);
-  assert.match(pre, /if \(idiomaDoJogo\(page\.url\) !== "en"\) writeFileSync\(join\(dir, `\$\{page\.slug\}-en\.html`\)/);
+  assert.match(pre, /if \(idiomaDoJogo\(page\.url\) === "en"\) continue;\n\s*const dir = join\(GAMES_DIR, page\.url\);/);
   assert.match(pre, /cardsForLang\(page\.cards, "pt"\)\.length, data, Number\(page\.rep\.setTotal\) \|\| 0\]/);
 });
 
