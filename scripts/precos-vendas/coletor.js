@@ -14,7 +14,9 @@
 //        https://130point.com/search          eBay (EUA)
 //        https://auctions.yahoo.co.jp/        Yahoo Leilões (Japão)
 //        https://jp.mercari.com/              Mercari (Japão)
-//      A última linha detecta a loja pelo endereço e começa a rodar.
+//      A última linha detecta a loja pelo endereço e começa a rodar. O
+//      130point passa pela verificação do Cloudflare ~1×/hora e a página
+//      recarrega: cole de novo depois (ver busca130 lá embaixo).
 //   3. Espere: 25–40 s entre cartas e +60 s a cada 10 (~30 min por loja em 42
 //      cartas; ~8 h nas 744 dos outros sets do Hyper Battle). No piloto, nenhuma das três bloqueou nesse ritmo. O timer mora
 //      num Worker pra aba em segundo plano não ser freada pelo navegador.
@@ -148,17 +150,22 @@
   // bloqueio ou erro PAUSA 10 min e tenta a mesma carta de novo; só a 3ª
   // falha seguida para. 12 buscas vazias seguidas também param (bloqueio
   // calado), a não ser que uma carta que já veio cheia volte cheia de novo.
+  // window.SLV_REFAZ_ZEROS: depois da volta normal, busca de novo as cartas
+  // que ficaram com 0 venda SEM confirmação da loja (ok), as do 130point de
+  // antes da espia da chamada da busca.
   S.roda = async (fonte, busca, lista) => {
     S.estado = "rodando"; S.parar = false;
     let zeros = 0, i = 0;
-    for (const c of S.cards) {
+    const pendente = (e, refaz) => !e || (refaz && !e.ok && !e.rows.length);
+    for (const c of [...S.cards, ...(window.SLV_REFAZ_ZEROS ? S.cards.map((x) => ({ ...x, refaz: true })) : [])]) {
       const k = c.k;
       if (lista && !lista.includes(k)) continue;
       if (S.parar) { S.estado = "parado"; return; }
       let db = S.db();
-      if (db.cartas[k]) continue;
+      if (!pendente(db.cartas[k], c.refaz)) continue;
+      if (c.refaz) S.estado = "rodando (refazendo zeros sem confirmação)";
       // Número repetido (Grand Box DX × Compilation 1): mesma busca, reaproveita.
-      const igual = Object.values(db.cartas).find((v) => v.q === c.n);
+      const igual = Object.values(db.cartas).find((v) => v.q === c.n && (!c.refaz || v.ok || v.rows.length));
       let rows = igual ? null : undefined;
       for (let tent = 1; !igual && rows === undefined; tent++) {
         let r, motivo;
@@ -173,6 +180,7 @@
       db = S.db();
       db.fonte = fonte;
       db.cartas[k] = igual ? { q: c.n, rows: igual.rows } : { q: c.n, rows: rows.filter((v) => v.usd > 0 && v.ms > 0).map((v) => [v.ms, Math.round(v.usd * 100) / 100, (v.t || "").slice(0, 120), v.id]) };
+      if (igual ? igual.ok : rows.ok) db.cartas[k].ok = 1;
       db.at = Date.now();
       localStorage.setItem(S.KEY, JSON.stringify(db));
       S.ultima = k;
@@ -193,7 +201,11 @@
     }
     S.estado = "fim";
   };
-  S.progresso = () => (S.estado || "-") + " | feitas " + Object.keys(S.db().cartas).filter((n) => S.cards.some((x) => x.k === n)).length + "/" + S.cards.length + " | última " + S.ultima + " | worker " + !!S.w;
+  S.progresso = () => {
+    const cs = Object.entries(S.db().cartas).filter(([n]) => S.cards.some((x) => x.k === n));
+    const semOk = cs.filter(([, e]) => !e.ok && !e.rows.length).length;
+    return (S.estado || "-") + " | feitas " + cs.length + "/" + S.cards.length + " | última " + S.ultima + " | worker " + !!S.w + (window.SLV_REFAZ_ZEROS ? " | zeros sem confirmação " + semOk : "");
+  };
 
   S.analisa = (chave) => {
     const c = S.db().cartas[chave];
@@ -235,32 +247,64 @@
   };
 
   // --- Uma busca por loja: devolve [{t, usd, ms, id}] ou null se bloqueou ---
+  // 130point. O Cloudflare de lá refaz a verificação de segurança ~1×/hora
+  // (2026-12-03: 23:38 e 00:39 UTC). Antes de a página navegar pra ela, a
+  // chamada da busca (/api/search/html) já volta 403, e a lista que não muda
+  // virava "0 vendas" calado. Agora o fetch da página é espiado: lista parada
+  // + chamada 200 = carta sem venda mesmo (e segue sem esperar os 21 s); sem
+  // 200 = null (pausa e tenta de novo). Quando a página navega pra
+  // verificação, o coletor morre junto: depois que ela passa (sozinha, no
+  // navegador), cole de novo. Num iframe a verificação não termina, por isso
+  // a busca fica na página mesmo.
+  const espia130 = () => {
+    if (S.espiando) return;
+    S.espiando = true;
+    const f = window.fetch;
+    window.fetch = function (u) {
+      const p = f.apply(window, arguments);
+      if (/\/api\/search\/html/.test(String((u && u.url) || u))) {
+        const marca = (S.api130 = { ok: false, fim: false });
+        p.then((r) => { marca.ok = r.status === 200; marca.fim = true; S.viuApi = true; }, () => { marca.fim = true; });
+      }
+      return p;
+    };
+  };
   const busca130 = async (q) => {
     const inp = [...document.querySelectorAll("input")].find((i) => i.offsetParent && /Search by player/.test(i.placeholder || i.getAttribute("aria-label") || ""));
     if (!inp) return null;
+    espia130();
     const ids = () => [...document.querySelectorAll("a[data-sold-result]")].map((a) => a.dataset.itemId).join("|");
     const antes = ids();
+    S.api130 = null;
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(inp, q);
     inp.dispatchEvent(new Event("input", { bubbles: true }));
     const form = inp.closest("form");
-    // Trava o envio nativo do formulário: em 2026-12-03 a aba navegou sozinha
-    // duas vezes no meio da coleta (o coletor morre junto). O ouvinte fica na
-    // window, na fase de borbulha, então o React (que escuta na raiz) já tratou
-    // a busca antes; aqui só impede a página de sair do lugar.
-    if (!S.travouSubmit) { window.addEventListener("submit", (e) => e.preventDefault()); S.travouSubmit = true; }
     if (form) form.requestSubmit ? form.requestSubmit() : form.submit();
     else inp.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", code: "Enter", keyCode: 13, bubbles: true }));
     let mudou = false;
-    for (let k = 0; k < 30 && !mudou; k++) { await S.sleep(700); mudou = ids() !== antes; }
-    if (!mudou) return [];
+    for (let k = 0, depois = 0; k < 30 && !mudou; k++) {
+      await S.sleep(700);
+      mudou = ids() !== antes;
+      if (!mudou && S.api130 && S.api130.fim && ++depois >= 4) break;
+    }
+    const api = S.api130;
+    if (api && api.fim && !api.ok) return null;
+    // Sem ter visto a chamada: se a espia já funcionou antes, é falha (null);
+    // senão fica o jeito antigo, e o zero não sai confirmado
+    // (SLV_REFAZ_ZEROS refaz depois).
+    if (!mudou) { const r = []; if (api && api.ok) r.ok = true; else if (S.viuApi) return null; return r; }
     await S.sleep(1000);
-    return [...document.querySelectorAll("a[data-sold-result]")].map((a) => ({ id: a.dataset.itemId, t: a.dataset.itemTitle, p: parseFloat(a.dataset.itemPrice), cur: a.dataset.itemCurrency, end: a.dataset.itemEndtime }));
+    const r = [...document.querySelectorAll("a[data-sold-result]")].map((a) => ({ id: a.dataset.itemId, t: a.dataset.itemTitle, p: parseFloat(a.dataset.itemPrice), cur: a.dataset.itemCurrency, end: a.dataset.itemEndtime }));
+    if (api && api.ok) r.ok = true;
+    return r;
   };
   S.buscas = {
     "130point": async (n) => {
       const r = await busca130(S.BUSCA_EN + n);
       if (r === null) return null;
-      return r.filter((x) => x.cur === "USD").map((x) => ({ t: x.t, usd: x.p, ms: Date.parse(x.end), id: (x.id || "").split("|")[1] }));
+      const v = r.filter((x) => x.cur === "USD").map((x) => ({ t: x.t, usd: x.p, ms: Date.parse(x.end), id: (x.id || "").split("|")[1] }));
+      v.ok = r.ok;
+      return v;
     },
     yahoo: async (n) => {
       const r = await fetch("/closedsearch/closedsearch?p=" + encodeURIComponent(S.BUSCA_JP + n) + "&n=100", { credentials: "include" });
