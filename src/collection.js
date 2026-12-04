@@ -2370,7 +2370,9 @@
   // carregada: payload antigo não trazia a raridade, e nenhum traz o total.
   function cartaDoItem(it) {
     const c = cardsById.get(it.id) || {};
-    return { name: it.n, number: it.num, set: it.s, setId: c.setId, setTotal: c.setTotal, rarity: it.r || c.rarity, language: it.lang, game: it.g };
+    // `tournament`: o payload não leva o campo; a carta do catálogo, quando
+    // já chegou, sim — sem ele a PR作-19 perdia a etiqueta no perfil público.
+    return { name: it.n, number: it.num, set: it.s, setId: c.setId, setTotal: c.setTotal, rarity: it.r || c.rarity, language: it.lang, game: it.g, tournament: c.tournament };
   }
   // Preço do item: graded mostra o valor graded (gv); venda, o PREÇO DE VENDA
   // (sp); senão, mercado. A CONDIÇÃO da carta à venda vem aqui, colada no

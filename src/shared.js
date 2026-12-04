@@ -6984,6 +6984,12 @@
        // raridade ("Prism") aparece como Acabamento, no mesmo lugar.
        const cap = window.TCGCapsula, acab = cap ? cap.acabamentoDaRaridade(activeCard, defaultVariant(activeCard)) : "";
        const raridade = (cap ? cap.raridade(activeCard) : activeCard.rarity) || acab;
+      // Os chips de cima são as etiquetas da ficha da grade (raridade, torneio
+      // e, sem seletor de versões, o tipo): capsula.etiquetasDaPagina,
+      // 2026-12-04. Sem a cápsula (tela sem grade), a raridade como antes.
+      const etiquetas = cap
+        ? cap.etiquetasDaPagina(activeCard, { tipo: (activeCard.variants || []).length < 2 ? defaultVariant(activeCard) : "" })
+        : raridade ? `<span>${escapeHtml(raridade)}</span>` : "";
       const navOk = navIdx >= 0 && listaNav.length > 1;
       const navBtn = (passo) => `<button type="button" class="cs-nav" data-cs-nav="${passo}" aria-label="${escapeAttribute(t(passo < 0 ? "cs.prev" : "cs.next"))}"${listaNav[navIdx + passo] ? "" : " disabled"}>${passo < 0 ? CS_PREV : CS_NEXT}</button>`;
       const Titulo = modoPagina ? "h1" : "h2";
@@ -7031,8 +7037,8 @@
               })()}` : ""}</p>
               <${Titulo} class="cs-name">${escapeHtml(activeCard.name)}</${Titulo}>
               <div data-preview-lang-slot>${langPanelHtml()}</div>
-              ${raridade || tratamentos.length || activeCard.artist ? `<p class="cs-chips">
-                ${raridade ? `<span>${escapeHtml(raridade)}</span>` : ""}
+              ${etiquetas || tratamentos.length || activeCard.artist ? `<p class="cs-chips">
+                ${etiquetas}
                 ${tratamentos.map((x) => `<span>${escapeHtml(x)}</span>`).join("")}
                 ${activeCard.artist ? (jogo === "pokemon"
                   ? `<a href="${escapeAttribute(detailUrl("artist", activeCard.artist, "", jogo))}" rel="nofollow">${escapeHtml(t("cs.byArtist", { name: activeCard.artist }))}</a>`

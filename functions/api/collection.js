@@ -18,6 +18,7 @@
 // sempre e nada mais muda.
 import { buildCards, buildPrices, idsComBase, LOTE_IDS } from "./_search-sql.js";
 import { apelidosDaCarta } from "../_lib/apelidos-jp.js";
+import { eDeTorneio } from "../_lib/torneio.js";
 
 const GAMES = new Set(["pokemon", "lorcana", "onepiece", "magic", "fab", "gundam", "swu", "cyberpunk", "sorcery",
   "dbfw", "dbs", "ygo", "digimon", "riftbound", "unionarena", "narutocg", "naruto", "hxh", "dbc", "dbsb", "dbva", "dbbw", "dbz", "wow", "lotr", "harrypotter", "weiss", "godzilla", "palworld", "fftcg", "grandarchive", "hololive", "shadowverse", "vanguard", "duelmasters", "narutomythos", "narutokayou", "herorush", "ikorr", "mbc", "cdm", "gcd", "gw", "seiya", "seiyatc", "seiyacr", "fma", "pcd", "pcda", "narutoboruto", "narutotc", "jump"]);
@@ -135,6 +136,10 @@ export async function onRequestPost(context) {
         // só vale nos jogos da franquia dele, igual ao que o build grava.
         const apelidos = apelidosDaCarta({ id: linha.id, name: linha.name }, game);
         if (apelidos) carta.apelidos = apelidos;
+        // Prêmio de torneio que só a curadoria sabe: o D1 não tem o campo, e
+        // sem ele a Coleção perdia a etiqueta Tournament que a grade do set
+        // mostra (functions/_lib/torneio.js).
+        if (eDeTorneio(game, linha.id)) carta.tournament = true;
         lista.push(carta);
       }
     });

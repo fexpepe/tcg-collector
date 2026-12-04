@@ -293,19 +293,26 @@
   //      3)", "(2023 Regionals Participant)") — a maioria do TCGCSV;
   //   2. o set inteiro ("Tournament Promotion Cards", "Store Championships",
   //      "Duelist League Promo", "Tournament Pack 1", os "Organized Play" e
-  //      "Weekly Play Promos" — o prêmio de participação da loja);
+  //      "Weekly Play Promos" — o prêmio de participação da loja; e, desde
+  //      04/12/2026, "Trophy": o "Tournament & Trophy Cards" do Naruto 2002
+  //      não casava com nada aqui, e as 34 cartas dele só ganhavam a etiqueta
+  //      pelo campo do item 4 — que a Coleção, vinda da borda, não tinha.
+  //      Medido no catálogo inteiro: "trophy" como palavra só aparece nesse
+  //      set; o "Catastrophic Outbreak" do Vanguard não casa);
   //   3. a raridade, onde o catálogo guarda assim (DBZ: League, Judge);
   //   4. o campo `tournament: true` da carta, quando a curadoria sabe e nada
-  //      no nome, no set nem na raridade diz (a PR忍-1-R do Naruto 2002, no
-  //      set de promos de sempre: pedido do Fernando em 25/11/2026). A busca
-  //      digitada vem do D1, que não guarda o campo: lá ele não aparece.
+  //      no nome, no set nem na raridade diz (a PR作-19 do Naruto 2002, que
+  //      fica no set de promos: pedido do Fernando em 25/11/2026). O D1 não
+  //      guarda o campo: a borda o devolve pela lista do
+  //      functions/_lib/torneio.js, pra Coleção e a busca digitada dizerem o
+  //      mesmo que a grade do set.
   // O que tem "Tournament"/"Champion" no nome mas é PRODUTO vendido fica de
   // fora de propósito: boosters ("Tournament of Power", "World Martial Arts
   // Tournament", "Champions of Kamigawa", "Champion's Path"), os decks de
   // campeão ("World Championship Decks") e os bundles de Worlds do Riftbound.
   const TORNEIO_SUFIXO = /\b(winner|champion|finalist|top ?\d{1,2}|\d{1,2}(?:st|nd|rd|th) place|participa(?:nt|tion)|prize|judge|tournament|championship|regionals?|nationals|qualifier|store (?:champ\w*|tournament)|world finals?|road to worlds?|masters (?:cup|league)|shop league|league(?: foil| promo)?|grand prix|invitational)\b/i;
   const TORNEIO_SUFIXO_FORA = /\bworld tour\b|\bbest of\b|\bbundle\b|martial arts tournament|selection box/i;
-  const TORNEIO_SET = /\btournament (?:promo\w*|packs?|cards?)\b|tournament and championship|\bjudge\b|\bleague (?:promo|&)|duelist league|arena league|\bprize\b|\bwinner\b|\bregional\b|store championships?|grand prix|player rewards|friday night|\bfnm\b|participation|galactic championship|limited pack world championship|planeswalker championship|japan junior tournament|championship (?:promos|series|pack)|organi[sz]ed play|weekly play/i;
+  const TORNEIO_SET = /\btournament (?:promo\w*|packs?|cards?)\b|tournament and championship|\btroph(?:y|ies)\b|\bjudge\b|\bleague (?:promo|&)|duelist league|arena league|\bprize\b|\bwinner\b|\bregional\b|store championships?|grand prix|player rewards|friday night|\bfnm\b|participation|galactic championship|limited pack world championship|planeswalker championship|japan junior tournament|championship (?:promos|series|pack)|organi[sz]ed play|weekly play/i;
   const TORNEIO_SET_FORA = /champions?(?:hip)? decks?|champion's path|premium champion|champions? of\b|tournament of power|martial arts tournament|dark tournament|monster league|\bbundles?\b/i;
   const TORNEIO_RARIDADE = /^(league|judge|winner|champion|prize)\b/i;
   function torneio(card) {
@@ -348,6 +355,34 @@
     return "variant-" + slug + (brilho ? " is-brilho" : "");
   }
 
+  // As três etiquetas que a ficha da grade e a página da carta dividem — a
+  // mesma regra e a mesma classe nas duas, pra Promo, Tournament e Foil
+  // aparecerem iguais onde a carta aparece.
+  const etqRaridade = (card, rar) => `<span class="cap-etq cap-rar" data-faixa="${faixa(card.rarity)}" title="${escapeAttribute(rar)}">${escapeHtml(rar)}</span>`;
+  const etqTorneio = () => `<span class="cap-etq cap-torneio" title="${escapeAttribute(t("cap.tournamentHint"))}">${TROFEU}<span>${escapeHtml(t("cap.tournament"))}</span></span>`;
+  const etqTipo = (card, variant) => {
+    const rotulo = shared.variantDisplayLabel(card, variant);
+    return `<span class="cap-etq cap-tipo ${classeDaVersao(variant, rotulo)}">${escapeHtml(rotulo)}</span>`;
+  };
+
+  // ── A PÁGINA DA CARTA (2026-12-04) ────────────────────────────────────────
+  // A página (e a camada do celular) mostrava só a raridade, num chip cinza:
+  // a PR忍-1-R saía "Promo · Tournament · Foil" na grade e só "Promo" aberta.
+  // Pedido do Fernando: "elas precisam ser consistentes onde aparece". Agora
+  // os chips de cima vêm daqui, na ordem da ficha (raridade, torneio, tipo).
+  // O TIPO só quando a página não tem o seletor de versões (o.tipo = a versão
+  // da carta de uma versão só): com duas ou mais, cada botão do seletor já diz
+  // a sua, na cor dela. O tamanho é o dos chips da página; a cor, a da ficha
+  // (CSS: ".cs-chips > .cap-etq", no bloco da página da carta).
+  function etiquetasDaPagina(card, o) {
+    if (!card) return "";
+    o = o || {};
+    const rar = raridade(card);
+    return (rar ? etqRaridade(card, rar) : "")
+      + (torneio(card) ? etqTorneio() : "")
+      + (o.tipo ? etqTipo(card, o.tipo) : "");
+  }
+
   // ── A FICHA ───────────────────────────────────────────────────────────────
   // Devolve as três faixas de cima (etiquetas, título, origem). `card` pode
   // ser um objeto no formato do catálogo ou o que a página tiver à mão com os
@@ -372,8 +407,8 @@
     const completo = cod ? `${limpo.nome} (${cod})` : limpo.nome;
     const etqs = [];
     if (o.graded) etqs.push(shared.gradedBadgeHtml(o.graded));
-    if (rar) etqs.push(`<span class="cap-etq cap-rar" data-faixa="${faixa(card.rarity)}" title="${escapeAttribute(rar)}">${escapeHtml(rar)}</span>`);
-    if (torneio(card)) etqs.push(`<span class="cap-etq cap-torneio" title="${escapeAttribute(t("cap.tournamentHint"))}">${TROFEU}<span>${escapeHtml(t("cap.tournament"))}</span></span>`);
+    if (rar) etqs.push(etqRaridade(card, rar));
+    if (torneio(card)) etqs.push(etqTorneio());
     etqs.push(`<span class="cap-etq cap-tipo ${o.grupo ? "is-grupo" : classeDaVersao(variant, shared.variantDisplayLabel(card, variant))}"${o.grupo ? ` title="${escapeAttribute(o.grupo)}"` : ""}>${o.tipo || escapeHtml(shared.variantDisplayLabel(card, variant))}</span>`);
     // EXTRAS e o "+N" (2026-11-24): a extra que não cabe desce pra uma linha
     // escondida, e o "+N" diz quantas ficaram de fora. Sem JS e sem medir: cada
@@ -417,7 +452,7 @@
   }
 
   window.TCGCapsula = {
-    nomeLimpo, codigo, titulo, raridade, faixa, torneio, colunaRaridade, setLink, ficha, base, atualizaCodigo,
+    nomeLimpo, codigo, titulo, raridade, faixa, torneio, colunaRaridade, setLink, ficha, etiquetasDaPagina, base, atualizaCodigo,
     nomeRaridade, rotuloRaridade, acabamentoDaRaridade, opcoesRaridade, opcoesAcabamento, casaAcabamento
   };
 })();

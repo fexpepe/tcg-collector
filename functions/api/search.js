@@ -20,6 +20,7 @@
 // baixar os chunks dos sets de cada uma — antes eram 60 cartas, hidratadas
 // com o manifest + o índice inteiro de cada jogo (2,9 MB só o do Pokémon).
 import { buildSearch, buildPricesJson, idsComBase, LIMITE_COMPLETO } from "./_search-sql.js";
+import { eDeTorneio } from "../_lib/torneio.js";
 
 // Jogos válidos (espelho do registro do game.js). Barra consulta arbitrária.
 // "all" = busca global (o Explorar): todos os jogos numa consulta só.
@@ -99,6 +100,9 @@ export async function onRequestGet(context) {
         variants: parseVariants(linha.variants),
         setReleaseDate: linha.released,
         cardType: linha.card_type || undefined, cost: linha.cost || undefined,
+        // O campo que o D1 não guarda (functions/_lib/torneio.js): a etiqueta
+        // Tournament da busca igual à da grade do set.
+        tournament: eDeTorneio(linha.game, linha.id) || undefined,
         g: linha.game, x: linha.x
       }));
       corpo = { t: total, c: cartas, p: await precosDe(env.DB, linhas) };
