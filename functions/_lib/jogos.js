@@ -200,6 +200,20 @@ export function urlDoJogo(game, linha) {
   return achou ? achou.url : (l ? urlDoJogo(game, "") : null);
 }
 
+// /games/<url> de uma linha que o registro CONHECE (a de hoje, o apelido dela
+// ou a que virou jogo), ou null. Diferente do urlDoJogo, linha desconhecida
+// NÃO cai no jogo principal: quem chama fica com o endereço que já tinha. É o
+// ?line= que sobra na tela do jogo (/games/naruto?line=nrt-dc), ver o
+// decideRota do functions/games/[[path]].js.
+export function urlDaLinha(game, linha) {
+  const l = String(linha || "");
+  if (!l) return null;
+  if (Object.prototype.hasOwnProperty.call(LINHAS_VIRARAM_JOGO, l)) return urlDoJogo(LINHAS_VIRARAM_JOGO[l], "");
+  const real = Object.prototype.hasOwnProperty.call(LINHAS_APELIDO, l) ? LINHAS_APELIDO[l] : l;
+  const achou = JOGOS_URL.find((j) => j.game === game && j.linha === real);
+  return achou ? achou.url : null;
+}
+
 // Em que /games/<url> mora um set: o da linha cujo prefixo casa com o setId,
 // senão o do jogo principal.
 export function urlDoSet(game, setId) {
