@@ -27,7 +27,7 @@ são os dele.
 | F2 · SEO-020 elegibilidade central | pendente (P1) | Extrair um módulo (ex.: `functions/_lib/indexavel.js`) que o prerender e a borda usem, partindo da tabela do INDEXATION_POLICY, sem mudar o resultado de hoje. |
 | F2 · SEO-023 `BreadcrumbList` na página de jogo | pendente (P2) | `metaDoJogo` / `telaDoJogo`. |
 | F3 · SEO-030/041 "Lista completa" | **feito, no ar** (PR #415) | `listaCompleta` em `functions/_lib/pagina-set.js`, usada na borda, no prerender e na prévia do `/detail`. Muda a descrição de 809 páginas `-en` e das telas pt dos mesmos sets (QA_REPORT). |
-| F3 · SEO-032 `Product`/`Offer` | **BLOQUEADO** (decisão do dono) | INDEXATION_POLICY, decisões pendentes, item 2. |
+| F3 · SEO-032 `Product`/`Offer` | **feito** (PR da carta sem oferta) | Decidido em 2026-12-04: toda carta é `CreativeWork`, sem oferta (INDEXATION_POLICY › "Decisões", item 2). |
 | F4 · SEO-040/042/043 | pendente (P1/P2) | Editorial, com revisão humana. Nada de texto gerado para encher página. |
 | F5 · SEO-050 `<img>` no set pt | pendente (P2) | O set pt sai sem `<img>` no HTML; o `-en` tem. Avaliar o custo no tamanho do HTML da borda. |
 | F5/F6 · SEO-051/061/062 métricas | **BLOQUEADO** | Sem GSC, Bing ou CrUX. O KEYWORD_MAP já tem as URLs-alvo. |

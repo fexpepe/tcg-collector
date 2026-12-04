@@ -148,7 +148,7 @@ página estática própria e o app seguia em `/detail?…`).
 | `/games` | todos os jogos, modernos e vintage | estática (`prerender-catalog`) |
 | `/games/<jogo>` | a tela de Sets do app, com título, descrição e índice de sets próprios | borda, por cima do `sets.html` |
 | `/games/<jogo>/<set>` | a tela do set do app, com título, JSON-LD (CollectionPage) e o índice das cartas | borda, por cima do `detail.html`, dos mesmos chunks do app |
-| `/games/<jogo>/<set>/<carta>` | a CARTA como página (desde 2026-10-13; antes, a tela do set com o popup por cima), com o `h1` da carta, o título, o JSON-LD (Product só quando a carta tem preço; sem preço, só a trilha) e o texto da carta | borda, idem |
+| `/games/<jogo>/<set>/<carta>` | a CARTA como página (desde 2026-10-13; antes, a tela do set com o popup por cima), com o `h1` da carta, o título, o JSON-LD (`CreativeWork` + a trilha; desde 2026-12-04 sem `Product`/`Offer` mesmo com preço: o preço é referência de mercado, não oferta do Sleevu) e o texto da carta | borda, idem |
 | `/games/<jogo>/<set>-en` | a variante em inglês do set (hreflang). Nos jogos de `JOGOS_RAIZ_EN` (2026-12-03), 301 pra raiz, que já é em inglês | estática (`prerender-catalog`); o 301, borda |
 | `/games/<jogo>/_id/<id>` | link de compartilhar do app | 301 pra carta |
 
@@ -441,7 +441,7 @@ catálogo de produção de todos os jogos, o que repetia o título não era só 
 - a mesma Operação do Gundam War nas seis cores (cada cor é uma carta).
 
 Agora o que separa a carta vai ao lado do número, no título, no h1, na
-descrição e no Product: "Charizard ex 006/165 (português)", "(chinês
+descrição e no JSON-LD: "Charizard ex 006/165 (português)", "(chinês
 tradicional)", "(Ultra Rare)", "(verde)". A inglesa, a edição padrão, não
 ganha rótulo, e o endereço não muda (`functions/_lib/desempate-carta.js`).
 Sobram **92**, conferidas uma a uma:
