@@ -171,7 +171,9 @@ test("301 do endereço antigo: o set, a variante -en e as cartas abaixo dele", a
     assert.equal(r.headers.get("location"), `https://sleevu.app${para}`, de);
   };
   await vai("/games/dragon-ball-carddass/30-db", "/games/dragon-ball-carddass/dbc-h30");
-  await vai("/games/dragon-ball-carddass/30-db-en", "/games/dragon-ball-carddass/dbc-h30-en");
+  // A -en do endereço antigo vai direto pra raiz, que é a página em inglês
+  // (passo 3 da troca de público, 2026-12-04): um 301 só.
+  await vai("/games/dragon-ball-carddass/30-db-en", "/games/dragon-ball-carddass/dbc-h30");
   // O endereço da carta não depende do set: só o trecho do set troca.
   const carta = slugsDasCartas(DBC.filter((x) => x.setId === "dbc-h30")).get("dbc-h30-1");
   assert.ok(carta);

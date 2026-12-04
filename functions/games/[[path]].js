@@ -13,9 +13,11 @@
 //                                   título, JSON-LD e índice de cartas DO SET
 //                                   (2026-10-01; antes era uma página estática
 //                                   à parte, e o app seguia em /detail?…)
-//   /games/<jogo>/<set>-en       -> a variante em inglês, estática (next());
-//                                   nos jogos de JOGOS_RAIZ_EN, 301 pra raiz,
-//                                   que já é em inglês (2026-12-03)
+//   /games/<jogo>/<set>-en       -> 301 pra raiz, que já é em inglês (os
+//                                   jogos de JOGOS_RAIZ_EN, todos desde
+//                                   2026-12-04). Jogo que saísse da lista
+//                                   voltaria a servir a variante estática
+//                                   do prerender (next())
 //   /games/<jogo>/<set>/<carta>  -> a mesma casca, com a CARTA como página
 //                                   (2026-10-13) e o SEO da carta
 //   /games/<jogo>/_id/<id>?setName=  -> 301 pra página da carta (é o link
@@ -350,8 +352,13 @@ async function telaDoSetDecorada(context, rota) {
   if (!hasOwn(sets, rota.set)) {
     // Set que mudou de JOGO (as séries do dbc que viraram jogo, 2026-11-13):
     // mesmo slug de set e de carta, outro /games/<jogo>. Vale pro -en também.
+    // A -en vai direto pra raiz do jogo novo quando ele é em inglês: um 301
+    // só, em vez de um pro -en do jogo novo e outro dali pra raiz (2026-12-04).
     const outroJogo = jogoNovoDoSet(rota.jogo.url, rota.set);
-    if (outroJogo) return redireciona(request, `/games/${outroJogo}/${rota.set}${rota.carta ? `/${rota.carta}` : ""}${busca}`, 301);
+    if (outroJogo) {
+      const setNoNovo = !rota.carta && /-en$/.test(rota.set) && idiomaDoJogo(outroJogo) === "en" ? rota.set.slice(0, -3) : rota.set;
+      return redireciona(request, `/games/${outroJogo}/${setNoNovo}${rota.carta ? `/${rota.carta}` : ""}${busca}`, 301);
+    }
     // A variante em inglês (<set>-en) é página estática do prerender. Nos
     // jogos com o endereço da raiz em inglês (JOGOS_RAIZ_EN, 2026-12-03) ela
     // não existe mais: 301 pra raiz, que é a página em inglês.
