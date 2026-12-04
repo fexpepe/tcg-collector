@@ -4040,6 +4040,22 @@ html[data-detail="set"]:not([data-set-pronto]):not([data-carta]) body:not(.carta
   text-decoration: none;
 }
 .cs-chips a:hover { color: var(--accent-ink); border-color: var(--accent); }
+/* As etiquetas da ficha na página da carta (2026-12-04, capsula.js,
+   etiquetasDaPagina): raridade, torneio e tipo com a MESMA cor da grade —
+   raridade tingida pela faixa, torneio laranja cheio com o troféu, tipo só
+   contorno na cor do acabamento —, no tamanho dos outros chips. Sem borda e
+   com 1px a mais de respiro, pra medir o mesmo que o chip de borda ao lado:
+   o contorno é o inset da .cap-etq. Duas classes nos seletores: vencem o
+   ".cs-chips > *" daqui e a altura de 20px da .cap-etq, qualquer que seja a
+   ordem das folhas no deploy (estas regras vão pra folha da cápsula). */
+.cs-chips > .cap-etq {
+  height: auto; padding: 6px 13px; border: 0;
+  font-size: 13px; font-weight: 700; line-height: inherit; background: transparent;
+}
+.cs-chips > .cap-rar { background: var(--rar-bg); color: var(--rar-fg); }
+.cs-chips > .cap-torneio { display: inline-flex; gap: 6px; background: #fdba74; color: #431407; }
+[data-theme="light"] .cs-chips > .cap-torneio { background: #fed7aa; color: #7c2d12; }
+.cs-chips > .cap-torneio > svg { width: 14px; height: 14px; }
 
 /* O VALOR em destaque (o mesmo cardValue do tile), com a variação e a fonte. */
 .cs-price {
