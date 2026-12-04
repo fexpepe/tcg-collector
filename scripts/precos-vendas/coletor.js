@@ -115,7 +115,8 @@
       const meu = S.N(c.jp);
       if (!t.includes(meu) || irmas.some((o) => o !== c && S.N(o.jp).length > meu.length && t.includes(S.N(o.jp)))) return { b: "x", w: "mesmo-numero" };
     }
-    const q = t.match(/(?<![A-Z0-9])(\d+)\s*(枚|点|CARDS?\b|PCS\b)/);
+    // Hífen opcional: "10-Card Set" (S57 no eBay, 2026-12-04) passava como avulsa.
+    const q = t.match(/(?<![A-Z0-9])(\d+)\s*-?\s*(枚|点|CARDS?\b|PCS\b)/);
     if (/\bLOTS?\b|SET OF|COMPLETE SET|FULL SET|BUNDLE|まとめ|セット|コンプ|全種/.test(t) || (q && +q[1] >= 2 && +q[1] < 1900)) return { b: "x", w: "lote" };
     if (S.outroSet(t, c)) return { b: "x", w: "outro-set" };
     // Ano no título que não é o do set = reimpressão (ou set trocado).
@@ -335,6 +336,11 @@
       if (fr && S.cargasFrame % 20 === 0) { fr.remove(); fr = null; }
       if (!fr) {
         fr = document.createElement("iframe"); fr.id = "slv-frame";
+        // Sem allow-top-navigation: em 2026-12-04 a aba saiu do /robots.txt
+        // pra "/" três vezes no meio da coleta, sem o evento navigate da
+        // aba disparar (quem navegou foi um quadro de outra origem dentro da
+        // busca). O sandbox vale pros quadros de dentro também.
+        fr.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms");
         fr.style.cssText = "position:fixed;right:0;bottom:0;width:900px;height:700px;opacity:0.01;pointer-events:none;z-index:-1";
         document.body.appendChild(fr);
       }
@@ -362,19 +368,16 @@
 
   const fonte = /130point/.test(location.host) ? "130point" : /yahoo/.test(location.host) ? "yahoo" : /mercari/.test(location.host) ? "mercari" : null;
   if (!fonte) return "abra numa aba do 130point, do Yahoo Leilões ou do Mercari";
-  // Mercari no /robots.txt (página sem o app, pra a aba não acumular memória:
-  // com o app em cima ela congelou duas vezes perto de 180 cartas). Em
-  // 2026-12-04 a aba saiu duas vezes pra "/" no meio da coleta, sem referrer.
-  // Toda navegação da aba fica anotada em slv-navlog, e a que dá pra cancelar
-  // (a que vem de script, inclusive do iframe) é cancelada.
-  if (fonte === "mercari" && location.pathname !== "/search" && window.navigation && !S.guardaAba) {
-    S.guardaAba = true;
-    navigation.addEventListener("navigate", (e) => {
+  // Mercari no /robots.txt: página sem o app, pra a aba não acumular memória
+  // (com o app em cima ela congelou duas vezes perto de 180 cartas). A busca
+  // roda no iframe com sandbox (ver S.buscas.mercari). A saída da aba fica
+  // anotada em slv-navlog, pra a próxima queda, se houver, dizer quando foi.
+  if (fonte === "mercari" && location.pathname !== "/search" && !S.anotaSaida) {
+    S.anotaSaida = true;
+    addEventListener("pagehide", () => {
       const l = JSON.parse(localStorage.getItem("slv-navlog") || "[]");
-      const sai = !e.destination.sameDocument && new URL(e.destination.url).pathname !== location.pathname;
-      l.push({ t: new Date().toISOString(), destino: new URL(e.destination.url).pathname, tipo: e.navigationType, cancelavel: e.cancelable, cancelou: sai && e.cancelable, ultima: S.ultima });
+      l.push({ t: new Date().toISOString(), ultima: S.ultima, cargas: S.cargasFrame });
       localStorage.setItem("slv-navlog", JSON.stringify(l.slice(-30)));
-      if (sai && e.cancelable) e.preventDefault();
     });
   }
   await S.preparaWorker();
