@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title data-i18n="settings.title">Configurações - Sleevu</title>
-    <meta name="description" content="Configurações do Sleevu: aparência, cores por jogo e preferências da conta.">
+    <title data-i18n="settings.title">Settings - Sleevu</title>
+    <meta name="description" content="Sleevu settings: appearance, colors per game and account preferences.">
     <link rel="canonical" href="https://sleevu.app/settings">
     <meta name="robots" content="noindex">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -41,7 +41,7 @@
     <header class="app-header">
       <div class="app-header-inner">
         <a class="brand" href="/">Sleevu</a>
-        <nav class="page-nav" data-i18n-aria="aria.pages" aria-label="Páginas" data-active-page="settings"></nav>
+        <nav class="page-nav" data-i18n-aria="aria.pages" aria-label="Pages" data-active-page="settings"></nav>
         <div class="header-actions">
           <select id="languageSwitcher" class="lang-select"></select>
         </div>
@@ -50,71 +50,71 @@
 
     <main>
       <div class="page-head">
-        <h1 data-i18n="settings.heading">Configurações</h1>
+        <h1 data-i18n="settings.heading">Settings</h1>
       </div>
-      <p class="collection-subtitle" data-i18n="settings.subtitle">Preferências do site. Ficam neste aparelho.</p>
+      <p class="collection-subtitle" data-i18n="settings.subtitle">Site preferences. Stored on this device.</p>
 
       <div id="settingsRoot" class="settings">
         <section class="settings-group" aria-labelledby="settingsProfile">
-          <h2 id="settingsProfile" data-i18n="settings.profile">Perfil</h2>
+          <h2 id="settingsProfile" data-i18n="settings.profile">Profile</h2>
 
           <div class="setting-row setting-row-stack">
-            <span class="setting-field-label"><strong data-i18n="settings.displayName">Nome de exibição</strong><span class="setting-count" id="nameCount">0/24</span></span>
-            <input type="text" id="profileName" class="setting-input" maxlength="24" autocomplete="off" data-i18n-aria="settings.displayName" aria-label="Nome de exibição">
+            <span class="setting-field-label"><strong data-i18n="settings.displayName">Display name</strong><span class="setting-count" id="nameCount">0/24</span></span>
+            <input type="text" id="profileName" class="setting-input" maxlength="24" autocomplete="off" data-i18n-aria="settings.displayName" aria-label="Display name">
           </div>
 
           <div class="setting-row setting-row-stack">
-            <span class="setting-field-label"><strong data-i18n="settings.handle">Seu @</strong><span class="setting-count" id="handleCount">0/24</span></span>
-            <span class="setting-handle"><span class="setting-handle-at" aria-hidden="true">@</span><input type="text" id="profileHandle" class="setting-input" maxlength="24" autocomplete="off" spellcheck="false" data-i18n-aria="settings.handle" aria-label="Seu @"></span>
-            <span class="setting-field-hint" data-i18n="settings.handleHint">Letras minúsculas, números e _. Vira o link do seu perfil.</span>
+            <span class="setting-field-label"><strong data-i18n="settings.handle">Your handle</strong><span class="setting-count" id="handleCount">0/24</span></span>
+            <span class="setting-handle"><span class="setting-handle-at" aria-hidden="true">@</span><input type="text" id="profileHandle" class="setting-input" maxlength="24" autocomplete="off" spellcheck="false" data-i18n-aria="settings.handle" aria-label="Your handle"></span>
+            <span class="setting-field-hint" data-i18n="settings.handleHint">Lowercase letters, numbers and _. Becomes your profile link.</span>
             <span class="setting-field-status" id="handleStatus" aria-live="polite"></span>
           </div>
 
           <div class="setting-row">
             <div class="setting-info">
-              <strong data-i18n="settings.publicProfile">Perfil público</strong>
-              <span data-i18n="settings.publicProfileDesc">Deixa sua coleção visível num link público. Desligado, só você vê.</span>
+              <strong data-i18n="settings.publicProfile">Public profile</strong>
+              <span data-i18n="settings.publicProfileDesc">Makes your collection visible at a public link. Off, only you can see it.</span>
             </div>
-            <button type="button" class="setting-switch" id="publicToggle" role="switch" aria-checked="false" data-i18n-aria="settings.publicProfile" aria-label="Perfil público"><span class="setting-switch-knob"></span></button>
+            <button type="button" class="setting-switch" id="publicToggle" role="switch" aria-checked="false" data-i18n-aria="settings.publicProfile" aria-label="Public profile"><span class="setting-switch-knob"></span></button>
           </div>
 
           <div class="setting-row" id="showValuesRow" hidden>
             <div class="setting-info">
-              <strong data-i18n="settings.showValues">Mostrar valores no perfil</strong>
-              <span data-i18n="settings.showValuesDesc">Exibe quanto a coleção vale no seu perfil público.</span>
+              <strong data-i18n="settings.showValues">Show values on profile</strong>
+              <span data-i18n="settings.showValuesDesc">Shows how much the collection is worth on your public profile.</span>
             </div>
-            <button type="button" class="setting-switch" id="showValuesToggle" role="switch" aria-checked="false" data-i18n-aria="settings.showValues" aria-label="Mostrar valores no perfil"><span class="setting-switch-knob"></span></button>
+            <button type="button" class="setting-switch" id="showValuesToggle" role="switch" aria-checked="false" data-i18n-aria="settings.showValues" aria-label="Show values on profile"><span class="setting-switch-knob"></span></button>
           </div>
 
           <div class="setting-row setting-row-stack" id="profileUrlRow" hidden>
-            <span class="setting-field-label"><strong data-i18n="settings.profileUrl">Link do seu perfil</strong></span>
+            <span class="setting-field-label"><strong data-i18n="settings.profileUrl">Your profile link</strong></span>
             <div class="setting-url">
-              <input type="text" id="profileUrl" class="setting-input" readonly data-i18n-aria="settings.profileUrl" aria-label="Link do seu perfil">
-              <button type="button" class="setting-copy" id="profileUrlCopy" data-i18n-title="settings.copy" title="Copiar" data-i18n-aria="settings.copy" aria-label="Copiar">⧉</button>
+              <input type="text" id="profileUrl" class="setting-input" readonly data-i18n-aria="settings.profileUrl" aria-label="Your profile link">
+              <button type="button" class="setting-copy" id="profileUrlCopy" data-i18n-title="settings.copy" title="Copy" data-i18n-aria="settings.copy" aria-label="Copy">⧉</button>
             </div>
-            <span class="setting-field-hint" data-i18n="settings.profileUrlSoon">Publicado ao abrir a Coleção ou Vendas (logado). Compartilhe este link.</span>
+            <span class="setting-field-hint" data-i18n="settings.profileUrlSoon">Published when you open Collection or Sales (signed in). Share this link.</span>
           </div>
         </section>
 
         <section class="settings-group" aria-labelledby="settingsAppearance">
-          <h2 id="settingsAppearance" data-i18n="settings.appearance">Aparência</h2>
+          <h2 id="settingsAppearance" data-i18n="settings.appearance">Appearance</h2>
 
           <div class="setting-row">
             <div class="setting-info">
-              <strong data-i18n="settings.theme">Tema</strong>
-              <span data-i18n="settings.themeDesc">Claro (dia) ou escuro (noite).</span>
+              <strong data-i18n="settings.theme">Theme</strong>
+              <span data-i18n="settings.themeDesc">Light (day) or dark (night).</span>
             </div>
-            <select id="settingTheme" class="setting-select" data-i18n-aria="settings.theme" aria-label="Tema">
-              <option value="auto" data-i18n="settings.themeAuto">Automático (sistema)</option>
-              <option value="light" data-i18n="settings.themeLight">Claro</option>
-              <option value="dark" data-i18n="settings.themeDark">Escuro</option>
+            <select id="settingTheme" class="setting-select" data-i18n-aria="settings.theme" aria-label="Theme">
+              <option value="auto" data-i18n="settings.themeAuto">Auto (system)</option>
+              <option value="light" data-i18n="settings.themeLight">Light</option>
+              <option value="dark" data-i18n="settings.themeDark">Dark</option>
             </select>
           </div>
 
           <div class="setting-row">
             <div class="setting-info">
-              <strong data-i18n="settings.gameColors">Cores por jogo</strong>
-              <span data-i18n="settings.gameColorsDesc">Pinta o site de vermelho no Pokémon, de roxo no Lorcana e de amarelo no One Piece, conforme a página ou o filtro. Desligue pra deixar tudo neutro.</span>
+              <strong data-i18n="settings.gameColors">Per-game colors</strong>
+              <span data-i18n="settings.gameColorsDesc">Paints the site red for Pokémon, purple for Lorcana and yellow for One Piece, based on the page or filter. Turn it off to keep everything neutral.</span>
               <div class="setting-preview" aria-hidden="true">
                 <span class="setting-swatch sw-pokemon">Pokémon</span>
                 <span class="setting-swatch sw-lorcana">Lorcana</span>
@@ -122,31 +122,31 @@
                 <span class="setting-swatch sw-naruto">Naruto</span>
                 <span class="setting-swatch sw-hxh">Hunter × Hunter</span>
                 <span class="setting-swatch sw-dbc">Dragon Ball Carddass</span>
-                <span class="setting-swatch sw-neutral" data-i18n="filter.gameAll">Todos</span>
+                <span class="setting-swatch sw-neutral" data-i18n="filter.gameAll">All</span>
               </div>
             </div>
-            <button type="button" class="setting-switch" id="gameColorsToggle" role="switch" aria-checked="true" data-i18n-aria="settings.gameColors" aria-label="Cores por jogo"><span class="setting-switch-knob"></span></button>
+            <button type="button" class="setting-switch" id="gameColorsToggle" role="switch" aria-checked="true" data-i18n-aria="settings.gameColors" aria-label="Per-game colors"><span class="setting-switch-knob"></span></button>
           </div>
           <div class="setting-row">
             <div class="setting-info">
-              <strong data-i18n="settings.collectorMode">Modo Colecionador</strong>
-              <span data-i18n="settings.collectorModeDesc">Esconde os preços e valores no site todo — na cápsula da carta, nos sets, no patrimônio e no menu. O valor de mercado continua dentro da carta, quando você abre. Também dá pra ligar pelo olho no topo.</span>
+              <strong data-i18n="settings.collectorMode">Collector Mode</strong>
+              <span data-i18n="settings.collectorModeDesc">Hides prices and values across the whole site — on the card capsule, on sets, on net worth and in the menu. The market value stays inside the card when you open it. You can also toggle it from the eye at the top.</span>
             </div>
-            <button type="button" class="setting-switch" id="collectorModeToggle" role="switch" aria-checked="false" data-i18n-aria="aria.collectorMode" aria-label="Modo colecionador"><span class="setting-switch-knob"></span></button>
+            <button type="button" class="setting-switch" id="collectorModeToggle" role="switch" aria-checked="false" data-i18n-aria="aria.collectorMode" aria-label="Collector mode"><span class="setting-switch-knob"></span></button>
           </div>
           <div class="setting-row">
             <div class="setting-info">
-              <strong data-i18n="settings.groupVariants">Agrupar versões da carta</strong>
-              <span data-i18n="settings.groupVariantsDesc">Nas listas de cartas e na busca, mostra uma carta só em vez de uma entrada por versão (Normal, Foil, Reverse…). O + abre a carta pra você escolher qual versão adicionar. A Coleção e a Wishlist continuam mostrando cada versão que você tem.</span>
+              <strong data-i18n="settings.groupVariants">Group card versions</strong>
+              <span data-i18n="settings.groupVariantsDesc">In card lists and search, shows a single card instead of one entry per version (Normal, Foil, Reverse…). The + opens the card so you can pick which version to add. Your Collection and Wishlist still show every version you own.</span>
             </div>
-            <button type="button" class="setting-switch" id="groupVariantsToggle" role="switch" aria-checked="false" data-i18n-aria="settings.groupVariants" aria-label="Agrupar versões da carta"><span class="setting-switch-knob"></span></button>
+            <button type="button" class="setting-switch" id="groupVariantsToggle" role="switch" aria-checked="false" data-i18n-aria="settings.groupVariants" aria-label="Group card versions"><span class="setting-switch-knob"></span></button>
           </div>
           <div class="setting-row">
             <div class="setting-info">
-              <strong data-i18n="settings.dexAutoMark">Pokédex: marcar ao adicionar carta</strong>
-              <span data-i18n="settings.dexAutoMarkDesc">Ao registrar uma carta de Pokémon na coleção, o Pokémon é marcado como já tenho na Pokédex, e continua lá mesmo se a carta sair depois.</span>
+              <strong data-i18n="settings.dexAutoMark">Pokédex: mark when adding a card</strong>
+              <span data-i18n="settings.dexAutoMarkDesc">When you add a Pokémon card to your collection, that Pokémon is marked as owned in the Pokédex, and stays there even if the card leaves later.</span>
             </div>
-            <button type="button" class="setting-switch" id="dexAutoMarkToggle" role="switch" aria-checked="false" data-i18n-aria="settings.dexAutoMark" aria-label="Pokédex: marcar ao adicionar carta"><span class="setting-switch-knob"></span></button>
+            <button type="button" class="setting-switch" id="dexAutoMarkToggle" role="switch" aria-checked="false" data-i18n-aria="settings.dexAutoMark" aria-label="Pokédex: mark when adding a card"><span class="setting-switch-knob"></span></button>
           </div>
           <!-- UI Editor: ferramenta de design de quem mantém o site, não do visitante.
                Nasce escondido e o settings.js só mostra a linha pra quem já
@@ -156,7 +156,7 @@
           <div class="setting-row" id="uiEditorRow" hidden>
             <div class="setting-info">
               <strong data-i18n="settings.uiEditor">UI Editor (experimental)</strong>
-              <span data-i18n="settings.uiEditorDesc">Ferramenta de design ao vivo: mova, redimensione e ajuste a interface, e exporte os ajustes em JSON. Só pra testes — os ajustes ficam neste navegador.</span>
+              <span data-i18n="settings.uiEditorDesc">Live design tool: move, resize and tweak the interface, and export the adjustments as JSON. Testing only — adjustments stay in this browser.</span>
             </div>
             <button type="button" class="setting-switch" id="uiEditorToggle" role="switch" aria-checked="false" data-i18n-aria="aria.uiEditor" aria-label="UI Editor"><span class="setting-switch-knob"></span></button>
           </div>
@@ -167,13 +167,13 @@
              rede de anúncio, é opt-in — ver hasConsent/setConsent no shared.js
              e docs/PLANO-ADS.md. -->
         <section class="settings-group" aria-labelledby="settingsPrivacy">
-          <h2 id="settingsPrivacy" data-i18n="settings.privacy">Privacidade</h2>
+          <h2 id="settingsPrivacy" data-i18n="settings.privacy">Privacy</h2>
           <div class="setting-row">
             <div class="setting-info">
-              <strong data-i18n="settings.analytics">Contar minhas visitas</strong>
-              <span data-i18n="settings.analyticsDesc">Estatística de uso (quais páginas abrem, de qual jogo) pra saber o que melhorar. Sem cookie e sem terceiro; se você estiver logado, vai junto o código interno da conta (nunca o e-mail). Desligando, o identificador aleatório do seu navegador é apagado na hora e o site para de contar o seu uso — só relatórios de erro, sem identificador, continuam.</span>
+              <strong data-i18n="settings.analytics">Count my visits</strong>
+              <span data-i18n="settings.analyticsDesc">Usage stats (which pages open, for which game) so we know what to improve. No cookies and no third parties; if you're signed in, your account's internal code goes along (never your email). Turning it off deletes the random identifier in your browser right away and the site stops counting your usage — only error reports, with no identifier, keep going.</span>
             </div>
-            <button type="button" class="setting-switch" id="analyticsToggle" role="switch" aria-checked="true" data-i18n-aria="settings.analytics" aria-label="Contar minhas visitas"><span class="setting-switch-knob"></span></button>
+            <button type="button" class="setting-switch" id="analyticsToggle" role="switch" aria-checked="true" data-i18n-aria="settings.analytics" aria-label="Count my visits"><span class="setting-switch-knob"></span></button>
           </div>
           <!-- Anúncios personalizados (docs/PLANO-ADS.md, seção 9): padrão
                DESLIGADO — publicidade comportamental é opt-in na LGPD. É a
@@ -181,10 +181,10 @@
                rede de anúncio; aqui fica editável pra sempre. -->
           <div class="setting-row">
             <div class="setting-info">
-              <strong data-i18n="settings.ads">Anúncios personalizados</strong>
-              <span data-i18n="settings.adsDesc">Quando o catálogo mostrar anúncios de redes como o Google, eles só usam cookies de personalização se isto estiver ligado. Desligado, o script dessas redes nem carrega: você vê só o conteúdo do Sleevu e de parceiros, sem rastreio. Suas telas (coleção, portfólio, binders, decks) nunca têm anúncio.</span>
+              <strong data-i18n="settings.ads">Personalized ads</strong>
+              <span data-i18n="settings.adsDesc">When the catalog shows ads from networks like Google, they only use personalization cookies if this is on. Off, those networks' scripts aren't even loaded: you only see content from Sleevu and partners, with no tracking. Your own screens (collection, portfolio, binders, decks) never show ads.</span>
             </div>
-            <button type="button" class="setting-switch" id="adsToggle" role="switch" aria-checked="false" data-i18n-aria="settings.ads" aria-label="Anúncios personalizados"><span class="setting-switch-knob"></span></button>
+            <button type="button" class="setting-switch" id="adsToggle" role="switch" aria-checked="false" data-i18n-aria="settings.ads" aria-label="Personalized ads"><span class="setting-switch-knob"></span></button>
           </div>
           <!-- Preço da Comunidade: o preço que você anota e as vendas que
                registra alimentam o agregado do card. Sobe só (carta, valor,
@@ -192,40 +192,40 @@
                a saída (ver contributePrice no shared.js). -->
           <div class="setting-row">
             <div class="setting-info">
-              <strong data-i18n="settings.community">Contribuir com o preço da comunidade</strong>
-              <span data-i18n="settings.communityDesc">Os preços que você anota e as vendas que registra entram, de forma anônima, na média da comunidade que aparece no card. Sobe só a carta, o valor e o mês — nunca quem você é, quantas cópias tem ou o resto da coleção. Desligando, o site para de enviar (o que já foi enviado é anônimo e não dá pra ligar a você).</span>
+              <strong data-i18n="settings.community">Contribute to community pricing</strong>
+              <span data-i18n="settings.communityDesc">The prices you note and the sales you record feed, anonymously, the community average shown on the card. Only the card, the value and the month go up — never who you are, how many copies you have or the rest of your collection. Turning it off stops sending (what was already sent is anonymous and cannot be traced back to you).</span>
             </div>
-            <button type="button" class="setting-switch" id="communityToggle" role="switch" aria-checked="true" data-i18n-aria="settings.community" aria-label="Contribuir com o preço da comunidade"><span class="setting-switch-knob"></span></button>
+            <button type="button" class="setting-switch" id="communityToggle" role="switch" aria-checked="true" data-i18n-aria="settings.community" aria-label="Contribute to community pricing"><span class="setting-switch-knob"></span></button>
           </div>
           <div class="setting-row">
             <div class="setting-info">
-              <strong data-i18n="settings.sensitive">Modo sensível</strong>
-              <span data-i18n="settings.sensitiveDesc">Borra os valores de portfólio e coleção, pra dar print ou compartilhar a tela sem revelar quanto sua coleção vale.</span>
+              <strong data-i18n="settings.sensitive">Sensitive mode</strong>
+              <span data-i18n="settings.sensitiveDesc">Blurs portfolio and collection values, so you can screenshot or share your screen without revealing how much your collection is worth.</span>
             </div>
-            <button type="button" class="setting-switch" id="sensitiveToggle" role="switch" aria-checked="false" data-i18n-aria="settings.sensitive" aria-label="Modo sensível"><span class="setting-switch-knob"></span></button>
+            <button type="button" class="setting-switch" id="sensitiveToggle" role="switch" aria-checked="false" data-i18n-aria="settings.sensitive" aria-label="Sensitive mode"><span class="setting-switch-knob"></span></button>
           </div>
         </section>
 
         <section class="settings-group" aria-labelledby="settingsNotif">
-          <h2 id="settingsNotif" data-i18n="settings.notif">Notificações</h2>
+          <h2 id="settingsNotif" data-i18n="settings.notif">Notifications</h2>
           <div class="setting-row">
             <div class="setting-info">
-              <strong data-i18n="settings.pushWish">Aviso de quedas da wishlist</strong>
-              <span data-i18n="settings.pushWishDesc">Uma notificação por semana quando cartas da sua lista de desejos caírem de preço. Precisa de conta (a wishlist sincronizada é o que o robô lê) e da permissão de notificações do navegador.</span>
+              <strong data-i18n="settings.pushWish">Wishlist price-drop alert</strong>
+              <span data-i18n="settings.pushWishDesc">One notification per week when cards on your wishlist drop in price. Requires an account (the bot reads your synced wishlist) and the browser's notification permission.</span>
             </div>
-            <button type="button" class="setting-switch" id="pushWishToggle" role="switch" aria-checked="false" data-i18n-aria="settings.pushWish" aria-label="Aviso de quedas da wishlist"><span class="setting-switch-knob"></span></button>
+            <button type="button" class="setting-switch" id="pushWishToggle" role="switch" aria-checked="false" data-i18n-aria="settings.pushWish" aria-label="Wishlist price-drop alert"><span class="setting-switch-knob"></span></button>
           </div>
         </section>
 
         <section class="settings-group" aria-labelledby="settingsLang">
-          <h2 id="settingsLang" data-i18n="settings.langCurrency">Idioma e moeda</h2>
+          <h2 id="settingsLang" data-i18n="settings.langCurrency">Language &amp; currency</h2>
 
           <div class="setting-row">
             <div class="setting-info">
-              <strong data-i18n="settings.language">Idioma</strong>
-              <span data-i18n="settings.languageDesc">Idioma do site.</span>
+              <strong data-i18n="settings.language">Language</strong>
+              <span data-i18n="settings.languageDesc">Site language.</span>
             </div>
-            <select id="settingLang" class="setting-select" data-i18n-aria="settings.language" aria-label="Idioma">
+            <select id="settingLang" class="setting-select" data-i18n-aria="settings.language" aria-label="Language">
               <option value="pt">Português (BR)</option>
               <option value="en">English</option>
               <option value="es">Español</option>
@@ -237,11 +237,11 @@
                língua ficam na própria língua (como no select do site acima). -->
           <div class="setting-row">
             <div class="setting-info">
-              <strong data-i18n="settings.cardLang">Idioma das cartas</strong>
-              <span data-i18n="settings.cardLangDesc">Mostra só as cartas dessa língua nas páginas de catálogo — é o eixo das listas e do progresso de set. "Todas" mistura tudo, como sempre foi.</span>
+              <strong data-i18n="settings.cardLang">Card language</strong>
+              <span data-i18n="settings.cardLangDesc">Shows only cards in that language on catalogue pages — it's the axis for lists and set progress. "All" mixes everything, as it always did.</span>
             </div>
-            <select id="settingCardLang" class="setting-select" data-i18n-aria="cardLang.aria" aria-label="Idioma das cartas">
-              <option value="all" data-i18n="settings.cardLangAll">Todas</option>
+            <select id="settingCardLang" class="setting-select" data-i18n-aria="cardLang.aria" aria-label="Card language">
+              <option value="all" data-i18n="settings.cardLangAll">All</option>
               <option value="pt">Português</option>
               <option value="en">English</option>
               <option value="ja">日本語</option>
@@ -251,10 +251,10 @@
 
           <div class="setting-row">
             <div class="setting-info">
-              <strong data-i18n="settings.currency">Moeda</strong>
-              <span data-i18n="settings.currencyDesc">Moeda dos preços e do portfólio.</span>
+              <strong data-i18n="settings.currency">Currency</strong>
+              <span data-i18n="settings.currencyDesc">Currency for prices and portfolio.</span>
             </div>
-            <select id="settingCurrency" class="setting-select" data-i18n-aria="settings.currency" aria-label="Moeda">
+            <select id="settingCurrency" class="setting-select" data-i18n-aria="settings.currency" aria-label="Currency">
               <option value="BRL">R$ BRL</option>
               <option value="USD">US$ USD</option>
               <option value="EUR">€ EUR</option>
@@ -265,25 +265,25 @@
         <!-- Seus dados: a promessa "export a um clique" precisa de porta visível —
              o menu da conta tem o atalho, mas quem procura é aqui que procura. -->
         <section class="settings-group" aria-labelledby="settingsData">
-          <h2 id="settingsData" data-i18n="settings.dataTitle">Seus dados</h2>
+          <h2 id="settingsData" data-i18n="settings.dataTitle">Your data</h2>
           <div class="setting-row">
             <div class="setting-info">
-              <strong data-i18n="auth.transfer">Exportar / Importar</strong>
-              <span data-i18n="settings.dataDesc">Backup completo em JSON, planilha CSV e importação de CSV do TCGplayer/Collectr — seus dados saem quando você quiser.</span>
+              <strong data-i18n="auth.transfer">Export / Import</strong>
+              <span data-i18n="settings.dataDesc">Full JSON backup, CSV spreadsheet and CSV import from TCGplayer/Collectr — your data leaves whenever you want.</span>
             </div>
-            <a class="secondary setting-open" href="backup" data-i18n="settings.dataOpen">Abrir</a>
+            <a class="secondary setting-open" href="backup" data-i18n="settings.dataOpen">Open</a>
           </div>
         </section>
 
         <section class="settings-group settings-danger" aria-labelledby="settingsDanger">
-          <h2 id="settingsDanger" data-i18n="settings.danger">Zona de perigo</h2>
+          <h2 id="settingsDanger" data-i18n="settings.danger">Danger zone</h2>
 
           <div class="setting-row">
             <div class="setting-info">
-              <strong data-i18n="auth.deleteData">Apagar conta e dados</strong>
-              <span data-i18n="settings.dangerDesc">Remove permanentemente a conta na nuvem (se houver) e TODOS os dados deste navegador — coleção, pastas, binders, tudo. Não tem volta; baixe um backup antes em Exportar / Importar.</span>
+              <strong data-i18n="auth.deleteData">Delete account &amp; data</strong>
+              <span data-i18n="settings.dangerDesc">Permanently removes the cloud account (if any) and ALL data in this browser — collection, folders, binders, everything. There is no undo; download a backup first in Export / Import.</span>
             </div>
-            <button type="button" class="secondary setting-danger-btn" id="deleteAccountBtn" data-i18n="auth.deleteData">Apagar conta e dados</button>
+            <button type="button" class="secondary setting-danger-btn" id="deleteAccountBtn" data-i18n="auth.deleteData">Delete account &amp; data</button>
           </div>
         </section>
       </div>

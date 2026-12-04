@@ -137,7 +137,7 @@
   var shared = root.TCGShared || {};
   var t = shared.t || function (k) { return k; };
   var tn = shared.tn || function (k, n) { return t(k + (n === 1 ? ".one" : ".other"), { n: n }); };
-  var lang = String(shared.getLanguage ? shared.getLanguage() : "pt").slice(0, 2);
+  var lang = String(shared.getLanguage ? shared.getLanguage() : "en").slice(0, 2);
   var locale = shared.getLocale ? shared.getLocale() : undefined;
   var esc = shared.escapeHtml || function (s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; });

@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title data-i18n="cen.titulo">Centering Tool: centralização de cartas pela foto - Sleevu</title>
-    <meta name="description" content="Meça a centralização da carta pela foto, como PSA, BGS, CGC, SGC e TAG: corrige o ângulo (até no toploader), mede com uma casa decimal e mostra a nota máxima pela centralização. Grátis, sem cadastro, e a foto não sai do seu aparelho.">
+    <title data-i18n="cen.titulo">Centering Tool: measure card centering from a photo - Sleevu</title>
+    <meta name="description" content="Measure a card's centering from a photo, the way PSA, BGS, CGC, SGC and TAG do: it fixes the angle (even in a toploader), measures to one decimal place and shows the highest grade the centering allows. Free, no sign-up, and the photo never leaves your device.">
     <!-- Centering Tool v2 (2026-10-01, docs/PLANO-CENTERING-V2.md): PÚBLICA e
          indexável, sem login. Endereço raso e em inglês (/centering), na raiz:
          sem <base> especial, como as outras ferramentas da página /tools. -->
@@ -12,14 +12,14 @@
     <meta property="og:site_name" content="Sleevu">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://sleevu.app/centering">
-    <meta property="og:title" content="Centering Tool: centralização de cartas pela foto">
-    <meta property="og:description" content="Corrige o ângulo da foto, mede com uma casa decimal e mostra a nota pela centralização na PSA, BGS, CGC, SGC e TAG. A foto não sai do seu aparelho.">
+    <meta property="og:title" content="Centering Tool: measure card centering from a photo">
+    <meta property="og:description" content="Fixes the photo's angle, measures to one decimal place and shows the centering grade at PSA, BGS, CGC, SGC and TAG. The photo never leaves your device.">
     <meta property="og:image" content="https://sleevu.app/og-image.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Centering Tool: centralização de cartas pela foto">
-    <meta name="twitter:description" content="Corrige o ângulo da foto, mede com uma casa decimal e mostra a nota pela centralização na PSA, BGS, CGC, SGC e TAG. A foto não sai do seu aparelho.">
+    <meta name="twitter:title" content="Centering Tool: measure card centering from a photo">
+    <meta name="twitter:description" content="Fixes the photo's angle, measures to one decimal place and shows the centering grade at PSA, BGS, CGC, SGC and TAG. The photo never leaves your device.">
     <meta name="twitter:image" content="https://sleevu.app/og-image.png">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
@@ -43,11 +43,11 @@
       "@type": "WebApplication",
       "name": "Centering Tool",
       "url": "https://sleevu.app/centering",
-      "description": "Mede a centralização de cartas colecionáveis pela foto, com correção de ângulo, uma casa decimal e as tabelas oficiais de PSA, BGS, CGC, SGC e TAG. A foto é medida no aparelho e não é enviada.",
+      "description": "Measures the centering of collectible cards from a photo, with angle correction, one decimal place and the official PSA, BGS, CGC, SGC and TAG tables. The photo is measured on the device and is not uploaded.",
       "applicationCategory": "UtilitiesApplication",
       "operatingSystem": "Any",
       "browserRequirements": "Requires JavaScript",
-      "inLanguage": ["pt-BR", "en", "es"],
+      "inLanguage": ["en", "pt-BR", "es"],
       "isAccessibleForFree": true,
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "BRL" },
       "publisher": { "@id": "https://sleevu.app/#organization" }
@@ -64,7 +64,7 @@
     <header class="app-header">
       <div class="app-header-inner">
         <a class="brand" href="/">Sleevu</a>
-        <nav class="page-nav" data-i18n-aria="aria.pages" aria-label="Páginas" data-active-page="centering"></nav>
+        <nav class="page-nav" data-i18n-aria="aria.pages" aria-label="Pages" data-active-page="centering"></nav>
         <div class="header-actions">
           <select id="languageSwitcher" class="lang-select"></select>
         </div>
@@ -74,12 +74,12 @@
     <main class="fer-page ctr-page">
       <div class="page-head">
         <h1 data-i18n="ctr.title">Centering Tool</h1>
-        <a href="tools" class="serie-back" data-i18n="cen.voltar">← Ferramentas</a>
+        <a href="tools" class="serie-back" data-i18n="cen.voltar">← Tools</a>
       </div>
-      <p class="collection-subtitle ctr-sub" data-i18n="cen.sub">Meça a centralização da carta pela foto, do jeito que PSA, BGS, CGC, SGC e TAG medem: corrige o ângulo, mede com uma casa decimal e mostra a nota máxima pela centralização. Grátis e sem cadastro.</p>
+      <p class="collection-subtitle ctr-sub" data-i18n="cen.sub">Measure a card's centering from a photo, the way PSA, BGS, CGC, SGC and TAG do: it fixes the angle, measures to one decimal and shows the best grade centering allows. Free, no sign-up.</p>
       <p class="ctr-priv">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-        <span data-i18n="cen.privacidade">O Sleevu nunca recebe sua foto: tudo é medido no seu aparelho.</span>
+        <span data-i18n="cen.privacidade">Sleevu never receives your photo: everything is measured on your device.</span>
       </p>
 
       <!-- A ferramenta: a entrada fica no HTML (é o primeiro paint e o que o
@@ -90,30 +90,30 @@
           <div class="fer-card ctr-drop" id="ctrDrop">
             <svg class="ctr-drop-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>
             <p class="ctr-drop-lado" id="ctrEntradaLado" hidden></p>
-            <h2 class="ctr-drop-t" data-i18n="cen.entrada.arraste">Arraste a foto da carta aqui</h2>
-            <p class="ctr-drop-s" data-i18n="cen.entrada.cole">ou cole com Ctrl+V</p>
+            <h2 class="ctr-drop-t" data-i18n="cen.entrada.arraste">Drag the card photo here</h2>
+            <p class="ctr-drop-s" data-i18n="cen.entrada.cole">or paste with Ctrl+V</p>
             <div class="ctr-drop-btns">
               <button type="button" class="cta ctr-cam" data-ctr-acao="camera" hidden>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6H7l2-2.5h6L17 6h1.5A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5Z"/><circle cx="12" cy="13" r="3.5"/></svg>
-                <span data-i18n="cen.entrada.camera">Tirar foto</span>
+                <span data-i18n="cen.entrada.camera">Take photo</span>
               </button>
               <button type="button" class="primary fer-btn" data-ctr-acao="galeria">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>
-                <span data-i18n="cen.entrada.escolher">Escolher foto</span>
+                <span data-i18n="cen.entrada.escolher">Choose photo</span>
               </button>
               <button type="button" class="secondary fer-btn" data-ctr-acao="colar" hidden>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
-                <span data-i18n="cen.entrada.colar">Colar</span>
+                <span data-i18n="cen.entrada.colar">Paste</span>
               </button>
             </div>
-            <p class="ctr-drop-f" data-i18n="cen.entrada.formatos">JPG, PNG ou WebP · HEIC só no Safari</p>
-            <p class="ctr-drop-f" id="ctrSinc" data-i18n="cen.entrada.sincronizando" hidden>Sincronizando a sua conta… a foto entra em instantes.</p>
+            <p class="ctr-drop-f" data-i18n="cen.entrada.formatos">JPG, PNG or WebP · HEIC only in Safari</p>
+            <p class="ctr-drop-f" id="ctrSinc" data-i18n="cen.entrada.sincronizando" hidden>Syncing your account… the photo will open in a moment.</p>
             <!-- Regiões vivas SEM hidden: ficam na árvore de acessibilidade e
                  "somem" esvaziando (o :empty do CSS tira a caixa). Uma região
                  que sai do hidden já com o texto não é lida pelo VoiceOver. -->
             <p class="ctr-status" id="ctrStatus" role="status"></p>
             <button type="button" class="lst-mini ctr-b ctr-continuar" data-ctr-acao="continuar" hidden>
-              <span data-i18n="cen.entrada.continuar">Continuar medindo</span>
+              <span data-i18n="cen.entrada.continuar">Keep measuring</span>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
             </button>
             <!-- Dois inputs: no Android o capture abre a câmera DIRETO, sem
@@ -122,12 +122,12 @@
             <input type="file" accept="image/*" id="ctrInGaleria" class="ctr-in" tabindex="-1" aria-hidden="true">
           </div>
           <aside class="fer-card ctr-dicas-curtas" aria-labelledby="ctrDicaT">
-            <h2 id="ctrDicaT" data-i18n="cen.dica.titulo">Pra medir certo</h2>
+            <h2 id="ctrDicaT" data-i18n="cen.dica.titulo">To measure right</h2>
             <ol>
-              <li data-i18n="cen.dica.1">Luz difusa, sem reflexo na borda.</li>
-              <li data-i18n="cen.dica.2">Fundo que contraste com a carta.</li>
-              <li data-i18n="cen.dica.3">Carta grande no quadro, no centro da foto.</li>
-              <li data-i18n="cen.dica.4">O mais de frente possível: a ferramenta endireita o resto, inclusive no toploader.</li>
+              <li data-i18n="cen.dica.1">Soft light, no glare on the border.</li>
+              <li data-i18n="cen.dica.2">A background that contrasts with the card.</li>
+              <li data-i18n="cen.dica.3">Card large in the frame, in the middle of the photo.</li>
+              <li data-i18n="cen.dica.4">As straight-on as you can: the tool straightens the rest, even in a toploader.</li>
             </ol>
           </aside>
         </div>
@@ -137,35 +137,35 @@
 
       <!-- Atalhos internos: BOTÕES que rolam por JS, nunca âncora com "#…" (o
            mesmo cuidado do skip-link; ver o rola() do centering.js). -->
-      <nav class="ctr-secoes" data-i18n-aria="cen.aria.secoes" aria-label="Nesta página">
-        <button type="button" class="chip" data-ctr-rola="ctrComo" data-i18n="cen.atalho.como">Como funciona</button>
-        <button type="button" class="chip" data-ctr-rola="ctrDicas" data-i18n="cen.atalho.dicas">Dicas de foto</button>
-        <button type="button" class="chip" data-ctr-rola="ctrCriterios" data-i18n="cen.atalho.criterios">Critérios das graduadoras</button>
+      <nav class="ctr-secoes" data-i18n-aria="cen.aria.secoes" aria-label="On this page">
+        <button type="button" class="chip" data-ctr-rola="ctrComo" data-i18n="cen.atalho.como">How it works</button>
+        <button type="button" class="chip" data-ctr-rola="ctrDicas" data-i18n="cen.atalho.dicas">Photo tips</button>
+        <button type="button" class="chip" data-ctr-rola="ctrCriterios" data-i18n="cen.atalho.criterios">Grading company standards</button>
       </nav>
 
       <section class="fer-card ctr-sec" id="ctrComo" aria-labelledby="ctrComoT">
-        <h2 id="ctrComoT" data-i18n="cen.como.titulo">Como funciona</h2>
+        <h2 id="ctrComoT" data-i18n="cen.como.titulo">How it works</h2>
         <ol class="ctr-passos-txt">
-          <li data-i18n="cen.como.1">Tire ou escolha a foto da carta. Ela não sai do seu aparelho.</li>
-          <li data-i18n="cen.como.2">Ângulo: arraste os 4 cantos até o encontro das bordas. A ferramenta endireita a carta, mesmo fotografada de lado ou dentro do toploader.</li>
-          <li data-i18n="cen.como.3">Bordas: confira as 8 linhas, o corte da carta (tracejado) e a moldura impressa (sólida) em cada lado. Elas já vêm sugeridas e grudam na borda.</li>
-          <li data-i18n="cen.como.4">Resultado: a proporção de cada eixo com uma casa decimal e a margem de erro, e a nota máxima pela centralização em cada graduadora.</li>
+          <li data-i18n="cen.como.1">Take or choose a photo of the card. It never leaves your device.</li>
+          <li data-i18n="cen.como.2">Angle: drag the 4 corners to where the edges meet. The tool straightens the card, even when shot at an angle or inside a toploader.</li>
+          <li data-i18n="cen.como.3">Borders: check the 8 lines, the card's cut edge (dashed) and the print frame (solid) on each side. They come suggested and snap to the edge.</li>
+          <li data-i18n="cen.como.4">Result: the ratio on each axis to one decimal with its margin of error, and the best grade centering allows at each grading company.</li>
         </ol>
-        <h3 data-i18n="cen.como.contaT">A conta</h3>
-        <p data-i18n="cen.como.conta">Em cada eixo, a borda de um lado dividida pela soma das duas. A esquerda (ou o topo) vem primeiro.</p>
-        <p class="ctr-exemplo" data-i18n="cen.como.exemplo">Exemplo: esquerda 2,3 mm e direita 1,7 mm → 2,3 ÷ (2,3 + 1,7) = 57,5% → L/R 57,5/42,5. A PSA pede cerca de 55/45 ou melhor na frente pro 10.</p>
-        <p data-i18n="cen.como.pior">A PSA mede no ponto mais descentralizado. Se a moldura estiver torta, a ferramenta usa o pior ponto quando ele se afasta do meio mais que o erro da medida; senão, o meio.</p>
-        <p data-i18n="cen.como.margem">O ± junta tudo o que pesa: o ajuste das linhas, os cantos, a espessura da carta numa foto inclinada e um piso de 0,2 ponto. Perto de um corte de nota, o resultado diz "no limite".</p>
+        <h3 data-i18n="cen.como.contaT">The math</h3>
+        <p data-i18n="cen.como.conta">On each axis, one side's border divided by the sum of both. Left (or top) comes first.</p>
+        <p class="ctr-exemplo" data-i18n="cen.como.exemplo">Example: left 2.3 mm and right 1.7 mm → 2.3 ÷ (2.3 + 1.7) = 57.5% → L/R 57.5/42.5. PSA asks for about 55/45 or better on the front for a 10.</p>
+        <p data-i18n="cen.como.pior">PSA measures at the most off-center point. If the frame is tilted, the tool uses the worst point when it's farther from the middle than the measurement error; otherwise, the middle.</p>
+        <p data-i18n="cen.como.margem">The ± adds up everything that matters: the line fit, the corners, the card's thickness in an angled photo and a 0.2-point floor. Near a grade cutoff, the result says "borderline".</p>
       </section>
 
       <section class="fer-card ctr-sec" id="ctrDicas" aria-labelledby="ctrDicasT">
-        <h2 id="ctrDicasT" data-i18n="cen.dicas.titulo">Dicas de foto</h2>
+        <h2 id="ctrDicasT" data-i18n="cen.dicas.titulo">Photo tips</h2>
         <ul class="ctr-lista">
-          <li data-i18n="cen.dicas.1">Luz difusa, sem reflexo na borda: o reflexo esconde onde a borda termina.</li>
-          <li data-i18n="cen.dicas.2">Fundo que contraste: carta clara em fundo escuro, e vice-versa.</li>
-          <li data-i18n="cen.dicas.3">Carta grande no quadro e no centro da foto; evite a lente ultra-wide (0,5×).</li>
-          <li data-i18n="cen.dicas.4">De frente: até uns 10° a precisão é cheia; mais que isso, a espessura da carta soma erro do lado mais perto da câmera.</li>
-          <li data-i18n="cen.dicas.5">No toploader ou no sleeve, mire a borda da carta, não a do plástico.</li>
+          <li data-i18n="cen.dicas.1">Soft light, no glare on the border: glare hides where the border ends.</li>
+          <li data-i18n="cen.dicas.2">A contrasting background: a light card on a dark background, and vice versa.</li>
+          <li data-i18n="cen.dicas.3">Card large in the frame and centered in the photo; avoid the ultra-wide lens (0.5×).</li>
+          <li data-i18n="cen.dicas.4">Straight-on: up to about 10° you get full accuracy; beyond that, the card's thickness adds error on the side closest to the camera.</li>
+          <li data-i18n="cen.dicas.5">In a toploader or sleeve, aim at the card's edge, not the plastic's.</li>
         </ul>
       </section>
 
@@ -173,15 +173,15 @@
            existe segunda cópia dos números no HTML). -->
       <section class="fer-card ctr-sec" id="ctrCriterios" aria-labelledby="ctrCriteriosT">
         <div class="ctr-sec-cab">
-          <h2 id="ctrCriteriosT" data-i18n="cen.tab.titulo">Critérios das graduadoras</h2>
-          <div class="ctr-seg" role="group" data-i18n-aria="cen.aria.tabLado" aria-label="Lado da tabela">
-            <button type="button" data-ctr-acao="tab" data-lado="f" aria-pressed="true" data-i18n="cen.tab.frente">Frente</button>
-            <button type="button" data-ctr-acao="tab" data-lado="v" aria-pressed="false" data-i18n="cen.tab.verso">Verso</button>
+          <h2 id="ctrCriteriosT" data-i18n="cen.tab.titulo">Grading company standards</h2>
+          <div class="ctr-seg" role="group" data-i18n-aria="cen.aria.tabLado" aria-label="Table side">
+            <button type="button" data-ctr-acao="tab" data-lado="f" aria-pressed="true" data-i18n="cen.tab.frente">Front</button>
+            <button type="button" data-ctr-acao="tab" data-lado="v" aria-pressed="false" data-i18n="cen.tab.verso">Back</button>
           </div>
         </div>
-        <p class="ctr-nota-p" data-i18n="cen.tab.sub">O limite do lado maior pra cada nota, pelas tabelas oficiais. "55/45" quer dizer 55/45 ou melhor.</p>
+        <p class="ctr-nota-p" data-i18n="cen.tab.sub">The larger-side limit for each grade, from the official tables. "55/45" means 55/45 or better.</p>
         <div id="ctrTabela" class="ctr-tabela"></div>
-        <p class="fer-fine" data-i18n="cen.res.estimativa">Estimativa só da centralização. A nota real também considera cantos, bordas e superfície. PSA, BGS, CGC, SGC e TAG são marcas dos seus donos; o Sleevu não é afiliado a nenhuma.</p>
+        <p class="fer-fine" data-i18n="cen.res.estimativa">Centering estimate only. The real grade also weighs corners, edges and surface. PSA, BGS, CGC, SGC and TAG are trademarks of their owners; Sleevu isn't affiliated with any of them.</p>
       </section>
 
       <!-- O resumo falado (aria-live) mora DENTRO do editor (montado pelo

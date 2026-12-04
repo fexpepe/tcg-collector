@@ -1,22 +1,22 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title data-i18n="title.artists">Artistas - Sleevu</title>
-    <meta name="description" content="Cartas de Pokémon TCG agrupadas por ilustrador, com progresso de coleção por artista.">
+    <title data-i18n="title.artists">Artists - Sleevu</title>
+    <meta name="description" content="Pokémon TCG cards grouped by illustrator, with collection progress per artist.">
     <link rel="canonical" href="https://sleevu.app/artists">
     <meta property="og:site_name" content="Sleevu">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://sleevu.app/artists">
-    <meta property="og:title" content="Artistas - Sleevu">
-    <meta property="og:description" content="Cartas de Pokémon TCG agrupadas por ilustrador, com progresso de coleção por artista.">
+    <meta property="og:title" content="Artists - Sleevu">
+    <meta property="og:description" content="Pokémon TCG cards grouped by illustrator, with collection progress per artist.">
     <meta property="og:image" content="https://sleevu.app/og-image.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Artistas - Sleevu">
-    <meta name="twitter:description" content="Cartas de Pokémon TCG agrupadas por ilustrador, com progresso de coleção por artista.">
+    <meta name="twitter:title" content="Artists - Sleevu">
+    <meta name="twitter:description" content="Pokémon TCG cards grouped by illustrator, with collection progress per artist.">
     <meta name="twitter:image" content="https://sleevu.app/og-image.png">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
@@ -53,7 +53,7 @@
     <header class="app-header">
       <div class="app-header-inner">
         <a class="brand" href="/">Sleevu</a>
-        <nav class="page-nav" data-i18n-aria="aria.pages" aria-label="Páginas" data-active-page="artists"></nav>
+        <nav class="page-nav" data-i18n-aria="aria.pages" aria-label="Pages" data-active-page="artists"></nav>
         <div class="header-actions">
           <select id="languageSwitcher" class="lang-select"></select>
         </div>
@@ -67,8 +67,8 @@
       <div class="page-head page-head-bar page-head-stack page-head-explore">
         <div class="page-head-bar-text">
           <!-- Trilha "Jogos › <jogo>" (desktop): o 1º nível vem daqui, o resto o shared.js monta. -->
-          <nav class="crumbs" data-i18n-aria="aria.breadcrumb" aria-label="Você está em"><a href="hub" data-i18n="nav.games">Jogos</a></nav>
-          <h1><span class="h1-jogo" hidden></span> <span class="h1-titulo" data-i18n="nav.artists">Artistas</span></h1>
+          <nav class="crumbs" data-i18n-aria="aria.breadcrumb" aria-label="Breadcrumb"><a href="hub" data-i18n="nav.games">Games</a></nav>
+          <h1><span class="h1-jogo" hidden></span> <span class="h1-titulo" data-i18n="nav.artists">Artists</span></h1>
         </div>
         <!-- Preenchido por buildExploreSubnav (shared.js). Vem VAZIO e com a
              altura reservada no CSS pra pagina nao pular quando os chips
@@ -76,21 +76,21 @@
              Mora DENTRO da faixa: topo de UMA fileira so (titulo · abas ·
              busca). Vem ANTES da busca no HTML porque vem antes dela na tela —
              o TAB anda na ordem que o olho le. -->
-        <nav class="explore-subnav chip-filter" data-placeholder data-i18n-aria="nav.explore" aria-label="Explorar"></nav>
-        <label class="page-search-label" for="searchInput" data-i18n="search.title">Procurar:</label>
+        <nav class="explore-subnav chip-filter" data-placeholder data-i18n-aria="nav.explore" aria-label="Explore"></nav>
+        <label class="page-search-label" for="searchInput" data-i18n="search.title">Search:</label>
         <section class="page-search">
         <svg class="page-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.5" y2="16.5"/></svg>
-        <input id="searchInput" type="search" enterkeyhint="search" data-i18n-placeholder="search.placeholder.artists" placeholder="Artista, carta, set, número...">
+        <input id="searchInput" type="search" enterkeyhint="search" data-i18n-placeholder="search.placeholder.artists" placeholder="Artist, card, set, number...">
         </section>
       </div>
 
       <!-- Resumo, Ordenar e eras (2026-10-17): quem desenha é o src/entidades.js. O
            #resultCount fica porque o app.js escreve nele, mas escondido: o
            resumo já diz quantos artistas a lista tem. -->
-      <section id="entTopo" class="ent-topo" data-i18n-aria="ent.summaryAria" aria-label="Resumo e ordem">
+      <section id="entTopo" class="ent-topo" data-i18n-aria="ent.summaryAria" aria-label="Summary and sort">
         <p id="entResumo" class="ent-resumo"></p>
-        <div id="entOrdem" class="ent-ordem" role="group" data-i18n-aria="ent.sort" aria-label="Ordenar"></div>
-        <div id="entEras" class="ent-eras" role="group" data-i18n-aria="ent.erasAria" aria-label="Era de estreia" hidden></div>
+        <div id="entOrdem" class="ent-ordem" role="group" data-i18n-aria="ent.sort" aria-label="Sort"></div>
+        <div id="entEras" class="ent-eras" role="group" data-i18n-aria="ent.erasAria" aria-label="Debut era" hidden></div>
         <p id="resultCount" hidden></p>
       </section>
 

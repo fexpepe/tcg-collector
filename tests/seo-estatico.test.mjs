@@ -4,8 +4,9 @@
 // 13/11: /about, /faq, /help, /privacy, /terms e /comparar chegavam com os
 // blocos de texto vazios (o /about com 20 palavras), a /vintage sem dado
 // estruturado e o /llms.txt dava 404. O que se trava aqui:
-//   - todo bloco vazio das páginas de texto ganha o português, e chave sem
-//     texto derruba o passo;
+//   - todo bloco vazio das páginas de texto ganha o inglês (o idioma do HTML
+//     desde o passo 4 da troca de público, 2026-12-04), e chave sem texto
+//     derruba o passo;
 //   - o JSON-LD da /vintage sai da lista do HTML, na mesma ordem;
 //   - o llms.txt lista todo jogo do registro, vintage com o resumo em inglês;
 //   - o llms.txt lista os posts do blog (2026-11-19: no dia do primeiro post
@@ -15,14 +16,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { PAGINAS_DE_TEXTO, mensagensPt, preencheTextos, jogosDoVintage, jsonLdDoVintage, comJsonLd, llmsTxt, postsDoLlms, montaTudo } from "../scripts/seo-estatico.mjs";
+import { PAGINAS_DE_TEXTO, mensagensEn, preencheTextos, jogosDoVintage, jsonLdDoVintage, comJsonLd, llmsTxt, postsDoLlms, montaTudo } from "../scripts/seo-estatico.mjs";
 import { JOGOS_URL } from "../functions/_lib/jogos.js";
 
 const ler = (f) => readFileSync(new URL(`../${f}`, import.meta.url), "utf8").replace(/\r\n/g, "\n");
 const texto = (html) => html.replace(/<!--[\s\S]*?-->/g, "").replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<svg[\s\S]*?<\/svg>/g, "")
   .replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 
-test("bloco vazio ganha o português; o que já tem texto fica; chave sem texto derruba", () => {
+test("bloco vazio ganha o texto do idioma do HTML; o que já tem texto fica; chave sem texto derruba", () => {
   const pt = { "a.um": "<h2>Um</h2><p>texto $1 com cifrão</p>", "a.dois": "<p>dois</p>" };
   const html = `<main><section data-i18n-html="a.um"></section><section id="x" data-i18n-html="a.dois" class="y"></section><section data-i18n-html="a.dois"><p>já</p></section></main>`;
   const r = preencheTextos(html, pt);
@@ -33,9 +34,10 @@ test("bloco vazio ganha o português; o que já tem texto fica; chave sem texto 
 });
 
 test("as páginas de texto do site saem sem bloco vazio e com texto de verdade", () => {
-  const pt = mensagensPt();
+  const en = mensagensEn();
   for (const f of PAGINAS_DE_TEXTO) {
-    const { html, blocos } = preencheTextos(ler(f), pt);
+    const { html, blocos } = preencheTextos(ler(f), en);
+    assert.match(html, /<html lang="en"/, `${f}: o HTML não é em inglês`);
     assert.ok(blocos > 0, `${f}: nenhum bloco preenchido`);
     assert.doesNotMatch(html, /data-i18n-html="[^"]+"[^>]*><\/[a-z0-9]+>/, `${f}: sobrou bloco vazio`);
     assert.ok(texto(html).split(" ").length > 150, `${f}: pouco texto no HTML`);
@@ -49,6 +51,9 @@ test("o JSON-LD da /vintage é a lista do HTML, na mesma ordem", () => {
   assert.equal(jogos.length, linhas);
   const ld = jsonLdDoVintage(jogos);
   assert.equal(ld["@type"], "CollectionPage");
+  // No idioma do HTML (inglês desde 2026-12-04), com o nome do título dele.
+  assert.equal(ld.inLanguage, "en");
+  assert.ok(html.includes(`<title data-i18n="title.vintage">${ld.name} · Sleevu</title>`), "o nome do JSON-LD é o título da página");
   assert.equal(ld.mainEntity.numberOfItems, linhas);
   const dbc = ld.mainEntity.itemListElement.find((x) => x.item.url === "https://sleevu.app/games/dragon-ball-carddass");
   assert.deepEqual(dbc.item.publisher, { "@type": "Organization", name: "Bandai" });
@@ -64,6 +69,9 @@ test("o JSON-LD da /vintage é a lista do HTML, na mesma ordem", () => {
 test("o llms.txt lista todo jogo do registro; o vintage com fabricante, anos e resumo em inglês", () => {
   const { llms, vintage } = montaTudo();
   assert.match(llms, /^# Sleevu\n\n> /);
+  // O idioma do site (passo 4 da troca de público, 2026-12-04).
+  assert.match(llms, /The site is in English, with the interface also in Portuguese and Spanish/);
+  assert.doesNotMatch(llms, /Portuguese \(default\)/);
   for (const j of JOGOS_URL) assert.ok(llms.includes(`(https://sleevu.app/games/${j.url})`), `${j.url} fora do llms.txt`);
   assert.match(llms, /- \[Dragon Ball Carddass\]\(https:\/\/sleevu\.app\/games\/dragon-ball-carddass\): Bandai, Japan, 1988–1997\. Bandai's Dragon Ball/);
   assert.ok(vintage.jogos > 0);

@@ -1,22 +1,22 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title data-i18n="title.sales">Vendas e Trocas - Sleevu</title>
-    <meta name="description" content="Monte sua lista de cartas à venda ou troca, com preço e condição, e compartilhe com seus grupos.">
+    <title data-i18n="title.sales">Sales &amp; Trades - Sleevu</title>
+    <meta name="description" content="Build your list of cards for sale or trade, with price and condition, and share it with your groups.">
     <link rel="canonical" href="https://sleevu.app/sales">
     <meta property="og:site_name" content="Sleevu">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://sleevu.app/sales">
-    <meta property="og:title" content="Vendas e Trocas - Sleevu">
-    <meta property="og:description" content="Monte sua lista de cartas à venda ou troca, com preço e condição, e compartilhe com seus grupos.">
+    <meta property="og:title" content="Sales &amp; Trades - Sleevu">
+    <meta property="og:description" content="Build your list of cards for sale or trade, with price and condition, and share it with your groups.">
     <meta property="og:image" content="https://sleevu.app/og-image.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Vendas e Trocas - Sleevu">
-    <meta name="twitter:description" content="Monte sua lista de cartas à venda ou troca, com preço e condição, e compartilhe com seus grupos.">
+    <meta name="twitter:title" content="Sales &amp; Trades - Sleevu">
+    <meta name="twitter:description" content="Build your list of cards for sale or trade, with price and condition, and share it with your groups.">
     <meta name="twitter:image" content="https://sleevu.app/og-image.png">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
@@ -53,7 +53,7 @@
     <header class="app-header">
       <div class="app-header-inner">
         <a class="brand" href="/">Sleevu</a>
-        <nav class="page-nav" data-i18n-aria="aria.pages" aria-label="Páginas" data-active-page="sales"></nav>
+        <nav class="page-nav" data-i18n-aria="aria.pages" aria-label="Pages" data-active-page="sales"></nav>
         <div class="header-actions">
           <select id="languageSwitcher" class="lang-select"></select>
         </div>
@@ -71,22 +71,22 @@
            shared.js continua levando ela pro header no celular. -->
       <div class="page-head dash-head page-head-bar vnd-head">
         <div class="page-head-bar-text">
-          <h1 id="salesTitle" data-i18n="nav.sales">Vendas e Trocas</h1>
+          <h1 id="salesTitle" data-i18n="nav.sales">Sales &amp; Trades</h1>
           <a id="salesBack" href="dashboard" class="serie-back" data-i18n="nav.backDashboard">← Hub</a>
         </div>
-        <label class="page-search-label" for="searchInput" data-i18n="search.title">Procurar:</label>
+        <label class="page-search-label" for="searchInput" data-i18n="search.title">Search:</label>
         <section class="page-search">
         <svg class="page-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.5" y2="16.5"/></svg>
-        <input id="searchInput" type="search" enterkeyhint="search" data-i18n-placeholder="sales.folders.searchGallery" placeholder="Procurar nas pastas de venda…">
+        <input id="searchInput" type="search" enterkeyhint="search" data-i18n-placeholder="sales.folders.searchGallery" placeholder="Search your sale folders…">
         </section>
       </div>
 
       <div id="salesView"></div>
 
       <!-- Histórico de vendas realizadas: de TODAS as pastas, só na galeria. -->
-      <section id="soldSection" data-i18n-aria="sales.sold.heading" aria-label="Vendas realizadas" hidden>
+      <section id="soldSection" data-i18n-aria="sales.sold.heading" aria-label="Completed sales" hidden>
         <header class="results-header sold-header">
-          <h2 data-i18n="sales.sold.heading">Vendas realizadas</h2>
+          <h2 data-i18n="sales.sold.heading">Completed sales</h2>
           <span id="soldSummary" class="sold-summary"></span>
         </header>
         <div id="soldList" class="sold-list"></div>

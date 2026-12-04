@@ -1,22 +1,22 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title data-i18n="title.pokedex">Pokédex - Sleevu</title>
-    <meta name="description" content="Navegue a Pokédex, marque os Pokémon que você já tem e acompanhe sua progressão, com filtros por geração e tipo.">
+    <meta name="description" content="Browse the Pokédex, mark the Pokémon you already have and track your progress, with filters by generation and type.">
     <link rel="canonical" href="https://sleevu.app/pokedex">
     <meta property="og:site_name" content="Sleevu">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://sleevu.app/pokedex">
     <meta property="og:title" content="Pokédex - Sleevu">
-    <meta property="og:description" content="Navegue a Pokédex e acompanhe quantas cartas você tem de cada Pokémon, com filtros por geração e tipo.">
+    <meta property="og:description" content="Browse the Pokédex and track how many cards you have of each Pokémon, with filters by generation and type.">
     <meta property="og:image" content="https://sleevu.app/og-image.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Pokédex - Sleevu">
-    <meta name="twitter:description" content="Navegue a Pokédex e acompanhe quantas cartas você tem de cada Pokémon, com filtros por geração e tipo.">
+    <meta name="twitter:description" content="Browse the Pokédex and track how many cards you have of each Pokémon, with filters by generation and type.">
     <meta name="twitter:image" content="https://sleevu.app/og-image.png">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
@@ -53,7 +53,7 @@
     <header class="app-header">
       <div class="app-header-inner">
         <a class="brand" href="/">Sleevu</a>
-        <nav class="page-nav" data-i18n-aria="aria.pages" aria-label="Páginas" data-active-page="pokedex"></nav>
+        <nav class="page-nav" data-i18n-aria="aria.pages" aria-label="Pages" data-active-page="pokedex"></nav>
         <div class="header-actions">
           <select id="languageSwitcher" class="lang-select"></select>
         </div>
@@ -67,7 +67,7 @@
       <div class="page-head page-head-bar page-head-stack page-head-explore">
         <div class="page-head-bar-text">
           <!-- Trilha "Jogos › <jogo>" (desktop): o 1º nível vem daqui, o resto o shared.js monta. -->
-          <nav class="crumbs" data-i18n-aria="aria.breadcrumb" aria-label="Você está em"><a href="hub" data-i18n="nav.games">Jogos</a></nav>
+          <nav class="crumbs" data-i18n-aria="aria.breadcrumb" aria-label="Breadcrumb"><a href="hub" data-i18n="nav.games">Games</a></nav>
           <h1><span class="h1-jogo" hidden></span> <span class="h1-titulo" data-i18n="nav.pokedex">Pokédex</span></h1>
         </div>
         <!-- Preenchido por buildExploreSubnav (shared.js). Vem VAZIO e com a
@@ -76,11 +76,11 @@
              Mora DENTRO da faixa: topo de UMA fileira so (titulo · abas ·
              busca). Vem ANTES da busca no HTML porque vem antes dela na tela —
              o TAB anda na ordem que o olho le. -->
-        <nav class="explore-subnav chip-filter" data-placeholder data-i18n-aria="nav.explore" aria-label="Explorar"></nav>
-        <label class="page-search-label" for="searchInput" data-i18n="search.title">Procurar:</label>
+        <nav class="explore-subnav chip-filter" data-placeholder data-i18n-aria="nav.explore" aria-label="Explore"></nav>
+        <label class="page-search-label" for="searchInput" data-i18n="search.title">Search:</label>
         <section class="page-search">
         <svg class="page-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.5" y2="16.5"/></svg>
-        <input id="searchInput" type="search" enterkeyhint="search" data-i18n-placeholder="search.placeholder.pokedex" placeholder="Nome ou número da Pokédex...">
+        <input id="searchInput" type="search" enterkeyhint="search" data-i18n-placeholder="search.placeholder.pokedex" placeholder="Name or Pokédex number...">
         </section>
       </div>
 
@@ -88,16 +88,16 @@
            com a barra embaixo, no lugar dos três cartões altos. Os ids são os
            de antes — o app.js (updatePokedexStats) escreve neles. Ao lado, o
            Modo marcar do src/dex.js: ligado, tocar marca "já tenho". -->
-      <section class="pdx-topo" data-i18n-aria="aria.sumCollection" aria-label="Resumo da coleção">
+      <section class="pdx-topo" data-i18n-aria="aria.sumCollection" aria-label="Collection summary">
         <div class="pdx-cont">
-          <p class="pdx-cont-n"><strong id="ownedCount">0</strong> <span data-i18n="pdx.of">de</span> <span id="totalCount">1025</span> <span data-i18n="pdx.pokemon">Pokémon</span> <span id="completionRate" class="pdx-pct">0%</span></p>
-          <div class="pdx-barra pdx-barra-g" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-i18n-aria="stats.progress" aria-label="progresso"><i id="dexProgressFill" style="width: 0%"></i></div>
+          <p class="pdx-cont-n"><strong id="ownedCount">0</strong> <span data-i18n="pdx.of">of</span> <span id="totalCount">1025</span> <span data-i18n="pdx.pokemon">Pokémon</span> <span id="completionRate" class="pdx-pct">0%</span></p>
+          <div class="pdx-barra pdx-barra-g" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-i18n-aria="stats.progress" aria-label="progress"><i id="dexProgressFill" style="width: 0%"></i></div>
         </div>
         <button type="button" id="pdxMarcar" class="pdx-marcar" aria-pressed="false">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><polyline points="17 8.5 10.5 15 7 11.5"/></svg>
-          <span data-i18n="pdx.mark">Marcar os que tenho</span>
+          <span data-i18n="pdx.mark">Mark the ones I have</span>
         </button>
-        <p id="pdxDica" class="pdx-dica" data-i18n="pdx.markHint" hidden>Toque nos Pokémon que você já tem. Toque de novo pra desmarcar.</p>
+        <p id="pdxDica" class="pdx-dica" data-i18n="pdx.markHint" hidden>Tap the Pokémon you already have. Tap again to unmark.</p>
       </section>
 
       <!-- Chips de geração FORA do toolbar: no celular o toolbar recolhe em
@@ -105,28 +105,28 @@
            escondida. Como fileira própria (.master-filter, a mesma dos chips de
            idioma), no celular ela rola de lado e no desktop quebra linha como
            antes. -->
-      <div id="generationChips" class="chip-filter master-filter" role="group" data-i18n-aria="aria.genLocation" aria-label="Geração e local"></div>
-      <section class="toolbar pokedex-toolbar" data-i18n-aria="filters.show" aria-label="Filtros">
+      <div id="generationChips" class="chip-filter master-filter" role="group" data-i18n-aria="aria.genLocation" aria-label="Generation and location"></div>
+      <section class="toolbar pokedex-toolbar" data-i18n-aria="filters.show" aria-label="Filters">
         <div class="toolbar-selects">
           <div>
             <label for="dexFilter" data-i18n="toolbar.dexStatus">Pokédex</label>
             <select id="dexFilter">
-              <option value="" data-i18n="filter.all.m">Todos</option>
-              <option value="have" data-i18n="filter.dexHave">Já tenho</option>
-              <option value="missing" data-i18n="filter.dexMissing">Ainda faltam</option>
+              <option value="" data-i18n="filter.all.m">All</option>
+              <option value="have" data-i18n="filter.dexHave">Already have</option>
+              <option value="missing" data-i18n="filter.dexMissing">Still missing</option>
             </select>
           </div>
           <div>
-            <label for="favFilter" data-i18n="toolbar.favorites">Favoritos</label>
+            <label for="favFilter" data-i18n="toolbar.favorites">Favorites</label>
             <select id="favFilter">
-              <option value="" data-i18n="filter.all.m">Todos</option>
-              <option value="fav" data-i18n="filter.onlyFavorites">Só favoritos</option>
+              <option value="" data-i18n="filter.all.m">All</option>
+              <option value="fav" data-i18n="filter.onlyFavorites">Favorites only</option>
             </select>
           </div>
           <div>
-            <label for="typeFilter" data-i18n="toolbar.type">Tipo</label>
+            <label for="typeFilter" data-i18n="toolbar.type">Type</label>
             <select id="typeFilter">
-              <option value="" data-i18n="filter.all.m">Todos</option>
+              <option value="" data-i18n="filter.all.m">All</option>
             </select>
           </div>
         </div>

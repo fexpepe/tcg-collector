@@ -16,9 +16,10 @@ o único idioma indexado nas URLs da raiz, e pt/es viram idiomas de interface
 `docs/seo/IMPLEMENTATION.md`; o modelo de idiomas (quem decide, o que se
 traduz, o que o robô lê, como entra um idioma novo) é o
 [docs/IDIOMAS.md](IDIOMAS.md). Desde o passo 3 (2026-12-04), todo o `/games`
-(jogo, set, carta, a lista de jogos, artista e deck) sai em inglês na raiz.
-Até o passo 4, o que está descrito abaixo sobre pt-BR como idioma das URLs da
-raiz continua valendo pras páginas fixas (home, hub, FAQ…).
+(jogo, set, carta, a lista de jogos, artista e deck) sai em inglês na raiz, e
+desde o passo 4 (no mesmo dia) também as páginas fixas (home, hub, FAQ…). O
+que está escrito abaixo sobre pt-BR como idioma das URLs é histórico; hoje só
+o blog é indexado em pt-BR.
 
 ## Ponto de partida (2026-09-30)
 
@@ -48,18 +49,19 @@ Medido ao vivo no dia em que este registro nasceu:
 | `functions/games/[[path]].js` | as telas do app nos endereços /games: a de cada jogo (por cima do `sets.html`) e a de cada set e cada carta (por cima do `detail.html`), com título, descrição, JSON-LD e o texto que o robô sem JS lê |
 | `functions/_lib/pagina-set.js`, `pagina-carta.js`, `decora-app.js` | os textos e o JSON-LD do set e da carta, e o que a borda põe no HTML da tela (inclusive a rota que o `detail.js` lê) |
 | `functions/_lib/jogos.js` | o registro dos jogos: endereço oficial, apelidos e linhas (a cópia do `src/game.js` tem que bater). `JOGOS_RAIZ_EN`: os jogos cuja raiz é servida em inglês (o piloto do ADR-6 em 2026-12-03; todos desde 2026-12-04, [docs/IDIOMAS.md](IDIOMAS.md)) |
-| `functions/_lib/casca-en.js` + `casca-en-textos.js` | nos jogos de `JOGOS_RAIZ_EN`, o texto de interface do `sets.html` e do `detail.html` em inglês já no HTML. A tabela sai do `src/i18n.js` por `node scripts/gen-casca-en.mjs` (o `tests/casca-en.test.mjs` reprova se ela ficar pra trás) |
+| `scripts/html-en.mjs` | o texto marcado (`data-i18n`…) das páginas da raiz escrito em inglês no próprio HTML, tirado do i18n (passo 4, 2026-12-04). Mexeu num texto em inglês: rode o gerador (o `tests/html-en.test.mjs` reprova se o HTML ficar pra trás). O blog e as ferramentas do dono ficam em pt |
+| `functions/_lib/casca-en.js` + `casca-en-textos.js` | nos jogos de `JOGOS_RAIZ_EN`, a borda reaplica o inglês do `sets.html` e do `detail.html` (que já nascem em inglês desde o passo 4: é a rede). A tabela, que também dá o texto dos índices escritos pela borda, sai do `src/i18n.js` por `node scripts/gen-casca-en.mjs` (o `tests/casca-en.test.mjs` reprova se ela ficar pra trás) |
 | `scripts/lib/sitemap.mjs` | o `sitemap.xml` é um índice, com um arquivo por tipo de página (tabela abaixo) |
 | `scripts/seo-estatico.mjs` | o que o robô sem JS lê: o texto das páginas institucionais, o JSON-LD da `/vintage` e o `/llms.txt` (jogos, posts do blog e páginas de referência) |
-| `src/theme.js` | robô vê o idioma que o HTML declara; página com `data-idioma-fixo` (as pré-renderizadas) nunca tem o `lang` trocado; com `data-idioma-padrao` (a `/en/`), quem não escolheu idioma abre nele |
-| `index.html` | JSON-LD `WebSite` + `Organization`: nome do site, logo, perfis oficiais (`sameAs`); o trio `hreflang` da home (pt-BR `/`, en `/en/`, x-default `/en/`) |
-| `functions/en.js` + `functions/_lib/home-en.js` | a home em inglês em `/en/` (2026-11-28): o mesmo `index.html` com `lang="en"`, título, descrição, Open Graph, canonical, JSON-LD e os textos `data-i18n` já em inglês no HTML. O texto sai do `src/i18n.js` pela tabela `functions/_lib/home-en-textos.js`, gerada por `node scripts/gen-home-en.mjs` (o `tests/home-en.test.mjs` reprova se ela ficar pra trás). O endereço termina em barra de propósito: o rodapé da home só nasce quando o último segmento do caminho é vazio. `/en` leva 301 pra `/en/` |
+| `src/theme.js` | robô vê o idioma que o HTML declara; página com `data-idioma-fixo` (as pré-renderizadas) nunca tem o `lang` trocado |
+| `index.html` | JSON-LD `WebSite` (em inglês desde o passo 4) + `Organization`: nome do site, logo, perfis oficiais (`sameAs`). Sem hreflang: a home é uma só, em inglês |
+| `functions/en.js` | `/en` e `/en/` levam 301 pra `/` (desde o passo 4). De 2026-11-28 até ali, `/en/` era a home em inglês, montada na borda por cima do `index.html` (o `functions/_lib/home-en.js` e a tabela gerada saíram com ela) |
 | `scripts/indexnow.mjs` + `deploy.yml` | a cada deploy da main, avisa Bing, Yandex, Seznam, Naver e Yep do que entrou e saiu do sitemap |
 | `robots.txt` | o que fica fora: telas pessoais, conta e parâmetros de filtro |
 
 | Sitemap | Conteúdo |
 |---|---|
-| `sitemap-pages.xml` | páginas fixas (home e home em inglês `/en/`, as duas com o `hreflang` uma da outra; hub, /games, FAQ…); o `/blog` só com post publicado |
+| `sitemap-pages.xml` | páginas fixas (home, hub, /games, FAQ…), só a URL de cada uma (até o passo 4 a home ia em par com a `/en/`, com hreflang); o `/blog` só com post publicado |
 | `sitemap-games.xml` | a tela de cada jogo (`/games/<jogo>`) |
 | `sitemap-sets.xml` | páginas de set (em inglês desde 2026-12-04) |
 | `sitemap-sets-en.xml` | a variante `-en` dos jogos fora de `JOGOS_RAIZ_EN`. Desde 2026-12-04 não há nenhum: a lista sai vazia e o arquivo sai do índice (a `-en` é 301) |
@@ -324,9 +326,9 @@ raspador de servidor de qualquer jeito.
 - O `site:` do Google é amostra, não contagem. A conta certa é o relatório de
   Páginas do Search Console, por sitemap.
 - Bing: Webmaster Tools → URLs enviadas por IndexNow, e o Site Explorer.
-- O robô vê o texto do HTML: em inglês no `/games` (desde 2026-12-04) e, até
-  o passo 4 do ADR-6, em pt-BR nas páginas fixas. O que o Google renderizou
-  aparece na Inspeção de URL → HTML renderizado.
+- O robô vê o texto do HTML: em inglês em todo o site desde 2026-12-04 (passos
+  3 e 4 do ADR-6), menos o blog, em pt-BR. O que o Google renderizou aparece
+  na Inspeção de URL → HTML renderizado.
 
 ## Relatório de Páginas (2026-10-08)
 

@@ -1,22 +1,22 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title data-i18n="title.vintage">Jogos de cartas vintage: o acervo dos TCGs que saíram de linha · Sleevu</title>
-    <meta name="description" content="O acervo vintage do Sleevu: Carddass, TCGs e CCGs que saíram de linha (Dragon Ball, Naruto, One Piece, Gundam e mais), em linha do tempo e por marca, com todos os sets e cartas.">
+    <title data-i18n="title.vintage">Vintage card games: the archive of discontinued TCGs · Sleevu</title>
+    <meta name="description" content="Sleevu's vintage archive: discontinued Carddass, TCGs and CCGs (Dragon Ball, Naruto, One Piece, Gundam and more), on a timeline and by brand, with every set and card.">
     <link rel="canonical" href="https://sleevu.app/vintage">
     <meta property="og:site_name" content="Sleevu">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://sleevu.app/vintage">
-    <meta property="og:title" content="Jogos de cartas vintage: o acervo dos TCGs que saíram de linha · Sleevu">
-    <meta property="og:description" content="O acervo vintage do Sleevu: Carddass, TCGs e CCGs que saíram de linha (Dragon Ball, Naruto, One Piece, Gundam e mais), em linha do tempo e por marca, com todos os sets e cartas.">
+    <meta property="og:title" content="Vintage card games: the archive of discontinued TCGs · Sleevu">
+    <meta property="og:description" content="Sleevu's vintage archive: discontinued Carddass, TCGs and CCGs (Dragon Ball, Naruto, One Piece, Gundam and more), on a timeline and by brand, with every set and card.">
     <meta property="og:image" content="https://sleevu.app/og-image.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Jogos de cartas vintage: o acervo dos TCGs que saíram de linha · Sleevu">
-    <meta name="twitter:description" content="O acervo vintage do Sleevu: Carddass, TCGs e CCGs que saíram de linha (Dragon Ball, Naruto, One Piece, Gundam e mais), em linha do tempo e por marca, com todos os sets e cartas.">
+    <meta name="twitter:title" content="Vintage card games: the archive of discontinued TCGs · Sleevu">
+    <meta name="twitter:description" content="Sleevu's vintage archive: discontinued Carddass, TCGs and CCGs (Dragon Ball, Naruto, One Piece, Gundam and more), on a timeline and by brand, with every set and card.">
     <meta name="twitter:image" content="https://sleevu.app/og-image.png">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
@@ -52,7 +52,7 @@
     <header class="app-header">
       <div class="app-header-inner">
         <a class="brand" href="/">Sleevu</a>
-        <nav class="page-nav" data-i18n-aria="aria.pages" aria-label="Páginas" data-active-page="vintage"></nav>
+        <nav class="page-nav" data-i18n-aria="aria.pages" aria-label="Pages" data-active-page="vintage"></nav>
         <div class="header-actions">
           <select id="languageSwitcher" class="lang-select"></select>
         </div>
@@ -63,8 +63,8 @@
       <!-- Os dois catálogos de jogos, lado a lado: no celular a tabbar só tem
            "Jogos", então é por aqui que se chega ao Vintage (e se volta). No
            desktop o menu de cima já tem os dois itens e a faixa some (CSS). -->
-      <nav class="hub-switch" data-i18n-aria="nav.games" aria-label="Jogos">
-        <a href="hub" data-i18n="hub.switchActive">Em atividade</a>
+      <nav class="hub-switch" data-i18n-aria="nav.games" aria-label="Games">
+        <a href="hub" data-i18n="hub.switchActive">Active</a>
         <a href="vintage" aria-current="page" data-i18n="hub.vintage">Vintage</a>
       </nav>
 
@@ -88,34 +88,34 @@
            o seletor ocupa o espaço de um campo, quantas forem as marcas. -->
       <div class="vt-filtros" id="vtFiltros" hidden>
         <div class="vt-campo vt-campo--marca">
-          <span id="vtMarcaRotulo" data-i18n="vt.brand">Marca</span>
+          <span id="vtMarcaRotulo" data-i18n="vt.brand">Franchise</span>
           <div class="vt-seletor" id="vtSeletor">
             <button type="button" class="vt-seletor-botao" id="vtMarcaBotao" aria-haspopup="true" aria-expanded="false" aria-controls="vtMarcaPainel" aria-labelledby="vtMarcaRotulo vtMarcaValor">
-              <span class="vt-seletor-valor" id="vtMarcaValor" data-i18n="vt.all">Todas</span>
+              <span class="vt-seletor-valor" id="vtMarcaValor" data-i18n="vt.all">All</span>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             </button>
             <div class="vt-seletor-painel" id="vtMarcaPainel" hidden>
               <!-- A busca só aparece quando a lista passa de 12 marcas. -->
-              <input type="search" class="vt-seletor-busca" id="vtMarcaBusca" autocomplete="off" data-i18n-placeholder="vt.findBrand" data-i18n-aria="vt.findBrand" placeholder="Buscar marca" aria-label="Buscar marca" hidden>
-              <div class="vt-seletor-lista" id="vtMarcas" role="group" data-i18n-aria="vt.brands" aria-label="Marcas"></div>
+              <input type="search" class="vt-seletor-busca" id="vtMarcaBusca" autocomplete="off" data-i18n-placeholder="vt.findBrand" data-i18n-aria="vt.findBrand" placeholder="Find a franchise" aria-label="Find a franchise" hidden>
+              <div class="vt-seletor-lista" id="vtMarcas" role="group" data-i18n-aria="vt.brands" aria-label="Franchises"></div>
               <p class="vt-seletor-vazio" id="vtMarcaVazio" data-i18n="vt.noBrand" hidden></p>
             </div>
           </div>
         </div>
         <label class="vt-campo vt-campo--ordem">
-          <span data-i18n="vt.sort">Ordenar</span>
-          <select id="vtOrdem" data-i18n-aria="vt.sort" aria-label="Ordenar">
-            <option value="inicio" data-i18n="vt.sort.launch">Mais antigos</option>
-            <option value="recente" data-i18n="vt.sort.launchDesc">Mais recentes</option>
-            <option value="fim" data-i18n="vt.sort.end">Encerramento</option>
-            <option value="duracao" data-i18n="vt.sort.span">Mais longevos</option>
-            <option value="nome" data-i18n="vt.sort.name">Nome (A–Z)</option>
+          <span data-i18n="vt.sort">Sort</span>
+          <select id="vtOrdem" data-i18n-aria="vt.sort" aria-label="Sort">
+            <option value="inicio" data-i18n="vt.sort.launch">Oldest</option>
+            <option value="recente" data-i18n="vt.sort.launchDesc">Newest</option>
+            <option value="fim" data-i18n="vt.sort.end">End date</option>
+            <option value="duracao" data-i18n="vt.sort.span">Longest-running</option>
+            <option value="nome" data-i18n="vt.sort.name">Name (A–Z)</option>
           </select>
         </label>
-        <div class="view-toggle vt-visao" id="vtVisao" role="group" data-i18n-aria="toolbar.view" aria-label="Visualização">
-          <button type="button" class="view-toggle-btn" data-visao="tempo" aria-pressed="false" data-i18n-aria="vt.view.timeline" data-i18n-title="vt.view.timeline" aria-label="Linha do tempo" title="Linha do tempo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h9"/><path d="M8 12h10"/><path d="M12 18h9"/></svg></button>
-          <button type="button" class="view-toggle-btn" data-visao="marcas" aria-pressed="false" data-i18n-aria="vt.view.brands" data-i18n-title="vt.view.brands" aria-label="Por marca" title="Por marca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h7"/><path d="M6 9h12"/><path d="M3 15h7"/><path d="M6 19h9"/></svg></button>
-          <button type="button" class="view-toggle-btn" data-visao="grade" aria-pressed="true" data-i18n-aria="aria.viewGrid" data-i18n-title="aria.viewGrid" aria-label="Grade" title="Grade"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg></button>
+        <div class="view-toggle vt-visao" id="vtVisao" role="group" data-i18n-aria="toolbar.view" aria-label="View">
+          <button type="button" class="view-toggle-btn" data-visao="tempo" aria-pressed="false" data-i18n-aria="vt.view.timeline" data-i18n-title="vt.view.timeline" aria-label="Timeline" title="Timeline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h9"/><path d="M8 12h10"/><path d="M12 18h9"/></svg></button>
+          <button type="button" class="view-toggle-btn" data-visao="marcas" aria-pressed="false" data-i18n-aria="vt.view.brands" data-i18n-title="vt.view.brands" aria-label="By franchise" title="By franchise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h7"/><path d="M6 9h12"/><path d="M3 15h7"/><path d="M6 19h9"/></svg></button>
+          <button type="button" class="view-toggle-btn" data-visao="grade" aria-pressed="true" data-i18n-aria="aria.viewGrid" data-i18n-title="aria.viewGrid" aria-label="Grid" title="Grid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg></button>
         </div>
       </div>
 
@@ -143,7 +143,7 @@
               <span class="vt-logo-box"><img class="vt-logo" src="assets/games/game_gcd-v2.webp" alt="" decoding="async"></span>
               <span class="vt-texto">
                 <span class="vt-nome">Gundam Carddass</span>
-                <span class="vt-meta"><span class="vt-flag" role="img" data-i18n-aria="hub.flagJP" data-i18n-title="hub.flagJP" aria-label="Edição japonesa" title="Edição japonesa"><svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#vt-jp"/></svg></span><span class="vt-editora">Bandai · Carddass</span></span>
+                <span class="vt-meta"><span class="vt-flag" role="img" data-i18n-aria="hub.flagJP" data-i18n-title="hub.flagJP" aria-label="Japanese edition" title="Japanese edition"><svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#vt-jp"/></svg></span><span class="vt-editora">Bandai · Carddass</span></span>
               </span>
               <span class="game-badge vintage vt-anos">1988–1997</span>
               <span class="vt-faixa" aria-hidden="true"><span class="vt-barra"></span></span>
@@ -154,7 +154,7 @@
               <span class="vt-logo-box"><img class="vt-logo" src="assets/games/game_seiya-v2.webp" alt="" decoding="async"></span>
               <span class="vt-texto">
                 <span class="vt-nome">Saint Seiya Carddass</span>
-                <span class="vt-meta"><span class="vt-flag" role="img" data-i18n-aria="hub.flagJP" data-i18n-title="hub.flagJP" aria-label="Edição japonesa" title="Edição japonesa"><svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#vt-jp"/></svg></span><span class="vt-editora">Bandai · Carddass</span></span>
+                <span class="vt-meta"><span class="vt-flag" role="img" data-i18n-aria="hub.flagJP" data-i18n-title="hub.flagJP" aria-label="Japanese edition" title="Japanese edition"><svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#vt-jp"/></svg></span><span class="vt-editora">Bandai · Carddass</span></span>
               </span>
               <span class="game-badge vintage vt-anos">1988–2023</span>
               <span class="vt-faixa" aria-hidden="true"><span class="vt-barra"></span></span>
@@ -165,7 +165,7 @@
               <span class="vt-logo-box"><img class="vt-logo" src="assets/games/game_dbc-v3.webp" alt="" decoding="async"></span>
               <span class="vt-texto">
                 <span class="vt-nome">Dragon Ball Carddass</span>
-                <span class="vt-meta"><span class="vt-flag" role="img" data-i18n-aria="hub.flagJP" data-i18n-title="hub.flagJP" aria-label="Edição japonesa" title="Edição japonesa"><svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#vt-jp"/></svg></span><span class="vt-editora">Bandai · Carddass</span></span>
+                <span class="vt-meta"><span class="vt-flag" role="img" data-i18n-aria="hub.flagJP" data-i18n-title="hub.flagJP" aria-label="Japanese edition" title="Japanese edition"><svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#vt-jp"/></svg></span><span class="vt-editora">Bandai · Carddass</span></span>
               </span>
               <span class="game-badge vintage vt-anos">1988–1997</span>
               <span class="vt-faixa" aria-hidden="true"><span class="vt-barra"></span></span>
@@ -176,7 +176,7 @@
               <span class="vt-logo-box"><img class="vt-logo" src="assets/games/game_dbva.webp" alt="" decoding="async"></span>
               <span class="vt-texto">
                 <span class="vt-nome">Dragon Ball Visual Adventure</span>
-                <span class="vt-meta"><span class="vt-flag" role="img" data-i18n-aria="hub.flagJP" data-i18n-title="hub.flagJP" aria-label="Edição japonesa" title="Edição japonesa"><svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#vt-jp"/></svg></span><span class="vt-editora">Bandai · Carddass</span></span>
+                <span class="vt-meta"><span class="vt-flag" role="img" data-i18n-aria="hub.flagJP" data-i18n-title="hub.flagJP" aria-label="Japanese edition" title="Japanese edition"><svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#vt-jp"/></svg></span><span class="vt-editora">Bandai · Carddass</span></span>
               </span>
               <span class="game-badge vintage vt-anos">1991–1995</span>
               <span class="vt-faixa" aria-hidden="true"><span class="vt-barra"></span></span>
@@ -187,7 +187,7 @@
               <span class="vt-logo-box"><img class="vt-logo" src="assets/games/game_dbsb.webp" alt="" decoding="async"></span>
               <span class="vt-texto">
                 <span class="vt-nome">Dragon Ball Super Battle</span>
-                <span class="vt-meta"><span class="vt-flag" role="img" data-i18n-aria="hub.flagJP" data-i18n-title="hub.flagJP" aria-label="Edição japonesa" title="Edição japonesa"><svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#vt-jp"/></svg></span><span class="vt-editora">Bandai · Carddass</span></span>
+                <span class="vt-meta"><span class="vt-flag" role="img" data-i18n-aria="hub.flagJP" data-i18n-title="hub.flagJP" aria-label="Japanese edition" title="Japanese edition"><svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#vt-jp"/></svg></span><span class="vt-editora">Bandai · Carddass</span></span>
               </span>
               <span class="game-badge vintage vt-anos">1991–1997</span>
               <span class="vt-faixa" aria-hidden="true"><span class="vt-barra"></span></span>
@@ -198,7 +198,7 @@
               <span class="vt-logo-box"><img class="vt-logo" src="assets/games/game_dbbw.webp" alt="" decoding="async"></span>
               <span class="vt-texto">
                 <span class="vt-nome">Dragon Ball Super Barcode Wars</span>
-                <span class="vt-meta"><span class="vt-flag" role="img" data-i18n-aria="hub.flagJP" data-i18n-title="hub.flagJP" aria-label="Edição japonesa" title="Edição japonesa"><svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#vt-jp"/></svg></span><span class="vt-editora">Bandai · Carddass</span></span>
+                <span class="vt-meta"><span class="vt-flag" role="img" data-i18n-aria="hub.flagJP" data-i18n-title="hub.flagJP" aria-label="Japanese edition" title="Japanese edition"><svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#vt-jp"/></svg></span><span class="vt-editora">Bandai · Carddass</span></span>
               </span>
               <span class="game-badge vintage vt-anos">1992–1993</span>
               <span class="vt-faixa" aria-hidden="true"><span class="vt-barra"></span></span>
@@ -209,7 +209,7 @@
               <span class="vt-logo-box"><img class="vt-logo" src="assets/games/game_cdm-v2.webp" alt="" decoding="async"></span>
               <span class="vt-texto">
                 <span class="vt-nome">Carddass Masters</span>
-                <span class="vt-meta"><span class="vt-flag" role="img" data-i18n-aria="hub.flagJP" data-i18n-title="hub.flagJP" aria-label="Edição japonesa" title="Edição japonesa"><svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#vt-jp"/></svg></span><span class="vt-editora">Bandai · Carddass</span><span class="vt-tag" data-i18n="vt.multi">Várias marcas</span></span>
+                <span class="vt-meta"><span class="vt-flag" role="img" data-i18n-aria="hub.flagJP" data-i18n-title="hub.flagJP" aria-label="Japanese edition" title="Japanese edition"><svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#vt-jp"/></svg></span><span class="vt-editora">Bandai · Carddass</span><span class="vt-tag" data-i18n="vt.multi">Multi-franchise</span></span>
               </span>
               <span class="game-badge vintage vt-anos">1996–2011</span>
               <span class="vt-faixa" aria-hidden="true"><span class="vt-barra"></span></span>
@@ -220,7 +220,7 @@
               <span class="vt-logo-box"><img class="vt-logo" src="assets/games/game_pcd.webp" alt="" decoding="async"></span>
               <span class="vt-texto">
                 <span class="vt-nome">Pokémon Carddass</span>
-                <span class="vt-meta"><span class="vt-flag" role="img" data-i18n-aria="hub.flagJP" data-i18n-title="hub.flagJP" aria-label="Edição japonesa" title="Edição japonesa"><svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#vt-jp"/></svg></span><span class="vt-editora">Bandai · Carddass</span></span>
+                <span class="vt-meta"><span class="vt-flag" role="img" data-i18n-aria="hub.flagJP" data-i18n-title="hub.flagJP" aria-label="Japanese edition" title="Japanese edition"><svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#vt-jp"/></svg></span><span class="vt-editora">Bandai · Carddass</span></span>
               </span>
               <span class="game-badge vintage vt-anos">1996–1997</span>
               <span class="vt-faixa" aria-hidden="true"><span class="vt-barra"></span></span>
@@ -231,7 +231,7 @@
               <span class="vt-logo-box"><img class="vt-logo" src="assets/games/game_pcda.webp" alt="" decoding="async"></span>
               <span class="vt-texto">
                 <span class="vt-nome">Pokémon Carddass Anime Collection</span>
-                <span class="vt-meta"><span class="vt-flag" role="img" data-i18n-aria="hub.flagJP" data-i18n-title="hub.flagJP" aria-label="Edição japonesa" title="Edição japonesa"><svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#vt-jp"/></svg></span><span class="vt-editora">Bandai · Carddass</span></span>
+                <span class="vt-meta"><span class="vt-flag" role="img" data-i18n-aria="hub.flagJP" data-i18n-title="hub.flagJP" aria-label="Japanese edition" title="Japanese edition"><svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#vt-jp"/></svg></span><span class="vt-editora">Bandai · Carddass</span></span>
               </span>
               <span class="game-badge vintage vt-anos">1998–1999</span>
               <span class="vt-faixa" aria-hidden="true"><span class="vt-barra"></span></span>
@@ -242,7 +242,7 @@
               <span class="vt-logo-box"><img class="vt-logo" src="assets/games/game_gw-v2.webp" alt="" decoding="async"></span>
               <span class="vt-texto">
                 <span class="vt-nome">Gundam War</span>
-                <span class="vt-meta"><span class="vt-flag" role="img" data-i18n-aria="hub.flagJP" data-i18n-title="hub.flagJP" aria-label="Edição japonesa" title="Edição japonesa"><svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#vt-jp"/></svg></span><span class="vt-editora">Bandai · TCG</span></span>
+                <span class="vt-meta"><span class="vt-flag" role="img" data-i18n-aria="hub.flagJP" data-i18n-title="hub.flagJP" aria-label="Japanese edition" title="Japanese edition"><svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#vt-jp"/></svg></span><span class="vt-editora">Bandai · TCG</span></span>
               </span>
               <span class="game-badge vintage vt-anos">1999–2011</span>
               <span class="vt-faixa" aria-hidden="true"><span class="vt-barra"></span></span>
@@ -253,7 +253,7 @@
               <span class="vt-logo-box"><img class="vt-logo" src="assets/games/game_onepiece_carddass-v2.webp" alt="" loading="lazy" decoding="async"></span>
               <span class="vt-texto">
                 <span class="vt-nome">One Piece Carddass Hyper Battle</span>
-                <span class="vt-meta"><span class="vt-flag" role="img" data-i18n-aria="hub.flagJP" data-i18n-title="hub.flagJP" aria-label="Edição japonesa" title="Edição japonesa"><svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#vt-jp"/></svg></span><span class="vt-editora">Bandai · Carddass</span></span>
+                <span class="vt-meta"><span class="vt-flag" role="img" data-i18n-aria="hub.flagJP" data-i18n-title="hub.flagJP" aria-label="Japanese edition" title="Japanese edition"><svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#vt-jp"/></svg></span><span class="vt-editora">Bandai · Carddass</span></span>
               </span>
               <span class="game-badge vintage vt-anos">1999–2002</span>
               <span class="vt-faixa" aria-hidden="true"><span class="vt-barra"></span></span>
@@ -264,7 +264,7 @@
               <span class="vt-logo-box"><img class="vt-logo" src="assets/games/game_hxh-v2.webp" alt="" loading="lazy" decoding="async"></span>
               <span class="vt-texto">
                 <span class="vt-nome">Hunter × Hunter Carddass Hyper Battle</span>
-                <span class="vt-meta"><span class="vt-flag" role="img" data-i18n-aria="hub.flagJP" data-i18n-title="hub.flagJP" aria-label="Edição japonesa" title="Edição japonesa"><svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#vt-jp"/></svg></span><span class="vt-editora">Bandai · Carddass</span></span>
+                <span class="vt-meta"><span class="vt-flag" role="img" data-i18n-aria="hub.flagJP" data-i18n-title="hub.flagJP" aria-label="Japanese edition" title="Japanese edition"><svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#vt-jp"/></svg></span><span class="vt-editora">Bandai · Carddass</span></span>
               </span>
               <span class="game-badge vintage vt-anos">1999–2001</span>
               <span class="vt-faixa" aria-hidden="true"><span class="vt-barra"></span></span>
@@ -275,7 +275,7 @@
               <span class="vt-logo-box"><img class="vt-logo" src="assets/games/game_dbz-v2.webp" alt="" loading="lazy" decoding="async"></span>
               <span class="vt-texto">
                 <span class="vt-nome">Dragon Ball Z CCG</span>
-                <span class="vt-meta"><span class="vt-flag" role="img" data-i18n-aria="hub.flagUS" data-i18n-title="hub.flagUS" aria-label="Edição americana" title="Edição americana"><svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#vt-us"/></svg></span><span class="vt-editora">Score Entertainment · CCG</span></span>
+                <span class="vt-meta"><span class="vt-flag" role="img" data-i18n-aria="hub.flagUS" data-i18n-title="hub.flagUS" aria-label="US edition" title="US edition"><svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#vt-us"/></svg></span><span class="vt-editora">Score Entertainment · CCG</span></span>
               </span>
               <span class="game-badge vintage vt-anos">2000–2006</span>
               <span class="vt-faixa" aria-hidden="true"><span class="vt-barra"></span></span>
@@ -286,7 +286,7 @@
               <span class="vt-logo-box"><img class="vt-logo" src="assets/games/game_seiyatc.webp" alt="" decoding="async"></span>
               <span class="vt-texto">
                 <span class="vt-nome">Saint Seiya Trading Collection</span>
-                <span class="vt-meta"><span class="vt-flag" role="img" data-i18n-aria="hub.flagJP" data-i18n-title="hub.flagJP" aria-label="Edição japonesa" title="Edição japonesa"><svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#vt-jp"/></svg></span><span class="vt-editora">Amada</span></span>
+                <span class="vt-meta"><span class="vt-flag" role="img" data-i18n-aria="hub.flagJP" data-i18n-title="hub.flagJP" aria-label="Japanese edition" title="Japanese edition"><svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#vt-jp"/></svg></span><span class="vt-editora">Amada</span></span>
               </span>
               <span class="game-badge vintage vt-anos">2000–2003</span>
               <span class="vt-faixa" aria-hidden="true"><span class="vt-barra"></span></span>
@@ -297,7 +297,7 @@
               <span class="vt-logo-box"><img class="vt-logo" src="assets/games/game_harrypotter.webp" alt="" loading="lazy" decoding="async"></span>
               <span class="vt-texto">
                 <span class="vt-nome">Harry Potter Trading Card Game</span>
-                <span class="vt-meta"><span class="vt-flag" role="img" data-i18n-aria="hub.flagUS" data-i18n-title="hub.flagUS" aria-label="Edição americana" title="Edição americana"><svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#vt-us"/></svg></span><span class="vt-editora">Wizards of the Coast · TCG</span></span>
+                <span class="vt-meta"><span class="vt-flag" role="img" data-i18n-aria="hub.flagUS" data-i18n-title="hub.flagUS" aria-label="US edition" title="US edition"><svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#vt-us"/></svg></span><span class="vt-editora">Wizards of the Coast · TCG</span></span>
               </span>
               <span class="game-badge vintage vt-anos">2001–2002</span>
               <span class="vt-faixa" aria-hidden="true"><span class="vt-barra"></span></span>
@@ -308,7 +308,7 @@
               <span class="vt-logo-box"><img class="vt-logo" src="assets/games/game_lotr-v2.webp" alt="" loading="lazy" decoding="async"></span>
               <span class="vt-texto">
                 <span class="vt-nome">The Lord of the Rings TCG</span>
-                <span class="vt-meta"><span class="vt-flag" role="img" data-i18n-aria="hub.flagUS" data-i18n-title="hub.flagUS" aria-label="Edição americana" title="Edição americana"><svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#vt-us"/></svg></span><span class="vt-editora">Decipher · TCG</span></span>
+                <span class="vt-meta"><span class="vt-flag" role="img" data-i18n-aria="hub.flagUS" data-i18n-title="hub.flagUS" aria-label="US edition" title="US edition"><svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#vt-us"/></svg></span><span class="vt-editora">Decipher · TCG</span></span>
               </span>
               <span class="game-badge vintage vt-anos">2001–2007</span>
               <span class="vt-faixa" aria-hidden="true"><span class="vt-barra"></span></span>
@@ -319,7 +319,7 @@
               <span class="vt-logo-box"><img class="vt-logo" src="assets/games/game_onepiece_2002-v2.webp" alt="" loading="lazy" decoding="async"></span>
               <span class="vt-texto">
                 <span class="vt-nome">One Piece Card Game (2002)</span>
-                <span class="vt-meta"><span class="vt-flag" role="img" data-i18n-aria="hub.flagJP" data-i18n-title="hub.flagJP" aria-label="Edição japonesa" title="Edição japonesa"><svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#vt-jp"/></svg></span><span class="vt-editora">Bandai · Carddass</span></span>
+                <span class="vt-meta"><span class="vt-flag" role="img" data-i18n-aria="hub.flagJP" data-i18n-title="hub.flagJP" aria-label="Japanese edition" title="Japanese edition"><svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#vt-jp"/></svg></span><span class="vt-editora">Bandai · Carddass</span></span>
               </span>
               <span class="game-badge vintage vt-anos">2002–2005</span>
               <span class="vt-faixa" aria-hidden="true"><span class="vt-barra"></span></span>
@@ -330,7 +330,7 @@
               <span class="vt-logo-box"><img class="vt-logo" src="assets/games/game_naruto_vintage.webp" alt="" loading="lazy" decoding="async"></span>
               <span class="vt-texto">
                 <span class="vt-nome">Naruto Card Game</span>
-                <span class="vt-meta"><span class="vt-flag" role="img" data-i18n-aria="hub.flagJP" data-i18n-title="hub.flagJP" aria-label="Edição japonesa" title="Edição japonesa"><svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#vt-jp"/></svg></span><span class="vt-editora">Bandai · TCG</span></span>
+                <span class="vt-meta"><span class="vt-flag" role="img" data-i18n-aria="hub.flagJP" data-i18n-title="hub.flagJP" aria-label="Japanese edition" title="Japanese edition"><svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#vt-jp"/></svg></span><span class="vt-editora">Bandai · TCG</span></span>
               </span>
               <span class="game-badge vintage vt-anos">2002–2006</span>
               <span class="vt-faixa" aria-hidden="true"><span class="vt-barra"></span></span>
@@ -341,7 +341,7 @@
               <span class="vt-logo-box"><img class="vt-logo" src="assets/games/game_naruto-v2.webp" alt="" loading="lazy" decoding="async"></span>
               <span class="vt-texto">
                 <span class="vt-nome">Naruto Trading Cards</span>
-                <span class="vt-meta"><span class="vt-flag" role="img" data-i18n-aria="hub.flagJP" data-i18n-title="hub.flagJP" aria-label="Edição japonesa" title="Edição japonesa"><svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#vt-jp"/></svg></span><span class="vt-editora">Amada, Ensky · Trading cards</span></span>
+                <span class="vt-meta"><span class="vt-flag" role="img" data-i18n-aria="hub.flagJP" data-i18n-title="hub.flagJP" aria-label="Japanese edition" title="Japanese edition"><svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#vt-jp"/></svg></span><span class="vt-editora">Amada, Ensky · Trading cards</span></span>
               </span>
               <span class="game-badge vintage vt-anos">2003–2006</span>
               <span class="vt-faixa" aria-hidden="true"><span class="vt-barra"></span></span>
@@ -352,7 +352,7 @@
               <span class="vt-logo-box"><img class="vt-logo" src="assets/games/game_fma.webp" alt="" loading="lazy" decoding="async"></span>
               <span class="vt-texto">
                 <span class="vt-nome">Fullmetal Alchemist Carddass</span>
-                <span class="vt-meta"><span class="vt-flag" role="img" data-i18n-aria="hub.flagJP" data-i18n-title="hub.flagJP" aria-label="Edição japonesa" title="Edição japonesa"><svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#vt-jp"/></svg></span><span class="vt-editora">Bandai · Carddass</span></span>
+                <span class="vt-meta"><span class="vt-flag" role="img" data-i18n-aria="hub.flagJP" data-i18n-title="hub.flagJP" aria-label="Japanese edition" title="Japanese edition"><svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#vt-jp"/></svg></span><span class="vt-editora">Bandai · Carddass</span></span>
               </span>
               <span class="game-badge vintage vt-anos">2004–2005</span>
               <span class="vt-faixa" aria-hidden="true"><span class="vt-barra"></span></span>
@@ -363,7 +363,7 @@
               <span class="vt-logo-box"><img class="vt-logo" src="assets/games/game_naruto_datacarddass.webp" alt="" loading="lazy" decoding="async"></span>
               <span class="vt-texto">
                 <span class="vt-nome">Naruto Data Carddass</span>
-                <span class="vt-meta"><span class="vt-flag" role="img" data-i18n-aria="hub.flagJP" data-i18n-title="hub.flagJP" aria-label="Edição japonesa" title="Edição japonesa"><svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#vt-jp"/></svg></span><span class="vt-editora">Bandai · Arcade</span></span>
+                <span class="vt-meta"><span class="vt-flag" role="img" data-i18n-aria="hub.flagJP" data-i18n-title="hub.flagJP" aria-label="Japanese edition" title="Japanese edition"><svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#vt-jp"/></svg></span><span class="vt-editora">Bandai · Arcade</span></span>
               </span>
               <span class="game-badge vintage vt-anos">2005–2010</span>
               <span class="vt-faixa" aria-hidden="true"><span class="vt-barra"></span></span>
@@ -374,7 +374,7 @@
               <span class="vt-logo-box"><img class="vt-logo" src="assets/games/game_naruto_ccg-v3.webp" alt="" loading="lazy" decoding="async"></span>
               <span class="vt-texto">
                 <span class="vt-nome">Naruto Collectible Card Game</span>
-                <span class="vt-meta"><span class="vt-flag" role="img" data-i18n-aria="hub.flagUS" data-i18n-title="hub.flagUS" aria-label="Edição americana" title="Edição americana"><svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#vt-us"/></svg></span><span class="vt-editora">Bandai America · CCG</span></span>
+                <span class="vt-meta"><span class="vt-flag" role="img" data-i18n-aria="hub.flagUS" data-i18n-title="hub.flagUS" aria-label="US edition" title="US edition"><svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#vt-us"/></svg></span><span class="vt-editora">Bandai America · CCG</span></span>
               </span>
               <span class="game-badge vintage vt-anos">2006–2013</span>
               <span class="vt-faixa" aria-hidden="true"><span class="vt-barra"></span></span>
@@ -385,7 +385,7 @@
               <span class="vt-logo-box"><img class="vt-logo" src="assets/games/game_wow.webp" alt="" loading="lazy" decoding="async"></span>
               <span class="vt-texto">
                 <span class="vt-nome">World of Warcraft TCG</span>
-                <span class="vt-meta"><span class="vt-flag" role="img" data-i18n-aria="hub.flagUS" data-i18n-title="hub.flagUS" aria-label="Edição americana" title="Edição americana"><svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#vt-us"/></svg></span><span class="vt-editora">Upper Deck, Cryptozoic · TCG</span></span>
+                <span class="vt-meta"><span class="vt-flag" role="img" data-i18n-aria="hub.flagUS" data-i18n-title="hub.flagUS" aria-label="US edition" title="US edition"><svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#vt-us"/></svg></span><span class="vt-editora">Upper Deck, Cryptozoic · TCG</span></span>
               </span>
               <span class="game-badge vintage vt-anos">2006–2013</span>
               <span class="vt-faixa" aria-hidden="true"><span class="vt-barra"></span></span>
@@ -396,7 +396,7 @@
               <span class="vt-logo-box"><img class="vt-logo" src="assets/games/game_naruto-v2.webp" alt="" loading="lazy" decoding="async"></span>
               <span class="vt-texto">
                 <span class="vt-nome">Naruto Shippuden Card Game</span>
-                <span class="vt-meta"><span class="vt-flag" role="img" data-i18n-aria="hub.flagJP" data-i18n-title="hub.flagJP" aria-label="Edição japonesa" title="Edição japonesa"><svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#vt-jp"/></svg></span><span class="vt-editora">Bandai · TCG</span></span>
+                <span class="vt-meta"><span class="vt-flag" role="img" data-i18n-aria="hub.flagJP" data-i18n-title="hub.flagJP" aria-label="Japanese edition" title="Japanese edition"><svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#vt-jp"/></svg></span><span class="vt-editora">Bandai · TCG</span></span>
               </span>
               <span class="game-badge vintage vt-anos">2007–2008</span>
               <span class="vt-faixa" aria-hidden="true"><span class="vt-barra"></span></span>
@@ -407,7 +407,7 @@
               <span class="vt-logo-box"><img class="vt-logo" src="assets/games/game_mbc-v2.webp" alt="" loading="lazy" decoding="async"></span>
               <span class="vt-texto">
                 <span class="vt-nome">Miracle Battle Carddass</span>
-                <span class="vt-meta"><span class="vt-flag" role="img" data-i18n-aria="hub.flagJP" data-i18n-title="hub.flagJP" aria-label="Edição japonesa" title="Edição japonesa"><svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#vt-jp"/></svg></span><span class="vt-editora">Bandai · Carddass</span><span class="vt-tag" data-i18n="vt.multi">Várias marcas</span></span>
+                <span class="vt-meta"><span class="vt-flag" role="img" data-i18n-aria="hub.flagJP" data-i18n-title="hub.flagJP" aria-label="Japanese edition" title="Japanese edition"><svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#vt-jp"/></svg></span><span class="vt-editora">Bandai · Carddass</span><span class="vt-tag" data-i18n="vt.multi">Multi-franchise</span></span>
               </span>
               <span class="game-badge vintage vt-anos">2009–2014</span>
               <span class="vt-faixa" aria-hidden="true"><span class="vt-barra"></span></span>
@@ -418,7 +418,7 @@
               <span class="vt-logo-box"><img class="vt-logo" src="assets/games/game_seiyacr.webp" alt="" decoding="async"></span>
               <span class="vt-texto">
                 <span class="vt-nome">Saint Seiya Crusade</span>
-                <span class="vt-meta"><span class="vt-flag" role="img" data-i18n-aria="hub.flagJP" data-i18n-title="hub.flagJP" aria-label="Edição japonesa" title="Edição japonesa"><svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#vt-jp"/></svg></span><span class="vt-editora">Bandai · Crusade</span></span>
+                <span class="vt-meta"><span class="vt-flag" role="img" data-i18n-aria="hub.flagJP" data-i18n-title="hub.flagJP" aria-label="Japanese edition" title="Japanese edition"><svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#vt-jp"/></svg></span><span class="vt-editora">Bandai · Crusade</span></span>
               </span>
               <span class="game-badge vintage vt-anos">2012–2014</span>
               <span class="vt-faixa" aria-hidden="true"><span class="vt-barra"></span></span>
@@ -429,7 +429,7 @@
               <span class="vt-logo-box"><img class="vt-logo" src="assets/games/game_naruto_boruto.webp" alt="" loading="lazy" decoding="async"></span>
               <span class="vt-texto">
                 <span class="vt-nome">Naruto Boruto Card Game</span>
-                <span class="vt-meta"><span class="vt-flag" role="img" data-i18n-aria="hub.flagUS" data-i18n-title="hub.flagUS" aria-label="Edição americana" title="Edição americana"><svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#vt-us"/></svg></span><span class="vt-editora">Bandai · Card game</span></span>
+                <span class="vt-meta"><span class="vt-flag" role="img" data-i18n-aria="hub.flagUS" data-i18n-title="hub.flagUS" aria-label="US edition" title="US edition"><svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#vt-us"/></svg></span><span class="vt-editora">Bandai · Card game</span></span>
               </span>
               <span class="game-badge vintage vt-anos">2019–2020</span>
               <span class="vt-faixa" aria-hidden="true"><span class="vt-barra"></span></span>
@@ -438,7 +438,7 @@
         </ul>
         <p class="vt-vazio" id="vtVazio" data-i18n="vt.empty" hidden></p>
       </section>
-      <p class="hub-more" data-i18n="vt.more">Mais jogos vintage a caminho.</p>
+      <p class="hub-more" data-i18n="vt.more">More vintage games on the way.</p>
     </main>
 
     <script defer src="src/i18n.js"></script>

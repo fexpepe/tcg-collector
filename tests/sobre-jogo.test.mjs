@@ -156,8 +156,9 @@ test("renderizador: os três idiomas, ficha na ordem, data por extenso e sem lin
   assert.match(en, /Timeline/);
   if (d.linhaDoTempo.some((e) => e.set)) assert.match(en, new RegExp(`<a href="/games/${url}/`));
   assert.match(S.html(d, "es"), /Cronología/);
-  // Idioma desconhecido cai no pt.
-  assert.match(S.html(d, "fr"), /data-idioma="pt"/);
+  // Idioma desconhecido cai no inglês, o idioma do site desde o passo 4 da
+  // troca de público (2026-12-04; até ali, o pt).
+  assert.match(S.html(d, "fr"), /data-idioma="en"/);
   // Ordem da ficha = a de S.FATOS, seja qual for a do JSON.
   const ordem = [...pt.matchAll(/<dt>([^<]+)<\/dt>/g)].map((m) => m[1]);
   const esperada = S.FATOS.filter((k) => d.fatos.some((f) => f.chave === k)).map((k) => S.ROTULOS.pt.fatos[k]);

@@ -1,22 +1,22 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title data-i18n="title.explore">Explorar - Sleevu</title>
-    <meta name="description" content="Busca global do Sleevu: encontre qualquer carta de qualquer jogo — Pokémon, Magic, Lorcana, One Piece, Yu-Gi-Oh e mais — num lugar só.">
+    <title data-i18n="title.explore">Explore - Sleevu</title>
+    <meta name="description" content="Sleevu's global search: find any card from any game — Pokémon, Magic, Lorcana, One Piece, Yu-Gi-Oh and more — in one place.">
     <link rel="canonical" href="https://sleevu.app/explore">
     <meta property="og:site_name" content="Sleevu">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://sleevu.app/explore">
-    <meta property="og:title" content="Explorar - Sleevu">
-    <meta property="og:description" content="Busca global do Sleevu: encontre qualquer carta de qualquer jogo num lugar só.">
+    <meta property="og:title" content="Explore - Sleevu">
+    <meta property="og:description" content="Sleevu's global search: find any card from any game in one place.">
     <meta property="og:image" content="https://sleevu.app/og-image.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Explorar - Sleevu">
-    <meta name="twitter:description" content="Busca global do Sleevu: encontre qualquer carta de qualquer jogo num lugar só.">
+    <meta name="twitter:title" content="Explore - Sleevu">
+    <meta name="twitter:description" content="Sleevu's global search: find any card from any game in one place.">
     <meta name="twitter:image" content="https://sleevu.app/og-image.png">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
@@ -56,7 +56,7 @@
     <header class="app-header">
       <div class="app-header-inner">
         <a class="brand" href="/">Sleevu</a>
-        <nav class="page-nav" data-i18n-aria="aria.pages" aria-label="Páginas" data-active-page="explore"></nav>
+        <nav class="page-nav" data-i18n-aria="aria.pages" aria-label="Pages" data-active-page="explore"></nav>
         <div class="header-actions">
           <select id="languageSwitcher" class="lang-select"></select>
         </div>
@@ -66,12 +66,12 @@
     <main>
       <div class="page-head page-head-bar">
         <div class="page-head-bar-text">
-          <h1 data-i18n="nav.explore">Explorar</h1>
+          <h1 data-i18n="nav.explore">Explore</h1>
         </div>
-        <label class="page-search-label" for="exploreSearch" data-i18n="search.title">Procurar:</label>
+        <label class="page-search-label" for="exploreSearch" data-i18n="search.title">Search:</label>
         <section class="page-search">
         <svg class="page-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.5" y2="16.5"/></svg>
-        <input id="exploreSearch" type="search" enterkeyhint="search" data-i18n-placeholder="explore.placeholder" placeholder="Qualquer carta, de qualquer jogo — nome, set, artista, número…">
+        <input id="exploreSearch" type="search" enterkeyhint="search" data-i18n-placeholder="explore.placeholder" placeholder="Any card, from any game — name, set, artist, number…">
         </section>
       </div>
 
@@ -83,25 +83,25 @@
            outro cabeçalho. O Jogo e o Versões foram pros Filtros, como no
            cards.html; os chips por jogo (abaixo) seguem trocando o jogo. -->
       <section class="results-header" id="exploreResultsHeader" hidden>
-        <h2 data-i18n="results.heading.cards">Cartas</h2>
-        <p id="exploreResultCount">0 resultados</p>
+        <h2 data-i18n="results.heading.cards">Cards</h2>
+        <p id="exploreResultCount">0 results</p>
         <!-- Por jogo: um chip por jogo com a contagem, na busca em todos os
              jogos (ou um chip com × pra voltar, com um jogo escolhido). Mora
              no vão entre o contador e os botões; o explore.js monta. -->
-        <div id="exploreFacets" class="xpl-facets" role="group" data-i18n-aria="explore.facetsAria" aria-label="Resultados por jogo" hidden></div>
+        <div id="exploreFacets" class="xpl-facets" role="group" data-i18n-aria="explore.facetsAria" aria-label="Results by game" hidden></div>
         <div class="results-actions">
           <div class="results-sort srt-host">
-            <label for="exploreSortSelect" data-i18n="sort.label">Ordenar:</label>
+            <label for="exploreSortSelect" data-i18n="sort.label">Sort:</label>
             <select id="exploreSortSelect" data-ordenar="relevance value change set num name pct views rarity release"></select>
           </div>
-          <button type="button" id="exploreFiltersBtn" class="secondary" aria-expanded="false" aria-controls="exploreFilters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M7.5 12h9M10.5 18h3"/></svg><span data-i18n="filters.show">Filtros</span></button>
-          <div id="exploreViewToggle" class="view-toggle" role="group" data-i18n-aria="toolbar.view" aria-label="Visualização">
-            <button type="button" class="view-toggle-btn" data-grid-view="grid" aria-pressed="true" data-i18n-aria="aria.viewGrid" data-i18n-title="aria.viewGrid" aria-label="Grade" title="Grade"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5"/></svg></button>
-            <button type="button" class="view-toggle-btn" data-grid-view="list" aria-pressed="false" data-i18n-aria="aria.viewList" data-i18n-title="aria.viewList" aria-label="Lista" title="Lista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h1M4 12h1M4 18h1"/></svg></button>
-            <button type="button" class="view-toggle-btn" data-grid-view="compact" aria-pressed="false" data-i18n-title="view.compact" data-i18n-aria="view.compact" aria-label="Compacta" title="Compacta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4.5h16M4 9.5h16M4 14.5h16M4 19.5h16"/></svg></button>
+          <button type="button" id="exploreFiltersBtn" class="secondary" aria-expanded="false" aria-controls="exploreFilters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M7.5 12h9M10.5 18h3"/></svg><span data-i18n="filters.show">Filters</span></button>
+          <div id="exploreViewToggle" class="view-toggle" role="group" data-i18n-aria="toolbar.view" aria-label="View">
+            <button type="button" class="view-toggle-btn" data-grid-view="grid" aria-pressed="true" data-i18n-aria="aria.viewGrid" data-i18n-title="aria.viewGrid" aria-label="Grid" title="Grid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5"/></svg></button>
+            <button type="button" class="view-toggle-btn" data-grid-view="list" aria-pressed="false" data-i18n-aria="aria.viewList" data-i18n-title="aria.viewList" aria-label="List" title="List"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h1M4 12h1M4 18h1"/></svg></button>
+            <button type="button" class="view-toggle-btn" data-grid-view="compact" aria-pressed="false" data-i18n-title="view.compact" data-i18n-aria="view.compact" aria-label="Compact" title="Compact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4.5h16M4 9.5h16M4 14.5h16M4 19.5h16"/></svg></button>
             <!-- Fichário: o mesmo módulo da página de set e da Coleção. Clicar
                  com ele já ativo troca o nº de bolsos (9 → 12 → 16 → 4). -->
-            <button type="button" class="view-toggle-btn view-toggle-binder" data-grid-view="binder" aria-pressed="false" data-i18n-title="view.binder" data-i18n-aria="view.binder" aria-label="Fichário" title="Fichário"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="14" height="18" rx="2"/><path d="M4 7.5h4M4 12h4M4 16.5h4"/></svg><span class="view-toggle-badge" data-binder-badge aria-hidden="true">9</span></button>
+            <button type="button" class="view-toggle-btn view-toggle-binder" data-grid-view="binder" aria-pressed="false" data-i18n-title="view.binder" data-i18n-aria="view.binder" aria-label="Binder" title="Binder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="14" height="18" rx="2"/><path d="M4 7.5h4M4 12h4M4 16.5h4"/></svg><span class="view-toggle-badge" data-binder-badge aria-hidden="true">9</span></button>
           </div>
         </div>
       </section>
@@ -115,14 +115,14 @@
            As opções saem do RESULTADO da busca atual — no Explorar não existe
            "catálogo da página" pra listar set e raridade de antemão, e um
            <select> com os sets dos 15 jogos seria ilegível. -->
-      <section id="exploreFilters" class="toolbar cards-filters is-collapsed" data-i18n-aria="filters.show" aria-label="Filtros" data-own-toggle hidden>
+      <section id="exploreFilters" class="toolbar cards-filters is-collapsed" data-i18n-aria="filters.show" aria-label="Filters" data-own-toggle hidden>
         <!-- Jogo: as opções são RECONSTRUÍDAS pelo explore.js a partir de
              GAME_SLUGS no boot (jogo novo entra sozinho); a lista completa vem
              no HTML só pra primeira pintura não mudar de conteúdo. -->
         <div>
-          <label for="exploreGameSelect" data-i18n="toolbar.gameFilter">Jogo</label>
+          <label for="exploreGameSelect" data-i18n="toolbar.gameFilter">Game</label>
           <select id="exploreGameSelect">
-            <option value="all" data-i18n="filter.gameAll">Todos</option>
+            <option value="all" data-i18n="filter.gameAll">All</option>
             <option value="pokemon" data-i18n="filter.gamePokemon">Pokémon</option>
             <option value="lorcana" data-i18n="filter.gameLorcana">Lorcana</option>
             <option value="onepiece" data-i18n="filter.gameOnePiece">One Piece</option>
@@ -178,44 +178,44 @@
         <div>
           <label for="exploreSetFilter" data-i18n="toolbar.set">Set</label>
           <select id="exploreSetFilter">
-            <option value="" data-i18n="filter.all.m">Todos</option>
+            <option value="" data-i18n="filter.all.m">All</option>
           </select>
         </div>
         <div>
-          <label for="exploreLangFilter" data-i18n="toolbar.language">Idioma</label>
+          <label for="exploreLangFilter" data-i18n="toolbar.language">Language</label>
           <select id="exploreLangFilter">
-            <option value="" data-i18n="filter.all.m">Todos</option>
+            <option value="" data-i18n="filter.all.m">All</option>
           </select>
         </div>
         <div>
-          <label for="exploreRarityFilter" data-i18n="toolbar.rarity">Raridade</label>
+          <label for="exploreRarityFilter" data-i18n="toolbar.rarity">Rarity</label>
           <select id="exploreRarityFilter">
-            <option value="" data-i18n="filter.all.f">Todas</option>
+            <option value="" data-i18n="filter.all.f">All</option>
           </select>
         </div>
         <div>
-          <label for="exploreFinishFilter" data-i18n="toolbar.finish">Acabamento</label>
+          <label for="exploreFinishFilter" data-i18n="toolbar.finish">Finish</label>
           <select id="exploreFinishFilter">
-            <option value="" data-i18n="filter.all.m">Todos</option>
+            <option value="" data-i18n="filter.all.m">All</option>
           </select>
         </div>
         <div class="price-range-field">
-          <label for="explorePriceMin" data-i18n="toolbar.priceRange">Preço</label>
+          <label for="explorePriceMin" data-i18n="toolbar.priceRange">Price</label>
           <div class="price-range">
-            <input id="explorePriceMin" type="text" inputmode="decimal" placeholder="mín" data-i18n-aria="aria.priceMin" aria-label="Preço mínimo">
+            <input id="explorePriceMin" type="text" inputmode="decimal" placeholder="min" data-i18n-placeholder="placeholder.priceMin" data-i18n-aria="aria.priceMin" aria-label="Minimum price">
             <span aria-hidden="true">–</span>
-            <input id="explorePriceMax" type="text" inputmode="decimal" placeholder="máx" data-i18n-aria="aria.priceMax" aria-label="Preço máximo">
+            <input id="explorePriceMax" type="text" inputmode="decimal" placeholder="max" data-i18n-placeholder="placeholder.priceMax" data-i18n-aria="aria.priceMax" aria-label="Maximum price">
           </div>
         </div>
         <!-- O mesmo liga-desliga de Configurações → "Agrupar versões da carta"
              (e o mesmo campo do cards.html). Religa a grade sem reload. -->
         <div class="view-toggle-field">
-          <label for="groupVariantsChip" data-i18n="toolbar.variants">Versões</label>
-          <button type="button" id="groupVariantsChip" class="chip" aria-pressed="false" data-i18n="filter.groupVariants" data-i18n-title="settings.groupVariantsDesc" title="Nas listas de cartas e na busca, mostra uma carta só em vez de uma entrada por versão (Normal, Foil, Reverse…). O + abre a carta pra você escolher qual versão adicionar. A Coleção e a Wishlist continuam mostrando cada versão que você tem.">Agrupar</button>
+          <label for="groupVariantsChip" data-i18n="toolbar.variants">Versions</label>
+          <button type="button" id="groupVariantsChip" class="chip" aria-pressed="false" data-i18n="filter.groupVariants" data-i18n-title="settings.groupVariantsDesc" title="In card lists and search, shows a single card instead of one entry per version (Normal, Foil, Reverse…). The + opens the card so you can pick which version to add. Your Collection and Wishlist still show every version you own.">Group</button>
         </div>
       </section>
 
-      <p id="exploreIntro" class="empty-state" data-i18n="explore.intro">Pesquise em todos os jogos de uma vez: nome da carta, set, artista ou número (ex.: OP05-119, 忍-1, Pikachu).</p>
+      <p id="exploreIntro" class="empty-state" data-i18n="explore.intro">Search every game at once: card name, set, artist or number (e.g. OP05-119, 忍-1, Pikachu).</p>
 
       <section id="exploreGrid" class="card-grid" aria-live="polite"></section>
       <p id="exploreEmpty" class="empty-state" data-i18n="explore.empty" hidden></p>

@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title data-i18n="title.backup">Exportar / Importar - Sleevu</title>
-    <meta name="description" content="Exporte e importe sua coleção do Sleevu: backup completo em JSON, planilha CSV e migração do Dex, TCGplayer e Collectr.">
+    <title data-i18n="title.backup">Export / Import - Sleevu</title>
+    <meta name="description" content="Export and import your Sleevu collection: full JSON backup, CSV spreadsheet and migration from Dex, TCGplayer and Collectr.">
     <meta name="robots" content="noindex">
     <link rel="canonical" href="https://sleevu.app/backup">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -41,7 +41,7 @@
     <header class="app-header">
       <div class="app-header-inner">
         <a class="brand" href="/">Sleevu</a>
-        <nav class="page-nav" data-i18n-aria="aria.pages" aria-label="Páginas" data-active-page="backup"></nav>
+        <nav class="page-nav" data-i18n-aria="aria.pages" aria-label="Pages" data-active-page="backup"></nav>
         <div class="header-actions">
           <select id="languageSwitcher" class="lang-select"></select>
         </div>
@@ -50,51 +50,51 @@
 
     <main class="backup-main">
       <div class="page-head">
-        <h1 data-i18n="backup.heading">Exportar / Importar</h1>
+        <h1 data-i18n="backup.heading">Export / Import</h1>
       </div>
-      <p class="collection-subtitle" data-i18n="backup.sub">Leve seus dados com você — e traga sua coleção de outros apps. Tudo local: os arquivos nunca passam pelos nossos servidores.</p>
+      <p class="collection-subtitle" data-i18n="backup.sub">Take your data with you — and bring your collection from other apps. Everything is local: files never touch our servers.</p>
 
-      <h2 class="dash-section-head" data-i18n="backup.exportTitle">Exportar</h2>
-      <section class="backup-grid" data-i18n-aria="aria.exportOptions" aria-label="Opções de exportação">
+      <h2 class="dash-section-head" data-i18n="backup.exportTitle">Export</h2>
+      <section class="backup-grid" data-i18n-aria="aria.exportOptions" aria-label="Export options">
         <article class="backup-card">
-          <h3 data-i18n="backup.exportJsonT">Backup completo (.json)</h3>
-          <p data-i18n="backup.exportJsonD">Tudo o que existe na sua conta: coleção de todos os jogos, listas de desejo, binders, showcases, tags, graded, vendas e preços. É o formato pra guardar de segurança — e o único que restaura tudo de volta.</p>
-          <button type="button" class="primary" id="btnExportJson" data-i18n="backup.exportJsonBtn">Baixar backup</button>
+          <h3 data-i18n="backup.exportJsonT">Full backup (.json)</h3>
+          <p data-i18n="backup.exportJsonD">Everything in your account: collections for every game, wishlists, binders, showcases, tags, graded, sales and prices. The safe-keeping format — and the only one that restores everything back.</p>
+          <button type="button" class="primary" id="btnExportJson" data-i18n="backup.exportJsonBtn">Download backup</button>
         </article>
         <article class="backup-card">
-          <h3 data-i18n="backup.exportCsvT">Planilha (.csv)</h3>
-          <p data-i18n="backup.exportCsvD">Sua coleção em tabela simples (carta, set, número, variante, quantidade, valor) pra abrir no Excel/Google Sheets, conferir com a pilha física ou compartilhar.</p>
-          <button type="button" class="primary" id="btnExportCsv" data-i18n="backup.exportCsvBtn">Baixar planilha</button>
+          <h3 data-i18n="backup.exportCsvT">Spreadsheet (.csv)</h3>
+          <p data-i18n="backup.exportCsvD">Your collection as a simple table (card, set, number, variant, quantity, value) for Excel/Google Sheets, checking against the physical pile, or sharing.</p>
+          <button type="button" class="primary" id="btnExportCsv" data-i18n="backup.exportCsvBtn">Download spreadsheet</button>
         </article>
       </section>
 
-      <h2 class="dash-section-head" data-i18n="backup.importTitle">Importar</h2>
-      <section class="backup-grid" data-i18n-aria="aria.importOptions" aria-label="Opções de importação">
+      <h2 class="dash-section-head" data-i18n="backup.importTitle">Import</h2>
+      <section class="backup-grid" data-i18n-aria="aria.importOptions" aria-label="Import options">
         <article class="backup-card">
-          <h3 data-i18n="backup.importJsonT">Backup do Sleevu (.json)</h3>
-          <p data-i18n="backup.importJsonD">Restaura um backup baixado aqui. Você vê um resumo antes de aplicar: por padrão as cartas do arquivo são somadas às atuais (nada é apagado), ou você escolhe substituir. Dá pra desfazer depois.</p>
-          <button type="button" class="secondary" id="btnImportJson" data-i18n="backup.importJsonBtn">Escolher arquivo</button>
+          <h3 data-i18n="backup.importJsonT">Sleevu backup (.json)</h3>
+          <p data-i18n="backup.importJsonD">Restores a backup downloaded here. You see a summary before applying: by default the file's cards are added to your current ones (nothing gets deleted), or you can choose to replace. It can be undone afterwards.</p>
+          <button type="button" class="secondary" id="btnImportJson" data-i18n="backup.importJsonBtn">Choose file</button>
           <input type="file" id="fileImportJson" accept="application/json" hidden>
         </article>
         <article class="backup-card" id="undoImportCard" hidden>
-          <h3 data-i18n="backup.undoT">Desfazer a última importação</h3>
+          <h3 data-i18n="backup.undoT">Undo the last import</h3>
           <p id="undoImportDesc"></p>
-          <button type="button" class="secondary" id="btnUndoImport" data-i18n="backup.undoBtn">Desfazer importação</button>
+          <button type="button" class="secondary" id="btnUndoImport" data-i18n="backup.undoBtn">Undo import</button>
         </article>
         <article class="backup-card">
           <h3 data-i18n="backup.importDexT">Dex (.csv)</h3>
-          <p data-i18n="backup.importDexD">Migração do app Dex: exporte o CSV por lá e traga sua coleção Pokémon pra cá com quantidades e variantes.</p>
-          <button type="button" class="secondary" id="btnImportDex" data-i18n="backup.importBtn">Escolher CSV</button>
+          <p data-i18n="backup.importDexD">Migrating from the Dex app: export its CSV and bring your Pokémon collection over with quantities and variants.</p>
+          <button type="button" class="secondary" id="btnImportDex" data-i18n="backup.importBtn">Choose CSV</button>
           <input type="file" id="fileImportDex" accept=".csv,text/csv" hidden>
         </article>
         <article class="backup-card">
           <h3 data-i18n="backup.importCsvT">ManaBox, Dragon Shield, TCGplayer, Collectr (.csv)</h3>
-          <p data-i18n="backup.importCsvD">Já escaneou sua coleção no ManaBox ou no Dragon Shield MV? Exporte o CSV por lá e traga tudo pra cá — com quantidade, condição, idioma e foil. Também lê os exports do TCGplayer e do Collectr, e planilhas parecidas com nome/set/número. Mostramos uma prévia do que casou com o catálogo antes de aplicar.</p>
-          <button type="button" class="secondary" id="btnImportCsv" data-i18n="backup.importBtn">Escolher CSV</button>
+          <p data-i18n="backup.importCsvD">Already scanned your collection in ManaBox or Dragon Shield MV? Export the CSV there and bring it all over — with quantity, condition, language and foil. It also reads TCGplayer and Collectr exports, and similar spreadsheets with name/set/number. We preview what matched the catalog before applying.</p>
+          <button type="button" class="secondary" id="btnImportCsv" data-i18n="backup.importBtn">Choose CSV</button>
           <input type="file" id="fileImportCsv" accept=".csv,text/csv" hidden>
         </article>
       </section>
-      <p class="portfolio-note" data-i18n="backup.note">Dica: com a conta, tudo já sincroniza sozinho entre os seus aparelhos — o backup é a sua cópia extra de segurança.</p>
+      <p class="portfolio-note" data-i18n="backup.note">Tip: with your account everything already syncs across your devices — the backup is your extra safety copy.</p>
     </main>
 
     <script defer src="src/i18n.js"></script>

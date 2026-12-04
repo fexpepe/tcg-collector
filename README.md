@@ -1530,7 +1530,11 @@ Dois eixos independentes:
 
 - **Idioma do site**: português, inglês e espanhol. Chave nova exige os três — o
   `check.mjs` quebra o CI se faltar. As páginas de conteúdo (Sobre/Ajuda/FAQ/
-  Privacidade/Termos) usam o `i18n-docs.js`, carregado só por elas.
+  Privacidade/Termos) usam o `i18n-docs.js`, carregado só por elas. Desde
+  2026-12-04 o **inglês é o idioma do HTML** (o que o robô lê) em todo o site
+  menos o blog: o texto marcado das páginas da raiz sai do i18n por
+  `node scripts/html-en.mjs` (rode depois de mexer num texto em inglês), e pt e
+  es são tradução de interface no mesmo endereço ([docs/IDIOMAS.md](docs/IDIOMAS.md)).
 - **Idioma das cartas** (`tcg-collector-card-lang-v1`): Todas / PT / EN / JA /
   ZH. É o eixo das listas e do progresso, e faz as páginas baixarem só os chunks
   daquele idioma. **"ZH" é um chinês único**: cobre zh-cn (simplificado, o

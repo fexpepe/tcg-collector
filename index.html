@@ -1,33 +1,28 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title data-i18n="title.home">Sleevu — Coleção de cartas TCG: Pokémon, Magic, Lorcana e mais</title>
-    <meta name="description" content="Acompanhe suas coleções de TCG — Pokémon, Lorcana, One Piece, Naruto e mais — por carta, variante e quantidade. Grátis: crie sua conta e registre tudo em qualquer aparelho.">
+    <title data-i18n="title.home">Sleevu — TCG collection tracker: Pokémon, Magic, Lorcana &amp; more</title>
+    <meta name="description" content="Catalog by variant and condition, build decks, track value over time and sync across all your devices. Pokémon, Lorcana, One Piece and many other games. From yesterday's release to 1988 Carddass. All for free.">
     <link rel="canonical" href="https://sleevu.app/">
-    <!-- A home tem versão em inglês em /en/ (functions/en.js; 2026-11-28). As três
-         tags valem pras DUAS páginas (a /en/ é este mesmo HTML, trocado na
-         borda): cada uma aponta pra si e pra irmã, e o inglês é o x-default, como
-         nas páginas de set (-en): é pra onde o Google manda quem busca num
-         idioma que não temos. Mudou o endereço? functions/_lib/home-en.js
-         (CAMINHO_EN) e o sitemap vêm junto; tests/home-en.test.mjs cobra. -->
-    <link rel="alternate" hreflang="pt-BR" href="https://sleevu.app/">
-    <link rel="alternate" hreflang="en" href="https://sleevu.app/en/">
-    <link rel="alternate" hreflang="x-default" href="https://sleevu.app/en/">
+    <!-- Sem hreflang (2026-12-04, passo 4 da troca de público): a home é uma só,
+         em inglês, e o português e o espanhol são tradução de interface no
+         mesmo endereço (docs/IDIOMAS.md). A antiga home em inglês, /en/, leva
+         301 pra cá (functions/en.js). -->
     <!-- Verificação do site no AdSense (só a posse do domínio: não carrega script nenhum). -->
     <meta name="google-adsense-account" content="ca-pub-0808280324005030">
     <meta property="og:site_name" content="Sleevu">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://sleevu.app/">
-    <meta property="og:title" content="Sleevu — suas coleções de TCG, num só lugar">
-    <meta property="og:description" content="Acompanhe suas coleções de TCG — Pokémon, Lorcana, One Piece, Naruto e mais — por carta, variante e quantidade. Grátis: crie sua conta e registre tudo em qualquer aparelho.">
+    <meta property="og:title" content="Sleevu — TCG collection tracker: Pokémon, Magic, Lorcana &amp; more">
+    <meta property="og:description" content="Catalog by variant and condition, build decks, track value over time and sync across all your devices. Pokémon, Lorcana, One Piece and many other games. From yesterday's release to 1988 Carddass. All for free.">
     <meta property="og:image" content="https://sleevu.app/og-image.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Sleevu — suas coleções de TCG, num só lugar">
-    <meta name="twitter:description" content="Acompanhe suas coleções de TCG — Pokémon, Lorcana, One Piece, Naruto e mais — por carta, variante e quantidade. Grátis: crie sua conta e registre tudo em qualquer aparelho.">
+    <meta name="twitter:title" content="Sleevu — TCG collection tracker: Pokémon, Magic, Lorcana &amp; more">
+    <meta name="twitter:description" content="Catalog by variant and condition, build decks, track value over time and sync across all your devices. Pokémon, Lorcana, One Piece and many other games. From yesterday's release to 1988 Carddass. All for free.">
     <meta name="twitter:image" content="https://sleevu.app/og-image.png">
     <!-- Dados estruturados da MARCA (2026-09-30). O Google tira o nome do site
          (o "Sleevu" em cima de cada resultado) do WebSite da HOME, e só dela.
@@ -46,8 +41,8 @@
           "url": "https://sleevu.app/",
           "name": "Sleevu",
           "alternateName": ["Sleevu App", "sleevu.app"],
-          "description": "Acompanhe suas coleções de TCG — Pokémon, Lorcana, One Piece, Naruto e mais — por carta, variante e quantidade.",
-          "inLanguage": "pt-BR",
+          "description": "Catalog by variant and condition, build decks, track value over time and sync across all your devices. Pokémon, Lorcana, One Piece and many other games. From yesterday's release to 1988 Carddass. All for free.",
+          "inLanguage": "en",
           "publisher": { "@id": "https://sleevu.app/#organization" }
         },
         {
@@ -99,7 +94,7 @@
     <header class="app-header">
       <div class="app-header-inner">
         <a class="brand" href="/">Sleevu</a>
-        <nav class="page-nav" data-i18n-aria="aria.pages" aria-label="Páginas" data-active-page="home"></nav>
+        <nav class="page-nav" data-i18n-aria="aria.pages" aria-label="Pages" data-active-page="home"></nav>
         <div class="header-actions">
           <select id="languageSwitcher" class="lang-select"></select>
         </div>
@@ -144,13 +139,13 @@
                mais fortes de "sobre o que é esta página". O wordmark acima é um
                SVG (bonito, mas o buscador só lê o aria-label "Sleevu", que não
                diz o que o site faz). -->
-          <h1 class="lp-tagline" data-i18n="home.lp.tagline">Sua coleção de cartas, levada a sério. 100% de graça!</h1>
-          <p class="lp-sub" data-i18n="home.lp.sub">Catalogue por variante e condição, crie decks, acompanhe o valor no tempo e sincronize em todos os seus aparelhos. Pokémon, Lorcana, One Piece e muitos outros jogos. Do lançamento de ontem ao Carddass de 1988. Tudo de graça.</p>
+          <h1 class="lp-tagline" data-i18n="home.lp.tagline">Your card collection, taken seriously. 100% free!</h1>
+          <p class="lp-sub" data-i18n="home.lp.sub">Catalog by variant and condition, build decks, track value over time and sync across all your devices. Pokémon, Lorcana, One Piece and many other games. From yesterday's release to 1988 Carddass. All for free.</p>
           <div class="lp-ctas">
-            <a class="cta" href="hub" data-i18n="home.lp.cta">Começar agora, é grátis</a>
-            <a class="cta secondary-cta" href="login" data-i18n="home.lp.ctaLogin">Já tenho conta</a>
+            <a class="cta" href="hub" data-i18n="home.lp.cta">Start now, it's free</a>
+            <a class="cta secondary-cta" href="login" data-i18n="home.lp.ctaLogin">I have an account</a>
           </div>
-          <p class="lp-hero-note" data-i18n="home.lp.note">Sem cartão, sem plano "pro", sem limite de cartas. Exporte seus dados quando quiser.</p>
+          <p class="lp-hero-note" data-i18n="home.lp.note">No credit card, no "pro" plan, no card limit. Export your data anytime.</p>
         </div>
         <!-- CELULAR (2026-10-06, pedido do Fernando: "igual à home do
              Collectr"): no lugar da vitrine solta, um celular desenhado com a
@@ -189,21 +184,21 @@
           <div class="lp-cel lp-cel-frente">
             <div class="lp-cel-tela">
               <div class="lp-cel-status" aria-hidden="true"><span>9:41</span><i class="lp-cel-ilha"></i><span class="lp-cel-icones"><svg viewBox="0 0 34 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="21" y="1.5" width="11" height="9" rx="2.5" fill="none" stroke="currentColor"/><rect x="23" y="3.5" width="7" height="5" rx="1"/></svg></span></div>
-              <div class="lp-cel-topo" aria-hidden="true"><span data-i18n="nav.portfolio">Portfólio</span><span class="lp-cel-moeda" data-lp-moeda>R$ BRL</span></div>
+              <div class="lp-cel-topo" aria-hidden="true"><span data-i18n="nav.portfolio">Portfolio</span><span class="lp-cel-moeda" data-lp-moeda>$ USD</span></div>
               <div class="lp-cel-valor" aria-hidden="true">
-                <span class="lp-cel-rotulo" data-i18n="portfolio.series.combined">Patrimônio</span>
-                <strong data-lp-valor="12480">R$ 12.480,00</strong>
-                <span class="lp-cel-delta"><span data-lp-delta="504.30" data-lp-delta-pct="4.2">+R$ 504,30 (4,2%)</span> <span data-i18n="portfolio.chart.win.1m">no último mês</span></span>
+                <span class="lp-cel-rotulo" data-i18n="portfolio.series.combined">Net worth</span>
+                <strong data-lp-valor="12480">$ 12,480.00</strong>
+                <span class="lp-cel-delta"><span data-lp-delta="504.30" data-lp-delta-pct="4.2">+$ 504.30 (4.2%)</span> <span data-i18n="portfolio.chart.win.1m">in the last month</span></span>
               </div>
               <svg class="lp-cel-grafico" viewBox="0 0 300 110" preserveAspectRatio="none" aria-hidden="true"><path class="lp-area" d="M0 92 C18 90, 30 84, 46 86 S 74 78, 92 80 S 120 66, 140 68 S 168 58, 186 52 S 214 56, 232 40 S 268 30, 300 14 L300 110 L0 110 Z"/><path class="lp-linha" d="M0 92 C18 90, 30 84, 46 86 S 74 78, 92 80 S 120 66, 140 68 S 168 58, 186 52 S 214 56, 232 40 S 268 30, 300 14"/></svg>
-              <div class="lp-cel-periodos" aria-hidden="true"><span data-i18n="portfolio.range.7d">7D</span><span class="on" data-i18n="portfolio.range.1m">1M</span><span data-i18n="portfolio.range.3m">3M</span><span data-i18n="portfolio.range.6m">6M</span><span data-i18n="portfolio.range.1a">1A</span><span data-i18n="portfolio.range.max">MÁX</span></div>
-              <p class="lp-cel-lista-tit" data-i18n="portfolio.topCards">Cartas mais valiosas</p>
-              <ul class="lp-cel-lista" data-i18n-aria="home.lp.showcaseAria" aria-label="Cartas do catálogo">
-                <li data-game-accent="magic"><a href="/games/magic-the-gathering/limited-edition-alpha/black-lotus-232-295"><img src="https://img.sleevu.app/cards.scryfall.io/normal/front/b/0/b0faa7f2-b547-42c4-a810-839da50dadfe.jpg@300.webp" width="300" height="419" alt="" loading="lazy" decoding="async"><span class="lp-cel-carta"><b>Black Lotus</b><small>Magic · Alpha</small></span><em class="sobe" aria-hidden="true" data-lp-pct="0.8">+0,8%</em></a></li>
-                <li data-game-accent="pokemon"><a href="/games/pokemon/base-set/charizard-4-102"><img src="https://img.sleevu.app/assets.tcgdex.net/en/base/base1/4/high.png@300.webp" width="300" height="419" alt="" loading="lazy" decoding="async"><span class="lp-cel-carta"><b>Charizard</b><small>Pokémon · Base Set</small></span><em class="sobe" aria-hidden="true" data-lp-pct="3.1">+3,1%</em></a></li>
-                <li data-game-accent="ygo"><a href="/games/yu-gi-oh/legend-of-blue-eyes-white-dragon-worldwide-english/blue-eyes-white-dragon-lob-en001"><img src="https://img.sleevu.app/tcgplayer-cdn.tcgplayer.com/product/476160_in_1000x1000.jpg@300.webp" width="300" height="419" alt="" loading="lazy" decoding="async"><span class="lp-cel-carta"><b>Blue-Eyes White Dragon</b><small>Yu-Gi-Oh! · LOB</small></span><em class="desce" aria-hidden="true" data-lp-pct="-1.2">−1,2%</em></a></li>
-                <li data-game-accent="lorcana"><a href="/games/disney-lorcana/the-first-chapter/elsa-spirit-of-winter-207-216"><img src="https://img.sleevu.app/cards.lorcast.io/card/digital/large/crd_cbc18e77d7ec4d50bf19650a9a559686.avif@300.webp" width="300" height="419" alt="" loading="lazy" decoding="async"><span class="lp-cel-carta"><b>Elsa</b><small>Lorcana · Enchanted</small></span><em class="sobe" aria-hidden="true" data-lp-pct="2.4">+2,4%</em></a></li>
-                <li data-game-accent="naruto"><a href="/games/naruto-card-game-2002/nrt-promo/naruto-uzumaki-foil-pr-1-r-jp"><img src="assets/cards/naruto/nrt-PRN-001R-v2.webp" width="300" height="419" alt="" loading="lazy" decoding="async"><span class="lp-cel-carta"><b>Naruto Uzumaki</b><small>Naruto · 2002</small></span><em class="sobe" aria-hidden="true" data-lp-pct="5.0">+5,0%</em></a></li>
+              <div class="lp-cel-periodos" aria-hidden="true"><span data-i18n="portfolio.range.7d">7D</span><span class="on" data-i18n="portfolio.range.1m">1M</span><span data-i18n="portfolio.range.3m">3M</span><span data-i18n="portfolio.range.6m">6M</span><span data-i18n="portfolio.range.1a">1Y</span><span data-i18n="portfolio.range.max">MAX</span></div>
+              <p class="lp-cel-lista-tit" data-i18n="portfolio.topCards">Most valuable cards</p>
+              <ul class="lp-cel-lista" data-i18n-aria="home.lp.showcaseAria" aria-label="Cards from the catalog">
+                <li data-game-accent="magic"><a href="/games/magic-the-gathering/limited-edition-alpha/black-lotus-232-295"><img src="https://img.sleevu.app/cards.scryfall.io/normal/front/b/0/b0faa7f2-b547-42c4-a810-839da50dadfe.jpg@300.webp" width="300" height="419" alt="" loading="lazy" decoding="async"><span class="lp-cel-carta"><b>Black Lotus</b><small>Magic · Alpha</small></span><em class="sobe" aria-hidden="true" data-lp-pct="0.8">+0.8%</em></a></li>
+                <li data-game-accent="pokemon"><a href="/games/pokemon/base-set/charizard-4-102"><img src="https://img.sleevu.app/assets.tcgdex.net/en/base/base1/4/high.png@300.webp" width="300" height="419" alt="" loading="lazy" decoding="async"><span class="lp-cel-carta"><b>Charizard</b><small>Pokémon · Base Set</small></span><em class="sobe" aria-hidden="true" data-lp-pct="3.1">+3.1%</em></a></li>
+                <li data-game-accent="ygo"><a href="/games/yu-gi-oh/legend-of-blue-eyes-white-dragon-worldwide-english/blue-eyes-white-dragon-lob-en001"><img src="https://img.sleevu.app/tcgplayer-cdn.tcgplayer.com/product/476160_in_1000x1000.jpg@300.webp" width="300" height="419" alt="" loading="lazy" decoding="async"><span class="lp-cel-carta"><b>Blue-Eyes White Dragon</b><small>Yu-Gi-Oh! · LOB</small></span><em class="desce" aria-hidden="true" data-lp-pct="-1.2">−1.2%</em></a></li>
+                <li data-game-accent="lorcana"><a href="/games/disney-lorcana/the-first-chapter/elsa-spirit-of-winter-207-216"><img src="https://img.sleevu.app/cards.lorcast.io/card/digital/large/crd_cbc18e77d7ec4d50bf19650a9a559686.avif@300.webp" width="300" height="419" alt="" loading="lazy" decoding="async"><span class="lp-cel-carta"><b>Elsa</b><small>Lorcana · Enchanted</small></span><em class="sobe" aria-hidden="true" data-lp-pct="2.4">+2.4%</em></a></li>
+                <li data-game-accent="naruto"><a href="/games/naruto-card-game-2002/nrt-promo/naruto-uzumaki-foil-pr-1-r-jp"><img src="assets/cards/naruto/nrt-PRN-001R-v2.webp" width="300" height="419" alt="" loading="lazy" decoding="async"><span class="lp-cel-carta"><b>Naruto Uzumaki</b><small>Naruto · 2002</small></span><em class="sobe" aria-hidden="true" data-lp-pct="5.0">+5.0%</em></a></li>
               </ul>
             </div>
           </div>
@@ -215,13 +210,13 @@
           <div class="lp-flut lp-flut-alerta" aria-hidden="true">
             <span class="lp-drop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>18%</span>
             <span class="lp-drop-name">Charizard ex 199/165</span>
-            <span class="lp-drop-tag" data-i18n="home.lp.mockAlert">alerta de queda</span>
+            <span class="lp-drop-tag" data-i18n="home.lp.mockAlert">price-drop alert</span>
           </div>
         </div>
       </section>
 
       <!-- NÚMEROS -->
-      <section class="lp-stats" data-i18n-aria="aria.sleevuNumbers" aria-label="Sleevu em números">
+      <section class="lp-stats" data-i18n-aria="aria.sleevuNumbers" aria-label="Sleevu in numbers">
         <!-- Números REAIS do catálogo (recontados em 2026-08-03: 235.993
              cartas e 2.236 sets somando os manifests dos 12 jogos; o mais
              antigo é o Pokémon japonês de 1996). Em 2026-08-07 entrou o Union
@@ -236,10 +231,10 @@
              lint-catalog + manifest do Pokémon em produção — e mude também o
              og-image (scripts/og/og-image.html) e o KIT_CATALOGO do kit de
              parceiros (src/admin.js); o tests/admin-charts.test.mjs cobra. -->
-        <div class="lp-stat"><strong>440.000+</strong><span data-i18n="home.lp.statCards">cartas catalogadas</span></div>
-        <div class="lp-stat"><strong>51</strong><span data-i18n="home.lp.statGames">jogos — modernos e vintage</span></div>
-        <div class="lp-stat"><strong>4.200+</strong><span data-i18n="home.lp.statSets">sets, de 1988 a hoje</span></div>
-        <div class="lp-stat"><strong>R$ · $ · €</strong><span data-i18n="home.lp.statPrices">preços BR, EUA e Europa</span></div>
+        <div class="lp-stat"><strong>440,000+</strong><span data-i18n="home.lp.statCards">cards cataloged</span></div>
+        <div class="lp-stat"><strong>51</strong><span data-i18n="home.lp.statGames">games — modern and vintage</span></div>
+        <div class="lp-stat"><strong>4,200+</strong><span data-i18n="home.lp.statSets">sets, from 1988 to today</span></div>
+        <div class="lp-stat"><strong>R$ · $ · €</strong><span data-i18n="home.lp.statPrices">BR, US and EU prices</span></div>
       </section>
 
       <!-- JOGOS: vitrine de logos, não o catálogo inteiro. Eram os 27 modernos
@@ -251,8 +246,8 @@
            entrar entre os 7 primeiros. -->
       <section class="lp-secao lp-jogos">
         <div class="lp-cab">
-          <h2 data-i18n="home.lp.gamesTitle">Um app, todos os seus jogos</h2>
-          <p data-i18n="home.lp.gamesLead">Do lançamento da semana aos clássicos japoneses dos anos 80 e 90. Escolha um jogo pra ver os sets.</p>
+          <h2 data-i18n="home.lp.gamesTitle">One app, all your games</h2>
+          <p data-i18n="home.lp.gamesLead">From this week's release to Japanese classics from the 80s and 90s. Pick a game to see its sets.</p>
         </div>
         <ul class="lp-logos">
           <li data-game-accent="pokemon"><a href="/games/pokemon"><img src="assets/games/game_pokemon.webp" alt="Pokémon TCG" loading="lazy" decoding="async"></a></li>
@@ -262,7 +257,7 @@
           <li data-game-accent="gundam"><a href="/games/gundam-card-game"><img src="assets/games/game_gundam-v2.webp" alt="Gundam Card Game" loading="lazy" decoding="async"></a></li>
           <li data-game-accent="riftbound"><a href="/games/riftbound"><img src="assets/games/game_riftbound-v2.webp" alt="Riftbound" loading="lazy" decoding="async"></a></li>
           <li data-game-accent="ygo"><a href="/games/yu-gi-oh"><img src="assets/games/game_ygo-v2.webp" alt="Yu-Gi-Oh!" loading="lazy" decoding="async"></a></li>
-          <li class="lp-logo-mais"><a href="hub"><span data-i18n="home.lp.gamesMore">Ver outros</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></li>
+          <li class="lp-logo-mais"><a href="hub"><span data-i18n="home.lp.gamesMore">See others</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></li>
         </ul>
         <!-- Vintage: 5 por fileira desde 2026-11-20 (pedido do Fernando): a
              cápsula menor assenta melhor os logos antigos e deixa o destaque
@@ -281,9 +276,9 @@
           <li data-game-accent="wow"><a href="/games/world-of-warcraft-tcg"><img src="assets/games/game_wow.webp" alt="World of Warcraft Trading Card Game" loading="lazy" decoding="async"></a><span class="lp-logo-ano">2006–2013</span></li>
           <li data-game-accent="harrypotter"><a href="/games/harry-potter-tcg"><img src="assets/games/game_harrypotter.webp" alt="Harry Potter Trading Card Game" loading="lazy" decoding="async"></a><span class="lp-logo-ano">2001–2002</span></li>
           <li data-game-accent="lotr"><a href="/games/lord-of-the-rings-tcg"><img src="assets/games/game_lotr-v2.webp" alt="The Lord of the Rings TCG" loading="lazy" decoding="async"></a><span class="lp-logo-ano">2001–2007</span></li>
-          <li class="lp-logo-mais"><a href="vintage"><span data-i18n="home.lp.gamesMore">Ver outros</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></li>
+          <li class="lp-logo-mais"><a href="vintage"><span data-i18n="home.lp.gamesMore">See others</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></li>
         </ul>
-        <p class="lp-jogos-foot" data-i18n="hub.moreSoon">Mais jogos em breve</p>
+        <p class="lp-jogos-foot" data-i18n="hub.moreSoon">More games soon</p>
       </section>
 
       <!-- COMO FUNCIONA: as chaves home.how/home.step* já existiam nos três
@@ -292,7 +287,7 @@
            aria-hidden (o texto do passo já diz tudo). -->
       <section class="lp-secao lp-passos">
         <div class="lp-cab">
-          <h2 data-i18n="home.how.title">Como funciona</h2>
+          <h2 data-i18n="home.how.title">How it works</h2>
         </div>
         <ol class="lp-passos-lista">
           <li class="lp-passo">
@@ -300,8 +295,8 @@
               <span class="lp-pm-campo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Charizard<i class="lp-pm-cursor"></i></span>
               <span class="lp-pm-filtros"><span class="on">Base Set</span><span>4/102</span><span>Mitsuhiro Arita</span><span>Rare Holo</span></span>
             </div>
-            <h3 data-i18n="home.step1.title">Explore</h3>
-            <p data-i18n="home.step1.body">Busque por nome, número, set, artista ou raridade.</p>
+            <h3 data-i18n="home.step1.title">Browse</h3>
+            <p data-i18n="home.step1.body">Search by name, number, set, artist or rarity.</p>
           </li>
           <li class="lp-passo">
             <div class="lp-pm lp-pm-marca" aria-hidden="true">
@@ -312,8 +307,8 @@
                 <span class="lp-pm-cond">NM</span>
               </span>
             </div>
-            <h3 data-i18n="home.step2.title">Marque</h3>
-            <p data-i18n="home.step2.body">Registre cada variante que você tem, com a quantidade exata.</p>
+            <h3 data-i18n="home.step2.title">Track</h3>
+            <p data-i18n="home.step2.body">Log every variant you own, with exact quantities.</p>
           </li>
           <li class="lp-passo">
             <div class="lp-pm lp-pm-set" aria-hidden="true">
@@ -328,7 +323,7 @@
               </span>
             </div>
             <h3 data-i18n="home.step3.title">Complete</h3>
-            <p data-i18n="home.step3.body">Acompanhe o progresso por set e por artista.</p>
+            <p data-i18n="home.step3.body">Track progress per set and per artist.</p>
           </li>
         </ol>
       </section>
@@ -342,17 +337,17 @@
            Charizard baixava duas vezes (a vitrine já traz o do espelho). -->
       <section class="lp-secao lp-features">
         <div class="lp-cab">
-          <h2 data-i18n="home.lp.featTitle">Feito por colecionador, pra colecionador</h2>
+          <h2 data-i18n="home.lp.featTitle">Built by a collector, for collectors</h2>
         </div>
         <div class="lp-grid">
 
           <article class="lp-card lp-card-wide">
             <div class="lp-mock lp-mock-chart" aria-hidden="true">
-              <div class="lp-mock-chart-row"><span data-i18n="home.lp.mockNetworth">patrimônio</span><strong data-lp-valor="12480" data-lp-casas="0">R$ 12.480</strong><em data-i18n="home.lp.mockDelta">+4,2% na semana</em></div>
+              <div class="lp-mock-chart-row"><span data-i18n="home.lp.mockNetworth">net worth</span><strong data-lp-valor="12480" data-lp-casas="0">$ 12,480</strong><em data-i18n="home.lp.mockDelta">+4.2% this week</em></div>
               <svg viewBox="0 0 320 96" preserveAspectRatio="none"><path class="lp-grade" d="M0 24H320M0 48H320M0 72H320"/><path d="M0 78 C30 74, 48 62, 76 64 S 128 52, 156 46 S 208 40, 236 30 S 292 18, 320 12 L320 96 L0 96 Z" class="lp-area"/><path d="M0 78 C30 74, 48 62, 76 64 S 128 52, 156 46 S 208 40, 236 30 S 292 18, 320 12" class="lp-linha"/></svg>
             </div>
-            <h3 data-i18n="home.lp.f1">Portfólio de verdade</h3>
-            <p data-i18n="home.lp.f1d">Valor da coleção no tempo, custo médio, lucro em vendas e maiores altas da semana — como uma corretora, só que de cartas.</p>
+            <h3 data-i18n="home.lp.f1">A real portfolio</h3>
+            <p data-i18n="home.lp.f1d">Collection value over time, average cost, sale profits and the week's top movers — like a brokerage, but for cards.</p>
           </article>
 
           <article class="lp-card lp-card-wide">
@@ -364,18 +359,18 @@
               <img src="https://img.sleevu.app/assets.tcgdex.net/en/base/base1/9/high.png@300.webp" alt="" loading="lazy">
               <img src="https://img.sleevu.app/assets.tcgdex.net/en/base/base1/16/high.png@300.webp" alt="" loading="lazy">
             </div>
-            <h3 data-i18n="home.lp.f2">Binders visuais</h3>
-            <p data-i18n="home.lp.f2d">Monte fichários página a página, com fotos das suas cartas físicas e link de compartilhamento.</p>
+            <h3 data-i18n="home.lp.f2">Visual binders</h3>
+            <p data-i18n="home.lp.f2d">Build binders page by page, with photos of your physical cards and a share link.</p>
           </article>
 
           <article class="lp-card">
             <div class="lp-mock lp-mock-alert" aria-hidden="true">
               <span class="lp-drop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>18%</span>
               <span class="lp-drop-name">Charizard ex 199/165</span>
-              <span class="lp-drop-tag" data-i18n="home.lp.mockAlert">alerta de queda</span>
+              <span class="lp-drop-tag" data-i18n="home.lp.mockAlert">price-drop alert</span>
             </div>
-            <h3 data-i18n="home.lp.f3">Wishlist que avisa</h3>
-            <p data-i18n="home.lp.f3d">Marque o que falta e receba notificação quando o preço de mercado cair — antes de todo mundo.</p>
+            <h3 data-i18n="home.lp.f3">A wishlist that pings you</h3>
+            <p data-i18n="home.lp.f3d">Mark what you're missing and get notified when the market price drops — before everyone else.</p>
           </article>
 
           <article class="lp-card">
@@ -385,18 +380,18 @@
                 <img src="https://img.sleevu.app/assets.tcgdex.net/en/base/base1/4/high.png@300.webp" alt="" loading="lazy">
               </span>
             </div>
-            <h3 data-i18n="home.lp.f4">Graded e slabs</h3>
-            <p data-i18n="home.lp.f4d">PSA, BGS, CGC — registre nota, certificado e valor de mercado das suas cartas graduadas.</p>
+            <h3 data-i18n="home.lp.f4">Graded &amp; slabs</h3>
+            <p data-i18n="home.lp.f4d">PSA, BGS, CGC — track grade, cert number and market value of your graded cards.</p>
           </article>
 
           <article class="lp-card">
             <div class="lp-mock lp-mock-sync" aria-hidden="true">
-              <span class="lp-sync-dev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg><span data-i18n="home.lp.mockPhone">celular</span></span>
+              <span class="lp-sync-dev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg><span data-i18n="home.lp.mockPhone">phone</span></span>
               <svg class="lp-sync-arrows" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h15l-4-4M20 15H5l4 4"/></svg>
-              <span class="lp-sync-dev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4.5" width="16" height="11" rx="1"/><path d="M2 19.5h20"/></svg><span data-i18n="home.lp.mockDesktop">computador</span></span>
+              <span class="lp-sync-dev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4.5" width="16" height="11" rx="1"/><path d="M2 19.5h20"/></svg><span data-i18n="home.lp.mockDesktop">desktop</span></span>
             </div>
-            <h3 data-i18n="home.lp.f5">Seus dados são seus</h3>
-            <p data-i18n="home.lp.f5d">Sincronização na nuvem grátis entre aparelhos, funciona offline como app instalável, e exporta tudo em JSON/CSV a qualquer momento.</p>
+            <h3 data-i18n="home.lp.f5">Your data is yours</h3>
+            <p data-i18n="home.lp.f5d">Free cloud sync across devices, works offline as an installable app, and exports everything to JSON/CSV anytime.</p>
           </article>
 
         </div>
@@ -411,9 +406,9 @@
       <section class="lp-secao lp-precos">
         <div class="lp-precos-texto">
           <div class="lp-cab">
-            <h2 data-i18n="home.sources.title">Preços de marketplaces de verdade</h2>
+            <h2 data-i18n="home.sources.title">Prices from real marketplaces</h2>
           </div>
-          <p class="lp-precos-lead" data-i18n-html="home.sources.lead">Os valores vêm direto das maiores fontes do mercado — nada inventado. E em <strong>cada carta</strong> você encontra os links das lojas pra comparar e comprar no melhor lugar.</p>
+          <p class="lp-precos-lead" data-i18n-html="home.sources.lead">Values come straight from the market's biggest sources — nothing made up. And on <strong>every card</strong> you get store links to compare and buy at the best place.</p>
           <ul class="lp-sources-row">
             <li><a href="https://www.tcgplayer.com" target="_blank" rel="noopener">TCGplayer</a></li>
             <li><a href="https://www.cardmarket.com" target="_blank" rel="noopener">Cardmarket</a></li>
@@ -425,16 +420,16 @@
           </ul>
         </div>
         <div class="lp-precos-lojas">
-          <h3 data-i18n="home.lp.shopsTitle">Link direto das cartas para as principais marketplaces</h3>
+          <h3 data-i18n="home.lp.shopsTitle">Direct links from every card to the top marketplaces</h3>
           <ul class="lp-shops-caps">
-            <li><span class="lp-shop-box"><img class="lp-shop-logo" src="assets/shops/shop_ligamagic.webp" alt="LigaMagic" loading="lazy" decoding="async"><span class="lp-shop-text">LigaMagic</span><span class="lp-shop-note" data-i18n="home.lp.shopAllGames">todos os jogos</span></span></li>
+            <li><span class="lp-shop-box"><img class="lp-shop-logo" src="assets/shops/shop_ligamagic.webp" alt="LigaMagic" loading="lazy" decoding="async"><span class="lp-shop-text">LigaMagic</span><span class="lp-shop-note" data-i18n="home.lp.shopAllGames">all games</span></span></li>
             <li><span class="lp-shop-box"><span class="lp-shop-text">MYP</span></span></li>
             <li><span class="lp-shop-box"><img class="lp-shop-logo" src="assets/shops/shop_ebay.webp" alt="eBay" loading="lazy" decoding="async"><span class="lp-shop-text">eBay</span></span></li>
             <li><span class="lp-shop-box"><span class="lp-shop-text">TCGplayer</span></span></li>
             <li><span class="lp-shop-box"><span class="lp-shop-text">PriceCharting</span></span></li>
           </ul>
         </div>
-        <p class="lp-precos-foot" data-i18n="home.sources.foot">Catálogo e imagens: TCGdex (Pokémon) · Lorcast (Lorcana) · Scryfall (Magic) · TCGCSV (One Piece, Yu-Gi-Oh!, Digimon e mais) · PokéAPI. Preços de mercado: PokemonPriceTracker, TCGplayer e Cardmarket. Câmbio do dia: AwesomeAPI.</p>
+        <p class="lp-precos-foot" data-i18n="home.sources.foot">Catalog &amp; images: TCGdex (Pokémon) · Lorcast (Lorcana) · Scryfall (Magic) · TCGCSV (One Piece, Yu-Gi-Oh!, Digimon and more) · PokéAPI. Market prices: PokemonPriceTracker, TCGplayer and Cardmarket. Daily FX: AwesomeAPI.</p>
       </section>
 
       <!-- APOIO: ajuda voluntária, sem nada em troca (o "30 dias sem anúncio"
@@ -442,25 +437,25 @@
            anúncio). O #apoiar fica pra quem quiser linkar direto. -->
       <section class="lp-secao lp-apoio" id="apoiar">
         <div class="lp-apoio-texto">
-          <h2 data-i18n="home.support.title">Gostou? Me paga uma coxinha</h2>
-          <p class="lp-apoio-body" data-i18n="home.support.body">Esse projeto é mantido por uma pessoa só, nas horas livres. Se ele te ajudou, uma coxinha ajuda a manter o site no ar e a continuar melhorando. Apoiar é 100% opcional. O app é e vai continuar grátis.</p>
+          <h2 data-i18n="home.support.title">Like it? Buy me a coffee ☕</h2>
+          <p class="lp-apoio-body" data-i18n="home.support.body">This project is maintained by one person, in spare time. If it helped you, a coffee helps keep the site online and improving. Supporting is 100% optional. The app is and will stay free.</p>
         </div>
         <div class="lp-apoio-acoes">
           <!-- Chave Pix ALEATÓRIA (formato UUID). É pública por natureza: serve
                pra receber, não dá acesso a nada — por isso vive no HTML, e o
                botão só a copia pra área de transferência. -->
-          <button type="button" id="pixButton" class="cta" data-pix="cbac5cce-4c48-4553-ae90-40bea883cd2f" data-i18n="home.support.pix">Copiar chave Pix</button>
-          <a class="cta secondary-cta" id="kofiButton" href="https://ko-fi.com/fernandopepe" target="_blank" rel="noopener" data-i18n="home.support.kofi">Ko-fi · apoio internacional</a>
-          <p class="lp-apoio-nota" data-i18n="home.support.note">Prefere ajudar de graça? Compartilhar com quem coleciona já faz diferença.</p>
+          <button type="button" id="pixButton" class="cta" data-pix="cbac5cce-4c48-4553-ae90-40bea883cd2f" data-i18n="home.support.pix">Copy Pix key</button>
+          <a class="cta secondary-cta" id="kofiButton" href="https://ko-fi.com/fernandopepe" target="_blank" rel="noopener" data-i18n="home.support.kofi">Ko-fi · international coffee</a>
+          <p class="lp-apoio-nota" data-i18n="home.support.note">Rather help for free? Sharing with fellow collectors already goes a long way.</p>
         </div>
       </section>
 
       <!-- CTA FINAL -->
       <section class="lp-final">
-        <h2 data-i18n="home.lp.finalTitle">Sua coleção merece mais que uma planilha.</h2>
+        <h2 data-i18n="home.lp.finalTitle">Your collection deserves more than a spreadsheet.</h2>
         <div class="lp-ctas">
-          <a class="cta" href="hub" data-i18n="home.lp.finalCta">Criar minha coleção grátis</a>
-          <a class="cta secondary-cta" href="login" data-i18n="home.lp.ctaLogin">Já tenho conta</a>
+          <a class="cta" href="hub" data-i18n="home.lp.finalCta">Create my free collection</a>
+          <a class="cta secondary-cta" href="login" data-i18n="home.lp.ctaLogin">I have an account</a>
         </div>
       </section>
 

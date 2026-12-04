@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title data-i18n="title.troca">Analisador de troca de cartas: a troca está justa? - Sleevu</title>
-    <meta name="description" content="Some os dois lados de uma troca de cartas, com condição e quantidade, e veja se ela está equilibrada.">
+    <title data-i18n="title.troca">Card trade analyzer: is the trade fair? - Sleevu</title>
+    <meta name="description" content="Add up both sides of a card trade, with condition and quantity, and see whether it's balanced.">
     <!-- PÚBLICA e indexável desde 2026-10-27, como o Guia de condição e o
          Centering Tool: a análise não lê nada da conta (a busca é da borda, a
          cotação é a do catálogo e o histórico fica neste navegador), então o
@@ -14,14 +14,14 @@
     <meta property="og:site_name" content="Sleevu">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://sleevu.app/troca">
-    <meta property="og:title" content="Analisador de troca de cartas: a troca está justa?">
-    <meta property="og:description" content="Some os dois lados de uma troca de cartas, com condição e quantidade, e veja se ela está equilibrada pela cotação de mercado.">
+    <meta property="og:title" content="Card trade analyzer: is the trade fair?">
+    <meta property="og:description" content="Add up both sides of a card trade, with condition and quantity, and see whether it's balanced at market prices.">
     <meta property="og:image" content="https://sleevu.app/og-image.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Analisador de troca de cartas: a troca está justa?">
-    <meta name="twitter:description" content="Some os dois lados de uma troca de cartas, com condição e quantidade, e veja se ela está equilibrada pela cotação de mercado.">
+    <meta name="twitter:title" content="Card trade analyzer: is the trade fair?">
+    <meta name="twitter:description" content="Add up both sides of a card trade, with condition and quantity, and see whether it's balanced at market prices.">
     <meta name="twitter:image" content="https://sleevu.app/og-image.png">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
@@ -49,7 +49,7 @@
     <header class="app-header">
       <div class="app-header-inner">
         <a class="brand" href="/">Sleevu</a>
-        <nav class="page-nav" data-i18n-aria="aria.pages" aria-label="Páginas" data-active-page="troca"></nav>
+        <nav class="page-nav" data-i18n-aria="aria.pages" aria-label="Pages" data-active-page="troca"></nav>
         <div class="header-actions">
           <select id="languageSwitcher" class="lang-select"></select>
         </div>
@@ -58,25 +58,25 @@
 
     <main>
       <div class="page-head">
-        <h1 data-i18n="trade.title">Analisador de troca</h1>
-        <a href="tools" class="serie-back" data-i18n="trade.back">← Ferramentas</a>
+        <h1 data-i18n="trade.title">Trade analyzer</h1>
+        <a href="tools" class="serie-back" data-i18n="trade.back">← Tools</a>
       </div>
-      <p class="collection-subtitle" data-i18n="trade.subtitle">Some os dois lados de uma troca — com condição e quantidade — e veja se ela está equilibrada. Os valores vêm da cotação de mercado e são editáveis.</p>
+      <p class="collection-subtitle" data-i18n="trade.subtitle">Add up both sides of a trade — with condition and quantity — and see whether it's balanced. Values come from the market quote and are editable.</p>
 
       <section class="trade-panels">
         <div class="trade-panel" data-side="give">
-          <h2 data-i18n="trade.give">Eu dou</h2>
+          <h2 data-i18n="trade.give">I give</h2>
           <div class="trade-search">
-            <input type="search" enterkeyhint="search" id="tradeSearchGive" autocomplete="off" data-i18n-placeholder="trade.searchPh" placeholder="Nome da carta, número…" data-i18n-aria="aria.searchCard" aria-label="Buscar carta">
+            <input type="search" enterkeyhint="search" id="tradeSearchGive" autocomplete="off" data-i18n-placeholder="trade.searchPh" placeholder="Card name, number…" data-i18n-aria="aria.searchCard" aria-label="Search card">
             <div class="trade-results" id="tradeResultsGive" hidden></div>
           </div>
           <div class="trade-items" id="tradeItemsGive"></div>
           <p class="trade-total"><span data-i18n="trade.total">Total</span> <strong id="tradeTotalGive" class="sensitive-value">—</strong></p>
         </div>
         <div class="trade-panel" data-side="get">
-          <h2 data-i18n="trade.get">Eu recebo</h2>
+          <h2 data-i18n="trade.get">I receive</h2>
           <div class="trade-search">
-            <input type="search" enterkeyhint="search" id="tradeSearchGet" autocomplete="off" data-i18n-placeholder="trade.searchPh" placeholder="Nome da carta, número…" data-i18n-aria="aria.searchCard" aria-label="Buscar carta">
+            <input type="search" enterkeyhint="search" id="tradeSearchGet" autocomplete="off" data-i18n-placeholder="trade.searchPh" placeholder="Card name, number…" data-i18n-aria="aria.searchCard" aria-label="Search card">
             <div class="trade-results" id="tradeResultsGet" hidden></div>
           </div>
           <div class="trade-items" id="tradeItemsGet"></div>
@@ -87,13 +87,13 @@
       <section id="tradeVerdict" class="trade-verdict" hidden aria-live="polite"></section>
 
       <div class="trade-actions">
-        <button type="button" id="tradeSave" class="secondary" data-i18n="trade.save" disabled>Salvar análise</button>
-        <button type="button" id="tradeExport" class="secondary" data-i18n="trade.export" disabled>Exportar imagem</button>
-        <button type="button" id="tradeClear" class="secondary" data-i18n="trade.clear" disabled>Limpar</button>
+        <button type="button" id="tradeSave" class="secondary" data-i18n="trade.save" disabled>Save analysis</button>
+        <button type="button" id="tradeExport" class="secondary" data-i18n="trade.export" disabled>Export image</button>
+        <button type="button" id="tradeClear" class="secondary" data-i18n="trade.clear" disabled>Clear</button>
       </div>
 
       <section id="tradeHistory" class="trade-history" hidden>
-        <h2 data-i18n="trade.history">Análises salvas</h2>
+        <h2 data-i18n="trade.history">Saved analyses</h2>
         <p id="tradeBalance" class="trade-balance" hidden></p>
         <div id="tradeHistoryList"></div>
       </section>

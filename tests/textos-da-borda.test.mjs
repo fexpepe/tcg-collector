@@ -29,17 +29,18 @@ test("título da aba: o cliente troca pelo data-titulo-<idioma> da borda, sem p�
   assert.doesNotMatch(dec, /setAttribute\("data-i18n"/);
 });
 
-test("home: os números da faixa seguem o separador do idioma, no cliente, e o HTML segue em pt", () => {
+test("home: os números da faixa seguem o separador do idioma, no cliente, e o HTML segue em inglês", () => {
   const home = ler("src/home.js");
   assert.match(home, /querySelectorAll\("\.lp-stat strong"\)/);
   assert.match(home, /toLocaleString\(locale, \{ useGrouping: "always" \}\)/);
-  // O número que o robô lê continua no HTML, com o ponto de milhar do
-  // português (o admin-charts.test trava o VALOR contra o og-image e o kit).
-  // Aqui só o formato: travar o valor quebrava o teste a cada recontagem
+  // O número que o robô lê continua no HTML, com a vírgula de milhar do
+  // inglês desde o passo 4 da troca de público (2026-12-04; antes, o ponto do
+  // português). O admin-charts.test trava o VALOR contra o og-image e o kit;
+  // aqui só o formato: travar o valor quebrava o teste a cada recontagem
   // (2026-11-25, 300.000+ → 440.000+).
   const html = ler("index.html");
-  assert.match(html, /<strong>\d{1,3}(\.\d{3})+\+<\/strong><span data-i18n="home\.lp\.statCards"/);
-  assert.match(html, /<strong>\d{1,3}(\.\d{3})+\+<\/strong><span data-i18n="home\.lp\.statSets"/);
+  assert.match(html, /<strong>\d{1,3}(,\d{3})+\+<\/strong><span data-i18n="home\.lp\.statCards"/);
+  assert.match(html, /<strong>\d{1,3}(,\d{3})+\+<\/strong><span data-i18n="home\.lp\.statSets"/);
   // O que o Intl devolve pra esses números nos três idiomas (o "always" segura
   // o separador também nos 4 dígitos, onde o es o tiraria).
   const fmt = (loc, n) => n.toLocaleString(loc, { useGrouping: "always" });
@@ -50,8 +51,9 @@ test("home: os números da faixa seguem o separador do idioma, no cliente, e o H
   assert.equal(fmt("es-ES", 4200), "4.200");
   assert.equal(fmt("pt-BR", 4200), "4.200");
   // Só número puro é reescrito, e o "+" fica onde estava (o "49" não ganha um).
-  const re = /^(\d[\d.]*)(\+?)$/;
-  assert.ok(re.test("440.000+") && re.test("4.200+") && re.test("49"));
+  const re = /^(\d[\d.,]*)(\+?)$/;
+  assert.ok(re.test("440,000+") && re.test("4,200+") && re.test("440.000+") && re.test("49"));
+  assert.match(home, /\/\^\(\\d\[\\d\.,\]\*\)\(\\\+\?\)\$\//, "o home.js lê o número nos dois formatos");
   assert.ok(!re.test("R$ · $ · €"));
   assert.equal(re.exec("49")[2], "");
 });

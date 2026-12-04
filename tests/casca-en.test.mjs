@@ -96,7 +96,9 @@ test("as trocas: texto, aria-label, placeholder, title e o {game}", () => {
   const contador = el("p", { id: "resultCount" });
   t.semChave[0][1].element(contador);
   assert.equal(contador.conteudo, "0 results");
-  assert.match(ler("sets.html"), /<p id="resultCount">0 resultados<\/p>/, "o molde supõe o 0 da casca");
+  // Desde o passo 4 (2026-12-04) a casca já nasce com o contador em inglês, e
+  // a troca da borda dá o mesmo texto (fica como rede, se o HTML escorregar).
+  assert.match(ler("sets.html"), /<p id="resultCount">0 results<\/p>/, "o molde supõe o 0 da casca");
 });
 
 test("botão com aria-label e title traduzíveis: o title também tem chave", () => {

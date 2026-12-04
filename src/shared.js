@@ -1419,6 +1419,10 @@
     // Sem escolha: usa o idioma que o theme.js já resolveu do navegador (a
     // detecção mora lá porque precisa rodar antes da 1ª pintura, pro <html lang>
     // nascer certo). Aqui só se reaproveita — uma lógica só, um lugar só.
+    // Sem nada, o português: só acontece se o theme.js não rodou (no site ele
+    // sempre põe o SLEEVU_LANG antes, e é lá que mora o padrão do site, o
+    // inglês desde 2026-12-04). Fica pt porque é o idioma em que a conta de
+    // preço (BRL) e os testes dela rodam este arquivo sozinho.
     const detected = window.SLEEVU_LANG;
     return UI_LANGUAGES.some((entry) => entry.code === detected) ? detected : "pt";
   })();
@@ -4454,7 +4458,7 @@
         const r = await pushAuthedFetch("/rest/v1/push_subs?on_conflict=user_id,endpoint", {
           method: "POST",
           headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
-          body: JSON.stringify({ user_id: s.user.id, endpoint: sub.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, lang: ["pt", "en", "es"].includes(getLanguage()) ? getLanguage() : "pt" })
+          body: JSON.stringify({ user_id: s.user.id, endpoint: sub.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, lang: ["pt", "en", "es"].includes(getLanguage()) ? getLanguage() : "en" })
         });
         return r && r.ok ? "ok" : "error";
       } catch (e) { return "error"; }

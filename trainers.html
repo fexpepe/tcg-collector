@@ -1,22 +1,22 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title data-i18n="title.trainers">Treinadores - Sleevu</title>
-    <meta name="description" content="Cartas de Treinador de Pokémon TCG (Apoiador, Item, Estádio, Ferramenta) agrupadas por nome, com progresso de coleção.">
+    <title data-i18n="title.trainers">Trainers - Sleevu</title>
+    <meta name="description" content="Pokémon TCG Trainer cards (Supporter, Item, Stadium, Tool) grouped by name, with collection progress.">
     <link rel="canonical" href="https://sleevu.app/trainers">
     <meta property="og:site_name" content="Sleevu">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://sleevu.app/trainers">
-    <meta property="og:title" content="Treinadores - Sleevu">
-    <meta property="og:description" content="Cartas de Treinador de Pokémon TCG (Apoiador, Item, Estádio, Ferramenta) agrupadas por nome, com progresso de coleção.">
+    <meta property="og:title" content="Trainers - Sleevu">
+    <meta property="og:description" content="Pokémon TCG Trainer cards (Supporter, Item, Stadium, Tool) grouped by name, with collection progress.">
     <meta property="og:image" content="https://sleevu.app/og-image.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Treinadores - Sleevu">
-    <meta name="twitter:description" content="Cartas de Treinador de Pokémon TCG (Apoiador, Item, Estádio, Ferramenta) agrupadas por nome, com progresso de coleção.">
+    <meta name="twitter:title" content="Trainers - Sleevu">
+    <meta name="twitter:description" content="Pokémon TCG Trainer cards (Supporter, Item, Stadium, Tool) grouped by name, with collection progress.">
     <meta name="twitter:image" content="https://sleevu.app/og-image.png">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
@@ -53,7 +53,7 @@
     <header class="app-header">
       <div class="app-header-inner">
         <a class="brand" href="/">Sleevu</a>
-        <nav class="page-nav" data-i18n-aria="aria.pages" aria-label="Páginas" data-active-page="trainers"></nav>
+        <nav class="page-nav" data-i18n-aria="aria.pages" aria-label="Pages" data-active-page="trainers"></nav>
         <div class="header-actions">
           <select id="languageSwitcher" class="lang-select"></select>
         </div>
@@ -67,8 +67,8 @@
       <div class="page-head page-head-bar page-head-stack page-head-explore">
         <div class="page-head-bar-text">
           <!-- Trilha "Jogos › <jogo>" (desktop): o 1º nível vem daqui, o resto o shared.js monta. -->
-          <nav class="crumbs" data-i18n-aria="aria.breadcrumb" aria-label="Você está em"><a href="hub" data-i18n="nav.games">Jogos</a></nav>
-          <h1><span class="h1-jogo" hidden></span> <span class="h1-titulo" data-i18n="nav.trainers">Treinadores</span></h1>
+          <nav class="crumbs" data-i18n-aria="aria.breadcrumb" aria-label="Breadcrumb"><a href="hub" data-i18n="nav.games">Games</a></nav>
+          <h1><span class="h1-jogo" hidden></span> <span class="h1-titulo" data-i18n="nav.trainers">Trainers</span></h1>
         </div>
         <!-- Preenchido por buildExploreSubnav (shared.js). Vem VAZIO e com a
              altura reservada no CSS pra pagina nao pular quando os chips
@@ -76,28 +76,28 @@
              Mora DENTRO da faixa: topo de UMA fileira so (titulo · abas ·
              busca). Vem ANTES da busca no HTML porque vem antes dela na tela —
              o TAB anda na ordem que o olho le. -->
-        <nav class="explore-subnav chip-filter" data-placeholder data-i18n-aria="nav.explore" aria-label="Explorar"></nav>
-        <label class="page-search-label" for="searchInput" data-i18n="search.title">Procurar:</label>
+        <nav class="explore-subnav chip-filter" data-placeholder data-i18n-aria="nav.explore" aria-label="Explore"></nav>
+        <label class="page-search-label" for="searchInput" data-i18n="search.title">Search:</label>
         <section class="page-search">
         <svg class="page-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.5" y2="16.5"/></svg>
-        <input id="searchInput" type="search" enterkeyhint="search" data-i18n-placeholder="search.placeholder.trainers" placeholder="Treinador, set, número...">
+        <input id="searchInput" type="search" enterkeyhint="search" data-i18n-placeholder="search.placeholder.trainers" placeholder="Trainer, set, number...">
         </section>
       </div>
 
-      <div id="setRegionChips" class="chip-filter master-filter" role="group" data-i18n-aria="aria.cardOrigin" aria-label="Origem das cartas">
-        <button type="button" class="chip" data-lang-region="english" aria-pressed="true" data-i18n="setRegion.english">Inglês</button>
-        <button type="button" class="chip" data-lang-region="portuguese" aria-pressed="false" data-i18n="setRegion.portuguese">Português</button>
-        <button type="button" class="chip" data-lang-region="japanese" aria-pressed="false" data-i18n="setRegion.japanese">Japonês</button>
-        <button type="button" class="chip" data-lang-region="chinese" aria-pressed="false" data-i18n="setRegion.chinese">Chinês</button>
+      <div id="setRegionChips" class="chip-filter master-filter" role="group" data-i18n-aria="aria.cardOrigin" aria-label="Card origin">
+        <button type="button" class="chip" data-lang-region="english" aria-pressed="true" data-i18n="setRegion.english">English</button>
+        <button type="button" class="chip" data-lang-region="portuguese" aria-pressed="false" data-i18n="setRegion.portuguese">Portuguese</button>
+        <button type="button" class="chip" data-lang-region="japanese" aria-pressed="false" data-i18n="setRegion.japanese">Japanese</button>
+        <button type="button" class="chip" data-lang-region="chinese" aria-pressed="false" data-i18n="setRegion.chinese">Chinese</button>
       </div>
 
       <!-- Resumo, Ordenar e eras (2026-10-17): quem desenha é o src/entidades.js. O
            #resultCount fica porque o app.js escreve nele, mas escondido: o
            resumo já diz quantos Treinadores a lista tem. -->
-      <section id="entTopo" class="ent-topo" data-i18n-aria="ent.summaryAria" aria-label="Resumo e ordem">
+      <section id="entTopo" class="ent-topo" data-i18n-aria="ent.summaryAria" aria-label="Summary and sort">
         <p id="entResumo" class="ent-resumo"></p>
-        <div id="entOrdem" class="ent-ordem" role="group" data-i18n-aria="ent.sort" aria-label="Ordenar"></div>
-        <div id="entEras" class="ent-eras" role="group" data-i18n-aria="ent.erasAria" aria-label="Era de estreia" hidden></div>
+        <div id="entOrdem" class="ent-ordem" role="group" data-i18n-aria="ent.sort" aria-label="Sort"></div>
+        <div id="entEras" class="ent-eras" role="group" data-i18n-aria="ent.erasAria" aria-label="Debut era" hidden></div>
         <p id="resultCount" hidden></p>
       </section>
 

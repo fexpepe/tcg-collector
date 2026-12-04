@@ -1,22 +1,22 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title data-i18n="title.binders">Binders - Sleevu</title>
-    <meta name="description" content="Monte fichários visuais 2×2, 3×3, 4×4 e 5×5 das suas cartas de Pokémon TCG, organize por páginas e exporte como imagem ou PDF.">
+    <meta name="description" content="Build visual 2×2, 3×3, 4×4 and 5×5 binders of your Pokémon TCG cards, organize them by page and export them as an image or PDF.">
     <link rel="canonical" href="https://sleevu.app/binders">
     <meta property="og:site_name" content="Sleevu">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://sleevu.app/binders">
     <meta property="og:title" content="Binders - Sleevu">
-    <meta property="og:description" content="Monte fichários visuais 2×2, 3×3, 4×4 e 5×5 das suas cartas de Pokémon TCG, organize por páginas e exporte como imagem ou PDF.">
+    <meta property="og:description" content="Build visual 2×2, 3×3, 4×4 and 5×5 binders of your Pokémon TCG cards, organize them by page and export them as an image or PDF.">
     <meta property="og:image" content="https://sleevu.app/og-image.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Binders - Sleevu">
-    <meta name="twitter:description" content="Monte fichários visuais 2×2, 3×3, 4×4 e 5×5 das suas cartas de Pokémon TCG, organize por páginas e exporte como imagem ou PDF.">
+    <meta name="twitter:description" content="Build visual 2×2, 3×3, 4×4 and 5×5 binders of your Pokémon TCG cards, organize them by page and export them as an image or PDF.">
     <meta name="twitter:image" content="https://sleevu.app/og-image.png">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
@@ -53,7 +53,7 @@
     <header class="app-header">
       <div class="app-header-inner">
         <a class="brand" href="/">Sleevu</a>
-        <nav class="page-nav" data-i18n-aria="aria.pages" aria-label="Páginas" data-active-page="binders"></nav>
+        <nav class="page-nav" data-i18n-aria="aria.pages" aria-label="Pages" data-active-page="binders"></nav>
         <div class="header-actions">
           <select id="languageSwitcher" class="lang-select"></select>
         </div>
@@ -69,7 +69,7 @@
         <div class="page-head dash-head">
           <div>
             <h1 data-i18n="binders.heading">Binders</h1>
-            <p class="page-head-sub" data-i18n="binders.subtitle">Monte fichários visuais das suas cartas, organize em páginas e exporte como imagem ou PDF.</p>
+            <p class="page-head-sub" data-i18n="binders.subtitle">Build visual binders of your cards, organize them in pages and export as image or PDF.</p>
           </div>
           <a href="dashboard" class="serie-back" data-i18n="nav.backDashboard">← Hub</a>
         </div>
@@ -78,32 +78,32 @@
              quando já há binders — ele ocupava meia tela no celular à toa);
              Visualização e Ordenar na ponta direita. -->
         <div class="binder-gallery-controls">
-          <button type="button" id="binderNewToggle" class="cta binder-new-toggle" aria-expanded="false" aria-controls="binderCreatePanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span data-i18n="binders.new">Novo binder</span></button>
+          <button type="button" id="binderNewToggle" class="cta binder-new-toggle" aria-expanded="false" aria-controls="binderCreatePanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span data-i18n="binders.new">New binder</span></button>
           <div class="binder-gallery-tools">
-            <div class="view-toggle binder-view-toggle" role="group" data-i18n-aria="toolbar.view" aria-label="Visualização">
-              <button type="button" data-view="grid" class="view-toggle-btn binder-view-btn" data-i18n-aria="aria.viewGrid" aria-label="Grade" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5"/></svg></button>
-              <button type="button" data-view="list" class="view-toggle-btn binder-view-btn" data-i18n-aria="aria.viewList" aria-label="Lista" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h1M4 12h1M4 18h1"/></svg></button>
+            <div class="view-toggle binder-view-toggle" role="group" data-i18n-aria="toolbar.view" aria-label="View">
+              <button type="button" data-view="grid" class="view-toggle-btn binder-view-btn" data-i18n-aria="aria.viewGrid" aria-label="Grid" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5"/></svg></button>
+              <button type="button" data-view="list" class="view-toggle-btn binder-view-btn" data-i18n-aria="aria.viewList" aria-label="List" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h1M4 12h1M4 18h1"/></svg></button>
             </div>
-            <label class="binder-sort-label"><span data-i18n="binders.sort">Ordenar</span>
+            <label class="binder-sort-label"><span data-i18n="binders.sort">Sort</span>
               <select id="binderSort"></select>
             </label>
           </div>
         </div>
-        <section class="binder-toolbar" id="binderCreatePanel" data-i18n-aria="aria.newBinder" aria-label="Novo binder" hidden>
-          <input id="binderName" type="text" data-i18n-placeholder="binders.namePlaceholder" placeholder="Nome do binder" data-i18n-aria="binders.namePlaceholder" aria-label="Nome do binder">
+        <section class="binder-toolbar" id="binderCreatePanel" data-i18n-aria="aria.newBinder" aria-label="New binder" hidden>
+          <input id="binderName" type="text" data-i18n-placeholder="binders.namePlaceholder" placeholder="Binder name" data-i18n-aria="binders.namePlaceholder" aria-label="Binder name">
           <label class="binder-grid-label"><span data-i18n="binders.template">Template</span>
             <select id="binderTemplate"></select>
           </label>
-          <label class="binder-grid-label"><span data-i18n="binders.type">Tipo</span>
+          <label class="binder-grid-label"><span data-i18n="binders.type">Type</span>
             <select id="binderType"></select>
           </label>
-          <label class="binder-grid-label"><span data-i18n="binders.grid">Formato</span>
+          <label class="binder-grid-label"><span data-i18n="binders.grid">Layout</span>
             <select id="binderGrid"></select>
           </label>
-          <button id="binderCreate" class="primary" data-i18n="binders.create">Criar binder</button>
+          <button id="binderCreate" class="primary" data-i18n="binders.create">Create binder</button>
         </section>
 
-        <p id="binderEmpty" class="empty-state" data-i18n="binders.empty" hidden>Você ainda não criou nenhum binder. Crie o primeiro acima.</p>
+        <p id="binderEmpty" class="empty-state" data-i18n="binders.empty" hidden>You haven't created any binders yet. Create your first one above.</p>
         <section id="binderList" class="binder-gallery" aria-live="polite"></section>
       </div>
 
@@ -114,8 +114,8 @@
            o mesmo, então os listeners seguem valendo a cada re-render. -->
       <div id="binderDetail" hidden>
         <div class="binder-head-actions" id="binderHeadActions">
-          <button type="button" id="binderShareBtn" class="secondary" data-i18n="binders.share">Compartilhar</button>
-          <button type="button" id="binderSaveBtn" class="primary" data-i18n="binders.save">Salvar binder</button>
+          <button type="button" id="binderShareBtn" class="secondary" data-i18n="binders.share">Share</button>
+          <button type="button" id="binderSaveBtn" class="primary" data-i18n="binders.save">Save binder</button>
         </div>
         <section id="binderDetailBody"></section>
       </div>

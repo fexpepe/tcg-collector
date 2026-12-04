@@ -1,22 +1,22 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title data-i18n="title.lore">Lendários - Sleevu</title>
-    <meta name="description" content="A árvore dos lendários de Pokémon segundo os jogos: quem criou quem, de Arceus e o trio da criação ao dragão partido de Unova. Cada Pokémon leva às cartas dele.">
+    <title data-i18n="title.lore">Legends - Sleevu</title>
+    <meta name="description" content="The tree of Pokémon legendaries according to the games: who created whom, from Arceus and the creation trio to Unova's split dragon. Each Pokémon leads to its cards.">
     <link rel="canonical" href="https://sleevu.app/lore">
     <meta property="og:site_name" content="Sleevu">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://sleevu.app/lore">
-    <meta property="og:title" content="Lendários - Sleevu">
-    <meta property="og:description" content="A árvore dos lendários de Pokémon segundo os jogos: quem criou quem, de Arceus ao dragão partido de Unova.">
+    <meta property="og:title" content="Legends - Sleevu">
+    <meta property="og:description" content="The tree of Pokémon legendaries according to the games: who created whom, from Arceus to Unova's split dragon.">
     <meta property="og:image" content="https://sleevu.app/og-image.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Lendários - Sleevu">
-    <meta name="twitter:description" content="A árvore dos lendários de Pokémon segundo os jogos: quem criou quem, de Arceus ao dragão partido de Unova.">
+    <meta name="twitter:title" content="Legends - Sleevu">
+    <meta name="twitter:description" content="The tree of Pokémon legendaries according to the games: who created whom, from Arceus to Unova's split dragon.">
     <meta name="twitter:image" content="https://sleevu.app/og-image.png">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
@@ -49,7 +49,7 @@
     <header class="app-header">
       <div class="app-header-inner">
         <a class="brand" href="/">Sleevu</a>
-        <nav class="page-nav" data-i18n-aria="aria.pages" aria-label="Páginas" data-active-page="lore"></nav>
+        <nav class="page-nav" data-i18n-aria="aria.pages" aria-label="Pages" data-active-page="lore"></nav>
         <div class="header-actions">
           <select id="languageSwitcher" class="lang-select"></select>
         </div>
@@ -65,20 +65,20 @@
       <div class="page-head page-head-bar page-head-stack page-head-explore">
         <div class="page-head-bar-text">
           <!-- Trilha "Jogos › <jogo>" (desktop): o 1º nível vem daqui, o resto o shared.js monta. -->
-          <nav class="crumbs" data-i18n-aria="aria.breadcrumb" aria-label="Você está em"><a href="hub" data-i18n="nav.games">Jogos</a></nav>
-          <h1><span class="h1-jogo" hidden></span> <span class="h1-titulo" data-i18n="lore.title">Lendários</span></h1>
-          <p class="page-head-sub" data-i18n="lore.intro">A linhagem dos lendários segundo os JOGOS: quem criou quem, quem veio de onde e o que a série diz sobre cada um. Toque num Pokémon pra ver as cartas dele.</p>
+          <nav class="crumbs" data-i18n-aria="aria.breadcrumb" aria-label="Breadcrumb"><a href="hub" data-i18n="nav.games">Games</a></nav>
+          <h1><span class="h1-jogo" hidden></span> <span class="h1-titulo" data-i18n="lore.title">Legends</span></h1>
+          <p class="page-head-sub" data-i18n="lore.intro">The legendary lineage according to the GAMES: who created whom, who came from where, and what the series says about each one. Tap a Pokémon to see its cards.</p>
         </div>
-        <nav class="explore-subnav chip-filter" data-placeholder data-i18n-aria="nav.explore" aria-label="Explorar"></nav>
+        <nav class="explore-subnav chip-filter" data-placeholder data-i18n-aria="nav.explore" aria-label="Explore"></nav>
       </div>
 
       <!-- Legenda dos traços: o que o jogo AFIRMA vem cheio; o que ele conta
            como lenda ("dizem que…") vem pontilhado. Sem isso a árvore venderia
            folclore como fato. -->
       <p class="lore-legenda">
-        <span class="lore-leg lore-leg-fato" data-i18n="lore.legendFact">Elo que o jogo afirma</span>
-        <span class="lore-leg lore-leg-mito" data-i18n="lore.legendMyth">Elo que o jogo conta como lenda</span>
-        <span class="lore-leg-dica" data-i18n="lore.scrollHint">Arraste de lado para ver a árvore inteira.</span>
+        <span class="lore-leg lore-leg-fato" data-i18n="lore.legendFact">Stated in the games</span>
+        <span class="lore-leg lore-leg-mito" data-i18n="lore.legendMyth">Told as legend in the games</span>
+        <span class="lore-leg-dica" data-i18n="lore.scrollHint">Drag sideways to see the whole tree.</span>
       </p>
 
       <div id="loreRoot"></div>
