@@ -54,8 +54,21 @@ testes que já a travam.
    - depois voltar o Disallow.
 
    Sem dado do GSC, não dá para saber se isso acontece. Não foi mexido.
-2. **Carta com preço como `Product` + `Offer`.** O preço é referência de
-   mercado, não oferta do Sleevu. O plano desaconselha declarar `Offer` sem
-   venda real. Mudar afeta o rich result atual: é decisão do dono, com dado
-   do GSC.
+2. **Carta com preço: sem `Product` + `Offer`, `CreativeWork` como as
+   outras** *(decidido em 2026-12-04, pela recomendação do Claude, com o aval
+   do Fernando)*. A carta com preço saía como `Product` com uma
+   `AggregateOffer` "InStock" de uma oferta só. O Sleevu não vende carta: o
+   preço é referência de mercado (vendas e anúncios de outras lojas), e o
+   Google pede que oferta marcada seja oferta de verdade na página. Sem
+   oferta, o `Product` vira item inválido (precisa de `offers`, `review` ou
+   `aggregateRating`), então não há `Product` honesto aqui.
+   - Toda carta sai com o `CreativeWork` que o vintage já usava (outros
+     nomes, os outros formatos do número, edição, data, ilustrador, set e
+     jogo) e a trilha.
+   - O preço segue no texto da página e na descrição.
+   - Custo: o preço deixa de poder aparecer como resultado rico no Google.
+     Risco evitado: ação manual por dado estruturado enganoso e a promessa
+     de "em estoque" pra quem clica.
+
+   Travado em `tests/pagina-carta.test.mjs` e `tests/seo-vintage.test.mjs`.
 3. **www → apex (301).** É uma regra no painel da Cloudflare.

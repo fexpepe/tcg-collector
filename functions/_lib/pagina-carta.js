@@ -8,7 +8,7 @@
 // página, montada na primeira visita e guardada no cache da borda.
 //
 // O texto é o mesmo molde da página estática antiga (título no orçamento do
-// Google, parágrafo com os fatos da carta, ficha técnica, JSON-LD Product), com
+// Google, parágrafo com os fatos da carta, ficha técnica, JSON-LD CreativeWork), com
 // os endereços novos. Função pura: recebe os dados já resolvidos e devolve o
 // HTML. Quem busca chunk, preço e casca é a Function, e o
 // tests/pagina-carta.test.mjs testa daqui sem precisar da borda.
@@ -812,33 +812,27 @@ export function pecasDaCarta({ card, jogo, set, cartas, slugs, preco, moeda = "U
   const outrasLinguas = ["pt", "en", "es"].filter((l) => l !== idioma)
     .map((l) => `<template data-texto-carta="${l}">${escapeHtml(textoDaCarta(l, fatos))}</template>`).join("");
 
-  // Product SÓ com preço. O Google exige offers, review ou aggregateRating
-  // num Product, e o item sem nenhum dos três conta como INVÁLIDO no Search
-  // Console ("Especifique offers, review ou aggregateRating", 2026-10-02, em
-  // carta JP e promo sem cotação). Avaliação nós não temos e inventar oferta
-  // seria mentir; então carta sem preço fica só com a trilha.
-  const produto = valor > 0 ? {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    name: `${card.name}${codeBit} — ${set.nome}`,
-    alternateName: altCodes.length ? altCodes.map((c) => `${card.name} ${c} — ${set.nome}`) : undefined,
-    sku: code || undefined,
-    image: img || undefined,
-    description: desc,
-    brand: { "@type": "Brand", name: jogo.nome },
-    url: canonical,
-    offers: { "@type": "AggregateOffer", priceCurrency: moedaOk, lowPrice: valor.toFixed(2), offerCount: 1, availability: "https://schema.org/InStock" }
-  } : null;
-  // Carta SEM preço (2026-11-16): sem o Product, ela só tinha a trilha, e é o
-  // caso de todo o vintage, o diferencial do site. CreativeWork não pede
-  // oferta nem avaliação (não vira erro no Search Console, como o Product
-  // vazio virava) e diz o que a busca e as IAs usam pra entender a carta: o
-  // nome nas outras línguas, o número, a edição, a data, o ilustrador, o set e
-  // o jogo. Com preço, o Product segue sendo o bloco da carta.
+  // O bloco da carta é um CreativeWork, com ou sem preço (2026-12-04, decisão
+  // do plano de SEO/GEO, docs/seo/INDEXATION_POLICY.md). Até aqui a carta com
+  // preço saía como Product com uma AggregateOffer "InStock" de uma oferta só:
+  // o Sleevu não vende carta, e o preço é REFERÊNCIA de mercado (vendas e
+  // anúncios de outras lojas), não oferta de ninguém nesta página. O Google
+  // pede que oferta marcada seja oferta de verdade, e o Product sem offers,
+  // review ou aggregateRating é item inválido no Search Console (2026-10-02),
+  // então não há Product honesto aqui. O preço segue no texto da página e na
+  // descrição, onde ele é o que é.
+  //
+  // CreativeWork (2026-11-16, o vintage sem preço já saía assim) não pede
+  // oferta nem avaliação e diz o que a busca e as IAs usam pra entender a
+  // carta: o nome nas outras línguas e nos outros formatos do número, a
+  // edição, a data, o ilustrador, o set e o jogo.
   const p = partesDaData(card.setReleaseDate);
   const dataLd = p ? [p.ano, p.mes && String(p.mes).padStart(2, "0"), p.mes && p.dia && String(p.dia).padStart(2, "0")].filter(Boolean).join("-") : "";
-  const outrosNomes = [nomeEn, card.nameJp].filter((n) => n && n !== card.name);
-  const obra = produto ? null : {
+  // Os outros formatos do número ("6/165" pra "006/165") entram como nome
+  // alternativo, como no Product de antes: é como muita gente digita.
+  const outrosNomes = [nomeEn, card.nameJp].filter((n) => n && n !== card.name)
+    .concat(altCodes.map((c) => `${card.name} ${c} — ${set.nome}`));
+  const obra = {
     "@context": "https://schema.org",
     "@type": "CreativeWork",
     name: `${card.name}${codeBit} — ${set.nome}`,
@@ -906,7 +900,7 @@ export function pecasDaCarta({ card, jogo, set, cartas, slugs, preco, moeda = "U
     ogTitulo: `${nomeCompleto} — ${set.nome}`,
     ogImagem: img,
     alternates: [],
-    jsonLds: [produto || obra, trilhaLd],
+    jsonLds: [obra, trilhaLd],
     // O nome do esqueleto é o do h1 (a carta com o número e o desempate).
     esqueletoHtml: esqueletoDaCarta(card, `${card.name}${codeBit}`),
     corpoHtml

@@ -4,7 +4,8 @@
 // e o texto da carta). Função pura: recebe a carta, o set e as vizinhas. O que
 // se trava aqui:
 //   - canonical e trilha no endereço /games/…;
-//   - preço e Product (com a oferta) só quando há preço;
+//   - preço no texto só quando há; o bloco da carta é CreativeWork, sem oferta
+//     (o Sleevu não vende; o preço é referência, 2026-12-04);
 //   - o parágrafo que o popup copia (.seo-carta-texto);
 //   - nome de carta hostil não fecha o <script> do JSON-LD nem vira HTML;
 //   - outras impressões e vizinhas de número apontam pras páginas certas;
@@ -49,14 +50,16 @@ test("canonical, trilha e o que vai pro <head>", () => {
   assert.equal(pecas(cartas[0]).ogImagem, "https://assets.tcgdex.net/en/sv/sv03.5/004/high.png");
 });
 
-test("preço e oferta só quando há preço", () => {
-  const [produto] = jsonLds(pecas(cartas[2], 120.5));
-  assert.equal(produto.offers.lowPrice, "120.50");
-  assert.equal(produto.offers.priceCurrency, "USD");
-  assert.equal(produto.brand.name, "Pokémon TCG");
-  // Sem preço não sai Product nenhum: Product sem offers/review/aggregateRating
-  // é item inválido no Search Console (2026-10-02). Desde 2026-11-16 sai um
-  // CreativeWork no lugar (nada de oferta nele), com a trilha.
+test("preço no texto só quando há; oferta marcada, nunca", () => {
+  // Com preço (2026-12-04): o preço é referência de mercado, não oferta do
+  // Sleevu, então o bloco é o CreativeWork, como sem preço, e o preço fica no
+  // texto e na descrição. Antes saía um Product com AggregateOffer "InStock".
+  const comPreco = pecas(cartas[2], 120.5);
+  assert.deepEqual(jsonLds(comPreco).map((o) => o["@type"]), ["CreativeWork", "BreadcrumbList"]);
+  assert.doesNotMatch(JSON.stringify(jsonLds(comPreco)), /offers|Offer|priceCurrency|InStock|"Product"/);
+  assert.match(comPreco.corpoHtml, /seo-carta-preco">US\$ 120,50</);
+  assert.match(comPreco.desc, /US\$ 120,50/);
+  // Sem preço, o mesmo bloco, sem a linha do preço.
   const semPreco = pecas(cartas[1], 0);
   assert.deepEqual(jsonLds(semPreco).map((o) => o["@type"]), ["CreativeWork", "BreadcrumbList"]);
   assert.doesNotMatch(JSON.stringify(jsonLds(semPreco)), /offers|Offer|priceCurrency/);
@@ -74,9 +77,7 @@ test("preço só do Cardmarket sai em euro, sem conversão", () => {
   assert.equal(precoDeReferencia({}), null);
   assert.equal(precoDeReferencia(null), null);
   const p = pecasDaCarta({ card: cartas[2], jogo, set, cartas, slugs, preco: 1234.5, moeda: "EUR" });
-  const [produto] = jsonLds(p);
-  assert.equal(produto.offers.priceCurrency, "EUR");
-  assert.equal(produto.offers.lowPrice, "1234.50", "o JSON-LD segue com ponto");
+  assert.doesNotMatch(JSON.stringify(jsonLds(p)), /offers|priceCurrency/, "o preço não vai pro JSON-LD");
   assert.match(p.desc, /Preço de referência: € 1\.234,50\./);
   assert.match(p.corpoHtml, /seo-carta-preco">€ 1\.234,50</);
   assert.doesNotMatch(p.desc + p.corpoHtml, /US\$/);
