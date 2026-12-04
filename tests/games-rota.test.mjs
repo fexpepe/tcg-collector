@@ -328,6 +328,32 @@ test("tela do jogo sem Sobre: JSON-LD de CollectionPage sobre o jogo", () => {
   assert.equal(vazio.mainEntity, undefined);
 });
 
+// SEO-023 (2026-12-04): o set e a carta tinham BreadcrumbList; a tela do jogo,
+// não. Vai num <script> à parte (trilhaLd), sem mexer no grafo do jogo.
+test("tela do jogo: BreadcrumbList Jogos > jogo, no idioma da página", () => {
+  const ler = (s) => JSON.parse(/^<script type="application\/ld\+json">([\s\S]*)<\/script>$/.exec(s)[1]);
+  const sets = [{ slug: "a", nome: "A", cartas: 3, data: "2024-01-01" }];
+  const pt = ler(metaDoJogo(jogoDaUrl("star-wars-unlimited"), sets).trilhaLd);
+  assert.equal(pt["@type"], "BreadcrumbList");
+  assert.deepEqual(pt.itemListElement, [
+    { "@type": "ListItem", position: 1, name: "Jogos", item: "https://sleevu.app/games" },
+    { "@type": "ListItem", position: 2, name: "Star Wars: Unlimited", item: "https://sleevu.app/games/star-wars-unlimited" }
+  ]);
+  // Em inglês, e numa linha vintage: o nome e o endereço da linha (o h1 e a
+  // trilha da tela dizem o mesmo desde a PR #412).
+  const en = ler(metaDoJogo(jogoDaUrl("naruto-data-carddass"), sets, null, "en").trilhaLd);
+  assert.deepEqual(en.itemListElement.map((i) => [i.name, i.item]), [
+    ["Games", "https://sleevu.app/games"],
+    ["Naruto Data Carddass", "https://sleevu.app/games/naruto-data-carddass"]
+  ]);
+  // O último item é o canonical da página; o JSON-LD do jogo segue um só.
+  const m = metaDoJogo(jogoDaUrl("pokemon"), []);
+  assert.equal(ler(m.trilhaLd).itemListElement[1].item, m.canonical);
+  assert.equal((m.jsonLd.match(/<script /g) || []).length, 1);
+  // Nome com HTML não escapa do <script>.
+  assert.doesNotMatch(metaDoJogo({ nome: "</script><b>x", url: "x" }, []).trilhaLd, /<\/script><b>/);
+});
+
 test("nome de set com HTML sai escapado no índice", () => {
   const m = metaDoJogo(jogoDaUrl("pokemon"), [{ slug: "x", nome: "<img src=x onerror=alert(1)>", cartas: 1, data: "" }]);
   assert.doesNotMatch(m.indiceHtml, /<img src=x/);
