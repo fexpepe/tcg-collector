@@ -171,6 +171,9 @@ página estática própria e o app seguia em `/detail?…`).
 - `<jogo>` é o nome inteiro do jogo (`star-wars-unlimited`, não `swu`). Linha
   vintage tem endereço próprio (`/games/one-piece-carddass`). Apelido, a chave
   interna do jogo, maiúscula, barra no fim e `.html` levam 301 pro oficial.
+  O `?line=` que sobra na tela do jogo (`/games/naruto?line=nrt-dc`) leva
+  direto pro endereço da linha, sem o `?line=` (2026-12-04): antes ia pro jogo
+  principal com ele junto, e a tela o apagava.
 - `<carta>` é nome + número impresso (+ total, quando o número é só dígitos) +
   idioma quando não é inglês (`charizard-4-102`, `charizard-4-102-jp`). Empate
   ganha `-2`, `-3` na ordem do id. A regra é uma só

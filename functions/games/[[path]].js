@@ -33,7 +33,7 @@
 // As páginas estáticas passarem por aqui custa uma execução de Function por
 // visita (a conta é Workers Paid desde 10/09/2026).
 import { buscaPagina, comVitrine } from "../_vitrine-csp.js";
-import { jogoDaUrl, urlOficial, jogoNovoDoSet, idiomaDoJogo } from "../_lib/jogos.js";
+import { jogoDaUrl, urlOficial, urlDaLinha, jogoNovoDoSet, idiomaDoJogo } from "../_lib/jogos.js";
 import { slugify, slugsDasCartas, cartasDoSet, cartaParecida } from "../_lib/slug-carta.js";
 import { pecasDaCarta, precoDeReferencia, escapeHtml, escapeAttr, ORIGEM } from "../_lib/pagina-carta.js";
 import { pecasDoSet } from "../_lib/pagina-set.js";
@@ -58,17 +58,40 @@ const ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/;
 const BORDA_S = 86400;
 
 // O que o endereço é. Pura: tests/games-rota.test.mjs cobre cada caso.
-// `caminho` é o context.params.path (array de segmentos; vazio em /games).
-export function decideRota(caminho, pathname) {
+// `caminho` é o context.params.path (array de segmentos; vazio em /games);
+// `busca`, a query (só o ?line= da tela do jogo pesa aqui).
+// Redirecionamento com `busca` leva aquela query no lugar da que veio.
+export function decideRota(caminho, pathname, busca = "") {
   const segs = (Array.isArray(caminho) ? caminho : [caminho]).map((s) => String(s == null ? "" : s)).filter(Boolean);
   if (!segs.length) return { tipo: "estatica" };
   if (segs.length > 3) return { tipo: "404" };
-  // Barra no fim duplica o endereço (/games/pokemon e /games/pokemon/).
-  if (/\/$/.test(String(pathname || ""))) return { tipo: "redirect", destino: `/games/${segs.join("/")}` };
+  // Barra no fim duplica o endereço (/games/pokemon e /games/pokemon/). Se
+  // o endereço sem a barra também redireciona (apelido, ?line=), vai direto
+  // pro destino final: um salto só.
+  if (/\/$/.test(String(pathname || ""))) {
+    const semBarra = decideRota(segs, `/games/${segs.join("/")}`, busca);
+    return semBarra.tipo === "redirect" ? semBarra : { tipo: "redirect", destino: `/games/${segs.join("/")}` };
+  }
   const [bruto, ...resto] = segs;
   const oficial = jogoDaUrl(bruto) ? bruto : urlOficial(bruto);
   if (!oficial) return { tipo: "404" };
   const jogo = jogoDaUrl(oficial);
+  // ?line= na tela do jogo (/games/naruto?line=nrt-dc: link de quando a linha
+  // era filtro do ?game=). Ia pro jogo principal com o ?line= junto, e a tela
+  // apaga o ?line= no /games/<jogo> (src/game.js, detectGame): a linha se
+  // perdia e o robô fazia dois saltos (SEO-011, 2026-12-04). A linha que o
+  // registro conhece leva pro endereço dela, sem o ?line= e o ?game= (que a
+  // tela apagaria); a que ele não conhece segue o caminho de sempre.
+  if (!resto.length) {
+    const q = new URLSearchParams(busca);
+    const daLinha = urlDaLinha(jogo.game, q.get("line"));
+    if (daLinha && daLinha !== bruto) {
+      q.delete("line");
+      q.delete("game");
+      const sobra = q.toString();
+      return { tipo: "redirect", destino: `/games/${daLinha}`, busca: sobra ? `?${sobra}` : "" };
+    }
+  }
   // Apelido (/games/swu) ou maiúscula (/games/Pokemon): 301 pro oficial. O
   // resto do caminho vai junto, com os slugs em minúsculo (o id fica como é).
   const restoOk = resto[0] === "_id" ? resto : resto.map((s) => s.toLowerCase());
@@ -444,10 +467,10 @@ export async function onRequestHead(context) {
 export async function onRequestGet(context) {
   const { request, env, params } = context;
   const url = new URL(request.url);
-  const rota = decideRota(params && params.path, url.pathname);
+  const rota = decideRota(params && params.path, url.pathname, url.search);
   switch (rota.tipo) {
     case "estatica": return context.next();
-    case "redirect": return redireciona(request, rota.destino + url.search, 301);
+    case "redirect": return redireciona(request, rota.destino + (rota.busca != null ? rota.busca : url.search), 301);
     case "jogo": return telaDoJogo(context, rota.jogo);
     case "set":
     case "carta": return telaDoSet(context, rota);

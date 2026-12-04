@@ -57,6 +57,32 @@ test("apelido, maiúscula, barra no fim e .html viram 301 pro endereço oficial"
   assert.deepEqual(rota(["pokemon", "base-set.html"]), { tipo: "redirect", destino: "/games/pokemon/base-set" });
 });
 
+// SEO-011 (2026-12-04): /games/naruto?line=nrt-dc ia pra
+// /games/naruto-card-game-2002?line=nrt-dc, e a tela apaga o ?line= no
+// /games/<jogo>: a linha se perdia. Agora é um salto só, pro endereço da linha.
+test("?line= na tela do jogo: a linha conhecida vai direto pro endereço dela, num salto", () => {
+  const r = (caminho, pathname, busca) => decideRota(caminho, pathname || `/games/${[].concat(caminho).join("/")}`, busca);
+  assert.deepEqual(r(["naruto"], null, "?line=nrt-dc"), { tipo: "redirect", destino: "/games/naruto-data-carddass", busca: "" });
+  // O apelido da linha, a linha que virou jogo e o ?game= que a tela apagaria.
+  assert.deepEqual(r(["naruto"], null, "?line=nrt-nf&utm_source=x"), { tipo: "redirect", destino: "/games/naruto-data-carddass", busca: "?utm_source=x" });
+  assert.deepEqual(r(["onepiece"], null, "?game=onepiece&line=op-mb"), { tipo: "redirect", destino: "/games/miracle-battle-carddass", busca: "" });
+  // Do endereço oficial do jogo principal, e de uma linha pra outra do mesmo jogo.
+  assert.deepEqual(r(["naruto-card-game-2002"], null, "?line=nrt-ccg"), { tipo: "redirect", destino: "/games/naruto-ccg", busca: "" });
+  assert.deepEqual(r(["naruto-data-carddass"], null, "?line=nrt-scg"), { tipo: "redirect", destino: "/games/naruto-shippuden-card-game", busca: "" });
+  // Barra no fim, maiúscula: ainda um salto só.
+  assert.deepEqual(r(["naruto"], "/games/naruto/", "?line=nrt-dc"), { tipo: "redirect", destino: "/games/naruto-data-carddass", busca: "" });
+  assert.deepEqual(r(["Naruto"], null, "?line=nrt-dc"), { tipo: "redirect", destino: "/games/naruto-data-carddass", busca: "" });
+  assert.deepEqual(r(["swu"], "/games/swu/"), { tipo: "redirect", destino: "/games/star-wars-unlimited" });
+  // Já está na linha: a página, como sempre (a tela tira o ?line= da barra).
+  assert.equal(r(["naruto-data-carddass"], null, "?line=nrt-dc").tipo, "jogo");
+  // Linha que o registro não conhece, ou de outro jogo: o caminho de sempre.
+  assert.deepEqual(r(["naruto"], null, "?line=xyz"), { tipo: "redirect", destino: "/games/naruto-card-game-2002" });
+  assert.equal(r(["pokemon"], null, "?line=nrt-dc").tipo, "jogo");
+  assert.equal(r(["naruto-card-game-2002"], null, "?line=").tipo, "jogo");
+  // Abaixo do jogo (set, carta) o ?line= não pesa.
+  assert.deepEqual(r(["naruto", "algum-set"], null, "?line=nrt-dc"), { tipo: "redirect", destino: "/games/naruto-card-game-2002/algum-set" });
+});
+
 test("o resto é 404, inclusive a casca da carta", () => {
   for (const c of [["nao-existe"], ["card-template"], ["card-template.html"], ["pokemon", "a", "b", "c"], ["pokemon", "set com espaço"], ["pokemon", "_id", "id/../x"], ["constructor"], ["__proto__"]]) {
     assert.equal(rota(c).tipo, "404", JSON.stringify(c));
@@ -416,4 +442,28 @@ test("set gigante: o ItemList do JSON-LD para no teto, o índice do pé não", a
   assert.equal(colecao.mainEntity.numberOfItems, MAX_ITENS_LD + 50);
   assert.equal(colecao.mainEntity.itemListElement.length, MAX_ITENS_LD);
   assert.equal((p.corpoHtml.match(/<li>/g) || []).length, MAX_ITENS_LD + 50, "o índice do pé leva todas");
+});
+
+// O mesmo ?line= pela Function de verdade: o Location com a query que sobra,
+// sem ler mapa, chunk nem casca.
+test("?line= na tela do jogo pela onRequestGet: 301 direto pra linha, sem ler nada", async () => {
+  const pedidos = [];
+  const env = { ASSETS: { fetch: async (req) => { pedidos.push(new URL(req instanceof Request ? req.url : String(req)).pathname); return new Response("", { status: 404 }); } } };
+  const pede = (caminho) => {
+    const request = new Request(`https://sleevu.app${caminho}`);
+    const path = new URL(request.url).pathname.split("/").slice(2).filter(Boolean);
+    return onRequestGet({ request, env, params: { path }, waitUntil() {}, next: async () => new Response("next") });
+  };
+  for (const [pedido, destino] of [
+    ["/games/naruto?line=nrt-dc", "https://sleevu.app/games/naruto-data-carddass"],
+    ["/games/naruto?line=nrt-dc&utm_source=x", "https://sleevu.app/games/naruto-data-carddass?utm_source=x"],
+    ["/games/naruto/?game=naruto&line=nrt-dc", "https://sleevu.app/games/naruto-data-carddass"],
+    // Sem linha conhecida, o 301 do apelido leva a query como sempre levou.
+    ["/games/naruto?utm_source=x", "https://sleevu.app/games/naruto-card-game-2002?utm_source=x"]
+  ]) {
+    const r = await pede(pedido);
+    assert.equal(r.status, 301, pedido);
+    assert.equal(r.headers.get("location"), destino, pedido);
+  }
+  assert.deepEqual(pedidos, []);
 });
