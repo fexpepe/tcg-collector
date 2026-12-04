@@ -69,11 +69,15 @@ export async function onRequestGet(context) {
     return new HTMLRewriter()
       .on('link[rel="canonical"]', setHref(aba))
       .on('meta[property="og:url"]', setMeta(aba))
+      .on('meta[name="robots"]', remove)
       .on("head", addNoindex)
       .transform(shell);
   }
 
+  // A pasta publicada é pública e indexável; a shell (/collection) traz o
+  // noindex de tela pessoal (2026-12-04), que sai aqui, como no perfil.
   let rw = new HTMLRewriter()
+    .on('meta[name="robots"]', remove)
     .on("title", setText(meta.titulo))
     .on('meta[property="og:title"]', setMeta(meta.titulo))
     .on('meta[name="twitter:title"]', setMeta(meta.titulo))

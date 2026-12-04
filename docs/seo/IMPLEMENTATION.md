@@ -18,16 +18,16 @@ são os dele.
 | F1 · SEO-023 h1 e trilha das linhas vintage | **feito, no ar** | PR #412. |
 | Inglês como idioma principal (ADR-6), passo 1: tradução completa no cliente | **feito** | PR #413. Ver [docs/IDIOMAS.md](../IDIOMAS.md). |
 | ADR-6, passo 2: piloto NDC + GCD em inglês na raiz, 301 dos `-en`, "Lista completa" | **feito, no ar** | PR #415 (squash `aad8e8d`), conferido em produção em 2026-12-03 (QA_REPORT). Ver "Passo 2, o que foi feito" no ADR-6. O passo 3 veio no dia seguinte, sem esperar a janela de GSC, a pedido do dono. |
-| ADR-6, passo 3: o resto do `/games` | **feito** (branch `claude/games-em-ingles-3z8lb9`) | Todos os jogos de uma vez, a pedido do Fernando (2026-12-04): a raiz de todo jogo em inglês, 301 de toda `-en`, `/games`, artista e deck em inglês. Ver "Passo 3, o que foi feito". Depois do deploy: o roteiro de "Próximo passo recomendado". |
-| ADR-6, passo 4: páginas fixas, `/en/` → `/`, `llms.txt`, sitemap, docs/SEO.md | **feito** (branch `claude/paginas-fixas-ingles-3z8lb9`, em cima do passo 3) | As 42 páginas da raiz em inglês (o blog e as ferramentas do dono ficam em pt), `/en/` com 301, o `check.mjs` comparando o HTML com o i18n do idioma da página. Ver "Passo 4, o que foi feito". A versão **juridicamente válida** de Termos/Privacidade segue **decisão do dono**: o texto em inglês é o do i18n, que já existia, e ninguém o revisou como documento legal. |
-| F1 · SEO-010 teste do 503 | **em parte** | A falha da decoração já tem teste: 503 com `Retry-After` (`tests/raiz-en.test.mjs`). Falta a falha de leitura do **chunk**: o `jsonDoSite` devolve `null`, o set sai **200** com "0 cartas catalogadas" e fica um dia no cache da borda; a carta sai 404. Proposta: chunk que não veio (`null`, diferente de lista vazia) vira 503 sem cache. |
+| ADR-6, passo 3: o resto do `/games` | **feito** (PR #420) | Todos os jogos de uma vez, a pedido do Fernando (2026-12-04): a raiz de todo jogo em inglês, 301 de toda `-en`, `/games`, artista e deck em inglês. Ver "Passo 3, o que foi feito". Depois do deploy: o roteiro de "Próximo passo recomendado". |
+| ADR-6, passo 4: páginas fixas, `/en/` → `/`, `llms.txt`, sitemap, docs/SEO.md | **feito** (PR #421) | As 42 páginas da raiz em inglês (o blog e as ferramentas do dono ficam em pt), `/en/` com 301, o `check.mjs` comparando o HTML com o i18n do idioma da página. Ver "Passo 4, o que foi feito". A versão **juridicamente válida** de Termos/Privacidade segue **decisão do dono**: o texto em inglês é o do i18n, que já existia, e ninguém o revisou como documento legal. |
+| F1 · SEO-010 teste do 503 | **feito** (PR do 503 da leitura) | Falha da decoração: 503 com `Retry-After` (`tests/raiz-en.test.mjs`). Falha da **leitura** (mapa do jogo, Sobre ou chunk de cartas): `jsonDoSiteOuFalha` separa "não existe" (404 → null) de "falhou" (lança), e a tela sai 503 sem ir pro cache, em vez de "0 cartas" com 200 ou 404 (`tests/borda-falha.test.mjs`). |
 | F1 · SEO-011 www → apex | **BLOQUEADO** (dono) | Regra no painel da Cloudflare (docs/SEO.md › "Fora do repositório", item 3). |
 | F1 · SEO-011 `?line=` em um salto | pendente (P2) | `/games/naruto?line=nrt-dc` hoje vai para `/games/naruto-card-game-2002?line=nrt-dc`. Resolver a linha pelo `LINHAS_VIRARAM_JOGO` antes do apelido. |
-| F1 · SEO-012 telas pessoais | **BLOQUEADO** (decisão do dono) | Disallow ou noindex: ver INDEXATION_POLICY › "Decisões pendentes". |
+| F1 · SEO-012 telas pessoais | **feito** (PR das telas pessoais) | Decidido em 2026-12-04: noindex em todas e rastreio liberado pro buscador (INDEXATION_POLICY › "Decisões", item 1). |
 | F2 · SEO-020 elegibilidade central | pendente (P1) | Extrair um módulo (ex.: `functions/_lib/indexavel.js`) que o prerender e a borda usem, partindo da tabela do INDEXATION_POLICY, sem mudar o resultado de hoje. |
 | F2 · SEO-023 `BreadcrumbList` na página de jogo | pendente (P2) | `metaDoJogo` / `telaDoJogo`. |
 | F3 · SEO-030/041 "Lista completa" | **feito, no ar** (PR #415) | `listaCompleta` em `functions/_lib/pagina-set.js`, usada na borda, no prerender e na prévia do `/detail`. Muda a descrição de 809 páginas `-en` e das telas pt dos mesmos sets (QA_REPORT). |
-| F3 · SEO-032 `Product`/`Offer` | **BLOQUEADO** (decisão do dono) | INDEXATION_POLICY, decisões pendentes, item 2. |
+| F3 · SEO-032 `Product`/`Offer` | **feito** (PR da carta sem oferta) | Decidido em 2026-12-04: toda carta é `CreativeWork`, sem oferta (INDEXATION_POLICY › "Decisões", item 2). |
 | F4 · SEO-040/042/043 | pendente (P1/P2) | Editorial, com revisão humana. Nada de texto gerado para encher página. |
 | F5 · SEO-050 `<img>` no set pt | pendente (P2) | O set pt sai sem `<img>` no HTML; o `-en` tem. Avaliar o custo no tamanho do HTML da borda. |
 | F5/F6 · SEO-051/061/062 métricas | **BLOQUEADO** | Sem GSC, Bing ou CrUX. O KEYWORD_MAP já tem as URLs-alvo. |
@@ -325,7 +325,8 @@ Roteiro do piloto (passo 2), já conferido:
 > Leia `docs/seo/IMPLEMENTATION.md`, `docs/seo/AUDIT.md`, `docs/IDIOMAS.md` e
 > o `CLAUDE.md`. Continue o plano de SEO/GEO a partir da tabela "Status por
 > tarefa", pegando o primeiro item pendente que não está BLOQUEADO (hoje: os
-> quatro passos do ADR-6 estão feitos; sobram os itens P2 e o editorial).
+> quatro passos do ADR-6 e o SEO-010 estão feitos; sobram o editorial, o que
+> depende do dono e o que está BLOQUEADO).
 > Antes de cada mudança, confira no
 > código e em produção se ela já existe. Nada de inventar dado de carta ou de
 > set. Rode os checks do CLAUDE.md, atualize a tabela de status e o

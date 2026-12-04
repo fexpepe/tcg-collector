@@ -48,6 +48,9 @@ export async function onRequestGet(context) {
     return new HTMLRewriter()
       .on('link[rel="canonical"]', setHref(url))
       .on('meta[property="og:url"]', setMeta(url))
+      // A shell já traz o noindex da /collection (2026-12-04): troca por um
+      // só, posto aqui, pra não depender dela.
+      .on('meta[name="robots"]', remove)
       .on("head", addNoindex)
       .transform(shell);
   }
@@ -77,7 +80,11 @@ export async function onRequestGet(context) {
   // ao contrário do .svg genérico.
   const ogImage = ogImagem(items);
 
+  // O perfil publicado é página PÚBLICA e indexável, mas a shell é a da
+  // /collection, tela pessoal com noindex (2026-12-04, telas pessoais fora do
+  // índice pelo noindex, não pelo robots.txt): o perfil tira o dela.
   let rw = new HTMLRewriter()
+    .on('meta[name="robots"]', remove)
     .on("title", setText(title))
     .on('meta[property="og:title"]', setMeta(title))
     .on('meta[name="twitter:title"]', setMeta(title))
