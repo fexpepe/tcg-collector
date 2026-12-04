@@ -213,6 +213,18 @@ export function metaDoJogo(jogo, sets, sobre, lang = "pt", textos = null) {
     ...(n ? { mainEntity: { "@type": "ItemList", name: L.lista(jogo.nome), numberOfItems: n } } : {})
   };
   const jsonLd = `<script type="application/ld+json">${jsonLdSeguro(ld)}</script>`;
+  // Trilha Jogos > jogo, a mesma régua da tela do set e da carta
+  // (pagina-set.js, pagina-carta.js): o Google troca a URL crua do resultado
+  // por ela. Faltava só aqui (SEO-023, 2026-12-04). Num <script> à parte, como
+  // nas outras telas, pra não mexer no grafo do jogo.
+  const trilhaLd = `<script type="application/ld+json">${jsonLdSeguro({
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: idioma === "en" ? "Games" : "Jogos", item: `${ORIGEM}/games` },
+      { "@type": "ListItem", position: 2, name: jogo.nome, item: canonical }
+    ]
+  })}</script>`;
   // Só a tabela do idioma da página: em português, os textos fixos de sempre.
   const fixos = idioma === "en" ? textos : null;
   const indiceHtml = n ? `<section class="jogo-indice" data-indice-jogo="${escapeAttr(jogo.url)}">
@@ -224,7 +236,7 @@ export function metaDoJogo(jogo, sets, sobre, lang = "pt", textos = null) {
   // Os títulos que vão nos atributos: os dos idiomas que NÃO são o da página.
   const outros = Object.fromEntries(Object.entries(titulos).filter(([l]) => l !== idioma)
     .map(([l, t]) => [`titulo${l[0].toUpperCase()}${l.slice(1)}`, t]));
-  return { lang: idioma, titulo, ...outros, desc, canonical, ogTitulo: `${jogo.nome} — Sleevu`, indiceHtml, sobreHtml, jsonLd };
+  return { lang: idioma, titulo, ...outros, desc, canonical, ogTitulo: `${jogo.nome} — Sleevu`, indiceHtml, sobreHtml, jsonLd, trilhaLd };
 }
 
 const atributo = (nome, valor) => ({ element(el) { el.setAttribute(nome, valor); } });
@@ -263,7 +275,7 @@ async function telaDoJogo(context, jogo) {
       // O "Sobre" entra logo acima da contagem de sets: é o topo da tela, no
       // lugar do destaque do "Último set" (que o app.js não desenha nesses jogos).
       .on("section.results-header", { element(el) { if (meta.sobreHtml) el.before(meta.sobreHtml, { html: true }); } })
-      .on("head", { element(el) { if (meta.jsonLd) el.append(meta.jsonLd, { html: true }); } })
+      .on("head", { element(el) { if (meta.jsonLd) el.append(meta.jsonLd + (meta.trilhaLd || ""), { html: true }); } })
       .on("main", { element(el) { if (meta.indiceHtml) el.append(meta.indiceHtml, { html: true }); } });
     // Jogo com o endereço em inglês (JOGOS_RAIZ_EN): o <html lang> e o texto
     // de interface da casca também (casca-en.js). Depois dos manipuladores de
