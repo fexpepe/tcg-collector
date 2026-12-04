@@ -13,7 +13,7 @@
 //   2. Abra uma aba em cada loja e cole este arquivo inteiro no console:
 //        https://130point.com/search          eBay (EUA)
 //        https://auctions.yahoo.co.jp/        Yahoo Leilões (Japão)
-//        https://jp.mercari.com/              Mercari (Japão)
+//        https://jp.mercari.com/robots.txt    Mercari (Japão), busca num iframe
 //      A última linha detecta a loja pelo endereço e começa a rodar. O
 //      130point passa pela verificação do Cloudflare ~1×/hora e a página
 //      recarrega: cole de novo depois (ver busca130 lá embaixo).
@@ -362,6 +362,21 @@
 
   const fonte = /130point/.test(location.host) ? "130point" : /yahoo/.test(location.host) ? "yahoo" : /mercari/.test(location.host) ? "mercari" : null;
   if (!fonte) return "abra numa aba do 130point, do Yahoo Leilões ou do Mercari";
+  // Mercari no /robots.txt (página sem o app, pra a aba não acumular memória:
+  // com o app em cima ela congelou duas vezes perto de 180 cartas). Em
+  // 2026-12-04 a aba saiu duas vezes pra "/" no meio da coleta, sem referrer.
+  // Toda navegação da aba fica anotada em slv-navlog, e a que dá pra cancelar
+  // (a que vem de script, inclusive do iframe) é cancelada.
+  if (fonte === "mercari" && location.pathname !== "/search" && window.navigation && !S.guardaAba) {
+    S.guardaAba = true;
+    navigation.addEventListener("navigate", (e) => {
+      const l = JSON.parse(localStorage.getItem("slv-navlog") || "[]");
+      const sai = !e.destination.sameDocument && new URL(e.destination.url).pathname !== location.pathname;
+      l.push({ t: new Date().toISOString(), destino: new URL(e.destination.url).pathname, tipo: e.navigationType, cancelavel: e.cancelable, cancelou: sai && e.cancelable, ultima: S.ultima });
+      localStorage.setItem("slv-navlog", JSON.stringify(l.slice(-30)));
+      if (sai && e.cancelable) e.preventDefault();
+    });
+  }
   await S.preparaWorker();
   S.roda(fonte, S.buscas[fonte]);
   return fonte + " rodando; SLV.progresso() acompanha";
