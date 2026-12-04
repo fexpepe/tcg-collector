@@ -243,6 +243,11 @@
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(inp, q);
     inp.dispatchEvent(new Event("input", { bubbles: true }));
     const form = inp.closest("form");
+    // Trava o envio nativo do formulário: em 2026-12-03 a aba navegou sozinha
+    // duas vezes no meio da coleta (o coletor morre junto). O ouvinte fica na
+    // window, na fase de borbulha, então o React (que escuta na raiz) já tratou
+    // a busca antes; aqui só impede a página de sair do lugar.
+    if (!S.travouSubmit) { window.addEventListener("submit", (e) => e.preventDefault()); S.travouSubmit = true; }
     if (form) form.requestSubmit ? form.requestSubmit() : form.submit();
     else inp.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", code: "Enter", keyCode: 13, bubbles: true }));
     let mudou = false;
@@ -270,6 +275,11 @@
     },
     mercari: async (n) => {
       let fr = document.getElementById("slv-frame");
+      // Iframe novo a cada 20 buscas: em 2026-12-03 a aba congelou depois de
+      // ~180 páginas do Mercari carregadas no mesmo iframe (memória acumula no
+      // mesmo processo da aba).
+      S.cargasFrame = (S.cargasFrame || 0) + 1;
+      if (fr && S.cargasFrame % 20 === 0) { fr.remove(); fr = null; }
       if (!fr) {
         fr = document.createElement("iframe"); fr.id = "slv-frame";
         fr.style.cssText = "position:fixed;right:0;bottom:0;width:900px;height:700px;opacity:0.01;pointer-events:none;z-index:-1";
