@@ -237,7 +237,8 @@ test("política (pt/en/es): diz que a conta vai junto quando logado, a base lega
   }
   const i18n = ler("src/i18n.js");
   assert.doesNotMatch(i18n, /"settings\.analyticsDesc": "(Estatística anônima|Anonymous, aggregated|Estadística anónima)/, "a chave das Configurações ainda diz anônima");
-  assert.match(ler("settings.html"), /data-i18n="settings\.analyticsDesc">Estatística de uso/);
+  // O HTML nasce em inglês desde o passo 4 da troca de público (2026-12-04).
+  assert.match(ler("settings.html"), /data-i18n="settings\.analyticsDesc">Usage stats \(which pages open/);
 });
 
 test("medição desligada: o erro sai sem a conta e o Cloudflare não carrega", () => {

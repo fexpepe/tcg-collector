@@ -18,8 +18,8 @@ são os dele.
 | F1 · SEO-023 h1 e trilha das linhas vintage | **feito, no ar** | PR #412. |
 | Inglês como idioma principal (ADR-6), passo 1: tradução completa no cliente | **feito** | PR #413. Ver [docs/IDIOMAS.md](../IDIOMAS.md). |
 | ADR-6, passo 2: piloto NDC + GCD em inglês na raiz, 301 dos `-en`, "Lista completa" | **feito, no ar** | PR #415 (squash `aad8e8d`), conferido em produção em 2026-12-03 (QA_REPORT). Ver "Passo 2, o que foi feito" no ADR-6. O passo 3 veio no dia seguinte, sem esperar a janela de GSC, a pedido do dono. |
-| ADR-6, passo 3: o resto do `/games` | **feito** (branch `claude/games-em-ingles-3z8lb9`) | Todos os jogos de uma vez, a pedido do Fernando (2026-12-04): a raiz de todo jogo em inglês, 301 de toda `-en`, `/games`, artista e deck em inglês. Ver "Passo 3, o que foi feito". Depois do deploy: o roteiro de "Próximo passo recomendado". |
-| ADR-6, passo 4: páginas fixas, `/en/` → `/`, robots, `llms.txt`, sitemap, docs/SEO.md | pendente | Os 47 HTML em inglês, com o `check.mjs` comparando com o en. A versão legal de Termos/Privacidade é **decisão do dono** nesse passo. |
+| ADR-6, passo 3: o resto do `/games` | **feito** (PR #420) | Todos os jogos de uma vez, a pedido do Fernando (2026-12-04): a raiz de todo jogo em inglês, 301 de toda `-en`, `/games`, artista e deck em inglês. Ver "Passo 3, o que foi feito". Depois do deploy: o roteiro de "Próximo passo recomendado". |
+| ADR-6, passo 4: páginas fixas, `/en/` → `/`, `llms.txt`, sitemap, docs/SEO.md | **feito** (PR #421) | As 42 páginas da raiz em inglês (o blog e as ferramentas do dono ficam em pt), `/en/` com 301, o `check.mjs` comparando o HTML com o i18n do idioma da página. Ver "Passo 4, o que foi feito". A versão **juridicamente válida** de Termos/Privacidade segue **decisão do dono**: o texto em inglês é o do i18n, que já existia, e ninguém o revisou como documento legal. |
 | F1 · SEO-010 teste do 503 | **feito** (PR do 503 da leitura) | Falha da decoração: 503 com `Retry-After` (`tests/raiz-en.test.mjs`). Falha da **leitura** (mapa do jogo, Sobre ou chunk de cartas): `jsonDoSiteOuFalha` separa "não existe" (404 → null) de "falhou" (lança), e a tela sai 503 sem ir pro cache, em vez de "0 cartas" com 200 ou 404 (`tests/borda-falha.test.mjs`). |
 | F1 · SEO-011 www → apex | **BLOQUEADO** (dono) | Regra no painel da Cloudflare (docs/SEO.md › "Fora do repositório", item 3). |
 | F1 · SEO-011 `?line=` em um salto | pendente (P2) | `/games/naruto?line=nrt-dc` hoje vai para `/games/naruto-card-game-2002?line=nrt-dc`. Resolver a linha pelo `LINHAS_VIRARAM_JOGO` antes do apelido. |
@@ -231,7 +231,58 @@ idiomas de interface (decisão do Fernando, 2026-12-03).**
   `-en` do endereço), o blog e o padrão do site pra quem chega sem idioma
   escolhido (ainda o português, até o passo 4).
 
-## Próximo passo recomendado: conferir o passo 3 no ar e observar o GSC
+- **Passo 4, o que foi feito (2026-12-04).** No mesmo pedido ("faça tudo que
+  dá pra fazer agora, inclusive as outras páginas que não são de jogos").
+  Então:
+  - as **42 páginas da raiz** (home, hub, explorar, cartas, Pokédex, FAQ,
+    ajuda, sobre, termos, privacidade, comparar, ferramentas, coleção,
+    desejos, conta, 404…) nascem em inglês com `lang="en"`. O texto marcado
+    sai do i18n pelo `scripts/html-en.mjs` (a troca do `applyTranslations`,
+    1.125 marcas), com `--check` e o `tests/html-en.test.mjs`. Ficam em pt o
+    blog (lista e casca do post: é a parte indexada em pt-BR), o `admin`, o
+    `blog-editor` e o `listas`;
+  - o `<head>` (descrição, og, twitter) das 42 e o JSON-LD da home e do
+    centering, traduzidos à mão, fiéis ao português de antes. A home usa os
+    textos que a `/en/` já usava (`title.home`, `home.lp.sub`);
+  - o que o HTML trazia sem chave: "0 resultados" (cards, explore, sets) e
+    os placeholders "mín/máx" (que nem o cliente traduzia: ganharam chave
+    nos três idiomas); os números do mock da home em dólar e formato
+    americano, com o `src/home.js` lendo os dois formatos;
+  - `/en` e `/en/` → **301 pra `/`**. A home em inglês que morava ali saiu
+    (`functions/_lib/home-en.js`, a tabela gerada e o `gen-home-en.mjs`), com
+    o trio hreflang do `index.html`, o par do sitemap e o
+    `data-idioma-padrao` do theme.js;
+  - `scripts/seo-estatico.mjs`: os blocos de Sobre/FAQ/Ajuda/Termos/
+    Privacidade/Comparar enchidos com o **inglês** no deploy; o JSON-LD da
+    `/vintage` em inglês; o `llms.txt` diz que o site é em inglês, com a
+    interface também em pt e es (e o blog, em pt);
+  - na borda: índices de `/artists` e `/decks` em inglês; prévia de perfil e
+    de pasta de venda em inglês (valor em reais no formato do inglês);
+  - `manifest.json` em inglês; as reservas de idioma do cliente (página sem
+    `lang`, `sobre-jogo`, push…) caem no inglês. A do `shared.js` sem o
+    theme.js fica em pt, de propósito (docs/IDIOMAS.md);
+  - o `check.mjs` (3c) compara o texto do HTML com o i18n **do idioma da
+    página**; o healthcheck confere a home e o FAQ em inglês e os 301 da
+    `/en/`.
+
+  O que **não** mudou: o blog; o app (roda o mesmo HTML; nenhum endereço
+  novo); a imagem do Open Graph (`og-image.png`, com texto em português:
+  troca de arte é decisão do dono); o texto legal de Termos e Privacidade
+  (ver a linha do passo 4 na tabela de status).
+
+## Próximo passo recomendado: conferir os passos 3 e 4 no ar e observar o GSC
+
+Roteiro do passo 4 (depois do deploy da main):
+
+- `curl -sI https://sleevu.app/en/` e `/en` → 301 pra `/`;
+- `curl -s https://sleevu.app/ | grep -o '<html[^>]*>'` → `lang="en"`, sem
+  `hreflang`; o mesmo no `/faq` (com "Frequently asked questions" e as
+  respostas no HTML) e no `/hub`;
+- `curl -s https://sleevu.app/blog | grep -o '<html[^>]*>'` → `lang="pt-BR"`;
+- `https://sleevu.app/llms.txt` com "The site is in English";
+- no navegador em pt e es, a home e o FAQ traduzidos sem piscar o inglês;
+- no Search Console: a `/en/` em "Página com redirecionamento" (esperado) e
+  a home reindexada em inglês.
 
 Roteiro do passo 3 (depois do deploy da main):
 
@@ -274,8 +325,8 @@ Roteiro do piloto (passo 2), já conferido:
 > Leia `docs/seo/IMPLEMENTATION.md`, `docs/seo/AUDIT.md`, `docs/IDIOMAS.md` e
 > o `CLAUDE.md`. Continue o plano de SEO/GEO a partir da tabela "Status por
 > tarefa", pegando o primeiro item pendente que não está BLOQUEADO (hoje: os
-> passos 2 e 3 do ADR-6 estão feitos; falta o passo 4, as páginas fixas; o
-> SEO-010 já foi).
+> quatro passos do ADR-6 e o SEO-010 estão feitos; sobram o editorial, o que
+> depende do dono e o que está BLOQUEADO).
 > Antes de cada mudança, confira no
 > código e em produção se ela já existe. Nada de inventar dado de carta ou de
 > set. Rode os checks do CLAUDE.md, atualize a tabela de status e o

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
   <head>
     <meta charset="utf-8">
     <!-- Base na raiz: esta página também é servida em /users/<handle> (perfil
@@ -7,21 +7,21 @@
          resolveriam em /users/... e quebrariam. Em /collection é inócuo (já é raiz). -->
     <base href="/">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title data-i18n="title.collection">Coleção - Sleevu</title>
-    <meta name="description" content="Sua coleção de Pokémon TCG: progresso por Pokémon, artista, set e idioma, com todas as cartas marcadas.">
+    <title data-i18n="title.collection">Collection - Sleevu</title>
+    <meta name="description" content="Your Pokémon TCG collection: progress by Pokémon, artist, set and language, with every card you've marked.">
     <meta name="robots" content="noindex">
     <link rel="canonical" href="https://sleevu.app/collection">
     <meta property="og:site_name" content="Sleevu">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://sleevu.app/collection">
-    <meta property="og:title" content="Coleção - Sleevu">
-    <meta property="og:description" content="Sua coleção de Pokémon TCG: progresso por Pokémon, artista, set e idioma, com todas as cartas marcadas.">
+    <meta property="og:title" content="Collection - Sleevu">
+    <meta property="og:description" content="Your Pokémon TCG collection: progress by Pokémon, artist, set and language, with every card you've marked.">
     <meta property="og:image" content="https://sleevu.app/og-image.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Coleção - Sleevu">
-    <meta name="twitter:description" content="Sua coleção de Pokémon TCG: progresso por Pokémon, artista, set e idioma, com todas as cartas marcadas.">
+    <meta name="twitter:title" content="Collection - Sleevu">
+    <meta name="twitter:description" content="Your Pokémon TCG collection: progress by Pokémon, artist, set and language, with every card you've marked.">
     <meta name="twitter:image" content="https://sleevu.app/og-image.png">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
@@ -59,7 +59,7 @@
     <header class="app-header">
       <div class="app-header-inner">
         <a class="brand" href="/">Sleevu</a>
-        <nav class="page-nav" data-i18n-aria="aria.pages" aria-label="Páginas" data-active-page="collection"></nav>
+        <nav class="page-nav" data-i18n-aria="aria.pages" aria-label="Pages" data-active-page="collection"></nav>
         <div class="header-actions">
           <select id="languageSwitcher" class="lang-select"></select>
         </div>
@@ -78,39 +78,39 @@
            dentro dela já vai pro header antes disso (initHeaderSearch). -->
       <div class="page-head dash-head page-head-bar coll-head">
         <div class="page-head-bar-text">
-          <h1 data-i18n="nav.collection">Coleção</h1>
+          <h1 data-i18n="nav.collection">Collection</h1>
           <a href="dashboard" class="serie-back" data-i18n="nav.backDashboard">← Hub</a>
         </div>
-        <label class="page-search-label" for="searchInput" data-i18n="search.title">Procurar:</label>
+        <label class="page-search-label" for="searchInput" data-i18n="search.title">Search:</label>
         <section class="page-search">
           <svg class="page-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.5" y2="16.5"/></svg>
-          <input id="searchInput" type="search" enterkeyhint="search" data-i18n-placeholder="search.placeholder.detail" placeholder="Procurar por cartas…">
+          <input id="searchInput" type="search" enterkeyhint="search" data-i18n-placeholder="search.placeholder.detail" placeholder="Search for cards…">
         </section>
       </div>
 
-      <section id="collectionOnboarding" class="onboarding" data-i18n-aria="aria.firstSteps" aria-label="Primeiros passos" hidden>
-        <h2 data-i18n="onb.title">Comece sua coleção em 3 passos</h2>
+      <section id="collectionOnboarding" class="onboarding" data-i18n-aria="aria.firstSteps" aria-label="First steps" hidden>
+        <h2 data-i18n="onb.title">Start your collection in 3 steps</h2>
         <div class="onb-steps">
           <div class="onb-step">
             <span class="onb-num">1</span>
             <div class="onb-body">
-              <strong data-i18n="onb.s1t">Explore e marque o que você tem</strong>
-              <p data-i18n="onb.s1p">Abra a Pokédex ou os sets e toque no + das cartas que você possui.</p>
-              <span class="onb-ctas"><a class="cta" href="pokedex" data-i18n="onb.s1a">Abrir a Pokédex</a><a class="cta secondary-cta" href="sets" data-i18n="onb.s1b">Explorar sets</a></span>
+              <strong data-i18n="onb.s1t">Explore and mark what you own</strong>
+              <p data-i18n="onb.s1p">Open the Pokédex or the sets and tap + on the cards you own.</p>
+              <span class="onb-ctas"><a class="cta" href="pokedex" data-i18n="onb.s1a">Open the Pokédex</a><a class="cta secondary-cta" href="sets" data-i18n="onb.s1b">Browse sets</a></span>
             </div>
           </div>
           <div class="onb-step">
             <span class="onb-num">2</span>
             <div class="onb-body">
-              <strong data-i18n="onb.s2t">Veja quanto vale</strong>
-              <p data-i18n="onb.s2p">O Portfólio calcula o valor de mercado de tudo automaticamente (EUA, Europa e Brasil), com gráfico da evolução.</p>
+              <strong data-i18n="onb.s2t">See what it's worth</strong>
+              <p data-i18n="onb.s2p">The Portfolio calculates the market value of everything automatically (US, Europe and Brazil), with a progression chart.</p>
             </div>
           </div>
           <div class="onb-step">
             <span class="onb-num">3</span>
             <div class="onb-body">
-              <strong data-i18n="onb.s3t">Organize e compartilhe</strong>
-              <p data-i18n="onb.s3p">Monte showcases e tags, registre graded, e compartilhe seu perfil público com os amigos.</p>
+              <strong data-i18n="onb.s3t">Organize and share</strong>
+              <p data-i18n="onb.s3p">Build showcases and tags, track graded cards, and share your public profile with friends.</p>
             </div>
           </div>
         </div>
@@ -127,8 +127,8 @@
         <!-- data-select-all: no dropdown (o select espelho do shared.js) o
              "Todos" vira "Todos os jogos" — fechado, ele aparece sozinho no
              cartão-herói, sem a fileira de jogos pra dar o contexto. -->
-        <div id="gameFilter" class="chip-filter game-filter game-filter-panel" role="group" data-i18n-aria="pfmi.game" aria-label="Jogo" data-select-all="filter.gameAllSelect">
-          <button type="button" class="chip" data-game-filter="all" aria-pressed="true" data-i18n="filter.gameAll">Todos</button>
+        <div id="gameFilter" class="chip-filter game-filter game-filter-panel" role="group" data-i18n-aria="pfmi.game" aria-label="Game" data-select-all="filter.gameAllSelect">
+          <button type="button" class="chip" data-game-filter="all" aria-pressed="true" data-i18n="filter.gameAll">All</button>
           <button type="button" class="chip" data-game-filter="pokemon" aria-pressed="false" data-i18n="filter.gamePokemon">Pokémon</button>
           <button type="button" class="chip" data-game-filter="lorcana" aria-pressed="false" data-i18n="filter.gameLorcana">Lorcana</button>
           <button type="button" class="chip" data-game-filter="onepiece" aria-pressed="false" data-i18n="filter.gameOnePiece">One Piece</button>
@@ -154,17 +154,17 @@
            nas telas compartilhadas. Ids e botões são os de antes: o JS que
            escreve valor/contagens e liga Selecionar/Exportar/Compartilhar não
            mudou. -->
-      <section id="collectionDashboard" class="collection-dashboard set-insights coll-insights" data-i18n-aria="aria.sumCollection" aria-label="Resumo da coleção" hidden>
+      <section id="collectionDashboard" class="collection-dashboard set-insights coll-insights" data-i18n-aria="aria.sumCollection" aria-label="Collection summary" hidden>
         <div class="set-insights-rail">
           <article class="insight-card insight-hero coll-hero">
             <div id="dashProfile" class="dash-profile" hidden></div>
-            <div class="dash-stat-money"><span class="dash-stat-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.2v9.6M14.4 9.6c0-1-1.1-1.6-2.4-1.6s-2.4.6-2.4 1.6 1 1.5 2.4 1.9 2.5 1 2.5 2-1.1 1.7-2.5 1.7-2.5-.7-2.5-1.7"/></svg></span><span class="dash-stat-txt"><span class="dash-stat-val" id="dashValue">—</span><span class="dash-stat-label" data-i18n="dash.value">valor de mercado</span></span></div><div class="dash-stat-money collector-badge"><span class="dash-stat-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 4.5l15 15"/><path d="M9.9 5.9A10.4 10.4 0 0 1 12 5.5c6.5 0 10 6.5 10 6.5a17.3 17.3 0 0 1-3.2 3.9M6.1 6.7A16.6 16.6 0 0 0 2 12s3.5 6.5 10 6.5a10.7 10.7 0 0 0 4-.8"/><path d="M9.9 10.1a2.8 2.8 0 0 0 4 4"/></svg></span><span class="dash-stat-txt"><span class="dash-stat-val" data-i18n="collector.badge">Modo Colecionador</span></span></div>
+            <div class="dash-stat-money"><span class="dash-stat-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.2v9.6M14.4 9.6c0-1-1.1-1.6-2.4-1.6s-2.4.6-2.4 1.6 1 1.5 2.4 1.9 2.5 1 2.5 2-1.1 1.7-2.5 1.7-2.5-.7-2.5-1.7"/></svg></span><span class="dash-stat-txt"><span class="dash-stat-val" id="dashValue">—</span><span class="dash-stat-label" data-i18n="dash.value">market value</span></span></div><div class="dash-stat-money collector-badge"><span class="dash-stat-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 4.5l15 15"/><path d="M9.9 5.9A10.4 10.4 0 0 1 12 5.5c6.5 0 10 6.5 10 6.5a17.3 17.3 0 0 1-3.2 3.9M6.1 6.7A16.6 16.6 0 0 0 2 12s3.5 6.5 10 6.5a10.7 10.7 0 0 0 4-.8"/><path d="M9.9 10.1a2.8 2.8 0 0 0 4 4"/></svg></span><span class="dash-stat-txt"><span class="dash-stat-val" data-i18n="collector.badge">Collector Mode</span></span></div>
             <div class="collection-toolbar-actions">
               <!-- Selecionar: SÓ-ÍCONE no cartão (2026-11-24), do tamanho do
                    Exportar e do Compartilhar — o lugar dele virou o select de
                    jogo. O rótulo segue no <span> (leitor de tela, e visível no
                    celular, onde o botão desce pra linha dos Filtros). -->
-              <button type="button" id="bulkSelectBtn" class="secondary bulk-toggle" aria-pressed="false" data-i18n-title="bulk.enter" title="Selecionar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8.8 12.2 2.3 2.3 4.4-4.6"/></svg><span data-i18n="bulk.enter">Selecionar</span></button>
+              <button type="button" id="bulkSelectBtn" class="secondary bulk-toggle" aria-pressed="false" data-i18n-title="bulk.enter" title="Select"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8.8 12.2 2.3 2.3 4.4-4.6"/></svg><span data-i18n="bulk.enter">Select</span></button>
               <!-- Visualização (grade/lista) e Filtros NÃO moram mais aqui: desceram pra
                    linha do título "Minhas Cartas" (.results-header), na ponta
                    direita, junto do que comandam (a grade e a barra de filtros). -->
@@ -175,16 +175,16 @@
               <!-- Exportar: mesma ideia do compartilhar (só-ícone, rótulo no span
                    pro leitor de tela). O destino nº 1 é a Compra por Lista da
                    Liga — ver openExportModal no collection.js. -->
-              <button type="button" id="collectionExportBtn" class="secondary icon-btn" data-i18n-title="export.title" title="Exportar coleção" hidden><svg class="icon-btn-main" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11"/><path d="m8 10.5 4 4 4-4"/><path d="M4.5 16.5v2a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-2"/></svg><span data-i18n="collection.export">Exportar</span></button>
-              <button type="button" id="collectionShareBtn" class="secondary icon-btn collection-share-btn" data-i18n-title="collection.share" title="Compartilhar coleção" hidden><svg class="icon-btn-main" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5.5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/><path d="m8.4 10.8 7.2-4M8.4 13.2l7.2 4"/></svg><svg class="icon-btn-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span data-i18n="collection.share" aria-live="polite">Compartilhar coleção</span></button>
+              <button type="button" id="collectionExportBtn" class="secondary icon-btn" data-i18n-title="export.title" title="Export collection" hidden><svg class="icon-btn-main" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11"/><path d="m8 10.5 4 4 4-4"/><path d="M4.5 16.5v2a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-2"/></svg><span data-i18n="collection.export">Export</span></button>
+              <button type="button" id="collectionShareBtn" class="secondary icon-btn collection-share-btn" data-i18n-title="collection.share" title="Share collection" hidden><svg class="icon-btn-main" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5.5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/><path d="m8.4 10.8 7.2-4M8.4 13.2l7.2 4"/></svg><svg class="icon-btn-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span data-i18n="collection.share" aria-live="polite">Share collection</span></button>
             </div>
           </article>
           <article class="insight-card insight-summary coll-overview">
-            <h3 data-i18n="insights.overview">Visão geral</h3>
+            <h3 data-i18n="insights.overview">Overview</h3>
             <dl>
-              <div><dt data-i18n="stats.copies">cópias no total</dt><dd id="dashCopies">0</dd></div>
-              <div><dt data-i18n="stats.distinct">cartas distintas</dt><dd id="dashDistinct">0</dd></div>
-              <div><dt data-i18n="stats.setsCovered">sets representados</dt><dd id="dashSets">0</dd></div>
+              <div><dt data-i18n="stats.copies">total copies</dt><dd id="dashCopies">0</dd></div>
+              <div><dt data-i18n="stats.distinct">distinct cards</dt><dd id="dashDistinct">0</dd></div>
+              <div><dt data-i18n="stats.setsCovered">sets covered</dt><dd id="dashSets">0</dd></div>
             </dl>
           </article>
           <!-- Preenchidos (ou escondidos) pelo renderDashboard. -->
@@ -200,16 +200,16 @@
            telas. "Vendas e Trocas" saiu daqui (2026-09-16): é página própria,
            com entrada no HUB e no menu Coleção do header; vestida de aba
            confundia (não era uma visão da coleção). -->
-      <div id="collectionTabs" class="prof-tabs collection-tabs" role="group" data-i18n-aria="aria.collectionViews" aria-label="Visões da coleção">
-        <button type="button" class="prof-tab" data-tab="cards" aria-pressed="true" data-i18n="nav.collection">Coleção</button>
+      <div id="collectionTabs" class="prof-tabs collection-tabs" role="group" data-i18n-aria="aria.collectionViews" aria-label="Collection views">
+        <button type="button" class="prof-tab" data-tab="cards" aria-pressed="true" data-i18n="nav.collection">Collection</button>
         <button type="button" class="prof-tab" data-tab="folders" aria-pressed="false" data-i18n="collection.tab.folders">Showcase</button>
-        <button type="button" class="prof-tab" data-tab="graded" aria-pressed="false" data-i18n="nav.graded">Cartas Graded</button>
+        <button type="button" class="prof-tab" data-tab="graded" aria-pressed="false" data-i18n="nav.graded">Graded Cards</button>
         <!-- Listas e Lista de Desejo NÃO ficam aqui (2026-09-14): as duas têm
              página própria, com entrada no menu Coleção do header. A aba "Tags"
              saiu antes (as tags viraram Listas, docs/LISTAS.md); a visão segue
              em ?tab=tags só pra links antigos, com o aviso da mudança. -->
         <button type="button" class="prof-tab" data-tab="pokemon" aria-pressed="false" data-i18n="collection.tab.pokemon">Pokémon</button>
-        <button type="button" class="prof-tab" data-tab="artists" aria-pressed="false" data-i18n="collection.tab.artists">Artistas</button>
+        <button type="button" class="prof-tab" data-tab="artists" aria-pressed="false" data-i18n="collection.tab.artists">Artists</button>
         <button type="button" class="prof-tab" data-tab="sets" aria-pressed="false" data-i18n="collection.tab.sets">Sets</button>
       </div>
 
@@ -221,21 +221,21 @@
         <section class="results-header">
           <h2 id="groupsHeading">Artistas</h2>
           <div class="results-actions results-sort">
-            <span data-i18n="sort.label">Ordenar:</span>
+            <span data-i18n="sort.label">Sort:</span>
             <div id="sortChips" class="chip-filter"></div>
             <!-- Visualização das abas de progresso (2026-09-21): o MESMO toggle
                  das grades de cartas, sem o fichário — grade (cartão com a arte
                  grande; nos sets, o logo; o padrão, como no site todo), lista
                  (a linha de sempre) e compacta. -->
-            <div id="groupsViewToggle" class="view-toggle" role="group" data-i18n-aria="toolbar.view" aria-label="Visualização">
-              <button type="button" class="view-toggle-btn" data-groups-view="grid" aria-pressed="true" data-i18n-aria="aria.viewGrid" data-i18n-title="aria.viewGrid" aria-label="Grade" title="Grade"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5"/></svg></button>
-              <button type="button" class="view-toggle-btn" data-groups-view="list" aria-pressed="false" data-i18n-aria="aria.viewList" data-i18n-title="aria.viewList" aria-label="Lista" title="Lista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h1M4 12h1M4 18h1"/></svg></button>
-              <button type="button" class="view-toggle-btn" data-groups-view="compact" aria-pressed="false" data-i18n-title="view.compact" data-i18n-aria="view.compact" aria-label="Compacta" title="Compacta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4.5h16M4 9.5h16M4 14.5h16M4 19.5h16"/></svg></button>
+            <div id="groupsViewToggle" class="view-toggle" role="group" data-i18n-aria="toolbar.view" aria-label="View">
+              <button type="button" class="view-toggle-btn" data-groups-view="grid" aria-pressed="true" data-i18n-aria="aria.viewGrid" data-i18n-title="aria.viewGrid" aria-label="Grid" title="Grid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5"/></svg></button>
+              <button type="button" class="view-toggle-btn" data-groups-view="list" aria-pressed="false" data-i18n-aria="aria.viewList" data-i18n-title="aria.viewList" aria-label="List" title="List"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h1M4 12h1M4 18h1"/></svg></button>
+              <button type="button" class="view-toggle-btn" data-groups-view="compact" aria-pressed="false" data-i18n-title="view.compact" data-i18n-aria="view.compact" aria-label="Compact" title="Compact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4.5h16M4 9.5h16M4 14.5h16M4 19.5h16"/></svg></button>
             </div>
           </div>
         </section>
         <div id="groupList" class="progress-row-list"></div>
-        <p id="groupsEmpty" class="empty-state" data-i18n-html="empty.collection" hidden>Nenhuma carta da sua coleção com esses filtros. <a href="explore">Explore o catálogo</a> e marque o que você tem.</p>
+        <p id="groupsEmpty" class="empty-state" data-i18n-html="empty.collection" hidden>No cards from your collection match these filters. <a href="explore">Browse the catalog</a> and mark what you own.</p>
       </section>
 
       <div id="cardsView" hidden>
@@ -249,21 +249,21 @@
              do topo diz quantas cartas são, e a faixa só gastava altura antes
              da grade. Sobram os botões da aba e os controles da direita. -->
         <section class="results-header results-header-cards">
-          <button type="button" id="newFolderBtn" class="secondary new-folder-btn" data-i18n="folders.new">Novo showcase</button>
-          <button type="button" id="tagsNewBtn" class="secondary new-folder-btn" data-i18n="tags.new" hidden>Nova tag</button>
+          <button type="button" id="newFolderBtn" class="secondary new-folder-btn" data-i18n="folders.new">New showcase</button>
+          <button type="button" id="tagsNewBtn" class="secondary new-folder-btn" data-i18n="tags.new" hidden>New tag</button>
           <div class="results-actions">
             <!-- Adicionar cartas (aba Graded) mora na MESMA fileira e altura dos
                  botões de visualização (2026-09-16); no celular fica só o ícone,
                  como o Filtros. O "Medir centralização" saiu daqui pro HUB. -->
-            <button type="button" id="gradedAddBtn" class="secondary graded-add-btn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-i18n="graded.add">Adicionar cartas</span></button>
-            <button type="button" id="collectionFiltersBtn" class="secondary" aria-expanded="false" aria-controls="collectionFilters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M7.5 12h9M10.5 18h3"/></svg><span data-i18n="filters.show">Filtros</span></button>
-            <div id="cardsViewToggle" class="view-toggle" role="group" data-i18n-aria="toolbar.view" aria-label="Visualização">
-              <button type="button" class="view-toggle-btn" data-grid-view="grid" aria-pressed="true" data-i18n-aria="aria.viewGrid" data-i18n-title="aria.viewGrid" aria-label="Grade" title="Grade"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5"/></svg></button>
-              <button type="button" class="view-toggle-btn" data-grid-view="list" aria-pressed="false" data-i18n-aria="aria.viewList" data-i18n-title="aria.viewList" aria-label="Lista" title="Lista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h1M4 12h1M4 18h1"/></svg></button>
-              <button type="button" class="view-toggle-btn" data-grid-view="compact" aria-pressed="false" data-i18n-title="view.compact" data-i18n-aria="view.compact" aria-label="Compacta" title="Compacta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4.5h16M4 9.5h16M4 14.5h16M4 19.5h16"/></svg></button>
+            <button type="button" id="gradedAddBtn" class="secondary graded-add-btn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-i18n="graded.add">Add cards</span></button>
+            <button type="button" id="collectionFiltersBtn" class="secondary" aria-expanded="false" aria-controls="collectionFilters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M7.5 12h9M10.5 18h3"/></svg><span data-i18n="filters.show">Filters</span></button>
+            <div id="cardsViewToggle" class="view-toggle" role="group" data-i18n-aria="toolbar.view" aria-label="View">
+              <button type="button" class="view-toggle-btn" data-grid-view="grid" aria-pressed="true" data-i18n-aria="aria.viewGrid" data-i18n-title="aria.viewGrid" aria-label="Grid" title="Grid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5"/></svg></button>
+              <button type="button" class="view-toggle-btn" data-grid-view="list" aria-pressed="false" data-i18n-aria="aria.viewList" data-i18n-title="aria.viewList" aria-label="List" title="List"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h1M4 12h1M4 18h1"/></svg></button>
+              <button type="button" class="view-toggle-btn" data-grid-view="compact" aria-pressed="false" data-i18n-title="view.compact" data-i18n-aria="view.compact" aria-label="Compact" title="Compact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4.5h16M4 9.5h16M4 14.5h16M4 19.5h16"/></svg></button>
               <!-- Fichário (2026-09-16): o mesmo botão da página de set — o número
                    no canto é o nº de bolsos, e clicar com o modo já ativo troca. -->
-              <button type="button" class="view-toggle-btn view-toggle-binder" data-grid-view="binder" aria-pressed="false" data-i18n-title="view.binder" data-i18n-aria="view.binder" aria-label="Fichário" title="Fichário"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="14" height="18" rx="2"/><path d="M4 7.5h4M4 12h4M4 16.5h4"/></svg><span class="view-toggle-badge" data-binder-badge aria-hidden="true">9</span></button>
+              <button type="button" class="view-toggle-btn view-toggle-binder" data-grid-view="binder" aria-pressed="false" data-i18n-title="view.binder" data-i18n-aria="view.binder" aria-label="Binder" title="Binder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="14" height="18" rx="2"/><path d="M4 7.5h4M4 12h4M4 16.5h4"/></svg><span class="view-toggle-badge" data-binder-badge aria-hidden="true">9</span></button>
             </div>
           </div>
         </section>
@@ -272,41 +272,41 @@
              título logo acima (o shared.js não injeta o toggle automático do
              mobile). Fica ABAIXO do título pra abrir bem embaixo do botão.
              Nasce recolhida (is-collapsed) pra não piscar aberta antes do JS. -->
-        <section id="collectionFilters" class="toolbar collection-filters is-collapsed" data-i18n-aria="filters.show" aria-label="Filtros" data-own-toggle>
+        <section id="collectionFilters" class="toolbar collection-filters is-collapsed" data-i18n-aria="filters.show" aria-label="Filters" data-own-toggle>
           <div>
             <label for="pokemonFilter" data-i18n="toolbar.pokemon">Pokémon</label>
             <select id="pokemonFilter">
-              <option value="" data-i18n="filter.all.m">Todos</option>
+              <option value="" data-i18n="filter.all.m">All</option>
             </select>
           </div>
           <div>
             <label for="setFilter" data-i18n="toolbar.set">Set</label>
             <select id="setFilter">
-              <option value="" data-i18n="filter.all.m">Todos</option>
+              <option value="" data-i18n="filter.all.m">All</option>
             </select>
           </div>
           <div>
-            <label for="languageFilter" data-i18n="toolbar.language">Idioma</label>
+            <label for="languageFilter" data-i18n="toolbar.language">Language</label>
             <select id="languageFilter">
-              <option value="" data-i18n="filter.all.m">Todos</option>
+              <option value="" data-i18n="filter.all.m">All</option>
             </select>
           </div>
           <div>
-            <label for="rarityFilter" data-i18n="toolbar.rarity">Raridade</label>
+            <label for="rarityFilter" data-i18n="toolbar.rarity">Rarity</label>
             <select id="rarityFilter">
-              <option value="" data-i18n="filter.all.f">Todas</option>
+              <option value="" data-i18n="filter.all.f">All</option>
             </select>
           </div>
           <div>
-            <label for="finishFilter" data-i18n="toolbar.finish">Acabamento</label>
+            <label for="finishFilter" data-i18n="toolbar.finish">Finish</label>
             <select id="finishFilter">
-              <option value="" data-i18n="filter.all.m">Todos</option>
+              <option value="" data-i18n="filter.all.m">All</option>
             </select>
           </div>
           <div>
-            <label for="valueFilter" data-i18n="toolbar.value">Valor</label>
+            <label for="valueFilter" data-i18n="toolbar.value">Value</label>
             <select id="valueFilter">
-              <option value="" data-i18n="filter.all.m">Todos</option>
+              <option value="" data-i18n="filter.all.m">All</option>
               <option value="0-10">≤ 10</option>
               <option value="10-50">10–50</option>
               <option value="50-200">50–200</option>
@@ -314,14 +314,14 @@
             </select>
           </div>
           <div class="sort-select srt-host">
-            <label for="cardsSortSelect" data-i18n="sort.label">Ordenar:</label>
+            <label for="cardsSortSelect" data-i18n="sort.label">Sort:</label>
             <select id="cardsSortSelect" data-ordenar="value change set num name added pct views rarity release grade"></select>
           </div>
         </section>
 
         <div id="folderSections"></div>
         <section id="cardGrid" class="card-grid" aria-live="polite"></section>
-        <p id="emptyState" class="empty-state" data-i18n-html="empty.collection" hidden>Nenhuma carta da sua coleção com esses filtros. <a href="explore">Explore o catálogo</a> e marque o que você tem.</p>
+        <p id="emptyState" class="empty-state" data-i18n-html="empty.collection" hidden>No cards from your collection match these filters. <a href="explore">Browse the catalog</a> and mark what you own.</p>
       </div>
 
     </main>

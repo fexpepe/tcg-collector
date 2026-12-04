@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title data-i18n="title.dashboard">Hub - Sleevu</title>
-    <meta name="description" content="Seu hub de colecionador no Sleevu: resumo das coleções de todos os jogos, patrimônio e atalhos rápidos.">
+    <meta name="description" content="Your collector hub on Sleevu: a summary of your collections in every game, net worth and quick shortcuts.">
     <meta name="robots" content="noindex">
     <link rel="canonical" href="https://sleevu.app/dashboard">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -45,7 +45,7 @@
     <header class="app-header">
       <div class="app-header-inner">
         <a class="brand" href="/">Sleevu</a>
-        <nav class="page-nav" data-i18n-aria="aria.pages" aria-label="Páginas" data-active-page="dashboard"></nav>
+        <nav class="page-nav" data-i18n-aria="aria.pages" aria-label="Pages" data-active-page="dashboard"></nav>
         <div class="header-actions">
           <select id="languageSwitcher" class="lang-select"></select>
         </div>
@@ -72,14 +72,14 @@
         <!-- Patrimônio + composição. O número pinta NA HORA com o último ponto
              do histórico (localStorage) e é trocado pela conta fresca quando as
              cartas chegam — a mesma de Coleção e Portfólio. -->
-        <section class="hb-hero" data-i18n-aria="portfolio.networth" aria-label="patrimônio (cartas + graded)">
+        <section class="hb-hero" data-i18n-aria="portfolio.networth" aria-label="net worth (cards + graded)">
           <div class="hb-worth">
             <div class="hb-worth-head">
-              <p class="hb-eyebrow" id="dhValueLabel" data-i18n="dash.a.networth">Patrimônio</p>
-              <a class="hb-cta hb-money" href="portfolio"><span data-i18n="dash.a.openPortfolio">Abrir o Portfólio</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+              <p class="hb-eyebrow" id="dhValueLabel" data-i18n="dash.a.networth">Net worth</p>
+              <a class="hb-cta hb-money" href="portfolio"><span data-i18n="dash.a.openPortfolio">Open Portfolio</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
             </div>
             <a class="hb-value" href="portfolio" aria-labelledby="dhValueLabel"><span id="dhValue" class="sensitive-value">—</span></a>
-            <span class="collector-badge" data-i18n="collector.badge">Modo Colecionador</span>
+            <span class="collector-badge" data-i18n="collector.badge">Collector Mode</span>
             <!-- Variação em ~7 dias, em TEXTO: a pesquisa de concorrentes achou
                  o par total + variação em quase todo app de coleção. O desenho
                  miniatura (sparkline) que saiu em 2026-08-25 NÃO volta. Só
@@ -94,7 +94,7 @@
                leva à Coleção já filtrada no jogo. Nasce escondida: sem
                histórico nem cartas com preço, não há o que repartir. -->
           <div id="dhAlloc" class="hb-alloc" hidden>
-            <h2 class="hb-eyebrow" data-i18n="dash.a.valueWhere">Onde está o valor</h2>
+            <h2 class="hb-eyebrow" data-i18n="dash.a.valueWhere">Where your value is</h2>
             <div id="dhAllocBar" class="hb-alloc-bar" aria-hidden="true"></div>
             <ol id="dhAllocList" class="hb-alloc-list"></ol>
           </div>
@@ -103,12 +103,12 @@
         <!-- Atalhos: "Ir para" (navegação) e "Ferramentas", em azulejos. -->
         <div class="hb-apps-wrap">
           <section class="hb-apps-group">
-            <h2 class="hb-eyebrow" data-i18n="dash.shortcuts">Ir para</h2>
-            <div id="dhLinks" class="hb-apps" data-i18n-aria="aria.shortcuts" aria-label="Atalhos"></div>
+            <h2 class="hb-eyebrow" data-i18n="dash.shortcuts">Go to</h2>
+            <div id="dhLinks" class="hb-apps" data-i18n-aria="aria.shortcuts" aria-label="Shortcuts"></div>
           </section>
           <section class="hb-apps-group">
-            <h2 class="hb-eyebrow" id="dhToolsHead" data-i18n="dash.tools">Ferramentas</h2>
-            <div id="dhTools" class="hb-apps" data-i18n-aria="dash.tools" aria-label="Ferramentas"></div>
+            <h2 class="hb-eyebrow" id="dhToolsHead" data-i18n="dash.tools">Tools</h2>
+            <div id="dhTools" class="hb-apps" data-i18n-aria="dash.tools" aria-label="Tools"></div>
           </section>
         </div>
       </div>
@@ -124,16 +124,16 @@
            fica guardado por cartas fantasma. -->
       <section id="dhTop" class="hb-sec hb-mine" hidden>
         <div class="hb-sec-head hb-mine-head">
-          <h2 data-i18n="dash.a.myCollection">Minha Coleção</h2>
+          <h2 data-i18n="dash.a.myCollection">My Collection</h2>
           <p class="hb-mine-stats">
-            <span><strong id="dhDistinct">0</strong> <span data-i18n="stats.distinct">cartas distintas</span></span>
-            <span><strong id="dhCopies">0</strong> <span data-i18n="stats.copies">cópias no total</span></span>
+            <span><strong id="dhDistinct">0</strong> <span data-i18n="stats.distinct">distinct cards</span></span>
+            <span><strong id="dhCopies">0</strong> <span data-i18n="stats.copies">total copies</span></span>
             <!-- Pokédex: só aparece quando há Pokémon capturado (ver dashboard.js). -->
-            <span id="dhDexCard" hidden><strong id="dhDex">0</strong> <span data-i18n="stats.dexTotal">Pokémon na Pokédex</span></span>
+            <span id="dhDexCard" hidden><strong id="dhDex">0</strong> <span data-i18n="stats.dexTotal">Pokémon in the Pokédex</span></span>
             <!-- Novidades do mês (timestamps do collection-meta-v1). -->
             <span id="dhFreshCard" hidden><strong id="dhFreshN"></strong> <span id="dhFresh"></span></span>
           </p>
-          <a class="hb-btn" href="collection"><span data-i18n="dash.a.seeCollection">Ver minha coleção</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+          <a class="hb-btn" href="collection"><span data-i18n="dash.a.seeCollection">See my collection</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
         </div>
         <ol id="dhTopList" class="hb-rail"></ol>
       </section>
@@ -144,30 +144,30 @@
            price-deltas-7d do build; sem carta sua que se mexeu, não existe. -->
       <section id="dhMovers" class="hb-sec hb-money" hidden>
         <div class="hb-sec-head">
-          <h2 data-i18n="dash.a.moved">Maiores movimentos na coleção</h2>
-          <small data-i18n="dash.a.week">7 dias</small>
-          <a class="hb-more" href="portfolio" data-i18n="dash.a.seeAll">Ver todas</a>
+          <h2 data-i18n="dash.a.moved">Biggest moves in your collection</h2>
+          <small data-i18n="dash.a.week">7 days</small>
+          <a class="hb-more" href="portfolio" data-i18n="dash.a.seeAll">See all</a>
         </div>
         <div class="hb-movers">
-          <div><h3 class="hb-eyebrow" data-i18n="portfolio.movers.up">Altas</h3><ol id="dhMvUp" class="hb-mv-col"></ol></div>
-          <div><h3 class="hb-eyebrow" data-i18n="portfolio.movers.down">Quedas</h3><ol id="dhMvDown" class="hb-mv-col"></ol></div>
+          <div><h3 class="hb-eyebrow" data-i18n="portfolio.movers.up">Gainers</h3><ol id="dhMvUp" class="hb-mv-col"></ol></div>
+          <div><h3 class="hb-eyebrow" data-i18n="portfolio.movers.down">Losers</h3><ol id="dhMvDown" class="hb-mv-col"></ol></div>
         </div>
       </section>
 
       <!-- Gráficos: Por jogo (contagem, 4 formas de ver) | Por região. O
            primeiro pinta NA HORA; o segundo hidrata com as cartas. -->
-      <section id="dhCaps" class="dash-row hb-row" data-i18n-aria="aria.sumDetailed" aria-label="Resumo detalhado">
+      <section id="dhCaps" class="dash-row hb-row" data-i18n-aria="aria.sumDetailed" aria-label="Detailed summary">
         <article class="dash-card dash-games-card">
           <div class="dash-games-head">
-            <h3 data-i18n="dash.byGame">Por jogo</h3>
-            <div id="dhGamesModes" class="view-toggle dash-games-modes" role="group" data-i18n-aria="dash.viewAria" aria-label="Forma de ver a distribuição"></div>
+            <h3 data-i18n="dash.byGame">By game</h3>
+            <div id="dhGamesModes" class="view-toggle dash-games-modes" role="group" data-i18n-aria="dash.viewAria" aria-label="How to view the distribution"></div>
           </div>
-          <section id="dhGames" class="dash-games" data-i18n-aria="aria.collectionsByGame" aria-label="Coleções por jogo"></section>
+          <section id="dhGames" class="dash-games" data-i18n-aria="aria.collectionsByGame" aria-label="Collections by game"></section>
         </article>
         <article id="dhDist" class="dash-card dash-dist" hidden>
           <div class="dash-games-head">
-            <h3 data-i18n="dash.regionTitle">Distribuição por região</h3>
-            <div id="dhRegionModes" class="view-toggle dash-games-modes" role="group" data-i18n-aria="dash.viewAria" aria-label="Forma de ver a distribuição"></div>
+            <h3 data-i18n="dash.regionTitle">Distribution by region</h3>
+            <div id="dhRegionModes" class="view-toggle dash-games-modes" role="group" data-i18n-aria="dash.viewAria" aria-label="How to view the distribution"></div>
           </div>
           <div id="dhRegion" class="dash-games"></div>
         </article>

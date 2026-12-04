@@ -10,8 +10,9 @@ testes que já a travam.
 
 | Tipo | URL | Indexa? | Sitemap | Onde a regra mora |
 |---|---|---|---|---|
-| Home | `/` e `/en/` | sim, com hreflang pt-BR/en/x-default | `sitemap-pages.xml` (com o par de hreflang) | `scripts/prerender-catalog.mjs` (`paresDaHome`), `functions/en.js` |
-| Páginas públicas | `/hub`, `/vintage`, `/explore`, `/search`, `/cards`, `/games`, `/tools`, `/about`… | sim | `sitemap-pages.xml` | `STATIC_URLS` no `prerender-catalog.mjs` |
+| Home | `/` | sim, em inglês, sem hreflang (ADR-6 passo 4, 2026-12-04) | `sitemap-pages.xml` | `STATIC_URLS` no `prerender-catalog.mjs` |
+| Home em inglês (antiga) | `/en/`, `/en` | não: **301** pra `/` (a home já é em inglês) | não | `functions/en.js` |
+| Páginas públicas | `/hub`, `/vintage`, `/explore`, `/search`, `/cards`, `/games`, `/tools`, `/about`… | sim, em inglês (o HTML nasce assim desde o passo 4; pt e es são tradução de interface no mesmo endereço) | `sitemap-pages.xml` | `STATIC_URLS` no `prerender-catalog.mjs`; o texto, `scripts/html-en.mjs` |
 | Blog | `/blog`, `/blog/<slug>` | `/blog` só com post publicado; com zero posts leva noindex | `sitemap-blog.xml` | `prerender-catalog.mjs`, Function do blog |
 | Jogo | `/games/<jogo>` | sim, se o jogo tem ao menos um set com página | `sitemap-games.xml` | `buildSitemaps` (filtro `jogos`), `functions/games/[[path]].js` |
 | Linha que virou jogo | `/games/naruto-data-carddass` etc. | sim (é jogo próprio no `JOGOS_URL`) | `sitemap-games.xml` | `functions/_lib/jogos.js` |
