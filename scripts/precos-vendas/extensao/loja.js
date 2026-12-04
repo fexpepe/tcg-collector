@@ -1,0 +1,185 @@
+// Coletor de vendas, o laço de uma loja (mundo isolado da extensão).
+//
+// Roda na aba que a extensão abriu pra loja (servico.js guarda qual é) e só
+// quando o popup mandou rodar. Lê a lista e o que já foi buscado do
+// chrome.storage.local, pede cada busca ao pagina.js (mundo da página) e grava
+// cada carta assim que ela volta. Se a página recarregar no meio (a
+// verificação do Cloudflare do 130point faz isso ~1×/hora), o Chrome injeta
+// tudo de novo e o laço recomeça da carta seguinte, sem ninguém colar nada.
+//
+// O que é de quem no chrome.storage.local:
+//   lista           { id, nome, prefixo, sets, cartas }    o popup grava
+//   quer:<loja>     { rodar, refazZeros, desde }           o popup grava
+//   estado:<loja>   { fase, texto, feitas, total, ... }    só esta aba grava
+//   c:<id>:<loja>:<chave>  { q, rows, ok }                 só esta aba grava
+(() => {
+  const N = globalThis.SLVNucleo;
+  const fonte = /130point/.test(location.host) ? "130point" : /yahoo/.test(location.host) ? "yahoo" : /mercari/.test(location.host) ? "mercari" : null;
+  if (!N || !fonte) return;
+  const ST = chrome.storage.local;
+  const kQuer = "quer:" + fonte, kEstado = "estado:" + fonte;
+
+  // --- O canal com o pagina.js (mundo da página) ---
+  let porta = null, seq = 0;
+  const espera = new Map();
+  const abreCanal = () => {
+    const c = new MessageChannel();
+    c.port1.onmessage = (m) => {
+      const f = m.data && espera.get(m.data.id);
+      if (f) { espera.delete(m.data.id); f(m.data); }
+    };
+    window.postMessage({ slvPorta: 1 }, "*", [c.port2]);
+    porta = c.port1;
+  };
+  const rpc = (op, a, ms = 15000) => new Promise((res, rej) => {
+    const id = ++seq;
+    const t = setTimeout(() => { espera.delete(id); rej(new Error("a página não respondeu (" + op + ")")); }, ms);
+    espera.set(id, (d) => { clearTimeout(t); if (d.erro) rej(new Error(d.erro)); else res(d.r); });
+    porta.postMessage({ id, op, a });
+  });
+  // O pagina.js entra em document_start e este arquivo em document_idle, mas
+  // o aperto de mão tenta de novo se a página demorou a responder.
+  const conecta = async () => {
+    for (let t = 0; t < 10; t++) {
+      abreCanal();
+      try { return await rpc("ola", null, 3000); } catch (e) { /* tenta de novo com canal novo */ }
+    }
+    throw new Error("o pagina.js não respondeu nesta aba");
+  };
+
+  // --- Estado que o popup mostra ---
+  let estado = {};
+  // faseDesde: o servico.js acende o "!" do ícone quando a loja fica mais de
+  // 3 min esperando (a verificação do Cloudflare pedindo um clique).
+  const avisa = (mud) => {
+    const agora = Date.now();
+    const desde = mud.fase && mud.fase !== estado.fase ? { faseDesde: agora } : {};
+    estado = Object.assign({}, estado, mud, desde, { vivo: agora });
+    return ST.set({ [kEstado]: estado });
+  };
+
+  // --- Relógio que o pause interrompe ---
+  // A espera roda no Worker do pagina.js (fora do freio de aba em segundo
+  // plano); "Pausar" no popup acorda na hora em vez de esperar a pausa acabar.
+  let parar = false, acorda = null;
+  const dorme = (ms) => (parar ? Promise.resolve() : new Promise((res) => {
+    acorda = res;
+    rpc("dorme", { ms }, ms + 120000).then(() => res(), () => res());
+  }));
+  const interrompe = () => { parar = true; if (acorda) acorda(); };
+
+  // Uma loja = uma aba: a que o servico.js registrou. Outra aba da mesma loja
+  // (navegação normal do Fernando) não faz nada.
+  const souEu = () => chrome.runtime.sendMessage({ op: "souEu", fonte }).catch(() => false);
+
+  async function coleta(q) {
+    const { lista } = await ST.get("lista");
+    if (!lista) return "nenhuma lista escolhida no popup";
+    await avisa({ fase: "esperando", texto: "abrindo a página", coleta: lista.id, ultima: estado.coleta === lista.id ? estado.ultima : "" });
+    await conecta();
+
+    // 1) A página de busca na tela. No 130point, antes dela vem a verificação
+    //    do Cloudflare: ela passa sozinha e a página recarrega (este arquivo
+    //    volta do zero). Se pedir um clique, quem clica é uma pessoa.
+    //    Enquanto espera, o relógio é o daqui (setTimeout): na página de
+    //    verificação o pagina.js só lê o DOM, não cria Worker nem pega trava.
+    let esperou = false;
+    while (!(await rpc("pronta"))) {
+      if (!esperou) {
+        esperou = true;
+        await avisa({ fase: "esperando", texto: "esperando a página de busca (verificação do Cloudflare? passa sozinha; se pedir clique, resolva na aba)" });
+      }
+      await new Promise((r) => setTimeout(r, 3000));
+      if (parar) return "parado";
+    }
+
+    // 2) Uma aba por loja, e nunca junto do coletor colado no console.
+    for (;;) {
+      if ((await rpc("trava")) !== "ocupada") break;
+      await avisa({ fase: "esperando", texto: "outra aba já coleta nesta loja (o coletor colado no console?): espero ela soltar" });
+      await dorme(60000);
+      if (parar) return "parado";
+    }
+
+    // 3) Depois de recarregar, o 130point refaz sozinho a última busca: dá
+    //    tempo pra ela terminar antes de ler a tela (ver busca130).
+    if (fonte === "130point") await dorme(8000);
+    if (parar) return "parado";
+
+    // 4) O que já foi buscado desta lista, nesta loja.
+    const col = N.criaColeta(lista.cartas);
+    const chaves = col.cards.map((c) => N.chaveCarta(lista.id, fonte, c.k));
+    const salvo = await ST.get(chaves);
+    const db = {};
+    col.cards.forEach((c, i) => { if (salvo[chaves[i]]) db[c.k] = salvo[chaves[i]]; });
+    const conta = () => {
+      let feitas = 0, zeros = 0;
+      for (const c of col.cards) {
+        const e = db[c.k];
+        if (!e) continue;
+        feitas++;
+        if (!e.ok && !e.rows.length) zeros++;
+      }
+      return { feitas, zeros };
+    };
+    await avisa(Object.assign({ fase: "rodando", texto: "rodando", total: col.cards.length }, conta()));
+
+    return N.roda({
+      cards: col.cards,
+      db,
+      pausa: N.LOJAS[fonte].pausa,
+      refazZeros: !!q.refazZeros,
+      busca: (n) => rpc("busca", { q: N.BUSCA[fonte] + n, jpy: N.JPY }, 180000),
+      dorme,
+      parar: () => parar,
+      avisa: (texto) => avisa({ texto }),
+      grava: async (k, e) => {
+        await ST.set({ [N.chaveCarta(lista.id, fonte, k)]: e });
+        await avisa(Object.assign({ ultima: k }, conta()));
+      },
+    });
+  }
+
+  async function termina(fim) {
+    if (fim === "parado") return avisa({ fase: "parado", texto: "pausado" });
+    const ok = fim === "fim";
+    await avisa({ fase: ok ? "fim" : "erro", texto: ok ? "terminou a lista" : fim });
+    // Fim ou erro desligam a loja: o computador pode dormir e a vigia do
+    // servico.js não reabre a aba.
+    const q = (await ST.get(kQuer))[kQuer] || {};
+    await ST.set({ [kQuer]: Object.assign({}, q, { rodar: false }) });
+  }
+
+  // Liga quando o popup manda e quando a página carrega com a loja ligada
+  // (é assim que a coleta volta depois da verificação do Cloudflare).
+  let ocupado = false;
+  async function talvezComece() {
+    if (ocupado) return;
+    ocupado = true;
+    try {
+      // Pausou e religou no meio de uma busca: o laço termina "parado" e
+      // esta volta confere se é pra rodar de novo.
+      for (;;) {
+        const q = (await ST.get(kQuer))[kQuer];
+        if (!q || !q.rodar || !(await souEu())) return;
+        parar = false;
+        const pulso = setInterval(() => avisa({}), 60000);
+        let fim;
+        try { fim = await coleta(q); } catch (e) { fim = "erro: " + e.message; }
+        clearInterval(pulso);
+        await termina(fim);
+        if (fim !== "parado") return;
+      }
+    } finally {
+      ocupado = false;
+    }
+  }
+
+  chrome.storage.onChanged.addListener((mud, area) => {
+    if (area !== "local" || !mud[kQuer]) return;
+    const q = mud[kQuer].newValue;
+    if (q && q.rodar) talvezComece();
+    else interrompe();
+  });
+  ST.get(kEstado).then((t) => { estado = t[kEstado] || {}; talvezComece(); });
+})();

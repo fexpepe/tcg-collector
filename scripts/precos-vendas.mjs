@@ -3,7 +3,8 @@
 // scripts/lib/precos-vendas.mjs).
 //
 // Uma coleta é uma pasta em data/vintage/precos-vendas/<setId>-<AAAA-MM-DD>/
-// com as exportações do coletor do navegador (scripts/precos-vendas/coletor.js):
+// com as exportações do coletor do navegador (a extensão do Chrome em
+// scripts/precos-vendas/extensao/, botão "Baixar os três .txt"):
 //   130point.txt   eBay (EUA)
 //   yahoo.txt      Yahoo Leilões (Japão)
 //   mercari.txt    Mercari (Japão)

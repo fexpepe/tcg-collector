@@ -1,0 +1,86 @@
+/* Popup do coletor de vendas. Ferramenta interna (não vai pro site): sem
+   i18n e fora do styles.css. Claro/escuro pelo sistema. */
+:root {
+  color-scheme: light dark;
+  --fundo: #ffffff;
+  --cartao: #f4f5f7;
+  --texto: #1b1d21;
+  --fraco: #5d6470;
+  --linha: #dcdfe4;
+  --acento: #2e6b3f;
+  --acento-texto: #ffffff;
+  --erro: #b3261e;
+  --espera: #9a6700;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fundo: #17191d;
+    --cartao: #22252b;
+    --texto: #e8eaed;
+    --fraco: #9aa1ad;
+    --linha: #343840;
+    --acento: #5fb47a;
+    --acento-texto: #0d1a12;
+    --erro: #f2b8b5;
+    --espera: #e3b341;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  width: 380px;
+  margin: 0;
+  padding: 14px 14px 10px;
+  background: var(--fundo);
+  color: var(--texto);
+  font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
+h1 { font-size: 16px; margin: 0; }
+h2 { font-size: 11px; margin: 0 0 6px; text-transform: uppercase; letter-spacing: .06em; color: var(--fraco); }
+.marca { font-size: 11px; color: var(--fraco); }
+.fraco { color: var(--fraco); }
+.bloco { padding: 10px 0; border-top: 1px solid var(--linha); }
+.lista { margin: 0 0 8px; }
+
+button, .botao {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 30px; padding: 0 12px;
+  border: 1px solid var(--acento); border-radius: 6px;
+  background: var(--acento); color: var(--acento-texto);
+  font: inherit; font-weight: 600; cursor: pointer;
+}
+button.secundario, .botao.secundario { background: transparent; color: var(--acento); }
+button.texto { border: 0; background: none; color: var(--fraco); padding: 0 4px; font-weight: 400; text-decoration: underline; }
+button:disabled { opacity: .45; cursor: default; }
+button:focus-visible, .botao:focus-visible, input:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+.linha-botoes { display: flex; gap: 6px; margin-top: 6px; }
+
+.lojas { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.loja { background: var(--cartao); border-radius: 8px; padding: 8px 10px; }
+.loja .topo { display: flex; align-items: center; gap: 6px; }
+.loja .nome { font-weight: 600; }
+.loja .conta { margin-left: auto; font-variant-numeric: tabular-nums; }
+.loja .estado { margin: 4px 0 0; font-size: 12px; overflow-wrap: anywhere; }
+.loja .linha-botoes button { min-height: 26px; padding: 0 10px; font-size: 12px; }
+.ponto { width: 8px; height: 8px; border-radius: 50%; background: var(--linha); flex: none; }
+.loja[data-fase="rodando"] .ponto { background: var(--acento); }
+.loja[data-fase="esperando"] .ponto { background: var(--espera); }
+.loja[data-fase="erro"] .ponto { background: var(--erro); }
+.loja[data-fase="fim"] .ponto { background: var(--acento); box-shadow: 0 0 0 2px var(--cartao), 0 0 0 3px var(--acento); }
+.barra { height: 4px; margin-top: 6px; border-radius: 2px; background: var(--linha); overflow: hidden; }
+.barra span { display: block; height: 100%; width: 0; background: var(--acento); transition: width .3s; }
+
+.opcao { display: flex; gap: 6px; align-items: flex-start; margin-top: 8px; color: var(--fraco); font-size: 12px; }
+.campo { display: grid; gap: 4px; margin-bottom: 8px; }
+.campo input {
+  width: 100%; min-height: 30px; padding: 0 8px;
+  border: 1px solid var(--linha); border-radius: 6px;
+  background: var(--fundo); color: var(--texto); font: inherit;
+}
+.depois p { margin: 8px 0 4px; font-size: 12px; }
+code, pre { font: 11.5px/1.4 ui-monospace, "Cascadia Mono", Consolas, monospace; }
+pre { margin: 0; padding: 6px 8px; border-radius: 6px; background: var(--cartao); white-space: pre-wrap; overflow-wrap: anywhere; user-select: all; }
+.msg { min-height: 1.4em; margin: 6px 0 0; font-size: 12px; }
+.msg.erro { color: var(--erro); }
+footer { display: flex; align-items: center; gap: 2px; padding-top: 8px; border-top: 1px solid var(--linha); font-size: 12px; }
+footer #uso { margin-right: auto; }
