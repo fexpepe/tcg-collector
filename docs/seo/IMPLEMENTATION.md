@@ -23,7 +23,7 @@ são os dele.
 | F1 · SEO-010 teste do 503 | **feito** (PR do 503 da leitura) | Falha da decoração: 503 com `Retry-After` (`tests/raiz-en.test.mjs`). Falha da **leitura** (mapa do jogo, Sobre ou chunk de cartas): `jsonDoSiteOuFalha` separa "não existe" (404 → null) de "falhou" (lança), e a tela sai 503 sem ir pro cache, em vez de "0 cartas" com 200 ou 404 (`tests/borda-falha.test.mjs`). |
 | F1 · SEO-011 www → apex | **BLOQUEADO** (dono) | Regra no painel da Cloudflare (docs/SEO.md › "Fora do repositório", item 3). |
 | F1 · SEO-011 `?line=` em um salto | pendente (P2) | `/games/naruto?line=nrt-dc` hoje vai para `/games/naruto-card-game-2002?line=nrt-dc`. Resolver a linha pelo `LINHAS_VIRARAM_JOGO` antes do apelido. |
-| F1 · SEO-012 telas pessoais | **BLOQUEADO** (decisão do dono) | Disallow ou noindex: ver INDEXATION_POLICY › "Decisões pendentes". |
+| F1 · SEO-012 telas pessoais | **feito** (PR das telas pessoais) | Decidido em 2026-12-04: noindex em todas e rastreio liberado pro buscador (INDEXATION_POLICY › "Decisões", item 1). |
 | F2 · SEO-020 elegibilidade central | pendente (P1) | Extrair um módulo (ex.: `functions/_lib/indexavel.js`) que o prerender e a borda usem, partindo da tabela do INDEXATION_POLICY, sem mudar o resultado de hoje. |
 | F2 · SEO-023 `BreadcrumbList` na página de jogo | pendente (P2) | `metaDoJogo` / `telaDoJogo`. |
 | F3 · SEO-030/041 "Lista completa" | **feito, no ar** (PR #415) | `listaCompleta` em `functions/_lib/pagina-set.js`, usada na borda, no prerender e na prévia do `/detail`. Muda a descrição de 809 páginas `-en` e das telas pt dos mesmos sets (QA_REPORT). |

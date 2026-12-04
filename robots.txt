@@ -6,10 +6,12 @@
 # entrada orgânico do site. Buscador e IA (busca, resposta e treino) leem as
 # páginas; o Content-Signal abaixo diz isso no formato do contentsignals.org.
 #
-# O que fica de fora pra TODO robô são as páginas SEM valor de busca: telas
-# pessoais (que só fazem sentido logado e renderizam vazias pro robô) e os
-# fluxos de conta. Deixá-las liberadas gastava orçamento de rastreio em casca
-# vazia e ainda arriscava indexar título de tela privada.
+# O que fica de fora pra TODO robô são as ferramentas internas (admin, editor
+# do blog). As telas pessoais (que só fazem sentido logado e renderizam vazias
+# pro robô) e os fluxos de conta ficam fora do ÍNDICE pelo noindex de cada
+# página, não por aqui (2026-12-04): URL barrada no robots.txt pode entrar no
+# índice só pelo link ("indexada, mas bloqueada"), e o robô nunca lê o noindex
+# dela. São endereços fixos, poucos, e o custo de rastreio é pequeno.
 #
 # E o que fica de fora pros robôs de TREINO de IA (o grupo deles, no fim): as
 # imagens das cartas e os arquivos de dados. As imagens são das editoras, dos
@@ -23,22 +25,7 @@ User-agent: *
 Content-Signal: search=yes, ai-input=yes, ai-train=yes
 Allow: /
 
-# Telas pessoais: exigem sessão; pro crawler são páginas vazias.
-Disallow: /dashboard
-Disallow: /collection
-Disallow: /wishlist
-Disallow: /portfolio
-Disallow: /binders
-Disallow: /sales
-Disallow: /badges
-Disallow: /my-decks
-Disallow: /profile
-Disallow: /settings
-Disallow: /account
-
-# Conta e ferramentas internas.
-Disallow: /login
-Disallow: /backup
+# Ferramentas internas.
 Disallow: /admin
 Disallow: /parceiro
 # Editor do blog (só quem escreve) e a casca crua do post — o post de verdade
@@ -61,7 +48,9 @@ Disallow: /*?pmax=
 # (/data, /api). Robô que acha o próprio nome num grupo IGNORA o grupo `*`, por
 # isso as regras de lá se repetem aqui. O tests/robots.test.mjs confere que
 # nenhuma ficou de fora e que a lista de robôs é a do scripts/lib/robots-espelho.mjs
-# (a mesma do robots.txt do img.sleevu.app).
+# (a mesma do robots.txt do img.sleevu.app). As telas pessoais e os fluxos
+# de conta seguem barrados SÓ aqui: robô de treino não indexa (o noindex não
+# diz nada pra ele) e não tem o que ler numa casca vazia.
 User-agent: GPTBot
 User-agent: ClaudeBot
 User-agent: anthropic-ai
