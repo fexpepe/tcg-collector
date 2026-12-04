@@ -18,21 +18,21 @@ são os dele.
 | F1 · SEO-023 h1 e trilha das linhas vintage | **feito, no ar** | PR #412. |
 | Inglês como idioma principal (ADR-6), passo 1: tradução completa no cliente | **feito** | PR #413. Ver [docs/IDIOMAS.md](../IDIOMAS.md). |
 | ADR-6, passo 2: piloto NDC + GCD em inglês na raiz, 301 dos `-en`, "Lista completa" | **feito, no ar** | PR #415 (squash `aad8e8d`), conferido em produção em 2026-12-03 (QA_REPORT). Ver "Passo 2, o que foi feito" no ADR-6. O passo 3 veio no dia seguinte, sem esperar a janela de GSC, a pedido do dono. |
-| ADR-6, passo 3: o resto do `/games` | **feito** (PR #420) | Todos os jogos de uma vez, a pedido do Fernando (2026-12-04): a raiz de todo jogo em inglês, 301 de toda `-en`, `/games`, artista e deck em inglês. Ver "Passo 3, o que foi feito". Depois do deploy: o roteiro de "Próximo passo recomendado". |
-| ADR-6, passo 4: páginas fixas, `/en/` → `/`, `llms.txt`, sitemap, docs/SEO.md | **feito** (PR #421) | As 42 páginas da raiz em inglês (o blog e as ferramentas do dono ficam em pt), `/en/` com 301, o `check.mjs` comparando o HTML com o i18n do idioma da página. Ver "Passo 4, o que foi feito". A versão **juridicamente válida** de Termos/Privacidade segue **decisão do dono**: o texto em inglês é o do i18n, que já existia, e ninguém o revisou como documento legal. |
-| F1 · SEO-010 teste do 503 | **feito** (PR do 503 da leitura) | Falha da decoração: 503 com `Retry-After` (`tests/raiz-en.test.mjs`). Falha da **leitura** (mapa do jogo, Sobre ou chunk de cartas): `jsonDoSiteOuFalha` separa "não existe" (404 → null) de "falhou" (lança), e a tela sai 503 sem ir pro cache, em vez de "0 cartas" com 200 ou 404 (`tests/borda-falha.test.mjs`). |
+| ADR-6, passo 3: o resto do `/games` | **feito, no ar** (PR #420) | Todos os jogos de uma vez, a pedido do Fernando (2026-12-04): a raiz de todo jogo em inglês, 301 de toda `-en`, `/games`, artista e deck em inglês. Ver "Passo 3, o que foi feito". Depois do deploy: o roteiro de "Próximo passo recomendado". |
+| ADR-6, passo 4: páginas fixas, `/en/` → `/`, `llms.txt`, sitemap, docs/SEO.md | **feito, no ar** (PR #421) | As 42 páginas da raiz em inglês (o blog e as ferramentas do dono ficam em pt), `/en/` com 301, o `check.mjs` comparando o HTML com o i18n do idioma da página. Ver "Passo 4, o que foi feito". A versão **juridicamente válida** de Termos/Privacidade segue **decisão do dono**: o texto em inglês é o do i18n, que já existia, e ninguém o revisou como documento legal. |
+| F1 · SEO-010 teste do 503 | **feito, no ar** (PR #417) | Falha da decoração: 503 com `Retry-After` (`tests/raiz-en.test.mjs`). Falha da **leitura** (mapa do jogo, Sobre ou chunk de cartas): `jsonDoSiteOuFalha` separa "não existe" (404 → null) de "falhou" (lança), e a tela sai 503 sem ir pro cache, em vez de "0 cartas" com 200 ou 404 (`tests/borda-falha.test.mjs`). |
 | F1 · SEO-011 www → apex | **BLOQUEADO** (dono) | Regra no painel da Cloudflare (docs/SEO.md › "Fora do repositório", item 3). |
-| F1 · SEO-011 `?line=` em um salto | **feito** (PR #422) | `/games/naruto?line=nrt-dc` ia para `/games/naruto-card-game-2002?line=nrt-dc`, e a tela apagava o `?line=`. Agora o `decideRota` resolve a linha (a de hoje, o apelido e a que virou jogo, `urlDaLinha` em `functions/_lib/jogos.js`) antes do apelido e manda direto pra `/games/naruto-data-carddass`, sem o `?line=`. Linha desconhecida segue o caminho de sempre. Barra no fim também num salto só. |
-| F1 · SEO-012 telas pessoais | **feito** (PR das telas pessoais) | Decidido em 2026-12-04: noindex em todas e rastreio liberado pro buscador (INDEXATION_POLICY › "Decisões", item 1). |
+| F1 · SEO-011 `?line=` em um salto | **feito, no ar** (PR #422) | `/games/naruto?line=nrt-dc` ia para `/games/naruto-card-game-2002?line=nrt-dc`, e a tela apagava o `?line=`. Agora o `decideRota` resolve a linha (a de hoje, o apelido e a que virou jogo, `urlDaLinha` em `functions/_lib/jogos.js`) antes do apelido e manda direto pra `/games/naruto-data-carddass`, sem o `?line=`. Linha desconhecida segue o caminho de sempre. Barra no fim também num salto só. |
+| F1 · SEO-012 telas pessoais | **feito, no ar** (PR #418) | Decidido em 2026-12-04: noindex em todas e rastreio liberado pro buscador (INDEXATION_POLICY › "Decisões", item 1). |
 | F2 · SEO-020 elegibilidade central | pendente (P1) | Extrair um módulo (ex.: `functions/_lib/indexavel.js`) que o prerender e a borda usem, partindo da tabela do INDEXATION_POLICY, sem mudar o resultado de hoje. |
-| F2 · SEO-023 `BreadcrumbList` na página de jogo | **feito** (PR #423) | `metaDoJogo` devolve o `trilhaLd` (Jogos › jogo, no idioma da página, o último item é o canonical) e o `telaDoJogo` põe no `<head>` num `<script>` à parte, como no set e na carta. O grafo do jogo (`Game` ou `CollectionPage`) não muda. |
+| F2 · SEO-023 `BreadcrumbList` na página de jogo | **feito, no ar** (PR #423) | `metaDoJogo` devolve o `trilhaLd` (Jogos › jogo, no idioma da página, o último item é o canonical) e o `telaDoJogo` põe no `<head>` num `<script>` à parte, como no set e na carta. O grafo do jogo (`Game` ou `CollectionPage`) não muda. |
 | F3 · SEO-030/041 "Lista completa" | **feito, no ar** (PR #415) | `listaCompleta` em `functions/_lib/pagina-set.js`, usada na borda, no prerender e na prévia do `/detail`. Muda a descrição de 809 páginas `-en` e das telas pt dos mesmos sets (QA_REPORT). |
-| F3 · SEO-032 `Product`/`Offer` | **feito** (PR da carta sem oferta) | Decidido em 2026-12-04: toda carta é `CreativeWork`, sem oferta (INDEXATION_POLICY › "Decisões", item 2). |
+| F3 · SEO-032 `Product`/`Offer` | **feito, no ar** (PR #419) | Decidido em 2026-12-04: toda carta é `CreativeWork`, sem oferta (INDEXATION_POLICY › "Decisões", item 2). |
 | F4 · SEO-040/042/043 | pendente (P1/P2) | Editorial, com revisão humana. Nada de texto gerado para encher página. |
-| F5 · SEO-050 `<img>` no set | **avaliado: não fazer** (2026-12-04, decisão técnica, reversível) | Medido no catálogo do repositório (1.274 sets de Magic e Yu-Gi-Oh!): uma `<img>` por carta no índice da tela do set multiplica o índice por ~2,7 no HTML cru (p90: 35 → 99 KB; o "The List", 5.659 cartas: 677 KB → 1,8 MB) e por 2 a 3 comprimido (p90 em brotli: 5,4 → 14,4 KB). Esse HTML vai pra todo visitante, não só pro robô. O ganho é pequeno: a imagem de cada carta já está no HTML cru da página dela (a página certa pra busca de imagens, com `alt`, `width` e `height`), e o Googlebot, que roda JS, já vê as imagens do set (no ensaio da borda, o `attack-of-the-vine` do Lorcana: 0 `<img>` no HTML cru, 120 com `src` e `alt` depois do JS). A diferença com o `-en`, que tinha a grade estática, some no passo 3 (as `-en` viram 301). Rever se o GSC mostrar imagem de carta indo pra outra página que não a da carta. |
+| F5 · SEO-050 `<img>` no set | **avaliado: não fazer** (PR #425, 2026-12-04, decisão técnica, reversível) | Medido no catálogo do repositório (1.274 sets de Magic e Yu-Gi-Oh!): uma `<img>` por carta no índice da tela do set multiplica o índice por ~2,7 no HTML cru (p90: 35 → 99 KB; o "The List", 5.659 cartas: 677 KB → 1,8 MB) e por 2 a 3 comprimido (p90 em brotli: 5,4 → 14,4 KB). Esse HTML vai pra todo visitante, não só pro robô. O ganho é pequeno: a imagem de cada carta já está no HTML cru da página dela (a página certa pra busca de imagens, com `alt`, `width` e `height`), e o Googlebot, que roda JS, já vê as imagens do set (no ensaio da borda, o `attack-of-the-vine` do Lorcana: 0 `<img>` no HTML cru, 120 com `src` e `alt` depois do JS). A diferença com o `-en`, que tinha a grade estática, some no passo 3 (as `-en` viram 301). Rever se o GSC mostrar imagem de carta indo pra outra página que não a da carta. |
 | F5/F6 · SEO-051/061/062 métricas | **BLOQUEADO** | Sem GSC, Bing ou CrUX. O KEYWORD_MAP já tem as URLs-alvo. |
 | Dados dos pilotos | pendente (dado) | 4 sets abaixo do total impresso; 977 cartas do GCD sem nome legível; 139 cartas da NDC sem imagem (AUDIT, seção 7). Só com fonte, pelo docs/CATALOGO.md. |
-| Achado do QA do passo 2: aba "Sets - Sleevu" na cópia genérica | **feito** (PR #424) | Um jogo ainda não visitado abre pela reserva do service worker (o `sets.html` genérico, `reservaDaNavegacao`), e a aba ficava "Sets - Sleevu" até a próxima visita. O `app.js` agora dá o nome do jogo ou da linha a essa cópia (`title.gameSets`, no molde do título curto da borda). A reserva não mudou; o robô não tem service worker e não é afetado. |
+| Achado do QA do passo 2: aba "Sets - Sleevu" na cópia genérica | **feito, no ar** (PR #424) | Um jogo ainda não visitado abre pela reserva do service worker (o `sets.html` genérico, `reservaDaNavegacao`), e a aba ficava "Sets - Sleevu" até a próxima visita. O `app.js` agora dá o nome do jogo ou da linha a essa cópia (`title.gameSets`, no molde do título curto da borda). A reserva não mudou; o robô não tem service worker e não é afetado. |
 
 ## Arquivos mexidos na PR #412 e por quê
 
@@ -271,9 +271,15 @@ idiomas de interface (decisão do Fernando, 2026-12-03).**
   troca de arte é decisão do dono); o texto legal de Termos e Privacidade
   (ver a linha do passo 4 na tabela de status).
 
-## Próximo passo recomendado: conferir os passos 3 e 4 no ar e observar o GSC
+## Próximo passo recomendado: observar o GSC
 
-Roteiro do passo 4 (depois do deploy da main):
+Os passos 3 e 4, o 503 da leitura, as telas pessoais com noindex, a carta sem
+oferta e os P2 (#417 a #425) entraram na `main` em 2026-12-04, a pedido do
+Fernando, e foram **conferidos em produção** no mesmo dia (build `15ba0ddf`,
+QA_REPORT, "Depois do deploy" do passo 4). Os roteiros abaixo ficam pra
+repetir.
+
+Roteiro do passo 4:
 
 - `curl -sI https://sleevu.app/en/` e `/en` → 301 pra `/`;
 - `curl -s https://sleevu.app/ | grep -o '<html[^>]*>'` → `lang="en"`, sem
@@ -281,11 +287,9 @@ Roteiro do passo 4 (depois do deploy da main):
   respostas no HTML) e no `/hub`;
 - `curl -s https://sleevu.app/blog | grep -o '<html[^>]*>'` → `lang="pt-BR"`;
 - `https://sleevu.app/llms.txt` com "The site is in English";
-- no navegador em pt e es, a home e o FAQ traduzidos sem piscar o inglês;
-- no Search Console: a `/en/` em "Página com redirecionamento" (esperado) e
-  a home reindexada em inglês.
+- no navegador em pt e es, a home e o FAQ traduzidos sem piscar o inglês.
 
-Roteiro do passo 3 (depois do deploy da main):
+Roteiro do passo 3:
 
 - `curl -sI https://sleevu.app/games/pokemon/base-set-en` → 301 pra
   `/games/pokemon/base-set`; o mesmo num set do Lorcana e do One Piece;
@@ -295,6 +299,16 @@ Roteiro do passo 3 (depois do deploy da main):
 - `https://sleevu.app/sitemap.xml` sem o `sitemap-sets-en.xml`;
 - `https://sleevu.app/games` e uma `/artist/<slug>` com `<html lang="en">`;
 - no navegador em pt e es, a tela traduzida sem piscar o inglês.
+
+No Search Console, nas semanas seguintes (o que é esperado e o que não):
+
+- a `/en/` e as ~3 mil `-en` em "Página com redirecionamento" (esperado);
+- a home reindexada em inglês; set e carta sem cair de "Indexada";
+- as telas pessoais passando de "Bloqueada pelo robots.txt" a "Excluída pela
+  tag noindex" (esperado);
+- a carta com preço sem o resultado rico de produto (esperado, ver o item 2
+  das decisões no INDEXATION_POLICY);
+- nenhuma alta de "Cópia, o Google escolheu outra canônica".
 
 Roteiro do piloto (passo 2), já conferido:
 
@@ -326,8 +340,9 @@ Roteiro do piloto (passo 2), já conferido:
 > Leia `docs/seo/IMPLEMENTATION.md`, `docs/seo/AUDIT.md`, `docs/IDIOMAS.md` e
 > o `CLAUDE.md`. Continue o plano de SEO/GEO a partir da tabela "Status por
 > tarefa", pegando o primeiro item pendente que não está BLOQUEADO (hoje: os
-> quatro passos do ADR-6 e o SEO-010 estão feitos; sobram o editorial, o que
-> depende do dono e o que está BLOQUEADO).
+> quatro passos do ADR-6, o SEO-010 e os P2 estão no ar; sobram a elegibilidade
+> central (SEO-020), o editorial, o que depende do dono e o que está
+> BLOQUEADO).
 > Antes de cada mudança, confira no
 > código e em produção se ela já existe. Nada de inventar dado de carta ou de
 > set. Rode os checks do CLAUDE.md, atualize a tabela de status e o
