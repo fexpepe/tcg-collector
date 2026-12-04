@@ -92,6 +92,20 @@ export async function jsonDoSite(env, request, caminho) {
   } catch (e) { return null; }
 }
 
+// O mesmo, separando "não existe" de "falhou" (2026-12-04, SEO-010). O
+// jsonDoSite junta os dois em null, e nas telas do /games isso mentia: o mapa
+// do jogo que falhou por um instante virava 404 em todo set e carta, e o chunk
+// de cartas que falhou virava a página do set com "0 cartas", 200 e guardada
+// um dia no cache da borda. Aqui o 404 é null (o arquivo não existe: jogo sem
+// mapa, por exemplo) e qualquer outra falha (5xx, rede, JSON quebrado) LANÇA,
+// pra quem chama responder 503 com Retry-After (provisoria) e não guardar nada.
+export async function jsonDoSiteOuFalha(env, request, caminho) {
+  const r = await env.ASSETS.fetch(new URL(caminho, request.url));
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error(`${caminho}: ${r.status}`);
+  return await r.json();
+}
+
 // Cache da borda (caches.default). Resposta de Function não entra no cache da
 // Cloudflare sozinha: o s-maxage só vale com o put explícito.
 export async function daBorda(chave) {
