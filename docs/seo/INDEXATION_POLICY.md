@@ -24,10 +24,10 @@ testes que já a travam.
 | Filtros e busca | `?q=`, `?set=`, `?rarity=`, `?sort=`, `?pmin=`, `?pmax=` | não (**Disallow**) | não | `robots.txt` |
 | Query de rastreio ou sem efeito | `?utm_*`, `?page=` | canonical sem a query | não | borda (canonical fixo por entidade) |
 | Filtro do vintage | `/vintage?marca=` | canonical `/vintage` | não | `vintage.html` / `src/vintage.js` |
-| Telas pessoais e conta | `/collection`, `/account`, `/dashboard`, `/wishlist`, `/login`… | **Disallow**, sem noindex (ver "Decisões pendentes") | não | `robots.txt`, `STATIC_URLS` (estão fora) |
+| Telas pessoais e conta | `/collection`, `/account`, `/dashboard`, `/wishlist`, `/login`… | **noindex** na página, rastreio liberado pro buscador (2026-12-04; ver "Decisões") | não | o `<meta name="robots">` de cada `*.html`; `robots.txt` só as barra pros robôs de treino; o perfil público (`/users/<nome>`) tira o noindex da shell |
 | Admin | `/admin` | **noindex** + Disallow | não | `admin.html` |
 | Inexistente | jogo, set ou carta que não existe | **404** de verdade, com noindex | não | `functions/games/[[path]].js` |
-| Falha da borda | erro ao decorar | **503** + `Retry-After` | — | `provisoria` em `functions/games/[[path]].js` |
+| Falha da borda | erro ao decorar, ou ao ler o mapa do jogo, o Sobre ou o chunk de cartas (2026-12-04) | **503** + `Retry-After`, sem cache | — | `provisoria` e `jsonDoSiteOuFalha` (`functions/games/[[path]].js`, `functions/_lib/borda.js`) |
 | Endereço antigo | apelido de jogo, set renomeado, carta movida, linha que virou jogo, `.html` | **301/308** para o destino, em um salto | só o destino | `_redirects`, `data/cartas-movidas.json`, `data/sets-renomeados*.json`, `LINHAS_VIRARAM_JOGO`, `cartaParecida` |
 | Host alternativo | `www.sleevu.app`, `tcg-collector.pages.dev` | 200 com canonical para `https://sleevu.app` (o 301 do www está pendente, com o dono) | não | `docs/SEO.md` › "Fora do repositório" |
 
@@ -44,16 +44,23 @@ testes que já a travam.
 - A ausência de imagem não tira a carta do índice. As 139 cartas sem imagem
   da NDC estão no sitemap, o que bate com o plano ("não é veto automático").
 
-## Decisões pendentes (dono)
+## Decisões do dono (as tomadas e as pendentes)
 
-1. **Telas pessoais: Disallow ou noindex.** Hoje respondem 200 com canonical
-   próprio e só o Disallow, então o robô nunca lê um noindex. Se alguma já
-   estiver no índice como "indexada, mas bloqueada", o caminho do plano é:
-   - pôr `noindex` (meta ou `X-Robots-Tag`);
-   - liberar o rastreio até ela sair do índice;
-   - depois voltar o Disallow.
+1. **Telas pessoais: noindex, com o rastreio liberado** *(decidido em
+   2026-12-04, pela recomendação do Claude, com o aval do Fernando)*. Antes
+   respondiam 200 com só o Disallow, e o robô nunca lia um noindex: URL
+   barrada pode entrar no índice só pelo link ("indexada, mas bloqueada"), e
+   o menu de toda página aponta pra elas. Agora:
+   - todas as 13 têm `<meta name="robots" content="noindex">`;
+   - o `robots.txt` não as barra mais no grupo `*` (seguem barradas pros
+     robôs de treino, que não indexam);
+   - o perfil público e a pasta de vendas publicada, que usam a shell da
+     `/collection`, tiram o noindex na borda;
+   - o Disallow **não volta** depois: são endereços fixos e poucos, e o
+     noindex resolve sozinho. No GSC elas passam de "Bloqueada pelo
+     robots.txt" a "Excluída pela tag noindex" (esperado).
 
-   Sem dado do GSC, não dá para saber se isso acontece. Não foi mexido.
+   Travado em `tests/robots.test.mjs`.
 2. **Carta com preço: sem `Product` + `Offer`, `CreativeWork` como as
    outras** *(decidido em 2026-12-04, pela recomendação do Claude, com o aval
    do Fernando)*. A carta com preço saía como `Product` com uma

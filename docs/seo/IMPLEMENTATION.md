@@ -20,10 +20,10 @@ são os dele.
 | ADR-6, passo 2: piloto NDC + GCD em inglês na raiz, 301 dos `-en`, "Lista completa" | **feito, no ar** | PR #415 (squash `aad8e8d`), conferido em produção em 2026-12-03 (QA_REPORT). Ver "Passo 2, o que foi feito" no ADR-6. Agora: **1 a 2 semanas de GSC** antes do passo 3 (ver "Próximo passo recomendado"). |
 | ADR-6, passo 3: o resto do `/games` | pendente | Em lotes, depois do piloto. |
 | ADR-6, passo 4: páginas fixas, `/en/` → `/`, robots, `llms.txt`, sitemap, docs/SEO.md | pendente | Os 47 HTML em inglês, com o `check.mjs` comparando com o en. A versão legal de Termos/Privacidade é **decisão do dono** nesse passo. |
-| F1 · SEO-010 teste do 503 | **em parte** | A falha da decoração já tem teste: 503 com `Retry-After` (`tests/raiz-en.test.mjs`). Falta a falha de leitura do **chunk**: o `jsonDoSite` devolve `null`, o set sai **200** com "0 cartas catalogadas" e fica um dia no cache da borda; a carta sai 404. Proposta: chunk que não veio (`null`, diferente de lista vazia) vira 503 sem cache. |
+| F1 · SEO-010 teste do 503 | **feito** (PR do 503 da leitura) | Falha da decoração: 503 com `Retry-After` (`tests/raiz-en.test.mjs`). Falha da **leitura** (mapa do jogo, Sobre ou chunk de cartas): `jsonDoSiteOuFalha` separa "não existe" (404 → null) de "falhou" (lança), e a tela sai 503 sem ir pro cache, em vez de "0 cartas" com 200 ou 404 (`tests/borda-falha.test.mjs`). |
 | F1 · SEO-011 www → apex | **BLOQUEADO** (dono) | Regra no painel da Cloudflare (docs/SEO.md › "Fora do repositório", item 3). |
 | F1 · SEO-011 `?line=` em um salto | pendente (P2) | `/games/naruto?line=nrt-dc` hoje vai para `/games/naruto-card-game-2002?line=nrt-dc`. Resolver a linha pelo `LINHAS_VIRARAM_JOGO` antes do apelido. |
-| F1 · SEO-012 telas pessoais | **BLOQUEADO** (decisão do dono) | Disallow ou noindex: ver INDEXATION_POLICY › "Decisões pendentes". |
+| F1 · SEO-012 telas pessoais | **feito** (PR das telas pessoais) | Decidido em 2026-12-04: noindex em todas e rastreio liberado pro buscador (INDEXATION_POLICY › "Decisões", item 1). |
 | F2 · SEO-020 elegibilidade central | pendente (P1) | Extrair um módulo (ex.: `functions/_lib/indexavel.js`) que o prerender e a borda usem, partindo da tabela do INDEXATION_POLICY, sem mudar o resultado de hoje. |
 | F2 · SEO-023 `BreadcrumbList` na página de jogo | pendente (P2) | `metaDoJogo` / `telaDoJogo`. |
 | F3 · SEO-030/041 "Lista completa" | **feito, no ar** (PR #415) | `listaCompleta` em `functions/_lib/pagina-set.js`, usada na borda, no prerender e na prévia do `/detail`. Muda a descrição de 809 páginas `-en` e das telas pt dos mesmos sets (QA_REPORT). |
@@ -228,7 +228,7 @@ idiomas de interface (decisão do Fernando, 2026-12-03).**
 > o `CLAUDE.md`. Continue o plano de SEO/GEO a partir da tabela "Status por
 > tarefa", pegando o primeiro item pendente que não está BLOQUEADO (hoje: o
 > piloto do passo 2 do ADR-6 está no ar desde 2026-12-03 e o passo 3 espera
-> 1 a 2 semanas de GSC; o 503 do chunk que falha, SEO-010, pode ir antes).
+> 1 a 2 semanas de GSC; o SEO-010 já foi).
 > Antes de cada mudança, confira no
 > código e em produção se ela já existe. Nada de inventar dado de carta ou de
 > set. Rode os checks do CLAUDE.md, atualize a tabela de status e o
