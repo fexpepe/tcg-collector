@@ -658,7 +658,7 @@ valem só nesse caso.
 | E2 | `assets/games/game_<slug>.webp` e `assets/games/README.md` | logo no padrão de [LOGOS.md](LOGOS.md) (`normaliza-logo.mjs`) e procedência (ou a pendência anotada) | tile em texto | `check-logos.mjs` no CI (só o que mudou) |
 | E3 | `index.html` (`.lp-stat`) e `src/i18n.js` (`home.lp.*`) | número de jogos; "de <ano>" se o jogo é mais antigo que o atual | landing desatualizada | — |
 | E4 | `src/i18n-docs.js` (`about.s.games` e `faq.a.games`, em pt, en e es) | número e lista de nomes | Sobre e FAQ desatualizados | — |
-| E5 | `scripts/og/og-image.html` e `og-image.png` | número de jogos e o "e mais N jogos"; PNG regerado com `node scripts/build-og-image.mjs` (Chrome local, fora do CI). Se cartas e sets mudarem de patamar ("240 mil+", "2.200+"), também o `KIT_CATALOGO` do `src/admin.js` e a landing | imagem de compartilhamento desatualizada | — |
+| E5 | `scripts/og/og-image.html` (inglês, o site) e `scripts/og/og-image-pt.html` (português, o blog), e os PNGs `og-image.png` e `og-image-pt.png` | número de jogos e o "and N more games" / "e mais N jogos", nos dois; PNGs regerados com `node scripts/build-og-image.mjs` (Chrome local, fora do CI). Se cartas e sets mudarem de patamar ("240,000+" / "240 mil+", "2.200+"), também o `KIT_CATALOGO` do `src/admin.js` e a landing | imagem de compartilhamento desatualizada | — |
 | E6 | `src/i18n-docs.js` (`vs.s.table`, linha "Jogos" da página /comparar, em pt, en e es) | número de jogos com catálogo | o CI falha | `tests/comparar-veracidade.test.mjs` (compara com o `catalog-baseline.json`, então depende do A4) |
 
 Contagem (refeita em 2026-11-22 sobre as tabelas acima, que têm 49 linhas, A1 a
@@ -854,7 +854,7 @@ quando ele é tirado (método em 7.1). Os números desta seção são de
 ### 5.6 Textos com contagem
 
 O número de jogos está escrito à mão no `index.html`, no Sobre e na FAQ (3
-idiomas, com a lista de nomes) e no `og-image.html` (e no PNG, regerado com um
+idiomas, com a lista de nomes) e nos dois templates do og-image (e nos PNGs, regerados com um
 Chrome local). O kit do `/admin` já faz o certo: conta pelo `GAME_SLUGS`. Nos
 comentários, 31 das 41 menções já estão erradas.
 

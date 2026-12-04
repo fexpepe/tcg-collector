@@ -46,6 +46,33 @@ test("o blog e as ferramentas do dono seguem em português", () => {
   for (const f of ["blog.html", "blog-post.html", "admin.html", "blog-editor.html"]) assert.match(ler(f), /<html lang="pt-BR"/, f);
 });
 
+test("imagem de compartilhamento: inglês na raiz, português no blog", () => {
+  // O og-image.png tinha a chamada em português ("Sua coleção de cartas,
+  // levada a sério.") e era o que o WhatsApp e o X mostravam até pras páginas
+  // em inglês. Desde 2026-12-04 é inglês, e o blog (pt-BR) aponta a cópia em
+  // português, og-image-pt.png. Os dois saem do scripts/build-og-image.mjs.
+  const imagens = (html) => [...html.matchAll(/<meta (?:property="og:image"|name="twitter:image") content="([^"]+)">/g)].map((m) => m[1]);
+  for (const f of paginasDaRaiz()) {
+    for (const url of imagens(ler(f))) {
+      assert.notEqual(url, "https://sleevu.app/og-image-pt.png", `${f}: página em inglês com a imagem em português`);
+    }
+  }
+  for (const f of ["blog.html", "blog-post.html"]) {
+    assert.deepEqual(imagens(ler(f)), ["https://sleevu.app/og-image-pt.png", "https://sleevu.app/og-image-pt.png"], f);
+  }
+  const visivel = (html) => html.split("<body>")[1].replace(/<[^>]+>/g, " ");
+  const en = ler("scripts/og/og-image.html");
+  const pt = ler("scripts/og/og-image-pt.html");
+  assert.match(en, /<html lang="en">/);
+  assert.match(pt, /<html lang="pt-BR">/);
+  assert.doesNotMatch(visivel(en), /[ãõçâêáíú]|\b(?:coleção|cartas|jogos|grátis|preços|sem)\b/i, "og-image.html com texto em português");
+  assert.match(visivel(pt), /Sua coleção de cartas/);
+  for (const f of ["og-image.png", "og-image-pt.png"]) {
+    const png = readFileSync(join(raiz, f));
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630], `${f}: 1200x630 (as páginas anunciam essa medida)`);
+  }
+});
+
 test("o <head> das páginas da raiz não volta pro português", () => {
   // Letras que o inglês não usa (o "é" de Pokémon é nome próprio e fica).
   const PT = /[ãõçâêô]|\b(?:coleção|cartas|você|seus?|suas?|grátis|para|pra|sobre o)\b/i;

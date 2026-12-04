@@ -130,6 +130,10 @@
   ! Link
 /og-image.png
   ! Link
+# A versão em português da imagem de compartilhamento, só do blog (2026-12-04:
+# o og-image.png passou a inglês junto com a raiz).
+/og-image-pt.png
+  ! Link
 /manifest.json
   ! Link
 /sw.js

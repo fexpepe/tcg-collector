@@ -7,7 +7,12 @@
 // arte no olho. Agora o texto mora no scripts/og/og-image.html e a arte se
 // regenera com um comando.
 //
-//   node scripts/build-og-image.mjs                  # regrava og-image.png
+// São DUAS imagens desde 2026-12-04: o og-image.png, em inglês, das páginas
+// da raiz (que passaram a ser inglês, ADR-6), e o og-image-pt.png, em
+// português, do blog (que segue pt-BR). Templates og-image.html e
+// og-image-pt.html, o mesmo og-image.css. Sem --src/--out, gera as duas.
+//
+//   node scripts/build-og-image.mjs                  # regrava as duas imagens
 //   node scripts/build-og-image.mjs --keep-html      # deixa o HTML renderizado
 //   node scripts/build-og-image.mjs --src a.html --out b.png
 //
@@ -27,8 +32,12 @@ function arg(nome, padrao) {
   const i = argv.indexOf(`--${nome}`);
   return i >= 0 && argv[i + 1] ? argv[i + 1] : padrao;
 }
-const SRC = resolve(ROOT, arg("src", "scripts/og/og-image.html"));
-const OUT = resolve(ROOT, arg("out", "og-image.png"));
+const PARES = argv.includes("--src") || argv.includes("--out")
+  ? [[resolve(ROOT, arg("src", "scripts/og/og-image.html")), resolve(ROOT, arg("out", "og-image.png"))]]
+  : [
+      [resolve(ROOT, "scripts/og/og-image.html"), resolve(ROOT, "og-image.png")],
+      [resolve(ROOT, "scripts/og/og-image-pt.html"), resolve(ROOT, "og-image-pt.png")],
+    ];
 const KEEP = argv.includes("--keep-html");
 const LARGURA = 1200;
 const ALTURA = 630;
@@ -72,31 +81,13 @@ const wordmark = readFileSync(join(ROOT, "assets/brand/sleevu-wordmark.svg"), "u
   .replace(/<\?xml[^>]*\?>\s*/i, "")
   .trim();
 
-let html = readFileSync(SRC, "utf8");
-// Regex com contagem, e não um replace de string: o replace trocava a PRIMEIRA
-// ocorrência, e bastava o comentário do topo do template citar o marcador pra
-// que o SVG fosse splicado lá dentro (invisível) e o lugar certo ficasse vazio.
-const marcador = /<!--\s*WORDMARK\s*-->/g;
-const achados = html.match(marcador);
-if (!achados || achados.length !== 1) {
-  console.error(`${SRC}: esperava 1 marcador de wordmark, achei ${achados ? achados.length : 0}.`);
-  process.exit(1);
-}
-html = html.replace(marcador, () => wordmark);
-
-// O HTML renderizado vai PARA O LADO do template, não pro /tmp: o template
-// referencia assets por caminho relativo (../../assets/...) e mudar de pasta
-// quebraria a fonte e os logos.
-const tmpHtml = join(dirname(SRC), ".render.html");
-writeFileSync(tmpHtml, html);
-
 // O headless do Chrome PINTA apenas o viewport, mas grava o PNG do tamanho da
 // JANELA — e o viewport sai menor que a janela (141: 87px de barra fantasma).
 // Com --window-size=1200,630 o rodapé da arte saía em branco, pintado com a cor
 // de fundo. Então: mede a folga, abre a janela desse tanto MAIOR (viewport =
 // 630 exatos, tudo pintado) e corta as linhas sobrando do PNG.
-function medeFolga(alturaJanela) {
-  const probe = join(dirname(SRC), ".probe.html");
+function medeFolga(alturaJanela, pasta) {
+  const probe = join(pasta, ".probe.html");
   writeFileSync(
     probe,
     "<!doctype html><html><body><pre id=o></pre><script>" +
@@ -160,44 +151,66 @@ function cortaAltura(buf, altura) {
   ]);
 }
 
-const folga = medeFolga(ALTURA);
-const flags = [
-  "--headless=new",
-  "--no-sandbox", // em container não há usuário pra sandbox
-  "--disable-gpu",
-  "--hide-scrollbars",
-  "--force-device-scale-factor=1",
-  // Sem hinting: o texto sai igual em Linux e macOS. É o mesmo ajuste que o
-  // Playwright faz por padrão nos screenshots dele.
-  "--font-render-hinting=none",
-  "--allow-file-access-from-files", // a fonte .woff2 vem por file://
-  // Dá tempo da fonte carregar antes do clique do obturador. Sem isto o
-  // screenshot sai com a fonte de fallback (métrica diferente, texto torto).
-  "--virtual-time-budget=4000",
-  `--window-size=${LARGURA},${ALTURA + folga}`,
-  `--screenshot=${OUT}`,
-  `file://${tmpHtml}`,
-];
+function gera(SRC, OUT) {
+  let html = readFileSync(SRC, "utf8");
+  // Regex com contagem, e não um replace de string: o replace trocava a PRIMEIRA
+  // ocorrência, e bastava o comentário do topo do template citar o marcador pra
+  // que o SVG fosse splicado lá dentro (invisível) e o lugar certo ficasse vazio.
+  const marcador = /<!--\s*WORDMARK\s*-->/g;
+  const achados = html.match(marcador);
+  if (!achados || achados.length !== 1) {
+    console.error(`${SRC}: esperava 1 marcador de wordmark, achei ${achados ? achados.length : 0}.`);
+    process.exit(1);
+  }
+  html = html.replace(marcador, () => wordmark);
 
-const r = spawnSync(chrome, flags, { encoding: "utf8" });
-if (!KEEP) try { unlinkSync(tmpHtml); } catch {}
+  // O HTML renderizado vai PARA O LADO do template, não pro /tmp: o template
+  // referencia assets por caminho relativo (../../assets/...) e mudar de pasta
+  // quebraria a fonte e os logos.
+  const tmpHtml = join(dirname(SRC), ".render.html");
+  writeFileSync(tmpHtml, html);
 
-if (r.status !== 0 || !existsSync(OUT)) {
-  console.error(`Chromium falhou (status ${r.status}).`);
-  if (r.stderr) console.error(r.stderr.split("\n").slice(0, 12).join("\n"));
-  process.exit(1);
+  const folga = medeFolga(ALTURA, dirname(SRC));
+  const flags = [
+    "--headless=new",
+    "--no-sandbox", // em container não há usuário pra sandbox
+    "--disable-gpu",
+    "--hide-scrollbars",
+    "--force-device-scale-factor=1",
+    // Sem hinting: o texto sai igual em Linux e macOS. É o mesmo ajuste que o
+    // Playwright faz por padrão nos screenshots dele.
+    "--font-render-hinting=none",
+    "--allow-file-access-from-files", // a fonte .woff2 vem por file://
+    // Dá tempo da fonte carregar antes do clique do obturador. Sem isto o
+    // screenshot sai com a fonte de fallback (métrica diferente, texto torto).
+    "--virtual-time-budget=4000",
+    `--window-size=${LARGURA},${ALTURA + folga}`,
+    `--screenshot=${OUT}`,
+    `file://${tmpHtml}`,
+  ];
+
+  const r = spawnSync(chrome, flags, { encoding: "utf8" });
+  if (!KEEP) try { unlinkSync(tmpHtml); } catch {}
+
+  if (r.status !== 0 || !existsSync(OUT)) {
+    console.error(`Chromium falhou (status ${r.status}).`);
+    if (r.stderr) console.error(r.stderr.split("\n").slice(0, 12).join("\n"));
+    process.exit(1);
+  }
+
+  writeFileSync(OUT, cortaAltura(readFileSync(OUT), ALTURA));
+
+  // Confere no ARQUIVO, não nas constantes: já saiu PNG de 830px de altura com o
+  // log jurando 630.
+  const png = readFileSync(OUT);
+  const w = png.readUInt32BE(16), h = png.readUInt32BE(20);
+  if (w !== LARGURA || h !== ALTURA) {
+    console.error(`Saiu ${w}x${h}, esperava ${LARGURA}x${ALTURA}.`);
+    process.exit(1);
+  }
+  const kb = (statSync(OUT).size / 1024).toFixed(1);
+  console.log(`${OUT.replace(ROOT + "/", "")} — ${w}x${h}, ${kb} KB (folga de viewport: ${folga}px)`);
+  if (KEEP) console.log(`HTML renderizado: ${tmpHtml.replace(ROOT + "/", "")}`);
 }
 
-writeFileSync(OUT, cortaAltura(readFileSync(OUT), ALTURA));
-
-// Confere no ARQUIVO, não nas constantes: já saiu PNG de 830px de altura com o
-// log jurando 630.
-const png = readFileSync(OUT);
-const w = png.readUInt32BE(16), h = png.readUInt32BE(20);
-if (w !== LARGURA || h !== ALTURA) {
-  console.error(`Saiu ${w}x${h}, esperava ${LARGURA}x${ALTURA}.`);
-  process.exit(1);
-}
-const kb = (statSync(OUT).size / 1024).toFixed(1);
-console.log(`${OUT.replace(ROOT + "/", "")} — ${w}x${h}, ${kb} KB (folga de viewport: ${folga}px)`);
-if (KEEP) console.log(`HTML renderizado: ${tmpHtml.replace(ROOT + "/", "")}`);
+for (const [src, out] of PARES) gera(src, out);
