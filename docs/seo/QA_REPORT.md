@@ -51,11 +51,50 @@ Googlebot (navegador em pt-BR), a 1280 e a 390 px:
 - o "Pokémon Cartas" do h1 de `/cards` em português é o h1 de sempre (jogo +
   "Cartas"), não mudou aqui.
 
+### Depois do deploy (PRs #417 a #425 na `main` em 2026-12-04, com autorização do Fernando)
+
+O #420 e este entraram juntos com o #417 (503 da leitura), o #418 (telas
+pessoais com noindex), o #419 (carta sem oferta) e os P2 #422 a #425. Na
+`main` final, `node --test` deu 2460/2460, e `check.mjs`, `check-mobile`,
+`html-en --check` e `gen-casca-en --check` passaram. O CI e o deploy do
+`69911510` (#424; o #425 é só doc) passaram; build no ar `15ba0ddf`.
+
+Por `fetch` com user-agent do Googlebot, contra `https://sleevu.app`, todos ✓:
+
+| O quê | Resultado |
+|---|---|
+| Home | `lang="en"`, título em inglês, sem hreflang |
+| `/en/?utm_source=x`, `/en` | 301 → `/?utm_source=x`, `/` |
+| `/faq` | `lang="en"`, "Frequently asked questions", respostas no HTML |
+| `/blog` | `lang="pt-BR"` |
+| `/collection`, `/wishlist`, `/account` | `noindex` e `lang="en"`; o grupo `*` do `robots.txt` não barra mais `/collection` |
+| `/games/naruto?line=nrt-dc` | 301 → `/games/naruto-data-carddass`, num salto |
+| `/games/pokemon` | `lang="en"`, "Pokémon TCG — sets and cards", `BreadcrumbList` Games › Pokémon TCG |
+| Sets `-en` (Pokémon, Lorcana, One Piece) | 301 pra raiz, com a query |
+| `/games/pokemon/base-set` | `lang="en"`, `<title>` com `data-titulo-pt`/`-es` |
+| Carta do Charizard do Base Set | `CreativeWork` + `BreadcrumbList`, sem `Product`/`Offer` |
+| `/games`, `/hub`, `/artist/5ban-graphics` | `lang="en"` |
+| `llms.txt` | "The site is in English" |
+| `sitemap.xml`, `sitemap-pages.xml` | sem `sitemap-sets-en`, sem `/en/` nem hreflang |
+
+O `scripts/healthcheck.mjs` deu "Tudo saudável".
+
+No Chromium, 1280 px, leitores en, pt e es e o Googlebot (navegador em
+pt-BR), em `/`, `/faq`, `/hub`, `/explore`, `/games/disney-lorcana` e
+`/games/pokemon/base-set`: cada leitor no próprio idioma (`lang`, título e
+h1), o robô em inglês, sem `data-i18n-espera` sobrando. Dois erros de
+console, os dois de fora destes PRs:
+
+- nas páginas estáticas, a CSP do site barra o script inline que a
+  Cloudflare injeta pra detectar robô (`window.__CF$cv$params`). Nenhum HTML
+  do repositório tem script inline; é ajuste do painel (ou da CSP), com o
+  dono;
+- no `/explore`, a cotação de moeda da `economia.awesomeapi.com.br` sem CORS.
+
 ### Não rodado
 
-- Produção: só depois do merge do #420 e deste, e do deploy (roteiro no
-  IMPLEMENTATION.md, "Próximo passo recomendado").
-- GSC e métricas: **BLOQUEADO** (sem acesso).
+- GSC e métricas: **BLOQUEADO** (sem acesso). O que olhar está no
+  IMPLEMENTATION.md, "Próximo passo recomendado".
 - Termos e Privacidade: o texto em inglês é o do i18n, que já existia; qual
   versão vale juridicamente é decisão do dono (anotado no IMPLEMENTATION.md).
 
