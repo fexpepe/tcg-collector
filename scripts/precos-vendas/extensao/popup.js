@@ -57,7 +57,7 @@ async function pinta() {
   const lista = t.lista;
   $("listaNome").textContent = lista ? lista.nome || "lista sem nome" : "nenhuma lista";
   $("listaInfo").textContent = lista
-    ? lista.cartas.length + " cartas" + (lista.sets.length ? " · " + lista.sets.length + " sets" : "") + (lista.prefixo ? " · " + lista.prefixo : "")
+    ? lista.cartas.length + " cartas" + (lista.sets.length ? " · " + lista.sets.length + (lista.sets.length === 1 ? " set" : " sets") : "") + (lista.prefixo ? " · " + lista.prefixo : "")
     : "o .json que o lista.mjs gera";
   if (!$("pasta").value && lista) $("pasta").value = limpaNome(lista.nome);
   $("refaz").checked = !!(t.opcoes && t.opcoes.refazZeros);

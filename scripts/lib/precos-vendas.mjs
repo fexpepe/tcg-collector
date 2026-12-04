@@ -2,8 +2,7 @@
 //
 // Carta vintage (Carddass Hyper Battle e afins) não tem preço em API nenhuma:
 // nem TCGplayer, nem Cardmarket, nem PPT. O caminho foi ler as vendas
-// concluídas direto nas lojas, pelo navegador (a extensão do Chrome em
-// scripts/precos-vendas/extensao/),
+// concluídas direto nas lojas, pelo navegador (scripts/precos-vendas/coletor.js),
 // e guardar só o resumo por carta em data/vintage/precos-vendas.json.
 //
 // A régua, decidida com o Fernando no piloto do First Stage:
