@@ -1059,14 +1059,17 @@ Ferramentas que rodam à mão (não estão em workflow nenhum):
 | `scripts/diff-computed-style.mjs` | confere que o `split-css.mjs` não mudou nenhum estilo computado (antes × depois, em duas portas) | idem |
 | `scripts/test-d1-search.mjs` | prova a busca da borda contra um SQLite real | `node scripts/build-d1.mjs` (gera `out/d1-cards.sql`); com o dump desatualizado ele acusa falhas que não são do código |
 | `scripts/seo-meta.mjs` | codemod de `<head>` do rebrand — **destrutivo, reescreve todos os HTML** | commit limpo e revisar o diff depois |
-| `scripts/build-og-image.mjs` | regera o `og-image.png` (a imagem que aparece quando alguém compartilha um link) a partir do template `scripts/og/og-image.html` | Chrome/Chromium instalado (ou `CHROME_PATH=/caminho/do/chrome`) |
+| `scripts/build-og-image.mjs` | regera o `og-image.png` e o `og-image-pt.png` (a imagem que aparece quando alguém compartilha um link) a partir dos templates `scripts/og/og-image.html` e `og-image-pt.html` | Chrome/Chromium instalado (ou `CHROME_PATH=/caminho/do/chrome`) |
 | `scripts/decodifica-erro.mjs` | traduz a fonte de um erro de JS do `/admin` (`shared.<hash>.js:linha:coluna`, minificado) pro arquivo e a linha do repositório, pelo `.map` que o deploy publica; leva que saiu do ar vai com `--origem` do deploy daquele dia (ver [docs/PLANO-TECNICO.md](docs/PLANO-TECNICO.md)) | nada (o `fetch` do Node 22) |
 
 ### Imagem de compartilhamento (og-image)
 
 O que o WhatsApp, o X e o Facebook mostram ao colar um link do site é o
-`/og-image.png` (1200x630), apontado pelo `og:image`/`twitter:image` das 22
-páginas e pelo `scripts/seo-meta.mjs`. Três exceções sobrescrevem essa imagem
+`/og-image.png` (1200x630), apontado pelo `og:image`/`twitter:image` das
+páginas da raiz e pelo `scripts/seo-meta.mjs`. Ela é em **inglês** desde
+2026-12-04, como o resto da raiz; o blog, que segue em pt-BR, aponta a cópia em
+português, `/og-image-pt.png` (o `tests/html-en.test.mjs` cobra os dois lados).
+Três exceções sobrescrevem essa imagem
 genérica: as páginas de set pré-renderizadas usam o logo do set
 (`prerender-catalog.mjs`), a `detail` na borda usa a arte da carta
 (`functions/detail.js`) e o perfil público usa a carta mais valiosa — no
@@ -1076,8 +1079,9 @@ descrição pelos da pasta). As duas rotas de `/users/` dividem a consulta do
 perfil em `functions/users/_perfil.js`.
 
 O PNG é **gerado**, não desenhado à mão: o conteúdo mora no
-`scripts/og/og-image.html` (HTML+CSS comum, com a Outfit e a paleta do site) e
-o `build-og-image.mjs` fotografa isso num Chrome headless. Mudar a chamada é
+`scripts/og/og-image.html` (e no `og-image-pt.html`, o do blog; os dois com o
+mesmo `og-image.css`: HTML+CSS comum, com a Outfit e a paleta do site) e o
+`build-og-image.mjs` fotografa os dois num Chrome headless. Mudar a chamada é
 editar texto e rodar o script — antes disso era um bitmap solto no repo, sem
 fonte, e por isso a arte ficou anos anunciando "Pokémon · Lorcana · One Piece ·
 Naruto" enquanto o site já tinha 13 jogos.

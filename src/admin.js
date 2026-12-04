@@ -1282,7 +1282,8 @@
   // coleção de alguém.
   //
   // Números do CATÁLOGO: os mesmos da .lp-stats da home (index.html) e do
-  // og-image (scripts/og/og-image.html). Ao recontar, mude nos três lugares.
+  // og-image (scripts/og/og-image.html e og-image-pt.html). Ao recontar, mude
+  // em todos.
   const KIT_CATALOGO = { cartas: "440 mil+", sets: "4.200+" };
   // Logos dos jogos: o mesmo mapa do src/app.js (que o admin não carrega).
   const KIT_LOGO = {

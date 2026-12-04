@@ -145,9 +145,9 @@ test("area: desenha dentro da caixa, rotula o dia 1 de cada mês e marca o últi
 });
 
 test("kit: o tamanho do catálogo é o mesmo da home e do og-image", () => {
-  // "240,000+" (home, em inglês desde 2026-12-04), "240 mil+" (og-image e
-  // kit), "2.200+": a mesma conta escrita de três jeitos. Recontou o catálogo?
-  // Muda nos três lugares.
+  // "240,000+" (home e og-image, em inglês desde 2026-12-04), "240 mil+"
+  // (og-image-pt e kit), "2.200+": a mesma conta escrita de vários jeitos.
+  // Recontou o catálogo? Muda em todos os lugares.
   const numero = (t) => {
     const m = /([\d.,]+)\s*(mil)?/.exec(t);
     return Number(m[1].replace(/[.,]/g, "")) * (m[2] ? 1000 : 1);
@@ -156,11 +156,19 @@ test("kit: o tamanho do catálogo é o mesmo da home e do og-image", () => {
   const kit = /const KIT_CATALOGO = \{ cartas: "([^"]+)", sets: "([^"]+)" \}/.exec(admin);
   assert.ok(kit, "sumiu o KIT_CATALOGO do src/admin.js");
   const home = readFileSync(join(raiz, "index.html"), "utf8");
-  const og = readFileSync(join(raiz, "scripts", "og", "og-image.html"), "utf8");
+  // Duas imagens de compartilhamento desde 2026-12-04: a do site, em inglês
+  // ("440,000+"), e a do blog, em português ("440 mil+").
+  const ogEn = readFileSync(join(raiz, "scripts", "og", "og-image.html"), "utf8");
+  const ogPt = readFileSync(join(raiz, "scripts", "og", "og-image-pt.html"), "utf8");
   const daHome = (chave) => new RegExp(`<strong>([^<]+)</strong><span data-i18n="home\\.lp\\.${chave}"`).exec(home)[1];
-  const doOg = (rotulo) => new RegExp(`<strong>([^<]+)</strong><span>${rotulo}`).exec(og)[1];
+  const doOg = (og, rotulo) => new RegExp(`<strong>([^<]+)</strong><span>${rotulo}`).exec(og)[1];
   assert.equal(numero(kit[1]), numero(daHome("statCards")), "cartas: kit ≠ home");
-  assert.equal(numero(kit[1]), numero(doOg("cartas catalogadas")), "cartas: kit ≠ og-image");
+  assert.equal(numero(kit[1]), numero(doOg(ogEn, "cards cataloged")), "cartas: kit ≠ og-image");
+  assert.equal(numero(kit[1]), numero(doOg(ogPt, "cartas catalogadas")), "cartas: kit ≠ og-image-pt");
   assert.equal(numero(kit[2]), numero(daHome("statSets")), "sets: kit ≠ home");
-  assert.equal(numero(kit[2]), numero(doOg("sets")), "sets: kit ≠ og-image");
+  assert.equal(numero(kit[2]), numero(doOg(ogEn, "sets")), "sets: kit ≠ og-image");
+  assert.equal(numero(kit[2]), numero(doOg(ogPt, "sets")), "sets: kit ≠ og-image-pt");
+  // O número de jogos não está no kit (ele conta pelo GAME_SLUGS), mas as duas
+  // artes têm de dizer o mesmo.
+  assert.equal(/<strong>(\d+) games<\/strong>/.exec(ogEn)[1], /<strong>(\d+) jogos<\/strong>/.exec(ogPt)[1], "jogos: og-image ≠ og-image-pt");
 });

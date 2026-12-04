@@ -267,8 +267,9 @@ idiomas de interface (decisão do Fernando, 2026-12-03).**
     `/en/`.
 
   O que **não** mudou: o blog; o app (roda o mesmo HTML; nenhum endereço
-  novo); a imagem do Open Graph (`og-image.png`, com texto em português:
-  troca de arte é decisão do dono); o texto legal de Termos e Privacidade
+  novo); a imagem do Open Graph (`og-image.png`: ficou em português no passo
+  4 e passou a inglês na PR seguinte, mesma arte, com a cópia em português
+  `og-image-pt.png` só pro blog); o texto legal de Termos e Privacidade
   (ver a linha do passo 4 na tabela de status).
 
 ## Próximo passo recomendado: conferir os passos 3 e 4 no ar e observar o GSC

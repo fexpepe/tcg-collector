@@ -18,6 +18,10 @@ import { dirname, join } from "node:path";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const BASE = "https://sleevu.app/";
 const OG_IMAGE = BASE + "og-image.png";
+// O blog segue em português e tem a imagem de compartilhamento em português
+// (2026-12-04: a da raiz passou a inglês, ADR-6).
+const OG_IMAGE_PT = BASE + "og-image-pt.png";
+const BLOG = new Set(["blog.html", "blog-post.html"]);
 // Paginas que nao devem ser indexadas (conteudo dinamico ou de fluxo).
 const NOINDEX = new Set(["detail.html", "login.html"]);
 // Paginas a ignorar de vez (nenhuma hoje, mas deixa explicito o universo).
@@ -46,6 +50,7 @@ for (const file of files) {
   const title = titleM ? titleM[1].trim() : "Sleevu";
   const desc = descM[1];
   const url = cleanUrl(file);
+  const ogImage = BLOG.has(file) ? OG_IMAGE_PT : OG_IMAGE;
 
   let block;
   if (NOINDEX.has(file)) {
@@ -58,13 +63,13 @@ for (const file of files) {
       `    <meta property="og:url" content="${url}">`,
       `    <meta property="og:title" content="${attr(title)}">`,
       `    <meta property="og:description" content="${attr(desc)}">`,
-      `    <meta property="og:image" content="${OG_IMAGE}">`,
+      `    <meta property="og:image" content="${ogImage}">`,
       `    <meta property="og:image:width" content="1200">`,
       `    <meta property="og:image:height" content="630">`,
       `    <meta name="twitter:card" content="summary_large_image">`,
       `    <meta name="twitter:title" content="${attr(title)}">`,
       `    <meta name="twitter:description" content="${attr(desc)}">`,
-      `    <meta name="twitter:image" content="${OG_IMAGE}">`,
+      `    <meta name="twitter:image" content="${ogImage}">`,
       ""
     ].join("\n");
   }
