@@ -80,7 +80,9 @@ test("carta sem preço: CreativeWork com os outros nomes, a data, a edição, o 
   assert.equal(obra["@type"], "CreativeWork");
   assert.equal(trilha["@type"], "BreadcrumbList");
   assert.equal(obra.name, "Goku 1/81 — 本弾 特別弾");
-  assert.deepEqual(obra.alternateName, ["孫悟空"]);
+  // O nome japonês e o número no outro formato (o que o Product de antes
+  // levava no alternateName; 2026-12-04).
+  assert.deepEqual(obra.alternateName, ["孫悟空", "Goku 001/081 — 本弾 特別弾"]);
   assert.equal(obra.datePublished, "1997-09");
   assert.equal(obra.inLanguage, "ja");
   assert.equal(obra.identifier, "1/81");
@@ -88,9 +90,10 @@ test("carta sem preço: CreativeWork com os outros nomes, a data, a edição, o 
   assert.equal(obra.isPartOf.url, "https://sleevu.app/games/dragon-ball-carddass/dbc-h31");
   assert.deepEqual(obra.isPartOf.isPartOf, { "@type": "Game", name: "Dragon Ball Carddass", url: "https://sleevu.app/games/dragon-ball-carddass" });
   assert.equal(obra.url, p.canonical);
-  // Com preço, o Product (e não o CreativeWork) é o bloco da carta.
+  // Com preço, o mesmo CreativeWork (2026-12-04: o preço é referência, não
+  // oferta; antes saía um Product com AggregateOffer).
   const comPreco = pecasDaCarta({ card: goku, jogo: dbc, set, cartas, slugs, preco: 12 });
-  assert.deepEqual(comPreco.jsonLds.map((o) => o["@type"]), ["Product", "BreadcrumbList"]);
+  assert.deepEqual(comPreco.jsonLds.map((o) => o["@type"]), ["CreativeWork", "BreadcrumbList"]);
 });
 
 // O h1 da tela de cada jogo (2026-11-16): o nome do jogo é TEXTO no h1, não

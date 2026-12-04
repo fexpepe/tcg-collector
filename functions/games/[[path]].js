@@ -43,7 +43,7 @@ import { verLista, nCartas, fixo } from "../_lib/indices.js";
 import { decoraApp, tituloDaTela } from "../_lib/decora-app.js";
 import { traduzCasca } from "../_lib/casca-en.js";
 import { TEXTOS_CASCA_EN } from "../_lib/casca-en-textos.js";
-import { naoAchou, redireciona, jsonDoSite, daBorda, guardaNaBorda, hasOwn, setRenomeado, setDoDePara } from "../_lib/borda.js";
+import { naoAchou, redireciona, jsonDoSite, jsonDoSiteOuFalha, daBorda, guardaNaBorda, hasOwn, setRenomeado, setDoDePara } from "../_lib/borda.js";
 import { jsonLdSeguro } from "../_lib/json-ld.js";
 import { basePricingId } from "../api/_search-sql.js";
 // O "Sobre" dos jogos vintage: o MESMO renderizador que o navegador usa (ver o
@@ -213,8 +213,9 @@ async function telaDoJogo(context, jogo) {
     // Sem o arquivo (null), a tela sai como a dos modernos.
     const [casca, mapa, sobre] = await Promise.all([
       buscaPagina(env, request, "/sets.html"),
-      jsonDoSite(env, request, `/data/game-pages/${jogo.url}.json`),
-      SOBRE.tem(jogo.url) ? jsonDoSite(env, request, `/data/sobre/${jogo.url}.json`) : null
+      // Mapa ou Sobre que falhou (não o que não existe) lança: o catch dá 503.
+      jsonDoSiteOuFalha(env, request, `/data/game-pages/${jogo.url}.json`),
+      SOBRE.tem(jogo.url) ? jsonDoSiteOuFalha(env, request, `/data/sobre/${jogo.url}.json`) : null
     ]);
     const lang = idiomaDoJogo(jogo);
     const meta = metaDoJogo(jogo, listaDeSets(mapa), sobre, lang, TEXTOS_CASCA_EN);
@@ -276,10 +277,16 @@ export function buildDaCasca(html) {
 
 // As cartas da página do set: os chunks listados no mapa (os mesmos que o app
 // baixa), filtrados pelo nome do set. `arquivo` diz de qual chunk cada carta
-// veio, pra achar o preço no chunk de preço irmão.
+// veio, pra achar o preço no chunk de preço irmão. Chunk que não veio LANÇA
+// (2026-12-04): o mapa o lista, então faltar é falha, e seguir sem ele dava a
+// página do set com "0 cartas" e a da carta com 404 (ver jsonDoSiteOuFalha).
 async function cartasDaPagina(env, request, entrada) {
   const arquivos = Array.isArray(entrada.f) ? entrada.f : [];
-  const listas = await Promise.all(arquivos.map((f) => jsonDoSite(env, request, "/" + f)));
+  const listas = await Promise.all(arquivos.map(async (f) => {
+    const lista = await jsonDoSiteOuFalha(env, request, "/" + f);
+    if (!Array.isArray(lista)) throw new Error(`/${f}: chunk ausente ou sem lista`);
+    return lista;
+  }));
   const arquivo = new Map();
   const todas = [];
   listas.forEach((lista, i) => {
@@ -335,7 +342,9 @@ async function telaDoSet(context, rota) {
 }
 async function telaDoSetDecorada(context, rota) {
   const { env, request } = context;
-  const mapa = await jsonDoSite(env, request, `/data/game-pages/${rota.jogo.url}.json`);
+  // Mapa que falhou lança (503 pelo telaDoSet); o que não existe (jogo sem
+  // sets) segue null e o set dá 404, como sempre.
+  const mapa = await jsonDoSiteOuFalha(env, request, `/data/game-pages/${rota.jogo.url}.json`);
   const sets = (mapa && mapa.s) || {};
   const busca = new URL(request.url).search;
   const movida = rota.carta ? cartaQueMudouDeSet(mapa, rota.set, rota.carta) : null;
@@ -458,7 +467,9 @@ export async function onRequestGet(context) {
     case "jogo": return telaDoJogo(context, rota.jogo);
     case "set":
     case "carta": return telaDoSet(context, rota);
-    case "id": return cartaPeloId(context, rota);
+    // Link de compartilhar com o mapa ou o chunk fora do ar: leva pro jogo
+    // (302, passageiro), em vez de derrubar a Function.
+    case "id": return cartaPeloId(context, rota).catch(() => redireciona(request, `/games/${rota.jogo.url}`, 302));
     default: return naoAchou(env, request);
   }
 }

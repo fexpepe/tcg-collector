@@ -55,7 +55,7 @@ Medido ao vivo no dia em que este registro nasceu:
 | `index.html` | JSON-LD `WebSite` + `Organization`: nome do site, logo, perfis oficiais (`sameAs`); o trio `hreflang` da home (pt-BR `/`, en `/en/`, x-default `/en/`) |
 | `functions/en.js` + `functions/_lib/home-en.js` | a home em inglês em `/en/` (2026-11-28): o mesmo `index.html` com `lang="en"`, título, descrição, Open Graph, canonical, JSON-LD e os textos `data-i18n` já em inglês no HTML. O texto sai do `src/i18n.js` pela tabela `functions/_lib/home-en-textos.js`, gerada por `node scripts/gen-home-en.mjs` (o `tests/home-en.test.mjs` reprova se ela ficar pra trás). O endereço termina em barra de propósito: o rodapé da home só nasce quando o último segmento do caminho é vazio. `/en` leva 301 pra `/en/` |
 | `scripts/indexnow.mjs` + `deploy.yml` | a cada deploy da main, avisa Bing, Yandex, Seznam, Naver e Yep do que entrou e saiu do sitemap |
-| `robots.txt` | o que fica fora: telas pessoais, conta e parâmetros de filtro |
+| `robots.txt` | o que fica fora: ferramentas internas e parâmetros de filtro; pros robôs de treino, também as telas pessoais, a conta, as imagens e os dados. As telas pessoais saem do índice pelo noindex delas (2026-12-04, docs/seo/INDEXATION_POLICY.md) |
 
 | Sitemap | Conteúdo |
 |---|---|
@@ -150,7 +150,7 @@ página estática própria e o app seguia em `/detail?…`).
 | `/games` | todos os jogos, modernos e vintage | estática (`prerender-catalog`) |
 | `/games/<jogo>` | a tela de Sets do app, com título, descrição e índice de sets próprios | borda, por cima do `sets.html` |
 | `/games/<jogo>/<set>` | a tela do set do app, com título, JSON-LD (CollectionPage) e o índice das cartas | borda, por cima do `detail.html`, dos mesmos chunks do app |
-| `/games/<jogo>/<set>/<carta>` | a CARTA como página (desde 2026-10-13; antes, a tela do set com o popup por cima), com o `h1` da carta, o título, o JSON-LD (Product só quando a carta tem preço; sem preço, só a trilha) e o texto da carta | borda, idem |
+| `/games/<jogo>/<set>/<carta>` | a CARTA como página (desde 2026-10-13; antes, a tela do set com o popup por cima), com o `h1` da carta, o título, o JSON-LD (`CreativeWork` + a trilha; desde 2026-12-04 sem `Product`/`Offer` mesmo com preço: o preço é referência de mercado, não oferta do Sleevu) e o texto da carta | borda, idem |
 | `/games/<jogo>/<set>-en` | era a variante em inglês do set (hreflang). Desde 2026-12-04, em todo jogo, 301 pra raiz, que já é em inglês (o piloto foi em 2026-12-03) | borda (301) |
 | `/games/<jogo>/_id/<id>` | link de compartilhar do app | 301 pra carta |
 
@@ -444,7 +444,7 @@ catálogo de produção de todos os jogos, o que repetia o título não era só 
 - a mesma Operação do Gundam War nas seis cores (cada cor é uma carta).
 
 Agora o que separa a carta vai ao lado do número, no título, no h1, na
-descrição e no Product: "Charizard ex 006/165 (português)", "(chinês
+descrição e no JSON-LD: "Charizard ex 006/165 (português)", "(chinês
 tradicional)", "(Ultra Rare)", "(verde)". A inglesa, a edição padrão, não
 ganha rótulo, e o endereço não muda (`functions/_lib/desempate-carta.js`).
 Sobram **92**, conferidas uma a uma:

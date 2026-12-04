@@ -159,8 +159,9 @@ const GAMES = [
 // Só páginas PÚBLICAS e indexáveis. As telas pessoais (dashboard, collection,
 // wishlist, portfolio, binders, sales, graded, my-decks…) saíram: todas exigem
 // sessão e redirecionam pro login, então o buscador indexava um redirecionamento
-// — página fina, zero valor de busca. Elas agora estão no Disallow do
-// robots.txt, e sitemap × robots precisam concordar: anunciar no sitemap uma URL
+// — página fina, zero valor de busca. Desde 2026-12-04 elas levam noindex (e
+// não mais o Disallow, que impedia o robô de ler o noindex), e sitemap ×
+// indexação precisam concordar: anunciar no sitemap uma URL com noindex ou
 // bloqueada no robots vira erro no Search Console.
 // /decks é a galeria PÚBLICA da comunidade e fica.
 // /games (todos os jogos) entrou no lugar de /sets em 2026-09-30: a tela de Sets

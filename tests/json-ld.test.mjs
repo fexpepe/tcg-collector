@@ -91,7 +91,7 @@ test("todo bloco de JSON-LD do prerender passa pelo helper", () => {
   const fonte = readFileSync(join(RAIZ, "scripts", "prerender-catalog.mjs"), "utf8");
   // <script> com conteúdo, numa linha só (os de src="" vêm vazios).
   const blocos = [...fonte.matchAll(/<script\b[^>]*>(.*?)<\/script>/g)].filter((m) => m[1].trim());
-  // Hoje são cinco: set, artista, deck e carta (Product + BreadcrumbList).
+  // Hoje são cinco ou mais: set (CollectionPage e trilha), artista, deck…
   assert.ok(blocos.length >= 5, `achei ${blocos.length} blocos; o formato do template mudou?`);
   for (const [bloco, conteudo] of blocos) {
     assert.match(conteudo, /^\$\{jsonLdSeguro\(\w+\)\}$/, `bloco sem o helper: ${bloco}`);
