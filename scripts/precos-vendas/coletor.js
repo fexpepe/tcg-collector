@@ -380,6 +380,12 @@
       localStorage.setItem("slv-navlog", JSON.stringify(l.slice(-30)));
     });
   }
+  // Uma trava da Web Locks API segurada pra sempre: o Chrome não congela
+  // página que segura trava. Em 2026-12-04, com a janela do Chrome
+  // minimizada, cada aba oculta congelava 25 s depois (evento freeze) e a
+  // coleta parava até alguém abrir a aba (o iframe do Mercari ficou 24 min
+  // no meio da página).
+  if (navigator.locks && !S.trava) { S.trava = true; navigator.locks.request("slv-coletor-" + fonte, () => new Promise(() => {})); }
   await S.preparaWorker();
   S.roda(fonte, S.buscas[fonte]);
   return fonte + " rodando; SLV.progresso() acompanha";
