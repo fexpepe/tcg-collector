@@ -1507,6 +1507,45 @@ input::placeholder {
   .results-actions button[aria-controls] span { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .results-actions button[aria-controls] { padding: 0 11px; }
 }
+/* Minha Coleção no celular (2026-12-06, pedido do Fernando): a fileira
+   Selecionar · Filtros · Visualização ficava encostada à direita, com um vão
+   sem função à esquerda. Agora ela ocupa a largura toda: o Selecionar fica
+   com a sobra (rótulo no centro) e Filtros e os 4 modos viram quadrados de
+   44px — o alvo de toque do celular e a altura dos selects logo acima —, que
+   só encolhem (até 34px) quando a tela não comporta. Nas abas sem o
+   Selecionar (Showcase, Graded) a fileira segue à direita, como antes. Só no
+   #cardsView: a mesma linha no perfil público e na coleção compartilhada
+   (collection.js, actionsRowHtml) fica como está.
+   Base 0 no grupo: com base `auto` a fileira media pelos botões em 44px e,
+   no Showcase, quebrava o "Novo showcase" e as ações em duas linhas; assim
+   ela encolhe os quadrados antes de quebrar. O Selecionar cresce mas não
+   encolhe (o rótulo inteiro, "Selecionando…" incluso): quem cede são os
+   quadrados. Na aba Graded quem faz esse papel é o "Adicionar cartas", com o
+   rótulo de volta onde ele cabe (acima de 480px; abaixo, só o ícone). */
+@media (max-width: 700px) {
+  #cardsView .results-header-cards .results-actions { flex: 1 1 0; min-width: 0; margin-left: 0; justify-content: flex-end; }
+  #cardsView .results-header-cards button { min-height: 44px; }
+  #cardsView .results-header-cards .new-folder-btn { height: 44px; }
+  #cardsView .results-actions .bulk-toggle,
+  #cardsView .results-actions .graded-add-btn { flex: 1 0 auto; justify-content: center; }
+  #cardsView .results-actions .graded-add-btn span { display: inline; }
+  #cardsView .results-actions .view-toggle { flex: 0 1 auto; min-width: 0; }
+  #cardsView .results-actions .view-toggle-btn { flex: 0 1 42px; width: 42px; min-width: 32px; height: 42px; min-height: 42px; }
+}
+/* Abaixo de 480px o Filtros já é só o ícone (bloco acima): vira quadrado. */
+@media (max-width: 480px) {
+  #cardsView .results-actions button[aria-controls] { flex: 0 1 44px; width: 44px; min-width: 36px; padding: 0; justify-content: center; }
+  /* Só da vista, como o Filtros: com display: none o "+" ficava sem nome pro
+     leitor de tela (o botão não tem aria-label). */
+  #cardsView .results-actions .graded-add-btn span { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+/* Tela de 320px (iPhone SE de 1ª geração): nem com os quadrados no mínimo o
+   rótulo cabe — a fileira passava da borda e cortava o fichário. O
+   Selecionar fica só com o ícone, como o Filtros (rótulo pro leitor de tela). */
+@media (max-width: 340px) {
+  #cardsView .results-actions .bulk-toggle { flex-shrink: 1; min-width: 44px; padding: 0; }
+  #cardsView .results-actions .bulk-toggle > span { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
 
 /* Vitrine: coleções abertas ocupam a linha toda; minimizadas viram cards que
    fluem lado a lado (flex-wrap). */
@@ -9197,13 +9236,32 @@ html[data-collector-mode] .hb-worth .collector-badge { font-size: 28px; font-wei
 }
 @media (max-width: 720px) {
   .hb-hero { padding: 18px; gap: 18px; }
-  .hb-cta { min-height: 44px; }
+  /* Patrimônio no celular (2026-12-06, pedido do Fernando): o "Abrir o
+     Portfólio" no canto de cima ficava espremido — 44px de botão entre o
+     rótulo e o número, o rótulo longe do valor que ele nomeia e o número
+     colado embaixo do botão. O cabeçalho se desfaz (display: contents, sem
+     mexer no HTML do desktop): o rótulo encosta no número e o botão desce
+     pro fim do bloco (depois da variação e do "com preço"), de ponta a
+     ponta, antes do "Onde está o valor". */
+  .hb-worth-head { display: contents; }
+  .hb-worth-head .hb-eyebrow { margin-bottom: 2px; }
+  .hb-cta { order: 1; align-self: stretch; justify-content: center; min-height: 44px; margin: 16px 0 0; }
   /* O número é link (leva ao Portfólio): 44px de toque. */
   .hb-value { padding: 4px 0; }
   .hb-alloc-row { grid-template-columns: 10px minmax(0, 1fr) 40px auto; min-height: 44px; }
   .hb-alloc-n { display: none; }
-  /* Minha Coleção: título e botão na 1ª linha, os números embaixo. */
-  .hb-mine-stats { order: 3; flex-basis: 100%; font-size: 13px; }
+  /* Minha Coleção no celular (2026-12-06, pedido do Fernando): título e
+     botão não cabiam juntos em 390px — o botão ora quebrava sozinho pra
+     linha de baixo, encostado à direita, ora espremia os números contra a
+     borda dele (6px de folga). Agora é título, números, a vitrine e, fechando
+     a seção, o "Ver minha coleção" de ponta a ponta, a mesma largura do
+     "Abrir o Portfólio" logo acima. A seção vira coluna e o cabeçalho se
+     desfaz pra o botão descer abaixo da vitrine; o :not([hidden]) é porque
+     ela nasce escondida e o display: flex venceria o atributo. */
+  .hb-mine:not([hidden]) { display: flex; flex-direction: column; }
+  .hb-mine-head { display: contents; }
+  .hb-mine-stats { margin: 4px 0 14px; font-size: 13px; }
+  .hb-mine .hb-btn { order: 1; align-self: stretch; justify-content: center; margin: 14px 0 0; }
   .hb-movers { grid-template-columns: minmax(0, 1fr); }
   .hb-sec-head .hb-more { min-height: 44px; display: inline-flex; align-items: center; }
   /* Título longo ("Maiores movimentos na coleção"): o "7 dias" desce pra
