@@ -20,6 +20,8 @@ colors:
   money-mint: "#7ee2b8"
   complete-gold: "#f0b84b"
   other-language-amber: "#d99a3e"
+  up-green: "#2ecc71"
+  down-coral: "#ff8a7c"
   day-bg: "#dce1e8"
   day-panel: "#ffffff"
   day-panel-strong: "#eef1f6"
@@ -28,6 +30,9 @@ colors:
   day-muted: "#525b68"
   day-subtle: "#57606d"
   day-money: "#0c7a54"
+  day-up: "#0a6633"
+  day-down: "#a51d1d"
+  day-gold-ink: "#7a5000"
   day-accent-neutral: "#1b1f27"
   day-accent-pokemon: "#df2c2c"
 typography:
@@ -181,7 +186,15 @@ com o jogo e três cores de significado fixo (valor, completo e outro idioma).
   6,03 no Dia Forte, 5,20 no Dia).
 - **Cores dos outros jogos:** cada jogo tem o seu par escuro/claro nos blocos
   `[data-game-accent]` do `styles.css`. Elas seguem a regra "mesma IP, mesma
-  cor" (docs/CATALOGO.md) e não são repetidas aqui.
+  cor" (docs/CATALOGO.md) e não são repetidas aqui. Desde 2026-12-08, **todo
+  bloco declara a sua tinta** (`--accent-ink`), como o Pokémon: o accent no
+  mesmo matiz, mais claro no escuro ou mais fechado no claro, até passar 4,5
+  na Noite, no Painel, no Painel Forte e no fundo do botão secundário. Quem
+  já passava repete o accent. Antes, 37 das 70 combinações de jogo e tema
+  reprovavam (o One Piece claro dava 2,0:1 no "Entrar"). Jogo novo: `node
+  scripts/tinta-do-jogo.mjs` calcula a tinta, e `tests/contraste-tinta.test.mjs`
+  reprova bloco sem tinta, tinta abaixo de 4,5 e `color: var(--accent)` em
+  texto.
 
 ### Neutral
 - **Noite** (night-bg): fundo da página no tema escuro.
@@ -199,9 +212,17 @@ com o jogo e três cores de significado fixo (valor, completo e outro idioma).
 ### Tertiary
 - **Menta do Valor** (money-mint): todo valor em dinheiro no escuro. No claro,
   o **Verde do Valor** (day-money).
-- **Ouro do Completo** (complete-gold): set ou objetivo 100% completo.
+- **Ouro do Completo** (complete-gold): set ou objetivo 100% completo. Como
+  fundo (texto escuro por cima) usa `--gold`; como texto (preço de graduada,
+  prêmio, selo lendário) usa `--gold-ink`, que no claro fecha para o
+  **Ocre do Ouro** (day-gold-ink, 5,37 no Dia).
 - **Âmbar de Outro Idioma** (other-language-amber): "tenho essa carta em outro
   idioma", puxado para o laranja para não se confundir com o ouro.
+- **Verde da Alta** (up-green / day-up, `--up`) e **Coral da Baixa**
+  (down-coral / day-down, `--down`): variação de preço, ganho e perda, troca
+  boa ou ruim. `--danger` (hoje o mesmo tom da baixa) marca ação destrutiva
+  e falha. Os três passam 4,5 nas três superfícies de cada tema e no chip de
+  16% da própria cor.
 
 ### Named Rules
 **A Regra do Par.** Toda cor nova entra com o par do tema claro, e os dois
@@ -340,7 +361,11 @@ componente que mais aparece no site e o que as outras telas devem repetir
 - **Do** começar pela Coleção (sleevu.app/collection) quando uma tela nova não
   tiver referência.
 - **Do** usar `var(--accent)`, `var(--accent-ink)` e `var(--on-accent)` para
-  toda cor de ação, para a tela acender na cor do jogo sozinha.
+  toda cor de ação, para a tela acender na cor do jogo sozinha. Texto na cor
+  do jogo é sempre `var(--accent-ink)`; o `var(--accent)` é fundo, borda e
+  ícone sobre o próprio accent.
+- **Do** usar `var(--up)`, `var(--down)` e `var(--danger)` para alta, baixa e
+  perigo, em vez de um verde ou vermelho fixo no componente.
 - **Do** separar camadas com borda de 1px e tom de fundo.
 - **Do** desenhar ícones em SVG inline, com traço e `currentColor`.
 - **Do** medir contraste AA nos dois temas e anotar a medida no comentário do CSS.

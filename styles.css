@@ -80,6 +80,18 @@
   --subtle: #8c95a5;
   --line: #2d333f;
   --money: #7ee2b8; /* verde de valores (R$) — legível no escuro (11:1) */
+  /* Cores de SENTIDO, um tom por tema (auditoria de design, 2026-12-08). Antes
+     cada componente fixava o próprio hex (#2ecc71, #e8553c, #1a9d5a, #d13d3d,
+     #d8443c…), quase nenhum com par no claro: a queda de preço dos Desejos
+     dava 2.1:1 sobre branco e o vermelho das baixas 3.9:1 no chip escuro.
+     Estes passam 4.5+ no bg, no panel, no panel-strong e no chip de 16% da
+     própria cor por cima do panel-strong.
+     --up = alta / ganho / troca boa; --down = baixa / perda; --danger = ação
+     destrutiva e falha (mesmo tom do --down hoje, token separado pra poder
+     divergir). */
+  --up: #2ecc71;     /* bg 8.91 / panel 7.66 / panel-strong 6.75 / chip 4.97 */
+  --down: #ff8a7c;   /* bg 8.18 / panel 7.04 / panel-strong 6.20 / chip 4.67 */
+  --danger: #ff8a7c;
   /* Tema escuro (padrão): accent VERMELHO (Pokémon), pra consolidar a cor do jogo
      nos DOIS temas. Lorcana (roxo) e neutro vêm dos overrides [data-game-accent]. */
   /* #dc2626 e não #ef4444: com texto branco o vermelho claro dava 3.76:1, abaixo
@@ -103,6 +115,10 @@
   --accent-soft: rgba(var(--accent-rgb), 0.13);
   --on-accent: #ffffff; /* texto branco sobre o vermelho */
   --gold: #f0b84b;
+  /* O --gold também tem dois papéis (como o accent): FUNDO do 100% (texto
+     escuro por cima) e TEXTO (preço de graduada, prêmio, selo lendário). No
+     escuro o mesmo tom serve aos dois; no claro a tinta fecha (ver lá). */
+  --gold-ink: #f0b84b;
   /* "Tenho em outra língua" (progresso de set EN↔PT, 2026-09-29): âmbar
      opaco, puxado pro laranja pra não se confundir com o dourado do 100%. */
   --alt-lang: #d99a3e;
@@ -118,14 +134,12 @@
   --header-bg: rgba(13, 14, 18, 0.92);
 }
 
-/* --accent-ink nos DEMAIS jogos: o accent deles já é um tom claro (escolhido
-   pra receber texto escuro em cima), então serve de tinta sem ajuste. Só o
-   Pokémon precisa dos dois tons separados. */
-[data-game-accent]:not([data-game-accent="pokemon"]):not([data-game-accent="pcd"]):not([data-game-accent="pcda"]) { --accent-ink: var(--accent); }
-
 /* Foco por TECLADO visível em qualquer interativo (a11y AA): anel na cor do
-   jogo. :focus-visible não dispara em clique/touch — só navegação por Tab. */
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+   jogo. :focus-visible não dispara em clique/touch — só navegação por Tab.
+   Na TINTA (2026-12-08): o accent cru do One Piece no claro dava 1.6:1 contra
+   o fundo, abaixo dos 3:1 que um contorno pede; a tinta passa 4.5 em todo
+   jogo. */
+:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
 
 /* Tema claro: sobrescreve as variáveis. Aplicado via data-theme no <html>
    (theme.js no <head> evita o flash; o toggle vive no shared.js). */
@@ -147,6 +161,10 @@
   --subtle: #57606d;
   --line: #e2e6ed;
   --money: #0c7a54; /* o verde-claro #7ee2b8 dava 1.56 sobre branco (ilegível) */
+  /* Cores de sentido no claro (ver o :root): bg / panel / panel-strong / chip. */
+  --up: #0a6633;     /* 5.40 / 7.09 / 6.26 / 4.94 */
+  --down: #a51d1d;   /* 5.72 / 7.52 / 6.64 / 5.05 */
+  --danger: #a51d1d;
   /* No tema claro o accent vira VERMELHO (e tints dele via --accent-rgb).
      #df2c2c e não #e23030: com texto branco o anterior dava 4.47:1, um fio
      abaixo do mínimo AA (4.5). Este dá 4.63 e é visualmente o mesmo vermelho. */
@@ -162,6 +180,10 @@
   --accent-soft: rgba(var(--accent-rgb), 0.1);
   --on-accent: #ffffff; /* texto branco sobre o vermelho */
   --gold: #b07d10;
+  /* Tinta do ouro no claro: o #b07d10 segura texto escuro POR CIMA (o 100%),
+     mas como texto dava 2.8:1 no fundo (o prêmio da graduada). Este dá
+     bg 5.37 / panel 7.06 / panel-strong 6.23. */
+  --gold-ink: #7a5000;
   --alt-lang: #9a5b06;
   --on-alt-lang: #ffffff;
   --shadow: none;
@@ -193,7 +215,21 @@
    exige os dois atributos no MESMO elemento (o <html>), então cada jogo ganhou
    a variante de descendente `[data-theme="light"] [data-game-accent]`, com a
    mesma especificidade. O Pokémon não tinha regra (é o accent base do :root) e
-   ganhou uma com os mesmos valores — no <html> ela não muda nada. */
+   ganhou uma com os mesmos valores — no <html> ela não muda nada.
+
+   TINTA POR JOGO (2026-12-08, auditoria de design): todo bloco abaixo declara
+   o seu --accent-ink, o tom do accent calibrado pra TEXTO. Até então só o
+   Pokémon tinha; os outros usavam o accent cru, que no claro reprovava em 22
+   jogos (One Piece #d9a400 a 1.6:1 no fundo, o "Entrar" do cabeçalho a 2.0) e
+   no escuro em 15, no botão secundário. Cada tinta é o accent no MESMO matiz
+   (OKLCH), só mais clara (escuro) ou mais fechada (claro), até passar 4.5+ no
+   bg, no panel, no panel-strong e no accent-soft por cima de cada um. Quem já
+   passava repete o accent. Jogo novo: `node scripts/tinta-do-jogo.mjs` diz a
+   tinta, e o tests/contraste-tinta.test.mjs reprova bloco sem tinta que passe.
+   A regra abaixo é a rede de segurança de um jogo sem tinta declarada: usa o
+   próprio accent. Especificidade 0-1-0 e ANTES dos blocos: qualquer bloco de
+   jogo vence, e ela vence o :root e o [data-theme="light"] (vêm antes). */
+[data-game-accent] { --accent-ink: var(--accent); }
 /* A Pokémon Carddass (pcd, 2026-11-16) e a Anime Collection (pcda,
    2026-11-30) entram nos seletores do Pokémon: mesma IP, mesma cor, com a
    tinta (--accent-ink) separada dele. As tintas repetem as do :root e do
@@ -210,47 +246,47 @@
   --accent-soft: rgba(223, 44, 44, 0.1); --on-accent: #ffffff;
 }
 [data-game-accent="lorcana"] {
-  --accent: #a78bfa; --accent-dark: #8b5cf6; --accent-rgb: 167, 139, 250;
+  --accent: #a78bfa; --accent-dark: #8b5cf6; --accent-rgb: 167, 139, 250; --accent-ink: #b199fe;
   --accent-soft: rgba(167, 139, 250, 0.16); --on-accent: #0a0c10;
 }
 [data-theme="light"][data-game-accent="lorcana"],
 [data-theme="light"] [data-game-accent="lorcana"] {
-  --accent: #6d28d9; --accent-dark: #5b21b6; --accent-rgb: 109, 40, 217;
+  --accent: #6d28d9; --accent-dark: #5b21b6; --accent-rgb: 109, 40, 217; --accent-ink: #6d28d9;
   --accent-soft: rgba(109, 40, 217, 0.1); --on-accent: #ffffff;
 }
 /* One Piece: amarelo. Texto escuro sobre o amarelo nos DOIS temas (branco sobre
    amarelo não tem contraste). */
 [data-game-accent="onepiece"] {
-  --accent: #facc15; --accent-dark: #eab308; --accent-rgb: 250, 204, 21;
+  --accent: #facc15; --accent-dark: #eab308; --accent-rgb: 250, 204, 21; --accent-ink: #facc15;
   --accent-soft: rgba(250, 204, 21, 0.16); --on-accent: #0a0c10;
 }
 [data-theme="light"][data-game-accent="onepiece"],
 [data-theme="light"] [data-game-accent="onepiece"] {
-  --accent: #d9a400; --accent-dark: #b78a00; --accent-rgb: 217, 164, 0;
+  --accent: #d9a400; --accent-dark: #b78a00; --accent-rgb: 217, 164, 0; --accent-ink: #775907;
   --accent-soft: rgba(217, 164, 0, 0.12); --on-accent: #0a0c10;
 }
 /* Magic: MARROM (o couro do verso da carta). O azul daqui foi pro Gundam.
    Marrom claro com texto escuro no tema escuro; marrom fechado com texto branco
    no claro — os dois em ≥7:1. */
 [data-game-accent="magic"] {
-  --accent: #c99a6b; --accent-dark: #b3814f; --accent-rgb: 201, 154, 107;
+  --accent: #c99a6b; --accent-dark: #b3814f; --accent-rgb: 201, 154, 107; --accent-ink: #d0a172;
   --accent-soft: rgba(201, 154, 107, 0.16); --on-accent: #0a0c10;
 }
 [data-theme="light"][data-game-accent="magic"],
 [data-theme="light"] [data-game-accent="magic"] {
-  --accent: #7a4a2b; --accent-dark: #613a21; --accent-rgb: 122, 74, 43;
+  --accent: #7a4a2b; --accent-dark: #613a21; --accent-rgb: 122, 74, 43; --accent-ink: #7a4a2b;
   --accent-soft: rgba(122, 74, 43, 0.1); --on-accent: #ffffff;
 }
 /* Flesh and Blood: VINHO CLARO. Rosa-vinho no tema escuro (texto escuro) e
    vinho fechado no claro (texto branco) — longe do vermelho do Pokémon, que era
    o motivo do teal antigo. */
 [data-game-accent="fab"] {
-  --accent: #e08a9c; --accent-dark: #cf7286; --accent-rgb: 224, 138, 156;
+  --accent: #e08a9c; --accent-dark: #cf7286; --accent-rgb: 224, 138, 156; --accent-ink: #e791a3;
   --accent-soft: rgba(224, 138, 156, 0.16); --on-accent: #0a0c10;
 }
 [data-theme="light"][data-game-accent="fab"],
 [data-theme="light"] [data-game-accent="fab"] {
-  --accent: #a34a5e; --accent-dark: #86394b; --accent-rgb: 163, 74, 94;
+  --accent: #a34a5e; --accent-dark: #86394b; --accent-rgb: 163, 74, 94; --accent-ink: #953d52;
   --accent-soft: rgba(163, 74, 94, 0.1); --on-accent: #ffffff;
 }
 /* NARUTO CARD GAME de 2027 (narutocg, jogo próprio desde 11/11/2026) e,
@@ -267,7 +303,7 @@
 [data-game-accent="narutokayou"],
 [data-game-accent="narutoboruto"],
 [data-game-accent="narutotc"] {
-  --accent: #ff7e29; --accent-dark: #ff6600; --accent-rgb: 255, 126, 41;
+  --accent: #ff7e29; --accent-dark: #ff6600; --accent-rgb: 255, 126, 41; --accent-ink: #fc8843;
   --accent-soft: rgba(255, 126, 41, 0.16); --on-accent: #0a0c10;
 }
 [data-theme="light"][data-game-accent="narutocg"], [data-theme="light"] [data-game-accent="narutocg"],
@@ -276,54 +312,54 @@
 [data-theme="light"][data-game-accent="narutokayou"], [data-theme="light"] [data-game-accent="narutokayou"],
 [data-theme="light"][data-game-accent="narutoboruto"], [data-theme="light"] [data-game-accent="narutoboruto"],
 [data-theme="light"][data-game-accent="narutotc"], [data-theme="light"] [data-game-accent="narutotc"] {
-  --accent: #cc3d00; --accent-dark: #a83200; --accent-rgb: 204, 61, 0;
+  --accent: #cc3d00; --accent-dark: #a83200; --accent-rgb: 204, 61, 0; --accent-ink: #a63000;
   --accent-soft: rgba(204, 61, 0, 0.1); --on-accent: #ffffff;
 }
 /* Hunter × Hunter: verde (o verde do Gon / da licença de Hunter). Verde claro
    com texto escuro no tema escuro; verde fechado com texto branco no claro. */
 [data-game-accent="hxh"] {
-  --accent: #4ade80; --accent-dark: #22c55e; --accent-rgb: 74, 222, 128;
+  --accent: #4ade80; --accent-dark: #22c55e; --accent-rgb: 74, 222, 128; --accent-ink: #4ade80;
   --accent-soft: rgba(74, 222, 128, 0.16); --on-accent: #0a0c10;
 }
 [data-theme="light"][data-game-accent="hxh"],
 [data-theme="light"] [data-game-accent="hxh"] {
-  --accent: #15803d; --accent-dark: #166534; --accent-rgb: 21, 128, 61;
+  --accent: #15803d; --accent-dark: #166534; --accent-rgb: 21, 128, 61; --accent-ink: #03692e;
   --accent-soft: rgba(21, 128, 61, 0.1); --on-accent: #ffffff;
 }
 /* World of Warcraft TCG: o AZUL da Blizzard (#00aeff, o do GAME_COLOR) com
    texto escuro no escuro (7.9:1). No claro ele fica em 2.5:1 com branco, então
    o accent fecha pra #0072bc (5.1:1 com texto branco). */
 [data-game-accent="wow"] {
-  --accent: #00aeff; --accent-dark: #0095db; --accent-rgb: 0, 174, 255;
+  --accent: #00aeff; --accent-dark: #0095db; --accent-rgb: 0, 174, 255; --accent-ink: #29b2ff;
   --accent-soft: rgba(0, 174, 255, 0.16); --on-accent: #0a0c10;
 }
 [data-theme="light"][data-game-accent="wow"],
 [data-theme="light"] [data-game-accent="wow"] {
-  --accent: #0072bc; --accent-dark: #005f9e; --accent-rgb: 0, 114, 188;
+  --accent: #0072bc; --accent-dark: #005f9e; --accent-rgb: 0, 114, 188; --accent-ink: #045e9b;
   --accent-soft: rgba(0, 114, 188, 0.1); --on-accent: #ffffff;
 }
 /* LOTR TCG da Decipher: VERDE-MUSGO (pedido do Fernando, 30/09/2026), longe do
    verde-menta do HxH. Lima clara com texto escuro no escuro; o musgo do
    GAME_COLOR com texto branco no claro (5.0:1). */
 [data-game-accent="lotr"] {
-  --accent: #a3e635; --accent-dark: #84cc16; --accent-rgb: 163, 230, 53;
+  --accent: #a3e635; --accent-dark: #84cc16; --accent-rgb: 163, 230, 53; --accent-ink: #a3e635;
   --accent-soft: rgba(163, 230, 53, 0.16); --on-accent: #0a0c10;
 }
 [data-theme="light"][data-game-accent="lotr"],
 [data-theme="light"] [data-game-accent="lotr"] {
-  --accent: #4d7c0f; --accent-dark: #3f6212; --accent-rgb: 77, 124, 15;
+  --accent: #4d7c0f; --accent-dark: #3f6212; --accent-rgb: 77, 124, 15; --accent-ink: #3d6600;
   --accent-soft: rgba(77, 124, 15, 0.1); --on-accent: #ffffff;
 }
 /* Harry Potter TCG: ESCARLATE da Grifinória (#740001, a cor da casa). Vermelho
    claro com texto escuro no escuro (a ~110 do vermelho do Pokémon); o
    escarlate com texto branco no claro (12:1). */
 [data-game-accent="harrypotter"] {
-  --accent: #f87171; --accent-dark: #ef4444; --accent-rgb: 248, 113, 113;
+  --accent: #f87171; --accent-dark: #ef4444; --accent-rgb: 248, 113, 113; --accent-ink: #fd8280;
   --accent-soft: rgba(248, 113, 113, 0.16); --on-accent: #0a0c10;
 }
 [data-theme="light"][data-game-accent="harrypotter"],
 [data-theme="light"] [data-game-accent="harrypotter"] {
-  --accent: #740001; --accent-dark: #5a0001; --accent-rgb: 116, 0, 1;
+  --accent: #740001; --accent-dark: #5a0001; --accent-rgb: 116, 0, 1; --accent-ink: #740001;
   --accent-soft: rgba(116, 0, 1, 0.1); --on-accent: #ffffff;
 }
 /* Gundam: AZUL (herdou o tom que era do Magic antes do marrom). Azul claro com
@@ -333,13 +369,13 @@
 [data-game-accent="gundam"],
 [data-game-accent="gcd"],
 [data-game-accent="gw"] {
-  --accent: #60a5fa; --accent-dark: #3b82f6; --accent-rgb: 96, 165, 250;
+  --accent: #60a5fa; --accent-dark: #3b82f6; --accent-rgb: 96, 165, 250; --accent-ink: #6cadff;
   --accent-soft: rgba(96, 165, 250, 0.16); --on-accent: #0a0c10;
 }
 [data-theme="light"][data-game-accent="gundam"], [data-theme="light"] [data-game-accent="gundam"],
 [data-theme="light"][data-game-accent="gcd"], [data-theme="light"] [data-game-accent="gcd"],
 [data-theme="light"][data-game-accent="gw"], [data-theme="light"] [data-game-accent="gw"] {
-  --accent: #2563eb; --accent-dark: #1d4ed8; --accent-rgb: 37, 99, 235;
+  --accent: #2563eb; --accent-dark: #1d4ed8; --accent-rgb: 37, 99, 235; --accent-ink: #104dd4;
   --accent-soft: rgba(37, 99, 235, 0.1); --on-accent: #ffffff;
 }
 /* Dragon Ball Fusion World: PRATA. Prata claro no escuro (texto escuro); no
@@ -355,7 +391,7 @@
 [data-game-accent="dbva"],
 [data-game-accent="dbbw"],
 [data-game-accent="dbz"] {
-  --accent: #b7c0cb; --accent-dark: #9aa3ae; --accent-rgb: 183, 192, 203;
+  --accent: #b7c0cb; --accent-dark: #9aa3ae; --accent-rgb: 183, 192, 203; --accent-ink: #b7c0cb;
   --accent-soft: rgba(183, 192, 203, 0.16); --on-accent: #0a0c10;
 }
 [data-theme="light"][data-game-accent="dbfw"], [data-theme="light"] [data-game-accent="dbfw"],
@@ -365,40 +401,40 @@
 [data-theme="light"][data-game-accent="dbva"], [data-theme="light"] [data-game-accent="dbva"],
 [data-theme="light"][data-game-accent="dbbw"], [data-theme="light"] [data-game-accent="dbbw"],
 [data-theme="light"][data-game-accent="dbz"], [data-theme="light"] [data-game-accent="dbz"] {
-  --accent: #55606e; --accent-dark: #434c58; --accent-rgb: 85, 96, 110;
+  --accent: #55606e; --accent-dark: #434c58; --accent-rgb: 85, 96, 110; --accent-ink: #515c69;
   --accent-soft: rgba(85, 96, 110, 0.1); --on-accent: #ffffff;
 }
 /* Yu-Gi-Oh!: ROXO VIVO — um degrau mais magenta que o violeta do Lorcana
    (#a78bfa), pros dois roxos não se confundirem lado a lado. */
 [data-game-accent="ygo"] {
-  --accent: #c084fc; --accent-dark: #a855f7; --accent-rgb: 192, 132, 252;
+  --accent: #c084fc; --accent-dark: #a855f7; --accent-rgb: 192, 132, 252; --accent-ink: #c691fd;
   --accent-soft: rgba(192, 132, 252, 0.16); --on-accent: #0a0c10;
 }
 [data-theme="light"][data-game-accent="ygo"],
 [data-theme="light"] [data-game-accent="ygo"] {
-  --accent: #7c3aed; --accent-dark: #6d28d9; --accent-rgb: 124, 58, 237;
+  --accent: #7c3aed; --accent-dark: #6d28d9; --accent-rgb: 124, 58, 237; --accent-ink: #7027de;
   --accent-soft: rgba(124, 58, 237, 0.1); --on-accent: #ffffff;
 }
 /* Digimon: AZUL-MARINHO. Azul-aço claro no escuro (texto escuro); o marinho
    fechado da marca (#123f6d) só funciona no claro, com texto branco (10.7:1). */
 [data-game-accent="digimon"] {
-  --accent: #6ea8dc; --accent-dark: #4a8cc9; --accent-rgb: 110, 168, 220;
+  --accent: #6ea8dc; --accent-dark: #4a8cc9; --accent-rgb: 110, 168, 220; --accent-ink: #75b0e4;
   --accent-soft: rgba(110, 168, 220, 0.16); --on-accent: #0a0c10;
 }
 [data-theme="light"][data-game-accent="digimon"],
 [data-theme="light"] [data-game-accent="digimon"] {
-  --accent: #123f6d; --accent-dark: #0d2f52; --accent-rgb: 18, 63, 109;
+  --accent: #123f6d; --accent-dark: #0d2f52; --accent-rgb: 18, 63, 109; --accent-ink: #123f6d;
   --accent-soft: rgba(18, 63, 109, 0.1); --on-accent: #ffffff;
 }
 /* Riftbound: OURO. Como o amarelo do One Piece: texto escuro nos DOIS temas
    (branco sobre ouro dá 3.8:1, reprovado; escuro dá 5.1:1). */
 [data-game-accent="riftbound"] {
-  --accent: #e3b341; --accent-dark: #d19d1f; --accent-rgb: 227, 179, 65;
+  --accent: #e3b341; --accent-dark: #d19d1f; --accent-rgb: 227, 179, 65; --accent-ink: #e3b341;
   --accent-soft: rgba(227, 179, 65, 0.16); --on-accent: #0a0c10;
 }
 [data-theme="light"][data-game-accent="riftbound"],
 [data-theme="light"] [data-game-accent="riftbound"] {
-  --accent: #a67c00; --accent-dark: #8a6700; --accent-rgb: 166, 124, 0;
+  --accent: #a67c00; --accent-dark: #8a6700; --accent-rgb: 166, 124, 0; --accent-ink: #755600;
   --accent-soft: rgba(166, 124, 0, 0.12); --on-accent: #0a0c10;
 }
 /* Union Arena: CIANO. O azul do Gundam e o marinho do Digimon já ocupam a
@@ -407,12 +443,12 @@
    Ciano claro no escuro com texto escuro (10.8:1); no claro fecha pro #0e7490,
    que segura texto branco (5.4:1) — o tom claro sozinho reprovaria. */
 [data-game-accent="unionarena"] {
-  --accent: #22d3ee; --accent-dark: #06b6d4; --accent-rgb: 34, 211, 238;
+  --accent: #22d3ee; --accent-dark: #06b6d4; --accent-rgb: 34, 211, 238; --accent-ink: #22d3ee;
   --accent-soft: rgba(34, 211, 238, 0.16); --on-accent: #0a0c10;
 }
 [data-theme="light"][data-game-accent="unionarena"],
 [data-theme="light"] [data-game-accent="unionarena"] {
-  --accent: #0e7490; --accent-dark: #155e75; --accent-rgb: 14, 116, 144;
+  --accent: #0e7490; --accent-dark: #155e75; --accent-rgb: 14, 116, 144; --accent-ink: #06627b;
   --accent-soft: rgba(14, 116, 144, 0.1); --on-accent: #ffffff;
 }
 /* Star Wars: Unlimited: PRETO com texto branco (pedido do Fernando,
@@ -421,12 +457,12 @@
    inverso: prata claro com texto escuro, um tom abaixo do branco-gelo do
    "Todos" pra não se confundirem. */
 [data-game-accent="swu"] {
-  --accent: #d4d4d8; --accent-dark: #a1a1aa; --accent-rgb: 212, 212, 216;
+  --accent: #d4d4d8; --accent-dark: #a1a1aa; --accent-rgb: 212, 212, 216; --accent-ink: #d4d4d8;
   --accent-soft: rgba(212, 212, 216, 0.14); --on-accent: #0a0c10;
 }
 [data-theme="light"][data-game-accent="swu"],
 [data-theme="light"] [data-game-accent="swu"] {
-  --accent: #000000; --accent-dark: #27272a; --accent-rgb: 0, 0, 0;
+  --accent: #000000; --accent-dark: #27272a; --accent-rgb: 0, 0, 0; --accent-ink: #000000;
   --accent-soft: rgba(0, 0, 0, 0.08); --on-accent: #ffffff;
 }
 /* Cyberpunk TCG: o AMARELO da marca (#fcee0a, o do logo oficial) com texto
@@ -434,12 +470,12 @@
    então o accent vira a outra metade da marca: quase-preto com texto
    amarelo (17:1), e o fundo suave segue amarelo. */
 [data-game-accent="cyberpunk"] {
-  --accent: #fcee0a; --accent-dark: #d8cc00; --accent-rgb: 252, 238, 10;
+  --accent: #fcee0a; --accent-dark: #d8cc00; --accent-rgb: 252, 238, 10; --accent-ink: #fcee0a;
   --accent-soft: rgba(252, 238, 10, 0.16); --on-accent: #0a0c10;
 }
 [data-theme="light"][data-game-accent="cyberpunk"],
 [data-theme="light"] [data-game-accent="cyberpunk"] {
-  --accent: #141414; --accent-dark: #000000; --accent-rgb: 20, 20, 20;
+  --accent: #141414; --accent-dark: #000000; --accent-rgb: 20, 20, 20; --accent-ink: #141414;
   --accent-soft: rgba(252, 238, 10, 0.3); --on-accent: #fcee0a;
 }
 /* Weiß Schwarz: BRANCO com texto preto ("Weiß" é branco; o preto já é do Star
@@ -448,12 +484,12 @@
    então o accent vira o índigo do contorno do logo, aberto o bastante pra não
    colar no quase-preto do "Todos" (10:1 com texto branco). */
 [data-game-accent="weiss"] {
-  --accent: #ffffff; --accent-dark: #e4e4e7; --accent-rgb: 255, 255, 255;
+  --accent: #ffffff; --accent-dark: #e4e4e7; --accent-rgb: 255, 255, 255; --accent-ink: #ffffff;
   --accent-soft: rgba(255, 255, 255, 0.14); --on-accent: #0a0c10;
 }
 [data-theme="light"][data-game-accent="weiss"],
 [data-theme="light"] [data-game-accent="weiss"] {
-  --accent: #2e3a8c; --accent-dark: #242e70; --accent-rgb: 46, 58, 140;
+  --accent: #2e3a8c; --accent-dark: #242e70; --accent-rgb: 46, 58, 140; --accent-ink: #2e3a8c;
   --accent-soft: rgba(46, 58, 140, 0.1); --on-accent: #ffffff;
 }
 /* Godzilla Card Game: VERDE-CHUMBO, a pele do Godzilla (11/11/2026; o
@@ -461,12 +497,12 @@
    texto escuro no escuro (9.2:1); verde fechado com texto branco no claro
    (6.3:1). */
 [data-game-accent="godzilla"] {
-  --accent: #8fbc9f; --accent-dark: #7da88a; --accent-rgb: 143, 188, 159;
+  --accent: #8fbc9f; --accent-dark: #7da88a; --accent-rgb: 143, 188, 159; --accent-ink: #8fbc9f;
   --accent-soft: rgba(143, 188, 159, 0.16); --on-accent: #0a0c10;
 }
 [data-theme="light"][data-game-accent="godzilla"],
 [data-theme="light"] [data-game-accent="godzilla"] {
-  --accent: #4a6654; --accent-dark: #3f5a49; --accent-rgb: 74, 102, 84;
+  --accent: #4a6654; --accent-dark: #3f5a49; --accent-rgb: 74, 102, 84; --accent-ink: #45604f;
   --accent-soft: rgba(74, 102, 84, 0.1); --on-accent: #ffffff;
 }
 /* Final Fantasy TCG: AZUL-CRISTAL, os cristais da série (11/11/2026; tom
@@ -475,95 +511,95 @@
    escuro (12.9:1); um índigo fechado com texto branco no claro (6.6:1), entre
    o azul do Gundam e o violeta do Lorcana. */
 [data-game-accent="fftcg"] {
-  --accent: #a5d8ff; --accent-dark: #8ccaf8; --accent-rgb: 165, 216, 255;
+  --accent: #a5d8ff; --accent-dark: #8ccaf8; --accent-rgb: 165, 216, 255; --accent-ink: #a5d8ff;
   --accent-soft: rgba(165, 216, 255, 0.16); --on-accent: #0a0c10;
 }
 [data-theme="light"][data-game-accent="fftcg"],
 [data-theme="light"] [data-game-accent="fftcg"] {
-  --accent: #3a5ba0; --accent-dark: #314d88; --accent-rgb: 58, 91, 160;
+  --accent: #3a5ba0; --accent-dark: #314d88; --accent-rgb: 58, 91, 160; --accent-ink: #37589d;
   --accent-soft: rgba(58, 91, 160, 0.1); --on-accent: #ffffff;
 }
 /* hololive OFFICIAL CARD GAME: CIANO, o azul-céu da marca (13/11/2026,
    definida em 14/11). Texto escuro no escuro (12.1:1); petróleo com branco no claro
    (5.4:1). */
 [data-game-accent="hololive"] {
-  --accent: #38d6f5; --accent-dark: #1fc3e4; --accent-rgb: 56, 214, 245;
+  --accent: #38d6f5; --accent-dark: #1fc3e4; --accent-rgb: 56, 214, 245; --accent-ink: #38d6f5;
   --accent-soft: rgba(56, 214, 245, 0.16); --on-accent: #0a0c10;
 }
 [data-theme="light"][data-game-accent="hololive"],
 [data-theme="light"] [data-game-accent="hololive"] {
-  --accent: #0e7490; --accent-dark: #0b5f76; --accent-rgb: 14, 116, 144;
+  --accent: #0e7490; --accent-dark: #0b5f76; --accent-rgb: 14, 116, 144; --accent-ink: #06627b;
   --accent-soft: rgba(14, 116, 144, 0.1); --on-accent: #ffffff;
 }
 /* Shadowverse: Evolve: ÍNDIGO claro (13/11/2026, confirmada em 14/11; o ciano do logo já
    é do hololive e do WoW). Texto escuro no escuro (7.0:1); índigo fechado com
    branco no claro (7.9:1). */
 [data-game-accent="shadowverse"] {
-  --accent: #818cf8; --accent-dark: #6b77f0; --accent-rgb: 129, 140, 248;
+  --accent: #818cf8; --accent-dark: #6b77f0; --accent-rgb: 129, 140, 248; --accent-ink: #95a1ff;
   --accent-soft: rgba(129, 140, 248, 0.16); --on-accent: #0a0c10;
 }
 [data-theme="light"][data-game-accent="shadowverse"],
 [data-theme="light"] [data-game-accent="shadowverse"] {
-  --accent: #4338ca; --accent-dark: #3730a3; --accent-rgb: 67, 56, 202;
+  --accent: #4338ca; --accent-dark: #3730a3; --accent-rgb: 67, 56, 202; --accent-ink: #4338ca;
   --accent-soft: rgba(67, 56, 202, 0.1); --on-accent: #ffffff;
 }
 /* Grand Archive TCG: LILÁS (13/11/2026, definida em 14/11: o logo oficial
    é branco e não dá cor). Lilás claro com texto escuro no escuro (11.9:1); um
    roxo-orquídea fechado com texto branco no claro (5.5:1). */
 [data-game-accent="grandarchive"] {
-  --accent: #f0abfc; --accent-dark: #e596f5; --accent-rgb: 240, 171, 252;
+  --accent: #f0abfc; --accent-dark: #e596f5; --accent-rgb: 240, 171, 252; --accent-ink: #f0abfc;
   --accent-soft: rgba(240, 171, 252, 0.16); --on-accent: #0a0c10;
 }
 [data-theme="light"][data-game-accent="grandarchive"],
 [data-theme="light"] [data-game-accent="grandarchive"] {
-  --accent: #9d3fb8; --accent-dark: #86349e; --accent-rgb: 157, 63, 184;
+  --accent: #9d3fb8; --accent-dark: #86349e; --accent-rgb: 157, 63, 184; --accent-ink: #8d2da7;
   --accent-soft: rgba(157, 63, 184, 0.1); --on-accent: #ffffff;
 }
 /* Cardfight!! Vanguard: CORAL, o vermelho do logo clareado pra não colar no
    Pokémon (13/11/2026). Coral com texto escuro no escuro (7.0:1); um carmim
    fechado com texto branco no claro (5.9:1). */
 [data-game-accent="vanguard"] {
-  --accent: #ff5a7a; --accent-dark: #f04468; --accent-rgb: 255, 90, 122;
+  --accent: #ff5a7a; --accent-dark: #f04468; --accent-rgb: 255, 90, 122; --accent-ink: #fb7d8f;
   --accent-soft: rgba(255, 90, 122, 0.16); --on-accent: #0a0c10;
 }
 [data-theme="light"][data-game-accent="vanguard"],
 [data-theme="light"] [data-game-accent="vanguard"] {
-  --accent: #c2264b; --accent-dark: #a81f40; --accent-rgb: 194, 38, 75;
+  --accent: #c2264b; --accent-dark: #a81f40; --accent-rgb: 194, 38, 75; --accent-ink: #b10b3e;
   --accent-soft: rgba(194, 38, 75, 0.1); --on-accent: #ffffff;
 }
 /* Duel Masters: OURO-CLARO, o amarelo do logo (13/11/2026). Texto escuro no
    escuro (16.9:1); um ocre fechado com texto branco no claro (4.9:1). */
 [data-game-accent="duelmasters"] {
-  --accent: #fde68a; --accent-dark: #f5d565; --accent-rgb: 253, 230, 138;
+  --accent: #fde68a; --accent-dark: #f5d565; --accent-rgb: 253, 230, 138; --accent-ink: #fde68a;
   --accent-soft: rgba(253, 230, 138, 0.16); --on-accent: #0a0c10;
 }
 [data-theme="light"][data-game-accent="duelmasters"],
 [data-theme="light"] [data-game-accent="duelmasters"] {
-  --accent: #a16207; --accent-dark: #854d0e; --accent-rgb: 161, 98, 7;
+  --accent: #a16207; --accent-dark: #854d0e; --accent-rgb: 161, 98, 7; --accent-ink: #834f05;
   --accent-soft: rgba(161, 98, 7, 0.1); --on-accent: #ffffff;
 }
 /* Miracle Battle Carddass: o laranja-dourado do logo, num tom PÊSSEGO pra não
    repetir o Naruto, que tem carta dentro dele (01/10/2026). Pêssego claro com
    texto escuro no escuro (11:1); tijolo com texto branco no claro (7.8:1). */
 [data-game-accent="mbc"] {
-  --accent: #fdba74; --accent-dark: #fb923c; --accent-rgb: 253, 186, 116;
+  --accent: #fdba74; --accent-dark: #fb923c; --accent-rgb: 253, 186, 116; --accent-ink: #fdba74;
   --accent-soft: rgba(253, 186, 116, 0.16); --on-accent: #0a0c10;
 }
 [data-theme="light"][data-game-accent="mbc"],
 [data-theme="light"] [data-game-accent="mbc"] {
-  --accent: #9a3412; --accent-dark: #7c2d12; --accent-rgb: 154, 52, 18;
+  --accent: #9a3412; --accent-dark: #7c2d12; --accent-rgb: 154, 52, 18; --accent-ink: #9a3412;
   --accent-soft: rgba(154, 52, 18, 0.1); --on-accent: #ffffff;
 }
 /* Carddass Masters: FÚCSIA, a cor do GAME_COLOR (a linha é de várias IPs, sem
    cor de marca; 09/11/2026). Fúcsia claro com texto escuro no escuro (8.0:1);
    o #a21caf com texto branco no claro (6.3:1). */
 [data-game-accent="cdm"] {
-  --accent: #e879f9; --accent-dark: #d946ef; --accent-rgb: 232, 121, 249;
+  --accent: #e879f9; --accent-dark: #d946ef; --accent-rgb: 232, 121, 249; --accent-ink: #ec7dfd;
   --accent-soft: rgba(232, 121, 249, 0.16); --on-accent: #0a0c10;
 }
 [data-theme="light"][data-game-accent="cdm"],
 [data-theme="light"] [data-game-accent="cdm"] {
-  --accent: #a21caf; --accent-dark: #86198f; --accent-rgb: 162, 28, 175;
+  --accent: #a21caf; --accent-dark: #86198f; --accent-rgb: 162, 28, 175; --accent-ink: #990ba7;
   --accent-soft: rgba(162, 28, 175, 0.1); --on-accent: #ffffff;
 }
 /* Saint Seiya: VIOLETA-ÍNDIGO #4400cc, a cor do GAME_COLOR (13/11/2026; o
@@ -574,21 +610,21 @@
    índigo, com texto branco (9.9:1). */
 [data-game-accent="seiya"],
 [data-game-accent="seiyatc"],
-[data-game-accent="seiyacr"] { --accent: #a78bfa; --accent-dark: #4400cc; --accent-rgb: 167, 139, 250; --accent-soft: rgba(167, 139, 250, 0.16); --on-accent: #0a0c10; }
+[data-game-accent="seiyacr"] { --accent: #a78bfa; --accent-dark: #4400cc; --accent-rgb: 167, 139, 250; --accent-ink: #b199fe; --accent-soft: rgba(167, 139, 250, 0.16); --on-accent: #0a0c10; }
 [data-theme="light"][data-game-accent="seiya"], [data-theme="light"] [data-game-accent="seiya"],
 [data-theme="light"][data-game-accent="seiyatc"], [data-theme="light"] [data-game-accent="seiyatc"],
-[data-theme="light"][data-game-accent="seiyacr"], [data-theme="light"] [data-game-accent="seiyacr"] { --accent: #4400cc; --accent-dark: #3700a6; --accent-rgb: 68, 0, 204; --accent-soft: rgba(68, 0, 204, 0.1); --on-accent: #ffffff; }
+[data-theme="light"][data-game-accent="seiyacr"], [data-theme="light"] [data-game-accent="seiyacr"] { --accent: #4400cc; --accent-dark: #3700a6; --accent-rgb: 68, 0, 204; --accent-ink: #4400cc; --accent-soft: rgba(68, 0, 204, 0.1); --on-accent: #ffffff; }
 /* Sorcery: Contested Realm: o PERGAMINHO da moldura das cartas (#c9a66b, o do
    GAME_COLOR) com texto escuro no escuro (8.5:1). No claro ele fica em 2.3:1
    com branco, então o accent escurece pro marrom de tinta #7d5f2c (5.9:1 com
    texto branco). */
 [data-game-accent="sorcery"] {
-  --accent: #c9a66b; --accent-dark: #b08f55; --accent-rgb: 201, 166, 107;
+  --accent: #c9a66b; --accent-dark: #b08f55; --accent-rgb: 201, 166, 107; --accent-ink: #c9a66b;
   --accent-soft: rgba(201, 166, 107, 0.16); --on-accent: #0a0c10;
 }
 [data-theme="light"][data-game-accent="sorcery"],
 [data-theme="light"] [data-game-accent="sorcery"] {
-  --accent: #7d5f2c; --accent-dark: #6e5224; --accent-rgb: 125, 95, 44;
+  --accent: #7d5f2c; --accent-dark: #6e5224; --accent-rgb: 125, 95, 44; --accent-ink: #735522;
   --accent-soft: rgba(125, 95, 44, 0.1); --on-accent: #ffffff;
 }
 /* Palworld OFFICIAL CARD GAME: o VERDE do site oficial (#81ad4c, o do
@@ -596,12 +632,12 @@
    pergaminho do Sorcery). No escuro, com texto escuro (7.5:1); no claro ele
    dá 2.6:1 com branco, então o accent fecha pro #4a7322 (5.6:1). */
 [data-game-accent="palworld"] {
-  --accent: #81ad4c; --accent-dark: #729c40; --accent-rgb: 129, 173, 76;
+  --accent: #81ad4c; --accent-dark: #729c40; --accent-rgb: 129, 173, 76; --accent-ink: #8ab756;
   --accent-soft: rgba(129, 173, 76, 0.16); --on-accent: #0a0c10;
 }
 [data-theme="light"][data-game-accent="palworld"],
 [data-theme="light"] [data-game-accent="palworld"] {
-  --accent: #4a7322; --accent-dark: #3d6620; --accent-rgb: 74, 115, 34;
+  --accent: #4a7322; --accent-dark: #3d6620; --accent-rgb: 74, 115, 34; --accent-ink: #3d6510;
   --accent-soft: rgba(74, 115, 34, 0.1); --on-accent: #ffffff;
 }
 /* Marvel Hero Rush: carmim (#b0003a, o do GAME_COLOR; proposta de 19/11/2026
@@ -609,12 +645,12 @@
    branco (7.2:1); no escuro ele some no fundo, então o accent abre pro
    #ff5c8a (7.0:1 com o texto escuro). */
 [data-game-accent="herorush"] {
-  --accent: #ff5c8a; --accent-dark: #e8447a; --accent-rgb: 255, 92, 138;
+  --accent: #ff5c8a; --accent-dark: #e8447a; --accent-rgb: 255, 92, 138; --accent-ink: #fe7a9a;
   --accent-soft: rgba(255, 92, 138, 0.16); --on-accent: #0a0c10;
 }
 [data-theme="light"][data-game-accent="herorush"],
 [data-theme="light"] [data-game-accent="herorush"] {
-  --accent: #b0003a; --accent-dark: #930030; --accent-rgb: 176, 0, 58;
+  --accent: #b0003a; --accent-dark: #930030; --accent-rgb: 176, 0, 58; --accent-ink: #b0003a;
   --accent-soft: rgba(176, 0, 58, 0.1); --on-accent: #ffffff;
 }
 /* Fullmetal Alchemist Carddass: vermelho-tijolo (#b03000, o do GAME_COLOR;
@@ -622,12 +658,12 @@
    colar no Pokémon). No claro, com texto branco (6.4:1); no escuro o accent
    abre pro salmão #ff8a5c, com texto escuro (8.4:1). */
 [data-game-accent="fma"] {
-  --accent: #ff8a5c; --accent-dark: #f0703f; --accent-rgb: 255, 138, 92;
+  --accent: #ff8a5c; --accent-dark: #f0703f; --accent-rgb: 255, 138, 92; --accent-ink: #ff8a5c;
   --accent-soft: rgba(255, 138, 92, 0.16); --on-accent: #0a0c10;
 }
 [data-theme="light"][data-game-accent="fma"],
 [data-theme="light"] [data-game-accent="fma"] {
-  --accent: #b03000; --accent-dark: #922800; --accent-rgb: 176, 48, 0;
+  --accent: #b03000; --accent-dark: #922800; --accent-rgb: 176, 48, 0; --accent-ink: #a52d02;
   --accent-soft: rgba(176, 48, 0, 0.1); --on-accent: #ffffff;
 }
 /* Rush of Ikorr: menta (#70f0c8, o do GAME_COLOR; proposta de 22/11/2026 —
@@ -635,20 +671,20 @@
    escuro no escuro (14:1 no fundo); no claro some no branco, então fecha
    pro #047a63 com texto branco (5.3:1). */
 [data-game-accent="ikorr"] {
-  --accent: #70f0c8; --accent-dark: #4fd9ad; --accent-rgb: 112, 240, 200;
+  --accent: #70f0c8; --accent-dark: #4fd9ad; --accent-rgb: 112, 240, 200; --accent-ink: #70f0c8;
   --accent-soft: rgba(112, 240, 200, 0.16); --on-accent: #0a0c10;
 }
 [data-theme="light"][data-game-accent="ikorr"],
 [data-theme="light"] [data-game-accent="ikorr"] {
-  --accent: #047a63; --accent-dark: #036150; --accent-rgb: 4, 122, 99;
+  --accent: #047a63; --accent-dark: #036150; --accent-rgb: 4, 122, 99; --accent-ink: #0d6754;
   --accent-soft: rgba(4, 122, 99, 0.1); --on-accent: #ffffff;
 }
 [data-game-accent="all"] {
-  --accent: #e3e7ee; --accent-dark: #c3c9d4; --accent-rgb: 227, 231, 238;
+  --accent: #e3e7ee; --accent-dark: #c3c9d4; --accent-rgb: 227, 231, 238; --accent-ink: #e3e7ee;
   --accent-soft: rgba(227, 231, 238, 0.12); --on-accent: #0a0c10;
 }
 [data-theme="light"][data-game-accent="all"] {
-  --accent: #1b1f27; --accent-dark: #0d0e12; --accent-rgb: 27, 31, 39;
+  --accent: #1b1f27; --accent-dark: #0d0e12; --accent-rgb: 27, 31, 39; --accent-ink: #1b1f27;
   --accent-soft: rgba(27, 31, 39, 0.08); --on-accent: #ffffff;
 }
 
@@ -832,7 +868,7 @@ html:has(body.preview-open) {
 }
 
 .brand:hover {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .page-head {
@@ -855,7 +891,7 @@ html:has(body.preview-open) {
 
 .eyebrow {
   margin: 0 0 6px;
-  color: var(--accent);
+  color: var(--accent-ink);
   font-size: 13px;
   font-weight: 700;
   text-transform: uppercase;
@@ -988,14 +1024,19 @@ button {
   font-weight: 700;
 }
 
+/* Texto na TINTA (2026-12-08, auditoria de design): o accent cru dava 3.7:1
+   no "Entrar" do cabeçalho até no Pokémon, e 2.0:1 no One Piece claro.
+   O hover acende a BORDA e não o fundo: a tinta de cada jogo foi calibrada
+   sobre o accent-soft, e o fundo de 20% que o hover tinha derrubava quase
+   todas pra ~4.0–4.4. */
 .secondary {
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-ink);
   border: 1px solid rgba(var(--accent-rgb), 0.2);
 }
 
 .secondary:hover {
-  background: rgba(var(--accent-rgb), 0.2);
+  border-color: rgba(var(--accent-rgb), 0.6);
 }
 
 .stats-grid {
@@ -1095,7 +1136,7 @@ button {
   border: 1px solid var(--line); border-radius: 10px; background: var(--panel);
   color: var(--muted); cursor: pointer;
 }
-.scan-btn:hover { color: var(--accent); border-color: var(--accent-dark); }
+.scan-btn:hover { color: var(--accent-ink); border-color: var(--accent-dark); }
 .scan-btn svg { width: 20px; height: 20px; }
 
 .pokedex-toolbar {
@@ -1308,7 +1349,7 @@ input::placeholder {
 .results-actions svg { width: 16px; height: 16px; flex: none; }
 .results-actions .view-toggle { border-radius: 0; } /* canto reto, como o resto do site */
 .results-actions .view-toggle-btn { width: 34px; min-width: 34px; height: 34px; min-height: 34px; padding: 0; justify-content: center; }
-.results-actions button[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
+.results-actions button[aria-expanded="true"] { border-color: var(--accent); color: var(--accent-ink); }
 /* "Ordenar:" no MESMO canto — nas abas de progresso da Coleção são chips
    (herdam o visual do antigo .sort-row: rótulo cinza, chips de 32px); nas
    páginas de set (detail) e na busca de Cartas é o <select>, na altura dos
@@ -1729,9 +1770,9 @@ input::placeholder {
 }
 .coll-card.is-menu-open .coll-card-menu { display: flex; }
 .coll-card-menu .folder-act { width: 100%; height: auto; min-height: 36px; justify-content: flex-start; gap: 9px; padding: 0 10px; font-size: 13px; font-weight: 700; color: var(--text); border-radius: 7px; white-space: nowrap; }
-.coll-card-menu .folder-act-danger { color: #d8443c; }
+.coll-card-menu .folder-act-danger { color: var(--danger); }
 .coll-card-menu-sep { display: block; border-top: 1px solid var(--line); margin: 4px 4px; }
-.coll-card-acts [data-folder-menu][aria-expanded="true"] { background: var(--accent-soft); color: var(--accent); }
+.coll-card-acts [data-folder-menu][aria-expanded="true"] { background: var(--accent-soft); color: var(--accent-ink); }
 @media (max-width: 1000px) {
   .coll-card-pile { flex-basis: calc((100% - 2 * 16px) / 3); }
 }
@@ -1788,7 +1829,7 @@ input::placeholder {
 
 /* Modo "trocar capa" */
 .folder-section.is-cover-pick .card-grid { outline: 2px dashed var(--accent); outline-offset: 4px; border-radius: 8px; }
-.coll-cover-hint { font-size: 13px; font-weight: 700; color: var(--accent); margin: -4px 0 10px; }
+.coll-cover-hint { font-size: 13px; font-weight: 700; color: var(--accent-ink); margin: -4px 0 10px; }
 .folder-section.dragover { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
 .folder-section.folder-none { background: transparent; }
 
@@ -1825,7 +1866,7 @@ input::placeholder {
 .folder-tag::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--tag, var(--muted)); }
 
 /* Rótulo "Pasta compartilhada" no banner do ?s= de uma pasta. */
-.shared-kind { display: block; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; color: var(--accent); margin-bottom: 2px; }
+.shared-kind { display: block; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; color: var(--accent-ink); margin-bottom: 2px; }
 
 .folder-actions { margin-left: auto; display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 3px; }
 .folder-act {
@@ -1838,8 +1879,7 @@ input::placeholder {
    no filtro "Todos" da Coleção o accent é o cinza-claro neutro e o branco
    sumia (1.2:1). Medido em 2026-12-07 (lint do hallmark). */
 .folder-act:hover { background: var(--accent-soft); color: var(--accent-ink); }
-.folder-act-danger:hover { background: rgba(226, 48, 48, 0.12); color: #f37272; }
-[data-theme="light"] .folder-act-danger:hover { color: #b3261e; }
+.folder-act-danger:hover { background: rgba(226, 48, 48, 0.12); color: var(--danger); }
 /* O SVG do ícone vinha com largura 0 em alguns navegadores (intrínseca + flex) e
    sumia — fixa o tamanho. */
 .folder-act svg { width: 15px; height: 15px; flex: none; }
@@ -1860,10 +1900,9 @@ input::placeholder {
 /* "Deletar coleção": pill com rótulo (deixa óbvio o que faz), em tom de perigo.
    O #d8443c de antes não passava em lugar nenhum: 3.42 como texto no escuro,
    3.76 no claro e 4.36 como fundo do texto branco no hover. Agora o texto tem
-   um vermelho por tema (escuro #f37272 = 5.30; claro #b3261e = 5.63) e o
+   um vermelho por tema (o --danger desde 2026-12-08) e o
    hover um vermelho mais fechado (#c53a32, 5.22 com branco). */
-.folder-del-btn { width: auto; gap: 5px; padding: 0 11px; font-size: 12.5px; font-weight: 700; color: #f37272; background: rgba(226, 48, 48, 0.1); }
-[data-theme="light"] .folder-del-btn { color: #b3261e; }
+.folder-del-btn { width: auto; gap: 5px; padding: 0 11px; font-size: 12.5px; font-weight: 700; color: var(--danger); background: rgba(226, 48, 48, 0.1); }
 .folder-del-btn:hover, [data-theme="light"] .folder-del-btn:hover { background: #c53a32; color: #fff; }
 @media (max-width: 560px) {
   .folder-share-btn span, .folder-cover-btn span, .folder-del-btn span { display: none; }
@@ -1896,7 +1935,7 @@ input::placeholder {
   border-radius: 50%; cursor: pointer; font-size: 17px; line-height: 1;
   box-shadow: var(--shadow);
 }
-.tile-reorder-btn:hover { border-color: var(--accent); color: var(--accent); }
+.tile-reorder-btn:hover { border-color: var(--accent); color: var(--accent-ink); }
 @media (hover: hover) {
   .tile-reorder { opacity: 0; transition: opacity 120ms ease; }
   .folder-section .card-tile:hover .tile-reorder { opacity: 1; }
@@ -1927,7 +1966,7 @@ input::placeholder {
   min-height: 0; cursor: pointer; font-size: 11px; font-weight: 800; padding: 3px 8px;
   border-radius: 6px; border: 1px dashed var(--line); color: var(--subtle); background: transparent;
 }
-.preview-tags-add:hover { border-color: var(--accent); color: var(--accent); }
+.preview-tags-add:hover { border-color: var(--accent); color: var(--accent-ink); }
 
 /* --- Vendas (cartas à venda com preço) --- */
 .sale-tile, .graded-tile { position: relative; }
@@ -1945,7 +1984,7 @@ input::placeholder {
 .sale-tile:hover .sale-remove, .sale-tile:focus-within .sale-remove,
 .graded-tile:hover .sale-remove, .graded-tile:focus-within .sale-remove { opacity: 1; }
 @media (hover: none) { .sale-tile .sale-remove, .graded-tile .sale-remove { opacity: 1; } }
-.sale-tile .sale-remove:hover, .graded-tile .sale-remove:hover { color: #d8443c; border-color: #d8443c; }
+.sale-tile .sale-remove:hover, .graded-tile .sale-remove:hover { color: var(--danger); border-color: var(--danger); }
 /* O X (shared.CLOSE_ICON) no tamanho dos ícones dos tiles: 16px, como o +/−.
    Vale pra todo .sale-remove: tiles de venda e graded, linha compacta do slab
    e o histórico de vendidos (.sold-del). */
@@ -1972,7 +2011,7 @@ input::placeholder {
 /* Selo da nota + preço graded na linha de metadados do popup (junto do ano,
    bandeira e número) quando a carta é graduada. */
 .cs-eyebrow .graded-badge { margin-left: 2px; font-size: 12px; padding: 2px 9px; }
-.preview-graded-price { font-weight: 800; color: var(--gold); font-size: 14px; }
+.preview-graded-price { font-weight: 800; color: var(--gold-ink); font-size: 14px; }
 /* Campos do slab, na mesma ordem em todo card: graduadora + nota numa linha;
    valor numa linha própria (largura cheia, pra caber valores grandes sem
    espremer); certificado; e o Pristine por último, quando existe. */
@@ -2079,7 +2118,7 @@ input::placeholder {
 }
 
 /* Preço de venda no share (?s= de uma lista de vendas) */
-.tile-price.sale-price-tag { color: var(--gold); font-weight: 800; }
+.tile-price.sale-price-tag { color: var(--gold-ink); font-weight: 800; }
 
 /* Picker de adicionar cartas à venda */
 .sales-picker-modal { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px; }
@@ -2174,7 +2213,7 @@ input::placeholder {
    sistema desenhava um diferente. 18px em qualquer lugar do site; o cartão-
    herói da Coleção desce pra 16px, como os outros ícones de lá. */
 .view-toggle-btn svg { flex: none; width: 18px; height: 18px; }
-.view-toggle-btn[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
+.view-toggle-btn[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-ink); }
 
 /* Visualização em lista: cada carta vira uma linha (imagem à esquerda, infos à
    direita), em vez da grade de cards. */
@@ -2203,11 +2242,16 @@ input::placeholder {
    somem (o card abre no clique, como sempre). Bolso vazio (fim do set) é uma
    caixa tracejada na proporção da carta, pra página não encolher. */
 .view-toggle-btn.view-toggle-binder { position: relative; }
+/* Texto no --on-accent (2026-12-08): era #fff fixo, e com "todos os jogos"
+   o accent é o cinza-gelo #e3e7ee — branco sobre quase-branco, 1.2:1 (no
+   Magic, 2.5). O par accent + on-accent é o que cada jogo garante. A fonte
+   subiu de 9 pra 11px (o selo cresceu de 14 pra 16, ainda no canto do botão
+   de 44). */
 .view-toggle-badge {
-  position: absolute; right: 2px; bottom: 2px;
-  min-width: 14px; height: 14px; padding: 0 3px; border-radius: 7px;
-  background: var(--accent); color: #fff;
-  font-size: 9px; font-weight: 800; line-height: 14px; text-align: center;
+  position: absolute; right: 1px; bottom: 1px;
+  min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px;
+  background: var(--accent); color: var(--on-accent);
+  font-size: 11px; font-weight: 800; line-height: 16px; text-align: center;
   font-variant-numeric: tabular-nums;
 }
 .card-grid.is-binder { display: block; }
@@ -2225,7 +2269,7 @@ input::placeholder {
 .binder-btn {
   display: inline-flex; align-items: center; justify-content: center;
   width: 40px; min-width: 40px; height: 40px; min-height: 40px; padding: 0;
-  border-radius: 50%; border: 1px solid var(--line); background: var(--panel); color: var(--accent);
+  border-radius: 50%; border: 1px solid var(--line); background: var(--panel); color: var(--accent-ink);
 }
 /* DESABILITADO em mais de um canal (lint do hallmark, 2026-12-07): só o
    opacity apagado parece "carregando" ou "fora de foco". Junto vai o cursor
@@ -2237,7 +2281,7 @@ input::placeholder {
   height: 40px; padding: 0 12px 0 14px; border-radius: 20px;
   border: 1px solid var(--line); background: var(--panel); color: var(--text); font-weight: 700;
 }
-.binder-page-pick svg { color: var(--accent); flex: none; }
+.binder-page-pick svg { color: var(--accent-ink); flex: none; }
 .binder-page-pick select {
   width: auto; height: 38px; padding: 0 22px 0 2px; border: none; background-color: transparent;
   color: var(--text); font-weight: 800; font-size: 15px; box-shadow: none;
@@ -2491,7 +2535,7 @@ input::placeholder {
    cor de "ligado" é o dourado da captura (o favorito é rosa). */
 .favorite-button.dex-hero-button[aria-pressed="true"] {
   border-color: var(--gold);
-  color: var(--gold);
+  color: var(--gold-ink);
 }
 
 .pokedex-link {
@@ -2723,7 +2767,7 @@ input::placeholder {
 }
 
 .condition-stepper.owned .condition-label {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .qty-stepper {
@@ -2817,7 +2861,7 @@ input::placeholder {
   place-items: center;
   border-radius: 10px;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-ink);
   font-size: 20px;
   font-weight: 800;
 }
@@ -2856,7 +2900,7 @@ input::placeholder {
 }
 
 .set-series-head:hover .set-series-name {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 /* Cabeçalho de categoria recolhível (Lorcana/One Piece: Principais/Promos/
@@ -2878,7 +2922,7 @@ input::placeholder {
 .set-category-head:hover .set-series-name,
 .set-category-head:hover .cat-caret,
 .cat-toggle:hover .set-series-name,
-.cat-toggle:hover .cat-caret { color: var(--accent); }
+.cat-toggle:hover .cat-caret { color: var(--accent-ink); }
 /* Nas séries do Pokémon o cabeçalho é um <div>: o nome-que-recolhe é um
    <button> interno (o "X sets →" ao lado segue sendo link). Reseta o botão. */
 .cat-toggle {
@@ -2914,7 +2958,7 @@ input::placeholder {
 }
 
 .serie-back:hover {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .set-card {
@@ -2994,7 +3038,7 @@ input::placeholder {
    cadeia de fallback não salva não vira um retângulo branco. */
 .ent-c:not(.is-loaded) { opacity: 0; }
 /* Iniciais: enquanto a capa não chega (pulsando) ou quando não há capa. */
-.ent-mono { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800; color: var(--accent); background: var(--accent-soft); }
+.ent-mono { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800; color: var(--accent-ink); background: var(--accent-soft); }
 @media (prefers-reduced-motion: no-preference) {
   .ent-c { transition: opacity 0.2s ease; }
   .ent-mono.is-loading { animation: ent-pulso 1.4s ease-in-out infinite; }
@@ -3010,7 +3054,7 @@ input::placeholder {
 .ent-prog-bar i { display: block; height: 100%; background: var(--money); }
 .ent-row.is-complete .ent-prog-bar i { background: var(--gold); }
 .ent-rodape { margin: 24px 0 0; font-size: 13.5px; color: var(--subtle); }
-.ent-rodape a { font-weight: 700; color: var(--accent); }
+.ent-rodape a { font-weight: 700; color: var(--accent-ink); }
 
 @media (max-width: 700px) {
   .ent-topo { margin: 10px 0 12px; }
@@ -3177,7 +3221,7 @@ input::placeholder {
 .set-bonus[hidden] { display: none; }
 .set-bonus svg { flex: none; }
 .set-bonus.has { color: var(--text); border-color: var(--gold); }
-.set-bonus.has svg { color: var(--gold); }
+.set-bonus.has svg { color: var(--gold-ink); }
 .set-bonus.complete { color: #1b1405; background: var(--gold); border-color: var(--gold); }
 .set-bonus.complete svg { color: currentColor; }
 .set-bonus.complete svg path { fill: currentColor; }
@@ -3715,7 +3759,7 @@ html[data-detail="set"]:not([data-set-pronto]):not([data-carta]) body:not(.carta
 .forms-toggle {
   background: transparent;
   border: 0;
-  color: var(--accent);
+  color: var(--accent-ink);
   padding: 0;
   font-weight: 700;
 }
@@ -3801,7 +3845,7 @@ html[data-detail="set"]:not([data-set-pronto]):not([data-carta]) body:not(.carta
 }
 
 .empty-state a {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 /* Exceção: BOTÃO dentro de um estado vazio. A regra acima é pra link de texto,
@@ -3874,7 +3918,7 @@ html[data-detail="set"]:not([data-set-pronto]):not([data-carta]) body:not(.carta
 }
 
 .preview-close:hover {
-  color: var(--accent);
+  color: var(--accent-ink);
   border-color: var(--accent);
 }
 
@@ -4205,7 +4249,7 @@ html[data-detail="set"]:not([data-set-pronto]):not([data-carta]) body:not(.carta
   color: var(--text);
 }
 .preview-qty-btn svg { width: 18px; height: 18px; }
-.preview-qty-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.preview-qty-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent-ink); }
 .preview-qty-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 .preview-actions-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
 .preview-actions-row.no-want { grid-template-columns: minmax(0, 1fr); }
@@ -4217,7 +4261,7 @@ html[data-detail="set"]:not([data-set-pronto]):not([data-carta]) body:not(.carta
 .preview-want span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .preview-folders svg,
 .preview-want svg { flex: none; }
-.preview-want.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.preview-want.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-ink); }
 .preview-owned { min-height: 48px; min-width: 0; padding: 0 12px; border-radius: 999px; font-size: 15px; }
 
 /* Gráfico do histórico logo abaixo das ações. Revisão de 2026-11-12, no molde
@@ -4945,7 +4989,7 @@ html[data-carta] main > :not(#cardPreviewModal):not(.cs-more):not(.cs-esqueleto)
 }
 
 .accent {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .cta {
@@ -4966,8 +5010,8 @@ html[data-carta] main > :not(#cardPreviewModal):not(.cs-more):not(.cs-esqueleto)
 
 /* Texto na TINTA (--accent-ink), não no accent cru: no Pokémon escuro o
    #dc2626 sobre o próprio accent-soft dava 3.5:1 no fundo da página e 2.7:1
-   sobre o panel-strong (achado do impeccable na home, 2026-12-07). Nos demais
-   jogos a tinta é o próprio accent, e nada muda. */
+   sobre o panel-strong (achado do impeccable na home, 2026-12-07). Desde
+   2026-12-08 cada jogo tem a sua tinta. Hover na borda, como o .secondary. */
 .secondary-cta {
   background: var(--accent-soft);
   color: var(--accent-ink);
@@ -4975,7 +5019,7 @@ html[data-carta] main > :not(#cardPreviewModal):not(.cs-more):not(.cs-esqueleto)
 }
 
 .secondary-cta:hover {
-  background: rgba(var(--accent-rgb), 0.2);
+  border-color: rgba(var(--accent-rgb), 0.6);
   color: var(--accent-ink);
 }
 
@@ -5235,7 +5279,7 @@ a.hub-tile:active::after { opacity: 1; }
     font-weight: 700;
     text-decoration: none;
   }
-  .hub-switch a[aria-current="page"] { background: var(--accent-soft); color: var(--accent); }
+  .hub-switch a[aria-current="page"] { background: var(--accent-soft); color: var(--accent-ink); }
 }
 
 /* Sépia do vintage (o mesmo do selo de anos, .game-badge.vintage, medido em
@@ -5381,7 +5425,7 @@ a.hub-tile:active::after { opacity: 1; }
 @media (hover: hover) {
   .vt-opcao:hover { background: var(--panel); color: var(--text); }
 }
-.vt-opcao[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
+.vt-opcao[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-ink); }
 .vt-opcao[aria-pressed="true"] .vt-opcao-n { color: inherit; }
 /* "Todas as marcas" abre a lista, na largura inteira, com uma linha abaixo. */
 .vt-opcao--todas { grid-column: 1 / -1; margin-bottom: 6px; box-shadow: 0 7px 0 -6px var(--line); }
@@ -5582,7 +5626,7 @@ a.vt-marca-hoje:active { box-shadow: 0 0 0 2px var(--accent); }
 .vt-grupo-fatos { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
 .vt-grupo-btn svg { flex: none; width: 16px; height: 16px; color: var(--muted); }
 @media (hover: hover) {
-  button.vt-grupo-btn:hover .vt-grupo-nome { color: var(--accent); }
+  button.vt-grupo-btn:hover .vt-grupo-nome { color: var(--accent-ink); }
 }
 .vt-vazio { margin: 24px 0; color: var(--muted); }
 
@@ -5900,7 +5944,7 @@ body:has(#newsList > [data-i18n="news.loading"]) .site-footer { visibility: hidd
 }
 
 .site-footer-inner a:hover {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 /* Assinatura + frase + redes, só na Início (ver initSiteFooter). Fica acima da
@@ -6234,7 +6278,7 @@ html[data-iab] .login-iab {
   text-align: left;
 }
 .login-iab p { margin: 0; }
-.login-iab-icon { width: 18px; height: 18px; flex: none; margin-top: 2px; color: var(--accent); }
+.login-iab-icon { width: 18px; height: 18px; flex: none; margin-top: 2px; color: var(--accent-ink); }
 /* Login no app (Capacitor, mobile/README.md — 2026-10-09). DENTRO do app
    (html[data-iab="app"], do theme.js) o login não roda aqui: fica só o bloco
    .login-app, cujo botão abre esta página no navegador do sistema. No
@@ -6267,23 +6311,23 @@ html[data-login-app="ios"] .login-oauth,
 html[data-login-app="ios"] .login-other,
 html[data-login-app="ios"] .login-sep { display: none; }
 .login-msg { margin: 16px 0 0; font-size: 14px; line-height: 1.5; }
-.login-msg.ok { color: var(--accent); }
+.login-msg.ok { color: var(--accent-ink); }
 .login-msg.err { color: #f87171; }
 .login-how { color: var(--subtle); font-size: 12.5px; line-height: 1.65; margin: 18px 0 0; }
 .login-foot { margin-top: 22px; font-size: 13px; color: var(--subtle); }
-.login-foot a { color: var(--accent); text-decoration: none; }
+.login-foot a { color: var(--accent-ink); text-decoration: none; }
 .login-foot a:hover { text-decoration: underline; }
 /* Ação destrutiva: fundo avermelhado fixo pra destacar (apagar conta/dados). A
    especificidade dupla vence o .lang-dd-option (que define a cor padrão). */
 .auth-sync { padding: 2px 14px 6px; font-size: 11px; color: var(--subtle); cursor: default; }
-.auth-sync.ok { color: var(--accent); }
+.auth-sync.ok { color: var(--accent-ink); }
 .auth-sync.fail { color: #f87171; }
 /* Páginas legais (privacidade): texto legível, largura confortável. */
 .legal { max-width: 70ch; }
 .legal section { margin-bottom: 8px; }
 .legal h2 { font-size: 18px; margin: 22px 0 8px; }
 .legal p { color: var(--muted); line-height: 1.7; margin: 0 0 10px; }
-.legal a { color: var(--accent); }
+.legal a { color: var(--accent-ink); }
 .legal ul { color: var(--muted); line-height: 1.7; margin: 0 0 10px; padding-left: 20px; }
 
 /* FAQ: cada pergunta é um <details> que expande a resposta. */
@@ -6300,7 +6344,7 @@ html[data-login-app="ios"] .login-sep { display: none; }
 .faq-item > summary::-webkit-details-marker { display: none; }
 .faq-item > summary::after { content: "+"; color: var(--subtle); font-size: 20px; font-weight: 800; line-height: 1; flex: none; }
 .faq-item[open] > summary::after { content: "−"; }
-.faq-item > summary:hover { color: var(--accent); }
+.faq-item > summary:hover { color: var(--accent-ink); }
 .faq-item > div { padding: 0 16px 14px; }
 /* Resposta com âncora (faq#anuncios, o "Sobre este espaço" da vitrine): o
    navegador abre o <details> e rola até a RESPOSTA — a margem deixa a pergunta
@@ -6338,14 +6382,14 @@ html[data-login-app="ios"] .login-sep { display: none; }
   flex: none; aspect-ratio: 1; border-radius: 50%; border: 1px solid var(--line);
   background: var(--panel); color: var(--text); cursor: pointer;
 }
-.ts-close:hover { color: var(--accent); border-color: var(--accent); }
+.ts-close:hover { color: var(--accent-ink); border-color: var(--accent); }
 .ts-panel h2 { margin: 0 8px 10px 0; font-size: 22px; }
 .ts-intro { color: var(--muted); margin: 0 0 18px; line-height: 1.6; }
 .ts-hint { color: var(--subtle); font-style: italic; margin: 0 0 8px; line-height: 1.55; }
 .ts-action { width: 100%; justify-content: center; margin: 0 0 18px; }
 .ts-note { color: var(--subtle); font-size: 13px; margin: -10px 0 16px; }
 .ts-contact { color: var(--subtle); font-size: 13px; margin: 4px 0 0; border-top: 1px solid var(--line); padding-top: 14px; }
-.ts-contact a { color: var(--accent); }
+.ts-contact a { color: var(--accent-ink); }
 
 /* Preço da Comunidade no card: reusa o gráfico do histórico de mercado
    (.price-history-chart) e acrescenta a legenda das DUAS séries — com 2 séries a
@@ -6382,7 +6426,7 @@ html[data-login-app="ios"] .login-sep { display: none; }
   background: var(--panel); color: var(--text);
   font-size: 12px; font-weight: 800; cursor: pointer;
 }
-.pg-grade:hover { border-color: var(--accent); color: var(--accent); }
+.pg-grade:hover { border-color: var(--accent); color: var(--accent-ink); }
 .pg-have { font-size: 11.5px; font-weight: 700; color: var(--muted); }
 /* Chevron redondo dos títulos recolhíveis da tela da carta (e do botão de
    idioma): gira 180° quando a seção abre. */
@@ -6393,13 +6437,13 @@ html[data-login-app="ios"] .login-sep { display: none; }
   transition: transform .18s ease;
 }
 .preview-caret svg { width: 18px; height: 18px; }
-#cardPreviewModal .cs-sec > summary:hover .preview-caret { border-color: var(--accent); color: var(--accent); }
+#cardPreviewModal .cs-sec > summary:hover .preview-caret { border-color: var(--accent); color: var(--accent-ink); }
 
 /* Valores graded (PSA) no card: lista nota → valor, a nota mais alta primeiro.
    Números tabulares pra coluna de preço não dançar entre as linhas. */
 
 /* "Vale a pena gradear?": o prêmio da melhor nota sobre a carta crua. */
-.gp-premium { margin: 8px 0 0; font-size: 12.5px; font-weight: 700; color: var(--gold); }
+.gp-premium { margin: 8px 0 0; font-size: 12.5px; font-weight: 700; color: var(--gold-ink); }
 .gp-premium-note { font-weight: 400; color: var(--subtle); }
 /* Nota e valor numa linha; vendas e recente/mediana embaixo. */
 .gp-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
@@ -6488,7 +6532,7 @@ html[data-login-app="ios"] .login-sep { display: none; }
 .setting-field-hint { font-size: 12px; color: var(--muted); line-height: 1.5; }
 .setting-field-status { font-size: 12px; font-weight: 700; min-height: 1em; }
 .setting-field-status.is-good { color: #1a9c54; }
-.setting-field-status.is-bad { color: var(--danger, #d8443c); }
+.setting-field-status.is-bad { color: var(--danger); }
 .setting-field-status.is-warn { color: #c98a00; }
 .setting-url { display: flex; gap: 8px; align-items: stretch; }
 .setting-url .setting-input { flex: 1; min-width: 0; }
@@ -6496,7 +6540,7 @@ html[data-login-app="ios"] .login-sep { display: none; }
   flex: none; width: 44px; border-radius: 10px; border: 1px solid var(--line);
   background: var(--panel-strong); color: var(--text); cursor: pointer; font-size: 16px;
 }
-.setting-copy:hover { border-color: var(--accent); color: var(--accent); }
+.setting-copy:hover { border-color: var(--accent); color: var(--accent-ink); }
 /* Link-botão numa linha de Configurações (ex.: "Abrir" do Exportar/Importar):
    âncora só herda as CORES do .secondary — a forma vem da regra base de button,
    que não alcança <a>. Espelha min-height/padding/radius de lá. */
@@ -6521,7 +6565,7 @@ a.setting-open {
 }
 .profile-id-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .profile-name { font-size: 22px; font-weight: 800; letter-spacing: -0.3px; line-height: 1.15; }
-.profile-handle { font-size: 14px; font-weight: 700; color: var(--accent); }
+.profile-handle { font-size: 14px; font-weight: 700; color: var(--accent-ink); }
 .profile-email { font-size: 13px; color: var(--muted); }
 .profile-badge {
   margin-left: auto; flex: none; align-self: flex-start; font-size: 12px; font-weight: 700;
@@ -7192,7 +7236,7 @@ a.setting-open {
 }
 /* O botão de privacidade fica na cabeça da página, ao lado do "Exportar CSV" —
    o efeito aparece ali, e é ali que a pessoa lembra de ligar antes do print. */
-.pf-privacy[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.pf-privacy[aria-pressed="true"] { border-color: var(--accent); color: var(--accent-ink); }
 .auth-email { color: var(--subtle); font-size: 12px; cursor: default; word-break: break-all; }
 .auth-email:hover { background: transparent; color: var(--subtle); }
 /* Deslogado: botão "Conta ▾" abre o mesmo menu (entrar + exportar/importar). */
@@ -7202,11 +7246,11 @@ a.setting-open {
 /* Links (atalhos/sobre/apoiar) como opções do menu de conta. */
 .auth-menu a.auth-link { text-decoration: none; color: var(--muted); }
 .auth-menu a.auth-link:hover { background: var(--panel); color: var(--text); }
-.auth-menu a.auth-support { color: var(--accent); }
-.auth-menu a.auth-support:hover { color: var(--accent); }
+.auth-menu a.auth-support { color: var(--accent-ink); }
+.auth-menu a.auth-support:hover { color: var(--accent-ink); }
 /* Instalar app (PWA): CTA em destaque no topo do menu. */
-.auth-install { color: var(--accent); font-weight: 800; }
-.auth-install:hover { color: var(--accent); }
+.auth-install { color: var(--accent-ink); font-weight: 800; }
+.auth-install:hover { color: var(--accent-ink); }
 
 .lang-dd-toggle {
   display: inline-flex;
@@ -7244,10 +7288,10 @@ a.setting-open {
 }
 .theme-toggle:hover {
   border-color: var(--accent-dark);
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 .theme-toggle svg { width: 20px; height: 20px; flex: none; }
-.collector-toggle[aria-pressed="true"] { color: var(--accent); border-color: var(--accent-dark); background: var(--accent-soft); }
+.collector-toggle[aria-pressed="true"] { color: var(--accent-ink); border-color: var(--accent-dark); background: var(--accent-soft); }
 
 /* ── MODO COLECIONADOR ("limpa preço" global; olhinho no header) ────────────
    Esconde valores/preços do site inteiro quando html[data-collector-mode].
@@ -7288,7 +7332,7 @@ html[data-collector-mode] .dash-stat-money:not(.collector-badge) { display: none
 html[data-collector-mode] .stat-grand .collector-badge {
   font-size: clamp(1.1rem, 0.9rem + 1.2vw, 1.6rem);
   font-weight: 800;
-  color: var(--accent);
+  color: var(--accent-ink);
   align-items: baseline;
 }
 
@@ -7342,7 +7386,7 @@ html[data-collector-mode] .stat-grand .collector-badge {
 }
 
 .lang-dd-option.active {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 /* Controles do header como pílulas arredondadas. */
@@ -7384,7 +7428,7 @@ html[data-collector-mode] .stat-grand .collector-badge {
 }
 
 .summary-pct {
-  color: var(--accent);
+  color: var(--accent-ink);
   font-weight: 800;
 }
 
@@ -7927,8 +7971,13 @@ a.cap-set:hover { color: var(--text); text-decoration: underline; }
 }
 
 .variant-unlimited {
-  color: #9ba4b3;
+  color: var(--muted);
 }
+/* Par do tema claro (2026-12-08): os tons acima são do escuro e davam 1.8
+   (Reverse) e 1.7 (1ª edição) sobre branco. Os mesmos do .cap-tipo claro,
+   um tom mais fechados pra passar também no fundo da página (4.5+). */
+[data-theme="light"] .variant-holo, [data-theme="light"] .variant-holofoil { color: #6f35c4; }
+[data-theme="light"] .variant-reverse, [data-theme="light"] .variant-1st-edition { color: #7a5000; }
 
 /* Ações da carta (querer / coleção) sozinhas na própria linha, à direita. */
 .tile-actions {
@@ -7981,14 +8030,14 @@ a.cap-set:hover { color: var(--text); text-decoration: underline; }
 .tile-own.active {
   border-color: var(--accent);
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 /* Botão "Coleções" do tile (ao lado de ♡ e +) + menu de atribuição rápida. */
 .tile-folder.active {
   border-color: var(--accent);
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 .tile-folder-menu {
   position: fixed; z-index: 70; min-width: 168px; max-width: 240px; max-height: 280px;
@@ -8001,9 +8050,9 @@ a.cap-set:hover { color: var(--text); text-decoration: underline; }
   cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .tile-folder-item:hover { background: var(--surface); }
-.tile-folder-item.on { background: var(--surface); color: var(--accent); font-weight: 800; }
+.tile-folder-item.on { background: var(--surface); color: var(--accent-ink); font-weight: 800; }
 .tile-folder-item.on::before { content: "✓ "; }
-.tile-folder-new { color: var(--accent); font-weight: 800; margin-top: 2px; border-top: 1px solid var(--line); border-radius: 0; }
+.tile-folder-new { color: var(--accent-ink); font-weight: 800; margin-top: 2px; border-top: 1px solid var(--line); border-radius: 0; }
 
 /* ===== Tags ===== */
 
@@ -8133,7 +8182,7 @@ a.cap-set:hover { color: var(--text); text-decoration: underline; }
    ESQUERDA do rodapé do tile (Lista/♡/+ ficam na direita). Com alvo definido
    acende igual ao ♡/pasta ativos. */
 .wish-target-btn { flex: none; cursor: pointer; }
-.wish-target-btn.has-target { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.wish-target-btn.has-target { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-ink); }
 .card-tile { position: relative; }
 .wish-target-now { color: var(--money); font-weight: 800; }
 .wish-targets strong { color: var(--money); }
@@ -8159,7 +8208,7 @@ a.cap-set:hover { color: var(--text); text-decoration: underline; }
 .news-day { margin-bottom: 22px; }
 /* Sem text-transform: o capitalize virava "1 De Outubro De 2026" (até
    2026-10-27). A data sai do toLocaleDateString já com a caixa de cada idioma. */
-.news-date { font-size: 15px; color: var(--accent); margin: 0 0 8px; }
+.news-date { font-size: 15px; color: var(--accent-ink); margin: 0 0 8px; }
 .news-day ul { margin: 0; padding-left: 20px; display: grid; gap: 7px; color: var(--text); }
 [data-news-link].has-news::after { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-left: 6px; vertical-align: middle; }
 
@@ -8688,7 +8737,7 @@ select.bed-input { padding: 0 10px; }
 /* Modal de prévia do importador de CSV (reusa .ts-modal/.ts-panel). */
 .ts-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
 .csvimport-miss { margin: 10px 0; font-size: 13px; }
-.csvimport-miss summary { cursor: pointer; color: var(--accent); font-weight: 700; }
+.csvimport-miss summary { cursor: pointer; color: var(--accent-ink); font-weight: 700; }
 .csvimport-miss ul { margin: 8px 0 0; padding-left: 18px; max-height: 180px; overflow-y: auto; color: var(--muted); }
 .csvimport-note { font-size: 12.5px; color: var(--muted); }
 .csvimport-pergame { color: var(--muted); font-size: 13px; }
@@ -8703,7 +8752,7 @@ select.bed-input { padding: 0 10px; }
 .cmdk-card-sub { font-size: 11.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cmdk-actions { display: flex; gap: 6px; flex: none; }
 .cmdk-add { min-height: 0; padding: 5px 9px; font-size: 11.5px; font-weight: 700; border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 8px; cursor: pointer; white-space: nowrap; }
-.cmdk-add:hover { border-color: var(--accent); color: var(--accent); }
+.cmdk-add:hover { border-color: var(--accent); color: var(--accent-ink); }
 .cmdk-add.done { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 
 /* Bottom-bar mobile (feel de app/PWA): CÁPSULA FLUTUANTE, 6 destinos, ativa na
@@ -8902,7 +8951,7 @@ main.acc-pagina { width: min(640px, var(--content-w)); }
 .acc-id .acc-sync { display: flex; align-items: center; gap: 6px; margin-top: 3px; font-size: 12.5px; font-weight: 600; color: var(--subtle); }
 .acc-sync::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--subtle); }
 .acc-sync.is-ok::before { background: #2ecc71; }
-.acc-id .acc-sync.is-falha { color: #e8553c; }
+.acc-id .acc-sync.is-falha { color: var(--danger); }
 .acc-sync.is-falha::before { background: #e8553c; }
 .acc-cartao-botoes { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
 .acc-botao {
@@ -8949,7 +8998,7 @@ main.acc-pagina { width: min(640px, var(--content-w)); }
   font-weight: 400; text-align: left; text-decoration: none; cursor: pointer;
 }
 .acc-bloco:hover { border-color: var(--accent); }
-.acc-bloco svg { flex: none; width: 22px; height: 22px; margin-bottom: 8px; color: var(--accent); }
+.acc-bloco svg { flex: none; width: 22px; height: 22px; margin-bottom: 8px; color: var(--accent-ink); }
 .acc-bloco strong { font-size: 14.5px; line-height: 1.25; }
 .acc-bloco span { font-size: 12.5px; line-height: 1.35; color: var(--muted); }
 .acc-bloco--largo { grid-column: 1 / -1; min-height: 0; }
@@ -8964,14 +9013,14 @@ main.acc-pagina { width: min(640px, var(--content-w)); }
   background: var(--accent-soft); border: 1px solid rgba(var(--accent-rgb), .3); color: var(--text); text-decoration: none;
 }
 .acc-apoio:hover { border-color: var(--accent); }
-.acc-apoio svg { flex: none; width: 22px; height: 22px; color: var(--accent); }
+.acc-apoio svg { flex: none; width: 22px; height: 22px; color: var(--accent-ink); }
 .acc-apoio span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .acc-apoio strong { font-size: 15px; }
 .acc-apoio small { font-size: 12.5px; line-height: 1.35; color: var(--muted); }
 html[data-iab="app"] .acc-apoio { display: none; }
 .acc-sair {
   width: 100%; min-height: 48px; margin: 0 0 10px; border: 1px solid rgba(232, 85, 60, .45); border-radius: 0;
-  background: transparent; color: #e8553c; font-size: 15px; font-weight: 800;
+  background: transparent; color: var(--danger); font-size: 15px; font-weight: 800;
 }
 .acc-sair:hover { background: rgba(232, 85, 60, .1); }
 /* Rodapé: Resolução de problemas, Privacidade e Termos, em texto. */
@@ -8987,7 +9036,7 @@ html[data-iab="app"] .acc-apoio { display: none; }
 /* Dashboard do jogador (hub pessoal). */
 .dash-head { align-items: baseline; gap: 14px; }
 .dash-profile-line { color: var(--muted); font-size: 14px; }
-.dash-profile-line a { color: var(--accent); }
+.dash-profile-line a { color: var(--accent-ink); }
 /* Por jogo: título + seletor da forma de ver (mosaico | cápsulas | pizza |
    barras) na primeira linha do card. Reusa o .view-toggle da Coleção (só
    ícone; o nome vai no title/aria), encolhido pro cabeçalho. */
@@ -9026,7 +9075,7 @@ html[data-iab="app"] .acc-apoio { display: none; }
 .dash-pie-sub { font-size: 5.5px; font-weight: 700; fill: var(--muted); }
 .dash-pie-legend { display: flex; flex-direction: column; gap: 3px; max-height: 100%; overflow: auto; }
 .dash-pie-row { display: flex; align-items: center; gap: 7px; min-width: 0; color: var(--text); text-decoration: none; font-size: 12.5px; line-height: 1.45; }
-.dash-pie-row:hover .dash-pie-name { color: var(--accent); }
+.dash-pie-row:hover .dash-pie-name { color: var(--accent-ink); }
 .dash-pie-dot { width: 10px; height: 10px; flex: none; }
 .dash-pie-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dash-pie-n { margin-left: auto; font-weight: 800; font-variant-numeric: tabular-nums; }
@@ -9034,7 +9083,7 @@ html[data-iab="app"] .acc-apoio { display: none; }
    12 jogos no quadrado. */
 .dash-gv-bars { display: grid; gap: 7px; align-content: center; }
 .dash-gv-bars .dash-dist-row { text-decoration: none; color: inherit; }
-.dash-gv-bars .dash-dist-row:hover .dash-dist-label { color: var(--accent); }
+.dash-gv-bars .dash-dist-row:hover .dash-dist-label { color: var(--accent-ink); }
 /* Mosaico: azulejos posicionados em % pelo JS (treemap). A borda de 1px na cor
    do painel dá 2px de fundo entre vizinhos — cores parecidas não se colam. */
 .dash-gv-tm { position: relative; overflow: hidden; }
@@ -9134,16 +9183,14 @@ html[data-iab="app"] .acc-apoio { display: none; }
   font-size: clamp(34px, 1.4rem + 1.4vw, 48px); font-weight: 800;
   letter-spacing: -0.02em; line-height: 1.05; font-variant-numeric: tabular-nums;
 }
-.hb-value:hover { color: var(--accent); }
+.hb-value:hover { color: var(--accent-ink); }
 /* Variação em 7 dias, em TEXTO (sem o desenho que saiu em 2026-08-25). */
 .hb-delta { margin: 8px 0 0; font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .hb-delta small { font-size: 13px; font-weight: 600; color: var(--muted); }
-.hb-delta.is-up, .hb-mv-chg.is-up { color: #2ecc71; }
-.hb-delta.is-down, .hb-mv-chg.is-down { color: #e8553c; }
-/* No tema claro o verde/vermelho do escuro dão ~2:1 sobre o painel branco:
-   tons mais fundos, acima de 4,5:1. */
-[data-theme="light"] .hb-delta.is-up, [data-theme="light"] .hb-mv-chg.is-up { color: #1a7f45; }
-[data-theme="light"] .hb-delta.is-down, [data-theme="light"] .hb-mv-chg.is-down { color: #c0392b; }
+/* Alta e baixa nos tokens de sentido (um tom por tema, ver o :root). O
+   #1a7f45/#c0392b que o claro tinha aqui dava 3.8/4.2 no <small> com opacidade. */
+.hb-delta.is-up, .hb-mv-chg.is-up { color: var(--up); }
+.hb-delta.is-down, .hb-mv-chg.is-down { color: var(--down); }
 .hb-split { margin: 8px 0 0; font-size: 14px; color: var(--muted); }
 .hb-split strong { color: var(--text); font-weight: 700; }
 .hb-priced { margin-top: 4px; font-size: 12px; font-weight: 600; color: var(--subtle); font-variant-numeric: tabular-nums; }
@@ -9171,7 +9218,7 @@ html[data-iab="app"] .acc-apoio { display: none; }
   border-top: 1px solid var(--line); color: var(--text); text-decoration: none; font-size: 14px;
 }
 .hb-alloc-list li:first-child .hb-alloc-row { border-top: 0; }
-.hb-alloc-row:hover .hb-alloc-name { color: var(--accent); }
+.hb-alloc-row:hover .hb-alloc-name { color: var(--accent-ink); }
 .hb-dot { width: 10px; height: 10px; background: var(--subtle); }
 .hb-alloc-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hb-alloc-n { font-size: 12.5px; color: var(--subtle); white-space: nowrap; }
@@ -9189,7 +9236,7 @@ html[data-iab="app"] .acc-apoio { display: none; }
   transition: border-color .15s ease;
 }
 .hb-app:hover { border-color: var(--accent); }
-.hb-app-ic { flex: none; width: 22px; height: 22px; color: var(--accent); }
+.hb-app-ic { flex: none; width: 22px; height: 22px; color: var(--accent-ink); }
 .hb-app-ic svg { display: block; width: 100%; height: 100%; }
 .hb-app-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; width: 100%; }
 .hb-app-body span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -9204,7 +9251,7 @@ html[data-iab="app"] .acc-apoio { display: none; }
 .hb-sec-head { display: flex; align-items: baseline; gap: 12px; margin: 0 0 12px; }
 .hb-sec-head h2 { margin: 0; font-size: 17px; }
 .hb-sec-head small { font-size: 13px; color: var(--subtle); font-weight: 600; }
-.hb-more { margin-left: auto; font-size: 13.5px; font-weight: 700; color: var(--accent); text-decoration: none; }
+.hb-more { margin-left: auto; font-size: 13.5px; font-weight: 700; color: var(--accent-ink); text-decoration: none; }
 .hb-more:hover { text-decoration: underline; }
 
 /* Minha Coleção: título, os números da coleção numa linha e o botão cheio
@@ -9231,7 +9278,7 @@ html[data-iab="app"] .acc-apoio { display: none; }
 .hb-card-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .hb-card strong { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hb-card-val { margin-top: -4px; font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
-.hb-card:hover strong { color: var(--accent); }
+.hb-card:hover strong { color: var(--accent-ink); }
 /* "+66 cartas": do tamanho de uma carta, borda tracejada (é atalho, não carta). */
 .hb-card-more .hb-card-img {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
@@ -9275,7 +9322,7 @@ html[data-iab="app"] .acc-apoio { display: none; }
 
 /* Modo Colecionador: some o dinheiro, ficam as porcentagens. */
 html[data-collector-mode] .hb-money { display: none !important; }
-html[data-collector-mode] .hb-worth .collector-badge { font-size: 28px; font-weight: 800; color: var(--accent); }
+html[data-collector-mode] .hb-worth .collector-badge { font-size: 28px; font-weight: 800; color: var(--accent-ink); }
 
 @media (max-width: 1200px) {
   /* Metade do topo ficaria com ~130px por azulejo: o nome cabe, o número
@@ -9397,10 +9444,8 @@ html[data-collector-mode] .hb-worth .collector-badge { font-size: 28px; font-wei
 .sx-money { color: var(--text); font-weight: 700; }
 .sx-trend { font-weight: 800; }
 .sx-trend small { font-weight: 600; color: var(--muted); }
-.sx-trend.is-up { color: #2ecc71; }
-.sx-trend.is-down { color: #e8553c; }
-[data-theme="light"] .sx-trend.is-up { color: #1a7f45; }
-[data-theme="light"] .sx-trend.is-down { color: #c0392b; }
+.sx-trend.is-up { color: var(--up); }
+.sx-trend.is-down { color: var(--down); }
 .sx-hero-cta {
   display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; margin-top: 6px;
   min-height: 44px; padding: 0 18px; background: var(--accent); color: var(--on-accent); font-weight: 800;
@@ -9484,7 +9529,7 @@ html:not([lang^="en"]) .sx-sobre[data-idioma="en"] { visibility: hidden; }
   color: var(--text); font: inherit; font-size: 14px; font-weight: 800; cursor: pointer;
   transition: border-color .15s ease, color .15s ease;
 }
-.sx-sobre-abre:hover { border-color: var(--accent); color: var(--accent); }
+.sx-sobre-abre:hover { border-color: var(--accent); color: var(--accent-ink); }
 .sx-sobre-abre svg { width: 18px; height: 18px; transition: transform .2s ease; }
 .sx-sobre-abre[aria-expanded="true"] svg { transform: rotate(180deg); }
 /* Os dois cartões com a MESMA altura (a do maior: o grid estica por
@@ -9502,7 +9547,7 @@ html:not([lang^="en"]) .sx-sobre[data-idioma="en"] { visibility: hidden; }
 .sx-sobre-fontes { margin: auto 0 0; padding-top: 16px; font-size: 12.5px; line-height: 1.6; color: var(--muted); }
 .sx-sobre-fontes span { font-weight: 700; }
 .sx-sobre-fontes a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
-.sx-sobre-fontes a:hover { color: var(--accent); }
+.sx-sobre-fontes a:hover { color: var(--accent-ink); }
 /* Linha do tempo: ano à esquerda, o fio com o ponto no meio, o fato à direita. */
 .sx-linha { position: relative; margin: 0; padding: 0; list-style: none; }
 .sx-linha-item { position: relative; display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 0 22px; padding-bottom: 14px; }
@@ -9515,7 +9560,7 @@ html:not([lang^="en"]) .sx-sobre[data-idioma="en"] { visibility: hidden; }
 .sx-linha-quando span { font-size: 12px; color: var(--muted); }
 .sx-linha-texto { margin: 0; font-size: 14px; line-height: 1.5; }
 .sx-linha-texto a { color: var(--text); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
-.sx-linha-texto a:hover { color: var(--accent); text-decoration-color: currentColor; }
+.sx-linha-texto a:hover { color: var(--accent-ink); text-decoration-color: currentColor; }
 
 @media (max-width: 960px) {
   /* Empilhado: o logo vira uma faixa baixa em cima e os dados ganham a
@@ -9622,7 +9667,7 @@ html:not([lang^="en"]) .sx-sobre[data-idioma="en"] { visibility: hidden; }
   text-decoration: none; white-space: nowrap; cursor: pointer;
   max-width: 100%; overflow: hidden; text-overflow: ellipsis;
 }
-.sx-kid:hover { color: var(--accent); border-color: var(--accent); }
+.sx-kid:hover { color: var(--accent-ink); border-color: var(--accent); }
 .sx-kids:not(.is-open) > a.sx-kid:nth-child(n + 5) { display: none; }
 .sx-kids.is-open > .sx-kid-more, .sx-kid-more.sx-so-cel { display: none; }
 .sx-n-cel { display: none; }
@@ -9694,16 +9739,16 @@ html:not([lang^="en"]) .sx-sobre[data-idioma="en"] { visibility: hidden; }
 .bdg.is-done { opacity: 1; border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent-soft); }
 .bdg.is-new { animation: bdg-pop .5s ease; }
 @keyframes bdg-pop { 0% { transform: scale(.92); } 60% { transform: scale(1.04); } 100% { transform: scale(1); } }
-.bdg-new { position: absolute; top: 8px; right: 10px; display: grid; color: var(--gold); }
+.bdg-new { position: absolute; top: 8px; right: 10px; display: grid; color: var(--gold-ink); }
 .bdg-new svg { width: 18px; height: 18px; }
 /* Ícone (SVG desde 2026-10-27; era emoji em cinza): travada fica no tom
    apagado; ganha acende na cor da raridade, a mesma do chip embaixo. */
 .bdg-ic { display: grid; place-items: center; width: 56px; height: 56px; background: var(--panel-strong); color: var(--subtle); }
 .bdg-ic svg { width: 28px; height: 28px; }
-.bdg.is-done .bdg-ic { background: var(--accent-soft); color: var(--accent); }
+.bdg.is-done .bdg-ic { background: var(--accent-soft); color: var(--accent-ink); }
 .bdg.is-done[data-tier="rare"] .bdg-ic { background: rgba(59, 130, 246, .14); color: #3b82f6; }
 .bdg.is-done[data-tier="epic"] .bdg-ic { background: rgba(168, 85, 247, .14); color: #a855f7; }
-.bdg.is-done[data-tier="legendary"] .bdg-ic { background: rgba(240, 184, 75, .16); color: var(--gold); }
+.bdg.is-done[data-tier="legendary"] .bdg-ic { background: rgba(240, 184, 75, .16); color: var(--gold-ink); }
 .bdg-name { font-size: 13px; }
 .bdg-desc { font-size: 11px; color: var(--muted); min-height: 26px; }
 /* V2: chips de dificuldade (tier curado) + sazonal, e o share da medalha. */
@@ -9715,7 +9760,7 @@ html:not([lang^="en"]) .sx-sobre[data-idioma="en"] { visibility: hidden; }
 }
 .bdg-chip[data-tier="rare"] { color: #3b82f6; border-color: currentColor; }
 .bdg-chip[data-tier="epic"] { color: #a855f7; border-color: currentColor; }
-.bdg-chip[data-tier="legendary"] { color: var(--gold); border-color: currentColor; }
+.bdg-chip[data-tier="legendary"] { color: var(--gold-ink); border-color: currentColor; }
 .bdg-chip-season { color: #14b8a6; border-color: currentColor; }
 .bdg-share {
   position: absolute; top: 6px; left: 8px;
@@ -9725,10 +9770,10 @@ html:not([lang^="en"]) .sx-sobre[data-idioma="en"] { visibility: hidden; }
   background: var(--panel-strong); color: var(--muted);
   cursor: pointer;
 }
-.bdg-share:hover { color: var(--accent); border-color: var(--accent); }
+.bdg-share:hover { color: var(--accent-ink); border-color: var(--accent); }
 .bdg-bar { width: 100%; height: 5px; }
 .bdg-progress { font-size: 11px; color: var(--subtle); }
-.bdg-done-tag { display: grid; color: var(--accent); }
+.bdg-done-tag { display: grid; color: var(--accent-ink); }
 .bdg-done-tag svg { width: 16px; height: 16px; }
 @media (max-width: 560px) { .bdg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bdg-fun-x { min-width: 110px; } }
 
@@ -9807,7 +9852,7 @@ html:not([lang^="en"]) .sx-sobre[data-idioma="en"] { visibility: hidden; }
 .sold-confirm-field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; color: var(--subtle); }
 .sold-confirm-field .sale-price-field { display: flex; }
 .sold-confirm-field input[type="date"] { height: 38px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--text); padding: 0 10px; font: inherit; }
-.sold-confirm-note { margin: 0; font-size: 12.5px; font-weight: 700; color: #e8553c; }
+.sold-confirm-note { margin: 0; font-size: 12.5px; font-weight: 700; color: var(--danger); }
 /* Histórico de vendas realizadas: linhas compactas. */
 .sold-header { display: flex; align-items: baseline; gap: 12px; margin-top: 26px; }
 .sold-summary { color: var(--muted); font-size: 13px; font-weight: 700; }
@@ -9827,8 +9872,8 @@ html:not([lang^="en"]) .sx-sobre[data-idioma="en"] { visibility: hidden; }
 .sold-paid, .sold-price { font-size: 13px; font-weight: 700; text-align: right; }
 .sold-price { font-weight: 800; }
 .sold-pnl { font-size: 13px; font-weight: 800; text-align: right; }
-.sold-pnl.is-up { color: #2ecc71; }
-.sold-pnl.is-down { color: #e8553c; }
+.sold-pnl.is-up { color: var(--up); }
+.sold-pnl.is-down { color: var(--down); }
 .sold-pnl.is-na { color: var(--subtle); font-weight: 600; }
 .sold-del { position: static; }
 @media (max-width: 700px) {
@@ -9843,7 +9888,7 @@ html:not([lang^="en"]) .sx-sobre[data-idioma="en"] { visibility: hidden; }
 .wish-seller { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); text-decoration: none; }
 .wish-seller:hover { border-color: var(--accent); }
 .wish-seller strong { font-size: 13.5px; }
-.wish-seller-n { font-size: 12px; color: var(--accent); font-weight: 800; }
+.wish-seller-n { font-size: 12px; color: var(--accent-ink); font-weight: 800; }
 .wish-seller-chips { display: inline-flex; gap: 5px; flex-wrap: wrap; }
 .wish-seller-chip { font-size: 11.5px; font-weight: 700; color: var(--muted); padding: 2px 8px; border: 1px solid var(--line); border-radius: 999px; }
 .wish-sellers-note { margin: 10px 0 0; font-size: 11.5px; color: var(--subtle); }
@@ -9852,13 +9897,13 @@ html:not([lang^="en"]) .sx-sobre[data-idioma="en"] { visibility: hidden; }
 .wish-drops {
   display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
   margin: 4px 0 14px; padding: 10px 14px; font-size: 13px;
-  border: 1px solid color-mix(in srgb, #2ecc71 35%, transparent);
-  border-radius: 12px; background: color-mix(in srgb, #2ecc71 8%, var(--panel));
+  border: 1px solid color-mix(in srgb, var(--up) 35%, transparent);
+  border-radius: 12px; background: color-mix(in srgb, var(--up) 8%, var(--panel));
 }
 .wish-drop-chips { display: inline-flex; gap: 6px; flex-wrap: wrap; }
 .wish-drop-chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-weight: 700; font-size: 12px; text-decoration: none; }
-.wish-drop-chip:hover { border-color: #2ecc71; }
-.wish-drop-pct { color: #2ecc71; font-weight: 800; }
+.wish-drop-chip:hover { border-color: var(--up); }
+.wish-drop-pct { color: var(--up); font-weight: 800; }
 
 /* Seleção em massa (aba Cartas). */
 .bulk-toggle[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
@@ -9925,7 +9970,7 @@ html:not([lang^="en"]) .sx-sobre[data-idioma="en"] { visibility: hidden; }
 .cmdk-item-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cmdk-game { flex: none; font-size: 10.5px; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; color: var(--subtle); border: 1px solid var(--line); border-radius: 999px; padding: 1px 7px; }
 .cmdk-item.is-active .cmdk-game { color: var(--on-accent); border-color: color-mix(in srgb, var(--on-accent) 40%, transparent); }
-.cmdk-explore { color: var(--accent); font-weight: 800; }
+.cmdk-explore { color: var(--accent-ink); font-weight: 800; }
 .cmdk-explore.is-active { color: var(--on-accent); }
 .cmdk-empty { margin: 0; padding: 14px 12px; font-size: 13px; color: var(--subtle); }
 /* Tela vazia: convite centralizado + scanner. Os exemplos são BOTÕES com cara
@@ -10121,8 +10166,8 @@ html[data-i18n-espera] [data-i18n-placeholder]::placeholder { color: transparent
 
 /* Variação de preço (▲▼ % da semana) no preview e nos movers. */
 .price-delta { display: inline-flex; align-items: center; gap: 3px; margin-left: 8px; font-size: 12px; font-weight: 800; padding: 1px 8px; border-radius: 999px; vertical-align: middle; }
-.price-delta.is-up { color: #2ecc71; background: color-mix(in srgb, #2ecc71 12%, transparent); }
-.price-delta.is-down { color: #e8553c; background: color-mix(in srgb, #e8553c 12%, transparent); }
+.price-delta.is-up { color: var(--up); background: color-mix(in srgb, var(--up) 12%, transparent); }
+.price-delta.is-down { color: var(--down); background: color-mix(in srgb, var(--down) 12%, transparent); }
 /* Card da tag na vitrine: faixa colorida no topo + bolinha da cor antes do nome. */
 .tag-card { box-shadow: inset 0 4px 0 var(--tag); }
 .tag-card .coll-card-title { display: flex; align-items: center; gap: 6px; }
@@ -10139,6 +10184,9 @@ html[data-i18n-espera] [data-i18n-placeholder]::placeholder { color: transparent
   color: var(--on-accent);
   animation: tile-added-pop 0.26s ease;
 }
+/* Aqui o accent CRU, não a tinta: o selo é o par invertido do botão (fundo
+   --on-accent, texto --accent), e esse par é o que cada jogo garante. A tinta
+   do One Piece no claro é um ocre escuro sobre o --on-accent quase-preto. */
 .tile-own.added .tile-qty {
   background: var(--on-accent);
   color: var(--accent);
@@ -10344,7 +10392,7 @@ html[data-i18n-espera] [data-i18n-placeholder]::placeholder { color: transparent
 }
 
 .br-link:hover {
-  color: var(--accent);
+  color: var(--accent-ink);
   border-color: var(--accent-dark);
 }
 
@@ -10357,7 +10405,7 @@ html[data-i18n-espera] [data-i18n-placeholder]::placeholder { color: transparent
 }
 
 .price-estimated {
-  color: var(--gold);
+  color: var(--gold-ink);
   cursor: help;
 }
 
@@ -10383,11 +10431,9 @@ html[data-i18n-espera] [data-i18n-placeholder]::placeholder { color: transparent
    o mesmo molde de lista agrupada que o app nativo usa (docs/PORTFOLIO.md §10).
    Prefixo pf-: folha "portfolio" (scripts/lib/css-areas.mjs).
    ========================================================================== */
-.pf-main .is-up { color: #2ecc71; }
-.pf-main .is-down { color: #e8553c; }
-/* No tema claro o verde/vermelho do escuro dão ~2:1 sobre o painel branco. */
-[data-theme="light"] .pf-main .is-up { color: #1a7f45; }
-[data-theme="light"] .pf-main .is-down { color: #c0392b; }
+/* Alta e baixa nos tokens de sentido (um tom por tema, ver o :root). */
+.pf-main .is-up { color: var(--up); }
+.pf-main .is-down { color: var(--down); }
 .pf-eyebrow {
   margin: 0; font-size: 12px; font-weight: 800;
   letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
@@ -10426,9 +10472,9 @@ html[data-i18n-espera] [data-i18n-placeholder]::placeholder { color: transparent
 }
 .pf-seg-btn + .pf-seg-btn { border-left: 1px solid var(--line); }
 .pf-seg-btn:hover, .pf-toggle:hover, .pf-chip:hover, .pf-tab:hover { color: var(--text); }
-.pf-seg-btn.active { background: var(--accent-soft); color: var(--accent); }
+.pf-seg-btn.active { background: var(--accent-soft); color: var(--accent-ink); }
 .pf-toggle { border: 1px solid var(--line); min-width: 38px; }
-.pf-toggle.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.pf-toggle.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-ink); }
 /* Chip de série: bolinha na cor da linha; apagado = linha fora do gráfico. */
 .pf-chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); }
 .pf-chip .pf-dot { opacity: .35; }
@@ -10436,7 +10482,7 @@ html[data-i18n-espera] [data-i18n-placeholder]::placeholder { color: transparent
 .pf-chip.active .pf-dot { opacity: 1; }
 .pf-chip-fixed { cursor: default; }
 .pf-chip .pf-dot { background: var(--pf-color, var(--accent)); }
-.pf-games-all.active { border-color: var(--accent); color: var(--accent); }
+.pf-games-all.active { border-color: var(--accent); color: var(--accent-ink); }
 .pf-dot { flex: none; width: 10px; height: 10px; background: var(--subtle); }
 
 .pf-chart-body { width: 100%; min-height: 196px; margin-top: 4px; }
@@ -10498,7 +10544,7 @@ html[data-i18n-espera] [data-i18n-placeholder]::placeholder { color: transparent
   flex: 1 1 0; align-content: center;
 }
 .pf-kpi:first-child { border-top: 0; }
-a.pf-kpi:hover .pf-kpi-label { color: var(--accent); }
+a.pf-kpi:hover .pf-kpi-label { color: var(--accent-ink); }
 .pf-kpi-label { grid-area: rot; font-size: 13.5px; font-weight: 700; color: var(--muted); }
 .pf-kpi-value { grid-area: val; font-size: 20px; font-weight: 800; letter-spacing: -0.01em; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .pf-kpi-sub { grid-area: sub; font-size: 12.5px; color: var(--subtle); font-weight: 600; }
@@ -10517,7 +10563,7 @@ a.pf-kpi:hover .pf-kpi-label { color: var(--accent); }
 .pf-sec-head h2 { margin: 0; font-size: 17px; }
 .pf-sec-head small { font-size: 13px; color: var(--subtle); font-weight: 600; }
 .pf-sec-total { margin-left: auto; font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; }
-.pf-sec-link { margin-left: auto; font-size: 13.5px; font-weight: 700; color: var(--accent); text-decoration: none; }
+.pf-sec-link { margin-left: auto; font-size: 13.5px; font-weight: 700; color: var(--accent-ink); text-decoration: none; }
 .pf-sec-link:hover { text-decoration: underline; }
 /* Abas de seção: sublinhado na ativa (não pílula), pra não brigar com os
    chips de jogo do topo. Rolam de lado no celular em vez de quebrar. */
@@ -10526,9 +10572,9 @@ a.pf-kpi:hover .pf-kpi-label { color: var(--accent); }
 .pf-tab { padding: 0 12px; min-height: 38px; box-shadow: inset 0 -2px 0 transparent; }
 .pf-tab[aria-pressed="true"] { color: var(--text); box-shadow: inset 0 -2px 0 var(--accent); }
 .pf-empty { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.55; }
-.pf-empty a { color: var(--accent); font-weight: 700; white-space: nowrap; }
+.pf-empty a { color: var(--accent-ink); font-weight: 700; white-space: nowrap; }
 .pf-more { display: flex; width: 100%; justify-content: center; margin-top: 10px; border: 1px solid var(--line); color: var(--text); }
-.pf-more:hover { border-color: var(--accent); color: var(--accent); }
+.pf-more:hover { border-color: var(--accent); color: var(--accent-ink); }
 
 /* Onde está o valor: barra empilhada + linhas (cor, nome, cópias, %, valor). */
 .pf-alloc-bar { display: flex; gap: 2px; height: 12px; margin-bottom: 10px; background: var(--panel-strong); }
@@ -10542,7 +10588,7 @@ a.pf-kpi:hover .pf-kpi-label { color: var(--accent); }
 }
 .pf-alloc-list li:first-child .pf-alloc-row { border-top: 0; }
 button.pf-alloc-row, a.pf-alloc-row { cursor: pointer; }
-button.pf-alloc-row:hover .pf-alloc-name, a.pf-alloc-row:hover .pf-alloc-name { color: var(--accent); }
+button.pf-alloc-row:hover .pf-alloc-name, a.pf-alloc-row:hover .pf-alloc-name { color: var(--accent-ink); }
 .pf-alloc-row.is-rest .pf-alloc-name { color: var(--muted); font-weight: 600; }
 .pf-alloc-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pf-alloc-n { font-size: 12.5px; color: var(--subtle); white-space: nowrap; }
@@ -10556,7 +10602,7 @@ button.pf-alloc-row:hover .pf-alloc-name, a.pf-alloc-row:hover .pf-alloc-name { 
   border-top: 1px solid var(--line); color: var(--text); text-decoration: none;
 }
 .pf-rows > li:first-child > .pf-row { border-top: 0; }
-.pf-row:hover strong { color: var(--accent); }
+.pf-row:hover strong { color: var(--accent-ink); }
 .pf-row:hover .pf-row-end strong { color: inherit; }
 .pf-rank { flex: none; width: 20px; text-align: right; font-size: 12.5px; font-weight: 800; color: var(--subtle); font-variant-numeric: tabular-nums; }
 .pf-thumb { flex: none; width: 36px; aspect-ratio: 63 / 88; background: var(--panel-strong); overflow: hidden; }
@@ -10591,7 +10637,7 @@ button.pf-alloc-row:hover .pf-alloc-name, a.pf-alloc-row:hover .pf-alloc-name { 
 .pf-stat small { font-size: 12px; font-weight: 700; color: var(--subtle); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* Nota de cobertura (custo informado, vendas sem custo): informação, não erro. */
 .pf-coverage { margin: 0 0 12px; padding: 9px 12px; border: 1px dashed var(--line); font-size: 12.5px; color: var(--muted); }
-.pf-coverage a { color: var(--accent); font-weight: 700; margin-left: 6px; }
+.pf-coverage a { color: var(--accent-ink); font-weight: 700; margin-left: 6px; }
 .pf-months { margin-top: 14px; }
 .pf-months-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 12.5px; color: var(--muted); margin-bottom: 6px; }
 .pf-months-head strong { color: var(--text); font-size: 13px; }
@@ -10619,7 +10665,7 @@ button.pf-alloc-row:hover .pf-alloc-name, a.pf-alloc-row:hover .pf-alloc-name { 
 .pf-mi-val { flex: none; font-size: 14.5px; font-variant-numeric: tabular-nums; }
 .pf-mi-actions { flex: none; display: flex; gap: 4px; }
 .pf-mi-btn { min-height: 34px; min-width: 34px; padding: 0; border: 1px solid var(--line); border-radius: 0; background: none; color: var(--muted); }
-.pf-mi-btn:hover { border-color: var(--accent); color: var(--accent); }
+.pf-mi-btn:hover { border-color: var(--accent); color: var(--accent-ink); }
 .pf-mi-btn svg { width: 15px; height: 15px; }
 .pf-mi-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 14px; }
 .pf-mi-add { flex: none; min-height: 38px; padding: 0 14px; font-size: 13.5px; }
@@ -10825,7 +10871,7 @@ button.pf-alloc-row:hover .pf-alloc-name, a.pf-alloc-row:hover .pf-alloc-name { 
   border-bottom: 1px solid var(--line); border-radius: 0;
   color: var(--text);
 }
-.nav-mega-hub svg { width: 18px; height: 18px; flex: none; color: var(--accent); }
+.nav-mega-hub svg { width: 18px; height: 18px; flex: none; color: var(--accent-ink); }
 .nav-mega-hub small { font-weight: 600; font-size: 12px; color: var(--muted); white-space: nowrap; }
 .nav-mega-col { display: grid; gap: 2px; align-content: start; min-width: 160px; }
 .nav-mega-head {
@@ -11292,7 +11338,7 @@ html:not([data-cardlang="all"]) #setRegionChips {
 .collection-dashboard-hero .icon-btn { width: 42px; min-width: 42px; padding: 0; justify-content: center; }
 /* "Filtros" aberto = destacado (o estado mora no aria-expanded). */
 #collectionDashboard .collection-toolbar-actions button[aria-expanded="true"],
-.collection-dashboard-hero .collection-toolbar-actions button[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
+.collection-dashboard-hero .collection-toolbar-actions button[aria-expanded="true"] { border-color: var(--accent); color: var(--accent-ink); }
 /* Botão SÓ-ÍCONE (ex.: Compartilhar): o rótulo continua no DOM pro leitor de
    tela (padrão visually-hidden) e o aria-live anuncia as trocas ("Link
    copiado!"); o feedback VISUAL de sucesso é o ✓ no lugar do ícone (is-ok). */
@@ -11333,7 +11379,7 @@ html:not([data-cardlang="all"]) #setRegionChips {
 .facet-drop > summary:hover { border-color: var(--accent); }
 /* Caixa COM filtro marcado se destaca (o valor escolhido está escondido dentro
    dela, então a caixa fechada precisa dizer que está filtrando). */
-.facet-drop.has-sel > summary { border-color: var(--accent); color: var(--accent); }
+.facet-drop.has-sel > summary { border-color: var(--accent); color: var(--accent-ink); }
 .facet-sum-n {
   display: inline-flex; align-items: center; justify-content: center;
   min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
@@ -11361,7 +11407,7 @@ html:not([data-cardlang="all"]) #setRegionChips {
 .facet-opt-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Contagem em tabular pra coluna de números não dançar entre as linhas. */
 .facet-opt-n { flex: none; color: var(--subtle); font-size: 12px; font-variant-numeric: tabular-nums; }
-.facet-opt.on .facet-opt-label { color: var(--accent); }
+.facet-opt.on .facet-opt-label { color: var(--accent-ink); }
 /* Modos de contagem: campo "Contagem" da barra de filtros do set, numa caixa
    do mesmo trilho do segmentado da Coleção (42px, borda, fundo --bg) pra linha
    fechar alinhada. Até 2026-09-30 moravam soltos DENTRO do campo "Coleção",
@@ -11500,7 +11546,7 @@ html:not([data-cardlang="all"]) #setRegionChips {
 .dash-profile-who { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .dash-profile-id { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .dash-profile-name { font-size: 27px; font-weight: 800; letter-spacing: -0.4px; line-height: 1.12; }
-.dash-profile-handle { font-size: 14px; font-weight: 700; color: var(--accent); }
+.dash-profile-handle { font-size: 14px; font-weight: 700; color: var(--accent-ink); }
 /* @handle clicável -> perfil público: mantém a cor do contexto, sublinha só no
    hover (o cabeçalho não deve parecer um mar de links). */
 a.dash-profile-handle, a.shared-kind { text-decoration: none; }
@@ -11800,7 +11846,7 @@ html[data-detail="set"] .page-head-bar.page-head-stack,
   box-shadow: var(--shadow-pop); font-size: 17px; line-height: 1;
   display: inline-flex; align-items: center; justify-content: center;
 }
-.chip-scroll-btn:hover { border-color: var(--accent); color: var(--accent); }
+.chip-scroll-btn:hover { border-color: var(--accent); color: var(--accent-ink); }
 .chip-scroll-btn.is-left { left: 0; }
 .chip-scroll-btn.is-right { right: 0; }
 /* No toque o dedo rola a fileira (mesma regra da subnav do Explorar) e abaixo
@@ -11921,7 +11967,7 @@ html[data-detail="set"] .page-head-bar.page-head-stack,
    pasta: "Exportar imagem" com rótulo; Imprimir/Configurar/Excluir só-ícone. */
 .binder-hero .collection-toolbar-actions { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 8px; margin: auto 0 0; width: auto; }
 .binder-hero .binder-export-img { padding: 0 14px; }
-.binder-del-btn:hover { border-color: var(--accent); color: var(--accent); }
+.binder-del-btn:hover { border-color: var(--accent); color: var(--accent-ink); }
 /* Celular: o "Exportar imagem" (com rótulo) ganha a linha dele e os três
    só-ícone descem juntos pra de baixo — o arranjo da pasta no celular. */
 @media (max-width: 720px) {
@@ -12067,8 +12113,7 @@ html[data-detail="set"] .page-head-bar.page-head-stack,
 .binder-book-tools svg { width: 16px; height: 16px; flex: none; }
 /* Remover: botão normal com o texto no vermelho de "perigo" do site (o mesmo
    do .setting-danger-btn) — o fundo rosado de antes parecia desabilitado. */
-.binder-page-remove { color: #ff6b5e; }
-[data-theme="light"] .binder-page-remove { color: #bb3a33; }
+.binder-page-remove { color: var(--danger); }
 .binder-stage {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
@@ -12118,7 +12163,7 @@ html[data-detail="set"] .page-head-bar.page-head-stack,
   padding: 0 16px; border: 1px dashed var(--line); background: transparent;
   color: var(--muted); font-weight: 700;
 }
-.binder-leaf-add:hover { border-color: var(--accent); color: var(--accent); }
+.binder-leaf-add:hover { border-color: var(--accent); color: var(--accent-ink); }
 .binder-leaf-add svg { width: 18px; height: 18px; }
 /* Lombada: faixa escura da capa com três argolas atravessadas. */
 .binder-spine {
@@ -12350,7 +12395,7 @@ html[data-detail="set"] .page-head-bar.page-head-stack,
   cursor: pointer;
 }
 .binder-slot-own.owned {
-  color: var(--accent);
+  color: var(--accent-ink);
   border-color: var(--accent-dark);
 }
 .binder-slot-own { display: inline-flex; align-items: center; gap: 5px; }
@@ -12389,7 +12434,7 @@ html[data-detail="set"] .page-head-bar.page-head-stack,
 }
 .binder-slot-plus {
   display: inline-flex;
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 .binder-slot-plus svg { width: 26px; height: 26px; }
 .binder-slot-media {
@@ -12461,6 +12506,8 @@ html[data-detail="set"] .page-head-bar.page-head-stack,
   padding: 7px 8px;
   font-size: 0.85rem;
   font-weight: 800;
+  /* --gold e não --gold-ink: a faixa é escura nos DOIS temas, e a tinta do
+     claro (ocre fechado) sumiria nela. */
   color: var(--gold);
   background: rgba(8, 10, 14, 0.82);
   text-align: left;
@@ -12492,7 +12539,7 @@ html[data-detail="set"] .page-head-bar.page-head-stack,
 }
 .binder-editor-tabs .chip.active {
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-ink);
   border-color: rgba(var(--accent-rgb), 0.3);
 }
 .binder-editor-search,
@@ -12601,7 +12648,7 @@ html[data-detail="set"] .page-head-bar.page-head-stack,
 .binder-pick-info {
   align-self: center;
   font-size: 0.78rem;
-  color: var(--accent);
+  color: var(--accent-ink);
   font-weight: 700;
 }
 .binder-result-thumb {
@@ -12663,7 +12710,7 @@ html[data-detail="set"] .page-head-bar.page-head-stack,
   border-radius: 7px;
   font-size: 0.85rem;
   font-weight: 600;
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 .binder-editor-sale {
   display: grid;
@@ -12712,7 +12759,7 @@ html[data-detail="set"] .page-head-bar.page-head-stack,
   margin: 2px 0 0;
   font-weight: 800;
   font-size: 0.92rem;
-  color: var(--gold);
+  color: var(--gold-ink);
 }
 .tile-price-ref {
   color: var(--muted);
@@ -12722,7 +12769,7 @@ html[data-detail="set"] .page-head-bar.page-head-stack,
 /* Total geral em destaque no portfólio. */
 .stat-grand strong,
 .stat-grand span {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 /* Valores no topo do detalhe (set/artista/pokémon). */
@@ -13117,15 +13164,13 @@ select,
 .backup-card .primary, .backup-card .secondary { align-self: flex-start; }
 
 /* Zona de perigo (Configurações): destaque vermelho contido. */
-.settings-danger h2 { color: #d8443c; }
+.settings-danger h2 { color: var(--danger); }
 /* O botão é texto NORMAL de 16px (bold só vira "texto grande" no WCAG a partir
    de 18.7px), então precisa de 4.5:1 sobre o fundo do .secondary. O #d8443c do
    título dava 2.9 no escuro e 3.85 no claro. Um tom por tema; o h2 acima segue
    no vermelho da seção porque texto grande só pede 3:1. */
-.setting-danger-btn { color: #ff6b5e; border-color: rgba(216, 68, 60, 0.5); }
-.setting-danger-btn:hover { background: rgba(216, 68, 60, 0.12); border-color: #d8443c; color: #ff6b5e; }
-[data-theme="light"] .setting-danger-btn,
-[data-theme="light"] .setting-danger-btn:hover { color: #bb3a33; }
+.setting-danger-btn { color: var(--danger); border-color: rgba(216, 68, 60, 0.5); }
+.setting-danger-btn:hover { background: rgba(216, 68, 60, 0.12); border-color: var(--danger); color: var(--danger); }
 
 /* ============================================================================
    LANDING (index.html) — home nova (proposta de 2026-10-06). A anterior era
@@ -13250,9 +13295,10 @@ select,
    dentro (as mesmas regras de cor por jogo do resto do site). */
 .lp-cel-carta small::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 5px; border-radius: 50%; background: var(--accent); vertical-align: 1px; }
 .lp-cel-lista em { flex: none; font-size: 11px; font-style: normal; font-weight: 800; }
-.lp-cel-lista .sobe { color: var(--money); }
-.lp-cel-lista .desce { color: #ef4444; }
-[data-theme="light"] .lp-cel-lista .desce { color: #c81e1e; }
+/* Alta e baixa nos tokens de sentido (2026-12-08): o --money do claro dava
+   4.1 e o #c81e1e 4.4 sobre o fundo da página, por onde o celular passa. */
+.lp-cel-lista .sobe { color: var(--up); }
+.lp-cel-lista .desce { color: var(--down); }
 /* Tela de jogos (celular de trás): as cápsulas brancas do hub, em 2 colunas.
    Sem título: o celular da frente cobre o lado esquerdo dela, e um título
    cortado ("ha um jogo") parecia erro; cápsula cortada parece lista. */
@@ -13393,8 +13439,7 @@ select,
 .lp-mock-binder img { width: 100%; aspect-ratio: 63 / 88; object-fit: cover; border-radius: 4px; }
 /* wishlist: queda de preço */
 .lp-mock-alert { flex-direction: column; gap: 4px; }
-.lp-drop { display: inline-flex; align-items: center; gap: 4px; font-size: 26px; font-weight: 800; letter-spacing: -0.02em; color: #ef4444; }
-[data-theme="light"] .lp-drop { color: #c81e1e; }
+.lp-drop { display: inline-flex; align-items: center; gap: 4px; font-size: 26px; font-weight: 800; letter-spacing: -0.02em; color: var(--down); }
 .lp-drop svg { width: 22px; height: 22px; }
 .lp-drop-name { font-size: 13px; font-weight: 600; }
 .lp-drop-tag { margin-top: 6px; padding: 3px 9px; border: 1px solid var(--line); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--subtle); }
@@ -13599,7 +13644,7 @@ select,
    "Exibir" (summary, 34px) — antes era 32 e a fileira do cabeçalho dançava. */
 .deck-mini { min-height: 34px; padding: 0 12px; border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 0; font-size: 12.5px; font-weight: 700; cursor: pointer; }
 .deck-mini:hover { background: var(--panel-strong); }
-.deck-mini.danger:hover { border-color: var(--accent); color: var(--accent); }
+.deck-mini.danger:hover { border-color: var(--accent); color: var(--accent-ink); }
 
 /* --- Modal de novo deck --- */
 .deck-modal { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: grid; place-items: center; z-index: 60; padding: 20px; }
@@ -13645,7 +13690,7 @@ select,
 
 .deck-own { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; padding: 3px 7px; border-radius: 99px; white-space: nowrap; }
 .deck-own.ok { color: var(--money); border: 1px solid color-mix(in srgb, var(--money) 40%, transparent); }
-.deck-own.part { color: var(--gold); border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent); }
+.deck-own.part { color: var(--gold-ink); border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent); }
 .deck-own.no { color: var(--subtle); border: 1px solid var(--line); }
 
 .deck-issues { list-style: none; margin: 0 0 18px; padding: 12px 14px; border: 1px solid var(--line); border-left: 3px solid var(--accent); background: var(--accent-soft); font-size: 13px; }
@@ -13658,7 +13703,7 @@ select,
 .deck-value-row strong { font-size: 15px; color: var(--text); }
 .deck-value-row strong.have { color: var(--money); }
 .deck-value-row.missing { border-top: 1px solid var(--line); margin-top: 5px; padding-top: 9px; }
-.deck-value-row.missing strong { color: var(--accent); font-size: 17px; }
+.deck-value-row.missing strong { color: var(--accent-ink); font-size: 17px; }
 .deck-value-note { margin: 8px 0 0; font-size: 12px; color: var(--subtle); }
 
 /* --- Busca do editor (sempre travada no jogo do deck) --- */
@@ -13688,7 +13733,7 @@ select,
 }
 .deck-hit-tag.rar-mythic { color: #d2691e; border-color: color-mix(in srgb, #d2691e 45%, var(--line)); }
 .deck-hit-tag.rar-rare { color: #b08d3a; border-color: color-mix(in srgb, #b08d3a 45%, var(--line)); }
-.deck-hit-tag.is-treat { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.deck-hit-tag.is-treat { color: var(--accent-ink); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
 .deck-hit-tag.is-promo { color: #9b6dd6; border-color: color-mix(in srgb, #9b6dd6 45%, var(--line)); }
 .deck-hit-tag.is-foil { color: #35d0c0; border-color: color-mix(in srgb, #35d0c0 45%, var(--line)); }
 
@@ -14118,7 +14163,7 @@ select,
    deixam o SVG no tamanho real, centrado pelo place-items do .deck-lay. */
 /* "Despublicar" é destrutivo: tom de perigo no hover pra não ser clicado por
    engano ao lado do "Salvar público". Sem cor permanente — só ao mirar. */
-.deck-unpub:hover { border-color: var(--danger, #ef4444); color: var(--danger, #ef4444); }
+.deck-unpub:hover { border-color: var(--danger); color: var(--danger); }
 
 /* "Publicados por você": lista as linhas de `shares` do usuário (não os decks
    locais), pra dar controle sobre publicação que ficou órfã. */
@@ -14126,13 +14171,13 @@ select,
 .deck-pub-list { display: grid; gap: 6px; margin-top: 12px; }
 .deck-pub-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--line); background: var(--panel); }
 .deck-pub-name { font-weight: 800; font-size: 14.5px; color: var(--text); text-decoration: none; }
-.deck-pub-name:hover { color: var(--accent); }
+.deck-pub-name:hover { color: var(--accent-ink); }
 .deck-pub-meta { display: inline-flex; align-items: center; gap: 9px; font-size: 12px; color: var(--subtle); font-weight: 700; }
 .deck-pub-row .deck-unpub { margin-left: auto; }
 /* Etiqueta do órfão: é exatamente a linha que o usuário precisa achar. */
 .deck-pub-orphan {
   font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.3px;
-  color: var(--danger, #ef4444); border: 1px solid currentColor; padding: 2px 7px;
+  color: var(--danger); border: 1px solid currentColor; padding: 2px 7px;
 }
 
 .dkc-lays .deck-lay { flex: none; width: 40px; padding: 0; }
@@ -14471,7 +14516,7 @@ select,
 .list-modal-box h2 { margin: 0 0 16px; font-size: 19px; }
 .lst-mini { min-height: 34px; padding: 0 12px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font-size: 12.5px; font-weight: 700; cursor: pointer; }
 .lst-mini:hover { background: var(--panel-strong); }
-.lst-mini.danger:hover { border-color: var(--accent); color: var(--accent); }
+.lst-mini.danger:hover { border-color: var(--accent); color: var(--accent-ink); }
 .lst-game-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-bottom: 16px; }
 .lst-game-pick { display: flex; align-items: center; justify-content: flex-start; min-height: 42px; padding: 0 13px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font-size: 13.5px; font-weight: 700; cursor: pointer; text-align: left; }
 .lst-game-pick:hover { border-color: var(--accent); background: var(--panel-strong); }
@@ -14588,7 +14633,7 @@ select,
 .lst-val { text-align: right; }   /* valor se compara entre linhas: dígitos alinhados */
 .lst-add, .lst-del { min-height: 26px; border: 1px solid var(--line); background: var(--panel-strong); color: var(--text); font-size: 15px; font-weight: 700; line-height: 1; cursor: pointer; }
 .lst-add:hover { border-color: var(--accent); color: var(--accent-ink); }
-.lst-del:hover { border-color: var(--accent); color: var(--accent); }
+.lst-del:hover { border-color: var(--accent); color: var(--accent-ink); }
 .lst-row.is-added { animation: lstAdded .9s ease-out; }
 @keyframes lstAdded { 0% { background: var(--accent); } 100% { background: transparent; } }
 
@@ -14637,8 +14682,8 @@ select,
 /* Ações: o "Adicionar" leva rótulo (ícone + texto); os outros são só-ícone
    como na Coleção. Aberto, o botão troca pra "fechar" (aria-expanded). */
 .collection-dashboard-hero .pasta-add-btn { padding: 0 14px; }
-.collection-dashboard-hero .pasta-add-btn[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
-.pasta-del-btn:hover { border-color: var(--accent); color: var(--accent); }
+.collection-dashboard-hero .pasta-add-btn[aria-expanded="true"] { border-color: var(--accent); color: var(--accent-ink); background: var(--accent-soft); }
+.pasta-del-btn:hover { border-color: var(--accent); color: var(--accent-ink); }
 /* Painel de adicionar: mesma caixa do editor antigo, agora sozinho (largura
    toda) entre o herói e a grade. Rola por dentro pra a grade não sumir. */
 .pasta-add { margin: 0 0 18px; }
@@ -14656,7 +14701,7 @@ select,
 .pasta-qty { align-items: center; gap: 4px; }
 .pasta-qty-n { min-width: 34px; text-align: center; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .pasta-qty .pasta-del { margin-right: auto; }
-.pasta-qty .pasta-del:hover { border-color: var(--accent); color: var(--accent); }
+.pasta-qty .pasta-del:hover { border-color: var(--accent); color: var(--accent-ink); }
 .pasta-grid .empty-state { grid-column: 1 / -1; }
 /* Carta fora do catálogo (id que não hidratou): moldura vazia no lugar da
    imagem, pra o tile manter a altura dos vizinhos. */
@@ -14715,7 +14760,7 @@ select,
 .vnd-actions .vnd-act-main { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .vnd-actions .vnd-act-main:hover { background: var(--accent-dark); }
 .vnd-act:disabled { opacity: 0.45; cursor: not-allowed; }
-.vnd-act-danger:hover { border-color: #d8443c; color: #d8443c; }
+.vnd-act-danger:hover { border-color: var(--danger); color: var(--danger); }
 /* Compartilhar: o ✓ no lugar do ícone quando o link foi copiado (o mesmo
    feedback do .icon-btn da Coleção, aqui com o rótulo visível). */
 .vnd-act .icon-btn-ok { display: none; }
@@ -14731,8 +14776,8 @@ select,
 .vnd-link.is-off { color: var(--muted); font-weight: 600; white-space: normal; }
 /* Markup da pasta sob o valor ("−10% da referência"). */
 .vnd-markup { align-self: flex-start; margin-top: 3px; padding: 1px 8px; font-size: 11.5px; font-weight: 800; background: var(--panel-strong); color: var(--muted); }
-.vnd-markup.is-down { background: color-mix(in srgb, #e8553c 16%, transparent); color: #e8553c; }
-.vnd-markup.is-up { background: color-mix(in srgb, #2ecc71 16%, transparent); color: #21a558; }
+.vnd-markup.is-down { background: color-mix(in srgb, var(--down) 16%, transparent); color: var(--down); }
+.vnd-markup.is-up { background: color-mix(in srgb, var(--up) 16%, transparent); color: var(--up); }
 /* Preço pela referência: chips em 3 colunas iguais, e o campo livre + Aplicar
    na mesma largura embaixo. O ativo (o markup atual da pasta) fica aceso. */
 .vnd-batch { display: flex; flex-direction: column; gap: 10px; }
@@ -14740,7 +14785,7 @@ select,
 .vnd-batch-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .vnd-batch-chip { min-height: 38px; padding: 0 6px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .vnd-batch-chip:hover { border-color: var(--accent); }
-.vnd-batch-chip[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.vnd-batch-chip[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-ink); }
 .vnd-batch-custom { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 6px; }
 .vnd-batch-custom input { height: 38px; min-height: 0; text-align: center; font-weight: 800; }
 .vnd-batch-custom .primary { min-height: 38px; padding: 0 10px; }
@@ -14763,7 +14808,7 @@ select,
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   border: 1.5px dashed var(--line); background: transparent; color: var(--muted); font: inherit; cursor: pointer;
 }
-.vnd-new-card:hover { border-color: var(--accent); color: var(--accent); }
+.vnd-new-card:hover { border-color: var(--accent); color: var(--accent-ink); }
 .vnd-new-card strong { font-size: 16px; color: var(--text); }
 .vnd-new-card span:last-child { font-size: 12.5px; text-align: center; }
 .vnd-new-ic { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border: 1px solid currentColor; }
@@ -14783,7 +14828,7 @@ select,
 .vnd-picker-controls .sales-picker-select { width: 100%; height: 42px; }
 /* Picker: carta com as cópias em OUTRA pasta (tocar traz pra cá). */
 .sales-pick.vnd-elsewhere { opacity: 0.72; }
-.vnd-pick-where { display: block; margin-top: 3px; font-size: 10px; font-weight: 700; color: var(--accent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vnd-pick-where { display: block; margin-top: 3px; font-size: 10px; font-weight: 700; color: var(--accent-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 680px) {
   .vnd-new-card:not(.is-vazio) { min-height: 240px; }
 }
@@ -15088,15 +15133,15 @@ select,
 .trade-qty { flex: none; width: 58px; height: 36px; padding: 0 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--text); font-size: 16px; }
 .trade-val { flex: none; width: 96px; height: 36px; padding: 0 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--text); font-size: 16px; text-align: right; font-variant-numeric: tabular-nums; }
 .trade-rm { flex: none; min-height: 30px; min-width: 30px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: none; color: var(--muted); }
-.trade-rm:hover { border-color: #d8443c; color: #ff6b5e; }
+.trade-rm:hover { border-color: var(--danger); color: var(--danger); }
 .trade-rm svg { width: 14px; height: 14px; } /* mesmo X do .pf-mi-btn (botão gêmeo) */
 .trade-total { display: flex; justify-content: space-between; margin: 12px 0 0; font-size: 14px; color: var(--muted); }
 .trade-total strong { font-size: 18px; color: var(--text); font-variant-numeric: tabular-nums; }
 /* O veredito é a resposta da página — cor + texto (a seta do histórico cobre
    quem não distingue verde/vermelho, mesma regra das setas do Portfólio). */
 .trade-verdict { margin: 16px 0 0; padding: 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); font-weight: 800; text-align: center; }
-.trade-verdict.is-fair, .trade-verdict.is-you { color: #2ecc71; border-color: color-mix(in srgb, #2ecc71 40%, transparent); }
-.trade-verdict.is-them { color: #e8553c; border-color: color-mix(in srgb, #e8553c 40%, transparent); }
+.trade-verdict.is-fair, .trade-verdict.is-you { color: var(--up); border-color: color-mix(in srgb, var(--up) 40%, transparent); }
+.trade-verdict.is-them { color: var(--down); border-color: color-mix(in srgb, var(--down) 40%, transparent); }
 .trade-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 0; }
 .trade-history { margin-top: 26px; }
 .trade-history h2 { font-size: 17px; }
@@ -15220,7 +15265,7 @@ select,
   background: var(--accent); color: var(--on-accent); /* ver .pwa-invite-yes */
   display: grid; place-items: center; font-size: 12px; font-weight: 800;
 }
-.ios-sheet-icon { font-size: 17px; color: var(--accent); }
+.ios-sheet-icon { font-size: 17px; color: var(--accent-ink); }
 .trade-balance { margin: 0 0 12px; color: var(--muted); font-size: 13px; }
 .trade-balance strong { color: var(--text); font-size: 15px; font-variant-numeric: tabular-nums; }
 
@@ -15230,7 +15275,7 @@ select,
 .market-sellers h4 { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: .4px; color: var(--muted); }
 .market-seller { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 0; font-size: 13px; color: var(--text); text-decoration: none; }
 .market-seller + .market-seller { border-top: 1px solid var(--line); }
-.market-seller:hover .market-seller-who { color: var(--accent); }
+.market-seller:hover .market-seller-who { color: var(--accent-ink); }
 .market-seller-who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .market-seller-price { font-variant-numeric: tabular-nums; font-weight: 700; flex: none; }
 
@@ -15275,7 +15320,7 @@ select,
   font-size: 12px; font-weight: 600; color: var(--muted);
   border: 1px solid var(--line); padding: 3px 8px; white-space: nowrap;
 }
-.rel-row.is-soon .rel-badge { color: var(--accent); border-color: var(--accent); }
+.rel-row.is-soon .rel-badge { color: var(--accent-ink); border-color: var(--accent); }
 .rel-row.is-today .rel-badge { background: var(--accent); border-color: var(--accent); color: #fff; }
 
 @media (max-width: 600px) {
@@ -15322,7 +15367,7 @@ select,
 /* Aberto NÃO usa o preenchimento accent da aba ativa: accent cheio ali significa
    "é esta a página em que você está", e dois chips cheios lado a lado faziam o
    Mercado parecer uma segunda aba atual. Contorno e texto, mais a seta virada. */
-.mkt-toggle[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
+.mkt-toggle[aria-expanded="true"] { border-color: var(--accent); color: var(--accent-ink); }
 .mkt-toggle[aria-expanded="true"]::after { transform: rotate(180deg); }
 @media (prefers-reduced-motion: reduce) { .mkt-toggle::after { transition: none; } }
 .mkt-idx { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
@@ -15333,8 +15378,8 @@ select,
 .mkt-spark polyline { fill: none; stroke-width: 1.6; vector-effect: non-scaling-stroke; }
 /* Verde/vermelho pelo SENTIDO da série, não pelo tema: é a única cor da seção
    que carrega significado. Os tons são os mesmos do Portfólio. */
-.mkt-spark.is-up polyline, .mkt-idx-pct.is-up, .mkt-card.is-up .mkt-card-pct { stroke: #1a9d5a; color: #1a9d5a; }
-.mkt-spark.is-down polyline, .mkt-idx-pct.is-down, .mkt-card.is-down .mkt-card-pct { stroke: #d13d3d; color: #d13d3d; }
+.mkt-spark.is-up polyline, .mkt-idx-pct.is-up, .mkt-card.is-up .mkt-card-pct { stroke: var(--up); color: var(--up); }
+.mkt-spark.is-down polyline, .mkt-idx-pct.is-down, .mkt-card.is-down .mkt-card-pct { stroke: var(--down); color: var(--down); }
 .mkt-linha + .mkt-linha { margin-top: 12px; }
 .mkt-linha-tit { margin: 0 0 7px; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
 /* Fileira que ROLA, não grade que quebra: a promessa é "dá uma olhada", não
@@ -15361,8 +15406,8 @@ select,
    verde/vermelho do trilho de mercado — a cor é a única coisa que ele diz além
    do número, e ela precisa significar o mesmo nos dois lugares. */
 .set-trend { font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.set-trend.is-up { color: #1a9d5a; }
-.set-trend.is-down { color: #d13d3d; }
+.set-trend.is-up { color: var(--up); }
+.set-trend.is-down { color: var(--down); }
 
 /* Testar mão / goldfish (src/goldfish.js). Prefixo gf-: a área "decks" do
    split-css pega o prefixo "deck", não este — e são poucas linhas, então elas
@@ -15618,7 +15663,7 @@ select,
 .ctr-eixo-v { font-variant-numeric: tabular-nums; }
 .ctr-eixo-v strong { font-size: 18px; }
 .ctr-sigma { color: var(--subtle); font-size: 12px; font-variant-numeric: tabular-nums; }
-.ctr-eixo-lim { grid-column: 2 / -1; justify-self: start; color: var(--accent); font-size: 11px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; }
+.ctr-eixo-lim { grid-column: 2 / -1; justify-self: start; color: var(--accent-ink); font-size: 11px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; }
 .ctr-eixo-obs { grid-column: 1 / -1; margin: 2px 0 0; color: var(--muted); font-size: 12px; }
 .ctr-res-vazio { margin: 0; color: var(--muted); }
 .ctr-res-verso { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border: 1px dashed var(--line); }
@@ -16274,7 +16319,7 @@ a.lore-card:hover, a.lore-card:focus-visible { border-color: var(--accent); }
 .lore-card.is-conceito { background: var(--panel-strong); border-style: dashed; }
 .lore-media { display: flex; align-items: center; justify-content: center; height: 66px; }
 .lore-art { width: 66px; height: 66px; object-fit: contain; }
-.lore-icon { display: inline-flex; width: 42px; height: 42px; color: var(--accent); }
+.lore-icon { display: inline-flex; width: 42px; height: 42px; color: var(--accent-ink); }
 .lore-icon svg { width: 100%; height: 100%; }
 .lore-nome { font-size: 13.5px; font-weight: 800; line-height: 1.15; }
 .lore-nota { font-size: 11.5px; line-height: 1.3; color: var(--muted); }
