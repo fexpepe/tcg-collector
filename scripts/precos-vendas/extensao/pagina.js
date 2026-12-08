@@ -104,17 +104,6 @@
       const v = r.filter((x) => x.cur === "USD").map((x) => ({ t: x.t, usd: x.p, ms: Date.parse(x.end), id: (x.id || "").split("|")[1] }));
       return { itens: v, ok: !!r.ok };
     },
-    yahoo: async (q, jpy) => {
-      const r = await fetch("/closedsearch/closedsearch?p=" + encodeURIComponent(q) + "&n=100", { credentials: "include" });
-      if (r.status !== 200) return null;
-      const m = (await r.text()).match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
-      if (!m) return null;
-      const pilha = [JSON.parse(m[1])];
-      let L = null;
-      while (pilha.length && !L) { const v = pilha.pop(); if (!v || typeof v !== "object") continue; if (v.listing && Array.isArray(v.listing.items)) L = v.listing; else for (const k in v) pilha.push(v[k]); }
-      if (!L) return { itens: [], ok: false };
-      return { itens: L.items.filter((i) => i.price > 0).map((i) => ({ t: i.title, usd: i.price / jpy, ms: Date.parse(i.endTime), id: i.auctionId })), ok: false };
-    },
     mercari: async (q, jpy) => {
       let fr = document.getElementById("slv-frame");
       // Iframe novo a cada 20 buscas: em 2026-12-03 a aba congelou depois de
@@ -152,6 +141,26 @@
       if (its === null) return null;
       return { itens: its.filter((i) => /SOLD_OUT|TRADING/.test(i.status)).map((i) => ({ t: i.name, usd: (+i.price) / jpy, ms: (+i.updated) * 1000, id: i.id })), ok: false };
     }
+  };
+
+  // --- Uma página da varredura do termo (nucleo.js → LOJAS.varre e varre) ---
+  // Devolve { itens: [{t, usd, ms, id}], total } ou null se bloqueou.
+  S.paginas = {
+    // Yahoo: leilões encerrados, 100 por página a partir da posição b, por
+    // fetch na mesma origem (a aba fica no /robots.txt). Sem a lista no
+    // __NEXT_DATA__ na 1ª página é bloqueio; depois dela, é página além do
+    // fim (o total anda durante a varredura).
+    yahoo: async (q, b, jpy) => {
+      const r = await fetch("/closedsearch/closedsearch?p=" + encodeURIComponent(q) + "&n=100&b=" + b, { credentials: "include" });
+      if (r.status !== 200) return null;
+      const m = (await r.text()).match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
+      if (!m) return null;
+      const pilha = [JSON.parse(m[1])];
+      let L = null;
+      while (pilha.length && !L) { const v = pilha.pop(); if (!v || typeof v !== "object") continue; if (v.listing && Array.isArray(v.listing.items)) L = v.listing; else for (const k in v) pilha.push(v[k]); }
+      if (!L) return b === 1 ? null : { itens: [], total: 0 };
+      return { itens: L.items.filter((i) => i.price > 0).map((i) => ({ t: i.title, usd: i.price / jpy, ms: Date.parse(i.endTime), id: i.auctionId })), total: +L.totalResultsAvailable || 0 };
+    },
   };
 
   // Uma trava da Web Locks API segurada enquanto a página viver: o Chrome
@@ -198,6 +207,7 @@
         else if (op === "trava") r = await trava();
         else if (op === "dorme") { if (S.w === undefined) await S.preparaWorker(); await S.sleep(a.ms); r = !!S.w; }
         else if (op === "busca") r = await S.buscas[fonte](a.q, a.jpy);
+        else if (op === "pagina") r = await S.paginas[fonte](a.q, a.b, a.jpy);
         else erro = "pedido desconhecido: " + op;
       } catch (x) { erro = String((x && x.message) || x); }
       porta.postMessage({ id, r, erro });

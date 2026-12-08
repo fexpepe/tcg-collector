@@ -3,7 +3,8 @@
 // Roda na aba que a extensão abriu pra loja (servico.js guarda qual é) e só
 // quando o popup mandou rodar. Lê a lista e o que já foi buscado do
 // chrome.storage.local, pede cada busca ao pagina.js (mundo da página) e grava
-// cada carta assim que ela volta. Se a página recarregar no meio (a
+// cada carta assim que ela volta (no Yahoo, cada página da varredura do termo;
+// as cartas saem todas no fim: ver varreLoja). Se a página recarregar no meio (a
 // verificação do Cloudflare do 130point faz isso ~1×/hora), o Chrome injeta
 // tudo de novo e o laço recomeça da carta seguinte, sem ninguém colar nada.
 //
@@ -122,7 +123,13 @@
       }
       return { feitas, zeros };
     };
-    await avisa(Object.assign({ fase: "rodando", texto: "rodando", total: col.cards.length }, conta()));
+    await avisa(Object.assign({ fase: "rodando", texto: "rodando", total: col.cards.length, pagina: null, paginas: null }, conta()));
+
+    // Loja que varre o termo (Yahoo): uma varredura só pra lista inteira.
+    if (N.LOJAS[fonte].varre) {
+      if (col.cards.every((c) => db[c.k])) return "fim";
+      return varreLoja(lista, col, db, conta);
+    }
 
     return N.roda({
       cards: col.cards,
@@ -138,6 +145,44 @@
         await avisa(Object.assign({ ultima: k }, conta()));
       },
     });
+  }
+
+  // A varredura do termo (nucleo.js → varre). Cada página fica guardada
+  // (c:<lista>:<loja>:~p<b>, apagada junto com as buscas da lista), então a
+  // aba que recarrega continua da página seguinte. Só no fim as vendas vão
+  // pras cartas, todas de uma vez, no mesmo formato da busca por carta: a
+  // exportação e a CLI não sabem a diferença. Exportar no meio da varredura
+  // não traz nada desta loja.
+  async function varreLoja(lista, col, db, conta) {
+    const prefixo = N.chaveCarta(lista.id, fonte, "~p");
+    const tudo = await ST.get(null);
+    let paginas = {};
+    for (const k of Object.keys(tudo)) if (k.startsWith(prefixo)) paginas[+k.slice(prefixo.length)] = tudo[k];
+    // Varredura parada há mais de 12 h: a lista da loja já andou um dia
+    // (vendas novas empurram as velhas pras páginas seguintes); recomeça.
+    const chavesDe = (p) => Object.keys(p).map((b) => prefixo + b);
+    if (Object.values(paginas).some((p) => Date.now() - p.em > 12 * 3600000)) {
+      await ST.remove(chavesDe(paginas));
+      paginas = {};
+    }
+    const termo = N.BUSCA[fonte].trim();
+    const fim = await N.varre({
+      paginas,
+      por: N.LOJAS[fonte].varre,
+      pausa: N.LOJAS[fonte].pausa,
+      pagina: (b) => rpc("pagina", { q: termo, b, jpy: N.JPY }, 60000),
+      dorme,
+      parar: () => parar,
+      avisa: (texto, extra) => avisa(Object.assign({ texto }, extra || {})),
+      grava: (b, p) => ST.set({ [prefixo + b]: p }),
+    });
+    if (fim !== "fim") return fim;
+    const novo = col.distribui([].concat(...Object.values(paginas).map((p) => p.rows)));
+    await ST.set(Object.fromEntries(col.cards.map((c) => [N.chaveCarta(lista.id, fonte, c.k), novo[c.k]])));
+    Object.assign(db, novo);
+    await ST.remove(chavesDe(paginas));
+    await avisa(Object.assign({ ultima: col.cards[col.cards.length - 1].k, pagina: null, paginas: null }, conta()));
+    return "fim";
   }
 
   async function termina(fim) {

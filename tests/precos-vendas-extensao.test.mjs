@@ -267,6 +267,121 @@ test("laço: pausar para entre as cartas; refazer zeros só refaz zero sem confi
   assert.deepEqual(refaz.buscas, ["C04"]);
 });
 
+// --- A varredura do termo (Yahoo): pagina, retoma e distribui ---
+// Uma loja de mentira com `total` vendas, `por` por página; respostas[b]
+// troca a resposta de uma página (null = bloqueio).
+function varredura(opts = {}) {
+  const por = opts.por || 2, total = opts.total ?? 5;
+  const pedidos = [], esperas = [], avisos = [], gravadas = {};
+  const respostas = opts.respostas || {};
+  const venda = (i) => ({ t: "ワンピース ハイパーバトル C0" + (1 + (i % 3)) + " ルフィ", usd: 10 + i, ms: Date.UTC(2026, 11, 1) - i * 864e5, id: "v" + i });
+  const o = {
+    paginas: opts.paginas || {},
+    por,
+    pausa: [25000, 15000],
+    sorteio: () => 0,
+    agora: () => 1,
+    pagina: async (b) => {
+      pedidos.push(b);
+      const r = respostas[b];
+      const v = Array.isArray(r) ? r.shift() : r;
+      if (v !== undefined) return v;
+      const itens = [];
+      for (let i = b - 1; i < Math.min(b - 1 + por, total); i++) itens.push(venda(i));
+      return { itens, total };
+    },
+    dorme: async (ms) => { esperas.push(ms); },
+    parar: opts.parar || (() => false),
+    avisa: (t, extra) => avisos.push([t, extra]),
+    grava: async (b, p) => { gravadas[b] = p; },
+  };
+  return { o, pedidos, esperas, avisos, gravadas };
+}
+
+test("varredura: pagina até o total, no ritmo da loja, e retoma das páginas guardadas", async () => {
+  const t = varredura({ total: 5, por: 2 });
+  assert.equal(await N.varre(t.o), "fim");
+  assert.deepEqual(t.pedidos, [1, 3, 5]);
+  assert.deepEqual(Object.keys(t.gravadas).map(Number), [1, 3, 5]);
+  assert.equal(t.gravadas[5].rows.length, 1);
+  // Mesma pausa da busca por carta entre uma página e outra.
+  assert.deepEqual(t.esperas, [25000, 25000]);
+  assert.deepEqual(JSON.parse(JSON.stringify(t.avisos.at(-1))), ["varrendo: página 3 de 3", { pagina: 3, paginas: 3 }]);
+
+  // A aba recarregou depois da 1ª página: segue da 2ª sem pedir a 1ª de novo.
+  const retoma = varredura({ total: 5, por: 2, paginas: { 1: t.gravadas[1] } });
+  assert.equal(await N.varre(retoma.o), "fim");
+  assert.deepEqual(retoma.pedidos, [3, 5]);
+
+  // +60 s a cada 10 páginas, como a cada 10 cartas.
+  const longa = varredura({ total: 12, por: 1 });
+  await N.varre(longa.o);
+  assert.equal(longa.esperas.length, 11);
+  assert.equal(longa.esperas[9], 85000);
+});
+
+test("varredura: bloqueio pausa 10 min; 1ª página vazia é bloqueio; pausar para", async () => {
+  const volta = varredura({ respostas: { 3: [null] } });
+  assert.equal(await N.varre(volta.o), "fim");
+  assert.deepEqual(volta.pedidos, [1, 3, 3, 5]);
+  assert.ok(volta.esperas.includes(600000));
+
+  const para = varredura({ respostas: { 3: [null, null, null] } });
+  assert.equal(await N.varre(para.o), "bloqueio na página 2 (3 tentativas)");
+  assert.equal(para.gravadas[3], undefined);
+
+  // O termo do jogo inteiro sem nenhuma venda é a loja escondendo a lista:
+  // nada vira "zero confirmado".
+  const vazia = varredura({ respostas: { 1: [{ itens: [], total: 0 }, { itens: [], total: 0 }, { itens: [], total: 0 }] } });
+  assert.equal(await N.varre(vazia.o), "1ª página vazia na página 1 (3 tentativas)");
+  assert.deepEqual(vazia.gravadas, {});
+
+  // Página além do fim (o total andou durante a varredura): termina.
+  const curta = varredura({ total: 5, por: 2, respostas: { 5: { itens: [], total: 4 } } });
+  assert.equal(await N.varre(curta.o), "fim");
+
+  let n = 0;
+  const pausado = varredura({ parar: () => n++ > 0 });
+  assert.equal(await N.varre(pausado.o), "parado");
+  assert.deepEqual(pausado.pedidos, [1]);
+});
+
+test("varredura: cada venda vai pras cartas do número no título, e o r= sai igual ao da busca por carta", () => {
+  const agora = Date.UTC(2026, 11, 4, 12);
+  const v = (dias, usd, t, id) => [agora - dias * 864e5, usd, t, id];
+  const vendas = [
+    v(2, 18.71, "ワンピース ハイパーバトル C04 ルフィ", "a"),
+    v(4, 31.18, "ワンピース ハイパーバトル C04 ルフィ まとめ", "b"),
+    v(5, 9.98, "ワンピース ハイパーバトル C-06 ゾロ キラ", "c"),
+    v(6, 12, "ワンピース ハイパーバトル C04 C06 ルフィ ゾロ", "d"),
+    v(7, 40, "ワンピース ハイパーバトル グランドボックス DX C400 サンジ", "e"),
+    v(8, 22, "ワンピース ハイパーバトル コンピレーション C400 サンジ", "f"),
+    v(9, 5, "ワンピース ハイパーバトル まとめ売り 10枚", "g"),
+    v(2, 18.71, "ワンピース ハイパーバトル C04 ルフィ", "a"), // a lista andou: o mesmo leilão de novo
+  ];
+  const db = col.distribui(vendas);
+  // Toda carta da lista tem entrada; sem venda = zero confirmado.
+  assert.deepEqual(Object.keys(db).sort(), LISTA.map(([k]) => k).sort());
+  assert.deepEqual(JSON.parse(JSON.stringify(db.C113)), { q: "C113", rows: [], ok: 1 });
+  assert.deepEqual(Array.from(db.C04.rows, (r) => r[3]), ["a", "b", "d"]);
+  assert.deepEqual(Array.from(db.C06.rows, (r) => r[3]), ["c", "d"]);
+  // Número repetido (DX × Compilation 1): a venda vai pras duas; o "DX" decide.
+  assert.deepEqual(Array.from(db.C400.rows, (r) => r[3]), ["e", "f"]);
+  assert.deepEqual(Array.from(db["C400-grand-box-dx"].rows, (r) => r[3]), ["e", "f"]);
+
+  // A busca por carta ("ハイパーバトル C04") traria os títulos com o número
+  // e mais alguns sem ele; o r= das duas exportações é o mesmo.
+  const rDe = (txt) => Object.fromEntries(txt.split(NL).map((l) => [l.split("|")[0], l.split("|").filter((p) => /^[reg]=/.test(p)).join("|")]));
+  const porCarta = {};
+  for (const c of col.cards) {
+    const rows = vendas.slice(0, 7).filter((r) => col.alvo(c.n).test(col.N(r[2])) || r[3] === "g");
+    porCarta[c.k] = { q: c.n, rows, ok: 1 };
+  }
+  assert.deepEqual(rDe(col.exporta(db, agora)), rDe(col.exporta(porCarta, agora)));
+  assert.match(col.exporta(db, agora), /^C400-grand-box-dx\|n2\|r=7:40\|/m);
+  assert.match(col.exporta(db, agora), /^C400\|n2\|r=8:22\|/m);
+});
+
 // --- A extensão em si ---
 test("extensão: manifesto MV3 com tudo que ela usa, e os arquivos existem", () => {
   const m = JSON.parse(ler("manifest.json"));
@@ -300,4 +415,8 @@ test("extensão: o ritmo e as travas que o piloto ensinou", () => {
   assert.match(pagina, /"slv-coletor-" \+ fonte/);
   // O computador fica acordado enquanto alguma loja roda.
   assert.match(ler("servico.js"), /chrome\.power\.requestKeepAwake\("system"\)/);
+  // Só o Yahoo varre o termo: no Mercari a busca para em 100 páginas (~4
+  // meses) e no 130point em 200 vendas (~4,5 dias) (medido em 2026-12-04).
+  assert.deepEqual(Object.keys(N.LOJAS).filter((f) => N.LOJAS[f].varre), ["yahoo"]);
+  assert.match(pagina, /closedsearch\?p=" \+ encodeURIComponent\(q\) \+ "&n=100&b=" \+ b/);
 });

@@ -67,8 +67,11 @@ async function pinta() {
     const li = $("loja-" + f);
     const daLista = !!(lista && e.coleta === lista.id);
     const total = lista ? lista.cartas.length : 0, feitas = daLista ? e.feitas || 0 : 0;
-    li.querySelector(".barra span").style.width = total ? (100 * feitas) / total + "%" : "0";
-    li.querySelector(".conta").textContent = total ? feitas + "/" + total : "";
+    // Loja que varre o termo (Yahoo): as cartas só ficam prontas no fim, então
+    // a barra mostra as páginas enquanto a varredura anda.
+    const varrendo = daLista && e.paginas && feitas < total;
+    li.querySelector(".barra span").style.width = varrendo ? (100 * e.pagina) / e.paginas + "%" : total ? (100 * feitas) / total + "%" : "0";
+    li.querySelector(".conta").textContent = varrendo ? "pág. " + e.pagina + "/" + e.paginas : total ? feitas + "/" + total : "";
     const partes = [];
     if (q.rodar) partes.push(e.texto || "abrindo");
     else if (daLista && (e.fase === "fim" || e.fase === "erro")) partes.push(e.texto);

@@ -35,9 +35,14 @@ cartão da extensão em `chrome://extensions`.
    `jp.mercari.com/robots.txt`) e começa. Pode fechar o popup e minimizar o
    Chrome: o computador não dorme enquanto alguma loja roda (a tela pode
    apagar) e as abas não congelam.
-4. **Espere.** 130point: 35–55 s entre cartas; Yahoo e Mercari: 25–40 s; +60 s
-   a cada 10 cartas. ~8 h por loja em 744 cartas. O popup mostra o progresso
-   de cada loja; o número no ícone é quantas lojas estão rodando.
+4. **Espere.** 130point e Mercari buscam carta por carta: 35–55 s entre
+   cartas no 130point, 25–40 s no Mercari, +60 s a cada 10 cartas (~8 h por
+   loja em 744 cartas). O **Yahoo** não busca carta por carta: pesquisa só
+   `ハイパーバトル` e passa todas as páginas de leilões encerrados (~77 páginas
+   de 100, 25–40 s entre elas, **~45 min**, a lista inteira de uma vez); no
+   fim, cada venda vai pras cartas pelo número no título. O popup mostra o
+   progresso de cada loja (no Yahoo, a página); o número no ícone é quantas
+   lojas estão rodando.
 5. **Exportar:** confira o nome da pasta e clique **Baixar os três .txt**. Os
    arquivos vão para `Downloads/precos-vendas/<nome>-<AAAA-MM-DD>/`. Mova a
    pasta para `data/vintage/precos-vendas/` e rode o comando que o popup
@@ -45,7 +50,8 @@ cartão da extensão em `chrome://extensions`.
    ```bash
    node scripts/precos-vendas.mjs data/vintage/precos-vendas/hb-dx-glc-2026-12-05 --prefixo opcd-
    ```
-   Dá pra exportar no meio da coleta (sai o que já foi buscado).
+   Dá pra exportar no meio da coleta (sai o que já foi buscado; do Yahoo, só
+   depois que a varredura termina).
 
 ## O que ela faz sozinha
 
@@ -53,10 +59,15 @@ cartão da extensão em `chrome://extensions`.
   extensão espera a página de busca voltar e continua da carta seguinte.
   Ela **nunca** mexe na verificação. Se a verificação pedir um clique, o ícone
   mostra **!** e a loja fica "esperando": clique você na aba (**Ver aba**).
-- **Bloqueio ou erro numa busca:** pausa 10 min e tenta de novo; na 3ª falha
-  seguida a loja para (ponto vermelho no popup, **!** no ícone).
-- **12 buscas vazias seguidas:** refaz uma carta que já veio cheia; se ela
-  também vier vazia, para (bloqueio calado).
+- **Bloqueio ou erro numa busca (ou numa página do Yahoo):** pausa 10 min e
+  tenta de novo; na 3ª falha seguida a loja para (ponto vermelho no popup,
+  **!** no ícone).
+- **Yahoo recarregou no meio da varredura:** cada página fica guardada, e a
+  varredura segue da seguinte. Parada há mais de 12 h, recomeça do zero (a
+  lista do Yahoo já andou).
+- **12 buscas vazias seguidas** (130point e Mercari): refaz uma carta que já
+  veio cheia; se ela também vier vazia, para (bloqueio calado). No Yahoo, a
+  1ª página vazia é que conta como bloqueio.
 - **Aba fechada, que saiu do endereço ou que parou de dar sinal por 5 min:** a
   extensão reabre ou recarrega a aba da loja.
 - **Uma aba por loja.** Só a aba que a extensão abriu coleta; outras abas da
@@ -68,7 +79,8 @@ cartão da extensão em `chrome://extensions`.
 - **Ao fim, refazer as cartas com 0 venda sem confirmação da loja:** depois da
   volta normal, busca de novo as cartas que deram 0 sem a loja confirmar (no
   130point, a confirmação é a chamada da busca ter voltado 200). Era o
-  `SLV_REFAZ_ZEROS` do coletor antigo.
+  `SLV_REFAZ_ZEROS` do coletor antigo. No Yahoo não há o que refazer: a
+  varredura vê a loja inteira, então carta sem venda já é zero confirmado.
 
 ## Arquivos
 

@@ -34,9 +34,19 @@
   // cartas com o app em cima e saiu pra "/" três vezes). O Yahoo busca por
   // fetch na mesma origem, então qualquer página dele serve; a do robots.txt
   // também deixa a navegação normal no Yahoo fora do alcance da extensão.
+  //
+  // varre (= itens por página): em vez de uma busca por carta, a loja
+  // pesquisa só o termo (BUSCA sem o número) e pagina até o fim; as vendas vão pras cartas pelo
+  // número no título (criaColeta → distribui). Medido em 2026-12-04 (PR #431):
+  // no Yahoo, 77 páginas de 100 cobrem os 180 dias que ele guarda e acham as
+  // mesmas vendas da busca por carta (2.385 × 2.379 avulsas nas 594 cartas já
+  // coletadas, nenhuma carta perdeu), com 77 pedidos em vez de 786 (~40 min em
+  // vez de ~7 h). No Mercari não serve (para em 100 páginas, ~4 meses de
+  // anúncios) nem no 130point (cada busca devolve no máximo 200 vendas,
+  // ~4,5 dias do jogo inteiro): esses dois seguem carta por carta.
   const LOJAS = {
     "130point": { nome: "130point", mercado: "eBay · EUA", url: "https://130point.com/search", pausa: [35000, 20000] },
-    yahoo: { nome: "Yahoo Leilões", mercado: "Japão", url: "https://auctions.yahoo.co.jp/robots.txt", pausa: [25000, 15000] },
+    yahoo: { nome: "Yahoo Leilões", mercado: "Japão", url: "https://auctions.yahoo.co.jp/robots.txt", pausa: [25000, 15000], varre: 100 },
     mercari: { nome: "Mercari", mercado: "Japão", url: "https://jp.mercari.com/robots.txt", pausa: [25000, 15000] },
   };
 
@@ -204,6 +214,31 @@
       }).join("\n");
     };
 
+    // Varredura do termo (LOJAS.varre): cada venda vai pra toda carta cujo
+    // número aparece no título, como se tivesse vindo da busca por carta;
+    // número repetido (Grand Box DX × Compilation 1) e título com dois
+    // números caem em todas, e o classificador decide na exportação, igual.
+    // A busca por carta trazia também anúncios SEM o número (descartados como
+    // "sem-numero"); aqui eles nem entram: o n= e o x= da linha mudam, o r=
+    // (o que a CLI lê) não. A varredura vê a loja inteira, então carta sem
+    // venda é zero confirmado (ok), e "refazer zeros" não tem o que refazer.
+    // A lista anda enquanto se pagina (2026-12-04: 3 leilões repetidos entre
+    // páginas do Yahoo): o mesmo id entra uma vez só.
+    S.distribui = (rows) => {
+      const porNumero = {}, db = {}, visto = new Set();
+      for (const c of S.cards) {
+        (porNumero[S.pad(c.n)] = porNumero[S.pad(c.n)] || []).push(c);
+        db[c.k] = { q: c.n, rows: [], ok: 1 };
+      }
+      for (const r of rows) {
+        const id = r[3] || r[0] + "|" + r[2];
+        if (visto.has(id)) continue;
+        visto.add(id);
+        for (const n of new Set(S.nums(S.N(r[2])))) for (const c of porNumero[n] || []) db[c.k].rows.push(r);
+      }
+      return db;
+    };
+
     return S;
   }
 
@@ -270,5 +305,58 @@
     return "fim";
   }
 
-  raiz.SLVNucleo = { JPY, BUSCA, LOJAS, chaveCarta, leLista, idDaLista, criaColeta, roda };
+  // A varredura de uma loja (LOJAS.varre): pagina o termo até o fim, no
+  // mesmo ritmo e com a mesma paciência do laço por carta.
+  //   o.paginas    as páginas já buscadas ({ b: { rows, total, em } }); a
+  //                varredura pula essas, então recarregar a página RETOMA
+  //   o.pagina(b)  → null (bloqueou) | { itens: [{ t, usd, ms, id }], total }
+  //                b = posição do 1º item da página (1, 101, 201…)
+  //   o.por        itens por página (LOJAS.varre)
+  //   o.grava(b, pagina), o.dorme(ms), o.parar() → bool, o.pausa, o.agora()
+  //   o.avisa(texto, { pagina, paginas })
+  // Devolve "fim" (todas as páginas em o.paginas), "parado" ou o motivo.
+  // A 1ª página vazia é bloqueio calado (o termo do jogo tem milhares de
+  // vendas), não "nenhuma venda": nada é gravado como zero.
+  async function varre(o) {
+    const sorteio = o.sorteio || Math.random, agora = o.agora || Date.now, por = o.por;
+    const paginas = (total) => Math.max(1, Math.ceil(total / por));
+    let b = 1, i = 0;
+    for (;;) {
+      if (o.parar()) return "parado";
+      let p = o.paginas[b];
+      if (!p) {
+        let x;
+        for (let tent = 1; ; tent++) {
+          let motivo;
+          try {
+            x = await o.pagina(b);
+            if (x === null) motivo = "bloqueio";
+            else if (b === 1 && !x.itens.length) motivo = "1ª página vazia";
+          } catch (e) { motivo = "erro: " + e.message; }
+          if (!motivo) break;
+          const onde = "página " + (1 + (b - 1) / por);
+          if (tent >= 3) return motivo + " na " + onde + " (3 tentativas)";
+          o.avisa("pausa 10 min (" + motivo + " na " + onde + ", tentativa " + tent + ")");
+          await o.dorme(600000);
+          if (o.parar()) return "parado";
+        }
+        p = { rows: x.itens.filter((v) => v.usd > 0 && v.ms > 0).map((v) => [v.ms, Math.round(v.usd * 100) / 100, (v.t || "").slice(0, 120), v.id]), total: +x.total || 0, em: agora(), n: x.itens.length };
+        o.paginas[b] = p;
+        await o.grava(b, p);
+        i++;
+      }
+      const pagina = 1 + (b - 1) / por;
+      o.avisa("varrendo: página " + pagina + " de " + paginas(p.total), { pagina, paginas: paginas(p.total) });
+      // Fim: página vazia ou o total que a loja informa já coberto (ele
+      // anda um pouco durante a varredura: vale o da página mais recente).
+      if (!p.n || b + por > p.total) return "fim";
+      b += por;
+      if (!o.paginas[b]) {
+        const [pmin, pvar] = o.pausa;
+        await o.dorme(pmin + sorteio() * pvar + (i && i % 10 === 0 ? 60000 : 0));
+      }
+    }
+  }
+
+  raiz.SLVNucleo = { JPY, BUSCA, LOJAS, chaveCarta, leLista, idDaLista, criaColeta, roda, varre };
 })(typeof globalThis !== "undefined" ? globalThis : this);
