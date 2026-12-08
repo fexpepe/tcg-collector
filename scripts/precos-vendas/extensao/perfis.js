@@ -180,6 +180,8 @@
   //     (雪姫忍法帖, 2004), carta à parte no catálogo; "忍兵法札絵巻" /
   //     "ベストセレクション" é a reimpressão da Best Selection Booster; e
   //     "韓国版" é a edição coreana: saem mesmo quando o anúncio não traz o ano.
+  //     "イラスト違い" (Mercari, 忍-19/20 a ¥3.000–4.900 contra ¥30.000+ da
+  //     UR) é o desenho novo do 極意忍法帖, também à parte; e "偽物" é falsa.
   const CATS = "忍|術|作戦?|依|騎士?";
   // Uma vez por título: o número com o traço que vier, sem o "戦" do 作戦.
   // Seguido de quantidade ("お色気の術 5枚") não é número de carta; "忍-1
@@ -248,8 +250,8 @@
         // desenho novo de 2003, 2004 e 2006) ou outra carta.
         const anos = [...t.matchAll(/(?<![0-9])(20[0-2]\d)(?![0-9円])/g)].map((m) => +m[1]);
         if (anos.some((a) => a !== c.ano)) return { b: "x", w: "ano-diferente" };
-        if (/復刻|REPRINT|再販|再録|リメイク|劇場版|劇場公開|雪姫|極意|忍法帖|忍兵法札絵巻|ベストセレクション|BEST SELECTION/.test(t)) return { b: "x", w: "reedicao" };
-        if (/PROXY|FAKE|REPLICA|オリカ|レプリカ|CUSTOM|複製/.test(t)) return { b: "x", w: "replica" };
+        if (/復刻|REPRINT|再販|再録|リメイク|劇場版|劇場公開|雪姫|極意|忍法帖|忍兵法札絵巻|ベストセレクション|BEST SELECTION|イラスト違/.test(t)) return { b: "x", w: "reedicao" };
+        if (/PROXY|FAKE|REPLICA|オリカ|レプリカ|CUSTOM|複製|偽物/.test(t)) return { b: "x", w: "replica" };
         // "【ARS鑑定7】" (Yahoo) e "PCG9" também são nota.
         const g = t.match(/(PSA|BGS|CGC|SGC|TAG|ARS|AGS|PCG|BECKETT)\s*(?:鑑定)?\s*-?\s*(10|[1-9](?:\.5)?)(?![0-9])/);
         if (g) return { b: "g", g: (g[1] === "BECKETT" ? "BGS" : g[1]) + g[2] };

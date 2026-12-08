@@ -130,6 +130,11 @@ test("nrtcg: casos do Mercari de 2026-12-08", () => {
   // Reimpressão da Best Selection Booster, sem ano no título.
   assert.deepEqual(cl("BANDAI NARUTOカードゲーム ベストセレクションブースター 忍兵法札絵巻 ハプニング 作-8", "saku-8"), { b: "x", w: "reedicao" });
   assert.deepEqual(cl("d*3様 NARUTOカード、 作-8レア、復刻版ハプニング BANDAI 20", "saku-8"), { b: "x", w: "reedicao" });
+  // "イラスト違い" é o desenho novo do 極意忍法帖 (¥3.000–4.900 contra
+  // ¥30.000+ da UR), e "偽物" é falsa.
+  assert.deepEqual(cl("h*a様 NARUTO カードゲーム うずまきナルト 忍-19 初期 イラスト違", "nin-19"), { b: "x", w: "reedicao" });
+  assert.deepEqual(cl("NARUTO カードゲーム うちはサスケ 忍-20 初期 イラスト違い", "nin-20"), { b: "x", w: "reedicao" });
+  assert.deepEqual(cl("NARUTO カード うずまきナルト 忍-19 偽物だってばよ", "nin-19"), { b: "x", w: "replica" });
   // Mercari Shops e a reserva "様" valem.
   assert.deepEqual(cl("BANDAI NARUTOカードゲーム 巻ノ一 お色気の術 術-3", "J-003"), { b: "r" });
   assert.deepEqual(cl("M*o様 NARUTO ナルトカードゲーム 遠眼鏡の術 術-8 2002年 初期", "J-008"), { b: "r" });
