@@ -61,6 +61,12 @@ test("dbc: avulsa do 第1弾, com o número escrito de cada jeito", () => {
   assert.deepEqual(cl("【超極美品クラス】ドラゴンボール カードダス 1弾 1988年 初版 No.8 孫悟空 ★検索★ カードダス PPカード", "8"), { b: "r" });
   // Preço em iene não é ano.
   assert.deepEqual(cl("ドラゴンボール カードダス No.42 ミスターポポ 1988年 2000円", "42"), { b: "r" });
+  // O "1" da Part 1 não é a carta 1 (eBay, 2026-12-08: "Part 1 Shenron #6"
+  // virava 1 e 6 e caía como vários números).
+  assert.deepEqual(js(col.nums(col.N("1988 Dragon Ball Japanese Carddass Part 1 Shenron #6"))), ["6"]);
+  assert.deepEqual(cl("1988 Dragon Ball Japanese Carddass Part 1 Shenron #6 Bandai", "6"), { b: "r" });
+  // "Card Game" em inglês ao lado de Carddass é descrição do vendedor.
+  assert.deepEqual(cl("1988年製 ドラゴンボール 孫悟空 NO.2 カードダス バンダイ 当時物 希少 初版 Dragon Ball Card Game Carddass 鳥山明トレーディングカード", "2"), { b: "r" });
 });
 
 test("dbc: o número decide a carta (36 não é 6, 13 não é 3)", () => {
@@ -78,9 +84,17 @@ test("dbc: reedição, outro ano, outra linha e outro 弾 ficam de fora", () => 
   assert.deepEqual(cl("極美品/箱出し/No.5/亀仙人/ドラゴンボール/カードダス/本弾/part1/第1弾/2008年/プリズム/キラ/complete box◆Dragon ball Z Carddass", "5"), { b: "x", w: "ano-diferente" });
   assert.deepEqual(cl("極美品/箱出し/本弾/6/神龍/第1弾/part1/ドラゴンボール/カードダス/プリズム/キラ/REMIX/リミックス◆Dragon ball Z Carddass/七龍珠/超", "6"), { b: "x", w: "reedicao" });
   assert.deepEqual(cl("ドラゴンボール カードダス 孫悟空 ジャーン拳グーッ 本弾 No7 第1弾 復刻版 BANDAI", "7"), { b: "x", w: "reedicao" });
+  // 究極博版: "1988" impresso, mas outra tiragem (fora desde 2026-12-08).
+  assert.deepEqual(cl("ドラゴンボール カードダス 本弾 No.2 孫悟空 究極の必殺技、超かめはめ波 1988年表記 究極博版", "2"), { b: "x", w: "reedicao" });
+  assert.deepEqual(cl("★究極博 ドラゴンボール カードダス 1988年製 No.3 ピッコロ大魔王 キラカード パート1弾", "3"), { b: "x", w: "reedicao" });
+  assert.deepEqual(cl("Dragon Ball Carddass Main No. 4 Piccolo Daimaoh 1988 Ultimate Expo Japan", "4"), { b: "x", w: "reedicao" });
+  // "究極の必殺技" (nome da carta 2) não é o 究極博.
+  assert.deepEqual(cl("ドラゴンボール カードダス No.2 孫悟空 究極の必殺技、超かめはめ波！ キラ 1988年製 初版", "2"), { b: "r" });
   // Outro produto (PP Card da Amada) e outra linha que recomeça do 1.
   assert.deepEqual(cl("ドラゴンボール アマダPPカード ０弾 No.１１ ヤムチャ【美品】", "11"), { b: "x", w: "outro-set" });
   assert.deepEqual(cl("ドラゴンボール カードダス スーパーバトル No.13 ヤムチャ 1988", "13"), { b: "x", w: "outro-set" });
+  assert.deepEqual(cl("ドラゴンボールZ カードゲーム 1988 No.13 ヤムチャ", "13"), { b: "x", w: "outro-set" });
+  assert.deepEqual(cl("Dragon Ball Card Game 1988 No.13 Yamcha", "13"), { b: "x", w: "outro-set" });
   assert.deepEqual(cl("ドラゴンボール カードダス 本弾 第2弾 No.13 ヤムチャ 1988", "13"), { b: "x", w: "outro-set" });
   // O 第17弾 e o 第26弾 (GT) recomeçam do 1, até com o mesmo nome.
   assert.equal(cl("ドラゴンボールZ カードダス 本弾 第17弾 No.13 グレートサイヤマン 1993年", "13").b, "x");

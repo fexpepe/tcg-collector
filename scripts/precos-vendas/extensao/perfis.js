@@ -31,7 +31,8 @@
   //     o 特別弾 (1997) recomeçam do 1, e o 孫悟空 repete até o nome no mesmo
   //     número. Super Battle, Visual Adventure e Barcode Wars também começam
   //     do 1. E o próprio 第1弾 foi reeditado: 1990 (リメイク90), 1995,
-  //     2008 (Complete Box), REMIX, Premium set, 30th (ミニ台紙).
+  //     2008 (Complete Box), REMIX, Premium set, 30th (ミニ台紙). As Prism
+  //     ainda têm o 究極博版, com "1988" impresso: sai pelo nome.
   //   - O que separa o original de tudo isso é o ANO impresso, que o anúncio
   //     quase sempre põe no título ("1988年製 初版"). Por isso a busca de
   //     toda loja leva o ano do set, e título com OUTRO ano é descartado.
@@ -84,8 +85,9 @@
       S.temNome = (t, c) => reNome(c.jp, c.en).some((r) => new RegExp(r).test(t));
       // Número solto ANTES do nome: sem dígito, letra ou ponto colado na
       // frente ("ARS9 孫悟空" é a nota, "NO.6" já foi pego acima). A barra é
-      // o separador de um vendedor do Yahoo ("本弾/6/神龍/第1弾").
-      const antes = new RegExp("(?<![0-9A-Z.])(\\d{1,3})\\s*[:./、]?\\s*(?:" + nomeRe + ")", "g");
+      // o separador de um vendedor do Yahoo ("本弾/6/神龍/第1弾"). O número
+      // da PARTE não conta: "Part 1 Shenron #6" no eBay é a carta 6 (2026-12-08).
+      const antes = new RegExp("(?<![0-9A-Z.])(?<!(?:PART|VOL|VOLUME|SERIES|パート)\\s*\\.?\\s*)(\\d{1,3})\\s*[:./、]?\\s*(?:" + nomeRe + ")", "g");
       const depois = new RegExp("(?:" + nomeRe + ")\\s*/?\\s*(\\d{1,3})(?![0-9])", "g");
       // Todos os números de carta do título (já normalizado), sem repetir.
       S.nums = (t) => {
@@ -101,8 +103,11 @@
       // Outro produto, outra linha ou outro 弾 no título.
       S.outroSet = (t, c) => {
         const carddass = /カードダス|CARDDASS/.test(t);
-        if (/スーパーバトル|SUPER ?BATTLE|ビジュアルアドベンチャー|VISUAL ?ADVENTURE|バーコード|BAR ?CODE|特別弾|(?<![A-Z])GT(?![A-Z])|PP ?カード|P\.P\.? ?カード|PP ?CARD|ミニカード|MINI ?CARD|ハーフ|ジャンボ|JUMBO|シール|STICKER|森永|MORINAGA|ウエハース|WAFER|ナガサキヤ|旅カード|エポック|EPOCH|ヒーローズ|HEROES|フュージョンワールド|FUSION ?WORLD|カードゲーム|CARD ?GAME|データカードダス|DATA ?CARDDASS|ICカードダス|IC ?CARDDASS|爆裂|ブースター|BOOSTER/.test(t)) return true;
+        if (/スーパーバトル|SUPER ?BATTLE|ビジュアルアドベンチャー|VISUAL ?ADVENTURE|バーコード|BAR ?CODE|特別弾|(?<![A-Z])GT(?![A-Z])|PP ?カード|P\.P\.? ?カード|PP ?CARD|ミニカード|MINI ?CARD|ハーフ|ジャンボ|JUMBO|シール|STICKER|森永|MORINAGA|ウエハース|WAFER|ナガサキヤ|旅カード|エポック|EPOCH|ヒーローズ|HEROES|フュージョンワールド|FUSION ?WORLD|カードゲーム|データカードダス|DATA ?CARDDASS|ICカードダス|IC ?CARDDASS|爆裂|ブースター|BOOSTER/.test(t)) return true;
         if (/アマダ|AMADA/.test(t) && !carddass) return true;
+        // "Card Game" em inglês com Carddass do lado é só descrição do vendedor
+        // ("... 初版 Dragon Ball Card Game Carddass", No.2 no Yahoo, 2026-12-08).
+        if (/CARD ?GAME/.test(t) && !carddass) return true;
         const ordem = ordemDo(c);
         for (const m of t.matchAll(/(\d{1,2}|[一二三四五六七八九十]+)\s*弾/g)) if (kanjiNum(m[1]) !== ordem) return true;
         for (const m of t.matchAll(/(?:PART|パート|VOL|SERIES)\s*\.?\s*(\d{1,2})(?![0-9])/g)) if (+m[1] !== ordem) return true;
@@ -133,7 +138,10 @@
         // Ano que não é o do set: reedição (1990, 1995, 2008) ou outro set.
         const anos = [...t.matchAll(/(?<![0-9])(19[89]\d|20[0-2]\d)(?![0-9円])/g)].map((m) => +m[1]);
         if (anos.some((a) => a !== c.ano)) return { b: "x", w: "ano-diferente" };
-        if (/リメイク|REMAKE|復刻|REPRINT|REMIX|リミックス|COMPLETE ?BOX|コンプリート ?ボックス|PREMIUM|プレミアム|30TH|ミニ台紙|ベスト ?セレクション|BEST ?SELECTION|リバイバル|REVIVAL|再販/.test(t)) return { b: "x", w: "reedicao" };
+        // 究極博版 (Ultimate Expo): as Prism do 第1弾 tiradas de novo pro evento,
+        // com "1988" impresso. Outra tiragem com valor próprio, fora do preço
+        // da original (decisão de 2026-12-08; saíram No.2 $934, No.3 $187 e $234).
+        if (/リメイク|REMAKE|復刻|REPRINT|REMIX|リミックス|COMPLETE ?BOX|コンプリート ?ボックス|PREMIUM|プレミアム|30TH|ミニ台紙|ベスト ?セレクション|BEST ?SELECTION|リバイバル|REVIVAL|再販|究極博|ULTIMATE ?EXPO/.test(t)) return { b: "x", w: "reedicao" };
         if (/PROXY|FAKE|REPLICA|オリカ|レプリカ|CUSTOM|複製/.test(t)) return { b: "x", w: "replica" };
         const g = t.match(/(PSA|BGS|CGC|SGC|TAG|ARS|AGS|BECKETT)\s*-?\s*(10|[1-9](?:\.5)?)(?![0-9])/);
         if (g) return { b: "g", g: (g[1] === "BECKETT" ? "BGS" : g[1]) + g[2] };
