@@ -761,6 +761,7 @@
       // Com os nomes de todas as cartas do set, os links do "Mais de" ganham
       // o endereço limpo.
       preparaEnderecos().then(() => {
+        linksLimpos(document);
         const aberta = document.querySelector("#cardPreviewModal.is-page [data-card-id]");
         if (aberta) maisDoSet(cardsById.get(aberta.dataset.cardId), true);
         else if (rotaDeCarta) saiDaPaginaDaCarta();
@@ -1162,6 +1163,17 @@
     if (!enderecoDoSet || location.pathname.indexOf("/games/") !== 0) return null;
     const slug = id && slugsDoSet && slugsDoSet.get(String(id));
     return slug ? `${enderecoDoSet}/${slug}` : enderecoDoSet;
+  }
+  // O link da carta na grade (imagem e nome, ver variantTile) nasce com o
+  // /_id/ da borda, que responde 301. Com o nome da carta no endereço já
+  // conhecido, vai o endereço limpo: a aba do Ctrl+clique abre sem o desvio, e
+  // o robô que lê a grade acha a página de verdade. Roda em cada tile e, de
+  // novo, quando o preparaEnderecos termina (a grade já estava na tela).
+  function linksLimpos(raiz) {
+    raiz.querySelectorAll("a[data-preview-card-id]").forEach((a) => {
+      const caminho = caminhoDaCarta(a.dataset.previewCardId);
+      if (caminho && caminho !== enderecoDoSet) a.setAttribute("href", caminho);
+    });
   }
   // Acha o set no mapa pelo NOME (a chave da borda), conta os nomes das cartas
   // e passa a barra pro endereço limpo: quem entrou por /detail?type=set&… (a
@@ -1913,6 +1925,7 @@
       // pra cá mesmo); na do artista/Pokémon cada carta leva pro set dela.
       const tile = shared.variantTile(card, variant, owned, wishlist, prices, { addMode: true, grouped: agrupaVersoes, compact: gridView === "compact", lists: true, setAtual: detailType === "set" ? detailName : "" });
       marcaOutraLingua(tile);
+      linksLimpos(tile);
       return tile;
     };
     if (gridView === "binder") { pager.render([], tileOf); binderView.render(tiles, tileOf); }

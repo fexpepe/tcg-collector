@@ -7828,6 +7828,12 @@ a.progress-row:hover {
   white-space: nowrap; overflow: hidden;
 }
 .cap-nome { min-width: 3ch; overflow: hidden; text-overflow: ellipsis; }
+/* Na grade o nome é LINK pra carta (2026-12-08: Ctrl+clique abre em outra
+   aba, como a imagem). Sem a cara de link, igual ao set logo abaixo. No dedo
+   fica nos 20px da linha (o overflow do título cortaria o truque de padding
+   do a.cap-set): a imagem, logo acima, é o alvo grande que faz o mesmo. */
+a.cap-nome { color: inherit; text-decoration: none; }
+a.cap-nome:hover { text-decoration: underline; }
 .cap-cod {
   flex: none; max-width: 62%; overflow: hidden; text-overflow: ellipsis;
   color: var(--muted); font-size: 13px; font-weight: 500;

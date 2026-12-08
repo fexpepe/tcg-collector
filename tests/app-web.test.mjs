@@ -550,9 +550,15 @@ test("página da carta no app: o clique vai pelo /detail?…&card=, não pelo /_
   // um 301 que só a borda resolve; no app ele caía na página de erro, e com
   // ponto no id (sv10.5b-172) o Capacitor nem servia HTML (último pedaço com
   // ponto = arquivo).
+  // Desde 2026-12-08 o endereço sai do linkDaCarta, o mesmo do href da grade
+  // (Ctrl+clique) e do compartilhar; o compartilhar pede o PÚBLICO, que sai
+  // pro sleevu.app mesmo no app.
   const s = ler("src/shared.js");
   const f = s.slice(s.indexOf("function irParaPaginaDaCarta"), s.indexOf("function open(cardId"));
-  assert.ok(f.includes("window.SLEEVU_APP && card.set ? `/${detailUrl(\"set\", card.set, \"\", card.game, { card: card.id, setId: card.setId })}`"),
+  assert.ok(f.includes("const url = linkDaCarta(card);"), "o clique usa o link da carta (sem o público)");
+  const l = s.slice(s.indexOf("function linkDaCarta"), s.indexOf("function unique("));
+  assert.ok(l.includes("!publico && window.SLEEVU_APP && card.set ? `/${detailUrl(\"set\", card.set, \"\", card.game, { card: card.id, setId: card.setId })}`"),
     "no app a página da carta vai pelo /detail?…&card=");
-  assert.ok(f.includes("/_id/"), "no site segue o link da borda");
+  assert.ok(l.includes("/_id/"), "no site segue o link da borda");
+  assert.ok(s.includes("linkDaCarta(activeCard, true)"), "o compartilhar manda o link público, não o do app");
 });

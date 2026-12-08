@@ -6893,15 +6893,7 @@
     function irParaPaginaDaCarta(card, variant, opts) {
       try { if (window.matchMedia("(max-width: 720px)").matches) return false; } catch (e) { return false; }
       if (abrePagina && abrePagina(card.id, variant)) return true;
-      const urlDoSet = (window.SLEEVU || {}).urlDoSet;
-      const base = card.set && urlDoSet && urlDoSet(card.game || currentGame(), card.setId);
-      // No APP (Capacitor, celular deitado ou tablet passam de 720px) vai pelo
-      // /detail?…&card=: o /_id/ é um 301 que só a borda resolve, o id com
-      // ponto no fim do caminho (sv10.5b-172) o Capacitor serve como ARQUIVO —
-      // 404 antes da ponte rodar — e o cardShareUrl sairia pro sleevu.app. O
-      // detail.js abre a carta como página e troca a barra pro endereço limpo.
-      const url = window.SLEEVU_APP && card.set ? `/${detailUrl("set", card.set, "", card.game, { card: card.id, setId: card.setId })}`
-        : base ? `${base}/_id/${encodeURIComponent(card.id)}?setName=${encodeURIComponent(card.set)}` : cardShareUrl(card);
+      const url = linkDaCarta(card);
       if (!url || url === location.href) return false;
       // Link que chegou com ?card= (openFromUrl): troca, pra o voltar não
       // cair de novo nele.
@@ -7404,11 +7396,9 @@
       // do set inteiro), então manda o id e a borda redireciona
       // (functions/games/, rota _id). Sem o endereço do set, o link do app.
       // ?setName= e não ?set=, que o robots.txt barra (sem prévia no X).
-      const urlDoSet = (window.SLEEVU || {}).urlDoSet;
-      const base = activeCard.set && urlDoSet && urlDoSet(activeCard.game || currentGame(), activeCard.setId);
-      const url = base
-        ? `${window.SLEEVU.origem}${base}/_id/${encodeURIComponent(activeCard.id)}?setName=${encodeURIComponent(activeCard.set)}`
-        : cardShareUrl(activeCard);
+      // Público mesmo no app: o link sai pro sleevu.app (ver linkDaCarta).
+      let url = linkDaCarta(activeCard, true);
+      if (url[0] === "/") url = window.SLEEVU.origem + url;
       if (navigator.share) {
         navigator.share({ title: label, text, url }).catch(() => {});
         return;
@@ -8291,7 +8281,13 @@
     // gestão àquela versão só (o `only` do variantQuantityRows) — e a graça do
     // tile agrupado é justamente ver Normal E Foil lado a lado ao abrir.
     const previewVariantAttr = grouped ? "" : ` data-preview-variant="${escapeAttribute(variant)}"`;
-    const image = `<button class="image-open" data-preview-card-id="${escapeAttribute(card.id)}"${previewVariantAttr} aria-label="${escapeAttribute(t("card.zoom", { name: card.name }))}">${imageInner}</button>`;
+    // A imagem e o NOME (na ficha) são LINK de verdade pra página da carta
+    // (2026-12-08): Ctrl/⌘+clique, o botão do meio e o menu "abrir em nova aba"
+    // abrem a carta em outra aba sem sair da grade. O clique comum segue
+    // abrindo pelo handler da página; a guarda no capsula.js só impede o
+    // navegador de seguir o link junto.
+    const link = ` href="${escapeAttribute(linkDaCarta(card))}" data-preview-card-id="${escapeAttribute(card.id)}"${previewVariantAttr}`;
+    const image = `<a class="image-open"${link} aria-label="${escapeAttribute(t("card.zoom", { name: card.name }))}">${imageInner}</a>`;
     const ownAria = grouped
       ? t("tile.chooseVersion")
       : addMode
@@ -8407,7 +8403,7 @@
     article.innerHTML = semEspacos(`
       <div class="card-image">${image}</div>
       <div class="tile-info">
-        ${cap.ficha(card, { variant, tipo: variantLabel, grupo: grouped && rotulos.join(" · "), jogo, setAtual: opts && opts.setAtual })}
+        ${cap.ficha(card, { variant, tipo: variantLabel, grupo: grouped && rotulos.join(" · "), jogo, setAtual: opts && opts.setAtual, link })}
         ${cap.base(tilePriceHtml(card, variant, prices), actionsHtml)}
       </div>
     `);
@@ -10140,6 +10136,21 @@
     if (!card || !card.set) return location.href; // carta sem set: nada melhor a oferecer
     const rel = detailUrl("set", card.set, "", card.game, { card: card.id, setId: card.setId });
     try { return new URL(`/${rel}`, window.SLEEVU.origem).href; } catch (e) { return location.href; }
+  }
+
+  // O LINK da carta, pra quem vai sair da tela: o href da grade (Ctrl+clique e
+  // "abrir em nova aba", 2026-12-08), o clique no desktop e o compartilhar.
+  // /games/<jogo>/_id/<id>?setName=: o nome da carta no endereço sai do set
+  // inteiro, que a grade nem sempre tem, então vai o id e a borda responde 301
+  // pra página dela (functions/games/, rota _id). No APP (sem `publico`) vai
+  // pelo /detail?…&card=: o /_id/ só a borda resolve, e o id com ponto no fim
+  // do caminho (sv10.5b-172) o Capacitor serve como ARQUIVO — 404 antes da
+  // ponte rodar. O detail.js abre a carta e troca a barra pro endereço limpo.
+  function linkDaCarta(card, publico) {
+    const u = (window.SLEEVU || {}).urlDoSet;
+    const base = card.set && u && u(card.game || currentGame(), card.setId);
+    return !publico && window.SLEEVU_APP && card.set ? `/${detailUrl("set", card.set, "", card.game, { card: card.id, setId: card.setId })}`
+      : base ? `${base}/_id/${encodeURIComponent(card.id)}?setName=${encodeURIComponent(card.set)}` : cardShareUrl(card);
   }
 
   function unique(values) {

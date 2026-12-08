@@ -426,10 +426,15 @@
       // linha pode quebrar — sem ele a PRIMEIRA extra nunca desce (ver CSS).
       etqs.push(`<span class="cap-extras">${limpo.extras.map((x, i) => `\u200B<span class="cap-etq cap-extra" title="${escapeAttribute(x)}"><span class="cap-mais" style="z-index:${n - i}" title="${escapeAttribute(limpo.extras.slice(i).join(" · "))}" aria-hidden="true">+${n - i}</span>${escapeHtml(x)}</span>`).join("")}</span>`);
     }
+    // o.link (a grade do variantTile, 2026-12-08): os atributos do link da
+    // imagem (href e data-preview-*), e o NOME vira o mesmo link — clicar abre
+    // a carta, Ctrl+clique abre em outra aba. Fora do Tab (tabindex -1): a
+    // imagem já leva lá, e duas paradas iguais por carta só alongam o teclado.
+    const tag = o.link ? "a" : "span";
     return `<p class="cap-etqs">${etqs.join("")}</p>`
       // O espaço entre nome e código é pro texto copiado e pro leitor de
       // tela ("Nome (código)"); no layout, quem separa é o gap do flex.
-      + `<h3 class="cap-titulo" title="${escapeAttribute(completo)}"><span class="cap-nome">${escapeHtml(limpo.nome)}</span>${cod ? ` <span class="cap-cod">(${escapeHtml(cod)})</span>` : ""}</h3>`
+      + `<h3 class="cap-titulo" title="${escapeAttribute(completo)}"><${tag} class="cap-nome"${o.link ? `${o.link} tabindex="-1"` : ""}>${escapeHtml(limpo.nome)}</${tag}>${cod ? ` <span class="cap-cod">(${escapeHtml(cod)})</span>` : ""}</h3>`
       + `<p class="cap-origem">${"language" in card ? shared.cardFlag(card.language) : ""}${setLink(card, o)}${o.jogo && card.game ? shared.gameTagHtml(card.game, "tile-game") : ""}</p>`;
   }
 
@@ -450,6 +455,21 @@
     cod.textContent = `(${codigo(card)})`;
     cod.parentNode.title = `${cod.parentNode.firstChild.textContent} ${cod.textContent}`;
   }
+
+  // A carta da grade é LINK (imagem e nome, 2026-12-08: o Fernando queria abrir
+  // dez cartas de um set em abas, com Ctrl+clique, sem sair dele). O clique
+  // COMUM segue como era: o handler da grade abre a carta (página no desktop,
+  // camada no celular) e aqui só se impede o navegador de seguir o link junto.
+  // Com Ctrl/⌘/Shift o navegador abre a aba e a grade nem fica sabendo. O
+  // botão do meio dispara auxclick, não click: já abre a aba sozinho. Fase de
+  // CAPTURA no document: roda antes dos handlers das grades, que escutam na
+  // subida. Mora aqui, não no shared.js: toda página com variantTile carrega
+  // este arquivo, e o núcleo está no teto do check-size.
+  document.addEventListener("click", (e) => {
+    if (!(e.target.closest && e.target.closest("a[data-preview-card-id]"))) return;
+    if (e.ctrlKey || e.metaKey || e.shiftKey) e.stopPropagation();
+    else e.preventDefault();
+  }, true);
 
   window.TCGCapsula = {
     nomeLimpo, codigo, titulo, raridade, faixa, torneio, colunaRaridade, setLink, ficha, etiquetasDaPagina, base, atualizaCodigo,
