@@ -44,21 +44,32 @@
   // navegador), a página de busca carrega de novo e a extensão volta sozinha
   // (antes alguém tinha de colar o coletor de novo). Num iframe a verificação
   // não termina, por isso a busca fica na página mesmo.
+  // A espia guarda também o corpo do pedido (as datas que a página mandou de
+  // verdade) e o texto da resposta (a fatia de data lê as vendas dela, não da
+  // tela: a resposta velha do 130point nem muda a tela).
   const espia130 = () => {
     if (S.espiando) return;
     S.espiando = true;
     const f = window.fetch;
-    window.fetch = function (u) {
+    window.fetch = function (u, init) {
       const p = f.apply(window, arguments);
       if (/\/api\/search\/html/.test(String((u && u.url) || u))) {
-        const marca = (S.api130 = { ok: false, fim: false });
-        p.then((r) => { marca.ok = r.status === 200; marca.fim = true; S.viuApi = true; }, () => { marca.fim = true; });
+        let corpo = null;
+        try { corpo = init && typeof init.body === "string" ? JSON.parse(init.body) : null; } catch (e) { /* corpo que não é JSON */ }
+        const marca = (S.api130 = { ok: false, fim: false, corpo, texto: null });
+        p.then((r) => {
+          marca.ok = r.status === 200;
+          S.viuApi = true;
+          if (!marca.ok) { marca.fim = true; return; }
+          r.clone().text().then((t) => { marca.texto = t; marca.fim = true; }, () => { marca.fim = true; });
+        }, () => { marca.fim = true; });
       }
       return p;
     };
   };
+  const campo130 = () => [...document.querySelectorAll("input")].find((i) => i.offsetParent && /Search by player/.test(i.placeholder || i.getAttribute("aria-label") || ""));
   const busca130 = async (q) => {
-    const inp = [...document.querySelectorAll("input")].find((i) => i.offsetParent && /Search by player/.test(i.placeholder || i.getAttribute("aria-label") || ""));
+    const inp = campo130();
     if (!inp) return null;
     espia130();
     const ids = () => [...document.querySelectorAll("a[data-sold-result]")].map((a) => a.dataset.itemId).join("|");
@@ -143,6 +154,92 @@
     }
   };
 
+  // --- 130point: uma fatia de data do termo (nucleo.js → varreDatas) ---
+  // Devolve { itens: [{ t, preco, cur, ms, id, tipo }], total, enviado } ou
+  // null se bloqueou. É o filtro "Sold date" da própria página (De/Até +
+  // Apply sold date), do jeito que foi medido em 2026-12-08; quem confere se
+  // a resposta é mesmo da fatia é o nucleo.js (velhaFatia), por isso volta
+  // tudo, em qualquer moeda, e as datas que a página mandou (enviado).
+  const tipo130 = (s) => {
+    if (/Best Offer/i.test(s)) return "O";
+    if (/Auction/i.test(s)) { const l = s.match(/Bids:\s*(\d+)/i); return "L" + (l ? l[1] : ""); }
+    return /Fixed Price|Buy It Now/i.test(s) ? "F" : "";
+  };
+  const vendas130 = (raiz) => [...raiz.querySelectorAll("a[data-sold-result]")].map((a) => ({
+    id: (a.dataset.itemId || "").split("|")[1] || a.dataset.itemId || "",
+    t: a.dataset.itemTitle || "",
+    preco: parseFloat(a.dataset.itemPrice),
+    cur: a.dataset.itemCurrency,
+    ms: Date.parse(a.dataset.itemEndtime),
+    tipo: tipo130(a.textContent || ""),
+  }));
+  const total130 = (raiz) => { const e = raiz.querySelector("[data-total-results]"); return e ? +e.getAttribute("data-total-results") : NaN; };
+  // A resposta da /api/search/html é o pedaço de HTML da lista (ou JSON com ele).
+  const doc130 = (texto) => {
+    let html = texto || "";
+    if (/^\s*[{"]/.test(html)) {
+      try { const j = JSON.parse(html); html = typeof j === "string" ? j : j.html || j.data || ""; } catch (e) { /* era HTML mesmo */ }
+    }
+    return new DOMParser().parseFromString(String(html), "text/html");
+  };
+  // Valor num campo controlado pelo React: o setter nativo + os eventos.
+  const poe = (inp, v) => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(inp, v);
+    inp.dispatchEvent(new Event("input", { bubbles: true }));
+    inp.dispatchEvent(new Event("change", { bubbles: true }));
+  };
+  const esperaApi = async (ms) => {
+    for (let k = 0; k < ms / 500 && !(S.api130 && S.api130.fim); k++) await S.sleep(500);
+    return S.api130 && S.api130.fim ? S.api130 : null;
+  };
+  const fatia130 = async (q, min, max) => {
+    const inp = campo130();
+    const datas = [...document.querySelectorAll('input[type="date"]')].filter((i) => i.offsetParent);
+    const aplica = [...document.querySelectorAll("button")].find((b) => /Apply sold date/i.test(b.getAttribute("aria-label") || ""));
+    if (!inp || datas.length < 2 || !aplica) return null;
+    espia130();
+    poe(datas[0], min);
+    poe(datas[1], max);
+    let api = null;
+    // A caixa de busca com outra coisa (a busca por carta passou antes):
+    // pesquisa o termo, já com as datas nos campos. Se a página mandar sem
+    // elas, espera o ritmo de uma busca (35–45 s) antes do Apply.
+    if (inp.value !== q) {
+      S.api130 = null;
+      poe(inp, q);
+      const form = inp.closest("form");
+      if (form) form.requestSubmit ? form.requestSubmit() : form.submit();
+      else inp.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", code: "Enter", keyCode: 13, bubbles: true }));
+      api = await esperaApi(30000);
+      if (!api || !api.ok) return null;
+      if (!api.corpo || api.corpo.soldDateMin !== min || api.corpo.soldDateMax !== max) {
+        api = null;
+        await S.sleep(35000 + Math.random() * 10000);
+        poe(datas[0], min);
+        poe(datas[1], max);
+      }
+    }
+    if (!api) {
+      S.api130 = null;
+      aplica.click();
+      api = await esperaApi(30000);
+      // Sem chamada: as datas e o termo já eram esses (a página refez a busca
+      // sozinha depois de recarregar), e a tela já é a resposta. Se não for,
+      // a conferência das datas no nucleo.js pega.
+      if (!api) return datas[0].value === min && datas[1].value === max && inp.value === q ? { itens: vendas130(document), total: total130(document) } : null;
+    }
+    if (!api.ok || (api.corpo && api.corpo.q !== q)) return null;
+    const d = doc130(api.texto);
+    let itens = vendas130(d), total = total130(d);
+    // Resposta num formato que não deu pra ler: a tela, depois de ela mudar.
+    if (!itens.length && !Number.isFinite(total)) {
+      await S.sleep(1500);
+      itens = vendas130(document);
+      total = total130(document);
+    }
+    return { itens, total: Number.isFinite(total) ? total : null, enviado: api.corpo ? { min: api.corpo.soldDateMin, max: api.corpo.soldDateMax } : null };
+  };
+
   // --- Uma página da varredura do termo (nucleo.js → LOJAS.varre e varre) ---
   // Devolve { itens: [{t, usd, ms, id}], total } ou null se bloqueou.
   S.paginas = {
@@ -185,7 +282,20 @@
   // mexemos nela). As outras rodam no /robots.txt, pronto de cara.
   const pronta = () => {
     if (fonte !== "130point") return !!document.body;
-    return !![...document.querySelectorAll("input")].find((i) => i.offsetParent && /Search by player/.test(i.placeholder || i.getAttribute("aria-label") || ""));
+    return !!campo130();
+  };
+
+  // O 130point parado em alguma coisa que é de uma pessoa resolver: a
+  // verificação do Cloudflare (no lugar da página de busca) ou o aviso de
+  // termos novos (em cima dela). Só LÊ a página: título, texto e se o diálogo
+  // está visível. O script /cdn-cgi/challenge-platform/ não serve de sinal: o
+  // Cloudflare põe ele também na página normal.
+  const desafio = () => {
+    if (fonte !== "130point" || !document.body) return false;
+    if (!pronta() && (/Just a moment|Um momento|Un momento|Attention Required/i.test(document.title) || document.querySelector("#challenge-form, #challenge-stage, #challenge-running"))) return "cloudflare";
+    const visivel = (e) => e.getClientRects().length > 0;
+    if ([...document.querySelectorAll('[role="dialog"], [role="alertdialog"], dialog[open]')].some((d) => visivel(d) && /terms/i.test(d.textContent) && /agree/i.test(d.textContent))) return "termos";
+    return false;
   };
 
   // O canal com o loja.js: a primeira mensagem traz a porta; dali em
@@ -204,6 +314,8 @@
         // arquivo só lê o DOM.
         if (op === "ola") r = { fonte };
         else if (op === "pronta") r = pronta();
+        else if (op === "desafio") r = desafio();
+        else if (op === "fatia") r = await fatia130(a.q, a.min, a.max);
         else if (op === "trava") r = await trava();
         else if (op === "dorme") { if (S.w === undefined) await S.preparaWorker(); await S.sleep(a.ms); r = !!S.w; }
         else if (op === "busca") r = await S.buscas[fonte](a.q, a.jpy);

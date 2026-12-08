@@ -40,11 +40,14 @@ async function liga(fontes, sim) {
   const { lista } = await ST.get("lista");
   if (sim && !lista) return msg("escolha a lista de cartas primeiro", true);
   const refazZeros = $("refaz").checked;
+  // 130point: varredura do termo em fatias de data, a não ser que a opção
+  // peça a busca carta por carta (só ela alcança antes de jan/2026).
+  const porCarta = $("porCarta").checked;
   for (const f of fontes) {
     if (sim) {
       const ok = await chrome.runtime.sendMessage({ op: "abre", fonte: f });
       if (!ok) { msg("não consegui abrir a aba do " + N.LOJAS[f].nome, true); continue; }
-      await ST.set({ ["quer:" + f]: { rodar: true, refazZeros, desde: Date.now() } });
+      await ST.set({ ["quer:" + f]: { rodar: true, refazZeros, porCarta: !!(N.LOJAS[f].datas && porCarta), desde: Date.now() } });
     } else {
       await ST.set({ ["quer:" + f]: { rodar: false } });
     }
@@ -61,6 +64,7 @@ async function pinta() {
     : "o .json que o lista.mjs gera";
   if (!$("pasta").value && lista) $("pasta").value = limpaNome(lista.nome);
   $("refaz").checked = !!(t.opcoes && t.opcoes.refazZeros);
+  $("porCarta").checked = !!(t.opcoes && t.opcoes.porCarta);
   let algum = false;
   for (const f of FONTES) {
     const q = t["quer:" + f] || {}, e = t["estado:" + f] || {};
@@ -68,10 +72,12 @@ async function pinta() {
     const daLista = !!(lista && e.coleta === lista.id);
     const total = lista ? lista.cartas.length : 0, feitas = daLista ? e.feitas || 0 : 0;
     // Loja que varre o termo (Yahoo): as cartas só ficam prontas no fim, então
-    // a barra mostra as páginas enquanto a varredura anda.
+    // a barra mostra as páginas enquanto a varredura anda. No 130point por
+    // fatias, os dias já cobertos da janela que o filtro alcança.
     const varrendo = daLista && e.paginas && feitas < total;
-    li.querySelector(".barra span").style.width = varrendo ? (100 * e.pagina) / e.paginas + "%" : total ? (100 * feitas) / total + "%" : "0";
-    li.querySelector(".conta").textContent = varrendo ? "pág. " + e.pagina + "/" + e.paginas : total ? feitas + "/" + total : "";
+    const fatiando = daLista && e.diasAlvo;
+    li.querySelector(".barra span").style.width = fatiando ? Math.min(100, (100 * e.dias) / e.diasAlvo) + "%" : varrendo ? (100 * e.pagina) / e.paginas + "%" : total ? (100 * feitas) / total + "%" : "0";
+    li.querySelector(".conta").textContent = fatiando ? e.dias + "/" + e.diasAlvo + " dias" : varrendo ? "pág. " + e.pagina + "/" + e.paginas : total ? feitas + "/" + total : "";
     const partes = [];
     if (q.rodar) partes.push(e.texto || "abrindo");
     else if (daLista && (e.fase === "fim" || e.fase === "erro")) partes.push(e.texto);
@@ -94,7 +100,9 @@ async function pinta() {
 
 $("iniciarTodas").addEventListener("click", () => liga(FONTES, true));
 $("pausarTodas").addEventListener("click", () => liga(FONTES, false));
-$("refaz").addEventListener("change", () => ST.set({ opcoes: { refazZeros: $("refaz").checked } }));
+const opcoes = () => ST.set({ opcoes: { refazZeros: $("refaz").checked, porCarta: $("porCarta").checked } });
+$("refaz").addEventListener("change", opcoes);
+$("porCarta").addEventListener("change", opcoes);
 
 // --- A lista ---
 $("arquivo").addEventListener("change", async () => {

@@ -47,8 +47,15 @@ async function abre(fonte, { foco = false, recarrega = false } = {}) {
 // Enquanto alguma loja roda, o computador não dorme (a tela pode apagar).
 // O ícone mostra quantas lojas rodam, ou "!" se uma espera alguém (a
 // verificação do Cloudflare pedindo clique) ou parou com erro.
+// Recarregar não pode virar laço (2026-12-08: a verificação do Cloudflare
+// presa com a janela atrás de outra; cada recarga só trazia a verificação de
+// novo). A vigia recarrega uma vez por sumiço de sinal: só recarrega de novo
+// depois que a aba deu sinal desde a última recarga. Em "desafio" (a aba
+// esperando uma pessoa) ela nunca recarrega; só reabre a aba se ela fechou.
+const kRecarga = (f) => "recarga:" + f;
 async function atualiza({ vigiar = false } = {}) {
   const t = await ST.get(FONTES.flatMap((f) => ["quer:" + f, "estado:" + f]));
+  const r = await chrome.storage.session.get(FONTES.map(kRecarga));
   let rodando = 0, alerta = false;
   for (const f of FONTES) {
     const q = t["quer:" + f] || {}, e = t["estado:" + f] || {};
@@ -57,10 +64,17 @@ async function atualiza({ vigiar = false } = {}) {
     rodando++;
     const sinal = Math.max(e.vivo || 0, q.desde || 0);
     if (e.fase === "esperando" && Date.now() - (e.faseDesde || sinal) > 3 * 60000) alerta = true;
+    if (e.fase === "desafio") alerta = true;
     // Sem sinal há 5 min: a aba fechou, saiu do endereço, congelou ou o laço
     // morreu. O laço manda sinal a cada minuto, até nas pausas de 10 min.
     if (vigiar && Date.now() - sinal > 5 * 60000) {
-      try { await abre(f, { recarrega: true }); } catch (x) { /* tenta na próxima volta */ }
+      const ultima = r[kRecarga(f)] || 0;
+      const pode = e.fase !== "desafio" && (!ultima || sinal > ultima);
+      if (!pode) alerta = true;
+      try {
+        if (pode) await chrome.storage.session.set({ [kRecarga(f)]: Date.now() });
+        await abre(f, { recarrega: pode });
+      } catch (x) { /* tenta na próxima volta */ }
     }
   }
   if (rodando) chrome.power.requestKeepAwake("system");
