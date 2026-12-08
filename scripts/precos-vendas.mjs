@@ -13,9 +13,11 @@
 //
 // Uso:
 //   node scripts/precos-vendas.mjs data/vintage/precos-vendas/opcd-first-stage-2026-12-03 --prefixo opcd-
+//   node scripts/precos-vendas.mjs data/vintage/precos-vendas/dbc-h01-2026-12-08 --prefixo dbc-h01-
 // --prefixo: o que vem antes do número da carta no id do catálogo (opcd-C01).
 //
-// Roda à mão, uma vez por coleta; o build só LÊ o JSON (sync-onepiece-vintage).
+// Roda à mão, uma vez por coleta; o build só LÊ o JSON (sync-onepiece-vintage
+// pro Hyper Battle; sync-dbc-carddass pro Dragon Ball Carddass, desde 2026-12-08).
 // O data/vintage/ não vai pro ar (o deploy apaga a pasta), então coletas e
 // resultado ficam versionados sem pesar no teto de arquivos do Pages.
 import { readFile, writeFile } from "node:fs/promises";

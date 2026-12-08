@@ -1,0 +1,156 @@
+// Perfis de set do coletor de vendas (2026-12-08). O nucleo.js nasceu pro
+// One Piece Carddass Hyper Battle: número com letra (C04, S75, FP31), termo
+// ハイパーバトル e o classificador dos Stages/Grand Box. Outro jogo vintage
+// tem outro jeito de escrever o título; em vez de encher o nucleo.js de
+// "se for tal jogo", cada jogo ganha um PERFIL aqui, e a lista do
+// scripts/precos-vendas/lista.mjs diz qual usar ({ perfil: "dbc", ... }).
+// Lista sem perfil (Hyper Battle) segue exatamente como antes.
+//
+// Um perfil tem:
+//   numero              regex do número impresso (o leLista confere a lista)
+//   consulta(fonte, c)  a busca de UMA carta no 130point e no Mercari
+//   termo(fonte, cards) o termo da varredura do Yahoo (LOJAS.varre)
+//   ajusta(S)           troca o que precisar da coleta (criaColeta): o
+//                       classificador, o achador de números etc.
+//
+// Script clássico, carregado DEPOIS do nucleo.js (manifest, popup.html e os
+// testes), pelo mesmo motivo do nucleo.js: content script não carrega módulo.
+(function (raiz) {
+  "use strict";
+  const N = raiz.SLVNucleo;
+  if (!N || !N.PERFIS) return;
+
+  // --- Dragon Ball Carddass 本弾 (Bandai, 1988–1997): jogo dbc ---
+  // Medido em 2026-12-08 no 第1弾 (dbc-h01, 1988), com as notas na pasta da
+  // sessão "COLETOR PREÇOS" (dbc-h01-medicao.md):
+  //   - O número vem de mil jeitos: "No.2", "No2", "NO.1", "⑤" (o NFKC vira
+  //     "5"), "36番", ou solto junto do nome ("39 ランチ", "ランチ 30",
+  //     "4ピッコロ大魔王"). Número solto só vale colado no nome de uma carta da
+  //     lista: senão "1弾", "24枚" e "42種" virariam carta.
+  //   - O número sozinho NÃO diz o set: o 第17弾 (1993), o 第26弾 (1996, GT) e
+  //     o 特別弾 (1997) recomeçam do 1, e o 孫悟空 repete até o nome no mesmo
+  //     número. Super Battle, Visual Adventure e Barcode Wars também começam
+  //     do 1. E o próprio 第1弾 foi reeditado: 1990 (リメイク90), 1995,
+  //     2008 (Complete Box), REMIX, Premium set, 30th (ミニ台紙). As Prism
+  //     ainda têm o 究極博版, com "1988" impresso: sai pelo nome.
+  //   - O que separa o original de tudo isso é o ANO impresso, que o anúncio
+  //     quase sempre põe no título ("1988年製 初版"). Por isso a busca de
+  //     toda loja leva o ano do set, e título com OUTRO ano é descartado.
+  //     Título sem ano nenhum só fica se disser o 弾 ou o nome da carta (no
+  //     Mercari a busca casa também na descrição, então o ano está lá).
+  //   - Spam de busca no fim do título ("★検索★ カードダス PPカード",
+  //     "(検索用:1988年 …)") sai antes de classificar.
+  const KANJI = { 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 };
+  // "一" → 1, "十二" → 12, "二十一" → 21: o que aparece em "第N弾".
+  const kanjiNum = (s) => {
+    if (/^\d+$/.test(s)) return +s;
+    const i = s.indexOf("十");
+    if (i < 0) return s.length === 1 && KANJI[s] ? KANJI[s] : NaN;
+    const dez = i === 0 ? 1 : KANJI[s.slice(0, i)];
+    const un = i + 1 < s.length ? KANJI[s.slice(i + 1)] : 0;
+    return dez && un !== undefined ? dez * 10 + un : NaN;
+  };
+  const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  // Ordem do 弾 pela etiqueta do set (h01 → 1, h17 → 17).
+  const ordemDo = (c) => +String(c.s || "").replace(/\D/g, "") || 0;
+
+  N.PERFIS.dbc = {
+    numero: /^\d{1,3}$/,
+    // Uma busca por NOME + ano (o Mercari devolve 120 por página, ordem do
+    // anúncio: "ドラゴンボール カードダス 1988 ヤムチャ" cobre o ano inteiro,
+    // e o termo sem nome cobre só ~8 semanas). Cartas com o mesmo nome
+    // (seis 孫悟空 no 第1弾) dividem a busca: o laço reaproveita.
+    consulta(fonte, c) {
+      if (fonte === "mercari") return "ドラゴンボール カードダス " + c.ano + " " + (c.jp || "No." + c.n);
+      return "dragon ball carddass " + c.ano;
+    },
+    // Yahoo: varre o termo com o ano (第1弾: 392 vendas em 180 dias, 4
+    // páginas). O "本弾" no lugar do ano daria o 本弾 inteiro (5.185, 52
+    // páginas) e perderia o título que não escreve "本弾".
+    termo(fonte, cards) {
+      const anos = {};
+      for (const c of cards) anos[c.ano] = (anos[c.ano] || 0) + 1;
+      const ano = Object.keys(anos).sort((a, b) => anos[b] - anos[a])[0];
+      return "ドラゴンボール カードダス " + ano;
+    },
+    ajusta(S) {
+      // NFKC + maiúsculas, sem o spam de busca do fim do título.
+      S.N = (s) => (s || "").normalize("NFKC").toUpperCase().replace(/[\s(（【\[★☆]*検索.*$/, "");
+      S.pad = (n) => String(+n);
+      // Nome em inglês só como palavra inteira ("NAM" não é o "NAMEK"); o
+      // japonês não tem espaço entre as palavras, vale como está.
+      const reNome = (jp, en) => [jp && esc(S.N(jp)), en && "(?<![A-Z])" + esc(S.N(en)) + "(?![A-Z])"].filter(Boolean);
+      const nomes = [...new Set(S.cards.flatMap((c) => reNome(c.jp, c.en)))].sort((a, b) => b.length - a.length);
+      const nomeRe = nomes.length ? nomes.join("|") : "(?!)";
+      S.temNome = (t, c) => reNome(c.jp, c.en).some((r) => new RegExp(r).test(t));
+      // Número solto ANTES do nome: sem dígito, letra ou ponto colado na
+      // frente ("ARS9 孫悟空" é a nota, "NO.6" já foi pego acima). A barra é
+      // o separador de um vendedor do Yahoo ("本弾/6/神龍/第1弾"). O número
+      // da PARTE não conta: "Part 1 Shenron #6" no eBay é a carta 6 (2026-12-08).
+      const antes = new RegExp("(?<![0-9A-Z.])(?<!(?:PART|VOL|VOLUME|SERIES|パート)\\s*\\.?\\s*)(\\d{1,3})\\s*[:./、]?\\s*(?:" + nomeRe + ")", "g");
+      const depois = new RegExp("(?:" + nomeRe + ")\\s*/?\\s*(\\d{1,3})(?![0-9])", "g");
+      // Todos os números de carta do título (já normalizado), sem repetir.
+      S.nums = (t) => {
+        const out = [];
+        for (const m of t.matchAll(/(?<![A-Z])(?:NO|#)\s*\.?\s*(\d{1,3}(?:\s*[.,、・&/]\s*\d{1,3})*)(?![0-9])/g)) out.push(...m[1].split(/\s*[.,、・&/]\s*/));
+        for (const m of t.matchAll(/(?<![0-9])(\d{1,3})\s*番/g)) out.push(m[1]);
+        for (const m of t.matchAll(antes)) out.push(m[1]);
+        for (const m of t.matchAll(depois)) out.push(m[1]);
+        return [...new Set(out.map((x) => String(+x)))];
+      };
+      S.alvo = (n) => ({ test: (t) => S.nums(t).includes(S.pad(n)) });
+
+      // Outro produto, outra linha ou outro 弾 no título.
+      S.outroSet = (t, c) => {
+        const carddass = /カードダス|CARDDASS/.test(t);
+        if (/スーパーバトル|SUPER ?BATTLE|ビジュアルアドベンチャー|VISUAL ?ADVENTURE|バーコード|BAR ?CODE|特別弾|(?<![A-Z])GT(?![A-Z])|PP ?カード|P\.P\.? ?カード|PP ?CARD|ミニカード|MINI ?CARD|ハーフ|ジャンボ|JUMBO|シール|STICKER|森永|MORINAGA|ウエハース|WAFER|ナガサキヤ|旅カード|エポック|EPOCH|ヒーローズ|HEROES|フュージョンワールド|FUSION ?WORLD|カードゲーム|データカードダス|DATA ?CARDDASS|ICカードダス|IC ?CARDDASS|爆裂|ブースター|BOOSTER/.test(t)) return true;
+        if (/アマダ|AMADA/.test(t) && !carddass) return true;
+        // "Card Game" em inglês com Carddass do lado é só descrição do vendedor
+        // ("... 初版 Dragon Ball Card Game Carddass", No.2 no Yahoo, 2026-12-08).
+        if (/CARD ?GAME/.test(t) && !carddass) return true;
+        const ordem = ordemDo(c);
+        for (const m of t.matchAll(/(\d{1,2}|[一二三四五六七八九十]+)\s*弾/g)) if (kanjiNum(m[1]) !== ordem) return true;
+        for (const m of t.matchAll(/(?:PART|パート|VOL|SERIES)\s*\.?\s*(\d{1,2})(?![0-9])/g)) if (+m[1] !== ordem) return true;
+        return false;
+      };
+
+      S.classifica = (titulo, c) => {
+        const t = S.N(titulo);
+        const ns = S.nums(t);
+        if (!ns.includes(S.pad(c.n))) return { b: "x", w: "sem-numero" };
+        const nome = S.temNome(t, c);
+        const anoNoTitulo = c.ano && new RegExp("(?<![0-9])" + c.ano + "(?![0-9円])").test(t);
+        // Sem "Dragon Ball" no título, vale o nome da carta junto de
+        // "Carddass" ou do ano: "1988 初版 カードダス No.2 孫悟空",
+        // "1988年製 当時もの！No.41 カリン様（エラーカード）" (Mercari).
+        if (!/DRAGON ?BALL|ドラゴンボール|(?<![A-Z])DBZ?(?![A-Z])/.test(t) && !((/カードダス|CARDDASS/.test(t) || anoNoTitulo) && nome)) return { b: "x", w: "outro-jogo" };
+        if (ns.length > 1) return { b: "x", w: "varios-numeros" };
+        // Ano, o 弾 do set ou o nome da carta: sem nenhum dos três, o
+        // anúncio pode ser de qualquer set que repete o número.
+        const ordem = ordemDo(c);
+        const doSet = [...t.matchAll(/(\d{1,2}|[一二三四五六七八九十]+)\s*弾|初弾|(?:PART|パート|VOL|SERIES)\s*\.?\s*(\d{1,2})(?![0-9])/g)]
+          .some((m) => (m[0] === "初弾" ? 1 : kanjiNum(m[1] || m[2])) === ordem);
+        if (!anoNoTitulo && !doSet && !nome) return { b: "x", w: "sem-contexto" };
+        const q = t.match(/(?<![A-Z0-9])(\d+)\s*-?\s*(枚|点|CARDS?\b|PCS\b)/);
+        if (/\bLOTS?\b|SET OF|COMPLETE SET|FULL SET|BUNDLE|まとめ|セット|コンプ|全\s*\d*\s*種/.test(t) || (q && +q[1] >= 2 && +q[1] < 1900)
+          || /(?:NO|#)\s*\.?\s*\d{1,3}\s*[〜~-]\s*(?:NO\s*\.?\s*)?\d{1,3}/.test(t)) return { b: "x", w: "lote" };
+        if (S.outroSet(t, c)) return { b: "x", w: "outro-set" };
+        // Ano que não é o do set: reedição (1990, 1995, 2008) ou outro set.
+        const anos = [...t.matchAll(/(?<![0-9])(19[89]\d|20[0-2]\d)(?![0-9円])/g)].map((m) => +m[1]);
+        if (anos.some((a) => a !== c.ano)) return { b: "x", w: "ano-diferente" };
+        // 究極博版 (Ultimate Expo): as Prism do 第1弾 tiradas de novo pro evento,
+        // com "1988" impresso. Outra tiragem com valor próprio, fora do preço
+        // da original (decisão de 2026-12-08; saíram No.2 $934, No.3 $187 e $234).
+        if (/リメイク|REMAKE|復刻|REPRINT|REMIX|リミックス|COMPLETE ?BOX|コンプリート ?ボックス|PREMIUM|プレミアム|30TH|ミニ台紙|ベスト ?セレクション|BEST ?SELECTION|リバイバル|REVIVAL|再販|究極博|ULTIMATE ?EXPO/.test(t)) return { b: "x", w: "reedicao" };
+        if (/PROXY|FAKE|REPLICA|オリカ|レプリカ|CUSTOM|複製/.test(t)) return { b: "x", w: "replica" };
+        const g = t.match(/(PSA|BGS|CGC|SGC|TAG|ARS|AGS|BECKETT)\s*-?\s*(10|[1-9](?:\.5)?)(?![0-9])/);
+        if (g) return { b: "g", g: (g[1] === "BECKETT" ? "BGS" : g[1]) + g[2] };
+        if (/PSA|BGS|CGC|SGC|ARS|鑑定|GRADED|SLAB/.test(t)) return { b: "x", w: "graduada-sem-nota" };
+        // "折れ・白欠けなし" é o contrário de dano.
+        if (/ジャンク|傷あり|キズあり|打痕|DAMAGED|\bPOOR\b|HEAVILY|\bHP\b|CREASE|折れ(?!.{0,6}なし)/.test(t)) return { b: "x", w: "danificada" };
+        if (/ERROR|ERRATA|MISPRINT|エラー|誤植|ミスプリ/.test(t)) return { b: "e" };
+        return { b: "r" };
+      };
+    },
+  };
+})(typeof globalThis !== "undefined" ? globalThis : this);

@@ -50,11 +50,18 @@
 // + nome no 80storage; mesmo id da carta na fonte no dbzcollection): correção
 // de BP na fonte não troca id, e carta que some da fonte fica.
 //
+// Preço (2026-12-08): o dbc não tem preço em API nenhuma. Carta com COLETA
+// de vendas reais (data/vintage/precos-vendas.json, feito à mão por
+// scripts/precos-vendas.mjs; a régua está em scripts/lib/precos-vendas.mjs)
+// ganha o preço de referência, o meio entre EUA e Japão, igual ao One Piece
+// Carddass Hyper Battle. Começou no 第1弾 (dbc-h01).
+//
 //   node scripts/sync-dbc-carddass.mjs             # fetch (se der) + build
 //   node scripts/sync-dbc-carddass.mjs --no-fetch  # só build do snapshot
 import { readFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { readGlobalVar, readSnapshot, writeSnapshot, snapshotCardCount, writeGameCatalog, decodeEntities, sleep } from "./lib/sync-common.mjs";
+import { aplicaPrecosVendas, lePrecosVendas } from "./lib/precos-vendas.mjs";
 
 const ROOT = new URL("../", import.meta.url);
 const SNAP = new URL("data/vintage/dbc-carddass.json", ROOT);
@@ -547,6 +554,7 @@ export function jogoDaCarta(c) {
 
 async function build(snapshot, dz) {
   const line = cartasDoJogo(snapshot, dz);
+  const vendas = await lePrecosVendas();
   for (const jogo of Object.values(JOGO_DA_SERIE)) {
     const outDir = new URL(`data/${jogo}/`, ROOT);
     const doJogo = line.filter((c) => jogoDaCarta(c) === jogo);
@@ -561,10 +569,16 @@ async function build(snapshot, dz) {
     const kept = existing.filter((c) => c && c.id && !have.has(c.id) && jogoDaCarta(c) === jogo);
     const merged = doJogo.concat(kept);
     const pricing = (await readGlobalVar(new URL("pricing.js", outDir), "TCG_PRICING")) || {};
+    // A única fonte de preço destes jogos é a coleta de vendas: o que veio
+    // dela no build anterior sai e entra de novo, então carta que saiu do
+    // precos-vendas.json não fica com preço velho no pricing.js.
+    for (const id of Object.keys(pricing)) if (pricing[id] && pricing[id].vd) delete pricing[id];
+    aplicaPrecosVendas(pricing, vendas, new Set(merged.map((c) => c.id)));
     await writeGameCatalog(outDir, { cards: merged, pricing, webDir: `data/${jogo}/` });
     const partes = new Set(doJogo.map((c) => c.setId)).size;
     const saiu = existing.filter((c) => c && c.id && jogoDaCarta(c) !== jogo).length;
-    console.log(`  ${jogo}: ${doJogo.length} cartas em ${partes} partes (${named} com nome EN, ${semNome} sem nome, ${semImagem} sem imagem) -> ${merged.length} totais${saiu ? `; ${saiu} mudaram de jogo` : ""}`);
+    const comPreco = Object.values(pricing).filter((p) => p && p.vd).length;
+    console.log(`  ${jogo}: ${doJogo.length} cartas em ${partes} partes (${named} com nome EN, ${semNome} sem nome, ${semImagem} sem imagem) -> ${merged.length} totais${saiu ? `; ${saiu} mudaram de jogo` : ""}${comPreco ? `; ${comPreco} com preço de vendas` : ""}`);
   }
 }
 

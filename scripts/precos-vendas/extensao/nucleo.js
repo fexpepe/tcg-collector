@@ -54,9 +54,17 @@
   // separa uma lista da outra (o papel do SLV_KEY do coletor antigo).
   const chaveCarta = (coleta, fonte, k) => "c:" + coleta + ":" + fonte + ":" + k;
 
+  // Perfis de set (2026-12-08): outro jogo vintage com outro jeito de
+  // escrever número e título (Dragon Ball Carddass: "No.13", "⑬", "13
+  // ヤムチャ") registra o seu em perfis.js, carregado depois deste arquivo.
+  // A lista diz qual usar ({ perfil: "dbc" }); sem perfil é o Hyper Battle,
+  // com tudo daqui igual a antes.
+  const PERFIS = {};
+  const perfil = (nome) => (nome && PERFIS[nome]) || null;
+
   // A lista que o scripts/precos-vendas/lista.mjs gera. Aceita o JSON de
-  // hoje ({ jogo, prefixo, nome, sets, cartas }), a lista pura e o formato
-  // de colar no console (window.SLV_CARDS=[...];), pra lista já gerada.
+  // hoje ({ jogo, prefixo, nome, sets, perfil, cartas }), a lista pura e o
+  // formato de colar no console (window.SLV_CARDS=[...];), pra lista já gerada.
   // Cada carta: [chave, número impresso, nome EN, nome JP, set, ano].
   function leLista(texto) {
     let t = String(texto || "").trim();
@@ -64,12 +72,15 @@
     const v = JSON.parse(t);
     const l = Array.isArray(v) ? { cartas: v } : v || {};
     if (!Array.isArray(l.cartas) || !l.cartas.length) throw new Error("a lista não tem cartas");
+    const P = perfil(l.perfil);
+    if (l.perfil && !P) throw new Error("perfil desconhecido: " + l.perfil);
+    const numero = P ? P.numero : /^[A-Z]+[0-9]+$/;
     for (const c of l.cartas) {
-      if (!Array.isArray(c) || c.length < 6 || !c[0] || !/^[A-Z]+[0-9]+$/.test(String(c[1]))) {
+      if (!Array.isArray(c) || c.length < 6 || !c[0] || !numero.test(String(c[1]))) {
         throw new Error("carta fora do formato [chave, número, nome EN, nome JP, set, ano]: " + JSON.stringify(c));
       }
     }
-    return { jogo: l.jogo || "", prefixo: l.prefixo || "", nome: l.nome || "", sets: l.sets || [], cartas: l.cartas };
+    return { jogo: l.jogo || "", prefixo: l.prefixo || "", nome: l.nome || "", sets: l.sets || [], perfil: l.perfil || "", cartas: l.cartas };
   }
 
   // Id estável da lista (FNV-1a do conteúdo): escolher a MESMA lista de novo
@@ -83,8 +94,9 @@
 
   // As regras de uma lista: cartas, irmãs de número, classificador e
   // exportação. O objeto S e os nomes S.x são os do coletor antigo de
-  // propósito: o miolo abaixo é o mesmo texto, linha por linha.
-  function criaColeta(cartas) {
+  // propósito: o miolo abaixo é o mesmo texto, linha por linha. Com perfil
+  // (perfis.js), o perfil troca no fim o que for dele (S.classifica, S.nums…).
+  function criaColeta(cartas, nomePerfil) {
     const S = {};
     S.cards = cartas.map(([k, n, en, jp, s, ano]) => ({ k, n, en, jp, s, ano }));
     // Mesmo número em duas cartas do MESMO set: o título só serve se disser o
@@ -239,6 +251,8 @@
       return db;
     };
 
+    const P = perfil(nomePerfil);
+    if (P) P.ajusta(S);
     return S;
   }
 
@@ -253,6 +267,9 @@
   //   o.pausa      [mínimo, variação] em ms entre cartas
   //   o.refazZeros depois da volta normal, busca de novo as cartas com 0
   //                venda SEM confirmação da loja
+  //   o.consulta(c) (perfil) a chave da busca de uma carta; sem ela é o
+  //                número (o.busca soma o termo da loja). Mesma chave =
+  //                mesma busca, reaproveitada.
   // Devolve "fim", "parado" ou o motivo de ter parado sozinho.
   //
   // Coleta longa (744 cartas ≈ 8 h por loja) roda sem ninguém olhando: um
@@ -268,12 +285,14 @@
       if (o.parar()) return "parado";
       if (!pendente(db[k], c.refaz)) continue;
       if (c.refaz) o.avisa("rodando (refazendo zeros sem confirmação)");
-      // Número repetido (Grand Box DX × Compilation 1): mesma busca, reaproveita.
-      const igual = Object.values(db).find((v) => v.q === c.n && (!c.refaz || v.ok || v.rows.length));
+      // Número repetido (Grand Box DX × Compilation 1), ou o mesmo nome no
+      // perfil que busca por nome: mesma busca, reaproveita.
+      const q = o.consulta ? o.consulta(c) : c.n;
+      const igual = Object.values(db).find((v) => v.q === q && (!c.refaz || v.ok || v.rows.length));
       let r;
       for (let tent = 1; !igual && r === undefined; tent++) {
         let x, motivo;
-        try { x = await o.busca(c.n); if (x === null) motivo = "bloqueio"; } catch (e) { motivo = "erro: " + e.message; }
+        try { x = await o.busca(q); if (x === null) motivo = "bloqueio"; } catch (e) { motivo = "erro: " + e.message; }
         if (!motivo) { r = x; break; }
         if (tent >= 3) return motivo + " em " + k + " (3 tentativas)";
         o.avisa("pausa 10 min (" + motivo + " em " + k + ", tentativa " + tent + ")");
@@ -281,7 +300,7 @@
         if (o.parar()) return "parado";
         o.avisa("rodando");
       }
-      const e = igual ? { q: c.n, rows: igual.rows } : { q: c.n, rows: r.itens.filter((v) => v.usd > 0 && v.ms > 0).map((v) => [v.ms, Math.round(v.usd * 100) / 100, (v.t || "").slice(0, 120), v.id]) };
+      const e = igual ? { q, rows: igual.rows } : { q, rows: r.itens.filter((v) => v.usd > 0 && v.ms > 0).map((v) => [v.ms, Math.round(v.usd * 100) / 100, (v.t || "").slice(0, 120), v.id]) };
       if (igual ? igual.ok : r.ok) e.ok = 1;
       db[k] = e;
       await o.grava(k, e);
@@ -358,5 +377,5 @@
     }
   }
 
-  raiz.SLVNucleo = { JPY, BUSCA, LOJAS, chaveCarta, leLista, idDaLista, criaColeta, roda, varre };
+  raiz.SLVNucleo = { JPY, BUSCA, LOJAS, PERFIS, perfil, chaveCarta, leLista, idDaLista, criaColeta, roda, varre };
 })(typeof globalThis !== "undefined" ? globalThis : this);
