@@ -13344,24 +13344,52 @@ select,
    linhas + o "Ver outros". A cápsula menor assenta melhor os logos antigos, e
    o destaque fica com os modernos, que seguem em 4 e maiores. */
 .lp-logos-vintage { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+/* Cápsula IGUAL AO TILE DA PÁGINA DE JOGOS (hub) desde 2026-12-08, pedido do
+   Fernando: cantos de 14px (12px no celular), sem borda, e no hover ela sobe
+   3px e ganha o anel na cor do jogo (o data-game-accent do <li>), metade fora
+   e metade dentro, como o .hub-tile. É a exceção ao passe flat da home: o
+   resto segue reto. Antes era retângulo com borda de 1px e um traço de 3px
+   embaixo no hover, e a home e a página de Jogos pareciam dois sites.
+   O anel tem 3px + 3px nos modernos e 2px + 2px no Vintage, cuja cápsula é
+   menor (o mesmo critério do --hub-ring dos "Outros TCGs" no hub). No hub o
+   anel de dentro mora num ::after porque a caixa branca do logo cobre o tile
+   e o inset pintaria por baixo dela; aqui o branco é o fundo do próprio <a> e
+   o padding afasta o logo da borda, então o inset do <a> basta.
+   O :hover só vale com hover de verdade (no toque ele gruda depois do tap e a
+   cápsula voltava levantada quando a pessoa usava o voltar); no dedo o anel
+   sai no :active, como no hub. O foco por teclado é o contorno global. */
+.lp-logos { --lp-anel: 3px; }
+.lp-logos-vintage { --lp-anel: 2px; }
 .lp-logos a {
   display: flex; align-items: center; justify-content: center;
   aspect-ratio: 250 / 112; padding: 12px 18px; box-sizing: border-box;
   /* Branca nos dois temas, como no hub: os logos são feitos pra fundo claro. */
-  background: #fff; border: 1px solid var(--line);
-  /* Traço na cor do jogo no hover/foco (o data-game-accent do <li>). */
-  box-shadow: inset 0 -3px 0 transparent;
+  background: #fff; border: 0; border-radius: 14px;
+  transition: transform 120ms ease, box-shadow 120ms ease;
 }
-.lp-logos a:hover, .lp-logos a:focus-visible { box-shadow: inset 0 -3px 0 var(--accent); }
+@media (hover: hover) {
+  .lp-logos a:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0 0 var(--lp-anel) var(--accent), inset 0 0 0 var(--lp-anel) var(--accent);
+  }
+}
+.lp-logos a:active { box-shadow: 0 0 0 var(--lp-anel) var(--accent), inset 0 0 0 var(--lp-anel) var(--accent); }
+/* No dedo, o mesmo aperto de 0.96 do .hub-tile (bloco TOQUE COM RESPOSTA). */
+@media (pointer: coarse) {
+  .lp-logos a { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  .lp-logos a:active { scale: 0.96; transition: scale 60ms ease; }
+}
 .lp-logos img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; }
 .lp-logos-rotulo { margin: 26px 0 12px; font-size: 12px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--subtle); }
 /* "Ver outros": mesma cápsula, mas sem o fundo branco dos logos, pra ler como
-   botão e não como mais um jogo. Seta em SVG de traço, na cor do texto. */
+   botão e não como mais um jogo. Seta em SVG de traço, na cor do texto. Fica
+   com o contorno de 1px (sem ele, a cápsula transparente some no fundo) e,
+   por ser botão, não sobe nem ganha o anel: o hover só acende o fundo. */
 .lp-logos .lp-logo-mais a {
-  gap: 6px; background: transparent; border-color: var(--line-strong, var(--line));
+  gap: 6px; background: transparent; border: 1px solid var(--line-strong, var(--line));
   color: var(--text); font-weight: 700; font-size: 16px; text-decoration: none;
 }
-.lp-logos .lp-logo-mais a:hover, .lp-logos .lp-logo-mais a:focus-visible { background: var(--surface-2, rgba(127, 127, 127, 0.12)); box-shadow: none; }
+.lp-logos .lp-logo-mais a:hover, .lp-logos .lp-logo-mais a:focus-visible, .lp-logos .lp-logo-mais a:active { background: var(--surface-2, rgba(127, 127, 127, 0.12)); box-shadow: none; transform: none; }
 .lp-logo-mais svg { flex: none; width: 18px; height: 18px; }
 /* No Vintage a cápsula é 1/5 da largura: rótulo e seta um ponto menores e
    menos calha. Com os 16px e os 18px de calha dos modernos, o "Ver outros"
@@ -13587,6 +13615,8 @@ select,
      largura mínima) e a grade de 4 vazava pela direita. 46/44px = alvo de
      toque mínimo. */
   .lp-logos a { aspect-ratio: auto; height: 46px; padding: 6px 8px; }
+  /* 12px de canto, como o tile do hub no celular. */
+  .lp-logos a { border-radius: 12px; }
   /* "Ver outros" em ~85px de cápsula: letra menor e seta colada. */
   .lp-logos .lp-logo-mais a { gap: 2px; font-size: 12px; }
   .lp-logo-mais svg { width: 14px; height: 14px; }
