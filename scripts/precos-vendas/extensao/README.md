@@ -99,8 +99,8 @@ cartão da extensão em `chrome://extensions`.
 
 A extensão nasceu pro Hyper Battle (número C04/S75, termo `ハイパーバトル`).
 Outro jogo vintage escreve o título de outro jeito, então ganha um **perfil**
-em `perfis.js`: a busca de cada loja, o termo da varredura do Yahoo e o
-classificador. O `lista.mjs` põe o perfil na lista (`"perfil": "dbc"`) e o
+em `perfis.js`: a busca de cada loja, o termo das varreduras (Yahoo e
+fatias de data do 130point) e o classificador. O `lista.mjs` põe o perfil na lista (`"perfil": "dbc"`) e o
 resto da extensão segue igual. Lista sem perfil é o Hyper Battle de sempre.
 
 - **`dbc`** — Dragon Ball Carddass 本弾 (2026-12-08, começou no 第1弾):
@@ -112,7 +112,8 @@ resto da extensão segue igual. Lista sem perfil é o Hyper Battle de sempre.
   impresso que separa o original das reedições (1990, 1995, 2008) e dos
   弾 que recomeçam a numeração (第17弾, 第26弾, 特別弾). Mercari busca por
   nome da carta + ano (o termo sem nome cobre só ~8 semanas); o Yahoo varre
-  o termo com o ano. Os testes estão em `tests/precos-vendas-perfil-dbc.test.mjs`.
+  o termo com o ano; o 130point (eBay) usa o termo em inglês,
+  `dragon ball carddass 1988`, por carta e nas fatias. Os testes estão em `tests/precos-vendas-perfil-dbc.test.mjs`.
 
 ## Opções
 
