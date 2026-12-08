@@ -91,7 +91,9 @@ for (const dir of DIRS) {
     // do build rápido traz o do build anterior, e Object.assign só SOBREPÕE —
     // um `vx` que deixou de diferir (o set perdeu o preço MYP) ficaria no
     // arquivo e o cliente em dólar somaria um valor velho.
-    for (const k of ["vb", "vu", "ve", "vn", "vx"]) delete entrada[k];
+    // O `parent` (set pai) também: set que perdeu o pai na fonte não pode
+    // continuar chip do pai antigo pelo manifest do cache.
+    for (const k of ["vb", "vu", "ve", "vn", "vx", "parent"]) delete entrada[k];
     Object.assign(entrada, setManifestMeta(cartas, pricing));
     // Código oficial do set (OP-17, GD05, MEW…) pro selo da tela de Sets. Aqui
     // e não no sync: este passo roda em todo build e vê as cartas, e o código

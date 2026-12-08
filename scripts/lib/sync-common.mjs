@@ -279,6 +279,10 @@ export function setManifestMeta(chunkCards, pricing) {
   // Tipo do set ("deck" = deck/kit/caixa; ver tipoDoSet em bulbapedia-zh):
   // a tela de Sets separa esses numa seção própria sem baixar carta.
   if (sample.setKind) meta.kind = sample.setKind;
+  // Set PAI declarado pela fonte (hoje só o Magic, parent_set_code do Scryfall
+  // — ver paiDosSets no sync-magic): a tela de Sets põe este set como chip no
+  // cartão do pai mesmo quando o nome não começa com o dele.
+  if (sample.setParent) meta.parent = sample.setParent;
   return Object.assign(meta, setValueBuckets(bonus ? chunkCards.filter((card) => !isBonusCardId(card && card.id)) : chunkCards, pricing));
 }
 

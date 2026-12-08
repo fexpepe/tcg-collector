@@ -1040,6 +1040,9 @@
       // "deck" = deck/kit/caixa (hoje só os do chinês simplificado): vai pra
       // seção própria no fim da lista, fora das séries (ver groupSetsBySeries).
       kind: entry.kind || "",
+      // Set PAI declarado pela fonte (Magic: parent_set_code do Scryfall). O
+      // aninhaPorNome põe este set como chip no cartão dele.
+      parentId: entry.parent || "",
       languageLabel: shared.cardLangSigla(entry.language),
       // Região de idioma DESTA edição (não a do chip): é ela que vai no link
       // quando o link precisa dizer qual edição abrir — ver setDetailUrl.
@@ -1634,6 +1637,7 @@
       serieId,
       serieName: shared.setSerieDisplayName(sample.setSerieName, sample.language) || serieDisplayName(serieId),
       kind: sample.setKind || "",
+      parentId: sample.setParent || "",
       languageLabel: unique(sortedCards.map((card) => shared.cardLangSigla(card.language))).join("/"),
       langRegion: shared.cardLanguageRegion(sample.language)
     };
@@ -2700,9 +2704,46 @@
   // `edicoes` do set original, sem a janela de 400 dias (a Worldwide English
   // do Yu-Gi-Oh! saiu dois anos depois da americana), e aparece no seletor
   // "Edição" da página do set (detail.js). Pedido de 2026-11-12, regra do site.
+  // PAI DECLARADO (2026-12-08): quando a fonte diz o pai (`parentId`; hoje só
+  // o Magic, pelo parent_set_code do Scryfall), ele vale antes do nome. Pelo
+  // nome, 42 produtos do Magic ficavam em cartão solto: "Tales of Middle-earth
+  // Commander" não começa com "The Lord of the Rings: Tales of Middle-earth",
+  // nem "Neon Dynasty Commander" com "Kamigawa: Neon Dynasty". O pai declarado
+  // vale quando o set saiu perto dele (a mesma janela de 400 dias) OU quando o
+  // nome confirma (restoDoNome): o "Prismatic Pride" (2026), que o Scryfall
+  // pendura no "Unknown Event" de 2023 (um guarda-chuva de eventos), segue com
+  // cartão próprio; o "Deluxe Commander Kit" do Senhor dos Anéis, 16 meses
+  // depois do set, entra no cartão dele.
   function aninhaPorNome(setItems) {
     const DIA = 86400000;
     const dias = (a, b) => Math.abs(Date.parse(a.releaseDate || "1970-01-01") - Date.parse(b.releaseDate || "1970-01-01")) / DIA;
+    // O que sobra do nome do filho tirando o do pai, sem o separador
+    // ("Compendium of Rathe - Antiquity Pack") nem os parênteses ("ST-01 …
+    // (Super Pre-Release Edition)"); null quando o nome não traz o pai. Nesta
+    // ordem: o nome INTEIRO do pai na frente ("The Hobbit Eternal"); o FIM do
+    // nome do pai na frente ("Tales of Middle-earth Commander" ← "The Lord of
+    // the Rings: Tales of Middle-earth"); o COMEÇO em comum ("Strixhaven
+    // Mystical Archive" ← "Strixhaven: School of Mages", "Secret Lair:
+    // Ultimate Edition" ← "Secret Lair Drop"), desde que o resto não abra com
+    // número — o "Modern Horizons 1 Timeshifts" do MH2 fica com o nome inteiro.
+    // Só o primeiro jeito ANINHA pelo nome; os outros servem ao pai declarado.
+    const limpa = (resto) => resto.replace(/^[\s:]+(?:[-–—]\s+)?/, "").replace(/^\((.+)\)$/, "$1");
+    function restoDoNome(nome, nomePai) {
+      const segue = (s) => nome.startsWith(s) && /^[\s:]/.test(nome.slice(s.length));
+      if (segue(nomePai)) return limpa(nome.slice(nomePai.length));
+      const palavras = nomePai.split(/\s+/);
+      for (let i = 1; i < palavras.length; i++) {
+        const fim = palavras.slice(i).join(" ");
+        if (fim.length >= 6 && segue(fim)) return limpa(nome.slice(fim.length));
+      }
+      const minhas = nome.split(/\s+/);
+      const sem2p = (w) => w.replace(/:$/, "");
+      let n = 0;
+      while (n < minhas.length - 1 && n < palavras.length && sem2p(minhas[n]) === sem2p(palavras[n])) n++;
+      const resto = minhas.slice(n).join(" ");
+      if (n && sem2p(minhas.slice(0, n).join(" ")).length >= 6 && !/^\d/.test(resto)) return limpa(resto);
+      return null;
+    }
     const porNome = new Map(setItems.map((set) => [set.name, set]));
     const edicaoDe = new Map();
     setItems.forEach((set) => {
@@ -2713,7 +2754,16 @@
     const candidatos = setItems.filter((set) => set.kind !== "deck" && !edicaoDe.has(set));
     const porTamanho = candidatos.slice().sort((a, b) => a.name.length - b.name.length);
     const pai = new Map();
+    // Pai declarado: mesmo setId na mesma região de idioma (o setId do Pokémon
+    // se repete entre EN e PT).
+    const chaveDoId = (setId, set) => `${setId}|${set.langRegion || ""}`;
+    const porId = new Map(candidatos.map((set) => [chaveDoId(set.setId, set), set]));
     candidatos.forEach((set) => {
+      const declarado = set.parentId && porId.get(chaveDoId(set.parentId, set));
+      if (declarado && declarado !== set && (dias(declarado, set) <= 400 || restoDoNome(set.name, declarado.name) !== null)) {
+        pai.set(set, declarado);
+        return;
+      }
       let melhor = null;
       for (const p of porTamanho) {
         if (p === set || p.name.length >= set.name.length) continue;
@@ -2724,6 +2774,14 @@
         if (!melhor || p.name.length > melhor.name.length) melhor = p;
       }
       if (melhor) pai.set(set, melhor);
+    });
+    // Pai declarado e pai pelo nome juntos podem, em tese, fechar um ciclo (A
+    // declara B; B tem o nome de A na frente). Quem fecha o ciclo perde o pai e
+    // fica com cartão — sem isto o raizDe abaixo não terminaria.
+    pai.forEach((_, set) => {
+      for (let p = pai.get(set), i = 0; p && i < 64; p = pai.get(p), i++) {
+        if (p === set) { pai.delete(set); break; }
+      }
     });
     const raizDe = (set) => { let r = set; while (pai.has(r)) r = pai.get(r); return r; };
     const raizes = setItems.filter((set) => !pai.has(set) && !edicaoDe.has(set)).map((set) => Object.assign(set, { filhos: [], edicoes: [] }));
@@ -2737,14 +2795,16 @@
     pai.forEach((_, set) => {
       const r = raizDe(set);
       // O rótulo do produto é o que sobra do nome ("Commander", "Stellar
-      // Sights"), sem o separador ("Compendium of Rathe - Antiquity Pack") nem
-      // os parênteses ("ST-01 … (Super Pre-Release Edition)"). Sai do nome de
-      // EXIBIÇÃO quando ele também tem o do pai na frente: nos vintages
-      // japoneses o cartão diz "Narutimate Formation", e o chip "極秘任務"
-      // destoava do título em inglês.
+      // Sights" — ver restoDoNome), ou o nome inteiro quando o nome não traz o
+      // set do CARTÃO ("The Big Score" no Outlaws of Thunder Junction). Sempre
+      // contra a raiz, nunca contra o pai imediato: o "The Big Score Promos"
+      // (neto do OTJ pelo The Big Score) virava um segundo chip "Promos" ao
+      // lado do "Promos" do próprio OTJ. Sai do nome de EXIBIÇÃO quando ele
+      // também tem o do pai na frente: nos vintages japoneses o cartão diz
+      // "Narutimate Formation", e o chip "極秘任務" destoava do título em inglês.
       const exibe = set.displayName && r.displayName && set.displayName.startsWith(r.displayName);
-      const resto = exibe ? set.displayName.slice(r.displayName.length) : set.name.slice(r.name.length);
-      set.rotulo = resto.replace(/^[\s:]+(?:[-–—]\s+)?/, "").replace(/^\((.+)\)$/, "$1") || set.displayName;
+      const resto = exibe ? limpa(set.displayName.slice(r.displayName.length)) : restoDoNome(set.name, r.name);
+      set.rotulo = resto || set.displayName;
       r.filhos.push(set);
     });
     raizes.forEach((r) => r.filhos.sort(sortByReleaseDesc));
