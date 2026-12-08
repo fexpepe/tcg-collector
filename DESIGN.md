@@ -1,0 +1,355 @@
+---
+name: Sleevu
+description: Colecionador de cartas multi-TCG, grátis, com os jogos antigos que ninguém mais lista.
+colors:
+  accent-neutral: "#e3e7ee"
+  accent-neutral-dark: "#c3c9d4"
+  accent-pokemon: "#dc2626"
+  accent-pokemon-dark: "#b91c1c"
+  accent-pokemon-ink: "#ef4444"
+  on-accent-neutral: "#0a0c10"
+  on-accent-pokemon: "#ffffff"
+  night-bg: "#101218"
+  night-surface: "#13151b"
+  night-panel: "#1d212b"
+  night-panel-strong: "#262b36"
+  night-line: "#2d333f"
+  night-text: "#f3f5f7"
+  night-muted: "#9ba4b3"
+  night-subtle: "#8891a1"
+  money-mint: "#7ee2b8"
+  complete-gold: "#f0b84b"
+  other-language-amber: "#d99a3e"
+  day-bg: "#dce1e8"
+  day-panel: "#ffffff"
+  day-panel-strong: "#eef1f6"
+  day-line: "#e2e6ed"
+  day-text: "#1b1f27"
+  day-muted: "#525b68"
+  day-subtle: "#57606d"
+  day-money: "#0c7a54"
+  day-accent-neutral: "#1b1f27"
+  day-accent-pokemon: "#df2c2c"
+typography:
+  display:
+    fontFamily: "Outfit, Outfit Fallback, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "clamp(28px, 3vw, 42px)"
+    fontWeight: 700
+    lineHeight: 1
+  headline:
+    fontFamily: "Outfit, Outfit Fallback, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "17px"
+    fontWeight: 700
+    lineHeight: 1.2
+  title:
+    fontFamily: "Outfit, Outfit Fallback, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "14px"
+    fontWeight: 700
+    lineHeight: 1.25
+  body:
+    fontFamily: "Outfit, Outfit Fallback, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "14px"
+    fontWeight: 400
+    lineHeight: 1.45
+  label:
+    fontFamily: "Outfit, Outfit Fallback, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "13px"
+    fontWeight: 700
+    lineHeight: 1.25
+  money:
+    fontFamily: "Outfit, Outfit Fallback, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "22px"
+    fontWeight: 800
+    lineHeight: 1.1
+    fontFeature: "\"tnum\" 1"
+rounded:
+  none: "0"
+  pocket: "12px"
+  panel: "14px"
+  card-art: "4.8% / 3.4%"
+  capsule: "999px"
+spacing:
+  hair: "2px"
+  xs: "4px"
+  sm: "6px"
+  md: "8px"
+  lg: "12px"
+  xl: "16px"
+  gutter: "20px"
+components:
+  button-primary:
+    backgroundColor: "{colors.accent-neutral}"
+    textColor: "{colors.on-accent-neutral}"
+    rounded: "{rounded.none}"
+    padding: "0 22px"
+    height: "46px"
+  button-primary-hover:
+    backgroundColor: "{colors.accent-neutral-dark}"
+  button-secondary:
+    backgroundColor: "rgba(227, 231, 238, 0.12)"
+    textColor: "{colors.accent-neutral}"
+    rounded: "{rounded.none}"
+    height: "44px"
+  chip:
+    backgroundColor: "{colors.night-panel}"
+    textColor: "{colors.night-muted}"
+    typography: "{typography.title}"
+    rounded: "{rounded.none}"
+    padding: "0 16px"
+    height: "38px"
+  chip-active:
+    backgroundColor: "{colors.accent-neutral}"
+    textColor: "{colors.on-accent-neutral}"
+  tab:
+    backgroundColor: "{colors.night-panel}"
+    textColor: "{colors.night-text}"
+    typography: "{typography.label}"
+    rounded: "{rounded.none}"
+    padding: "0 14px"
+    height: "44px"
+  tab-active:
+    backgroundColor: "{colors.accent-neutral}"
+    textColor: "{colors.on-accent-neutral}"
+  input:
+    backgroundColor: "{colors.night-surface}"
+    textColor: "{colors.night-text}"
+    rounded: "{rounded.none}"
+    padding: "0 12px"
+    height: "42px"
+  panel:
+    backgroundColor: "{colors.night-panel}"
+    textColor: "{colors.night-text}"
+    rounded: "{rounded.panel}"
+    padding: "16px 18px"
+  card-tile:
+    backgroundColor: "{colors.night-panel}"
+    rounded: "{rounded.pocket}"
+---
+
+<!-- Sistema visual do Sleevu, no formato DESIGN.md que a skill de design
+     (impeccable, .claude/skills/impeccable) lê antes de mexer em tela. Os
+     títulos das seções ficam em inglês porque é por eles que a skill acha cada
+     parte. Fonte da verdade continua sendo o styles.css: isto descreve o que
+     ele já faz. Não sobe pro site (o deploy apaga, como o CLAUDE.md).
+     Levantado em 2026-12-07 do styles.css e da tela da Coleção em produção. -->
+
+# Design System: Sleevu
+
+## Overview
+
+**Creative North Star: "O Fichário Aberto"**
+
+A tela-régua é a **Coleção** (sleevu.app/collection), escolhida pelo Fernando
+em 2026-12-07: quando uma tela nova não souber como se comportar, olha a
+Coleção. Ela funciona como um fichário aberto. Os controles são a parte rígida
+do fichário: abas, selects, botões, busca e chips em retângulos retos,
+encostados uns nos outros, sem sombra. O conteúdo vai nos bolsos: painéis de
+resumo e cartões de carta com borda fina e canto macio (12 a 14px). A carta é a
+única coisa com cor cheia e com o canto real dela.
+
+A interface é escura por padrão, quase preta e levemente azulada, densa e sem
+enfeite. A cor do jogo não pinta a página: ela marca só o que é ação ou estado
+(botão principal, aba ou chip ativo, anel de foco, um leve tom no topo da
+página). Fora de um jogo a cor é neutra, cinza-claro no escuro e quase-preto no
+claro, e é assim que a Coleção em "Todos os jogos" aparece. Uma única família
+de letra, a Outfit, pesada nos rótulos (700 e 800) e regular no texto corrido.
+
+Profundidade vem de borda e de tom, não de sombra. Sombra existe só para o que
+flutua por cima (menus, popovers, modais, a barra do celular).
+
+**Key Characteristics:**
+- Controles retos, conteúdo em bolsos macios, carta com o canto dela.
+- Escuro por padrão, claro com a mesma lógica e o mesmo contraste AA.
+- Cor do jogo só em ação e estado; neutro quando não há jogo.
+- Uma família de letra (Outfit), números com algarismos de mesma largura.
+- Plano: borda de 1px e tom de fundo no lugar de sombra.
+
+## Colors
+
+Fundo quase preto em camadas de azul-acinzentado, uma cor de ação que troca
+com o jogo e três cores de significado fixo (valor, completo e outro idioma).
+
+### Primary
+- **Neutro Pergaminho** (accent-neutral): a cor de ação fora de um jogo. Pinta
+  o botão principal, a aba ativa da Coleção, os chips ativos e o anel de foco
+  em "Todos os jogos". No tema claro vira o **Neutro Tinta** (day-accent-neutral).
+- **Vermelho Pokémon** (accent-pokemon): a cor de ação dentro do Pokémon e a
+  cor de base do `:root`. Tem dois tons de propósito: o de fundo, que segura
+  texto branco a 4,8:1, e a **tinta** (accent-pokemon-ink), mais clara, para
+  texto vermelho sobre o fundo escuro.
+- **Cores dos outros jogos:** cada jogo tem o seu par escuro/claro nos blocos
+  `[data-game-accent]` do `styles.css`. Elas seguem a regra "mesma IP, mesma
+  cor" (docs/CATALOGO.md) e não são repetidas aqui.
+
+### Neutral
+- **Noite** (night-bg): fundo da página no tema escuro.
+- **Noite Funda** (night-surface): campos de texto e a barra do celular.
+- **Painel** (night-panel): bolsos (painéis, cartões de carta), chips e abas inativos.
+- **Painel Forte** (night-panel-strong): fundo atrás da arte da carta e realce dentro de um painel.
+- **Fio** (night-line): toda borda de 1px.
+- **Texto, Apagado e Sutil** (night-text, night-muted, night-subtle): texto
+  principal, secundário e de apoio. O Sutil foi escurecido até passar AA (4,5)
+  sobre o Painel.
+- No tema claro, a mesma escada: **Dia** (day-bg), painel branco
+  (day-panel), **Dia Forte** (day-panel-strong), fio (day-line) e os textos
+  day-text, day-muted e day-subtle, cada um medido nas três superfícies do claro.
+
+### Tertiary
+- **Menta do Valor** (money-mint): todo valor em dinheiro no escuro. No claro,
+  o **Verde do Valor** (day-money).
+- **Ouro do Completo** (complete-gold): set ou objetivo 100% completo.
+- **Âmbar de Outro Idioma** (other-language-amber): "tenho essa carta em outro
+  idioma", puxado para o laranja para não se confundir com o ouro.
+
+### Named Rules
+**A Regra do Par.** Toda cor nova entra com o par do tema claro, e os dois
+são medidos em AA sobre a superfície onde vão aparecer, não só sobre o fundo.
+
+**A Regra da Cor de Ação.** A cor do jogo marca ação e estado. Ela não é fundo
+de seção nem decoração.
+
+## Typography
+
+**Display Font:** Outfit, auto-hospedada (com "Outfit Fallback", a fonte do
+sistema reescalada para ocupar o mesmo espaço)
+**Body Font:** Outfit
+**Label/Mono Font:** `ui-monospace` só para códigos
+
+**Character:** uma sans geométrica e arredondada, usada pesada (700 e 800) em
+títulos, rótulos, chips e números, e regular no texto corrido. Uma família só.
+
+### Hierarchy
+- **Display** (700, clamp de 28 a 42px, entrelinha 1): o título da página (h1).
+- **Headline** (700, 17px, 1.2): título de painel e de seção dentro da página.
+- **Title** (700, 14px): rótulo de chip, botão e item de lista.
+- **Body** (400, 14px, 1.45): texto de apoio, descrições, o "meta" da carta.
+- **Label** (700, 13px): rótulo de campo e de aba, na cor Apagado.
+- **Money** (800, 22px, algarismos de mesma largura): o valor da coleção e os
+  números grandes dos painéis.
+
+### Named Rules
+**A Regra dos 16.** Em tela de toque, campo de texto e select têm 16px, sempre
+(abaixo disso o iPhone dá zoom ao focar).
+
+**A Regra dos Números.** Número que se compara (preço, contagem, porcentagem)
+usa algarismos de mesma largura (`font-variant-numeric: tabular-nums`).
+
+## Layout
+
+O conteúdo ocupa `min(1440px, 100% - 40px)`, centrado, com 22px de respiro
+abaixo do cabeçalho. O ritmo é apertado: os vãos mais comuns são de 6, 8, 10 e
+12px, e 16px separa blocos. Os painéis de resumo ficam numa fileira de quatro
+que divide a largura por igual e, em tela estreita, rola na horizontal com
+encaixe. As cartas formam uma grade de cinco colunas a 1440px e de duas no
+celular.
+
+O corte principal é em **700px**: abaixo dele o cabeçalho perde a marca, a
+busca com câmera ocupa a largura e aparece a barra inferior em cápsula, que
+leva a todas as páginas. Entre 701 e 860px fica o menu de hambúrguer.
+
+### Named Rules
+**A Regra dos 44.** No celular, todo alvo de toque tem pelo menos 44px. Quando
+o desenho é menor (a câmera de 38px do cabeçalho), um pseudo-elemento
+invisível completa o alvo.
+
+## Elevation & Depth
+
+O sistema é plano. Painéis, cartões, barras e controles em fluxo não têm
+sombra: a separação vem da borda de 1px (Fio) e da diferença de tom entre
+Noite, Painel e Painel Forte. O cabeçalho fixo é translúcido com desfoque de
+14px. Sombra só aparece no que flutua por cima do conteúdo.
+
+### Shadow Vocabulary
+- **Flutuante** (`box-shadow: 0 18px 45px rgba(0, 0, 0, 0.32)`; no claro
+  `0 16px 40px rgba(20, 28, 40, 0.12)`): menus, popovers, modais, tooltips e
+  botões fixos (`--shadow-pop`).
+- **Cápsula do celular** (`box-shadow: 0 10px 30px rgba(0, 0, 0, 0.38)`): a
+  barra inferior.
+
+### Named Rules
+**A Regra do Plano.** Quem está em fluxo não tem sombra. `--shadow` vale
+`none` de propósito: usar `--shadow` em regra nova é pedir "sem sombra".
+
+## Shapes
+
+Três formas, cada uma com o seu papel:
+
+- **Reto (0):** todo controle. Botões, chips, abas, selects, campos, a busca,
+  as cápsulas do cabeçalho (moeda, idioma, tema) e até o avatar.
+- **Bolso (12 a 14px):** o que guarda conteúdo. Painéis de resumo (14px) e
+  cartões de carta (12px), com borda de 1px.
+- **Canto da carta (4,8% / 3,4%):** a arte da carta segue o canto real de uma
+  carta de 63 × 88mm.
+
+Exceções, todas no que flutua ou no cabeçalho do celular: a barra inferior é
+uma cápsula; no cabeçalho do celular a busca é cápsula, a câmera é redonda e o
+perfil tem canto de 8px. As barras dos gráficos têm 12px. Círculo verdadeiro,
+fora disso, só em ponto e spinner.
+
+## Components
+
+### Buttons
+- **Shape:** reto (0).
+- **Primary:** fundo na cor de ação, texto em contraste (on-accent), 46px de
+  altura, 22px de recuo lateral, peso 800. No hover, o tom escuro da cor.
+- **Secondary:** a cor de ação a 12% como fundo, texto na cor de ação, borda
+  da cor a 20%. Usado para Filtros, Selecionar, exportar e compartilhar.
+- **Icon:** quadrado de 40px com ícone SVG de traço, no mesmo fundo do
+  secundário.
+
+### Chips
+- **Style:** fundo Painel, borda Fio, texto Apagado em 700/14px, 38px de altura.
+- **State:** ativo vira a cor de ação cheia com texto em contraste
+  (`aria-pressed` no botão, `aria-current` no link). Hover clareia o texto e
+  escurece a borda.
+
+### Cards / Containers
+- **Corner Style:** bolso (14px nos painéis, 12px nos cartões de carta).
+- **Background:** Painel; a arte da carta fica sobre Painel Forte.
+- **Shadow Strategy:** nenhuma (ver A Regra do Plano).
+- **Border:** 1px Fio.
+- **Internal Padding:** 16px na vertical e 18px na horizontal nos painéis.
+
+### Inputs / Fields
+- **Style:** reto, 42px de altura, fundo Noite Funda, borda Fio, texto
+  Texto e placeholder Sutil.
+- **Focus:** anel de 2px na cor de ação, afastado 2px (`:focus-visible`, só
+  no teclado).
+
+### Navigation
+- **Cabeçalho:** fixo, translúcido com desfoque; marca à esquerda, links no
+  meio em 700 e, à direita, cápsulas retas (moeda, idioma, tema e botões de
+  ícone).
+- **Abas da Coleção:** fileira de retângulos encostados de 44px que dividem a
+  largura; a ativa vem na cor de ação cheia.
+- **Celular:** a barra inferior é uma cápsula opaca flutuando a 10px das
+  bordas, com ícone sobre rótulo.
+
+### Cartão de carta (signature)
+O bolso da carta: arte com o canto real dela, etiquetas retas abaixo (Promo,
+Foil, Enchanted, idioma; 11px/700, texto na cor da etiqueta sobre um fundo do
+mesmo tom a 18%) e o valor na Menta do Valor. É o
+componente que mais aparece no site e o que as outras telas devem repetir
+(ver docs/CAPSULA.md para o que vai em cada faixa).
+
+## Do's and Don'ts
+
+### Do:
+- **Do** começar pela Coleção (sleevu.app/collection) quando uma tela nova não
+  tiver referência.
+- **Do** usar `var(--accent)`, `var(--accent-ink)` e `var(--on-accent)` para
+  toda cor de ação, para a tela acender na cor do jogo sozinha.
+- **Do** separar camadas com borda de 1px e tom de fundo.
+- **Do** desenhar ícones em SVG inline, com traço e `currentColor`.
+- **Do** medir contraste AA nos dois temas e anotar a medida no comentário do CSS.
+
+### Don't:
+- **Don't** arredondar controle (botão, chip, aba, select, campo, busca) fora
+  das exceções de Shapes.
+- **Don't** pôr sombra em elemento que está em fluxo.
+- **Don't** usar emoji ou glifo de texto como ícone.
+- **Don't** criar cor nova para um jogo de uma franquia que já tem cor.
+- **Don't** usar o rótulo pequeno em maiúsculas acima do título (`.eyebrow`)
+  em tela nova. As telas que já têm perdem o rótulo quando forem mexidas por
+  outro motivo (decisão do Fernando, 2026-12-07).
+- **Don't** trazer uma segunda família de letra para a interface.
