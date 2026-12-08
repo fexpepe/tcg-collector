@@ -6,7 +6,7 @@ colors:
   accent-neutral-dark: "#c3c9d4"
   accent-pokemon: "#dc2626"
   accent-pokemon-dark: "#b91c1c"
-  accent-pokemon-ink: "#ef4444"
+  accent-pokemon-ink: "#f37272"
   on-accent-neutral: "#0a0c10"
   on-accent-pokemon: "#ffffff"
   night-bg: "#101218"
@@ -16,7 +16,7 @@ colors:
   night-line: "#2d333f"
   night-text: "#f3f5f7"
   night-muted: "#9ba4b3"
-  night-subtle: "#8891a1"
+  night-subtle: "#8c95a5"
   money-mint: "#7ee2b8"
   complete-gold: "#f0b84b"
   other-language-amber: "#d99a3e"
@@ -176,7 +176,9 @@ com o jogo e três cores de significado fixo (valor, completo e outro idioma).
 - **Vermelho Pokémon** (accent-pokemon): a cor de ação dentro do Pokémon e a
   cor de base do `:root`. Tem dois tons de propósito: o de fundo, que segura
   texto branco a 4,8:1, e a **tinta** (accent-pokemon-ink), mais clara, para
-  texto vermelho sobre o fundo escuro.
+  texto vermelho sobre o fundo escuro: 6,65 na Noite, 5,72 no Painel e 5,04
+  no Painel Forte. No claro, a tinta do Pokémon é `#b02020` (6,83 no branco,
+  6,03 no Dia Forte, 5,20 no Dia).
 - **Cores dos outros jogos:** cada jogo tem o seu par escuro/claro nos blocos
   `[data-game-accent]` do `styles.css`. Elas seguem a regra "mesma IP, mesma
   cor" (docs/CATALOGO.md) e não são repetidas aqui.
@@ -188,8 +190,8 @@ com o jogo e três cores de significado fixo (valor, completo e outro idioma).
 - **Painel Forte** (night-panel-strong): fundo atrás da arte da carta e realce dentro de um painel.
 - **Fio** (night-line): toda borda de 1px.
 - **Texto, Apagado e Sutil** (night-text, night-muted, night-subtle): texto
-  principal, secundário e de apoio. O Sutil foi escurecido até passar AA (4,5)
-  sobre o Painel.
+  principal, secundário e de apoio. O Sutil passa AA (4,5) nas três superfícies
+  do escuro: 6,20 na Noite, 5,33 no Painel e 4,70 no Painel Forte.
 - No tema claro, a mesma escada: **Dia** (day-bg), painel branco
   (day-panel), **Dia Forte** (day-panel-strong), fio (day-line) e os textos
   day-text, day-muted e day-subtle, cada um medido nas três superfícies do claro.

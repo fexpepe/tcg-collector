@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-08T00:12:39.526Z",
+  "generatedAt": "2026-12-08T13:49:15.360Z",
   "title": "Design System: Sleevu",
   "extensions": {
     "colorMeta": {
@@ -67,7 +67,7 @@
       "accent-pokemon-ink": {
         "role": "primary",
         "displayName": "Tinta Vermelha",
-        "canonical": "#ef4444",
+        "canonical": "#f37272",
         "tonalRamp": [
           "#3f0e0e",
           "#6c1414",
@@ -217,12 +217,12 @@
       "night-subtle": {
         "role": "neutral",
         "displayName": "Sutil",
-        "canonical": "#8891a1",
+        "canonical": "#8c95a5",
         "tonalRamp": [
           "#23252a",
-          "#3a3e46",
-          "#505762",
-          "#6a7485",
+          "#393e46",
+          "#505763",
+          "#6a7486",
           "#8d96a5",
           "#b0b5bf",
           "#d2d5da",
@@ -512,7 +512,7 @@
       "refersTo": "input",
       "description": "Campo reto, 42px; foco só no teclado.",
       "html": "<input class=\"ds-input\" placeholder=\"Buscar cartas…\">",
-      "css": ".ds-input { width: 100%; height: 42px; padding: 0 12px; border: 1px solid var(--line, #2d333f); border-radius: 0; background: var(--surface, #13151b); color: var(--text, #f3f5f7); font: inherit; } .ds-input::placeholder { color: var(--subtle, #8891a1); } .ds-input:focus-visible { outline: 2px solid var(--accent, #e3e7ee); outline-offset: 2px; }"
+      "css": ".ds-input { width: 100%; height: 42px; padding: 0 12px; border: 1px solid var(--line, #2d333f); border-radius: 0; background: var(--surface, #13151b); color: var(--text, #f3f5f7); font: inherit; } .ds-input::placeholder { color: var(--subtle, #8c95a5); } .ds-input:focus-visible { outline: 2px solid var(--accent, #e3e7ee); outline-offset: 2px; }"
     },
     {
       "name": "Abas da Coleção",
