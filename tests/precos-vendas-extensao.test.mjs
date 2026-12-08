@@ -387,6 +387,9 @@ test("varredura: cada venda vai pras cartas do número no título, e o r= sai ig
 // 2026-12-08: cada fatia devolve as 200 vendas mais recentes dela (e o total),
 // dias UTC com as duas pontas inclusas, e um "De" mais velho que `limite` dias
 // devolve a resposta da busca ANTERIOR, calada (com as datas novas no pedido).
+// E o cache do servidor (teste na aba real, 2026-12-08): o mesmo "De" em
+// menos de `cache` ms devolve a resposta daquela busca, qualquer que seja o
+// "Até" (medido: entre 41 s e ~2,6 min; o padrão é o teto).
 const DIA = 864e5;
 const NUMS130 = ["C04", "C06", "S75", "C300", "C400", "C113", "C520"];
 function site130(opts = {}) {
@@ -401,19 +404,25 @@ function site130(opts = {}) {
       vendas.push({ t: "One Piece Hyper Battle " + NUMS130[i % NUMS130.length] + " Luffy", preco: 10 + (i % 50), cur: i % 25 === 0 ? "EUR" : "USD", ms: d * DIA + Math.floor(((j + 0.5) / n) * DIA), id: "e" + i, tipo: "L3" });
     }
   }
-  const pedidos = [];
+  const pedidos = [], quando = [], porDe = {};
+  const cache = opts.cache ?? 159000;
+  const site = { relogio, vendas, pedidos, quando, limite, doCache: 0 };
   let anterior = { itens: [], total: 0 };
-  const fatia = async (min, max) => {
+  site.fatia = async (min, max) => {
     pedidos.push([min, max]);
+    quando.push(relogio.t);
     const troca = opts.respostas && opts.respostas(min, max, pedidos.length);
     if (troca !== undefined) return troca;
+    const g = porDe[min];
+    if (g && relogio.t - g.em < cache) { site.doCache++; return Object.assign({}, g.r, { enviado: { min, max } }); }
     const a = Date.parse(min + "T00:00:00Z"), b = Date.parse(max + "T00:00:00Z") + DIA;
     if (a < (Math.floor(relogio.t / DIA) - limite) * DIA) return Object.assign({}, anterior, { enviado: { min, max } });
     const dentro = vendas.filter((v) => v.ms >= a && v.ms < b && v.ms <= relogio.t).sort((x, y) => y.ms - x.ms);
     anterior = { itens: dentro.slice(0, 200), total: dentro.length };
+    porDe[min] = { em: relogio.t, r: anterior };
     return Object.assign({}, anterior, { enviado: { min, max } });
   };
-  return { relogio, vendas, pedidos, fatia, limite };
+  return site;
 }
 function fatiador(site, opts = {}) {
   const col = N.criaColeta(opts.lista || LISTA);
@@ -625,6 +634,38 @@ test("fatias: depois de recarregar, a 1ª fatia ainda espera o ritmo desde a úl
   t.o.parar = () => n++ > 1;
   await N.varreDatas(t.o);
   assert.deepEqual(t.esperas, [25000]);
+});
+
+test("fatias: um \"De\" não se repete em 5 min (o 130point guarda a resposta por termo + De)", async () => {
+  // Cache quase do tamanho da regra: nenhuma resposta sai dele, nenhuma
+  // fatia volta velha, e a volta cobre o mesmo que sem cache nenhum.
+  const site = site130({ limite: 320, cache: N.FATIAS.deVale - 1000 });
+  const t = fatiador(site);
+  assert.equal(await N.varreDatas(t.o), "fim");
+  assert.equal(site.doCache, 0);
+  assert.ok(!t.avisos.some(([a]) => /resposta velha na fatia/.test(a)));
+  const ultimo = {};
+  site.pedidos.forEach(([min], k) => {
+    if (min in ultimo) assert.ok(site.quando[k] - ultimo[min] >= N.FATIAS.deVale, min + " repetido em " + (site.quando[k] - ultimo[min]) + " ms");
+    ultimo[min] = site.quando[k];
+  });
+  const sem = fatiador(site130({ limite: 320, cache: 0 }));
+  await N.varreDatas(sem.o);
+  assert.equal(t.cob.falha, sem.cob.falha);
+  assert.equal(t.cob.trechos[0][0], sem.cob.trechos[0][0]);
+  assert.deepEqual(Object.keys(t.db).map((k) => t.db[k].rows.length), Object.keys(sem.db).map((k) => sem.db[k].rows.length));
+
+  // O "De" usado vai no cob (gravado com as cartas): a página que recarrega
+  // no meio não repete o "De" das últimas fatias.
+  const outro = site130({ limite: 320 });
+  const a = fatiador(outro, { parar: () => outro.pedidos.length >= 3 });
+  await N.varreDatas(a.o);
+  const b = fatiador(outro, { cob: a.cob, db: a.db, parar: () => outro.pedidos.length >= 4 });
+  await N.varreDatas(b.o);
+  const des = outro.pedidos.map(([min]) => min);
+  assert.equal(des.length, 4);
+  assert.equal(new Set(des).size, 4, des.join(" "));
+  assert.equal(outro.doCache, 0);
 });
 
 test("busca por carta no 130point: refaz as cartas que só a varredura viu e soma ao que elas têm", async () => {
