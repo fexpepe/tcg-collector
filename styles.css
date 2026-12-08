@@ -5288,7 +5288,11 @@ a.hub-tile:active::after { opacity: 1; }
    reparte as regras por prefixo de classe, e cada página carrega a folha
    dela (a porta é da folha do hub; a página, da folha vintage). */
 .hub-porta { --sepia: #c7995c; }
-[data-theme="light"] .hub-porta { --sepia: #806336; }
+/* Na porta do hub o sépia do claro fecha um tom (#6b5229, 2026-12-08): a
+   porta é um véu sépia POR CIMA do fundo da página (#d6d7d7 no total), e o
+   #806336 dava 3.9:1 ali. Este dá 5.1. A página Vintage segue no #806336,
+   que é medido sobre os painéis dela. */
+[data-theme="light"] .hub-porta { --sepia: #6b5229; }
 .vt-pagina { --sepia: #c7995c; }
 [data-theme="light"] .vt-pagina { --sepia: #806336; }
 
@@ -6538,8 +6542,17 @@ html[data-login-app="ios"] .login-sep { display: none; }
 .setting-url .setting-input { flex: 1; min-width: 0; }
 .setting-copy {
   flex: none; width: 44px; border-radius: 10px; border: 1px solid var(--line);
-  background: var(--panel-strong); color: var(--text); cursor: pointer; font-size: 16px;
+  background: var(--panel-strong); color: var(--text); cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; padding: 0;
 }
+/* Ícone SVG no lugar do glifo ⧉ (2026-12-08); o "copiado" troca pro ✓ do
+   mesmo jeito do .icon-btn da Coleção (classe .is-ok por 1,2 s). O padding 0
+   acima e o flex: none aqui importam: com o padding de 16px dos botões o
+   miolo tinha 10px e o SVG encolhia junto (o glifo de texto só vazava). */
+.setting-copy svg { flex: none; width: 18px; height: 18px; }
+.setting-copy .icon-btn-ok { display: none; }
+.setting-copy.is-ok .icon-btn-main { display: none; }
+.setting-copy.is-ok .icon-btn-ok { display: inline; color: var(--money); }
 .setting-copy:hover { border-color: var(--accent); color: var(--accent-ink); }
 /* Link-botão numa linha de Configurações (ex.: "Abrir" do Exportar/Importar):
    âncora só herda as CORES do .secondary — a forma vem da regra base de button,
@@ -7240,7 +7253,8 @@ a.setting-open {
 .auth-email { color: var(--subtle); font-size: 12px; cursor: default; word-break: break-all; }
 .auth-email:hover { background: transparent; color: var(--subtle); }
 /* Deslogado: botão "Conta ▾" abre o mesmo menu (entrar + exportar/importar). */
-.auth-acct { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; }
+/* white-space: o "Sign in" quebrava em duas linhas em 1280px (2026-12-08). */
+.auth-acct { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; white-space: nowrap; }
 .auth-sep { height: 1px; margin: 4px 0; padding: 0; background: var(--line); list-style: none; }
 .auth-sep:hover { background: var(--line); }
 /* Links (atalhos/sobre/apoiar) como opções do menu de conta. */
@@ -9097,7 +9111,9 @@ html[data-iab="app"] .acc-apoio { display: none; }
 }
 .dash-tm-tile:hover { filter: brightness(1.12); }
 .dash-tm-tile span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.dash-tm-tile span + span { font-variant-numeric: tabular-nums; opacity: .85; }
+/* O valor em peso 700 e não em opacity .85 (2026-12-08): com o preto sobre
+   o vermelho do Pokémon a opacidade levava 4.9 a 4.3:1. */
+.dash-tm-tile span + span { font-variant-numeric: tabular-nums; font-weight: 700; }
 /* Sem rótulo, sem padding: com box-sizing border-box, padding + borda maiores
    que a altura fariam o azulejo de 2% CRESCER além do quadrado. */
 .dash-tm-s { padding: 0; }
@@ -9734,9 +9750,20 @@ html:not([lang^="en"]) .sx-sobre[data-idioma="en"] { visibility: hidden; }
 .bdg-fun-track span { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
 .bdg-fun-x { flex: none; min-width: 150px; font-size: 13px; color: var(--muted); }
 .bdg-fun-x strong { color: var(--text); }
-.bdg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
-.bdg { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding: 16px 12px 14px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); opacity: .72; }
-.bdg.is-done { opacity: 1; border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent-soft); }
+/* Cores de raridade por tema, nas variáveis --tier-* (2026-12-08): passam 4.5+
+   sobre o panel (escuro 6.33 / 6.09 / 6.47; claro 6.70 / 6.98 / 5.47). Moram
+   na grade, e não no .bdg, pra irem pra folha das medalhas no split-css (o
+   .bdg sozinho fica no núcleo). */
+.bdg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px;
+  --tier-rare: #60a5fa; --tier-epic: #c084fc; --tier-season: #14b8a6; }
+[data-theme="light"] .bdg-grid { --tier-rare: #1d4ed8; --tier-epic: #7e22ce; --tier-season: #0f766e; }
+/* Medalha TRAVADA sem opacity (2026-12-08): o .72 no cartão inteiro levava
+   junto o texto e os chips (o teal da temporada caía a 2.5:1 no claro). O
+   "travada" já vem do ícone no tom apagado e da borda sem accent; aqui o nome
+   passa pro --muted. */
+.bdg { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding: 16px 12px 14px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); }
+.bdg:not(.is-done) .bdg-name { color: var(--muted); }
+.bdg.is-done { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent-soft); }
 .bdg.is-new { animation: bdg-pop .5s ease; }
 @keyframes bdg-pop { 0% { transform: scale(.92); } 60% { transform: scale(1.04); } 100% { transform: scale(1); } }
 .bdg-new { position: absolute; top: 8px; right: 10px; display: grid; color: var(--gold-ink); }
@@ -9746,8 +9773,8 @@ html:not([lang^="en"]) .sx-sobre[data-idioma="en"] { visibility: hidden; }
 .bdg-ic { display: grid; place-items: center; width: 56px; height: 56px; background: var(--panel-strong); color: var(--subtle); }
 .bdg-ic svg { width: 28px; height: 28px; }
 .bdg.is-done .bdg-ic { background: var(--accent-soft); color: var(--accent-ink); }
-.bdg.is-done[data-tier="rare"] .bdg-ic { background: rgba(59, 130, 246, .14); color: #3b82f6; }
-.bdg.is-done[data-tier="epic"] .bdg-ic { background: rgba(168, 85, 247, .14); color: #a855f7; }
+.bdg.is-done[data-tier="rare"] .bdg-ic { background: color-mix(in srgb, var(--tier-rare) 14%, transparent); color: var(--tier-rare); }
+.bdg.is-done[data-tier="epic"] .bdg-ic { background: color-mix(in srgb, var(--tier-epic) 14%, transparent); color: var(--tier-epic); }
 .bdg.is-done[data-tier="legendary"] .bdg-ic { background: rgba(240, 184, 75, .16); color: var(--gold-ink); }
 .bdg-name { font-size: 13px; }
 .bdg-desc { font-size: 11px; color: var(--muted); min-height: 26px; }
@@ -9758,10 +9785,10 @@ html:not([lang^="en"]) .sx-sobre[data-idioma="en"] { visibility: hidden; }
   padding: 2px 7px; border-radius: 999px;
   color: var(--muted); border: 1px solid var(--line);
 }
-.bdg-chip[data-tier="rare"] { color: #3b82f6; border-color: currentColor; }
-.bdg-chip[data-tier="epic"] { color: #a855f7; border-color: currentColor; }
+.bdg-chip[data-tier="rare"] { color: var(--tier-rare); border-color: currentColor; }
+.bdg-chip[data-tier="epic"] { color: var(--tier-epic); border-color: currentColor; }
 .bdg-chip[data-tier="legendary"] { color: var(--gold-ink); border-color: currentColor; }
-.bdg-chip-season { color: #14b8a6; border-color: currentColor; }
+.bdg-chip-season { color: var(--tier-season); border-color: currentColor; }
 .bdg-share {
   position: absolute; top: 6px; left: 8px;
   display: flex; align-items: center; justify-content: center;
@@ -10159,9 +10186,21 @@ html[data-i18n-espera] [data-i18n-placeholder]::placeholder { color: transparent
   font-weight: 800; font-size: 12px;
 }
 .backup-banner-btn.is-primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+/* "Depois" no --muted (2026-12-08): o --subtle dava 4.3:1 sobre o âmbar da
+   faixa no escuro. */
 .backup-banner-later {
   min-height: 30px; padding: 0 8px; border: 0; background: none; cursor: pointer;
-  color: var(--subtle); font-weight: 700; font-size: 12px; text-decoration: underline;
+  color: var(--muted); font-weight: 700; font-size: 12px; text-decoration: underline;
+}
+/* Alvo de toque: os três botões da faixa têm 30px de altura VISÍVEL (a faixa
+   aparece em toda tela de quem não tem conta, então não cresce), e no toque a
+   área de clique estica pra cima e pra baixo até 44px — cabe no padding de
+   8px da faixa, sem invadir o vizinho do lado. Nos botões com borda o inset
+   conta de DENTRO da borda de 1px, por isso 8px lá e 7px no "Depois". */
+@media (pointer: coarse) {
+  .backup-banner-btn, .backup-banner-later { position: relative; }
+  .backup-banner-btn::after, .backup-banner-later::after { content: ""; position: absolute; inset: -7px 0; }
+  .backup-banner-btn::after { inset: -8px -1px; }
 }
 
 /* Variação de preço (▲▼ % da semana) no preview e nos movers. */
@@ -13170,6 +13209,14 @@ select,
    título dava 2.9 no escuro e 3.85 no claro. Um tom por tema; o h2 acima segue
    no vermelho da seção porque texto grande só pede 3:1. */
 .setting-danger-btn { color: var(--danger); border-color: rgba(216, 68, 60, 0.5); }
+/* O rótulo quebrava em três linhas COLADAS na borda (padding vertical 0 do
+   .secondary, 2026-12-08): agora fica numa linha só, e no celular o botão desce
+   pra baixo do texto em vez de espremer a descrição. */
+.setting-danger-btn { flex: none; white-space: nowrap; }
+@media (max-width: 560px) {
+  .settings-danger .setting-row { flex-direction: column; align-items: flex-start; }
+  .setting-danger-btn { min-height: 44px; }
+}
 .setting-danger-btn:hover { background: rgba(216, 68, 60, 0.12); border-color: var(--danger); color: var(--danger); }
 
 /* ============================================================================
@@ -16183,7 +16230,9 @@ html[data-game] #gcApp:empty + .gc-scale { display: none; }
   font: inherit; cursor: pointer; transition: border-color .15s ease, transform .15s ease;
 }
 .pp-go:hover { border-color: var(--accent); transform: translateY(-1px); }
-.pp-item.is-done { display: flex; align-items: center; gap: 12px; padding: 12px 14px; opacity: .55; }
+/* Passo feito: texto no --muted riscado, não o item inteiro a .55 de
+   opacidade (dava 3.7:1 no claro, 2026-12-08). */
+.pp-item.is-done { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
 /* O tick é a única coisa que muda entre feito e por fazer, então ele carrega o
    contraste todo: círculo vazio virando círculo cheio com o "check" dentro. */
 .pp-tick {
@@ -16197,7 +16246,7 @@ html[data-game] #gcApp:empty + .gc-scale { display: none; }
 }
 .pp-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .pp-txt strong { font-size: 14px; font-weight: 600; }
-.pp-item.is-done .pp-txt strong { text-decoration: line-through; }
+.pp-item.is-done .pp-txt strong { color: var(--muted); text-decoration: line-through; }
 /* Passo feito não precisa mais da explicação de como fazer: some com a dica e
    a lista encolhe conforme a pessoa avança, em vez de ficar do mesmo tamanho
    com metade do texto morto. */

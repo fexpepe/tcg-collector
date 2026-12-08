@@ -71,8 +71,9 @@
     if (urlCopy) urlCopy.addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(urlInput.value);
-        const old = urlCopy.textContent; urlCopy.textContent = "✓";
-        setTimeout(() => { urlCopy.textContent = old; }, 1200);
+        // ✓ por 1,2 s trocando o SVG (classe .is-ok), não o texto do botão.
+        urlCopy.classList.add("is-ok");
+        setTimeout(() => { urlCopy.classList.remove("is-ok"); }, 1200);
       } catch (e) { /* ignora */ }
     });
     refreshProfile();
