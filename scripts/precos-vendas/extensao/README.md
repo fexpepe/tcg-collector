@@ -35,14 +35,18 @@ cartão da extensão em `chrome://extensions`.
    `jp.mercari.com/robots.txt`) e começa. Pode fechar o popup e minimizar o
    Chrome: o computador não dorme enquanto alguma loja roda (a tela pode
    apagar) e as abas não congelam.
-4. **Espere.** 130point e Mercari buscam carta por carta: 35–55 s entre
-   cartas no 130point, 25–40 s no Mercari, +60 s a cada 10 cartas (~8 h por
-   loja em 744 cartas). O **Yahoo** não busca carta por carta: pesquisa só
+4. **Espere.** O **Mercari** busca carta por carta: 25–40 s entre cartas,
+   +60 s a cada 10 (~6 h em 744 cartas). O **Yahoo** pesquisa só
    `ハイパーバトル` e passa todas as páginas de leilões encerrados (~77 páginas
    de 100, 25–40 s entre elas, **~45 min**, a lista inteira de uma vez); no
-   fim, cada venda vai pras cartas pelo número no título. O popup mostra o
-   progresso de cada loja (no Yahoo, a página); o número no ícone é quantas
-   lojas estão rodando.
+   fim, cada venda vai pras cartas pelo número no título. O **130point**
+   pesquisa só `hyper battle`, em **fatias de data** (o filtro "Sold date" da
+   própria página, 35–55 s entre fatias): a 1ª volta emenda ~70–100 fatias do
+   agora até o limite do filtro (~320 dias, **~1,5–2 h**); as seguintes só
+   buscam o que vendeu desde a última (1–3 fatias por dia parado). Cada
+   fatia já entra nas cartas pelo número no título. O popup mostra o
+   progresso de cada loja (no Yahoo, a página; no 130point, os dias
+   cobertos); o número no ícone é quantas lojas estão rodando.
 5. **Exportar:** confira o nome da pasta e clique **Baixar os três .txt**. Os
    arquivos vão para `Downloads/precos-vendas/<nome>-<AAAA-MM-DD>/`. Mova a
    pasta para `data/vintage/precos-vendas/` e rode o comando que o popup
@@ -55,21 +59,41 @@ cartão da extensão em `chrome://extensions`.
 
 ## O que ela faz sozinha
 
-- **Verificação do Cloudflare no 130point** (~1×/hora): a página recarrega, a
-  extensão espera a página de busca voltar e continua da carta seguinte.
-  Ela **nunca** mexe na verificação. Se a verificação pedir um clique, o ícone
-  mostra **!** e a loja fica "esperando": clique você na aba (**Ver aba**).
+- **Verificação do Cloudflare no 130point** (~1 a cada 30 buscas): a página
+  recarrega, a extensão espera a página de busca voltar e continua da
+  fatia (ou carta) seguinte. Ela **nunca** mexe na verificação. Se a
+  verificação ficar presa por mais de 1 min (acontece com a janela do Chrome
+  atrás de outra), a loja para em **desafio**: ponto vermelho, **!** no ícone
+  e o popup pede pra trazer a janela pra frente com a aba visível (**Ver
+  aba**). A vigia não recarrega a aba nesse estado (recarregar só traz a
+  verificação de novo); a coleta volta sozinha quando a página de busca
+  aparecer. Se a verificação pedir um clique, é com você.
+- **Aviso de termos novos do 130point** ("We've updated our terms"): a
+  extensão só percebe que ele está aberto, para em **desafio** e espera você
+  responder na aba. Ela nunca clica nele.
+- **Resposta velha no 130point:** com o "De" mais velho que o limite do
+  filtro, o 130point responde 200 com a resposta da busca anterior, calado.
+  E não só lá: na rodada real de 2026-12-08, a 3ª fatia seguida (até 5 dias
+  atrás) também voltou igual à anterior. Toda fatia é conferida: venda fora
+  das datas pedidas, datas diferentes no pedido que a página mandou ou a
+  mesma lista da fatia anterior = velha, e nada dela entra. Acima de 310
+  dias, conta como bloqueio (pausa 10 min e tenta de novo). Abaixo, pode ser
+  o limite: a extensão pausa 10 min, repete a mesma fatia e só com a 2ª
+  velha seguida anota o dia; o dia exato sai de uma busca binária (3–4 "De"
+  diferentes).
 - **Bloqueio ou erro numa busca (ou numa página do Yahoo):** pausa 10 min e
   tenta de novo; na 3ª falha seguida a loja para (ponto vermelho no popup,
   **!** no ícone).
 - **Yahoo recarregou no meio da varredura:** cada página fica guardada, e a
   varredura segue da seguinte. Parada há mais de 12 h, recomeça do zero (a
   lista do Yahoo já andou).
-- **12 buscas vazias seguidas** (130point e Mercari): refaz uma carta que já
+- **12 buscas vazias seguidas** (busca por carta): refaz uma carta que já
   veio cheia; se ela também vier vazia, para (bloqueio calado). No Yahoo, a
   1ª página vazia é que conta como bloqueio.
 - **Aba fechada, que saiu do endereço ou que parou de dar sinal por 5 min:** a
-  extensão reabre ou recarrega a aba da loja.
+  extensão reabre ou recarrega a aba da loja. Recarrega uma vez por sumiço:
+  se a aba não der sinal depois da recarga, o ícone mostra **!** e ela
+  espera, em vez de recarregar em laço.
 - **Uma aba por loja.** Só a aba que a extensão abriu coleta; outras abas da
   mesma loja ficam quietas. Se o coletor antigo (colado no console) ainda
   estiver rodando numa loja, a extensão espera ele terminar.
@@ -78,8 +102,8 @@ cartão da extensão em `chrome://extensions`.
 
 A extensão nasceu pro Hyper Battle (número C04/S75, termo `ハイパーバトル`).
 Outro jogo vintage escreve o título de outro jeito, então ganha um **perfil**
-em `perfis.js`: a busca de cada loja, o termo da varredura do Yahoo e o
-classificador. O `lista.mjs` põe o perfil na lista (`"perfil": "dbc"`) e o
+em `perfis.js`: a busca de cada loja, o termo das varreduras (Yahoo e
+fatias de data do 130point) e o classificador. O `lista.mjs` põe o perfil na lista (`"perfil": "dbc"`) e o
 resto da extensão segue igual. Lista sem perfil é o Hyper Battle de sempre.
 
 - **`dbc`** — Dragon Ball Carddass 本弾 (2026-12-08, começou no 第1弾):
@@ -91,15 +115,33 @@ resto da extensão segue igual. Lista sem perfil é o Hyper Battle de sempre.
   impresso que separa o original das reedições (1990, 1995, 2008) e dos
   弾 que recomeçam a numeração (第17弾, 第26弾, 特別弾). Mercari busca por
   nome da carta + ano (o termo sem nome cobre só ~8 semanas); o Yahoo varre
-  o termo com o ano. Os testes estão em `tests/precos-vendas-perfil-dbc.test.mjs`.
+  o termo com o ano; o 130point (eBay) usa o termo em inglês,
+  `dragon ball carddass 1988`, por carta e nas fatias. Os testes estão em `tests/precos-vendas-perfil-dbc.test.mjs`.
 
-## Opção
+## Opções
 
 - **Ao fim, refazer as cartas com 0 venda sem confirmação da loja:** depois da
   volta normal, busca de novo as cartas que deram 0 sem a loja confirmar (no
   130point, a confirmação é a chamada da busca ter voltado 200). Era o
-  `SLV_REFAZ_ZEROS` do coletor antigo. No Yahoo não há o que refazer: a
-  varredura vê a loja inteira, então carta sem venda já é zero confirmado.
+  `SLV_REFAZ_ZEROS` do coletor antigo. No Yahoo e no 130point por fatias não
+  há o que refazer: a varredura vê a loja inteira, então carta sem venda já
+  é zero confirmado.
+- **130point carta por carta:** a busca antiga, sem filtro de data. É a única
+  que alcança vendas de antes de jan/2026 (vai até dez/2024): use numa lista
+  nova, uma vez, se quiser o ano inteiro da régua. Ela só busca as cartas que
+  a busca por carta ainda não viu (as que só a varredura viu entram) e
+  **soma** ao que a carta já tem.
+
+## O histórico não se perde
+
+No 130point, a varredura e a busca por carta **somam** as vendas na mesma
+carta (o id da venda do eBay tira a dobra); nenhuma troca o que já estava
+guardado. Isso importa: o filtro de data só volta ~320 dias, e a régua usa
+até 365. Na coleta de 2026-12-04, trocar a busca por carta pela varredura
+mudaria a referência EUA de 9 das 571 cartas com venda (3 perderiam o
+mercado). Somando, nada muda. "Recomeçar esta lista" apaga tudo, inclusive o
+histórico da busca por carta: depois disso, só a busca por carta traz de
+volta as vendas de mais de ~320 dias.
 
 ## Arquivos
 

@@ -12,7 +12,9 @@
 //   lista           { id, nome, prefixo, sets, cartas }    o popup grava
 //   quer:<loja>     { rodar, refazZeros, desde }           o popup grava
 //   estado:<loja>   { fase, texto, feitas, total, ... }    só esta aba grava
-//   c:<id>:<loja>:<chave>  { q, rows, ok }                 só esta aba grava
+//   c:<id>:<loja>:<chave>  { q, rows, ok, v }              só esta aba grava
+//   c:<id>:yahoo:~p<b>     página da varredura do Yahoo    (some no fim)
+//   c:<id>:130point:~cob   o que as fatias de data cobriram (fica)
 (() => {
   const N = globalThis.SLVNucleo;
   const fonte = /130point/.test(location.host) ? "130point" : /yahoo/.test(location.host) ? "yahoo" : /mercari/.test(location.host) ? "mercari" : null;
@@ -84,11 +86,20 @@
     //    volta do zero). Se pedir um clique, quem clica é uma pessoa.
     //    Enquanto espera, o relógio é o daqui (setTimeout): na página de
     //    verificação o pagina.js só lê o DOM, não cria Worker nem pega trava.
-    let esperou = false;
+    //    Presa na verificação por mais de 1 min (2026-12-08: com a janela do
+    //    Chrome atrás de outra, ela não termina), a loja fica em "desafio":
+    //    o popup pede pra trazer a janela pra frente e a vigia do servico.js
+    //    não recarrega (recarregar só trazia a verificação de novo). A
+    //    extensão só OLHA a página: nunca clica na verificação nem em termos.
+    let esperou = false, presa = 0;
     while (!(await rpc("pronta"))) {
-      if (!esperou) {
+      const cf = await rpc("desafio").catch(() => false);
+      presa = cf ? presa || Date.now() : 0;
+      if (presa && Date.now() - presa > 60000) {
+        if (estado.fase !== "desafio") await avisa({ fase: "desafio", texto: "verificação do Cloudflare presa na aba do 130point: traga a janela do Chrome pra frente com a aba visível (Ver aba). Ela passa sozinha; a coleta volta quando a página de busca aparecer" });
+      } else if (!esperou) {
         esperou = true;
-        await avisa({ fase: "esperando", texto: "esperando a página de busca (verificação do Cloudflare? passa sozinha; se pedir clique, resolva na aba)" });
+        await avisa({ fase: "esperando", texto: cf ? "verificação do Cloudflare na aba: esperando passar sozinha" : "esperando a página de busca (verificação do Cloudflare? passa sozinha; se pedir clique, resolva na aba)" });
       }
       await new Promise((r) => setTimeout(r, 3000));
       if (parar) return "parado";
@@ -123,13 +134,17 @@
       }
       return { feitas, zeros };
     };
-    await avisa(Object.assign({ fase: "rodando", texto: "rodando", total: col.cards.length, pagina: null, paginas: null }, conta()));
+    await avisa(Object.assign({ fase: "rodando", texto: "rodando", total: col.cards.length, pagina: null, paginas: null, dias: null, diasAlvo: null }, conta()));
 
     // Loja que varre o termo (Yahoo): uma varredura só pra lista inteira.
     if (N.LOJAS[fonte].varre) {
       if (col.cards.every((c) => db[c.k])) return "fim";
       return varreLoja(lista, col, db, conta);
     }
+
+    // 130point: o termo em fatias de data, a não ser que o popup tenha
+    // pedido carta por carta (a única busca que alcança antes de jan/2026).
+    if (N.LOJAS[fonte].datas && !q.porCarta) return varreDatasLoja(lista, col, db, conta);
 
     // Com perfil (perfis.js), a busca inteira vem dele; sem, é termo + número.
     const P = N.perfil(lista.perfil);
@@ -139,6 +154,7 @@
       pausa: N.LOJAS[fonte].pausa,
       refazZeros: !!q.refazZeros,
       consulta: P ? (c) => P.consulta(fonte, c) : null,
+      junta: !!N.LOJAS[fonte].datas,
       busca: (n) => rpc("busca", { q: P ? n : N.BUSCA[fonte] + n, jpy: N.JPY }, 180000),
       dorme,
       parar: () => parar,
@@ -187,6 +203,49 @@
     await ST.remove(chavesDe(paginas));
     await avisa(Object.assign({ ultima: col.cards[col.cards.length - 1].k, pagina: null, paginas: null }, conta()));
     return "fim";
+  }
+
+  // A varredura do 130point por fatias de data (nucleo.js → varreDatas). O
+  // que já foi coberto fica em c:<lista>:130point:~cob, gravado na MESMA
+  // escrita das cartas que a fatia mudou: a aba que recarrega no meio
+  // continua do buraco seguinte e, no pior caso, busca a mesma fatia de novo
+  // (o id da venda tira a dobra). Cada fatia já entra nas cartas, então
+  // exportar no meio sai com o que foi varrido até ali.
+  async function varreDatasLoja(lista, col, db, conta) {
+    const kCob = N.chaveCarta(lista.id, fonte, "~cob");
+    const cob = (await ST.get(kCob))[kCob] || {};
+    // Com perfil (perfis.js), o termo vem dele, como na varredura do Yahoo.
+    const P = N.perfil(lista.perfil);
+    const termo = P ? P.termo(fonte, col.cards) : N.BUSCA[fonte].trim();
+    const fim = await N.varreDatas({
+      cob,
+      col,
+      db,
+      cap: N.LOJAS[fonte].datas,
+      pausa: N.LOJAS[fonte].pausa,
+      fatia: async (min, max) => {
+        // Aviso de termos novos aberto (2026-12-08, no 1º Apply do filtro):
+        // a coleta espera uma pessoa responder. A extensão não clica nele.
+        for (let d; (d = await rpc("desafio").catch(() => false)); ) {
+          if (estado.fase !== "desafio") await avisa({ fase: "desafio", texto: d === "termos" ? "o 130point abriu o aviso de termos novos: responda você na aba (Ver aba); a coleta espera" : "verificação do Cloudflare na aba do 130point: traga a janela do Chrome pra frente com a aba visível (Ver aba)" });
+          await dorme(15000);
+          if (parar) return null;
+        }
+        if (estado.fase === "desafio") await avisa({ fase: "rodando", texto: "rodando" });
+        return rpc("fatia", { q: termo, min, max }, 180000);
+      },
+      dorme,
+      parar: () => parar,
+      avisa: (texto, extra) => avisa(Object.assign({ texto }, extra || {})),
+      grava: async (chaves) => {
+        const mud = { [kCob]: cob };
+        for (const k of chaves) mud[N.chaveCarta(lista.id, fonte, k)] = db[k];
+        await ST.set(mud);
+        if (chaves.length) await avisa(conta());
+      },
+    });
+    await avisa({ dias: null, diasAlvo: null });
+    return fim;
   }
 
   async function termina(fim) {

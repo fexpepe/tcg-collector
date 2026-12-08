@@ -382,6 +382,270 @@ test("varredura: cada venda vai pras cartas do número no título, e o r= sai ig
   assert.match(col.exporta(db, agora), /^C400\|n2\|r=8:22\|/m);
 });
 
+// --- 130point: o termo em fatias de data (varreDatas) ---
+// Um 130point de mentira, do jeito que o de verdade se comportou em
+// 2026-12-08: cada fatia devolve as 200 vendas mais recentes dela (e o total),
+// dias UTC com as duas pontas inclusas, e um "De" mais velho que `limite` dias
+// devolve a resposta da busca ANTERIOR, calada (com as datas novas no pedido).
+const DIA = 864e5;
+const NUMS130 = ["C04", "C06", "S75", "C300", "C400", "C113", "C520"];
+function site130(opts = {}) {
+  const relogio = { t: opts.agora ?? Date.UTC(2026, 11, 8, 13) };
+  const limite = opts.limite ?? 320;
+  const d0 = Math.floor(relogio.t / DIA);
+  const vendas = [];
+  let i = 0;
+  for (let d = d0 - 400; d <= d0 + 5; d++) {
+    const n = opts.porDia ? opts.porDia(d0 - d) : d0 - d < 40 ? 80 : 15;
+    for (let j = 0; j < n; j++, i++) {
+      vendas.push({ t: "One Piece Hyper Battle " + NUMS130[i % NUMS130.length] + " Luffy", preco: 10 + (i % 50), cur: i % 25 === 0 ? "EUR" : "USD", ms: d * DIA + Math.floor(((j + 0.5) / n) * DIA), id: "e" + i, tipo: "L3" });
+    }
+  }
+  const pedidos = [];
+  let anterior = { itens: [], total: 0 };
+  const fatia = async (min, max) => {
+    pedidos.push([min, max]);
+    const troca = opts.respostas && opts.respostas(min, max, pedidos.length);
+    if (troca !== undefined) return troca;
+    const a = Date.parse(min + "T00:00:00Z"), b = Date.parse(max + "T00:00:00Z") + DIA;
+    if (a < (Math.floor(relogio.t / DIA) - limite) * DIA) return Object.assign({}, anterior, { enviado: { min, max } });
+    const dentro = vendas.filter((v) => v.ms >= a && v.ms < b && v.ms <= relogio.t).sort((x, y) => y.ms - x.ms);
+    anterior = { itens: dentro.slice(0, 200), total: dentro.length };
+    return Object.assign({}, anterior, { enviado: { min, max } });
+  };
+  return { relogio, vendas, pedidos, fatia, limite };
+}
+function fatiador(site, opts = {}) {
+  const col = N.criaColeta(opts.lista || LISTA);
+  const db = opts.db || {}, cob = opts.cob || {};
+  const esperas = [], avisos = [], gravacoes = [];
+  const o = {
+    cob, col, db, cap: 200,
+    pausa: N.LOJAS["130point"].pausa,
+    sorteio: () => 0,
+    agora: () => site.relogio.t,
+    fatia: site.fatia,
+    // O relógio anda enquanto dorme: vendas novas aparecem no meio da volta.
+    dorme: async (ms) => { esperas.push(ms); site.relogio.t += ms; },
+    parar: opts.parar || (() => false),
+    avisa: (t, x) => avisos.push([t, x]),
+    grava: async (chaves) => { gravacoes.push(chaves); },
+  };
+  return { o, col, db, cob, esperas, avisos, gravacoes };
+}
+const idsDe = (e) => Array.from(e.rows, (r) => r[3]);
+
+test("fatias: a 1ª volta cobre do agora até o limite do 130point, sem buraco nem venda dobrada", async () => {
+  const site = site130({ limite: 320 });
+  const t = fatiador(site);
+  assert.equal(await N.varreDatas(t.o), "fim");
+  const hoje = Math.floor(site.relogio.t / DIA);
+  // O limite achado é o dia exato: 320 dias funciona, 321 é resposta velha.
+  assert.equal(t.cob.falha, hoje - 321);
+  assert.equal(t.cob.trechos.length, 1);
+  assert.equal(t.cob.trechos[0][0], (hoje - 320) * DIA);
+  assert.ok(site.relogio.t - t.cob.trechos[0][1] < 3600000, "o topo chega a menos de 1 h do fim da volta");
+  // A 1ª fatia vai do "De" seguro (310 dias) até hoje.
+  assert.deepEqual(site.pedidos[0], [N.textoDia(hoje - 310), N.textoDia(hoje)]);
+  // Busca binária: poucas sondas até o dia do limite; o resto é emenda.
+  const sondas = site.pedidos.filter(([min]) => Date.parse(min + "T00:00:00Z") < (hoje - 310) * DIA);
+  assert.ok(new Set(sondas.map(([min]) => min)).size <= 10, sondas.length + " sondas");
+  // Sonda com resposta velha repete uma vez, 10 min depois, antes de marcar
+  // o limite (a resposta velha aparece também longe dele).
+  assert.equal(sondas.filter(([min]) => min === N.textoDia(hoje - 321)).length, 2);
+  assert.ok(t.avisos.some(([a]) => /^pausa 10 min \(resposta velha na sonda .*: confirmando o limite\)$/.test(a)));
+  assert.ok(site.pedidos.length < 60, site.pedidos.length + " fatias");
+  // Toda venda em dólar da janela coberta, na carta do número, uma vez só.
+  const [de, ate] = t.cob.trechos[0];
+  for (const v of site.vendas.filter((x) => x.cur === "USD" && x.ms >= de && x.ms <= ate)) {
+    const num = v.t.match(/[CS]\d+/)[0];
+    for (const c of t.col.cards.filter((x) => x.n === num)) assert.ok(idsDe(t.db[c.k]).includes(v.id), v.id + " em " + c.k);
+  }
+  for (const e of Object.values(t.db)) assert.equal(new Set(idsDe(e)).size, e.rows.length);
+  assert.ok(Object.values(t.db).every((e) => e.rows.every((r) => r[0] >= de && r[0] <= ate)));
+  // Moeda que não é dólar fica de fora (a régua é em dólar); o tipo vai junto.
+  assert.ok(!idsDe(t.db.C04).includes("e0"));
+  assert.equal(t.db.C04.rows[0][4], "L3");
+  // Fim da varredura: toda carta tem entrada, e as sem venda são zero confirmado.
+  assert.deepEqual(Object.keys(t.db).sort(), LISTA.map(([k]) => k).sort());
+  assert.deepEqual(JSON.parse(JSON.stringify(t.db.S75)).ok, 1);
+  assert.ok(Object.values(t.db).every((e) => e.ok === 1 && e.v === 1));
+  // Ritmo: 35 s entre fatias, +60 s a cada 10.
+  assert.ok(t.esperas.every((ms) => ms >= 35000));
+  assert.ok(t.esperas.includes(95000));
+  // O popup mostra os dias cobertos da janela.
+  const fim = t.avisos.at(-1)[1];
+  assert.equal(fim.diasAlvo, 321);
+  assert.ok(fim.dias >= 320);
+});
+
+test("fatias: a volta seguinte só busca o que vendeu desde a última, até emendar", async () => {
+  const site = site130({ limite: 320 });
+  const t = fatiador(site);
+  await N.varreDatas(t.o);
+  const topo = t.cob.trechos[0][1];
+  site.relogio.t += 2 * DIA;
+  site.pedidos.length = 0;
+  const depois = fatiador(site, { db: t.db, cob: t.cob });
+  assert.equal(await N.varreDatas(depois.o), "fim");
+  // ~2 dias de vendas novas (80/dia) + o dia que se repete: 2 fatias, nenhuma sonda.
+  assert.ok(site.pedidos.length >= 1 && site.pedidos.length <= 3, JSON.stringify(site.pedidos));
+  assert.ok(site.pedidos.every(([min]) => Date.parse(min + "T00:00:00Z") >= Math.floor(topo / DIA) * DIA - 2 * DIA));
+  assert.equal(depois.cob.trechos.length, 1);
+  for (const v of site.vendas.filter((x) => x.cur === "USD" && x.ms > topo && x.ms <= depois.cob.trechos[0][1] && /C04/.test(x.t))) {
+    assert.ok(idsDe(depois.db.C04).includes(v.id), v.id);
+  }
+  for (const e of Object.values(depois.db)) assert.equal(new Set(idsDe(e)).size, e.rows.length);
+});
+
+test("fatias: buraco entre duas voltas (varredura parada no meio) é preenchido de cima pra baixo", async () => {
+  const site = site130({ limite: 320 });
+  const agora = site.relogio.t, hoje = Math.floor(agora / DIA);
+  // Coberto: os últimos 3 dias e de 30 a 20 dias atrás. Falta 20 → 3 dias atrás e o fundo.
+  const cob = { trechos: [[(hoje - 30) * DIA, (hoje - 20) * DIA], [(hoje - 3) * DIA, agora]] };
+  const p = N.planejaFatia(cob, agora);
+  assert.deepEqual(JSON.parse(JSON.stringify(p)), { min: hoje - 20, max: hoje - 4 });
+  const t = fatiador(site, { cob });
+  assert.equal(await N.varreDatas(t.o), "fim");
+  assert.equal(t.cob.trechos.length, 1);
+});
+
+test("fatias: resposta velha de sonda é o limite e não entra; fora da sonda, é bloqueio", async () => {
+  // Fora da sonda (o "De" é seguro): uma resposta com venda fora da fatia é a
+  // página que não aplicou as datas. Pausa 10 min e tenta de novo; nada dela entra.
+  const falsa = (min, max) => ({ itens: [{ t: "One Piece Hyper Battle C04 Luffy", preco: 99, cur: "USD", ms: Date.parse(max + "T00:00:00Z") + 3 * DIA, id: "velha" }], total: 1, enviado: { min, max } });
+  const uma = site130({ respostas: (min, max, n) => (n === 2 ? falsa(min, max) : undefined) });
+  const t1 = fatiador(uma);
+  assert.equal(await N.varreDatas(t1.o), "fim");
+  assert.ok(t1.esperas.includes(600000));
+  assert.ok(!idsDe(t1.db.C04).includes("velha"));
+  assert.deepEqual(uma.pedidos[1], uma.pedidos[2], "a mesma fatia de novo");
+
+  const sempre = site130({ respostas: (min, max, n) => (n >= 2 ? falsa(min, max) : undefined) });
+  const t2 = fatiador(sempre);
+  assert.match(await N.varreDatas(t2.o), /^resposta velha na fatia \d{4}-\d\d-\d\d a \d{4}-\d\d-\d\d \(3 tentativas\)$/);
+  assert.ok(!idsDe(t2.db.C04).includes("velha"));
+  assert.equal(t2.cob.falha, undefined, "sem sonda, não marca limite");
+
+  // A página mandou outras datas que as pedidas: também é velha.
+  const outra = site130({ respostas: (min, max, n) => (n === 1 ? Object.assign(falsa(min, max), { itens: [], enviado: { min: "2026-01-01", max } }) : undefined) });
+  const t3 = fatiador(outra);
+  await N.varreDatas(t3.o);
+  assert.deepEqual(outra.pedidos[0], outra.pedidos[1]);
+
+  // A conferência em si: dias UTC com as duas pontas inclusas.
+  const p = { min: 100, max: 102 };
+  const v = (ms, id = "a") => ({ ms, id });
+  assert.equal(N.velhaFatia({ itens: [v(100 * DIA), v(103 * DIA - 1, "b")] }, p, null), false);
+  assert.equal(N.velhaFatia({ itens: [v(103 * DIA)] }, p, null), true, "depois do Até");
+  assert.equal(N.velhaFatia({ itens: [v(100 * DIA - 1)] }, p, null), true, "antes do De");
+  assert.equal(N.velhaFatia({ itens: [v(101 * DIA)] }, p, "a"), true, "a mesma lista da fatia anterior");
+  assert.equal(N.velhaFatia({ itens: [], enviado: { min: N.textoDia(100), max: N.textoDia(102) } }, p, "a"), false, "fatia vazia não é velha");
+  assert.equal(N.velhaFatia({ itens: [], enviado: { min: N.textoDia(99), max: N.textoDia(102) } }, p, null), true, "a página mandou outro De");
+});
+
+test("fatias: sonda com UMA resposta velha (de passagem) não marca o limite", async () => {
+  // Rodada real de 2026-12-08: a 3ª fatia, longe do limite, voltou igual à
+  // anterior. Se isso cai numa sonda, a 2ª tentativa (10 min depois) vem boa.
+  let velhas = 0;
+  const site = site130({
+    limite: 400,
+    respostas: (min, max) => {
+      const hoje = Math.floor(site.relogio.t / DIA);
+      if (velhas || Date.parse(min + "T00:00:00Z") >= (hoje - 310) * DIA) return undefined;
+      velhas++;
+      return { itens: [{ t: "One Piece Hyper Battle C04 Luffy", preco: 99, cur: "USD", ms: Date.parse(max + "T00:00:00Z") + 3 * DIA, id: "velha" }], total: 1, enviado: { min, max } };
+    },
+  });
+  const t = fatiador(site);
+  assert.equal(await N.varreDatas(t.o), "fim");
+  const hoje = Math.floor(site.relogio.t / DIA);
+  assert.equal(velhas, 1);
+  assert.equal(t.cob.falha, undefined, "o limite não foi marcado");
+  assert.equal(t.cob.trechos.length, 1);
+  assert.ok(t.cob.trechos[0][0] <= (hoje - 365) * DIA, "a varredura chegou aos 365 dias");
+  assert.ok(!idsDe(t.db.C04).includes("velha"));
+});
+
+test("fatias: bloqueio pausa 10 min, a 3ª falha seguida para; pausar para", async () => {
+  const volta = site130({ respostas: (min, max, n) => (n === 3 || n === 4 ? null : undefined) });
+  const t1 = fatiador(volta);
+  assert.equal(await N.varreDatas(t1.o), "fim");
+  assert.equal(t1.avisos.filter(([a]) => /^pausa 10 min \(bloqueio/.test(a)).length, 2);
+
+  const para = site130({ respostas: (min, max, n) => (n >= 2 ? null : undefined) });
+  const t2 = fatiador(para);
+  assert.match(await N.varreDatas(t2.o), /^bloqueio na fatia .* \(3 tentativas\)$/);
+  // O que a 1ª fatia trouxe ficou; o limite não foi tocado.
+  assert.ok(t2.db.C04.rows.length > 0);
+
+  let n = 0;
+  const pausa = fatiador(site130(), { parar: () => n++ > 1 });
+  assert.equal(await N.varreDatas(pausa.o), "parado");
+});
+
+test("fatias: o histórico da busca por carta fica, e a varredura só soma", async () => {
+  const site = site130({ limite: 320 });
+  const hoje = Math.floor(site.relogio.t / DIA);
+  const ja = site.vendas.find((v) => /C04/.test(v.t) && v.cur === "USD" && v.ms > (hoje - 5) * DIA);
+  // Venda de 340 dias atrás: a fatia não alcança, a busca por carta alcançou.
+  const antiga = [(hoje - 340) * DIA, 12, "One Piece Hyper Battle C04 Luffy", "antiga"];
+  const db = { C04: { q: "C04", rows: [antiga, [ja.ms, ja.preco, ja.t, ja.id]], ok: 1 } };
+  const t = fatiador(site, { db });
+  assert.equal(await N.varreDatas(t.o), "fim");
+  assert.ok(idsDe(t.db.C04).includes("antiga"));
+  assert.equal(idsDe(t.db.C04).filter((id) => id === ja.id).length, 1);
+  // A carta que a busca por carta já viu não vira "só da varredura".
+  assert.equal(t.db.C04.v, undefined);
+  assert.equal(t.db.C06.v, 1);
+  // E a exportação segue contando a venda antiga como avulsa (até 365 dias).
+  assert.ok(t.col.analisa("C04", t.db, site.relogio.t).k.some(([d, u, b, , id]) => id === "antiga" && d >= 340 && d <= 341 && u === 12 && b === "r"));
+});
+
+test("fatias: 200 vendas num dia só não prendem a varredura", async () => {
+  const site = site130({ limite: 320, porDia: (d) => (d === 5 ? 260 : d < 40 ? 60 : 10) });
+  const t = fatiador(site);
+  assert.equal(await N.varreDatas(t.o), "fim");
+  assert.equal(t.cob.trechos.length, 1);
+  assert.ok(site.pedidos.length < 80, site.pedidos.length + " fatias");
+});
+
+test("fatias: o número das cartas sai do pad/nums da hora do uso (perfil de set troca depois)", () => {
+  const c = N.criaColeta(LISTA.slice(0, 2));
+  // Um perfil que lê "No.6" como C06 (o do dbc troca S.pad/S.nums no fim do criaColeta).
+  c.nums = (t) => (/NO\.6/.test(t) ? ["C06"] : []);
+  const db = {};
+  assert.deepEqual(Array.from(c.junta(db, [[1, 5, "Dragon Ball Carddass No.6", "z1"]])), ["C06"]);
+});
+
+test("fatias: depois de recarregar, a 1ª fatia ainda espera o ritmo desde a última busca", async () => {
+  const site = site130();
+  const t = fatiador(site, { cob: { em: site.relogio.t - 10000 } });
+  let n = 0;
+  t.o.parar = () => n++ > 1;
+  await N.varreDatas(t.o);
+  assert.deepEqual(t.esperas, [25000]);
+});
+
+test("busca por carta no 130point: refaz as cartas que só a varredura viu e soma ao que elas têm", async () => {
+  const lista = LISTA.slice(0, 2);
+  const db = {
+    C04: { q: "C04", rows: [[5, 10, "One Piece Hyper Battle C04 Luffy", "f1"]], ok: 1, v: 1 },
+    C06: { q: "C06", rows: [], ok: 1 },
+  };
+  const t = laco({ lista, db, respostas: { C04: { itens: [{ t: "One Piece Hyper Battle C04 Luffy", usd: 20, ms: 3, id: "p1" }, { t: "One Piece Hyper Battle C04 Luffy", usd: 10, ms: 5, id: "f1" }], ok: true } } });
+  t.o.junta = true;
+  assert.equal(await N.roda(t.o), "fim");
+  assert.deepEqual(t.buscas, ["C04"]);
+  assert.deepEqual(Array.from(t.gravadas.C04.rows, (r) => r[3]).sort(), ["f1", "p1"]);
+  assert.equal(t.gravadas.C04.v, undefined);
+  // Sem a opção (Mercari), a busca troca o que havia, como sempre.
+  const troca = laco({ lista, db: { C04: { q: "C04", rows: [[1, 1, "x", "velho"]] } }, refazZeros: false });
+  troca.o.db.C04.v = 1;
+  await N.roda(troca.o);
+  assert.deepEqual(Array.from(troca.gravadas.C04.rows, (r) => r[3]), ["1"]);
+});
+
 // --- A extensão em si ---
 test("extensão: manifesto MV3 com tudo que ela usa, e os arquivos existem", () => {
   const m = JSON.parse(ler("manifest.json"));
@@ -416,8 +680,33 @@ test("extensão: o ritmo e as travas que o piloto ensinou", () => {
   assert.match(pagina, /"slv-coletor-" \+ fonte/);
   // O computador fica acordado enquanto alguma loja roda.
   assert.match(ler("servico.js"), /chrome\.power\.requestKeepAwake\("system"\)/);
-  // Só o Yahoo varre o termo: no Mercari a busca para em 100 páginas (~4
-  // meses) e no 130point em 200 vendas (~4,5 dias) (medido em 2026-12-04).
+  // Só o Yahoo pagina o termo: no Mercari a busca para em 100 páginas (~4
+  // meses) e no 130point em 200 vendas (~2,4 dias) (medido em 2026-12-04).
+  // O 130point varre o termo em fatias de data (medido em 2026-12-08).
   assert.deepEqual(Object.keys(N.LOJAS).filter((f) => N.LOJAS[f].varre), ["yahoo"]);
+  assert.deepEqual(Object.keys(N.LOJAS).filter((f) => N.LOJAS[f].datas), ["130point"]);
+  assert.equal(N.LOJAS["130point"].datas, 200);
   assert.match(pagina, /closedsearch\?p=" \+ encodeURIComponent\(q\) \+ "&n=100&b=" \+ b/);
+});
+
+test("extensão: no 130point, a extensão só clica no Apply do filtro de data e nunca recarrega em laço", () => {
+  const pagina = ler("pagina.js"), loja = ler("loja.js"), servico = ler("servico.js");
+  // O único clique é no "Apply sold date": nada na verificação do Cloudflare
+  // nem no aviso de termos (que ela só lê, pra parar e chamar uma pessoa).
+  assert.deepEqual(pagina.match(/\.click\(\)/g), [".click()"]);
+  assert.match(pagina, /aplica\.click\(\)/);
+  assert.match(pagina, /Apply sold date/);
+  // Depois da 1ª busca são dois painéis (De, Até, Apply em cada): o Apply
+  // vem com os campos do painel dele, não "os dois campos de data da página"
+  // (a 2ª fatia da rodada real de 2026-12-08 voltava null por isso).
+  assert.match(pagina, /const painel130 = \(\) =>/);
+  assert.doesNotMatch(pagina, /datas\.length !== 2/);
+  // O script do challenge-platform também está na página normal: não serve de sinal.
+  assert.doesNotMatch(pagina, /querySelector[^\n]*challenge-platform/);
+  // Presa na verificação ou no aviso de termos: a loja vai pra "desafio".
+  assert.match(loja, /fase: "desafio"/);
+  // A vigia não recarrega em "desafio" e só recarrega de novo depois de um sinal.
+  assert.match(servico, /const pode = e\.fase !== "desafio" && \(!ultima \|\| sinal > ultima\)/);
+  assert.match(servico, /abre\(f, \{ recarrega: pode \}\)/);
+  assert.equal((servico.match(/recarrega: true/g) || []).length, 0);
 });

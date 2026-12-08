@@ -42,10 +42,18 @@
   // mesmas vendas da busca por carta (2.385 × 2.379 avulsas nas 594 cartas já
   // coletadas, nenhuma carta perdeu), com 77 pedidos em vez de 786 (~40 min em
   // vez de ~7 h). No Mercari não serve (para em 100 páginas, ~4 meses de
-  // anúncios) nem no 130point (cada busca devolve no máximo 200 vendas,
-  // ~4,5 dias do jogo inteiro): esses dois seguem carta por carta.
+  // anúncios): segue carta por carta.
+  //
+  // datas (= teto de vendas por busca): o 130point também pesquisa só o termo,
+  // mas em FATIAS DE DATA (varreDatas, abaixo), porque cada busca devolve no
+  // máximo as 200 vendas mais recentes (~2,4 dias do jogo inteiro em
+  // nov–dez). Medido em 2026-12-08: o filtro "Sold date" vai pro servidor
+  // (soldDateMin/soldDateMax, dias UTC, as duas pontas inclusas), fatias
+  // encadeadas não deixam buraco, e o termo acha as mesmas vendas da busca
+  // por carta (35 de 35 na janela). ~100 fatias cobrem os ~320 dias que o
+  // filtro alcança; depois, cada volta só busca o que vendeu desde a última.
   const LOJAS = {
-    "130point": { nome: "130point", mercado: "eBay · EUA", url: "https://130point.com/search", pausa: [35000, 20000] },
+    "130point": { nome: "130point", mercado: "eBay · EUA", url: "https://130point.com/search", pausa: [35000, 20000], datas: 200 },
     yahoo: { nome: "Yahoo Leilões", mercado: "Japão", url: "https://auctions.yahoo.co.jp/robots.txt", pausa: [25000, 15000], varre: 100 },
     mercari: { nome: "Mercari", mercado: "Japão", url: "https://jp.mercari.com/robots.txt", pausa: [25000, 15000] },
   };
@@ -61,6 +69,18 @@
   // com tudo daqui igual a antes.
   const PERFIS = {};
   const perfil = (nome) => (nome && PERFIS[nome]) || null;
+
+  // A mesma venda vinda de duas buscas (páginas do Yahoo que andaram, fatias
+  // do 130point que se encostam, busca por carta × varredura): o id da loja,
+  // ou data + título quando ela não dá id.
+  const idDaVenda = (r) => r[3] || r[0] + "|" + r[2];
+  // Linha crua guardada: [ms, US$, título, id] e, no 130point por fatias, o
+  // tipo de venda (L<lances> leilão, F preço fixo, O oferta aceita).
+  const linha = (v) => {
+    const r = [v.ms, Math.round(v.usd * 100) / 100, (v.t || "").slice(0, 120), v.id];
+    if (v.tipo) r.push(v.tipo);
+    return r;
+  };
 
   // A lista que o scripts/precos-vendas/lista.mjs gera. Aceita o JSON de
   // hoje ({ jogo, prefixo, nome, sets, perfil, cartas }), a lista pura e o
@@ -236,19 +256,65 @@
     // venda é zero confirmado (ok), e "refazer zeros" não tem o que refazer.
     // A lista anda enquanto se pagina (2026-12-04: 3 leilões repetidos entre
     // páginas do Yahoo): o mesmo id entra uma vez só.
-    S.distribui = (rows) => {
-      const porNumero = {}, db = {}, visto = new Set();
-      for (const c of S.cards) {
-        (porNumero[S.pad(c.n)] = porNumero[S.pad(c.n)] || []).push(c);
-        db[c.k] = { q: c.n, rows: [], ok: 1 };
+    // As cartas de cada número, montadas no primeiro uso: um perfil de set
+    // que troca S.pad/S.nums depois daqui (o dbc, 2026-12-08) vale também
+    // pra distribuição.
+    let porNumero = null;
+    S.cartasDo = (titulo) => {
+      if (!porNumero) {
+        porNumero = {};
+        for (const c of S.cards) (porNumero[S.pad(c.n)] = porNumero[S.pad(c.n)] || []).push(c);
       }
+      return [].concat(...[...new Set(S.nums(S.N(titulo)))].map((n) => porNumero[n] || []));
+    };
+    S.distribui = (rows) => {
+      const db = {}, visto = new Set();
+      for (const c of S.cards) db[c.k] = { q: c.n, rows: [], ok: 1 };
       for (const r of rows) {
-        const id = r[3] || r[0] + "|" + r[2];
+        const id = idDaVenda(r);
         if (visto.has(id)) continue;
         visto.add(id);
-        for (const n of new Set(S.nums(S.N(r[2])))) for (const c of porNumero[n] || []) db[c.k].rows.push(r);
+        for (const c of S.cartasDo(r[2])) db[c.k].rows.push(r);
       }
       return db;
+    };
+
+    // Varredura por fatias de data (130point): as vendas de cada fatia
+    // ENTRAM no que a carta já tem, em vez de trocar. A busca por carta
+    // alcança dez/2024 e a fatia só ~320 dias; trocando, a referência EUA de
+    // 9 das 571 cartas com venda mudava (3 perdiam o mercado), medido na
+    // coleta de 2026-12-04. Carta que só a varredura viu fica marcada (v: 1):
+    // a busca por carta ainda não passou por ela. Devolve as chaves que
+    // mudaram, pra gravar só essas.
+    // Os ids de cada carta ficam fora da entrada (WeakMap): a entrada vai
+    // inteira pro chrome.storage, que não guarda Set.
+    const idsDe = new WeakMap();
+    S.junta = (db, rows) => {
+      const mudou = new Set();
+      for (const r of rows) {
+        for (const c of S.cartasDo(r[2])) {
+          const e = db[c.k] || (db[c.k] = { q: c.n, rows: [], v: 1 });
+          if (!idsDe.has(e)) idsDe.set(e, new Set(e.rows.map(idDaVenda)));
+          const ids = idsDe.get(e);
+          if (ids.has(idDaVenda(r))) continue;
+          ids.add(idDaVenda(r));
+          e.rows.push(r);
+          mudou.add(c.k);
+        }
+      }
+      return [...mudou];
+    };
+    // Fim da varredura (janela inteira coberta): carta sem venda nenhuma é
+    // zero confirmado, como na busca por carta que voltou 200.
+    S.fecha = (db) => {
+      const mudou = [];
+      for (const c of S.cards) {
+        const e = db[c.k];
+        if (e && (e.ok || !e.v)) continue;
+        db[c.k] = Object.assign(e || { q: c.n, rows: [], v: 1 }, { ok: 1 });
+        mudou.push(c.k);
+      }
+      return mudou;
     };
 
     const P = perfil(nomePerfil);
@@ -270,6 +336,11 @@
   //   o.consulta(c) (perfil) a chave da busca de uma carta; sem ela é o
   //                número (o.busca soma o termo da loja). Mesma chave =
   //                mesma busca, reaproveitada.
+  //   o.junta      a busca ENTRA no que a carta já tem (130point: a
+  //                varredura por fatias pode ter passado antes); sem ele,
+  //                troca, como sempre foi
+  // Carta que só a varredura por fatias viu (v: 1) conta como não buscada:
+  // é pra ela que a busca por carta existe ainda (alcança antes de jan/2026).
   // Devolve "fim", "parado" ou o motivo de ter parado sozinho.
   //
   // Coleta longa (744 cartas ≈ 8 h por loja) roda sem ninguém olhando: um
@@ -279,16 +350,17 @@
   async function roda(o) {
     const db = o.db, sorteio = o.sorteio || Math.random;
     let zeros = 0, i = 0;
-    const pendente = (e, refaz) => !e || (refaz && !e.ok && !e.rows.length);
+    const pendente = (e, refaz) => !e || !!e.v || (refaz && !e.ok && !e.rows.length);
     for (const c of [...o.cards, ...(o.refazZeros ? o.cards.map((x) => Object.assign({}, x, { refaz: true })) : [])]) {
       const k = c.k;
       if (o.parar()) return "parado";
       if (!pendente(db[k], c.refaz)) continue;
       if (c.refaz) o.avisa("rodando (refazendo zeros sem confirmação)");
       // Número repetido (Grand Box DX × Compilation 1), ou o mesmo nome no
-      // perfil que busca por nome: mesma busca, reaproveita.
+      // perfil que busca por nome: mesma busca, reaproveita. Entrada que só
+      // a varredura viu (v) não é busca, não serve.
       const q = o.consulta ? o.consulta(c) : c.n;
-      const igual = Object.values(db).find((v) => v.q === q && (!c.refaz || v.ok || v.rows.length));
+      const igual = Object.values(db).find((v) => v.q === q && !v.v && (!c.refaz || v.ok || v.rows.length));
       let r;
       for (let tent = 1; !igual && r === undefined; tent++) {
         let x, motivo;
@@ -300,7 +372,11 @@
         if (o.parar()) return "parado";
         o.avisa("rodando");
       }
-      const e = igual ? { q, rows: igual.rows } : { q, rows: r.itens.filter((v) => v.usd > 0 && v.ms > 0).map((v) => [v.ms, Math.round(v.usd * 100) / 100, (v.t || "").slice(0, 120), v.id]) };
+      const e = igual ? { q, rows: igual.rows } : { q, rows: r.itens.filter((v) => v.usd > 0 && v.ms > 0).map(linha) };
+      if (o.junta && db[k]) {
+        const ids = new Set(e.rows.map(idDaVenda));
+        e.rows = e.rows.concat(db[k].rows.filter((x) => !ids.has(idDaVenda(x))));
+      }
       if (igual ? igual.ok : r.ok) e.ok = 1;
       db[k] = e;
       await o.grava(k, e);
@@ -377,5 +453,189 @@
     }
   }
 
-  raiz.SLVNucleo = { JPY, BUSCA, LOJAS, PERFIS, perfil, chaveCarta, leLista, idDaLista, criaColeta, roda, varre };
+  // --- 130point: o termo em fatias de data (LOJAS.datas) ---
+  // O que a medição de 2026-12-08 ensinou e o código abaixo segue:
+  //   - soldDateMin/soldDateMax são dias UTC, as duas pontas inclusas;
+  //   - cada busca devolve as `cap` (200) vendas MAIS RECENTES da fatia, e o
+  //     data-total-results diz quantas a fatia tem;
+  //   - o "De" só funciona até ~318–332 dias atrás (24/01/2026 sim, 10/01
+  //     não). Mais velho que isso, a chamada volta 200 com a resposta da
+  //     busca ANTERIOR, calada: sem a conferência das datas, ela entrava
+  //     como venda nova.
+  // Cobertura = trechos [de, ate] (ms) já vistos por inteiro. Cada volta
+  // busca de cima pra baixo o primeiro buraco: o que vendeu desde a última
+  // volta, buracos entre voltas e, por fim, o fundo até o limite do 130point.
+  // Fatia que veio cheia (200) cobre só da venda mais velha dela pra cima; a
+  // próxima tem o "Até" no dia dessa venda (o dia se repete e o id tira a
+  // venda dobrada).
+  const DIA = 864e5;
+  const diaDe = (ms) => Math.floor(ms / DIA);
+  const textoDia = (d) => new Date(d * DIA).toISOString().slice(0, 10);
+  // seguro: até onde o "De" funciona sem medo (o limite medido é 318–332
+  // dias); duro: a régua do preço não olha venda de mais de 365 dias;
+  // velhas: sondas do limite por volta (a busca binária acha o dia em ~6).
+  const FATIAS = { seguro: 310, duro: 365, velhas: 8 };
+
+  function uneTrechos(ts) {
+    const s = (ts || []).filter((t) => t && t[1] > t[0]).map((t) => [t[0], t[1]]).sort((a, b) => a[0] - b[0]);
+    const out = [];
+    for (const t of s) {
+      const u = out[out.length - 1];
+      if (u && t[0] <= u[1] + 1) u[1] = Math.max(u[1], t[1]);
+      else out.push(t);
+    }
+    return out;
+  }
+
+  // A próxima fatia ({ min, max } em dias UTC; sonda = o "De" passa do que
+  // já se sabe que funciona) ou null quando não falta nada que o 130point
+  // ainda mostre. cob.falha = o "De" mais novo que voltou resposta velha
+  // (vale pra sempre: a janela do 130point só anda pra frente); cob.bom = o
+  // mais velho que funcionou (vale 12 h, a janela pode andar).
+  function planejaFatia(cob, agora) {
+    const hoje = diaDe(agora), duro = hoje - FATIAS.duro, fundo = duro * DIA;
+    const ruim = Math.max(cob.falha == null ? -Infinity : cob.falha, duro - 1);
+    const valido = cob.bom != null && agora - (cob.bomEm || 0) < 12 * 3600000;
+    let bom = Math.min(hoje - FATIAS.seguro, valido ? cob.bom : Infinity);
+    if (bom <= ruim) bom = ruim + 1;
+    const tr = uneTrechos(cob.trechos).filter((t) => t[1] > fundo).reverse();
+    let teto = agora;
+    for (let k = 0; ; k++) {
+      const t = tr[k];
+      const chao = t ? Math.max(t[1], fundo) : fundo;
+      // No topo, menos de 1 h desde a última fatia não vale uma busca.
+      if (teto - chao > (k === 0 ? 3600000 : 0)) {
+        const max = diaDe(teto - 1), quer = diaDe(chao);
+        if (quer >= bom) return { min: quer, max };
+        if (max >= bom) return { min: bom, max };
+        // Abaixo do que se sabe que funciona: busca binária entre o último
+        // "De" que falhou e o dia que falta.
+        if (max <= ruim) return null;
+        return { min: Math.max(quer, Math.ceil((ruim + max + 1) / 2)), max, sonda: true };
+      }
+      if (!t || t[0] <= fundo) return null;
+      teto = t[0];
+    }
+  }
+
+  // A resposta é velha (de outra busca)? Data fora da fatia, a página que
+  // mandou outras datas, ou a mesma lista de ids da fatia anterior.
+  function velhaFatia(x, p, assinatura) {
+    if (x.enviado && (x.enviado.min !== textoDia(p.min) || x.enviado.max !== textoDia(p.max))) return true;
+    const ini = p.min * DIA, fim = (p.max + 1) * DIA;
+    if (x.itens.some((v) => Number.isFinite(v.ms) && (v.ms < ini || v.ms >= fim))) return true;
+    return !!(assinatura && x.itens.length && x.itens.map((v) => v.id).join("|") === assinatura);
+  }
+
+  // O trecho que uma fatia boa cobre: inteira se não veio cheia; cheia, da
+  // venda mais velha dela até o fim do "Até" (ou agora, se o "Até" é hoje).
+  function trechoDa(x, p, t0, cap) {
+    const topo = Math.min((p.max + 1) * DIA - 1, t0);
+    const n = x.itens.length;
+    if (n < cap && !(x.total > n)) return [p.min * DIA, topo];
+    const velha = Math.min(...x.itens.map((v) => v.ms).filter(Number.isFinite));
+    // 200 vendas num dia só: o filtro é por dia, não dá pra fatiar mais fino.
+    // O resto daquele dia fica de fora e a varredura segue pro dia anterior.
+    return [diaDe(velha) >= p.max ? p.max * DIA : velha, topo];
+  }
+
+  // Dias cobertos × dias que dá pra cobrir (do limite, ou de 365 dias, até agora).
+  function cobertura(cob, agora) {
+    const piso = Math.max(diaDe(agora) - FATIAS.duro, cob.falha == null ? -Infinity : cob.falha + 1);
+    const ini = piso * DIA;
+    let ms = 0;
+    for (const [de, ate] of uneTrechos(cob.trechos)) {
+      const a = Math.max(de, ini), b = Math.min(ate, agora);
+      if (b > a) ms += b - a;
+    }
+    return { dias: Math.floor(ms / DIA), diasAlvo: Math.ceil((agora - ini) / DIA) };
+  }
+
+  // A varredura do 130point por fatias de data. Mesma paciência das outras:
+  // bloqueio pausa 10 min e tenta de novo, a 3ª falha seguida para.
+  //   o.cob       { trechos, falha, bom, bomEm, em }: o que já foi coberto;
+  //               muda no lugar e vai junto em cada o.grava
+  //   o.col       criaColeta(...) (junta e fecha)
+  //   o.db        as cartas da lista ({ chave: { q, rows, ok, v } }); as
+  //               vendas de cada fatia ENTRAM nelas (S.junta)
+  //   o.fatia(min, max) → null (bloqueou) | { itens: [{ t, preco, cur, ms,
+  //               id, tipo }], total, enviado: { min, max } }; datas
+  //               "AAAA-MM-DD"; itens em qualquer moeda (a conferência usa
+  //               todos, o preço só o dólar)
+  //   o.cap       vendas por busca (LOJAS.datas)
+  //   o.grava(chaves das cartas que mudaram), o.dorme, o.parar, o.pausa,
+  //   o.agora, o.avisa(texto, { dias, diasAlvo, ultima })
+  // Resposta velha: se a fatia era sonda, é o limite do 130point (cob.falha) e
+  // nada dela entra; se não era, é a página que não aplicou as datas, e conta
+  // como bloqueio. Devolve "fim" (nada mais a buscar), "parado" ou o motivo.
+  async function varreDatas(o) {
+    const sorteio = o.sorteio || Math.random, agora = o.agora || Date.now, cob = o.cob, cap = o.cap || 200;
+    const [pmin, pvar] = o.pausa;
+    cob.trechos = cob.trechos || [];
+    let i = 0, sondas = 0, assinatura = null, duvida = null;
+    // Pausa contada da última busca, que fica guardada: depois de a página
+    // recarregar (verificação do Cloudflare), a 1ª fatia ainda espera.
+    const espera = async () => {
+      const falta = pmin + sorteio() * pvar + (i && i % 10 === 0 ? 60000 : 0) - (agora() - (cob.em || 0));
+      if (falta > 0) await o.dorme(falta);
+    };
+    for (;;) {
+      if (o.parar()) return "parado";
+      const t0 = agora();
+      const p = planejaFatia(cob, t0);
+      if (!p) {
+        await o.grava(o.col.fecha(o.db));
+        const c = cobertura(cob, t0);
+        o.avisa("varredura completa: " + c.dias + " dias", c);
+        return "fim";
+      }
+      const nome = textoDia(p.min) + " a " + textoDia(p.max);
+      o.avisa("varrendo: fatia " + nome + (p.sonda ? " (procurando o limite do 130point)" : ""), cobertura(cob, t0));
+      await espera();
+      if (o.parar()) return "parado";
+      let x;
+      for (let tent = 1; ; tent++) {
+        let motivo = null;
+        try {
+          x = await o.fatia(textoDia(p.min), textoDia(p.max));
+          if (x === null) motivo = "bloqueio";
+          else if (!p.sonda && velhaFatia(x, p, assinatura)) motivo = "resposta velha";
+        } catch (e) { motivo = "erro: " + e.message; }
+        cob.em = agora();
+        if (!motivo) break;
+        await o.grava([]);
+        if (tent >= 3) return motivo + " na fatia " + nome + " (3 tentativas)";
+        o.avisa("pausa 10 min (" + motivo + " na fatia " + nome + ", tentativa " + tent + ")", cobertura(cob, t0));
+        await o.dorme(600000);
+        if (o.parar()) return "parado";
+      }
+      i++;
+      if (p.sonda && velhaFatia(x, p, assinatura)) {
+        // Resposta velha aparece também longe do limite (rodada real de
+        // 2026-12-08: a 3ª fatia, que terminava 5 dias atrás, voltou igual à
+        // anterior). Como o limite marcado vale pra sempre, só a 2ª velha
+        // seguida no mesmo "De", depois de 10 min, marca o limite.
+        if (duvida !== p.min) {
+          duvida = p.min;
+          o.avisa("pausa 10 min (resposta velha na sonda " + nome + ": confirmando o limite)", cobertura(cob, t0));
+          await o.dorme(600000);
+          continue;
+        }
+        duvida = null;
+        cob.falha = Math.max(cob.falha == null ? -Infinity : cob.falha, p.min);
+        await o.grava([]);
+        if (++sondas >= FATIAS.velhas) return "o limite do 130point não apareceu em " + FATIAS.velhas + " sondas";
+        continue;
+      }
+      duvida = null;
+      if (p.sonda) { cob.bom = p.min; cob.bomEm = t0; }
+      assinatura = x.itens.map((v) => v.id).join("|");
+      cob.trechos = uneTrechos(cob.trechos.concat([trechoDa(x, p, t0, cap)]));
+      const rows = x.itens.filter((v) => v.cur === "USD" && v.preco > 0 && v.ms > 0).map((v) => linha({ ms: v.ms, usd: v.preco, t: v.t, id: v.id, tipo: v.tipo }));
+      await o.grava(o.col.junta(o.db, rows));
+      o.avisa("varrendo: fatia " + nome + " com " + x.itens.length + " vendas", Object.assign({ ultima: "fatia " + nome }, cobertura(cob, agora())));
+    }
+  }
+
+  raiz.SLVNucleo = { JPY, BUSCA, LOJAS, PERFIS, perfil, FATIAS, chaveCarta, leLista, idDaLista, criaColeta, roda, varre, varreDatas, planejaFatia, velhaFatia, textoDia };
 })(typeof globalThis !== "undefined" ? globalThis : this);

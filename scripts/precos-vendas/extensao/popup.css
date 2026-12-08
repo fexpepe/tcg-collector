@@ -66,6 +66,10 @@ button:focus-visible, .botao:focus-visible, input:focus-visible { outline: 2px s
 .loja[data-fase="rodando"] .ponto { background: var(--acento); }
 .loja[data-fase="esperando"] .ponto { background: var(--espera); }
 .loja[data-fase="erro"] .ponto { background: var(--erro); }
+/* Parada esperando uma pessoa (verificação do Cloudflare presa, aviso de
+   termos): o texto diz o que fazer, então ele vem em destaque. */
+.loja[data-fase="desafio"] .ponto { background: var(--erro); }
+.loja[data-fase="desafio"] .estado { color: var(--texto); font-weight: 600; }
 .loja[data-fase="fim"] .ponto { background: var(--acento); box-shadow: 0 0 0 2px var(--cartao), 0 0 0 3px var(--acento); }
 .barra { height: 4px; margin-top: 6px; border-radius: 2px; background: var(--linha); overflow: hidden; }
 .barra span { display: block; height: 100%; width: 0; background: var(--acento); transition: width .3s; }
