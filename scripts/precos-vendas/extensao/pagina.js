@@ -194,9 +194,12 @@
   };
   const fatia130 = async (q, min, max) => {
     const inp = campo130();
-    const datas = [...document.querySelectorAll('input[type="date"]')].filter((i) => i.offsetParent);
+    // De/Até e o Apply ficam no painel de filtros, que pode estar recolhido
+    // (2026-12-08, página aberta sem busca): escondidos, eles funcionam igual.
+    // São os dois únicos campos de data da página.
+    const datas = [...document.querySelectorAll('input[type="date"]')];
     const aplica = [...document.querySelectorAll("button")].find((b) => /Apply sold date/i.test(b.getAttribute("aria-label") || ""));
-    if (!inp || datas.length < 2 || !aplica) return null;
+    if (!inp || datas.length !== 2 || !aplica) return null;
     espia130();
     poe(datas[0], min);
     poe(datas[1], max);
