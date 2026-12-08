@@ -264,4 +264,113 @@
       };
     },
   };
+
+  // --- データカードダス ナルティメットカードバトル (Bandai, 2005–2007): linha dc do jogo naruto ---
+  // Medido em 2026-12-08 no 第3弾 (nrt-dc-s03), com as notas na pasta da
+  // sessão "COLETOR PREÇOS" (naruto-dc-s03-medicao.md):
+  //   - O código é "DN-066T": o T é a estreia, e a carta que volta em outro
+  //     弾 ganha o 弾 no sufixo (DN-001T3, DN-066T4, DN-079T5) ou a folha de
+  //     combo (DN-001TJ, DN-012TC2). No catálogo a estreia fica sem o T
+  //     ("DN-066") e o retorno com o sufixo ("DN-001T3"); o DN-051T/052T do
+  //     第3弾 repete até o código da estreia no 第2弾 (só o holo muda).
+  //   - O título quase nunca escreve o sufixo: 0 "T3" em 300 vendas do Yahoo
+  //     e no Mercari; quem escreve põe "DN-0xxT" pra tudo. O retorno tem o
+  //     mesmo nome, raridade, técnica e poder da original, então o título não
+  //     separa a tiragem. Decisão de 2026-12-08: carta que estreia no set
+  //     conta "DN-0xxT" (ou sem sufixo) sem marca de outro 弾, e T4/T5/TC2/
+  //     4弾/5弾 explícitos saem; o retorno só conta com o próprio sufixo
+  //     ("T3") ou com o 弾 do set ("3弾") no título.
+  //   - "③" (Yahoo) e "1️⃣" (Mercari) são marcas de anúncio: saem antes do
+  //     NFKC, senão "DN-051T③" e "DN-081T1️⃣" viram T3 e T1.
+  //   - A loja chama a série de "カードゲーム" também ("うちはイタチ DN-067T
+  //     爆レア NARUTO カードゲーム", Mercari): não é o Card Game de 2002.
+  //   - Marcas que a coleta viu e a regra NÃO usa pra achar a tiragem do
+  //     retorno: o ano ("【2005】" × "【2006】", um vendedor do Mercari), a
+  //     cor do foil ("赤箔押し仕様", "金箔") e "背景違い".
+  const numeroDc = /(?<![A-Z0-9])(DN)\s*[-‐−–—―ー]?\s*(\d{1,3})(T(?:C\s?\d|CB|J|K|\d(?!\s*(?:枚|点|種|個|円|年)))?)?(?![0-9])/g;
+  // Outra marca de versão no título (a estreia não tem): fundo, arte, holo,
+  // foil ou cor trocados, "Ver違い" e a ロケテ (cartas de teste de máquina).
+  // "背景違い" na DN-081T é a da Special Combo Sheet (Yahoo: "スペシャルコンボ
+  // シート仕様 背景違い", ¥13.000; Mercari, ¥7.700 e ¥15.000 contra ~¥1.000).
+  const marcaVersao = /再録|背景変更|背景違|背景ちがい|新イラスト|イラスト違|イラスト変更|絵柄違|ホロ柄|箔押し?柄|ホロ違|箔違|柄違|色違|アナザーカラー|VER\.?\s*違|バージョン違|ロケテ/;
+
+  N.PERFIS.nrtdc = {
+    numero: /^DN-\d{3}(?:T[0-9A-Z]*)?$/,
+    // Mercari: nome + número sem o sufixo ("… 白 DN-070" traz 30 vendas no
+    // ano, e "DN-070" casa o "DN-070T" do título). Só o termo cobre ~5 dias.
+    consulta(fonte, c) {
+      const base = c.n.replace(/T[0-9A-Z]*$/, "");
+      if (fonte === "mercari") return "ナルティメットカードバトル " + (c.jp || "").replace(/\s+/g, " ").trim() + " " + base;
+      return "naruto narutimate card battle " + base;
+    },
+    // Yahoo: a série inteira (2.069 vendas em 180 dias, ~21 páginas); o 弾
+    // no termo perderia tudo, porque o título quase nunca diz o 弾.
+    termo(fonte) {
+      if (fonte === "130point") return "naruto narutimate card battle";
+      return "ナルティメットカードバトル";
+    },
+    ajusta(S) {
+      // Marca de anúncio fora: número em círculo (①…⑳) e keycap (1️⃣ = dígito
+      // + U+FE0F + U+20E3).
+      S.N = (s) => (s || "").replace(/[\u2460-\u2473]|\d\uFE0F?\u20E3/g, " ").normalize("NFKC").toUpperCase();
+      // "DN-066", "DN-001T3" → "DN-66", "DN-1": a carta pelo número, sem o sufixo.
+      S.pad = (n) => String(n).replace(/^([A-Z]+)-0*(\d+).*$/, "$1-$2");
+      S.codigos = (t) => [...t.matchAll(numeroDc)].map((m) => ({ n: m[1] + "-" + +m[2], suf: (m[3] || "").replace(/\s/g, "") }));
+      S.nums = (t) => [...new Set(S.codigos(t).map((x) => x.n))];
+      S.alvo = (n) => ({ test: (t) => S.nums(t).includes(S.pad(n)) });
+      // O 弾 do set pela etiqueta (cb3 → 3) e os 弾 que o título cita.
+      const ordemDo = (c) => +String(c.s || "").replace(/\D/g, "") || 0;
+      const dans = (t) => [...t.matchAll(/(\d{1,2}|[一二三四五六七八九十]+)\s*弾|初弾/g)].map((m) => (m[0] === "初弾" ? 1 : kanjiNum(m[1])));
+      S.outroSet = (t, c) => /ナルティメットクロス|NARUTIMATE ?CROSS|ミッション|MISSION|究極任務|フォーメーション|FORMATION/.test(t)
+        || dans(t).some((d) => d !== ordemDo(c));
+      // Nome de OUTRA carta do set no título, sem o desta: número trocado
+      // ("はたけカカシ DN-070T": a 070 é o 白). Só nome de 3+ letras conta como
+      // o da outra; nome curto ("白") casaria com qualquer coisa.
+      const nomes = [...new Set(S.cards.filter((x) => (x.jp || "").length >= 3).map((x) => S.N(x.jp)))];
+      S.outraCarta = (t, c) => !!c.jp && !t.includes(S.N(c.jp)) && nomes.some((nm) => t.includes(nm));
+
+      S.classifica = (titulo, c) => {
+        const t = S.N(titulo);
+        const ns = S.nums(t);
+        const alvo = S.pad(c.n);
+        if (!ns.includes(alvo)) return { b: "x", w: "sem-numero" };
+        if (!/NARUTO|ナルト|ナルティメット|NARUTIMATE|カードバトル|データカードダス|DATA ?CARDDASS/.test(t) && !(c.jp && t.includes(S.N(c.jp)))) return { b: "x", w: "outro-jogo" };
+        // "DN-066T・067T", "DN-070T/074T": o segundo número vem sem o DN.
+        if (ns.length > 1 || /DN\s*-?\s*\d{1,3}T?\s*[,、・〜~&/]\s*\d/.test(t)) return { b: "x", w: "varios-numeros" };
+        // Além das grafias do nrtcg: "DN-052T他" / "日向ヒナタ他" (e outras),
+        // "DN 052T など" e "複数枚DN-001から50まで" (Yahoo e Mercari, 2026-12-08).
+        const q = t.match(/(?<![A-Z0-9])(\d+)\s*-?\s*(枚|点|CARDS?\b|PCS\b)/);
+        if (/\bLOTS?\b|SET OF|COMPLETE SET|FULL SET|BUNDLE|まとめ|セット|コンプ|全\s*\d*\s*種|\d\s*種|複数|など|他(?:$|[\s★】\]、。等])/.test(t) || (q && +q[1] >= 2 && +q[1] < 1900)) return { b: "x", w: "lote" };
+        if (S.outroSet(t, c)) return { b: "x", w: "outro-set" };
+        if (S.outraCarta(t, c)) return { b: "x", w: "outra-carta" };
+        // Lacrado, folha de combo, pasta, cartela, sample e folheto não são a
+        // carta avulsa.
+        if (/未開封|BOX|ボックス|台紙|シート|SHEET|ファイル|バインダー|スターター|STARTER|デッキ|DECK|サンプル|SAMPLE|見本|リーフレット/.test(t)) return { b: "x", w: "outro-produto" };
+        if (/プロモ|PROMO|非売品|NOT FOR SALE|景品|大会|限定|(?<![A-Z])DNP/.test(t)) return { b: "x", w: "promo" };
+        // A tiragem: o sufixo do título contra o do catálogo.
+        const sufs = [...new Set(S.codigos(t).filter((x) => x.n === alvo).map((x) => x.suf))];
+        if (sufs.length > 1) return { b: "x", w: "varios-numeros" };
+        const suf = sufs[0];
+        const meu = (String(c.n).match(/T[0-9A-Z]*$/) || [""])[0];
+        const comum = suf === "" || suf === "T";
+        if (!meu) {
+          // Estreia: "DN-066T" ou "DN-066" contam; T4, T5, TC2… é o retorno.
+          if (!comum) return { b: "x", w: "outra-versao" };
+          if (marcaVersao.test(t)) return { b: "x", w: "reedicao" };
+        } else if (!(suf === meu && meu !== "T") && !(comum && dans(t).includes(ordemDo(c)))) {
+          // Retorno: só com o próprio sufixo (T3) ou o 弾 do set no título.
+          return { b: "x", w: comum ? "tiragem-indistinta" : "outra-versao" };
+        }
+        if (/復刻|REPRINT|再販|リメイク/.test(t)) return { b: "x", w: "reedicao" };
+        if (/PROXY|FAKE|REPLICA|オリカ|レプリカ|CUSTOM|複製|偽物/.test(t)) return { b: "x", w: "replica" };
+        const g = t.match(/(PSA|BGS|CGC|SGC|TAG|ARS|AGS|PCG|BECKETT)\s*(?:鑑定)?\s*-?\s*(10|[1-9](?:\.5)?)(?![0-9])/);
+        if (g) return { b: "g", g: (g[1] === "BECKETT" ? "BGS" : g[1]) + g[2] };
+        if (/PSA|BGS|CGC|SGC|ARS|PCG|鑑定|GRADED|SLAB/.test(t)) return { b: "x", w: "graduada-sem-nota" };
+        // "◎難あり" (Mercari) além das grafias do nrtcg.
+        if (/ジャンク|傷あり|キズあり|傷有|キズ有|傷多|傷み|訳あり|訳アリ|難あり|難有|ダメージ|打痕|DAMAGED|\bPOOR\b|HEAVILY|\bHP\b|CREASE|折れ(?!.{0,6}なし)/.test(t)) return { b: "x", w: "danificada" };
+        if (/ERROR|ERRATA|MISPRINT|エラー|誤植|ミスプリ/.test(t)) return { b: "e" };
+        return { b: "r" };
+      };
+    },
+  };
 })(typeof globalThis !== "undefined" ? globalThis : this);

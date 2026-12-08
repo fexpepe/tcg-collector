@@ -152,6 +152,35 @@ resto da extensão segue igual. Lista sem perfil é o Hyper Battle de sempre.
   (`naruto card game bandai`) ainda não foi medido: confira antes como o
   título do eBay escreve o número.
 
+- **`nrtdc`** — データカードダス ナルティメットカードバトル da Bandai, 2005–2007
+  (jogo `naruto`, linha `dc`; 2026-12-08, começou no 第3弾). O `lista.mjs`
+  escolhe sozinho quando todos os sets pedidos são `nrt-dc-`:
+  ```bash
+  node scripts/precos-vendas/lista.mjs naruto nrt-dc- nrt-dc-s03 > lista.json
+  node scripts/precos-vendas.mjs data/vintage/precos-vendas/nrt-dc-s03-2026-12-08 --prefixo nrt-dc-
+  ```
+  O código é `DN-066T`, e o T é a estreia. A carta que volta em outro 弾
+  ganha o 弾 no sufixo (`DN-001T3`, `DN-066T4`) ou a folha de combo
+  (`DN-012TC2`). Só que o título quase nunca escreve o sufixo: nas 300
+  vendas medidas no Yahoo e no Mercari, nenhuma trazia "T3". O retorno tem o
+  mesmo nome, raridade, técnica e poder da original, então o título não
+  separa a tiragem.
+
+  A regra, decidida em 08/12:
+  - a carta que estreia no set conta "DN-0xxT" (ou sem sufixo) sem marca de
+    outro 弾;
+  - `T4`/`T5`/`TC2`, `4弾`/`5弾` e as marcas de versão (`ホロ柄変更`,
+    `背景変更`, `Ver違い`) saem;
+  - o retorno (no catálogo, número com sufixo: `DN-001T3`, e o `DN-051T` do
+    第3弾) só conta com o próprio sufixo ou com o 弾 do set no título.
+
+  O set da lista é `cbN`, o 弾 tirado do nome japonês: o setId não acompanha o
+  弾 depois das folhas de combo, porque `nrt-dc-s05` é o 第4弾. O Yahoo varre
+  a série inteira (`ナルティメットカードバトル`). O Mercari busca **nome +
+  código sem sufixo** (`… 白 DN-070`). Os testes estão em
+  `tests/precos-vendas-perfil-nrtdc.test.mjs`. O preço é aplicado pelo
+  `sync-naruto-datacarddass.mjs`, que roda também no build rápido.
+
 ## Opções
 
 - **Ao fim, refazer as cartas com 0 venda sem confirmação da loja:** depois da

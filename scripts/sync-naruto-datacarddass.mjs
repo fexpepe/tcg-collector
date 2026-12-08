@@ -31,6 +31,7 @@ import { readGlobalVar, readSnapshot, writeSnapshot, snapshotCardCount, writeGam
 import { PAGES, estreias, estreiasForaDaFaixa, montaVolume, ehVersaoPropria, dataDoSet, PROMO_MISSION, parsePromoMission, PROMO_CARD_BATTLE, CLEAR_MISSION } from "./lib/naruto-datacarddass.mjs";
 import { aplicaRaridade } from "./naruto-raridade-hinokunian.mjs";
 import { completaRaridade } from "./naruto-dc-raridade.mjs";
+import { aplicaPrecosVendas, lePrecosVendas } from "./lib/precos-vendas.mjs";
 const SNAP_RARIDADE = new URL("../data/vintage/naruto-raridade.json", import.meta.url);
 // Lista do Card Battle 第1〜4弾 do blog do hash1ag (naruto-raridade-ameblo.mjs):
 // aplicada depois do hinokunian, manda nos DN-001–107.
@@ -325,6 +326,17 @@ async function run() {
   const have = new Set(kept.map((c) => c.id));
   const merged = kept.concat(line.filter((c) => !have.has(c.id)));
   const pricing = (await readGlobalVar(new URL("pricing.js", OUT), "TCG_PRICING")) || {};
+  // Preço (2026-12-08): a Data Carddass não tem preço em API nenhuma. Carta
+  // com COLETA de vendas reais (data/vintage/precos-vendas.json, feito à mão
+  // por scripts/precos-vendas.mjs; a régua está em scripts/lib/precos-vendas.mjs)
+  // ganha o preço de referência, como o Card Game de 2002 no
+  // sync-naruto-vintage. Começou no ナルティメットカードバトル 第3弾
+  // (nrt-dc-s03). Só mexe nas cartas desta linha (nrt-dc-): o que veio da
+  // coleta no build anterior sai e entra de novo. Roda também no build
+  // rápido (--no-fetch), então o preço vai pro ar no deploy do merge.
+  const daLinha = new Set(line.map((c) => c.id));
+  for (const id of Object.keys(pricing)) if (daLinha.has(id) && pricing[id] && pricing[id].vd) delete pricing[id];
+  aplicaPrecosVendas(pricing, await lePrecosVendas(), daLinha);
   await writeGameCatalog(OUT, { cards: merged, pricing, webDir: "data/naruto/" });
   console.log(`Gravado em ${fileURLToPath(OUT)} — ${merged.length} cartas totais.`);
 }
