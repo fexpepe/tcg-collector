@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-08T13:49:15.360Z",
+  "generatedAt": "2026-12-08T19:48:52.897Z",
   "title": "Design System: Sleevu",
   "extensions": {
     "colorMeta": {
@@ -274,6 +274,36 @@
           "#f9f3ec"
         ]
       },
+      "up-green": {
+        "role": "tertiary",
+        "displayName": "Verde da Alta",
+        "canonical": "#2ecc71",
+        "tonalRamp": [
+          "#143923",
+          "#1f613b",
+          "#288b52",
+          "#30c06d",
+          "#5ad88f",
+          "#8fe0b1",
+          "#c1ecd3",
+          "#ecf8f1"
+        ]
+      },
+      "down-coral": {
+        "role": "tertiary",
+        "displayName": "Coral da Baixa",
+        "canonical": "#ff8a7c",
+        "tonalRamp": [
+          "#430f09",
+          "#74170b",
+          "#a81b0b",
+          "#ea1e06",
+          "#fd4a35",
+          "#f88577",
+          "#f8bbb4",
+          "#fcebe9"
+        ]
+      },
       "day-bg": {
         "role": "neutral",
         "displayName": "Dia",
@@ -392,6 +422,51 @@
           "#83ecc8",
           "#bbf2df",
           "#eafaf5"
+        ]
+      },
+      "day-up": {
+        "role": "tertiary",
+        "displayName": "Verde da Alta (claro)",
+        "canonical": "#0a6633",
+        "tonalRamp": [
+          "#0e3e24",
+          "#156b3b",
+          "#199a52",
+          "#1ad56e",
+          "#47eb90",
+          "#83ecb2",
+          "#baf2d3",
+          "#ebfaf1"
+        ]
+      },
+      "day-down": {
+        "role": "tertiary",
+        "displayName": "Coral da Baixa (claro)",
+        "canonical": "#a51d1d",
+        "tonalRamp": [
+          "#3b1212",
+          "#641b1b",
+          "#902222",
+          "#c82828",
+          "#df5353",
+          "#e58b8b",
+          "#eebebe",
+          "#f9ecec"
+        ]
+      },
+      "day-gold-ink": {
+        "role": "tertiary",
+        "displayName": "Ocre do Ouro",
+        "canonical": "#7a5000",
+        "tonalRamp": [
+          "#432f09",
+          "#74500b",
+          "#a8720b",
+          "#ea9b06",
+          "#fdb835",
+          "#f8cc77",
+          "#f8e1b4",
+          "#fcf5e9"
         ]
       },
       "day-accent-neutral": {
@@ -583,7 +658,8 @@
     ],
     "dos": [
       "Do começar pela Coleção (sleevu.app/collection) quando uma tela nova não tiver referência.",
-      "Do usar `var(--accent)`, `var(--accent-ink)` e `var(--on-accent)` para toda cor de ação, para a tela acender na cor do jogo sozinha.",
+      "Do usar `var(--accent)`, `var(--accent-ink)` e `var(--on-accent)` para toda cor de ação, para a tela acender na cor do jogo sozinha. Texto na cor do jogo é sempre `var(--accent-ink)`; o `var(--accent)` é fundo, borda e ícone sobre o próprio accent.",
+      "Do usar `var(--up)`, `var(--down)` e `var(--danger)` para alta, baixa e perigo, em vez de um verde ou vermelho fixo no componente.",
       "Do separar camadas com borda de 1px e tom de fundo.",
       "Do desenhar ícones em SVG inline, com traço e `currentColor`.",
       "Do medir contraste AA nos dois temas e anotar a medida no comentário do CSS."
