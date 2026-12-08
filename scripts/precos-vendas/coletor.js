@@ -48,6 +48,9 @@
   // nome (o lista.mjs já tira as que nem nome japonês têm).
   S.irmas = {};
   for (const c of S.cards) (S.irmas[c.s + "|" + c.n] = S.irmas[c.s + "|" + c.n] || []).push(c);
+  // Números que o Grand Box DX divide com outro set (C400…, H12, S94, FP31…):
+  // só nesses o "DX" do título decide de qual set é o anúncio.
+  S.numDx = new Set(S.cards.filter((c) => c.s === "gbdx" && S.cards.some((x) => x.n === c.n && x.s !== "gbdx")).map((c) => c.n));
   S.JPY = 160.35;
   S.KEY = window.SLV_KEY || "slv-hb1";
   S.BUSCA_EN = "hyper battle ";
@@ -76,7 +79,12 @@
     for (const m of t.matchAll(/(?<![0-9])([1-7])弾/g)) st.add(+m[1]);
     if (/\bSECOND\b|セカンド/.test(t)) st.add(2);
     if (/\bTHIRD\b|サード/.test(t)) st.add(3);
-    if ((num === "dx") !== dx) return true;
+    // Carta do Grand Box DX com número só dela (C520–C546, S127–S137,
+    // H36–H40, FP43–FP46) não tem com quem confundir, e o eBay quase nunca
+    // escreve "DX" no título: exigir o "DX" deixou as 47 sem preço nenhum
+    // (2026-12-04, ex.: "C520 Monkey D. Luffy Holo ... Hyper Battle" caía
+    // como outro set).
+    if ((num === "dx") !== dx && !(num === "dx" && !S.numDx.has(c.n))) return true;
     if (fam === "st") return gb || glc || [...st].some((x) => x !== num);
     // Grand Box e Compilation: "第2弾"/"2nd" podem ser o número da própria
     // caixa; só "STAGE" com ordinal aponta pra um Nth Stage.
