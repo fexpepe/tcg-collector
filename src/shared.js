@@ -5846,7 +5846,7 @@
         + (vars.indexOf("Foil") >= 0 ? cell(t("market.foil"), ref.uf > 0 ? ref.uf : ref.u) : "");
     if (!cells) return "";
     return `<div class="market-finish"><span class="market-finish-label">${escapeHtml(t(vendas ? "market.sales" : "market.us"))}</span>`
-      + `<div class="market-cards"><div class="market-card"><span class="market-card-cur">${vendas ? "eBay · Yahoo · Mercari" : "TCGplayer"}</span><div class="market-cells">${cells}</div></div></div></div>`;
+      + `<div class="market-cards"><div class="market-card"><span class="market-card-cur">${vendas ? [ref.vu > 0 && "eBay", ref.vj > 0 && "Yahoo · Mercari"].filter(Boolean).join(" · ") : "TCGplayer"}</span><div class="market-cells">${cells}</div></div></div></div>`;
   }
 
   function marketQuoteHtml(pricing, fx, card) {
@@ -6847,8 +6847,11 @@
         return `<div class="cs-price is-empty"><span class="cs-price-label">${rotulo}</span><strong class="cs-price-val">${escapeHtml(t("cs.noPrice"))}</strong></div>`;
       }
       const ref = pricingRefFor(activeCard.id);
-      // `vd`: referência por vendas reais (vintage), não é o TCGplayer.
-      const fonte = cv.source === "manual" ? "cs.srcManual" : cv.source === "myp" ? "cs.srcMyp" : ref && ref.vd ? "cs.srcSales"
+      // `vd`: referência por vendas reais (vintage), não é o TCGplayer. Diz
+      // só o país que teve venda (2026-12-08: o Naruto Vol. 1 saiu só com o
+      // Japão, e o rótulo fixo dizia "EUA e Japão").
+      const fonte = cv.source === "manual" ? "cs.srcManual" : cv.source === "myp" ? "cs.srcMyp"
+        : ref && ref.vd ? (!(ref.vu > 0) ? "cs.srcSalesJp" : !(ref.vj > 0) ? "cs.srcSalesUs" : "cs.srcSales")
         : (ref && usdForVariant(ref, v) > 0 ? ((activeCard.game || currentGame()) === "duelmasters" ? "cs.srcJp" : "cs.srcUs") : "cs.srcEu");
       return `<div class="cs-price"><span class="cs-price-label">${rotulo}</span>`
         + `<span class="cs-price-row"><strong class="cs-price-val">${escapeHtml(fmtMoney(cv.currency, cv.value))}</strong><span data-cs-delta></span></span>`
