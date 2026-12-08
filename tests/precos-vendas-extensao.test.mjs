@@ -449,7 +449,11 @@ test("fatias: a 1ª volta cobre do agora até o limite do 130point, sem buraco n
   assert.deepEqual(site.pedidos[0], [N.textoDia(hoje - 310), N.textoDia(hoje)]);
   // Busca binária: poucas sondas até o dia do limite; o resto é emenda.
   const sondas = site.pedidos.filter(([min]) => Date.parse(min + "T00:00:00Z") < (hoje - 310) * DIA);
-  assert.ok(sondas.length <= 10, sondas.length + " sondas");
+  assert.ok(new Set(sondas.map(([min]) => min)).size <= 10, sondas.length + " sondas");
+  // Sonda com resposta velha repete uma vez, 10 min depois, antes de marcar
+  // o limite (a resposta velha aparece também longe dele).
+  assert.equal(sondas.filter(([min]) => min === N.textoDia(hoje - 321)).length, 2);
+  assert.ok(t.avisos.some(([a]) => /^pausa 10 min \(resposta velha na sonda .*: confirmando o limite\)$/.test(a)));
   assert.ok(site.pedidos.length < 60, site.pedidos.length + " fatias");
   // Toda venda em dólar da janela coberta, na carta do número, uma vez só.
   const [de, ate] = t.cob.trechos[0];
@@ -540,11 +544,34 @@ test("fatias: resposta velha de sonda é o limite e não entra; fora da sonda, �
   assert.equal(N.velhaFatia({ itens: [], enviado: { min: N.textoDia(99), max: N.textoDia(102) } }, p, null), true, "a página mandou outro De");
 });
 
+test("fatias: sonda com UMA resposta velha (de passagem) não marca o limite", async () => {
+  // Rodada real de 2026-12-08: a 3ª fatia, longe do limite, voltou igual à
+  // anterior. Se isso cai numa sonda, a 2ª tentativa (10 min depois) vem boa.
+  let velhas = 0;
+  const site = site130({
+    limite: 400,
+    respostas: (min, max) => {
+      const hoje = Math.floor(site.relogio.t / DIA);
+      if (velhas || Date.parse(min + "T00:00:00Z") >= (hoje - 310) * DIA) return undefined;
+      velhas++;
+      return { itens: [{ t: "One Piece Hyper Battle C04 Luffy", preco: 99, cur: "USD", ms: Date.parse(max + "T00:00:00Z") + 3 * DIA, id: "velha" }], total: 1, enviado: { min, max } };
+    },
+  });
+  const t = fatiador(site);
+  assert.equal(await N.varreDatas(t.o), "fim");
+  const hoje = Math.floor(site.relogio.t / DIA);
+  assert.equal(velhas, 1);
+  assert.equal(t.cob.falha, undefined, "o limite não foi marcado");
+  assert.equal(t.cob.trechos.length, 1);
+  assert.ok(t.cob.trechos[0][0] <= (hoje - 365) * DIA, "a varredura chegou aos 365 dias");
+  assert.ok(!idsDe(t.db.C04).includes("velha"));
+});
+
 test("fatias: bloqueio pausa 10 min, a 3ª falha seguida para; pausar para", async () => {
   const volta = site130({ respostas: (min, max, n) => (n === 3 || n === 4 ? null : undefined) });
   const t1 = fatiador(volta);
   assert.equal(await N.varreDatas(t1.o), "fim");
-  assert.equal(t1.esperas.filter((ms) => ms === 600000).length, 2);
+  assert.equal(t1.avisos.filter(([a]) => /^pausa 10 min \(bloqueio/.test(a)).length, 2);
 
   const para = site130({ respostas: (min, max, n) => (n >= 2 ? null : undefined) });
   const t2 = fatiador(para);
@@ -669,6 +696,11 @@ test("extensão: no 130point, a extensão só clica no Apply do filtro de data e
   assert.deepEqual(pagina.match(/\.click\(\)/g), [".click()"]);
   assert.match(pagina, /aplica\.click\(\)/);
   assert.match(pagina, /Apply sold date/);
+  // Depois da 1ª busca são dois painéis (De, Até, Apply em cada): o Apply
+  // vem com os campos do painel dele, não "os dois campos de data da página"
+  // (a 2ª fatia da rodada real de 2026-12-08 voltava null por isso).
+  assert.match(pagina, /const painel130 = \(\) =>/);
+  assert.doesNotMatch(pagina, /datas\.length !== 2/);
   // O script do challenge-platform também está na página normal: não serve de sinal.
   assert.doesNotMatch(pagina, /querySelector[^\n]*challenge-platform/);
   // Presa na verificação ou no aviso de termos: a loja vai pra "desafio".

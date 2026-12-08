@@ -192,14 +192,27 @@
     for (let k = 0; k < ms / 500 && !(S.api130 && S.api130.fim); k++) await S.sleep(500);
     return S.api130 && S.api130.fim ? S.api130 : null;
   };
+  // De/Até e o Apply ficam num painel de filtros, que pode estar recolhido
+  // (2026-12-08, página aberta sem busca): escondidos, eles funcionam igual.
+  // Depois da 1ª busca a página tem DOIS painéis, cada um com o seu De, Até e
+  // Apply, um visível e outro escondido (rodada real de 2026-12-08: com "os
+  // dois únicos campos de data" a 2ª fatia voltava null, bloqueio). Cada
+  // Apply sobe até o pedaço da página com os dois campos dele; vale o painel
+  // visível e, sem nenhum, o primeiro.
+  const painel130 = () => {
+    const ps = [...document.querySelectorAll("button")].filter((b) => /Apply sold date/i.test(b.getAttribute("aria-label") || "")).map((aplica) => {
+      let p = aplica.parentElement;
+      while (p && p.querySelectorAll('input[type="date"]').length < 2) p = p.parentElement;
+      const datas = p ? [...p.querySelectorAll('input[type="date"]')] : [];
+      return datas.length === 2 ? { aplica, datas } : null;
+    }).filter(Boolean);
+    return ps.find((p) => p.aplica.offsetParent) || ps[0] || null;
+  };
   const fatia130 = async (q, min, max) => {
     const inp = campo130();
-    // De/Até e o Apply ficam no painel de filtros, que pode estar recolhido
-    // (2026-12-08, página aberta sem busca): escondidos, eles funcionam igual.
-    // São os dois únicos campos de data da página.
-    const datas = [...document.querySelectorAll('input[type="date"]')];
-    const aplica = [...document.querySelectorAll("button")].find((b) => /Apply sold date/i.test(b.getAttribute("aria-label") || ""));
-    if (!inp || datas.length !== 2 || !aplica) return null;
+    const painel = painel130();
+    if (!inp || !painel) return null;
+    let { datas, aplica } = painel;
     espia130();
     poe(datas[0], min);
     poe(datas[1], max);
@@ -218,6 +231,8 @@
       if (!api.corpo || api.corpo.soldDateMin !== min || api.corpo.soldDateMax !== max) {
         api = null;
         await S.sleep(35000 + Math.random() * 10000);
+        // A busca pode ter trazido o 2º painel: o visível agora.
+        ({ datas, aplica } = painel130() || { datas, aplica });
         poe(datas[0], min);
         poe(datas[1], max);
       }

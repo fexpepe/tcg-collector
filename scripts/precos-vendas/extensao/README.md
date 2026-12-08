@@ -42,7 +42,7 @@ cartão da extensão em `chrome://extensions`.
    fim, cada venda vai pras cartas pelo número no título. O **130point**
    pesquisa só `hyper battle`, em **fatias de data** (o filtro "Sold date" da
    própria página, 35–55 s entre fatias): a 1ª volta emenda ~70–100 fatias do
-   agora até o limite do filtro (~320 dias, **~1–1,5 h**); as seguintes só
+   agora até o limite do filtro (~320 dias, **~1,5–2 h**); as seguintes só
    buscam o que vendeu desde a última (1–3 fatias por dia parado). Cada
    fatia já entra nas cartas pelo número no título. O popup mostra o
    progresso de cada loja (no Yahoo, a página; no 130point, os dias
@@ -73,11 +73,14 @@ cartão da extensão em `chrome://extensions`.
   responder na aba. Ela nunca clica nele.
 - **Resposta velha no 130point:** com o "De" mais velho que o limite do
   filtro, o 130point responde 200 com a resposta da busca anterior, calado.
-  Toda fatia é conferida: venda fora das datas pedidas, datas diferentes no
-  pedido que a página mandou ou a mesma lista da fatia anterior = velha, e
-  nada dela entra. Abaixo de 310 dias, é o limite: a extensão anota o dia e
-  acha o dia exato com uma busca binária (3–4 buscas). Acima, é a página
-  que não aplicou as datas: conta como bloqueio.
+  E não só lá: na rodada real de 2026-12-08, a 3ª fatia seguida (até 5 dias
+  atrás) também voltou igual à anterior. Toda fatia é conferida: venda fora
+  das datas pedidas, datas diferentes no pedido que a página mandou ou a
+  mesma lista da fatia anterior = velha, e nada dela entra. Acima de 310
+  dias, conta como bloqueio (pausa 10 min e tenta de novo). Abaixo, pode ser
+  o limite: a extensão pausa 10 min, repete a mesma fatia e só com a 2ª
+  velha seguida anota o dia; o dia exato sai de uma busca binária (3–4 "De"
+  diferentes).
 - **Bloqueio ou erro numa busca (ou numa página do Yahoo):** pausa 10 min e
   tenta de novo; na 3ª falha seguida a loja para (ponto vermelho no popup,
   **!** no ícone).

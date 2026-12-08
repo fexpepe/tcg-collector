@@ -572,7 +572,7 @@
     const sorteio = o.sorteio || Math.random, agora = o.agora || Date.now, cob = o.cob, cap = o.cap || 200;
     const [pmin, pvar] = o.pausa;
     cob.trechos = cob.trechos || [];
-    let i = 0, sondas = 0, assinatura = null;
+    let i = 0, sondas = 0, assinatura = null, duvida = null;
     // Pausa contada da última busca, que fica guardada: depois de a página
     // recarregar (verificação do Cloudflare), a 1ª fatia ainda espera.
     const espera = async () => {
@@ -611,11 +611,23 @@
       }
       i++;
       if (p.sonda && velhaFatia(x, p, assinatura)) {
+        // Resposta velha aparece também longe do limite (rodada real de
+        // 2026-12-08: a 3ª fatia, que terminava 5 dias atrás, voltou igual à
+        // anterior). Como o limite marcado vale pra sempre, só a 2ª velha
+        // seguida no mesmo "De", depois de 10 min, marca o limite.
+        if (duvida !== p.min) {
+          duvida = p.min;
+          o.avisa("pausa 10 min (resposta velha na sonda " + nome + ": confirmando o limite)", cobertura(cob, t0));
+          await o.dorme(600000);
+          continue;
+        }
+        duvida = null;
         cob.falha = Math.max(cob.falha == null ? -Infinity : cob.falha, p.min);
         await o.grava([]);
         if (++sondas >= FATIAS.velhas) return "o limite do 130point não apareceu em " + FATIAS.velhas + " sondas";
         continue;
       }
+      duvida = null;
       if (p.sonda) { cob.bom = p.min; cob.bomEm = t0; }
       assinatura = x.itens.map((v) => v.id).join("|");
       cob.trechos = uneTrechos(cob.trechos.concat([trechoDa(x, p, t0, cap)]));
