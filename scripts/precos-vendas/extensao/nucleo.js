@@ -473,8 +473,9 @@
   const textoDia = (d) => new Date(d * DIA).toISOString().slice(0, 10);
   // seguro: até onde o "De" funciona sem medo (o limite medido é 318–332
   // dias); duro: a régua do preço não olha venda de mais de 365 dias;
-  // velhas: sondas do limite por volta (a busca binária acha o dia em ~6).
-  const FATIAS = { seguro: 310, duro: 365, velhas: 8 };
+  // velhas: sondas do limite por volta (a busca binária acha o dia em ~6);
+  // deVale: quanto tempo um "De" fica sem repetir (o cache do servidor, abaixo).
+  const FATIAS = { seguro: 310, duro: 365, velhas: 8, deVale: 300000 };
 
   function uneTrechos(ts) {
     const s = (ts || []).filter((t) => t && t[1] > t[0]).map((t) => [t[0], t[1]]).sort((a, b) => a[0] - b[0]);
@@ -553,8 +554,9 @@
 
   // A varredura do 130point por fatias de data. Mesma paciência das outras:
   // bloqueio pausa 10 min e tenta de novo, a 3ª falha seguida para.
-  //   o.cob       { trechos, falha, bom, bomEm, em }: o que já foi coberto;
-  //               muda no lugar e vai junto em cada o.grava
+  //   o.cob       { trechos, falha, bom, bomEm, em, des }: o que já foi
+  //               coberto (des = cada "De" usado nos últimos minutos e
+  //               quando); muda no lugar e vai junto em cada o.grava
   //   o.col       criaColeta(...) (junta e fecha)
   //   o.db        as cartas da lista ({ chave: { q, rows, ok, v } }); as
   //               vendas de cada fatia ENTRAM nelas (S.junta)
@@ -579,6 +581,21 @@
       const falta = pmin + sorteio() * pvar + (i && i % 10 === 0 ? 60000 : 0) - (agora() - (cob.em || 0));
       if (falta > 0) await o.dorme(falta);
     };
+    // O servidor do 130point guarda a resposta por termo + "De", sem o "Até",
+    // por 41 s a ~2,6 min. Teste na aba real (2026-12-08): o mesmo "De" com
+    // outro "Até" 41 s depois devolveu a busca anterior inteira, e outro "De"
+    // no mesmo ritmo veio certo. O plano usa o mesmo "De" (o piso seguro) em
+    // quase toda fatia, então sem isto cada fatia voltava velha e pausava
+    // 10 min (simulação: ~12 h em vez de ~1,9 h). Regra: um "De" não se
+    // repete em FATIAS.deVale.
+    // - Fatia comum: o "De" sobe um dia por vez até achar um livre. Se ela
+    //   enche as 200 antes de chegar nele, o "De" não muda nada. Se não
+    //   enche, o dia que ficou de fora volta no plano seguinte.
+    // - Sonda: testa aquele dia exato, então espera ele liberar.
+    // cob.des vai junto em cada o.grava: vale também depois de a página
+    // recarregar.
+    cob.des = cob.des || {};
+    const deLivre = (d, t) => !(cob.des[d] > t - FATIAS.deVale);
     for (;;) {
       if (o.parar()) return "parado";
       const t0 = agora();
@@ -588,6 +605,14 @@
         const c = cobertura(cob, t0);
         o.avisa("varredura completa: " + c.dias + " dias", c);
         return "fim";
+      }
+      for (const d of Object.keys(cob.des)) if (!(cob.des[d] > t0 - FATIAS.deVale)) delete cob.des[d];
+      if (!p.sonda) while (p.min < p.max && !deLivre(p.min, t0)) p.min++;
+      if (!deLivre(p.min, t0)) {
+        const falta = cob.des[p.min] + FATIAS.deVale - t0;
+        o.avisa("pausa " + Math.ceil(falta / 1000) + " s (o 130point ainda guarda a busca com De " + textoDia(p.min) + ")", cobertura(cob, t0));
+        await o.dorme(falta);
+        continue;
       }
       const nome = textoDia(p.min) + " a " + textoDia(p.max);
       o.avisa("varrendo: fatia " + nome + (p.sonda ? " (procurando o limite do 130point)" : ""), cobertura(cob, t0));
@@ -602,6 +627,7 @@
           else if (!p.sonda && velhaFatia(x, p, assinatura)) motivo = "resposta velha";
         } catch (e) { motivo = "erro: " + e.message; }
         cob.em = agora();
+        cob.des[p.min] = cob.em;
         if (!motivo) break;
         await o.grava([]);
         if (tent >= 3) return motivo + " na fatia " + nome + " (3 tentativas)";
@@ -613,8 +639,9 @@
       if (p.sonda && velhaFatia(x, p, assinatura)) {
         // Resposta velha aparece também longe do limite (rodada real de
         // 2026-12-08: a 3ª fatia, que terminava 5 dias atrás, voltou igual à
-        // anterior). Como o limite marcado vale pra sempre, só a 2ª velha
-        // seguida no mesmo "De", depois de 10 min, marca o limite.
+        // anterior; era o cache por "De", acima). Como o limite marcado vale
+        // pra sempre, só a 2ª velha seguida no mesmo "De", depois de 10 min,
+        // marca o limite.
         if (duvida !== p.min) {
           duvida = p.min;
           o.avisa("pausa 10 min (resposta velha na sonda " + nome + ": confirmando o limite)", cobertura(cob, t0));

@@ -42,7 +42,7 @@ cartão da extensão em `chrome://extensions`.
    fim, cada venda vai pras cartas pelo número no título. O **130point**
    pesquisa só `hyper battle`, em **fatias de data** (o filtro "Sold date" da
    própria página, 35–55 s entre fatias): a 1ª volta emenda ~70–100 fatias do
-   agora até o limite do filtro (~320 dias, **~1,5–2 h**); as seguintes só
+   agora até o limite do filtro (~320 dias, **~2 h**); as seguintes só
    buscam o que vendeu desde a última (1–3 fatias por dia parado). Cada
    fatia já entra nas cartas pelo número no título. O popup mostra o
    progresso de cada loja (no Yahoo, a página; no 130point, os dias
@@ -71,10 +71,17 @@ cartão da extensão em `chrome://extensions`.
 - **Aviso de termos novos do 130point** ("We've updated our terms"): a
   extensão só percebe que ele está aberto, para em **desafio** e espera você
   responder na aba. Ela nunca clica nele.
+- **Cache do 130point:** o servidor guarda a resposta por termo + "De" (sem
+  o "Até") por 41 s a ~2,6 min (teste na aba real, 2026-12-08). Repetir o
+  "De" com outro "Até" logo em seguida devolve a busca anterior inteira. Por
+  isso um "De" não se repete em 5 min: a fatia comum sobe o "De" um dia
+  (quando a fatia enche as 200 antes de chegar nele, isso não muda nada) e a
+  sonda do limite espera. Os "De" usados vão junto com a cobertura e valem
+  também depois de a página recarregar.
 - **Resposta velha no 130point:** com o "De" mais velho que o limite do
-  filtro, o 130point responde 200 com a resposta da busca anterior, calado.
-  E não só lá: na rodada real de 2026-12-08, a 3ª fatia seguida (até 5 dias
-  atrás) também voltou igual à anterior. Toda fatia é conferida: venda fora
+  filtro, o 130point responde 200 com a resposta da busca anterior, calado
+  (e o cache acima fazia o mesmo longe do limite: era a 3ª fatia da rodada
+  real de 2026-12-08). Toda fatia é conferida: venda fora
   das datas pedidas, datas diferentes no pedido que a página mandou ou a
   mesma lista da fatia anterior = velha, e nada dela entra. Acima de 310
   dias, conta como bloqueio (pausa 10 min e tenta de novo). Abaixo, pode ser
