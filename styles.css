@@ -72,7 +72,12 @@
   --panel-strong: #262b36;
   --text: #f3f5f7;
   --muted: #9ba4b3;
-  --subtle: #8891a1; /* AA 4.5+: era #747d8d (4.15 sobre o panel) */
+  /* AA 4.5+ nas TRÊS superfícies do escuro (bg 6.20 / panel 5.33 / panel-strong
+     4.70). Era #747d8d (4.15 sobre o panel) e depois #8891a1, que passava no
+     panel mas dava 4.46 sobre o panel-strong — o fundo atrás da arte da carta
+     e das tabelas de set (achado do impeccable na home, 2026-12-07). Segue um
+     tom abaixo do --muted (5.64 no panel-strong): a escada não inverte. */
+  --subtle: #8c95a5;
   --line: #2d333f;
   --money: #7ee2b8; /* verde de valores (R$) — legível no escuro (11:1) */
   /* Tema escuro (padrão): accent VERMELHO (Pokémon), pra consolidar a cor do jogo
@@ -88,8 +93,13 @@
   /* O accent tem DOIS papéis com exigências opostas: como FUNDO (texto branco
      por cima) precisa ser escuro; como TEXTO sobre superfície escura precisa
      ser claro. Um tom só não passa nos dois — o #dc2626 dá 4.83 de fundo mas
-     só 3.57 como texto. --accent-ink é o tom claro, pra texto. */
-  --accent-ink: #ef4444;
+     só 3.57 como texto. --accent-ink é o tom claro, pra texto.
+     #f37272 e não #ef4444 (2026-12-07, achados do impeccable e do hallmark):
+     o #ef4444 passava só sobre o fundo da página (4.95) e caía a 4.28 no
+     panel, 3.77 no panel-strong e 3.52 no botão secundário (o accent-soft
+     sobre o panel-strong). Este passa em todos: bg 6.65 / panel 5.72 /
+     panel-strong 5.04 / secundário 4.71. A cor do JOGO (--accent) não muda. */
+  --accent-ink: #f37272;
   --accent-soft: rgba(var(--accent-rgb), 0.13);
   --on-accent: #ffffff; /* texto branco sobre o vermelho */
   --gold: #f0b84b;
@@ -142,8 +152,12 @@
      abaixo do mínimo AA (4.5). Este dá 4.63 e é visualmente o mesmo vermelho. */
   --accent: #df2c2c;
   --accent-dark: #b81e1e;
-  /* Tema CLARO: a superfície é clara, então a tinta é o accent escuro mesmo. */
-  --accent-ink: #c62222;
+  /* Tema CLARO: a superfície é clara, então a tinta é o accent escuro mesmo.
+     #b02020 e não #c62222 (2026-12-07): o anterior passava no branco (5.75)
+     mas dava 4.37 sobre o fundo da página e 3.81 no botão secundário sobre
+     ele. Este passa em todos: branco 6.83 / panel-strong 6.03 / bg 5.20 /
+     secundário 4.53. */
+  --accent-ink: #b02020;
   --accent-rgb: 223, 44, 44;
   --accent-soft: rgba(var(--accent-rgb), 0.1);
   --on-accent: #ffffff; /* texto branco sobre o vermelho */
@@ -182,16 +196,17 @@
    ganhou uma com os mesmos valores — no <html> ela não muda nada. */
 /* A Pokémon Carddass (pcd, 2026-11-16) e a Anime Collection (pcda,
    2026-11-30) entram nos seletores do Pokémon: mesma IP, mesma cor, com a
-   tinta (--accent-ink) separada dele. */
+   tinta (--accent-ink) separada dele. As tintas repetem as do :root e do
+   tema claro (ver o porquê de cada tom lá). */
 [data-game-accent="pokemon"], [data-game-accent="pcd"], [data-game-accent="pcda"] {
-  --accent: #dc2626; --accent-dark: #b91c1c; --accent-rgb: 220, 38, 38; --accent-ink: #ef4444;
+  --accent: #dc2626; --accent-dark: #b91c1c; --accent-rgb: 220, 38, 38; --accent-ink: #f37272;
   --accent-soft: rgba(220, 38, 38, 0.13); --on-accent: #ffffff;
 }
 [data-theme="light"][data-game-accent="pokemon"],
 [data-theme="light"] [data-game-accent="pokemon"],
 [data-theme="light"][data-game-accent="pcd"], [data-theme="light"] [data-game-accent="pcd"],
 [data-theme="light"][data-game-accent="pcda"], [data-theme="light"] [data-game-accent="pcda"] {
-  --accent: #df2c2c; --accent-dark: #b81e1e; --accent-rgb: 223, 44, 44; --accent-ink: #c62222;
+  --accent: #df2c2c; --accent-dark: #b81e1e; --accent-rgb: 223, 44, 44; --accent-ink: #b02020;
   --accent-soft: rgba(223, 44, 44, 0.1); --on-accent: #ffffff;
 }
 [data-game-accent="lorcana"] {
@@ -1818,8 +1833,13 @@ input::placeholder {
   width: 30px; height: 30px; border: 0; background: transparent; color: var(--subtle);
   border-radius: 8px; cursor: pointer; font-size: 14px; line-height: 1;
 }
-.folder-act:hover { background: var(--accent-soft); color: var(--accent); }
-.folder-act-danger:hover { background: rgba(226, 48, 48, 0.12); color: #d8443c; }
+/* Texto/ícone sobre o accent-soft vai na TINTA (--accent-ink): o accent cru do
+   Pokémon dava ~3:1 ali. Fundo cheio no accent leva --on-accent, nunca #fff:
+   no filtro "Todos" da Coleção o accent é o cinza-claro neutro e o branco
+   sumia (1.2:1). Medido em 2026-12-07 (lint do hallmark). */
+.folder-act:hover { background: var(--accent-soft); color: var(--accent-ink); }
+.folder-act-danger:hover { background: rgba(226, 48, 48, 0.12); color: #f37272; }
+[data-theme="light"] .folder-act-danger:hover { color: #b3261e; }
 /* O SVG do ícone vinha com largura 0 em alguns navegadores (intrínseca + flex) e
    sumia — fixa o tamanho. */
 .folder-act svg { width: 15px; height: 15px; flex: none; }
@@ -1828,18 +1848,23 @@ input::placeholder {
 .folder-share-btn {
   width: auto; gap: 5px; padding: 0 11px; font-size: 12.5px; font-weight: 700;
   white-space: nowrap;
-  color: var(--accent); background: var(--accent-soft);
+  color: var(--accent-ink); background: var(--accent-soft);
 }
 /* "+ Adicionar cartas" (cabeçalho da tag aberta): rótulo de texto — largura
    automática (o .folder-act base é 30px pra ícones e o texto vazava por baixo
    do botão Compartilhar). */
-.folder-share-btn:hover { background: var(--accent); color: #fff; }
+.folder-share-btn:hover { background: var(--accent); color: var(--on-accent); }
 /* "Trocar capa": pill com rótulo (largura automática), igual o compartilhar, pra
    o texto não vazar do botão de 30px e encavalar nos vizinhos. */
 .folder-cover-btn { width: auto; gap: 5px; padding: 0 11px; font-size: 12.5px; font-weight: 700; }
-/* "Deletar coleção": pill com rótulo (deixa óbvio o que faz), em tom de perigo. */
-.folder-del-btn { width: auto; gap: 5px; padding: 0 11px; font-size: 12.5px; font-weight: 700; color: #d8443c; background: rgba(226, 48, 48, 0.1); }
-.folder-del-btn:hover { background: #d8443c; color: #fff; }
+/* "Deletar coleção": pill com rótulo (deixa óbvio o que faz), em tom de perigo.
+   O #d8443c de antes não passava em lugar nenhum: 3.42 como texto no escuro,
+   3.76 no claro e 4.36 como fundo do texto branco no hover. Agora o texto tem
+   um vermelho por tema (escuro #f37272 = 5.30; claro #b3261e = 5.63) e o
+   hover um vermelho mais fechado (#c53a32, 5.22 com branco). */
+.folder-del-btn { width: auto; gap: 5px; padding: 0 11px; font-size: 12.5px; font-weight: 700; color: #f37272; background: rgba(226, 48, 48, 0.1); }
+[data-theme="light"] .folder-del-btn { color: #b3261e; }
+.folder-del-btn:hover, [data-theme="light"] .folder-del-btn:hover { background: #c53a32; color: #fff; }
 @media (max-width: 560px) {
   .folder-share-btn span, .folder-cover-btn span, .folder-del-btn span { display: none; }
   .folder-share-btn, .folder-cover-btn, .folder-del-btn { width: 30px; padding: 0; }
@@ -2202,7 +2227,11 @@ input::placeholder {
   width: 40px; min-width: 40px; height: 40px; min-height: 40px; padding: 0;
   border-radius: 50%; border: 1px solid var(--line); background: var(--panel); color: var(--accent);
 }
-.binder-btn:disabled { opacity: 0.35; cursor: default; }
+/* DESABILITADO em mais de um canal (lint do hallmark, 2026-12-07): só o
+   opacity apagado parece "carregando" ou "fora de foco". Junto vai o cursor
+   not-allowed (no mouse) e o atributo disabled nativo, que o leitor de tela
+   anuncia. Vale pra todo :disabled deste arquivo. */
+.binder-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 .binder-page-pick {
   display: inline-flex; align-items: center; gap: 6px; margin: 0 6px;
   height: 40px; padding: 0 12px 0 14px; border-radius: 20px;
@@ -2721,7 +2750,7 @@ input::placeholder {
 
 .qty-stepper button:disabled {
   opacity: 0.35;
-  cursor: default;
+  cursor: not-allowed;
 }
 
 .qty-value {
@@ -2741,11 +2770,18 @@ input::placeholder {
   background: var(--accent-dark);
 }
 
-.owned-toggle[aria-pressed="true"] {
-  background: #2c3540;
-  color: var(--accent);
+/* "Já tenho" (pressionado): fundo do tema (--panel-strong) e texto na TINTA do
+   jogo. Era #2c3540 fixo com o accent cru: 2.68:1 no Pokémon escuro e, no
+   claro com o filtro "Todos", texto quase-preto sobre o cinza-escuro (1.3:1).
+   Agora: Pokémon 5.04 (escuro) / 6.03 (claro), neutro 11.4 / 14.6. O hover não
+   escurece pro accent-dark (a tinta clara sumiria nele): só acende a borda. */
+.owned-toggle[aria-pressed="true"],
+.owned-toggle[aria-pressed="true"]:hover {
+  background: var(--panel-strong);
+  color: var(--accent-ink);
   border: 1px solid rgba(var(--accent-rgb), 0.28);
 }
+.owned-toggle[aria-pressed="true"]:hover { border-color: var(--accent); }
 
 
 
@@ -3320,8 +3356,14 @@ html[data-detail="set"]:not([data-set-pronto]):not([data-carta]) body:not(.carta
 .insight-bar-n { flex: 0 0 auto; font-size: 14px; font-weight: 600; line-height: 18px; color: var(--text); font-variant-numeric: tabular-nums; margin-bottom: 4px; }
 /* --p é a fração 0…1 do maior grupo (detail.js); a altura é essa fração da
    FAIXA que sobra (coluna − número − rótulo), então a maior barra encosta no
-   número e nenhuma passa dos 150px. Mínimo de 4px pra grupo minúsculo. */
-.insight-bar { display: block; flex: 0 0 auto; width: 100%; height: max(4px, calc((100% - 22px - 30px) * var(--p, 0))); border-radius: 12px; background: var(--bar, var(--accent)); transition: height 300ms ease; }
+   número e nenhuma passa dos 150px. Mínimo de 4px pra grupo minúsculo.
+   Sem `transition: height` (saiu em 2026-12-07, lint do hallmark): animar
+   altura refaz o layout a cada quadro, e essa transição nunca disparou — o
+   cartão inteiro é trocado a cada render (swapInsightCard na Coleção,
+   renderInsights no set), então a barra já nasce no tamanho final. Uma
+   entrada por transform também não serve: a Coleção redesenha o cartão a
+   cada "tenho" marcado na grade, e as barras cresceriam de novo a cada clique. */
+.insight-bar { display: block; flex: 0 0 auto; width: 100%; height: max(4px, calc((100% - 22px - 30px) * var(--p, 0))); border-radius: 12px; background: var(--bar, var(--accent)); }
 .insight-bar-label { flex: 0 0 auto; margin-top: 10px; height: 20px; line-height: 20px; font-size: 12px; color: var(--muted); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .insight-bar-label svg { display: block; margin: 0 auto; height: 20px; } /* alinhado ao bloco: com vertical-align o círculo saía cortado */
 .insight-summary { display: grid; grid-template-columns: minmax(0, 1fr) 96px; grid-template-rows: auto 1fr; align-items: center; gap: 0 12px; }
@@ -3934,7 +3976,7 @@ html[data-detail="set"]:not([data-set-pronto]):not([data-carta]) body:not(.carta
 }
 #cardPreviewModal .cs-bar :is(.cs-nav, .cs-back, .preview-share, .preview-close):hover:not(:disabled) { color: var(--accent-ink); border-color: var(--accent); }
 #cardPreviewModal .cs-bar .cs-back { display: none; }
-.cs-nav:disabled { opacity: 0.35; cursor: default; }
+.cs-nav:disabled { opacity: 0.35; cursor: not-allowed; }
 .preview-share svg { width: 17px; height: 17px; }
 /* "Link copiado!" (sem menu nativo de compartilhar): balão embaixo do botão. */
 .preview-share { position: relative; }
@@ -4164,7 +4206,7 @@ html[data-detail="set"]:not([data-set-pronto]):not([data-carta]) body:not(.carta
 }
 .preview-qty-btn svg { width: 18px; height: 18px; }
 .preview-qty-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
-.preview-qty-btn:disabled { opacity: 0.4; cursor: default; }
+.preview-qty-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 .preview-actions-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
 .preview-actions-row.no-want { grid-template-columns: minmax(0, 1fr); }
 .preview-folders,
@@ -4424,15 +4466,20 @@ html[data-carta] main > :not(#cardPreviewModal):not(.cs-more):not(.cs-esqueleto)
     height: 2px;
     background: currentColor;
     border-radius: 2px;
-    transition: transform 0.15s, top 0.15s;
+    /* Os tracinhos sobem e descem por transform, não por `top` (lint do
+       hallmark, 2026-12-07: animar top refaz o layout a cada quadro). As duas
+       pontas da transição têm a MESMA lista de funções (translateY + rotate),
+       pra o navegador interpolar uma a uma em vez de decompor a matriz. */
+    top: 0;
+    transition: transform 0.15s;
   }
 
   .menu-toggle-bars::before {
-    top: -6px;
+    transform: translateY(-6px) rotate(0deg);
   }
 
   .menu-toggle-bars::after {
-    top: 6px;
+    transform: translateY(6px) rotate(0deg);
   }
 
   /* Aberto: vira um "X". */
@@ -4441,13 +4488,11 @@ html[data-carta] main > :not(#cardPreviewModal):not(.cs-more):not(.cs-esqueleto)
   }
 
   .app-header-inner.menu-open .menu-toggle-bars::before {
-    top: 0;
-    transform: rotate(45deg);
+    transform: translateY(0) rotate(45deg);
   }
 
   .app-header-inner.menu-open .menu-toggle-bars::after {
-    top: 0;
-    transform: rotate(-45deg);
+    transform: translateY(0) rotate(-45deg);
   }
 
   /* BUSCA NO HEADER (ver initHeaderSearch no shared.js).
@@ -4875,6 +4920,9 @@ html[data-carta] main > :not(#cardPreviewModal):not(.cs-more):not(.cs-esqueleto)
   .cs-esqueleto { grid-template-columns: 1fr; gap: 18px; margin: 16px auto 32px; width: min(100%, 300px); }
 }
 
+/* Anima `top` de propósito, não transform: ver o comentário da ENTRADA do
+   popup no celular (.card-preview-modal.is-entering). Exceção consciente ao
+   lint do hallmark (2026-12-07): uma vez, 220ms, num elemento só. */
 @keyframes preview-rise {
   from { top: 40px; opacity: 0; }
   to { top: 0; opacity: 1; }
@@ -4916,15 +4964,19 @@ html[data-carta] main > :not(#cardPreviewModal):not(.cs-more):not(.cs-esqueleto)
   background: var(--accent-dark);
 }
 
+/* Texto na TINTA (--accent-ink), não no accent cru: no Pokémon escuro o
+   #dc2626 sobre o próprio accent-soft dava 3.5:1 no fundo da página e 2.7:1
+   sobre o panel-strong (achado do impeccable na home, 2026-12-07). Nos demais
+   jogos a tinta é o próprio accent, e nada muda. */
 .secondary-cta {
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-ink);
   border: 1px solid rgba(var(--accent-rgb), 0.25);
 }
 
 .secondary-cta:hover {
   background: rgba(var(--accent-rgb), 0.2);
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 /* Home: apoie o projeto (café / Pix / GitHub) */
@@ -5336,7 +5388,11 @@ a.hub-tile:active::after { opacity: 1; }
 .vt-seletor-vazio { margin: 10px; color: var(--muted); font-size: 13.5px; }
 
 /* A marca aberta: o nome grande, o período e, à direita, o jogo da marca que
-   continua hoje. É o que transforma o filtro numa "história da marca". */
+   continua hoje. É o que transforma o filtro numa "história da marca".
+   Borda inteira de 1px no tom sépia (2026-12-07): a faixa de 4px só do lado
+   esquerdo num bolso de canto 14px era o "side-tab" que o impeccable aponta, e
+   o rótulo em maiúsculas acima do nome ("A história em cartas") saiu pela
+   regra do .eyebrow do DESIGN.md. */
 .vt-marca {
   display: flex;
   align-items: center;
@@ -5345,11 +5401,10 @@ a.hub-tile:active::after { opacity: 1; }
   gap: 16px 24px;
   margin: 0 0 18px;
   padding: 20px 24px;
-  border-left: 4px solid var(--sepia);
+  border: 1px solid color-mix(in srgb, var(--sepia) 45%, var(--line));
   border-radius: 14px;
   background: var(--panel);
 }
-.vt-marca-eyebrow { margin: 0; color: var(--sepia); font-size: 12px; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase; }
 .vt-marca-nome { margin: 2px 0 4px; font-size: 28px; line-height: 1.1; letter-spacing: -0.4px; }
 .vt-marca-fatos { margin: 0; color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
 .vt-marca-hoje {
@@ -5893,7 +5948,8 @@ body:has(#newsList > [data-i18n="news.loading"]) .site-footer { visibility: hidd
   color: var(--muted);
   background: var(--panel);
 }
-.site-footer-social a:hover { border-color: var(--accent); color: var(--accent); background: var(--panel-strong); }
+/* Ícone na TINTA do jogo sobre o panel-strong (o accent cru dava 4.09). */
+.site-footer-social a:hover { border-color: var(--accent); color: var(--accent-ink); background: var(--panel-strong); }
 
 /* Linha de links do rodapé (About / FAQ / Help / Privacidade / Termos) */
 .site-footer-links {
@@ -6063,7 +6119,7 @@ body:has(#newsList > [data-i18n="news.loading"]) .site-footer { visibility: hidd
   transition: border-color 120ms ease, background 120ms ease;
 }
 .login-oauth:hover:not(:disabled) { border-color: var(--accent-dark); background: var(--panel-strong); }
-.login-oauth:disabled { opacity: 0.6; cursor: default; }
+.login-oauth:disabled { opacity: 0.6; cursor: not-allowed; }
 /* O "G" mantém as cores oficiais nos dois temas — é marca de terceiro, não
    segue o accent do site. flex:none pra não ser espremido pelo texto. */
 .login-oauth-icon { width: 18px; height: 18px; flex: none; }
@@ -6637,7 +6693,7 @@ a.setting-open {
 /* Tabela paginada: navegação centralizada embaixo, contador no meio. */
 .adm-pager { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 12px; }
 .adm-pager .chip { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; padding: 0 10px; }
-.adm-pager .chip:disabled { opacity: 0.4; cursor: default; }
+.adm-pager .chip:disabled { opacity: 0.4; cursor: not-allowed; }
 .adm-pager-info { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .admin-table td small { color: var(--subtle); font-size: 11px; }
 /* Linhas de um jogo (Conteúdo › Jogos, 2026-11-12): sub-linhas logo abaixo do
@@ -6839,11 +6895,14 @@ a.setting-open {
 .adm-mult-t { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 12.5px; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .adm-mult-n { display: flex; align-items: center; gap: 8px; margin: 4px 0 2px; font-size: 18px; font-variant-numeric: tabular-nums; }
 .adm-mult .adm-spark { width: 100%; height: 36px; display: block; }
-/* Web × app: um cartão por plataforma e o da soma. */
+/* Web × app: um cartão por plataforma e o da soma. A cor da plataforma vai
+   num ponto antes do nome, como a .adm-mult-t: a borda de 4px no topo de um
+   bolso de canto 12px brigava com o arredondado (impeccable, 2026-12-07). */
 .adm-plats { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
-.adm-plat { border: 1px solid var(--line); border-top: 4px solid var(--g, var(--accent)); border-radius: 12px; background: var(--panel); padding: 14px 16px; min-width: 0; }
+.adm-plat { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); padding: 14px 16px; min-width: 0; }
 .adm-plat-soma { --g: var(--text); background: var(--panel-strong); }
-.adm-plat-t { margin: 0; font-size: 13px; font-weight: 800; }
+.adm-plat-t { display: flex; align-items: center; gap: 7px; margin: 0; font-size: 13px; font-weight: 800; }
+.adm-plat-t::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--g, var(--accent)); }
 .adm-plat-n { margin: 6px 0 0; font-size: 28px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .adm-plat-s { margin: 0 0 10px; font-size: 12px; color: var(--subtle); }
 .adm-plat dl { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; margin: 0; font-size: 12.5px; }
@@ -7910,7 +7969,7 @@ a.cap-set:hover { color: var(--text); text-decoration: underline; }
 
 .tile-btn:disabled {
   opacity: 0.4;
-  cursor: default;
+  cursor: not-allowed;
 }
 
 .tile-own.active {
@@ -7942,16 +8001,22 @@ a.cap-set:hover { color: var(--text); text-decoration: underline; }
 
 /* ===== Tags ===== */
 
-/* Barra de progresso de conclusão do set (detalhe). */
-.completion-bar { height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; margin: 2px 0 6px; }
-.completion-fill { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 999px; transition: width .3s ease; }
-/* Set fechado: a barra do hero fica dourada, como os cards de set 100%. */
+/* Barra de progresso de conclusão do set (detalhe). As duas partes ocupam a
+   barra inteira, uma sobre a outra, e mostram só o pedaço delas: a principal
+   por TRANSFORM e a hachurada por CLIP. Antes as duas animavam `width`, que
+   refaz o layout a cada quadro (lint do hallmark, 2026-12-07). O detail.js
+   passa a fração (0…1) em --p: a principal é "nesta língua" e fica por cima;
+   a hachurada é o TOTAL (nesta + na outra) e fica por baixo, então só aparece
+   o trecho que passa da principal (ver .progress-bar.has-alt). A hachurada
+   não escala: com scaleX as listras se espremeriam junto. O canto redondo
+   vem da própria barra (overflow: hidden); a ponta de cada parte é reta. */
+.completion-bar { position: relative; height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; margin: 2px 0 6px; }
+.completion-fill, .completion-fill-alt { position: absolute; inset: 0; }
+.completion-fill { z-index: 1; background: var(--accent); transform: scaleX(var(--p, 0)); transform-origin: left center; transition: transform .3s ease; }
+.completion-fill-alt { clip-path: inset(0 calc(100% - 100% * var(--p, 0)) 0 0); transition: clip-path .3s ease; }
+/* Set fechado: a barra do hero fica dourada, como os cards de set 100%.
+   Fechado, as duas partes viram ouro. */
 .completion-bar.complete .completion-fill { background: var(--gold); }
-/* Duas partes (ver .progress-bar.has-alt): lado a lado, a primeira perde o
-   arredondado da direita pra colar na hachurada. Fechado, tudo vira ouro. */
-.completion-bar.has-alt { display: flex; }
-.completion-bar.has-alt .completion-fill { border-radius: 999px 0 0 999px; }
-.completion-fill-alt { display: block; height: 100%; transition: width .3s ease; }
 .completion-bar.complete .completion-fill-alt { background: var(--gold); }
 .alt-lang-note { margin: 4px 0 0; font-size: 12px; font-weight: 700; color: var(--alt-lang); }
 /* Pulso único no instante em que o set fecha (a classe é re-aplicada pelo
@@ -8074,8 +8139,10 @@ a.cap-set:hover { color: var(--text); text-decoration: underline; }
 .ach-count { color: var(--muted); font-size: 14px; font-weight: 700; }
 /* Faixa com o ícone de cada medalha ganha (SVG desde 2026-10-27; era emoji). */
 .ach-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+/* Ícone na TINTA do jogo: o accent cru sobre o panel-strong dava 4.09
+   (lint do hallmark, 2026-12-07). */
 .ach-strip span {
-  display: grid; place-items: center; color: var(--accent);
+  display: grid; place-items: center; color: var(--accent-ink);
   padding: 8px; border: 1px solid var(--line); border-radius: 10px;
   background: var(--panel-strong);
 }
@@ -8362,7 +8429,7 @@ a.blog-versao:hover { border-color: var(--accent); color: var(--accent-ink); }
 .bed-gate p { margin: 0; color: var(--muted); }
 .bed-gate-link { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
 .bed-root button.cta { gap: 8px; border: 0; font: inherit; font-weight: 800; cursor: pointer; }
-.bed-root button.cta:disabled, .bed-root .lst-mini:disabled { opacity: 0.55; cursor: default; }
+.bed-root button.cta:disabled, .bed-root .lst-mini:disabled { opacity: 0.55; cursor: not-allowed; }
 .bed-input {
   width: 100%; min-height: 44px; padding: 8px 12px;
   border: 1px solid var(--line); background: var(--panel); color: var(--text);
@@ -9717,9 +9784,12 @@ html:not([lang^="en"]) .sx-sobre[data-idioma="en"] { visibility: hidden; }
 .sale-sold-btn {
   width: 100%; margin-top: 6px; min-height: 34px; padding: 0 10px;
   border: 1px solid transparent; border-radius: 9px; cursor: pointer;
-  background: #1f9d55; color: #fff; font-weight: 800; font-size: 12.5px; letter-spacing: .04em;
+  background: #1a7f45; color: #fff; font-weight: 800; font-size: 12.5px; letter-spacing: .04em;
 }
-.sale-sold-btn:hover { background: #23b263; }
+/* Verde mais fechado que o #1f9d55 de antes (3.49 com o branco; este dá
+   5.04), e o hover ESCURECE (#166534, 7.13) em vez de clarear pro #23b263,
+   que caía a 2.9 — lint do hallmark, 2026-12-07. */
+.sale-sold-btn:hover { background: #166534; }
 /* Popup de confirmação (reusa o shell do picker). */
 .sold-confirm-panel { max-width: 420px; }
 .sold-confirm-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
@@ -10403,7 +10473,7 @@ html[data-i18n-espera] [data-i18n-placeholder]::placeholder { color: transparent
 .pf-skel-num { display: inline-block; width: 5.5em; max-width: 100%; height: .72em; background: var(--line); vertical-align: baseline; animation: skel-pulse 1.2s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .pf-skel, .pf-skel-num { animation: none; } }
 /* Exportar aparece desde o primeiro paint, desligado até as cartas chegarem. */
-.pf-head-actions .icon-btn:disabled { opacity: .45; cursor: default; }
+.pf-head-actions .icon-btn:disabled { opacity: .45; cursor: not-allowed; }
 /* Períodos EMBAIXO do gráfico (Collectr, Robinhood): o polegar está ali, e o
    número grande lá em cima fica sem nada competindo com ele. */
 .pf-ranges { display: flex; margin-top: 12px; align-self: flex-start; }
@@ -10886,7 +10956,7 @@ button.pf-alloc-row:hover .pf-alloc-name, a.pf-alloc-row:hover .pf-alloc-name { 
 }
 .preview-lang-opt:hover:not(:disabled) { border-color: var(--accent); }
 .preview-lang-opt.is-active { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-.preview-lang-opt:disabled { opacity: .45; cursor: default; }
+.preview-lang-opt:disabled { opacity: .45; cursor: not-allowed; }
 .preview-lang-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Quantas cópias você tem naquele idioma (todas as versões somadas). */
 .preview-lang-count {
@@ -11034,7 +11104,10 @@ html:not([data-cardlang="all"]) #setRegionChips {
   transition: border-color 120ms ease, transform 120ms ease;
 }
 .binder-card:hover { border-color: var(--accent-dark); transform: translateY(-2px); }
-.binder-card.has-color { border-left: 4px solid var(--binder-color, var(--accent)); }
+/* Sem a faixa de 4px na borda esquerda do binder com cor (2026-12-07): a
+   capa logo abaixo já é pintada na cor dele (.binder-card-cover), e a faixa
+   lateral num bolso de canto 12px era o "side-tab" que o impeccable aponta.
+   A classe .has-color continua no HTML (binders.js) e não pinta nada aqui. */
 /* Capa = a 1ª página do binder em miniatura (binders.js, miniPageHtml), sobre
    a cor dele — a mesma "capa" do fichário aberto (.binder-spread). */
 .binder-card-cover {
@@ -11439,7 +11512,8 @@ a.dash-profile-handle:hover, a.shared-kind:hover,
   flex: none; width: 36px; height: 36px; border-radius: 10px;
   display: inline-flex; align-items: center; justify-content: center;
   border: 1px solid var(--line); background: var(--panel-strong);
-  color: var(--accent);
+  /* Tinta do jogo: o accent cru sobre o panel-strong dava 4.09 (hallmark). */
+  color: var(--accent-ink);
 }
 .dash-stat-ic svg { width: 19px; height: 19px; }
 /* Dinheiro em verde — o mesmo #2ecc71 das altas de preço, pra "valor" ter uma
@@ -12158,7 +12232,7 @@ html[data-detail="set"] .page-head-bar.page-head-stack,
 .binder-sheet-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 4px 10px; font-size: 14px; font-weight: 700; line-height: 1.15; }
 .binder-sheet-btn svg { width: 18px; height: 18px; flex: none; }
 .binder-sheet-btn span { min-width: 0; text-align: left; overflow-wrap: anywhere; }
-.binder-sheet-btn:disabled { opacity: 0.4; }
+.binder-sheet-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 .binder-sheet-own.is-on { border-color: var(--accent); color: var(--accent-ink); background: var(--accent-soft); }
 .binder-sheet-want.is-on { border-color: #e2445c; color: #e2445c; }
 .binder-slot {
@@ -13112,18 +13186,21 @@ select,
 .lp-hero-note { margin: 14px 0 0; font-size: 13px; color: var(--subtle); }
 
 /* Celular com a tela do Portfólio (pedido do Fernando: "igual à home do
-   Collectr"). O APARELHO tem cantos redondos e sombra — é objeto que flutua,
-   como a carta; o que vai dentro da tela segue o flat do site. A tela usa os
-   tokens de tema: no tema claro o app aparece claro. Medidas em px fixos (o
-   celular é um desenho, não um layout): só a posição muda por largura. */
+   Collectr"). O APARELHO tem os cantos redondos de um celular; o que vai
+   dentro da tela segue o flat do site. A tela usa os tokens de tema: no tema
+   claro o app aparece claro. Medidas em px fixos (o celular é um desenho, não
+   um layout): só a posição muda por largura.
+   Sem sombra desde 2026-12-07: os dois aparelhos e os dois cartões levavam
+   fio de 1px + sombra larga, a fileira inteira (achado do impeccable). O
+   aparelho está em fluxo no herói, então fica só o contorno (A Regra do
+   Plano, DESIGN.md); no escuro a sombra preta já sumia contra o fundo. A
+   sombra de popover fica nos cartões .lp-flut, que flutuam POR CIMA deles. */
 .lp-palco { position: relative; height: 640px; }
 .lp-cel {
   position: absolute; top: 0;
   width: 296px; height: 620px; padding: 9px; box-sizing: border-box;
   border-radius: 46px; background: #0b0c10; border: 1px solid #2c313c;
-  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45);
 }
-[data-theme="light"] .lp-cel { box-shadow: 0 24px 50px rgba(16, 24, 40, 0.22); }
 .lp-cel-frente { left: 64px; z-index: 2; }
 /* O de trás mostra a tela de jogos: menor, atrás e à direita. */
 .lp-cel-tras { right: 0; top: 56px; z-index: 1; transform: scale(0.9); transform-origin: top right; }
@@ -13137,7 +13214,10 @@ select,
 .lp-cel-ilha { position: absolute; top: 10px; left: 50%; width: 78px; height: 22px; margin-left: -39px; border-radius: 12px; background: #000; }
 .lp-cel-icones svg { display: block; width: 30px; height: 11px; }
 .lp-cel-topo { flex: none; display: flex; align-items: center; justify-content: space-between; margin: 6px 0 14px; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
-.lp-cel-moeda { padding: 3px 8px; border: 1px solid var(--line); font-size: 10.5px; font-weight: 800; letter-spacing: 0.02em; color: var(--muted); }
+/* Texto da tela desenhada com 11px no mínimo (eram 10,5): é o piso de texto
+   funcional que o impeccable cobra, e a lista de cartas abaixo é link de
+   verdade (2026-12-07). */
+.lp-cel-moeda { padding: 3px 8px; border: 1px solid var(--line); font-size: 11px; font-weight: 800; letter-spacing: 0.02em; color: var(--muted); }
 .lp-cel-valor { flex: none; display: flex; flex-direction: column; gap: 2px; }
 .lp-cel-rotulo { font-size: 11.5px; color: var(--subtle); }
 .lp-cel-valor strong { font-size: 27px; line-height: 1.1; letter-spacing: -0.03em; }
@@ -13148,7 +13228,7 @@ select,
    antes da borda direita. */
 .lp-cel-grafico { flex: none; display: block; width: calc(100% + 32px); max-width: none; height: 84px; margin: 8px -16px 0; }
 .lp-cel-periodos { flex: none; display: flex; justify-content: space-between; margin: 8px 0 14px; }
-.lp-cel-periodos span { padding: 4px 7px; font-size: 10.5px; font-weight: 800; color: var(--subtle); }
+.lp-cel-periodos span { padding: 4px 7px; font-size: 11px; font-weight: 800; color: var(--subtle); }
 .lp-cel-periodos .on { background: var(--panel-strong); color: var(--text); }
 .lp-cel-lista-tit { flex: none; margin: 0 0 6px; font-size: 12.5px; font-weight: 800; }
 .lp-cel-lista { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
@@ -13159,7 +13239,7 @@ select,
 .lp-cel-carta { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .lp-cel-carta b, .lp-cel-carta small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lp-cel-carta b { font-size: 12.5px; }
-.lp-cel-carta small { font-size: 10.5px; color: var(--subtle); }
+.lp-cel-carta small { font-size: 11px; color: var(--subtle); }
 /* Pontinho na cor do jogo: o data-game-accent do <li> troca o --accent ali
    dentro (as mesmas regras de cor por jogo do resto do site). */
 .lp-cel-carta small::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 5px; border-radius: 50%; background: var(--accent); vertical-align: 1px; }
@@ -13287,10 +13367,14 @@ select,
 .lp-card-wide { grid-column: span 3; }
 .lp-card h3 { margin: 10px 0 0; font-size: 17px; }
 .lp-card p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--subtle); }
-.lp-mock { position: relative; display: flex; align-items: center; justify-content: center; height: 148px; background: var(--panel-strong); overflow: hidden; }
+/* 12px de respiro dentro do mock (2026-12-07, impeccable): o alerta e o
+   sync centralizados encostavam na borda quando a coluna apertava. O gráfico
+   (.lp-mock-chart) zera o recuo de propósito: a curva sangra até as bordas,
+   como no app, e o texto dele tem recuo próprio (14/16px). */
+.lp-mock { position: relative; display: flex; align-items: center; justify-content: center; height: 148px; padding: 12px; background: var(--panel-strong); overflow: hidden; }
 .lp-card-wide .lp-mock { height: 196px; }
 /* portfólio: valor em cima, curva em verde de dinheiro com grade de fundo */
-.lp-mock-chart { flex-direction: column; align-items: stretch; justify-content: space-between; }
+.lp-mock-chart { flex-direction: column; align-items: stretch; justify-content: space-between; padding: 0; }
 .lp-mock-chart-row { display: flex; align-items: baseline; gap: 10px; padding: 14px 16px 0; font-size: 12.5px; color: var(--subtle); }
 .lp-mock-chart-row strong { font-size: 22px; letter-spacing: -0.02em; color: var(--text); }
 .lp-mock-chart-row em { margin-left: auto; font-style: normal; font-weight: 700; color: var(--money); }
@@ -13307,7 +13391,7 @@ select,
 [data-theme="light"] .lp-drop { color: #c81e1e; }
 .lp-drop svg { width: 22px; height: 22px; }
 .lp-drop-name { font-size: 13px; font-weight: 600; }
-.lp-drop-tag { margin-top: 6px; padding: 3px 9px; border: 1px solid var(--line); font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--subtle); }
+.lp-drop-tag { margin-top: 6px; padding: 3px 9px; border: 1px solid var(--line); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--subtle); }
 /* slab: a carta dentro do case, com a etiqueta da nota */
 .lp-slab { display: flex; flex-direction: column; width: 84px; padding: 5px; border: 2px solid color-mix(in srgb, var(--text) 28%, transparent); background: var(--panel); }
 .lp-slab-label { display: flex; align-items: center; justify-content: space-between; gap: 3px; margin-bottom: 5px; padding: 3px 4px; background: #fff; color: #b91c1c; font-size: 8px; font-weight: 800; white-space: nowrap; }
@@ -13615,7 +13699,9 @@ select,
 .deck-tile-proxy {
   position: absolute; top: 4px; right: 4px; z-index: 1;
   padding: 0 5px; border-radius: 4px;
-  background: #9b6dd6; color: #fff;
+  /* Roxo um tom abaixo do #9b6dd6 dos textos de proxy: com o branco por cima
+     ele dava 3.78; este dá 5.48 (lint do hallmark, 2026-12-07). */
+  background: #7e50c4; color: #fff;
   font-size: 9.5px; font-weight: 800; text-transform: uppercase;
 }
 .deck-value-note.is-proxy { color: #9b6dd6; }
@@ -13665,7 +13751,7 @@ select,
    no celular sem virar tabela. A cor vem por --pip, setada inline. */
 .deck-pip { display: flex; align-items: center; gap: 9px; margin: 0 0 8px; }
 .deck-pip:last-child { margin-bottom: 0; }
-.deck-pip-sym { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--pip, var(--accent)); color: #101218; font-size: 11px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+.deck-pip-sym { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--pip, var(--accent)); color: var(--pip-ink, var(--on-accent)); font-size: 11px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
 .deck-pip-body { flex: 1; min-width: 0; display: grid; gap: 3px; }
 .deck-pip-line { display: flex; align-items: center; gap: 7px; font-size: 11px; }
 .deck-pip-k { flex: 0 0 54px; color: var(--subtle); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -14724,9 +14810,12 @@ select,
 .lst-field input { width: 58px; }
 .lst-confirm { min-height: 28px; padding: 0 14px; font-size: 12.5px; }
 
-/* Linha em foco pelo teclado (↑ ↓): a barra na borda marca sem repintar o
-   fundo, que já é usado pelo "já está na lista". */
-.lst-row.is-focus { box-shadow: inset 3px 0 0 var(--accent); }
+/* Linha em foco pelo teclado (↑ ↓): marca sem repintar o fundo, que já é
+   usado pelo "já está na lista". É o MESMO anel de 2px do :focus-visible do
+   site, pra dentro da linha (offset negativo, a lista rola e cortaria o de
+   fora). Era uma barra de 3px só na borda esquerda — o "side-tab" que o
+   impeccable aponta (2026-12-07). */
+.lst-row.is-focus { outline: 2px solid var(--accent); outline-offset: -2px; }
 .lst-keys { margin: 10px 0 0; color: var(--muted); font-size: 11.5px; }
 @media (max-width: 880px) { .lst-keys { display: none; } }   /* sem teclado no toque */
 
@@ -15099,7 +15188,10 @@ select,
 .pwa-invite-txt span { font-size: 12px; color: var(--muted); }
 .pwa-invite-acts { display: flex; gap: 8px; margin-left: auto; }
 .pwa-invite-no { background: none; border: 0; color: var(--muted); font-size: 13px; padding: 8px 6px; }
-.pwa-invite-yes { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 999px; font-size: 13px; font-weight: 700; padding: 9px 16px; }
+/* Texto no par do accent (--on-accent), não na tinta: a tinta dos jogos que
+   não são Pokémon É o próprio accent, e o botão saía com texto da cor do
+   fundo (1.24:1 — no neutro, cinza sobre cinza). Hallmark, 2026-12-07. */
+.pwa-invite-yes { background: var(--accent); color: var(--on-accent); border: 0; border-radius: 999px; font-size: 13px; font-weight: 700; padding: 9px 16px; }
 
 /* Folha de instalação do iOS: dois passos ilustrados no lugar do alert nativo
    (que some em webview de Instagram/Facebook — o tráfego que vem de grupo). */
@@ -15119,7 +15211,7 @@ select,
 .ios-sheet-steps li { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--text); }
 .ios-sheet-n {
   flex: none; width: 24px; height: 24px; border-radius: 50%;
-  background: var(--accent); color: var(--accent-ink);
+  background: var(--accent); color: var(--on-accent); /* ver .pwa-invite-yes */
   display: grid; place-items: center; font-size: 12px; font-weight: 800;
 }
 .ios-sheet-icon { font-size: 17px; color: var(--accent); }
@@ -15364,7 +15456,7 @@ select,
 .ctr-ib { display: inline-grid; place-items: center; width: 40px; min-height: 40px; padding: 0; border: 1px solid var(--line); border-radius: 0; background: var(--panel); color: var(--text); }
 .ctr-ib svg { width: 18px; height: 18px; }
 .ctr-ib:hover:not(:disabled) { background: var(--panel-strong); }
-.ctr-ib:disabled { opacity: .4; cursor: default; }
+.ctr-ib:disabled { opacity: .4; cursor: not-allowed; }
 .ctr-b { display: inline-flex; align-items: center; gap: 6px; }
 .ctr-b svg { width: 15px; height: 15px; flex: none; }
 .ctr-barra .lst-mini { min-height: 40px; }
@@ -15384,12 +15476,12 @@ select,
 .ctr-passo.is-feito .ctr-passo-n { display: none; }
 .ctr-passo.is-feito .ctr-passo-ok { display: inline-grid; }
 .ctr-passo[aria-current="step"] { color: var(--text); box-shadow: inset 0 -2px 0 var(--fer-ink); }
-.ctr-passo:disabled { opacity: .45; cursor: default; }
+.ctr-passo:disabled { opacity: .45; cursor: not-allowed; }
 .ctr-menu, .ctr-pop { position: absolute; top: calc(100% + 4px); right: 8px; z-index: 6; border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow-pop); }
 .ctr-menu { display: flex; flex-direction: column; min-width: 230px; padding: 4px; }
 .ctr-menu-i { justify-content: flex-start; min-height: 44px; padding: 0 12px; border: 0; border-radius: 0; background: none; color: var(--text); font-weight: 600; text-align: left; }
 .ctr-menu-i:hover, .ctr-menu-i:focus-visible { background: var(--panel-strong); }
-.ctr-menu-i:disabled { opacity: .45; }
+.ctr-menu-i:disabled { opacity: .45; cursor: not-allowed; }
 .ctr-pop { width: min(380px, calc(100vw - 32px)); padding: 14px 16px; }
 .ctr-pop h3 { margin: 0 0 10px; font-size: 15px; }
 .ctr-pop dl { display: grid; gap: 6px; margin: 0; }
@@ -15598,6 +15690,10 @@ select,
 .ctr-imersivo .ctr-ang-ctl .ctr-nota-p { display: none; }
 .ctr-imersivo .ctr-ang-ctl .ctr-ang { flex: 1 1 100%; font-size: 12.5px; color: var(--muted); }
 .ctr-imersivo .ctr-ctl [data-bloco="endireitar"] { position: sticky; bottom: 0; z-index: 1; }
+/* A folha anima a ALTURA de verdade, e não transform (exceção consciente ao
+   lint do hallmark, 2026-12-07): o corpo dela rola por dentro, e com transform
+   a caixa ficaria sempre com 84% — no meio-termo (45%) o fim da lista
+   ficaria fora da tela, sem como rolar até ele. */
 .ctr-imersivo:not(.ctr-deitado) .ctr-folha {
   position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; display: flex; flex-direction: column;
   height: calc(52px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); background: var(--surface);

@@ -334,7 +334,6 @@
     if (cross) fatos.push(tn("vt.n.cross", cross, { n: cross }));
     var hoje = m.hoje && HOJE[m.hoje];
     elMarca.innerHTML = '<div class="vt-marca-cab">'
-      + '<p class="vt-marca-eyebrow">' + esc(t("vt.brandEyebrow")) + "</p>"
       + '<h2 class="vt-marca-nome">' + esc(m.nome) + "</h2>"
       + '<p class="vt-marca-fatos">' + fatos.filter(Boolean).map(esc).join(" · ") + "</p>"
       + "</div>"

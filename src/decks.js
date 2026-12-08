@@ -302,6 +302,12 @@
     multi: "#d4a017", none: "#4a5160"
   };
   const inkColor = (key) => INK_HEX[String(key || "").toLowerCase()] || "var(--accent)";
+  // Texto POR CIMA da cor (a letra do símbolo de mana), sempre em par com o
+  // inkColor. As cores da tabela são claras o bastante pro quase-preto (a mais
+  // escura, o "b" do Magic, dá 4.70); fora da tabela a cor é o accent do jogo,
+  // e aí o texto é o par dele (--on-accent) — o quase-preto dava 3.88 no
+  // vermelho do Pokémon (lint do hallmark, 2026-12-07).
+  const inkOnColor = (key) => (INK_HEX[String(key || "").toLowerCase()] ? "#101218" : "var(--on-accent)");
   // Rótulo legível: os catálogos trazem valores crus ("Super_rare" no Lorcana,
   // "double_faced" etc.) — underscore vira espaço e a 1ª letra sobe.
   function prettyLabel(key) {
@@ -353,7 +359,7 @@
       <span class="deck-pip-track"><span class="deck-pip-fill" style="width:${pct}%"></span></span>
       <span class="deck-pip-n">${esc(txt)}</span></span>`;
     return `<div class="deck-an-block"><h4>${esc(t("decks.pips"))}</h4>` + p.rows.map((r) => `
-      <div class="deck-pip" style="--pip:${escA(inkColor(r.key))}">
+      <div class="deck-pip" style="--pip:${escA(inkColor(r.key))};--pip-ink:${escA(inkOnColor(r.key))}">
         <span class="deck-pip-sym">${esc(r.key)}</span>
         <span class="deck-pip-body">
           ${linha(t("decks.pipsNeed"), r.pct, `${r.n} · ${r.pct}%`)}
