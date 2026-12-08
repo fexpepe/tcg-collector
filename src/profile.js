@@ -82,7 +82,7 @@
         ${isPublic
           ? `<div class="profile-url-row">
                <input type="text" class="setting-input" id="profileHubUrl" readonly value="${esc(publicUrl)}" aria-label="${esc(t("settings.profileUrl"))}">
-               <button type="button" class="setting-copy" id="profileHubCopy" title="${esc(t("settings.copy"))}" aria-label="${esc(t("settings.copy"))}">⧉</button>
+               <button type="button" class="setting-copy" id="profileHubCopy" title="${esc(t("settings.copy"))}" aria-label="${esc(t("settings.copy"))}"><svg class="icon-btn-main" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><svg class="icon-btn-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>
              </div>`
           : `<p class="profile-hint">${esc(handle ? t("profile.privateHint") : t("profile.setupHint"))}</p>`}
       </section>` + achievementsHtml();
@@ -91,8 +91,9 @@
     if (copy) copy.addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(publicUrl);
-        const old = copy.textContent; copy.textContent = "✓";
-        setTimeout(() => { copy.textContent = old; }, 1200);
+        // ✓ por 1,2 s trocando o SVG (classe .is-ok), não o texto do botão.
+        copy.classList.add("is-ok");
+        setTimeout(() => { copy.classList.remove("is-ok"); }, 1200);
       } catch (e) { /* ignora */ }
     });
   }

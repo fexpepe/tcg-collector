@@ -183,6 +183,18 @@ contraste, e quase todo no tema claro.
    - selo com `--on-accent` e fonte de 11px;
    - tokens `--up`, `--down`, `--danger` e `--gold-ink`;
    - o `tests/contraste-tinta.test.mjs` segura a regressão.
-2. **[P2]** Títulos (5) e tamanhos (6). Vale juntar com a escala de tipo que
+2. **[P2] Acertos pequenos feitos em 2026-12-08** (branch
+   `claude/acertos-p2-auditoria`), os itens 7 a 10 e três sobras:
+   - chips das medalhas com cores de raridade por tema (`--tier-*`) e sem a
+     opacidade de .72 no cartão travado: tudo 5,5:1 ou mais;
+   - "Depois" no `--muted` (7,5 no escuro, 5,2 no claro) e área de toque de
+     44px nos três botões da faixa, sem a faixa crescer;
+   - copiar o link com SVG nas Configurações e no Perfil, e "Excluir conta"
+     numa linha só (descendo pra baixo do texto no celular);
+   - sépia da porta do Hub no claro em `#6b5229` (5,1:1);
+   - sobras do P1 no Painel: valor do azulejo do mapa (4,3 → 4,7) e passo
+     feito do checklist (3,7 → 6,9 no claro), os dois sem `opacity`;
+   - "Sign in" do cabeçalho quebrava em duas linhas em 1024 e 1280 no inglês.
+3. **[P2]** Títulos (5) e tamanhos (6). Vale juntar com a escala de tipo que
    destrava o hook.
-3. **[P2/P3]** O resto, de passagem, quando a tela for mexida.
+4. **[P3]** O resto, de passagem, quando a tela for mexida.
