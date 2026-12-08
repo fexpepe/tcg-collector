@@ -9,7 +9,8 @@
 // Um perfil tem:
 //   numero              regex do número impresso (o leLista confere a lista)
 //   consulta(fonte, c)  a busca de UMA carta no 130point e no Mercari
-//   termo(fonte, cards) o termo da varredura do Yahoo (LOJAS.varre)
+//   termo(fonte, cards) o termo da varredura do Yahoo (LOJAS.varre) e das
+//                       fatias de data do 130point (LOJAS.datas)
 //   ajusta(S)           troca o que precisar da coleta (criaColeta): o
 //                       classificador, o achador de números etc.
 //
@@ -67,10 +68,13 @@
     // Yahoo: varre o termo com o ano (第1弾: 392 vendas em 180 dias, 4
     // páginas). O "本弾" no lugar do ano daria o 本弾 inteiro (5.185, 52
     // páginas) e perderia o título que não escreve "本弾".
+    // 130point (fatias de data, 2026-12-08): o termo em inglês da busca por
+    // carta. É no eBay; o termo em japonês quase não acha nada lá.
     termo(fonte, cards) {
       const anos = {};
       for (const c of cards) anos[c.ano] = (anos[c.ano] || 0) + 1;
       const ano = Object.keys(anos).sort((a, b) => anos[b] - anos[a])[0];
+      if (fonte === "130point") return "dragon ball carddass " + ano;
       return "ドラゴンボール カードダス " + ano;
     },
     ajusta(S) {

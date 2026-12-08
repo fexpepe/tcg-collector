@@ -214,6 +214,9 @@
   async function varreDatasLoja(lista, col, db, conta) {
     const kCob = N.chaveCarta(lista.id, fonte, "~cob");
     const cob = (await ST.get(kCob))[kCob] || {};
+    // Com perfil (perfis.js), o termo vem dele, como na varredura do Yahoo.
+    const P = N.perfil(lista.perfil);
+    const termo = P ? P.termo(fonte, col.cards) : N.BUSCA[fonte].trim();
     const fim = await N.varreDatas({
       cob,
       col,
@@ -229,7 +232,7 @@
           if (parar) return null;
         }
         if (estado.fase === "desafio") await avisa({ fase: "rodando", texto: "rodando" });
-        return rpc("fatia", { q: N.BUSCA[fonte].trim(), min, max }, 180000);
+        return rpc("fatia", { q: termo, min, max }, 180000);
       },
       dorme,
       parar: () => parar,

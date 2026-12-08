@@ -123,6 +123,9 @@ test("dbc: lote, vários números, graduada, dano e erro", () => {
 test("dbc: a busca de cada loja leva o ano do set; nome igual divide a busca", async () => {
   const P = N.perfil("dbc");
   assert.equal(P.termo("yahoo", col.cards), "ドラゴンボール カードダス 1988");
+  // Fatias de data do 130point: o mesmo termo em inglês da busca por carta.
+  assert.equal(P.termo("130point", col.cards), "dragon ball carddass 1988");
+  assert.equal(P.termo("130point", col.cards), P.consulta("130point", carta("13")));
   assert.equal(P.consulta("mercari", carta("13")), "ドラゴンボール カードダス 1988 ヤムチャ");
   assert.match(P.consulta("130point", carta("13")), /1988/);
   // O laço com a consulta do perfil: as seis cartas 孫悟空 buscam uma vez só.
@@ -163,4 +166,13 @@ test("dbc: varredura do Yahoo distribui pelo número e a CLI lê a chave", () =>
   const r = lerExportacao(txt + NL);
   assert.deepEqual(r["36"], [[1, 6.2]]);
   assert.deepEqual(r["6"], []);
+  // Fatias do 130point (junta/fecha): o mesmo número do perfil, e não o pad
+  // do One Piece; a carta sem venda fecha como zero confirmado.
+  const fatiado = {};
+  col.junta(fatiado, vendas);
+  assert.deepEqual(Array.from(fatiado["36"].rows, (x) => x[3]), ["a"]);
+  assert.deepEqual(Array.from(fatiado["13"].rows, (x) => x[3]), ["b"]);
+  assert.equal(fatiado["6"], undefined);
+  col.fecha(fatiado);
+  assert.deepEqual([fatiado["6"].rows.length, fatiado["6"].ok, fatiado["6"].v], [0, 1, 1]);
 });
