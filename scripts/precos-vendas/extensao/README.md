@@ -146,9 +146,11 @@ resto da extensão segue igual. Lista sem perfil é o Hyper Battle de sempre.
   `tests/precos-vendas-perfil-nrtcg.test.mjs`.
 
   A primeira coleta (08/12) saiu **só com o Japão**: o 130point abriu com o
-  aviso de termos novo, que não é clicado pela coleta. O termo do eBay no
-  perfil (`naruto card game bandai`) ainda não foi medido; confira como o
-  título do eBay escreve o número antes da coleta do EUA.
+  aviso de termos novo, que a coleta não clica, e o aviso voltou a cada
+  recarga mesmo depois do "Agree and continue" do Fernando. O EUA fica para
+  uma coleta com a extensão. O termo do eBay no perfil
+  (`naruto card game bandai`) ainda não foi medido: confira antes como o
+  título do eBay escreve o número.
 
 ## Opções
 
