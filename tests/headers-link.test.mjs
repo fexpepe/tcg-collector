@@ -47,8 +47,9 @@ test("o hash-assets confere o detach depois de pendurar o Link (deploy para se e
 // na resposta de imagem. Arquivo novo na raiz sem bloco cai aqui.
 test("todo arquivo solto da raiz que vai pro site tira o Link de preload", () => {
   // O que o deploy apaga antes de subir (passo "Remove arquivos que não vão
-  // para o site") e o que o Pages lê em vez de servir.
-  const naoSobe = new Set(["README.md", "ROADMAP.md", "CLAUDE.md", "codemagic.yaml", "_headers", "_redirects"]);
+  // para o site") e o que o Pages lê em vez de servir. PRODUCT.md e DESIGN.md
+  // (2026-12-07) são o contexto da skill de design, apagados no mesmo passo.
+  const naoSobe = new Set(["README.md", "ROADMAP.md", "CLAUDE.md", "PRODUCT.md", "DESIGN.md", "codemagic.yaml", "_headers", "_redirects"]);
   const soltos = readdirSync(raiz, { withFileTypes: true })
     .filter((e) => e.isFile() && !e.name.startsWith(".") && !e.name.endsWith(".html") && !naoSobe.has(e.name))
     .map((e) => e.name);
