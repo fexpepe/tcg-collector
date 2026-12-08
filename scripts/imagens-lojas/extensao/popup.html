@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Coletor de imagens</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body class="popup">
+  <header>
+    <h1>Coletor de imagens</h1>
+    <span class="marca-sleevu">Sleevu</span>
+  </header>
+
+  <section class="bloco" aria-labelledby="t-lista">
+    <h2 id="t-lista">Lista de cartas</h2>
+    <p class="numeros"><strong id="listaNome">nenhuma lista</strong> <span id="listaInfo" class="fraco"></span></p>
+    <label class="botao secundario" for="arquivo">Escolher lista…</label>
+    <input type="file" id="arquivo" accept=".json" hidden>
+  </section>
+
+  <section class="bloco" aria-labelledby="t-busca">
+    <h2 id="t-busca">Busca no Mercari</h2>
+    <div class="loja" id="loja" data-fase="">
+      <div class="topo">
+        <span class="ponto" aria-hidden="true"></span>
+        <span class="nome">Mercari</span>
+        <span class="conta fraco" id="conta"></span>
+      </div>
+      <div class="barra" aria-hidden="true"><span id="barra"></span></div>
+      <p class="estado fraco" id="estado">parado</p>
+      <div class="linha-botoes">
+        <button type="button" id="liga">Iniciar</button>
+        <button type="button" id="verAba" class="secundario">Ver aba</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloco" aria-labelledby="t-revisao">
+    <h2 id="t-revisao">Revisão</h2>
+    <p class="numeros" id="resumo"></p>
+    <button type="button" id="revisar">Abrir a revisão</button>
+  </section>
+
+  <p id="msg" class="msg" role="status" aria-live="polite"></p>
+
+  <footer>
+    <span id="uso" class="fraco"></span>
+    <button type="button" id="recomecar" class="texto">Recomeçar esta lista</button>
+  </footer>
+
+  <script src="nucleo.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
