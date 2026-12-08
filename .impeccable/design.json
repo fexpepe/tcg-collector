@@ -505,9 +505,53 @@
         "displayName": "Título da página",
         "purpose": "O h1 de cada tela."
       },
+      "display-landing": {
+        "displayName": "Abertura da home",
+        "purpose": "A frase de abertura da página inicial (clamp de 28 a 52px)."
+      },
+      "display-value": {
+        "displayName": "Patrimônio",
+        "purpose": "O valor grande no topo do Portfólio e da Coleção (clamp de 34 a 48px)."
+      },
+      "display-card": {
+        "displayName": "Nome da carta",
+        "purpose": "Nome e preço na tela da carta, títulos grandes da home (clamp de 28 a 40px)."
+      },
+      "hero-lg": {
+        "displayName": "Herói grande",
+        "purpose": "Número de herói em tamanho fixo (34px), como os pontos das conquistas."
+      },
+      "hero": {
+        "displayName": "Herói",
+        "purpose": "Números do Resumo e a versão celular dos títulos fluidos (28px)."
+      },
+      "stat": {
+        "displayName": "Destaque",
+        "purpose": "Número de destaque de painel (24px)."
+      },
+      "money": {
+        "displayName": "Valor",
+        "purpose": "Valor da coleção e números grandes dos painéis."
+      },
+      "section": {
+        "displayName": "Seção grande",
+        "purpose": "Título de seção grande e nome em painel (20px)."
+      },
+      "headline-lg": {
+        "displayName": "Título de painel grande",
+        "purpose": "Título de painel em destaque; o corpo do blog usa o mesmo 18px."
+      },
       "headline": {
         "displayName": "Título de painel",
         "purpose": "Título de painel e de seção dentro da página."
+      },
+      "input": {
+        "displayName": "Campo",
+        "purpose": "Campo de texto e select em tela de toque (a Regra dos 16)."
+      },
+      "body-lg": {
+        "displayName": "Texto de leitura",
+        "purpose": "Nome da carta no cartão, campo de busca, texto do Sobre (15px)."
       },
       "title": {
         "displayName": "Rótulo de controle",
@@ -521,9 +565,13 @@
         "displayName": "Rótulo de campo",
         "purpose": "Rótulo de campo e de aba."
       },
-      "money": {
-        "displayName": "Valor",
-        "purpose": "Valor da coleção e números grandes dos painéis."
+      "caption": {
+        "displayName": "Legenda",
+        "purpose": "Legenda, meta secundária e valor pequeno no cartão (12px)."
+      },
+      "micro": {
+        "displayName": "Piso",
+        "purpose": "O menor texto do site (11px): selo, contador, rótulo da barra de abas."
       }
     },
     "shadows": [

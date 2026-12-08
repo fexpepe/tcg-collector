@@ -11,7 +11,44 @@
       "scripts/**",
       "tests/**"
     ],
-    "ignoreValues": []
+    "ignoreValues": [
+      {
+        "rule": "design-system-font-size",
+        "value": "5.5px",
+        "files": [
+          "styles.css"
+        ],
+        "createdAt": "2026-12-08T23:38:32.612Z",
+        "reason": "Texto de SVG em unidades do viewBox 100x100 (.dash-pie-sub, centro da rosca do Dashboard): escala com o desenho, não é px de tela"
+      },
+      {
+        "rule": "design-system-font-size",
+        "value": "8px",
+        "files": [
+          "styles.css"
+        ],
+        "createdAt": "2026-12-08T23:38:32.706Z",
+        "reason": "Ilustração do slab na home (.lp-slab-label): escala de desenho, não texto de leitura"
+      },
+      {
+        "rule": "design-system-font-size",
+        "value": "6.5px",
+        "files": [
+          "styles.css"
+        ],
+        "createdAt": "2026-12-08T23:38:32.796Z",
+        "reason": "Ilustração do slab na home (.lp-slab-label span): escala de desenho"
+      },
+      {
+        "rule": "design-system-font-size",
+        "value": "64px",
+        "files": [
+          "styles.css"
+        ],
+        "createdAt": "2026-12-08T23:38:32.890Z",
+        "reason": "O 404 gigante (.notfound-code), peça gráfica única"
+      }
+    ]
   },
   "hook": {
     "enabled": false,
