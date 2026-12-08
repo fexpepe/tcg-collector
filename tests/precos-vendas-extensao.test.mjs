@@ -394,10 +394,11 @@ test("extensão: manifesto MV3 com tudo que ela usa, e os arquivos existem", () 
   const pagina = m.content_scripts.find((c) => c.js.includes("pagina.js"));
   assert.equal(pagina.world, "MAIN");
   const loja = m.content_scripts.find((c) => c.js.includes("loja.js"));
-  assert.deepEqual(loja.js, ["nucleo.js", "loja.js"]);
+  // perfis.js (2026-12-08) entra entre os dois: registra os perfis de set no nucleo.
+  assert.deepEqual(loja.js, ["nucleo.js", "perfis.js", "loja.js"]);
   // Cada loja numa página só: o 130point na busca, Yahoo e Mercari no robots.txt.
   for (const f of Object.keys(N.LOJAS)) assert.ok(loja.matches.some((p) => N.LOJAS[f].url.startsWith(p.replace("*", ""))), f + " sem content script");
-  for (const html of ["popup.html"]) assert.match(ler(html), /<script src="nucleo.js"><.script>/);
+  for (const html of ["popup.html"]) assert.match(ler(html), /<script src="nucleo.js"><.script>\s*<script src="perfis.js"><.script>/);
 });
 
 test("extensão: o ritmo e as travas que o piloto ensinou", () => {

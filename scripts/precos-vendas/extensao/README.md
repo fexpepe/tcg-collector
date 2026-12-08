@@ -74,6 +74,25 @@ cartão da extensão em `chrome://extensions`.
   mesma loja ficam quietas. Se o coletor antigo (colado no console) ainda
   estiver rodando numa loja, a extensão espera ele terminar.
 
+## Perfis de set (outros jogos)
+
+A extensão nasceu pro Hyper Battle (número C04/S75, termo `ハイパーバトル`).
+Outro jogo vintage escreve o título de outro jeito, então ganha um **perfil**
+em `perfis.js`: a busca de cada loja, o termo da varredura do Yahoo e o
+classificador. O `lista.mjs` põe o perfil na lista (`"perfil": "dbc"`) e o
+resto da extensão segue igual. Lista sem perfil é o Hyper Battle de sempre.
+
+- **`dbc`** — Dragon Ball Carddass 本弾 (2026-12-08, começou no 第1弾):
+  ```bash
+  node scripts/precos-vendas/lista.mjs dbc dbc-h01- dbc-h01 > lista.json
+  node scripts/precos-vendas.mjs data/vintage/precos-vendas/dbc-h01-2026-12-08 --prefixo dbc-h01-
+  ```
+  A busca leva o **ano** do set (`ドラゴンボール カードダス 1988`): é o ano
+  impresso que separa o original das reedições (1990, 1995, 2008) e dos
+  弾 que recomeçam a numeração (第17弾, 第26弾, 特別弾). Mercari busca por
+  nome da carta + ano (o termo sem nome cobre só ~8 semanas); o Yahoo varre
+  o termo com o ano. Os testes estão em `tests/precos-vendas-perfil-dbc.test.mjs`.
+
 ## Opção
 
 - **Ao fim, refazer as cartas com 0 venda sem confirmação da loja:** depois da

@@ -5856,10 +5856,13 @@
     // acabamento) — só muda o texto da fonte.
     const cardGame = card.game || currentGame();
     const jp = cardGame === "duelmasters";
-    if (cardGame === "lorcana" || cardGame === "onepiece") {
+    // Preço por vendas reais (`vd`) usa o mesmo bloco em QUALQUER jogo
+    // vintage (2026-12-08, Dragon Ball Carddass): os três preços (meio, EUA
+    // e Japão) e a data da coleta, como no Hyper Battle do One Piece.
+    const vd = ((window.TCG_PRICING || {})[card.id] || {}).vd;
+    if (cardGame === "lorcana" || cardGame === "onepiece" || vd) {
       const lor = lorcanaMarketHtml(card, fx);
       if (!lor) return "";
-      const vd = ((window.TCG_PRICING || {})[card.id] || {}).vd;
       const srcKey = vd ? "market.salesSource" : cardGame === "lorcana" ? "market.lorcanaSource" : "market.onepieceSource";
       return `<div class="market-quote-head"><h3>${escapeHtml(t("market.title"))}</h3></div>`
         + lor + `<p class="market-source">${escapeHtml(t(srcKey, { date: vd && new Date(vd + "T12:00:00").toLocaleDateString(getLocale()) }))}</p>`;

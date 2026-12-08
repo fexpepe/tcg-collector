@@ -127,7 +127,7 @@ $("exportar").addEventListener("click", async () => {
   if (!lista) return msg("escolha a lista de cartas primeiro", true);
   const nome = limpaNome($("pasta").value) || "coleta";
   const pasta = nome + "-" + hoje();
-  const col = N.criaColeta(lista.cartas);
+  const col = N.criaColeta(lista.cartas, lista.perfil);
   const agora = Date.now();
   const feitos = [];
   for (const f of FONTES) {

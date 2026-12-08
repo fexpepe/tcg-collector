@@ -15,6 +15,7 @@
 // Uso:
 //   node scripts/precos-vendas/lista.mjs onepiece opcd- opcd-2nd-stage opcd-grand-box ... > lista.json
 //   node scripts/precos-vendas/lista.mjs onepiece opcd- --todos-menos opcd-first-stage > lista.json
+//   node scripts/precos-vendas/lista.mjs dbc dbc-h01- dbc-h01 > lista.json   (Dragon Ball Carddass, perfil "dbc")
 //   --nome <nome>  o nome da coleta (vira a pasta da exportação, com a data
 //                  no fim); sem ele, o setId quando é um set só.
 //
@@ -42,9 +43,17 @@ const todosMenos = resto[0] === "--todos-menos";
 const sets = new Set(todosMenos ? resto.slice(1) : resto);
 const escolhidas = cartas.filter((c) => sets.has(c.setId) !== todosMenos);
 
+// Perfil do jogo na extensão (scripts/precos-vendas/extensao/perfis.js): o
+// jeito de buscar e de ler o número no título. Jogo sem perfil é o Hyper
+// Battle, o primeiro, que mora direto no nucleo.js.
+//   dbc  Dragon Ball Carddass 本弾 (2026-12-08): número só com dígitos
+//        ("1"…"42", igual ao impresso), set = h01…h31 (a ordem do 弾).
+const PERFIL = { dbc: "dbc" }[jogo] || "";
+
 // Família do set pelo setId (Hyper Battle): Nth Stage, Grand Box N/DX,
-// Grand Line Compilation N.
+// Grand Line Compilation N. No dbc, a etiqueta é o código do set (h01).
 function etiqueta(setId) {
+  if (PERFIL === "dbc") return setId.replace(/^dbc-/, "");
   const s = setId.slice(prefixo.length);
   if (s === "first-stage") return "st1";
   let m = s.match(/^(\d)(?:st|nd|rd|th)-stage$/);
@@ -55,7 +64,7 @@ function etiqueta(setId) {
   if ((m = s.match(/^grand-line-compilation-(\d)$/))) return "glc" + m[1];
   return s;
 }
-const numero = (c) => (/^\d+$/.test(c.number) ? "C" + c.number : c.number);
+const numero = (c) => (PERFIL ? String(c.number) : /^\d+$/.test(c.number) ? "C" + c.number : c.number);
 
 const porNumeroNoSet = {};
 for (const c of escolhidas) (porNumeroNoSet[c.setId + "|" + numero(c)] ||= []).push(c);
@@ -67,13 +76,14 @@ for (const c of escolhidas) {
     console.error(`fora: ${c.id} (${numero(c)} repetido no set, sem nome japonês pra separar)`);
     continue;
   }
-  const en = /^[A-Z]{0,2}\d+$/.test(c.name || "") ? "" : c.name || "";
+  // Nome que é só o número ("C113"; no dbc, "No. 12" de carta sem nome) não é nome.
+  const en = /^[A-Z]{0,2}\d+$|^No\. \d+$/.test(c.name || "") ? "" : c.name || "";
   lista.push([c.id.slice(prefixo.length), numero(c), en, c.nameJp || "", etiqueta(c.setId), +String(c.setReleaseDate || "").slice(0, 4) || 0]);
 }
 const setsUsados = [...new Set(escolhidas.map((c) => c.setId))];
 console.error(`${lista.length} cartas de ${setsUsados.length} sets`);
 const nome = nomeDado || (setsUsados.length === 1 ? setsUsados[0] : `${prefixo}${setsUsados.length}-sets`);
 // Uma carta por linha: o diff de duas listas fica legível.
-console.log(`{"jogo":${JSON.stringify(jogo)},"prefixo":${JSON.stringify(prefixo)},"nome":${JSON.stringify(nome)},"sets":${JSON.stringify(setsUsados)},"cartas":[`);
+console.log(`{"jogo":${JSON.stringify(jogo)},"prefixo":${JSON.stringify(prefixo)},"nome":${JSON.stringify(nome)},"sets":${JSON.stringify(setsUsados)},${PERFIL ? `"perfil":${JSON.stringify(PERFIL)},` : ""}"cartas":[`);
 console.log(lista.map((c) => JSON.stringify(c)).join(",\n"));
 console.log("]}");

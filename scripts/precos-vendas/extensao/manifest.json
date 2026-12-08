@@ -21,7 +21,7 @@
     },
     {
       "matches": ["https://130point.com/search*", "https://auctions.yahoo.co.jp/robots.txt", "https://jp.mercari.com/robots.txt"],
-      "js": ["nucleo.js", "loja.js"],
+      "js": ["nucleo.js", "perfis.js", "loja.js"],
       "run_at": "document_idle"
     }
   ]

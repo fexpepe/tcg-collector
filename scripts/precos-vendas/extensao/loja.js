@@ -108,7 +108,7 @@
     if (parar) return "parado";
 
     // 4) O que já foi buscado desta lista, nesta loja.
-    const col = N.criaColeta(lista.cartas);
+    const col = N.criaColeta(lista.cartas, lista.perfil);
     const chaves = col.cards.map((c) => N.chaveCarta(lista.id, fonte, c.k));
     const salvo = await ST.get(chaves);
     const db = {};
@@ -131,12 +131,15 @@
       return varreLoja(lista, col, db, conta);
     }
 
+    // Com perfil (perfis.js), a busca inteira vem dele; sem, é termo + número.
+    const P = N.perfil(lista.perfil);
     return N.roda({
       cards: col.cards,
       db,
       pausa: N.LOJAS[fonte].pausa,
       refazZeros: !!q.refazZeros,
-      busca: (n) => rpc("busca", { q: N.BUSCA[fonte] + n, jpy: N.JPY }, 180000),
+      consulta: P ? (c) => P.consulta(fonte, c) : null,
+      busca: (n) => rpc("busca", { q: P ? n : N.BUSCA[fonte] + n, jpy: N.JPY }, 180000),
       dorme,
       parar: () => parar,
       avisa: (texto) => avisa({ texto }),
@@ -165,7 +168,8 @@
       await ST.remove(chavesDe(paginas));
       paginas = {};
     }
-    const termo = N.BUSCA[fonte].trim();
+    const P = N.perfil(lista.perfil);
+    const termo = P ? P.termo(fonte, col.cards) : N.BUSCA[fonte].trim();
     const fim = await N.varre({
       paginas,
       por: N.LOJAS[fonte].varre,
