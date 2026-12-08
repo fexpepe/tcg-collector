@@ -157,4 +157,111 @@
       };
     },
   };
+
+  // --- NARUTO カードゲーム (Bandai, 2002–2006): linha nrtcg do jogo naruto ---
+  // Medido em 2026-12-08 no 巻ノ壱 (nrt-s01, Vol. 1, 2002), com as notas na
+  // pasta da sessão "COLETOR PREÇOS" (naruto-vol1-medicao.md):
+  //   - O número é kanji da categoria + número, e é GLOBAL: o 巻ノ壱 é 作-1…22,
+  //     術-1…24 e 忍-1…24, e o 巻ノ弐 continua do 作-23/術-25/忍-25. O número
+  //     sozinho já diz o volume; não precisa de ano nem de 巻 no termo.
+  //   - Nos títulos vem "忍-1", "忍1", "忍ー1" (traço de katakana), "作戦-16"
+  //     (o 作 por extenso) e, nas promos, "PR忍-1" / "OP忍-2" (outra carta).
+  //   - O mesmo número também volta em REIMPRESSÃO: com o mesmo desenho
+  //     ("BANDAI 2003") e com desenho novo (o 忍-19/20/21 do 極意忍法帖, 2003;
+  //     o 忍-1 do 雪姫忍法帖, 2004), que o catálogo põe à parte no set de
+  //     extras. O que separa é o ano impresso: título com outro ano que não o
+  //     do volume sai como reimpressão.
+  //   - Promo que o anúncio escreve sem o "PR" ("忍-3 プロモ", "非売品") sai.
+  //   - Número de TRÊS dígitos com zero na frente ("術-024", "忍-014",
+  //     "作-006") é do 疾風伝 Card Game (2007): o 術-024 é o 白眼 do Neji, e o
+  //     術-24 do 巻ノ壱 é o 倍化の術. Com dois ("作-01") é vendedor deste jogo
+  //     escrevendo o zero, e vale.
+  //   - "劇場版" / "劇場公開記念" é o 忍-1/2/3 redesenhado da folha do filme
+  //     (雪姫忍法帖, 2004), carta à parte no catálogo; "忍兵法札絵巻" /
+  //     "ベストセレクション" é a reimpressão da Best Selection Booster; e
+  //     "韓国版" é a edição coreana: saem mesmo quando o anúncio não traz o ano.
+  //     "イラスト違い" (Mercari, 忍-19/20 a ¥3.000–4.900 contra ¥30.000+ da
+  //     UR) é o desenho novo do 極意忍法帖, também à parte; e "偽物" é falsa.
+  const CATS = "忍|術|作戦?|依|騎士?";
+  // Uma vez por título: o número com o traço que vier, sem o "戦" do 作戦.
+  // Seguido de quantidade ("お色気の術 5枚") não é número de carta; "忍-1
+  // 巻ノ壱" é. A promo pode vir com hífen antes da categoria ("PR-忍14").
+  // Colado ("忍3") ou com hífen ("作 -8") é número; separado só por espaço
+  // não: em "お色気の術 3" o 術 é o fim do nome e o 3 é a quantidade (Mercari,
+  // ¥20.000 por três cartas).
+  const numeroNrt = new RegExp("(?<![A-Z])(?:(PR|OP|SP)\\s*-?\\s*)?(" + CATS + ")(?:\\s*-\\s*)?(\\d{1,3})(?![0-9])(?!\\s*(?:枚|点|種|個|円|年))", "g");
+
+  N.PERFIS.nrtcg = {
+    numero: /^(?:忍|術|作|依|騎)-\d{1,3}$/,
+    // Mercari: nome + número. Só o número ("忍-1") casa qualquer 忍 com
+    // qualquer 1 e a página de 120 cobre ~5 dias; com o nome, ~6 semanas na
+    // carta mais vendida (春野サクラ 忍-3).
+    consulta(fonte, c) {
+      if (fonte === "mercari") return "NARUTO カードゲーム " + (c.jp || "").replace(/[“”"「」]/g, " ").replace(/\s+/g, " ").trim() + " " + c.n;
+      return "naruto card game " + c.n.replace(/\D/g, "");
+    },
+    // Yahoo: o jogo inteiro (4.136 vendas em 180 dias, 42 páginas); com o 巻
+    // no termo seriam 41, porque o título quase nunca diz o volume.
+    termo(fonte) {
+      if (fonte === "130point") return "naruto card game bandai";
+      return "NARUTO カードゲーム";
+    },
+    ajusta(S) {
+      // NFKC + maiúsculas; o traço de katakana (ー) ou o tipográfico entre a
+      // categoria e o número vira hífen ("忍ー1" é o 忍-1).
+      S.N = (s) => (s || "").normalize("NFKC").toUpperCase()
+        .replace(new RegExp("(" + CATS + ")\\s*[ー‐−–—―〜~]\\s*(?=\\d)", "g"), "$1-")
+        .replace(new RegExp("(PR|OP)\\s*[ー‐−–—―]\\s*(?=" + CATS + ")", "g"), "$1-");
+      S.pad = (n) => String(n).replace(/^作戦/, "作").replace(/-0*(\d)/, "-$1");
+      S.nums = (t) => {
+        const out = [];
+        for (const m of t.matchAll(numeroNrt)) out.push((m[1] || "") + m[2].replace(/^作戦$/, "作").replace(/^騎士$/, "騎") + "-" + +m[3]);
+        return [...new Set(out)];
+      };
+      S.alvo = (n) => ({ test: (t) => S.nums(t).includes(S.pad(n)) });
+      S.outroSet = (t) => /疾風伝|SHIPPUDEN|データカードダス|DATA ?CARDDASS|ナルティメット|NARUTIMATE|カードバトル|CARD ?BATTLE|フォーメーション|FORMATION|クロス|ミッション|MISSION|ミラクルバトル|MIRACLE ?BATTLE|BORUTO|ボルト|COLLECTIBLE|CCG|英語版|ENGLISH|海外版|韓国版|台湾版|中国版|忍伝/.test(t)
+        || /(?:忍|術|作戦?|依|騎)\s*-?\s*0\d\d(?![0-9])/.test(t);
+
+      // Nome de OUTRO ninja do volume no título, sem o desta carta: número
+      // trocado ("はたけカカシ 忍-2": o 忍-2 é a サスケ). Só nos 忍, que levam
+      // o nome do personagem; título de 作/術 cita personagem à vontade. Nome
+      // curto ("白") casaria com qualquer coisa.
+      const ninjas = [...new Set(S.cards.filter((x) => /^忍-/.test(x.n) && (x.jp || "").length >= 3).map((x) => S.N(x.jp)))];
+      S.outroNinja = (t, c) => /^忍-/.test(c.n) && !t.includes(S.N(c.jp)) && ninjas.some((nm) => nm !== S.N(c.jp) && t.includes(nm));
+
+      S.classifica = (titulo, c) => {
+        const t = S.N(titulo);
+        const ns = S.nums(t);
+        if (!ns.includes(S.pad(c.n))) return { b: "x", w: "sem-numero" };
+        if (!/NARUTO|ナルト/.test(t)) return { b: "x", w: "outro-jogo" };
+        // "忍-19,20,21,22,23" e "忍-16・17": os números seguintes vêm sem a
+        // categoria (Yahoo, ¥202.000 pelos cinco UR).
+        if (ns.length > 1 || /(?:忍|術|作)-?\d{1,3}\s*[,、・〜~]\s*\d/.test(t)) return { b: "x", w: "varios-numeros" };
+        const q = t.match(/(?<![A-Z0-9])(\d+)\s*-?\s*(枚|点|CARDS?\b|PCS\b)/);
+        if (/\bLOTS?\b|SET OF|COMPLETE SET|FULL SET|BUNDLE|まとめ|セット|コンプ|全\s*\d*\s*種/.test(t) || (q && +q[1] >= 2 && +q[1] < 1900)) return { b: "x", w: "lote" };
+        if (S.outroSet(t, c)) return { b: "x", w: "outro-set" };
+        if (S.outroNinja(t, c)) return { b: "x", w: "outra-carta" };
+        // Produto lacrado, folha de expansão, starter e 台紙 (a cartela de
+        // brinde) não são a carta avulsa. "パック" sozinho fica: "パックから
+        // 出したばかり" é carta avulsa.
+        if (/未開封|BOX|ボックス|台紙|シート|SHEET|ファイル|スターター|STARTER|デッキ|DECK/.test(t)) return { b: "x", w: "outro-produto" };
+        if (/プロモ|PROMO|非売品|NOT FOR SALE|景品|大会/.test(t)) return { b: "x", w: "promo" };
+        // Ano que não é o do volume: reimpressão (2003 de mesmo desenho, as de
+        // desenho novo de 2003, 2004 e 2006) ou outra carta.
+        const anos = [...t.matchAll(/(?<![0-9])(20[0-2]\d)(?![0-9円])/g)].map((m) => +m[1]);
+        if (anos.some((a) => a !== c.ano)) return { b: "x", w: "ano-diferente" };
+        if (/復刻|REPRINT|再販|再録|リメイク|劇場版|劇場公開|雪姫|極意|忍法帖|忍兵法札絵巻|ベストセレクション|BEST SELECTION|イラスト違/.test(t)) return { b: "x", w: "reedicao" };
+        if (/PROXY|FAKE|REPLICA|オリカ|レプリカ|CUSTOM|複製|偽物/.test(t)) return { b: "x", w: "replica" };
+        // "【ARS鑑定7】" (Yahoo) e "PCG9" também são nota.
+        const g = t.match(/(PSA|BGS|CGC|SGC|TAG|ARS|AGS|PCG|BECKETT)\s*(?:鑑定)?\s*-?\s*(10|[1-9](?:\.5)?)(?![0-9])/);
+        if (g) return { b: "g", g: (g[1] === "BECKETT" ? "BGS" : g[1]) + g[2] };
+        if (/PSA|BGS|CGC|SGC|ARS|PCG|鑑定|GRADED|SLAB/.test(t)) return { b: "x", w: "graduada-sem-nota" };
+        // Além das grafias do dbc, as do Yahoo/Mercari do Naruto: "［傷有り］",
+        // "【訳あり】", "【ダメージ品】", "傷多め", "目立つ傷みあり".
+        if (/ジャンク|傷あり|キズあり|傷有|キズ有|傷多|傷み|訳あり|訳アリ|ダメージ|打痕|DAMAGED|\bPOOR\b|HEAVILY|\bHP\b|CREASE|折れ(?!.{0,6}なし)/.test(t)) return { b: "x", w: "danificada" };
+        if (/ERROR|ERRATA|MISPRINT|エラー|誤植|ミスプリ/.test(t)) return { b: "e" };
+        return { b: "r" };
+      };
+    },
+  };
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -16,6 +16,7 @@
 //   node scripts/precos-vendas/lista.mjs onepiece opcd- opcd-2nd-stage opcd-grand-box ... > lista.json
 //   node scripts/precos-vendas/lista.mjs onepiece opcd- --todos-menos opcd-first-stage > lista.json
 //   node scripts/precos-vendas/lista.mjs dbc dbc-h01- dbc-h01 > lista.json   (Dragon Ball Carddass, perfil "dbc")
+//   node scripts/precos-vendas/lista.mjs naruto nrt- nrt-s01 > lista.json     (Naruto Card Game 2002, perfil "nrtcg")
 //   --nome <nome>  o nome da coleta (vira a pasta da exportação, com a data
 //                  no fim); sem ele, o setId quando é um set só.
 //
@@ -48,12 +49,18 @@ const escolhidas = cartas.filter((c) => sets.has(c.setId) !== todosMenos);
 // Battle, o primeiro, que mora direto no nucleo.js.
 //   dbc  Dragon Ball Carddass 本弾 (2026-12-08): número só com dígitos
 //        ("1"…"42", igual ao impresso), set = h01…h31 (a ordem do 弾).
-const PERFIL = { dbc: "dbc" }[jogo] || "";
+//   nrtcg  NARUTO カードゲーム (2026-12-08): número com a categoria ("忍-1",
+//          "作-22"), global no jogo inteiro; set = s01…s17 (o volume). O id
+//          (nrt-S-001, nrt-saku-5, nrt-N-001…) não é o número: a chave é o
+//          id sem o "nrt-", e o número vai à parte, como nos outros perfis.
+const PERFIL = { dbc: "dbc", naruto: "nrtcg" }[jogo] || "";
 
 // Família do set pelo setId (Hyper Battle): Nth Stage, Grand Box N/DX,
-// Grand Line Compilation N. No dbc, a etiqueta é o código do set (h01).
+// Grand Line Compilation N. No dbc, a etiqueta é o código do set (h01); no
+// Naruto, o volume (s01).
 function etiqueta(setId) {
   if (PERFIL === "dbc") return setId.replace(/^dbc-/, "");
+  if (PERFIL === "nrtcg") return setId.replace(/^nrt-/, "");
   const s = setId.slice(prefixo.length);
   if (s === "first-stage") return "st1";
   let m = s.match(/^(\d)(?:st|nd|rd|th)-stage$/);

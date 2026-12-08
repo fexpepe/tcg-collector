@@ -54,7 +54,9 @@ test("precos-vendas.json: o First Stage inteiro, ids que existem e meio que bate
   // Desde 2026-12-08 a tabela também tem o Dragon Ball Carddass (dbc-h01-*):
   // o id tem de existir no catálogo do jogo dele.
   const dbc = await readFile(new URL("../data/dbc/cards.js", import.meta.url), "utf8");
-  const ids = new Set([...cards.matchAll(/"id":"(opcd-[^"]+)"/g), ...dbc.matchAll(/"id":"(dbc-[^"]+)"/g)].map((m) => m[1]));
+  // E o Naruto Card Game 2002 (nrt-*), também desde 2026-12-08.
+  const nrt = await readFile(new URL("../data/naruto/cards.js", import.meta.url), "utf8");
+  const ids = new Set([...cards.matchAll(/"id":"(opcd-[^"]+)"/g), ...dbc.matchAll(/"id":"(dbc-[^"]+)"/g), ...nrt.matchAll(/"id":"(nrt-[^"]+)"/g)].map((m) => m[1]));
   assert.equal(fs.size, 42, "o First Stage tem 42 cartas no catálogo");
   for (const id of fs) assert.ok(tabela.cartas[id], `${id} sem preço`);
   for (const [id, p] of Object.entries(tabela.cartas)) {
