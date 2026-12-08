@@ -9,7 +9,7 @@
 //
 // O classificador e a exportação vieram do coletor de colar no console
 // (scripts/precos-vendas/coletor.js, que saiu com a extensão; a última versão
-// está em `git show bc5f00b0:scripts/precos-vendas/coletor.js`), copiados sem
+// está em `git show 3da7113c:scripts/precos-vendas/coletor.js`), copiados sem
 // mudar uma regra: 200 mil títulos sorteados deram a mesma classificação nos
 // dois, e a exportação as mesmas linhas. Depois disso só entrou a correção
 // do Grand Box DX que o coletor.js ganhou na #432 (S.numDx). A CLI (scripts/precos-vendas.mjs →

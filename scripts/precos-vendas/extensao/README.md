@@ -7,7 +7,7 @@ Coleta as vendas concluídas de cada carta no **130point** (eBay, EUA), no
 `scripts/lib/precos-vendas.mjs`; a extensão só busca e exporta.
 
 Substitui o coletor de colar no console (`scripts/precos-vendas/coletor.js`,
-última versão em `git show bc5f00b0:scripts/precos-vendas/coletor.js`): mesma
+última versão em `git show 3da7113c:scripts/precos-vendas/coletor.js`): mesma
 busca, mesmo classificador, mesmo formato de exportação, mas roda sozinha do
 começo ao fim.
 
