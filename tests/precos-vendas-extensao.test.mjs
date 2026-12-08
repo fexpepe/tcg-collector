@@ -583,6 +583,14 @@ test("fatias: 200 vendas num dia só não prendem a varredura", async () => {
   assert.ok(site.pedidos.length < 80, site.pedidos.length + " fatias");
 });
 
+test("fatias: o número das cartas sai do pad/nums da hora do uso (perfil de set troca depois)", () => {
+  const c = N.criaColeta(LISTA.slice(0, 2));
+  // Um perfil que lê "No.6" como C06 (o do dbc troca S.pad/S.nums no fim do criaColeta).
+  c.nums = (t) => (/NO\.6/.test(t) ? ["C06"] : []);
+  const db = {};
+  assert.deepEqual(Array.from(c.junta(db, [[1, 5, "Dragon Ball Carddass No.6", "z1"]])), ["C06"]);
+});
+
 test("fatias: depois de recarregar, a 1ª fatia ainda espera o ritmo desde a última busca", async () => {
   const site = site130();
   const t = fatiador(site, { cob: { em: site.relogio.t - 10000 } });

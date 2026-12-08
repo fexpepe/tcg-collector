@@ -256,9 +256,17 @@
     // venda é zero confirmado (ok), e "refazer zeros" não tem o que refazer.
     // A lista anda enquanto se pagina (2026-12-04: 3 leilões repetidos entre
     // páginas do Yahoo): o mesmo id entra uma vez só.
-    S.porNumero = {};
-    for (const c of S.cards) (S.porNumero[S.pad(c.n)] = S.porNumero[S.pad(c.n)] || []).push(c);
-    S.cartasDo = (titulo) => [].concat(...[...new Set(S.nums(S.N(titulo)))].map((n) => S.porNumero[n] || []));
+    // As cartas de cada número, montadas no primeiro uso: um perfil de set
+    // que troca S.pad/S.nums depois daqui (o dbc, 2026-12-08) vale também
+    // pra distribuição.
+    let porNumero = null;
+    S.cartasDo = (titulo) => {
+      if (!porNumero) {
+        porNumero = {};
+        for (const c of S.cards) (porNumero[S.pad(c.n)] = porNumero[S.pad(c.n)] || []).push(c);
+      }
+      return [].concat(...[...new Set(S.nums(S.N(titulo)))].map((n) => porNumero[n] || []));
+    };
     S.distribui = (rows) => {
       const db = {}, visto = new Set();
       for (const c of S.cards) db[c.k] = { q: c.n, rows: [], ok: 1 };
