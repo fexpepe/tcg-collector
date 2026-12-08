@@ -9675,15 +9675,23 @@ html:not([lang^="en"]) .sx-sobre[data-idioma="en"] { visibility: hidden; }
 /* O line-height vem DEPOIS do `font: inherit`: o atalho `font` também zera o
    line-height, e com ele antes o chip ficava com line-height normal — no
    desktop o texto colava no topo do chip de 30px (2026-11-12, "Release Event
-   Cards" do DBFW). No celular escapava porque a media query redefine depois. */
+   Cards" do DBFW). No celular escapava porque a media query redefine depois.
+   Na COR DO JOGO (2026-12-08): cinza (--muted sobre o --panel-strong), o chip
+   sumia no pé do cartão — o Fernando procurou o The Hobbit Eternal (HOC) e não
+   viu que era o chip "Eternal" do cartão do The Hobbit. Agora é o tratamento
+   do botão secundário: fundo --accent-soft, texto na TINTA (--accent-ink, que
+   cada jogo calibrou pra 4.5+ justamente sobre o accent-soft) e borda do
+   accent, que acende inteira no hover (fundo mais forte derrubaria a tinta).
+   Cheio (fundo --accent) não: no site o accent cheio quer dizer SELECIONADO
+   (chip ativo, aba atual). */
 .sx-kid {
   display: inline-block; min-height: 30px; padding: 0 9px;
-  border: 1px solid var(--line); background: var(--panel-strong); color: var(--muted);
+  border: 1px solid rgba(var(--accent-rgb), 0.35); background: var(--accent-soft); color: var(--accent-ink);
   font: inherit; font-size: 12px; font-weight: 700; line-height: 28px;
   text-decoration: none; white-space: nowrap; cursor: pointer;
   max-width: 100%; overflow: hidden; text-overflow: ellipsis;
 }
-.sx-kid:hover { color: var(--accent-ink); border-color: var(--accent); }
+.sx-kid:hover { border-color: var(--accent); }
 .sx-kids:not(.is-open) > a.sx-kid:nth-child(n + 5) { display: none; }
 .sx-kids.is-open > .sx-kid-more, .sx-kid-more.sx-so-cel { display: none; }
 .sx-n-cel { display: none; }
