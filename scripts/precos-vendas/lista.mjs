@@ -17,6 +17,7 @@
 //   node scripts/precos-vendas/lista.mjs onepiece opcd- --todos-menos opcd-first-stage > lista.json
 //   node scripts/precos-vendas/lista.mjs dbc dbc-h01- dbc-h01 > lista.json   (Dragon Ball Carddass, perfil "dbc")
 //   node scripts/precos-vendas/lista.mjs naruto nrt- nrt-s01 > lista.json     (Naruto Card Game 2002, perfil "nrtcg")
+//   node scripts/precos-vendas/lista.mjs naruto nrt-dc- nrt-dc-s03 > lista.json   (Narutimate Card Battle, perfil "nrtdc")
 //   --nome <nome>  o nome da coleta (vira a pasta da exportação, com a data
 //                  no fim); sem ele, o setId quando é um set só.
 //
@@ -53,13 +54,23 @@ const escolhidas = cartas.filter((c) => sets.has(c.setId) !== todosMenos);
 //          "作-22"), global no jogo inteiro; set = s01…s17 (o volume). O id
 //          (nrt-S-001, nrt-saku-5, nrt-N-001…) não é o número: a chave é o
 //          id sem o "nrt-", e o número vai à parte, como nos outros perfis.
-const PERFIL = { dbc: "dbc", naruto: "nrtcg" }[jogo] || "";
+//   nrtdc  データカードダス ナルティメットカードバトル (2026-12-08), a linha dc
+//          do mesmo jogo naruto: número "DN-066" (estreia) ou "DN-001T3"
+//          (retorno, com o sufixo); set = cb1…cb8, o 弾 tirado do nome
+//          japonês do set ("第３弾"), porque o setId (nrt-dc-s05 é o 第4弾)
+//          não segue o 弾 depois das folhas de combo.
+const soDc = escolhidas.length > 0 && escolhidas.every((c) => String(c.setId).startsWith("nrt-dc-"));
+const PERFIL = jogo === "naruto" && soDc ? "nrtdc" : { dbc: "dbc", naruto: "nrtcg" }[jogo] || "";
 
 // Família do set pelo setId (Hyper Battle): Nth Stage, Grand Box N/DX,
 // Grand Line Compilation N. No dbc, a etiqueta é o código do set (h01); no
 // Naruto, o volume (s01).
-function etiqueta(setId) {
+function etiqueta(setId, setJp) {
   if (PERFIL === "dbc") return setId.replace(/^dbc-/, "");
+  if (PERFIL === "nrtdc") {
+    const m = String(setJp || "").normalize("NFKC").match(/ナルティメットカードバトル\s*第\s*(\d+)\s*弾/);
+    return m ? "cb" + m[1] : setId.replace(/^nrt-dc-/, "");
+  }
   if (PERFIL === "nrtcg") return setId.replace(/^nrt-/, "");
   const s = setId.slice(prefixo.length);
   if (s === "first-stage") return "st1";
@@ -85,7 +96,7 @@ for (const c of escolhidas) {
   }
   // Nome que é só o número ("C113"; no dbc, "No. 12" de carta sem nome) não é nome.
   const en = /^[A-Z]{0,2}\d+$|^No\. \d+$/.test(c.name || "") ? "" : c.name || "";
-  lista.push([c.id.slice(prefixo.length), numero(c), en, c.nameJp || "", etiqueta(c.setId), +String(c.setReleaseDate || "").slice(0, 4) || 0]);
+  lista.push([c.id.slice(prefixo.length), numero(c), en, c.nameJp || "", etiqueta(c.setId, c.setJp), +String(c.setReleaseDate || "").slice(0, 4) || 0]);
 }
 const setsUsados = [...new Set(escolhidas.map((c) => c.setId))];
 console.error(`${lista.length} cartas de ${setsUsados.length} sets`);
