@@ -2161,10 +2161,12 @@
     if (ownedLabel) ownedLabel.textContent = t(masterMode && detailType === "set" ? "master.slotsOwned" : "stats.owned");
     if (totalLabel) totalLabel.textContent = t(masterMode && detailType === "set" ? "master.slotsTotal" : "stats.pageTotal");
     // Barra em duas cores: accent = nesta língua; hachurado âmbar = o que
-    // completa com a outra. A parcela âmbar vem por último, colada na primeira.
-    if (elements.completionFill) elements.completionFill.style.width = `${pctAqui}%`;
+    // completa com a outra. Cada parte recebe a FRAÇÃO em --p (o CSS mostra
+    // o pedaço por transform/clip, sem animar width — 2026-12-07): a âmbar
+    // leva o total e fica por baixo da primeira, então aparece colada nela.
+    if (elements.completionFill) elements.completionFill.style.setProperty("--p", String(pctAqui / 100));
     if (elements.completionFillAlt) {
-      elements.completionFillAlt.style.width = `${pct - pctAqui}%`;
+      elements.completionFillAlt.style.setProperty("--p", String(pct / 100));
       elements.completionFillAlt.hidden = altN <= 0;
     }
     if (elements.completionBar) {
