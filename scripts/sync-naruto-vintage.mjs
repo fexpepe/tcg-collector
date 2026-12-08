@@ -34,6 +34,7 @@ import { fileURLToPath } from "node:url";
 import { readGlobalVar, readSnapshot, writeSnapshot, snapshotCardCount, writeGameCatalog, sleep } from "./lib/sync-common.mjs";
 import { aplicaRaridade } from "./naruto-raridade-hinokunian.mjs";
 import { parseTvtCards, indiceDeCuradas, lerArtesAlternativas } from "./lib/naruto-vintage-fontes.mjs";
+import { aplicaPrecosVendas, lePrecosVendas } from "./lib/precos-vendas.mjs";
 const SNAP_RARIDADE = new URL("../data/vintage/naruto-raridade.json", import.meta.url);
 const SNAP_BANDAI = new URL("../data/vintage/naruto-bandai-oficial.json", import.meta.url);
 
@@ -565,7 +566,17 @@ async function run() {
   const kept = existing.filter((c) => c && (!String(c.id).startsWith("nrt-") || OTHER_LINES.test(String(c.id))));
   const have = new Set(kept.map((c) => c.id));
   const merged = kept.concat(cardsNrt.filter((c) => !have.has(c.id)));
-  const pricing = (await readGlobalVar(new URL("pricing.js", OUT), "TCG_PRICING")) || {}; // vintage sem preço
+  const pricing = (await readGlobalVar(new URL("pricing.js", OUT), "TCG_PRICING")) || {};
+  // Preço (2026-12-08): o Card Game não tem preço em API nenhuma. Carta com
+  // COLETA de vendas reais (data/vintage/precos-vendas.json, feito à mão por
+  // scripts/precos-vendas.mjs; a régua está em scripts/lib/precos-vendas.mjs)
+  // ganha o preço de referência, o meio entre EUA e Japão, como o Hyper
+  // Battle do One Piece e o Dragon Ball Carddass. Começou no 巻ノ壱 (nrt-s01).
+  // Só mexe nas cartas desta linha: o que veio da coleta no build anterior
+  // sai e entra de novo, e o preço das outras linhas do jogo fica como está.
+  const daLinha = new Set(cardsNrt.map((c) => c.id));
+  for (const id of Object.keys(pricing)) if (daLinha.has(id) && pricing[id] && pricing[id].vd) delete pricing[id];
+  aplicaPrecosVendas(pricing, await lePrecosVendas(), daLinha);
 
   await writeGameCatalog(OUT, { cards: merged, pricing, webDir: "data/naruto/" });
   console.log(`Gravado em ${fileURLToPath(OUT)} — ${merged.length} cartas totais.`);
