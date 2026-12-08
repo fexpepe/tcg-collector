@@ -308,6 +308,23 @@ há o que ligar. São quatro peças, todas no
    O chip sai do nome de exibição (o inglês dos vintages japoneses), sem o
    separador e sem os parênteses.
 
+   **Pai declarado** (2026-12-08): quando a fonte diz o pai, ele vale antes
+   do nome. O sync grava na carta `setParent` (código do pai), o
+   `setManifestMeta` leva como `parent` no manifest e a tela lê como
+   `parentId`. Hoje só o Magic tem (o `parent_set_code` do Scryfall, em
+   `paiDosSets` no [scripts/sync-magic.mjs](../scripts/sync-magic.mjs)). Pelo
+   nome, 42 produtos do Magic ficavam em cartão solto, como o "Tales of
+   Middle-earth Commander", que não começa com "The Lord of the Rings: Tales
+   of Middle-earth". O pai declarado vale quando o set saiu até 400 dias dele
+   ou quando o nome confirma. O "Prismatic Pride" (2026), que o Scryfall
+   pendura no "Unknown Event" de 2023, continua com cartão. O rótulo do chip
+   tira do nome o que ele tem do set do cartão: o nome inteiro na frente, o
+   fim dele ("Neon Dynasty Commander" ← "Kamigawa: Neon Dynasty" =
+   "Commander") ou o começo em comum ("Strixhaven Mystical Archive" =
+   "Mystical Archive"). Sem nada disso, o chip leva o nome inteiro ("The Big
+   Score"). Jogo novo com o pai na fonte só precisa gravar `setParent` no
+   sync.
+
    **Edição do set** (2026-11-12, regra de todo jogo): o MESMO set impresso
    de novo — "BP01: Dawn of Palpagos (2nd Edition)" no Palworld, "Metal
    Raiders (Worldwide English)" e "…Movie Pack: Gold Edition" no Yu-Gi-Oh!.

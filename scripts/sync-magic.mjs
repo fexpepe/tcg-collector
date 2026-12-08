@@ -219,6 +219,35 @@ function makeCard(c, set, usedIds, pricing) {
   return card;
 }
 
+// Set PAI de cada set (2026-12-08). A tela de Sets põe os produtos de um
+// lançamento DENTRO do cartão do set principal, como chips (app.js,
+// aninhaPorNome), e até aqui só sabia quem era o pai pelo NOME ("The Hobbit
+// Eternal" começa com "The Hobbit"). No Magic isso deixava 42 produtos de fora,
+// em cartão solto: "Tales of Middle-earth Commander" não começa com "The Lord
+// of the Rings: Tales of Middle-earth", nem "Neon Dynasty Commander" com
+// "Kamigawa: Neon Dynasty". O Scryfall já diz o pai (parent_set_code); ele vai
+// gravado na carta como `setParent` (padrão dos metadados de set: setLogo,
+// setReleaseDate…) e o setManifestMeta leva pro manifest como `parent`.
+// Grava o pai mais próximo que ESTÁ no catálogo: pai que é de tipo excluído
+// (token, memorabilia…) é pulado e vale o avô.
+export function paiDosSets(todos, noCatalogo) {
+  const porCodigo = new Map(todos.map((s) => [s.code, s]));
+  const pais = new Map();
+  for (const s of todos) {
+    if (!noCatalogo(s)) continue;
+    const vistos = new Set([s.code]);
+    let p = s.parent_set_code;
+    while (p && !vistos.has(p)) {
+      const pai = porCodigo.get(p);
+      if (!pai) break;
+      if (noCatalogo(pai)) { pais.set(s.code, p); break; }
+      vistos.add(p);
+      p = pai.parent_set_code;
+    }
+  }
+  return pais;
+}
+
 // VALIDADE do cache: o card_count pega mudança de ESTRUTURA, mas preço muda
 // todo dia com o count parado — só ele deixava o preço congelado no dia do
 // primeiro fetch (o CI restaura data/.cache entre builds; o Hobbit ficou
@@ -293,11 +322,18 @@ async function run() {
 
   let cards = [];
   const pricing = {};
+  // Pai de cada set de papel (ver paiDosSets). Fica null se o Scryfall falhar:
+  // aí as cartas dos chunks seguem com o setParent que já tinham.
+  let pais = null;
+  let conhecidos = new Set();
   try {
     const setsResp = await api("/sets");
-    const sets = (setsResp.data || []).filter((s) =>
-      !s.digital && !EXCLUDE_SET_TYPES.has(s.set_type) && s.card_count > 0
-      && (!ONLY.size || ONLY.has(s.code)));
+    const dePapel = (s) => !s.digital && !EXCLUDE_SET_TYPES.has(s.set_type) && s.card_count > 0;
+    // Com --sets, o pai continua sendo procurado entre TODOS os sets de papel
+    // (o pai do set filtrado normalmente não está no filtro).
+    pais = paiDosSets(setsResp.data || [], dePapel);
+    conhecidos = new Set((setsResp.data || []).map((s) => s.code));
+    const sets = (setsResp.data || []).filter((s) => dePapel(s) && (!ONLY.size || ONLY.has(s.code)));
     console.log(`  ${sets.length} sets de papel a sincronizar${ONLY.size ? " (filtro --sets)" : ""}.`);
 
     const usedIds = new Set();
@@ -319,6 +355,19 @@ async function run() {
   // União preservadora: quem sumiu da API fica (carta indexada nunca some).
   // Com --sets, os sets não sincronizados continuam inteiros pela mesma via.
   const merged = semIdsJuntados(cards, merges).concat(preserveMissingCards(prev, cards));
+  // Carimba o pai em toda carta, inclusive as do cache por set (que guarda a
+  // carta já montada, sem o campo) e as preservadas: um set cujo pai o Scryfall
+  // tirou perde o campo. Set que nem está mais na lista do Scryfall (carta
+  // preservada) fica como estava.
+  if (pais) {
+    for (const c of merged) {
+      if (!conhecidos.has(c.setId)) continue;
+      const p = pais.get(c.setId);
+      if (p) c.setParent = p;
+      else delete c.setParent;
+    }
+    console.log(`  ${new Set(merged.filter((c) => c.setParent).map((c) => c.setId)).size} sets com set pai (parent_set_code do Scryfall).`);
+  }
   // Ordena por data de lançamento (asc), set e número (numérico quando dá).
   const numVal = (x) => { const m = String(x.number).match(/\d+/); return m ? Number(m[0]) : 1e9; };
   merged.sort((a, b) =>
