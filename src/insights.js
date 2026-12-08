@@ -54,7 +54,7 @@
         <span class="insight-bar-label">${icons && i.icon ? i.icon : escapeHtml(i.label)}</span>
       </div>`).join("")}</div>`;
   }
-  const card = (titulo, miolo) => `<article class="insight-card"><h3>${escapeHtml(titulo)}</h3>${miolo}</article>`;
+  const card = (titulo, miolo) => `<article class="insight-card"><h2>${escapeHtml(titulo)}</h2>${miolo}</article>`;
 
   // Distribuição por GRUPO de raridade — só grupos presentes; vazio com um
   // grupo só (não distribui nada). Devolve o <article> pronto, ou "".

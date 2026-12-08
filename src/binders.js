@@ -956,18 +956,18 @@
     const linha = (dt, dd) => `<div><dt>${esc(dt)}</dt><dd>${esc(String(dd))}</dd></div>`;
     const overview = isSale
       ? `<article class="insight-card insight-summary binder-overview is-sale">
-          <h3>${esc(t("insights.overview"))}</h3>
+          <h2>${esc(t("insights.overview"))}</h2>
           <dl>${linha(t("binders.stat.cards"), stats.cards)}${linha(t("binders.stat.pages"), pages)}${linha(t("binders.grid"), gridLabel(binder))}</dl>
         </article>`
       : `<article class="insight-card insight-summary binder-overview">
-          <h3>${esc(t("insights.overview"))}</h3>
+          <h2>${esc(t("insights.overview"))}</h2>
           <dl>${linha(t("binders.stat.cards"), stats.cards)}${linha(t("binders.stat.owned"), stats.owned)}${linha(t("binders.stat.missing"), stats.missing)}</dl>
           ${ring}
         </article>`;
     // Valores (só no de coleção): total, o que já é seu e o que falta comprar.
     const values = isSale ? "" : `
       <article class="insight-card insight-summary binder-values">
-        <h3>${esc(t("binders.values"))}</h3>
+        <h2>${esc(t("binders.values"))}</h2>
         <dl>${linha(t("value.total"), money(stats.valueTotal))}${linha(t("value.owned"), money(stats.valueOwned))}${linha(t("value.toBuy"), money(stats.valueToBuy))}</dl>
       </article>`;
     const rail = `

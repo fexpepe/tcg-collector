@@ -126,7 +126,9 @@
       // 74 pontos podem ser 500 dias.
       const rotulo = t("market.history", { n: Math.round((b - a) / DIA) + 1 });
       const ult = vals.length - 1;
-      bloco.innerHTML = `<div class="ph-head"><h3 class="ph-tit">${ICONE}<span>${escapeHtml(rotulo)}</span></h3>
+      // h2 na página da carta (o nome é o h1), h3 na camada (o nome é h2).
+      const h = document.body.classList.contains("carta-pagina") ? "h2" : "h3";
+      bloco.innerHTML = `<div class="ph-head"><${h} class="ph-tit">${ICONE}<span>${escapeHtml(rotulo)}</span></${h}>
         <span class="ph-ranges" role="group">${faixas.map((x) => `<button type="button" class="ph-range${x.d === faixa ? " is-on" : ""}" data-ph-range="${x.d}" aria-pressed="${x.d === faixa}"${x.ok ? "" : ` aria-disabled="true" title="${escapeAttribute(desde)}"`}>${escapeHtml(t(ROT[x.d]))}</button>`).join("")}</span></div>
         <div class="ph-grafico">
           <div class="ph-y" aria-hidden="true">${yLab}</div>

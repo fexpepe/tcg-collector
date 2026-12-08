@@ -794,7 +794,7 @@
                cápsula da Coleção. Os ids ficam — é neles que o updateTotals
                escreve a cada +/− sem redesenhar nada. -->
           <article class="insight-card insight-summary coll-overview">
-            <h3>${esc(t("insights.overview"))}</h3>
+            <h2>${esc(t("insights.overview"))}</h2>
             <dl>
               <div><dt>${esc(t("stats.copies"))}</dt><dd id="pastaCopies">${s.copies}</dd></div>
               <div><dt>${esc(t("stats.distinct"))}</dt><dd id="pastaDistinct">${s.distinct}</dd></div>

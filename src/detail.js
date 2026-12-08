@@ -165,7 +165,8 @@
       caixa.className = "cs-sec preview-details preview-sobre";
       // Aberto/fechado igual à ficha: aberta no desktop, fechada no celular.
       caixa.open = ficha.open;
-      caixa.innerHTML = `<summary><h3>${escapeHtml(t("modal.about"))}</h3></summary><p>${escapeHtml(texto)}</p>`;
+      // Só na página da carta (a rota é conferida acima): o nome é o h1.
+      caixa.innerHTML = `<summary><h2>${escapeHtml(t("modal.about"))}</h2></summary><p>${escapeHtml(texto)}</p>`;
       const seta = ficha.querySelector(".preview-caret");
       if (seta) caixa.firstElementChild.appendChild(seta.cloneNode(true));
       ficha.insertAdjacentElement("afterend", caixa);
@@ -1432,7 +1433,7 @@
       elements.hero.innerHTML = `
         <div class="set-art detail-set-art">${logo}${symbol}</div>
         <div class="detail-set-info">
-          <h2>${escapeHtml(nomeExibido)}</h2>
+          <h1>${escapeHtml(nomeExibido)}</h1>
           ${nomeOriginal ? `<p class="set-original-name" lang="ja">${escapeHtml(nomeOriginal)}</p>` : ""}
           ${contagemHtml}
           ${missingHtml}
@@ -1975,11 +1976,11 @@
     // do título (ver edicoesDoSet).
     const edicoes = edicoesDoSet();
     const tituloHtml = edicoes.length > 1
-      ? `<div class="edicao-head"><h3>${escapeHtml(t("insights.overview"))}</h3>
+      ? `<div class="edicao-head"><h2>${escapeHtml(t("insights.overview"))}</h2>
           <label class="edicao-sel" title="${escapeAttribute(t("set.editionHint"))}"><span>${escapeHtml(t("set.edition"))}</span>
             <select data-edicao>${edicoes.map((e, i) => `<option value="${i}"${e.atual ? " selected" : ""}>${escapeHtml(e.rotulo)}</option>`).join("")}</select>
           </label></div>`
-      : `<h3>${escapeHtml(t("insights.overview"))}</h3>`;
+      : `<h2>${escapeHtml(t("insights.overview"))}</h2>`;
     const resumoHtml = `
       <article class="insight-card insight-summary">
         ${tituloHtml}

@@ -254,6 +254,9 @@
         </div>
       </section>
 
+      <!-- Título só pra leitor de tela (auditoria de design, 2026-12-08): sem ele
+           a grade vinha logo depois do h1 e cada carta, um h3, pulava o h2. -->
+      <h2 class="sr-only" data-i18n="aria.cardGrid">Cards</h2>
       <section id="detailGrid" class="card-grid" aria-live="polite"></section>
       <p id="emptyState" class="empty-state" data-i18n="empty.detail" hidden></p>
     </main>

@@ -180,7 +180,7 @@
             </div>
           </article>
           <article class="insight-card insight-summary coll-overview">
-            <h3 data-i18n="insights.overview">Overview</h3>
+            <h2 data-i18n="insights.overview">Overview</h2>
             <dl>
               <div><dt data-i18n="stats.copies">total copies</dt><dd id="dashCopies">0</dd></div>
               <div><dt data-i18n="stats.distinct">distinct cards</dt><dd id="dashDistinct">0</dd></div>
@@ -320,6 +320,9 @@
         </section>
 
         <div id="folderSections"></div>
+        <!-- Título só pra leitor de tela (auditoria de design, 2026-12-08): sem ele
+             a grade vinha logo depois do h1 e cada carta, um h3, pulava o h2. -->
+        <h2 class="sr-only" data-i18n="aria.cardGrid">Cards</h2>
         <section id="cardGrid" class="card-grid" aria-live="polite"></section>
         <p id="emptyState" class="empty-state" data-i18n-html="empty.collection" hidden>No cards from your collection match these filters. <a href="explore">Browse the catalog</a> and mark what you own.</p>
       </div>
