@@ -220,15 +220,25 @@
       S.outroSet = (t) => /疾風伝|SHIPPUDEN|データカードダス|DATA ?CARDDASS|ナルティメット|NARUTIMATE|カードバトル|CARD ?BATTLE|フォーメーション|FORMATION|クロス|ミッション|MISSION|ミラクルバトル|MIRACLE ?BATTLE|BORUTO|ボルト|COLLECTIBLE|CCG|英語版|ENGLISH|海外版|韓国版|台湾版|中国版|忍伝/.test(t)
         || /(?:忍|術|作戦?|依|騎)\s*-?\s*0\d\d(?![0-9])/.test(t);
 
+      // Nome de OUTRO ninja do volume no título, sem o desta carta: número
+      // trocado ("はたけカカシ 忍-2": o 忍-2 é a サスケ). Só nos 忍, que levam
+      // o nome do personagem; título de 作/術 cita personagem à vontade. Nome
+      // curto ("白") casaria com qualquer coisa.
+      const ninjas = [...new Set(S.cards.filter((x) => /^忍-/.test(x.n) && (x.jp || "").length >= 3).map((x) => S.N(x.jp)))];
+      S.outroNinja = (t, c) => /^忍-/.test(c.n) && !t.includes(S.N(c.jp)) && ninjas.some((nm) => nm !== S.N(c.jp) && t.includes(nm));
+
       S.classifica = (titulo, c) => {
         const t = S.N(titulo);
         const ns = S.nums(t);
         if (!ns.includes(S.pad(c.n))) return { b: "x", w: "sem-numero" };
         if (!/NARUTO|ナルト/.test(t)) return { b: "x", w: "outro-jogo" };
-        if (ns.length > 1) return { b: "x", w: "varios-numeros" };
+        // "忍-19,20,21,22,23" e "忍-16・17": os números seguintes vêm sem a
+        // categoria (Yahoo, ¥202.000 pelos cinco UR).
+        if (ns.length > 1 || /(?:忍|術|作)-?\d{1,3}\s*[,、・〜~]\s*\d/.test(t)) return { b: "x", w: "varios-numeros" };
         const q = t.match(/(?<![A-Z0-9])(\d+)\s*-?\s*(枚|点|CARDS?\b|PCS\b)/);
         if (/\bLOTS?\b|SET OF|COMPLETE SET|FULL SET|BUNDLE|まとめ|セット|コンプ|全\s*\d*\s*種/.test(t) || (q && +q[1] >= 2 && +q[1] < 1900)) return { b: "x", w: "lote" };
         if (S.outroSet(t, c)) return { b: "x", w: "outro-set" };
+        if (S.outroNinja(t, c)) return { b: "x", w: "outra-carta" };
         // Produto lacrado, folha de expansão, starter e 台紙 (a cartela de
         // brinde) não são a carta avulsa. "パック" sozinho fica: "パックから
         // 出したばかり" é carta avulsa.

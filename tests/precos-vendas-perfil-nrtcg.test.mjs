@@ -110,6 +110,13 @@ test("nrtcg: casos do Yahoo de 2026-12-08", () => {
   assert.deepEqual(cl("[当時物] NARUTO -ナルト- カードゲーム うちはサスケ 忍-2 R / 巻ノ一 | トレカ sB527s", "N-002"), { b: "r" });
   assert.deepEqual(cl("【ナルト】カードゲーム/エビス(・レア)忍-10", "N-010"), { b: "r" });
   assert.deepEqual(cl("NARUTO カードゲーム シカマル（忍-5）BANDAI2002", "N-005"), { b: "r" });
+  // Os números seguintes sem a categoria: lote dos cinco UR.
+  assert.deepEqual(cl("NARUTO カードゲーム 忍-19,20,21,22,23初期UR 貴重 ナルト うずまきナルト うちはサスケ はるのサクラ イルカはたけカカシ BANDAI", "nin-19"), { b: "x", w: "varios-numeros" });
+  assert.deepEqual(cl("☆★NARUTOカードゲーム★巻ノ壱 忍-16・17 Nノーマル・Rレア★白★", "N-016"), { b: "x", w: "varios-numeros" });
+  // Outro ninja do volume no título, sem o desta carta: número trocado.
+  assert.deepEqual(cl("NARUTO カードゲーム はたけカカシ 忍-2", "N-002"), { b: "x", w: "outra-carta" });
+  // O mesmo nome em dois números (忍-1 e 忍-19 são a Naruto) não atrapalha.
+  assert.deepEqual(cl("NARUTO ナルトカードゲーム 忍-19 UR うずまきナルト BANDAI 2002", "nin-19"), { b: "r" });
 });
 
 test("nrtcg: casos do Mercari de 2026-12-08", () => {
