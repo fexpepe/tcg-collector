@@ -138,11 +138,17 @@ resto da extensão segue igual. Lista sem perfil é o Hyper Battle de sempre.
   qualquer 忍 com qualquer 1. O ano entra no classificador: título com outro ano
   que não o do volume é reimpressão (a de 2003 tem o mesmo desenho; as de
   2003, 2004 e 2006 têm desenho novo), e promo escrita sem o "PR" (`プロモ`,
-  `非売品`) sai. `劇場版`/`雪姫`/`極意`/`忍法帖` (o redesenho das folhas de
-  expansão) e `韓国版` saem mesmo sem ano no título. Número com zero na frente
-  (`術-024`, `忍-014`) é do 疾風伝 Card Game de 2007, não deste jogo. A chave
-  da lista é o id sem o `nrt-` (`S-001`, `saku-5`, `nin-3`): o id do catálogo
-  não é o número. Os testes estão em `tests/precos-vendas-perfil-nrtcg.test.mjs`.
+  `非売品`) sai. `劇場版`/`雪姫`/`極意`/`忍法帖`/`イラスト違い` (o redesenho
+  das folhas de expansão) e `韓国版` saem mesmo sem ano no título. Número com
+  zero na frente (`術-024`, `忍-014`) é do 疾風伝 Card Game de 2007, não deste
+  jogo. A chave da lista é o id sem o `nrt-` (`S-001`, `saku-5`, `nin-3`): o
+  id do catálogo não é o número. Os testes estão em
+  `tests/precos-vendas-perfil-nrtcg.test.mjs`.
+
+  A primeira coleta (08/12) saiu **só com o Japão**: o 130point abriu com o
+  aviso de termos novo, que não é clicado pela coleta. O termo do eBay no
+  perfil (`naruto card game bandai`) ainda não foi medido; confira como o
+  título do eBay escreve o número antes da coleta do EUA.
 
 ## Opções
 
