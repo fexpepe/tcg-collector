@@ -55,6 +55,12 @@ test("nrtcg: o número de cada jeito que os títulos escrevem", () => {
   // quantidade também não.
   assert.deepEqual(nums("【当時品/希少】NARUTO カードゲーム 忍伝-100 サソリ"), []);
   assert.deepEqual(nums("NARUTO カードゲーム お色気の術 5枚"), []);
+  // Promo com hífen ou traço antes da categoria, e "作戦" por extenso.
+  assert.deepEqual(nums("非売品 NARUTOカードゲーム 君麻呂 PR-忍14"), ["PR忍-14"]);
+  assert.deepEqual(nums("★1円〜NARUTO ナルトカードゲーム★PRー忍6★二代目火影★BANDAI 2005★貴重★"), ["PR忍-6"]);
+  assert.deepEqual(nums("【希少】NARUTO ナルト カードゲーム うちはイタチ 暁の狙い 非売品PR作戦-14"), ["PR作-14"]);
+  // Traço tipográfico (U+2010) entre a categoria e o número.
+  assert.deepEqual(nums("NARUTO ナルト カードゲーム うずまきナルト 2002 忍‐1"), ["忍-1"]);
 });
 
 test("nrtcg: avulsa do 巻ノ壱 vale", () => {
@@ -84,6 +90,42 @@ test("nrtcg: reimpressão, promo, lote e graduada saem", () => {
   assert.deepEqual(cl("NARUTO ナルト カードゲーム 巻ノ壱 忍-1 2002年 バンダイ 台紙", "N-001"), { b: "x", w: "outro-produto" });
   // Graduada guarda a nota.
   assert.deepEqual(cl("【ARS鑑定7】うずまきナルト 忍-1 巻ノ壱 NARUTO CARD GAME ナルトカードゲーム 鑑定書", "N-001"), { b: "g", g: "ARS7" });
+});
+
+test("nrtcg: casos do Yahoo de 2026-12-08", () => {
+  // Zero na frente é o 疾風伝 Card Game (2007): o 術-024 é o 白眼 do Neji,
+  // não o 倍化の術 (術-24) do 巻ノ壱; o 忍-014 é a Naruto, não o 業頭 (忍-14).
+  assert.deepEqual(cl("NARUTO ナルト カードゲーム 日向ネジ 白眼 術-024 BANDAI", "jutsu-24"), { b: "x", w: "outro-set" });
+  assert.deepEqual(cl("NARUTO ナルト カードゲーム 忍-014 うずまきナルト", "N-014"), { b: "x", w: "outro-set" });
+  // Redesenho da folha do filme sem o ano no título, e a edição coreana.
+  assert.deepEqual(cl("【当時物】NARUTO カードゲーム うずまきナルト 忍-1 劇場版 BANDAI", "N-001"), { b: "x", w: "reedicao" });
+  assert.deepEqual(cl("【韓国版】NARUTO カードゲーム うずまきナルト 忍-1 BANDAI", "N-001"), { b: "x", w: "outro-set" });
+  // Defeito nas grafias do Naruto.
+  assert.deepEqual(cl("【ダメージ品】NARUTO ナルト カードゲーム うずまきナルト 忍-1 BANDAI 2002", "N-001"), { b: "x", w: "danificada" });
+  assert.deepEqual(cl("［傷有り］NARUTO ナルト カードゲーム うずまきナルト 忍-1 BANDAI 2002", "N-001"), { b: "x", w: "danificada" });
+  assert.deepEqual(cl("NARUTO カードゲーム 忍-1 うずまきナルト 最初期 当時品 傷あり 100円〜", "N-001"), { b: "x", w: "danificada" });
+  // Nota da PCG.
+  assert.deepEqual(cl("NARUTO ナルト カードゲーム うずまきナルト 忍-19 PCG9 BANDAI 2002", "nin-19"), { b: "g", g: "PCG9" });
+  // Comuns de verdade continuam valendo.
+  assert.deepEqual(cl("[当時物] NARUTO -ナルト- カードゲーム うちはサスケ 忍-2 R / 巻ノ一 | トレカ sB527s", "N-002"), { b: "r" });
+  assert.deepEqual(cl("【ナルト】カードゲーム/エビス(・レア)忍-10", "N-010"), { b: "r" });
+  assert.deepEqual(cl("NARUTO カードゲーム シカマル（忍-5）BANDAI2002", "N-005"), { b: "r" });
+});
+
+test("nrtcg: casos do Mercari de 2026-12-08", () => {
+  // Zero com DOIS dígitos é vendedor deste jogo escrevendo o zero: vale.
+  assert.deepEqual(cl("NARUTO カードゲーム ラーメン一楽 作-01", "S-001"), { b: "r" });
+  // "お色気の術 3": o 術 é o fim do nome e o 3, a quantidade (¥20.000 por três).
+  assert.deepEqual(nums("ロ*氏様 2002年 当時物 NARUTOカード ナルト・サクラ・お色気の術 3"), []);
+  // Colado e com hífen separado continuam número.
+  assert.deepEqual(nums("2*3様 NARUTO ナルト カードゲーム 術4 ハーレムの術"), ["術-4"]);
+  assert.deepEqual(nums("NARUTO ナルト カード 初期、作 -8ハプニング BANDAI 2002"), ["作-8"]);
+  // Reimpressão da Best Selection Booster, sem ano no título.
+  assert.deepEqual(cl("BANDAI NARUTOカードゲーム ベストセレクションブースター 忍兵法札絵巻 ハプニング 作-8", "saku-8"), { b: "x", w: "reedicao" });
+  assert.deepEqual(cl("d*3様 NARUTOカード、 作-8レア、復刻版ハプニング BANDAI 20", "saku-8"), { b: "x", w: "reedicao" });
+  // Mercari Shops e a reserva "様" valem.
+  assert.deepEqual(cl("BANDAI NARUTOカードゲーム 巻ノ一 お色気の術 術-3", "J-003"), { b: "r" });
+  assert.deepEqual(cl("M*o様 NARUTO ナルトカードゲーム 遠眼鏡の術 術-8 2002年 初期", "J-008"), { b: "r" });
 });
 
 test("nrtcg: busca de cada loja", () => {

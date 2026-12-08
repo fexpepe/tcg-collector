@@ -125,6 +125,25 @@ resto da extensão segue igual. Lista sem perfil é o Hyper Battle de sempre.
   o termo com o ano; o 130point (eBay) usa o termo em inglês,
   `dragon ball carddass 1988`, por carta e nas fatias. Os testes estão em `tests/precos-vendas-perfil-dbc.test.mjs`.
 
+- **`nrtcg`** — NARUTO カードゲーム da Bandai, 2002–2006 (jogo `naruto`, linha
+  `nrtcg`; 2026-12-08, começou no 巻ノ壱):
+  ```bash
+  node scripts/precos-vendas/lista.mjs naruto nrt- nrt-s01 > lista.json
+  node scripts/precos-vendas.mjs data/vintage/precos-vendas/nrt-s01-2026-12-08 --prefixo nrt-
+  ```
+  O número tem a categoria em kanji (`忍-1`, `術-4`, `作-22`) e é **global**:
+  o 巻ノ弐 continua de onde o 巻ノ壱 parou. O número sozinho já diz o volume,
+  então a busca não leva ano nem 巻. O Yahoo varre o jogo inteiro
+  (`NARUTO カードゲーム`). O Mercari busca **nome + número**: só o número casa
+  qualquer 忍 com qualquer 1. O ano entra no classificador: título com outro ano
+  que não o do volume é reimpressão (a de 2003 tem o mesmo desenho; as de
+  2003, 2004 e 2006 têm desenho novo), e promo escrita sem o "PR" (`プロモ`,
+  `非売品`) sai. `劇場版`/`雪姫`/`極意`/`忍法帖` (o redesenho das folhas de
+  expansão) e `韓国版` saem mesmo sem ano no título. Número com zero na frente
+  (`術-024`, `忍-014`) é do 疾風伝 Card Game de 2007, não deste jogo. A chave
+  da lista é o id sem o `nrt-` (`S-001`, `saku-5`, `nin-3`): o id do catálogo
+  não é o número. Os testes estão em `tests/precos-vendas-perfil-nrtcg.test.mjs`.
+
 ## Opções
 
 - **Ao fim, refazer as cartas com 0 venda sem confirmação da loja:** depois da
