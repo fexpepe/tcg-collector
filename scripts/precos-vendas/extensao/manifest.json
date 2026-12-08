@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "Sleevu · coletor de vendas",
+  "version": "1.0.0",
+  "description": "Coleta vendas concluídas no 130point, no Yahoo Leilões e no Mercari pro preço de referência das cartas vintage do Sleevu.",
+  "minimum_chrome_version": "111",
+  "permissions": ["storage", "unlimitedStorage", "downloads", "power", "alarms"],
+  "host_permissions": [
+    "https://130point.com/*",
+    "https://auctions.yahoo.co.jp/*",
+    "https://jp.mercari.com/*"
+  ],
+  "background": { "service_worker": "servico.js" },
+  "action": { "default_title": "Coletor de vendas", "default_popup": "popup.html" },
+  "content_scripts": [
+    {
+      "matches": ["https://130point.com/search*", "https://auctions.yahoo.co.jp/robots.txt", "https://jp.mercari.com/robots.txt"],
+      "js": ["pagina.js"],
+      "world": "MAIN",
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://130point.com/search*", "https://auctions.yahoo.co.jp/robots.txt", "https://jp.mercari.com/robots.txt"],
+      "js": ["nucleo.js", "loja.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

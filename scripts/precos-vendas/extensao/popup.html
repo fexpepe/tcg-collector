@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Coletor de vendas</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <h1>Coletor de vendas</h1>
+    <span class="marca">Sleevu</span>
+  </header>
+
+  <section class="bloco" aria-labelledby="t-lista">
+    <h2 id="t-lista">Lista de cartas</h2>
+    <p class="lista"><strong id="listaNome">nenhuma lista</strong> <span id="listaInfo" class="fraco"></span></p>
+    <label class="botao secundario" for="arquivo">Escolher lista…</label>
+    <input type="file" id="arquivo" accept=".json,.js,.txt" hidden>
+  </section>
+
+  <section class="bloco" aria-labelledby="t-lojas">
+    <h2 id="t-lojas">Lojas</h2>
+    <ul id="lojas" class="lojas"></ul>
+    <div class="linha-botoes">
+      <button type="button" id="iniciarTodas">Iniciar as três</button>
+      <button type="button" id="pausarTodas" class="secundario">Pausar as três</button>
+    </div>
+    <label class="opcao"><input type="checkbox" id="refaz"> Ao fim, refazer as cartas com 0 venda sem confirmação da loja</label>
+  </section>
+
+  <section class="bloco" aria-labelledby="t-exportar">
+    <h2 id="t-exportar">Exportar</h2>
+    <label class="campo">Nome da pasta <span class="fraco">(a data entra no fim)</span>
+      <input type="text" id="pasta" spellcheck="false" autocomplete="off">
+    </label>
+    <button type="button" id="exportar">Baixar os três .txt</button>
+    <div id="depois" class="depois" hidden>
+      <p>Mova a pasta <code id="depoisPasta"></code> (dentro de Downloads) para <code>data/vintage/precos-vendas/</code> e rode:</p>
+      <pre id="comando"></pre>
+    </div>
+  </section>
+
+  <p id="msg" class="msg" role="status" aria-live="polite"></p>
+
+  <footer>
+    <span id="uso" class="fraco"></span>
+    <button type="button" id="recomecar" class="texto">Recomeçar esta lista</button>
+    <button type="button" id="limpar" class="texto">Apagar listas antigas</button>
+  </footer>
+
+  <template id="tplLoja">
+    <li class="loja">
+      <div class="topo">
+        <span class="ponto" aria-hidden="true"></span>
+        <span class="nome"></span>
+        <span class="conta fraco"></span>
+      </div>
+      <div class="barra" aria-hidden="true"><span></span></div>
+      <p class="estado fraco"></p>
+      <div class="linha-botoes">
+        <button type="button" class="liga"></button>
+        <button type="button" class="aba secundario">Ver aba</button>
+      </div>
+    </li>
+  </template>
+
+  <script src="nucleo.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

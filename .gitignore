@@ -122,3 +122,17 @@ node_modules
 # ao fim da execução com --keep-html.
 scripts/og/.render.html
 scripts/og/.probe.html
+
+# Skill de design (impeccable): estado local, capturas de tela, cache do
+# detector e relatórios. Ficam no repo só o .impeccable/config.json (telemetria
+# desligada + arquivos que o detector ignora) e, se um dia existirem,
+# design.json, surfaces/*.md e critique/ignore.md. Lista do README do upstream.
+**/.impeccable/config.local.json
+**/.impeccable/hook.cache.json
+**/.impeccable/hook.pending.json
+**/.impeccable/*.png
+**/.impeccable/review/
+**/.impeccable/questions/
+**/.impeccable/mocks/
+**/.impeccable/build/
+**/.impeccable/live/
