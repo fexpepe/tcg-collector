@@ -1549,9 +1549,15 @@ jobs:
       # vintage, a régua do relatório de cobertura e o de-para da TCGCSV).
       # Nenhuma página, Function, o sw.js ou o app pede; eram 339 arquivos na
       # conta do teto abaixo.
+      #
+      # PRODUCT.md, DESIGN.md e .impeccable/ (2026-12-07): contexto da skill de
+      # design (impeccable) — quem é o público, o sistema visual e a config do
+      # detector. Ficam na raiz porque é lá que a skill procura; sem esta linha
+      # subiriam junto, igual ao CLAUDE.md antes de 2026-09-22.
       - name: Remove arquivos que não vão para o site
         run: |
           rm -rf .git .github .claude data/.cache data/cards.generated.js data/magic/cards.js data/ygo/cards.js data/cartas-movidas.json data/sets-renomeados-auto.json scripts out README.md ROADMAP.md CLAUDE.md docs supabase tests .gitattributes .gitignore mobile codemagic.yaml
+          rm -rf PRODUCT.md DESIGN.md .impeccable
           rm -rf data/ja-enrich data/zh-import data/vintage data/catalog-baseline.json data/tcgcsv-set-map.json
           rm -f assets/brand/Flesh_and_Blood_TCG_Logo.png assets/brand/Magic-The-Gathering-logo.png assets/brand/digimon.webp assets/brand/logo_title_dbfwcardgame.webp assets/brand/riftbound.webp assets/brand/yugioh.jpg
           rm -f assets/games/README.md assets/shops/README.md

@@ -1,0 +1,600 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-08T00:12:39.526Z",
+  "title": "Design System: Sleevu",
+  "extensions": {
+    "colorMeta": {
+      "accent-neutral": {
+        "role": "primary",
+        "displayName": "Neutro Pergaminho",
+        "canonical": "#e3e7ee",
+        "tonalRamp": [
+          "#1f242d",
+          "#333c4d",
+          "#46546c",
+          "#5c7094",
+          "#8192b1",
+          "#a8b3c7",
+          "#ced4de",
+          "#f0f2f5"
+        ]
+      },
+      "accent-neutral-dark": {
+        "role": "primary",
+        "displayName": "Neutro Pergaminho (hover)",
+        "canonical": "#c3c9d4",
+        "tonalRamp": [
+          "#21252b",
+          "#373d48",
+          "#4c5566",
+          "#65728b",
+          "#8994a9",
+          "#adb4c2",
+          "#d1d5dc",
+          "#f1f2f4"
+        ]
+      },
+      "accent-pokemon": {
+        "role": "primary",
+        "displayName": "Vermelho Pokémon",
+        "canonical": "#dc2626",
+        "tonalRamp": [
+          "#3b1111",
+          "#661a1a",
+          "#922121",
+          "#ca2525",
+          "#e05252",
+          "#e68989",
+          "#efbebe",
+          "#f9ebeb"
+        ]
+      },
+      "accent-pokemon-dark": {
+        "role": "primary",
+        "displayName": "Vermelho Pokémon (hover)",
+        "canonical": "#b91c1c",
+        "tonalRamp": [
+          "#3c1111",
+          "#661919",
+          "#931f1f",
+          "#cc2424",
+          "#e25050",
+          "#e78888",
+          "#efbdbd",
+          "#f9ebeb"
+        ]
+      },
+      "accent-pokemon-ink": {
+        "role": "primary",
+        "displayName": "Tinta Vermelha",
+        "canonical": "#ef4444",
+        "tonalRamp": [
+          "#3f0e0e",
+          "#6c1414",
+          "#9b1717",
+          "#d81818",
+          "#ec4646",
+          "#ee8282",
+          "#f3baba",
+          "#faeaea"
+        ]
+      },
+      "on-accent-neutral": {
+        "role": "neutral",
+        "displayName": "Texto sobre o Neutro",
+        "canonical": "#0a0c10",
+        "tonalRamp": [
+          "#20242d",
+          "#343c4c",
+          "#47536b",
+          "#5e6f92",
+          "#8291b0",
+          "#a9b3c6",
+          "#ced4de",
+          "#f0f2f4"
+        ]
+      },
+      "on-accent-pokemon": {
+        "role": "neutral",
+        "displayName": "Texto sobre o Vermelho",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#262626",
+          "#404040",
+          "#595959",
+          "#787878",
+          "#999999",
+          "#b8b8b8",
+          "#d6d6d6",
+          "#f2f2f2"
+        ]
+      },
+      "night-bg": {
+        "role": "neutral",
+        "displayName": "Noite",
+        "canonical": "#101218",
+        "tonalRamp": [
+          "#20232c",
+          "#353b4a",
+          "#4a5169",
+          "#616c8f",
+          "#858fad",
+          "#abb1c4",
+          "#cfd3dd",
+          "#f0f1f4"
+        ]
+      },
+      "night-surface": {
+        "role": "neutral",
+        "displayName": "Noite Funda",
+        "canonical": "#13151b",
+        "tonalRamp": [
+          "#21242b",
+          "#373b49",
+          "#4c5267",
+          "#646e8c",
+          "#8890aa",
+          "#acb2c3",
+          "#d0d3dc",
+          "#f1f1f4"
+        ]
+      },
+      "night-panel": {
+        "role": "neutral",
+        "displayName": "Painel",
+        "canonical": "#1d212b",
+        "tonalRamp": [
+          "#21242c",
+          "#363b4a",
+          "#4a5369",
+          "#626e8e",
+          "#8691ac",
+          "#abb2c4",
+          "#d0d3dd",
+          "#f0f1f4"
+        ]
+      },
+      "night-panel-strong": {
+        "role": "neutral",
+        "displayName": "Painel Forte",
+        "canonical": "#262b36",
+        "tonalRamp": [
+          "#21242b",
+          "#373c49",
+          "#4c5467",
+          "#64708c",
+          "#8893aa",
+          "#acb3c3",
+          "#d0d4dc",
+          "#f1f2f4"
+        ]
+      },
+      "night-line": {
+        "role": "neutral",
+        "displayName": "Fio",
+        "canonical": "#2d333f",
+        "tonalRamp": [
+          "#21252b",
+          "#373d48",
+          "#4c5566",
+          "#65728b",
+          "#8994a9",
+          "#adb4c2",
+          "#d1d4dc",
+          "#f1f2f4"
+        ]
+      },
+      "night-text": {
+        "role": "neutral",
+        "displayName": "Texto",
+        "canonical": "#f3f5f7",
+        "tonalRamp": [
+          "#20262c",
+          "#35404a",
+          "#4a5969",
+          "#61788f",
+          "#8599ad",
+          "#abb8c4",
+          "#cfd6dd",
+          "#f0f2f4"
+        ]
+      },
+      "night-muted": {
+        "role": "neutral",
+        "displayName": "Apagado",
+        "canonical": "#9ba4b3",
+        "tonalRamp": [
+          "#22252a",
+          "#393e47",
+          "#4f5764",
+          "#687487",
+          "#8c96a6",
+          "#afb5c0",
+          "#d2d5db",
+          "#f1f2f4"
+        ]
+      },
+      "night-subtle": {
+        "role": "neutral",
+        "displayName": "Sutil",
+        "canonical": "#8891a1",
+        "tonalRamp": [
+          "#23252a",
+          "#3a3e46",
+          "#505762",
+          "#6a7485",
+          "#8d96a5",
+          "#b0b5bf",
+          "#d2d5da",
+          "#f1f2f3"
+        ]
+      },
+      "money-mint": {
+        "role": "tertiary",
+        "displayName": "Menta do Valor",
+        "canonical": "#7ee2b8",
+        "tonalRamp": [
+          "#143929",
+          "#1f6145",
+          "#288b61",
+          "#30c083",
+          "#5ad8a3",
+          "#8fe0be",
+          "#c1ecda",
+          "#ecf8f3"
+        ]
+      },
+      "complete-gold": {
+        "role": "tertiary",
+        "displayName": "Ouro do Completo",
+        "canonical": "#f0b84b",
+        "tonalRamp": [
+          "#3f2e0e",
+          "#6c4e14",
+          "#9c6f17",
+          "#d89717",
+          "#edb445",
+          "#eec981",
+          "#f3dfba",
+          "#faf5ea"
+        ]
+      },
+      "other-language-amber": {
+        "role": "tertiary",
+        "displayName": "Âmbar de Outro Idioma",
+        "canonical": "#d99a3e",
+        "tonalRamp": [
+          "#3a2a13",
+          "#63461d",
+          "#8e6325",
+          "#c4862b",
+          "#dba557",
+          "#e3c08d",
+          "#eddac0",
+          "#f9f3ec"
+        ]
+      },
+      "day-bg": {
+        "role": "neutral",
+        "displayName": "Dia",
+        "canonical": "#dce1e8",
+        "tonalRamp": [
+          "#20252c",
+          "#353e4b",
+          "#495769",
+          "#60748f",
+          "#8596ad",
+          "#aab5c5",
+          "#cfd5dd",
+          "#f0f2f4"
+        ]
+      },
+      "day-panel": {
+        "role": "neutral",
+        "displayName": "Painel (claro)",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#262626",
+          "#404040",
+          "#595959",
+          "#787878",
+          "#999999",
+          "#b8b8b8",
+          "#d6d6d6",
+          "#f2f2f2"
+        ]
+      },
+      "day-panel-strong": {
+        "role": "neutral",
+        "displayName": "Dia Forte",
+        "canonical": "#eef1f6",
+        "tonalRamp": [
+          "#1d242f",
+          "#303c50",
+          "#415371",
+          "#556f9b",
+          "#7b91b7",
+          "#a4b3cb",
+          "#ccd4e1",
+          "#eff2f5"
+        ]
+      },
+      "day-line": {
+        "role": "neutral",
+        "displayName": "Fio (claro)",
+        "canonical": "#e2e6ed",
+        "tonalRamp": [
+          "#1f242d",
+          "#343c4c",
+          "#47546c",
+          "#5d7193",
+          "#8293b0",
+          "#a9b4c7",
+          "#ced4de",
+          "#f0f2f5"
+        ]
+      },
+      "day-text": {
+        "role": "neutral",
+        "displayName": "Texto (claro)",
+        "canonical": "#1b1f27",
+        "tonalRamp": [
+          "#21242c",
+          "#363d49",
+          "#4b5468",
+          "#63718d",
+          "#8793ab",
+          "#acb4c3",
+          "#d0d4dc",
+          "#f0f2f4"
+        ]
+      },
+      "day-muted": {
+        "role": "neutral",
+        "displayName": "Apagado (claro)",
+        "canonical": "#525b68",
+        "tonalRamp": [
+          "#23262a",
+          "#3a3f46",
+          "#505863",
+          "#6a7585",
+          "#8d97a5",
+          "#b0b6bf",
+          "#d2d5da",
+          "#f1f2f3"
+        ]
+      },
+      "day-subtle": {
+        "role": "neutral",
+        "displayName": "Sutil (claro)",
+        "canonical": "#57606d",
+        "tonalRamp": [
+          "#23262a",
+          "#3a3f46",
+          "#505862",
+          "#6b7685",
+          "#8e97a4",
+          "#b0b6bf",
+          "#d2d6da",
+          "#f1f2f3"
+        ]
+      },
+      "day-money": {
+        "role": "tertiary",
+        "displayName": "Verde do Valor",
+        "canonical": "#0c7a54",
+        "tonalRamp": [
+          "#0e3e2e",
+          "#156b4d",
+          "#199a6d",
+          "#1ad695",
+          "#48eab2",
+          "#83ecc8",
+          "#bbf2df",
+          "#eafaf5"
+        ]
+      },
+      "day-accent-neutral": {
+        "role": "primary",
+        "displayName": "Neutro Tinta",
+        "canonical": "#1b1f27",
+        "tonalRamp": [
+          "#21242c",
+          "#363d49",
+          "#4b5468",
+          "#63718d",
+          "#8793ab",
+          "#acb4c3",
+          "#d0d4dc",
+          "#f0f2f4"
+        ]
+      },
+      "day-accent-pokemon": {
+        "role": "primary",
+        "displayName": "Vermelho Pokémon (claro)",
+        "canonical": "#df2c2c",
+        "tonalRamp": [
+          "#3c1111",
+          "#661919",
+          "#931f1f",
+          "#cc2424",
+          "#e25050",
+          "#e78888",
+          "#efbdbd",
+          "#f9ebeb"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Título da página",
+        "purpose": "O h1 de cada tela."
+      },
+      "headline": {
+        "displayName": "Título de painel",
+        "purpose": "Título de painel e de seção dentro da página."
+      },
+      "title": {
+        "displayName": "Rótulo de controle",
+        "purpose": "Chips, botões e itens de lista."
+      },
+      "body": {
+        "displayName": "Texto de apoio",
+        "purpose": "Descrições e o meta da carta."
+      },
+      "label": {
+        "displayName": "Rótulo de campo",
+        "purpose": "Rótulo de campo e de aba."
+      },
+      "money": {
+        "displayName": "Valor",
+        "purpose": "Valor da coleção e números grandes dos painéis."
+      }
+    },
+    "shadows": [
+      {
+        "name": "flutuante",
+        "value": "0 18px 45px rgba(0, 0, 0, 0.32)",
+        "purpose": "Menus, popovers, modais, tooltips e botões fixos (--shadow-pop); no claro 0 16px 40px rgba(20, 28, 40, 0.12)."
+      },
+      {
+        "name": "capsula-celular",
+        "value": "0 10px 30px rgba(0, 0, 0, 0.38)",
+        "purpose": "A barra inferior do celular."
+      }
+    ],
+    "motion": [
+      {
+        "name": "estado",
+        "value": "120ms ease",
+        "purpose": "Hover e troca de estado de controles (borda, cor, filtro)."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "celular",
+        "value": "700px"
+      },
+      {
+        "name": "tablet",
+        "value": "860px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Botão principal",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "A ação principal da tela, na cor de ação.",
+      "html": "<button class=\"ds-btn-primary\">Adicionar à coleção</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; min-height: 46px; padding: 0 22px; border: 0; border-radius: 0; background: var(--accent, #e3e7ee); color: var(--on-accent, #0a0c10); font-weight: 800; transition: background 120ms ease; } .ds-btn-primary:hover { background: var(--accent-dark, #c3c9d4); } .ds-btn-primary:focus-visible { outline: 2px solid var(--accent, #e3e7ee); outline-offset: 2px; }"
+    },
+    {
+      "name": "Botão secundário",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Filtros, Selecionar, exportar: a cor de ação suave.",
+      "html": "<button class=\"ds-btn-secondary\">Filtros</button>",
+      "css": ".ds-btn-secondary { min-height: 44px; padding: 0 16px; border: 1px solid rgba(var(--accent-rgb, 227, 231, 238), 0.2); border-radius: 0; background: var(--accent-soft, rgba(227, 231, 238, 0.12)); color: var(--accent, #e3e7ee); font-weight: 700; } .ds-btn-secondary:hover { background: rgba(var(--accent-rgb, 227, 231, 238), 0.2); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--accent, #e3e7ee); outline-offset: 2px; }"
+    },
+    {
+      "name": "Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Filtro de uma escolha; o ativo vem na cor de ação.",
+      "html": "<button class=\"ds-chip\">Todos</button><button class=\"ds-chip\" aria-pressed=\"true\">Pokémon</button>",
+      "css": ".ds-chip { min-height: 38px; padding: 0 16px; margin-right: 6px; border: 1px solid var(--line, #2d333f); border-radius: 0; background: var(--panel, #1d212b); color: var(--muted, #9ba4b3); font-weight: 700; font-size: 14px; } .ds-chip:hover { border-color: var(--accent-dark, #c3c9d4); color: var(--text, #f3f5f7); } .ds-chip[aria-pressed=\"true\"] { background: var(--accent, #e3e7ee); border-color: var(--accent, #e3e7ee); color: var(--on-accent, #0a0c10); }"
+    },
+    {
+      "name": "Campo de texto",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Campo reto, 42px; foco só no teclado.",
+      "html": "<input class=\"ds-input\" placeholder=\"Buscar cartas…\">",
+      "css": ".ds-input { width: 100%; height: 42px; padding: 0 12px; border: 1px solid var(--line, #2d333f); border-radius: 0; background: var(--surface, #13151b); color: var(--text, #f3f5f7); font: inherit; } .ds-input::placeholder { color: var(--subtle, #8891a1); } .ds-input:focus-visible { outline: 2px solid var(--accent, #e3e7ee); outline-offset: 2px; }"
+    },
+    {
+      "name": "Abas da Coleção",
+      "kind": "nav",
+      "refersTo": "tab",
+      "description": "Retângulos encostados que dividem a largura.",
+      "html": "<nav class=\"ds-tabs\"><a class=\"ds-tab\" aria-current=\"page\">Coleção</a><a class=\"ds-tab\">Vitrine</a><a class=\"ds-tab\">Graduadas</a></nav>",
+      "css": ".ds-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; } .ds-tab { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 0; background: var(--panel, #1d212b); color: var(--text, #f3f5f7); font-weight: 700; font-size: 13px; text-decoration: none; } .ds-tab[aria-current=\"page\"] { background: var(--accent, #e3e7ee); color: var(--on-accent, #0a0c10); }"
+    },
+    {
+      "name": "Painel de resumo",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "O bolso dos números: borda de 1px e canto de 14px, sem sombra.",
+      "html": "<article class=\"ds-panel\"><h3>Valor de mercado</h3><span class=\"ds-money\">R$ 6.064,93</span></article>",
+      "css": ".ds-panel { padding: 16px 18px; border: 1px solid var(--line, #2d333f); border-radius: 14px; background: var(--panel, #1d212b); color: var(--text, #f3f5f7); } .ds-panel h3 { margin: 0 0 12px; font-size: 17px; line-height: 1.2; } .ds-money { color: var(--money, #7ee2b8); font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Cartão de carta",
+      "kind": "custom",
+      "refersTo": "card-tile",
+      "description": "O bolso da carta: arte com o canto real e etiquetas retas.",
+      "html": "<article class=\"ds-card-tile\"><div class=\"ds-card-art\"></div><div class=\"ds-card-meta\"><span class=\"ds-etq\">Promo</span><span class=\"ds-card-val\">R$ 42,00</span></div></article>",
+      "css": ".ds-card-tile { width: 180px; overflow: hidden; border: 1px solid var(--line, #2d333f); border-radius: 12px; background: var(--panel, #1d212b); } .ds-card-art { margin: 10px; aspect-ratio: 63 / 88; border-radius: 4.8% / 3.4%; background: var(--panel-strong, #262b36); } .ds-card-meta { display: flex; justify-content: space-between; align-items: center; padding: 0 10px 10px; } .ds-etq { padding: 2px 6px; font-size: 11px; font-weight: 700; color: #7db3ff; background: rgba(77, 148, 255, 0.18); } .ds-card-val { color: var(--money, #7ee2b8); font-weight: 800; font-variant-numeric: tabular-nums; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "O Fichário Aberto",
+    "overview": "A tela-régua é a **Coleção** (sleevu.app/collection), escolhida pelo Fernando em 2026-12-07: quando uma tela nova não souber como se comportar, olha a Coleção. Ela funciona como um fichário aberto. Os controles são a parte rígida do fichário: abas, selects, botões, busca e chips em retângulos retos, encostados uns nos outros, sem sombra. O conteúdo vai nos bolsos: painéis de resumo e cartões de carta com borda fina e canto macio (12 a 14px). A carta é a única coisa com cor cheia e com o canto real dela.\n\nA interface é escura por padrão, quase preta e levemente azulada, densa e sem enfeite. A cor do jogo não pinta a página: ela marca só o que é ação ou estado (botão principal, aba ou chip ativo, anel de foco, um leve tom no topo da página). Fora de um jogo a cor é neutra, cinza-claro no escuro e quase-preto no claro, e é assim que a Coleção em \"Todos os jogos\" aparece. Uma única família de letra, a Outfit, pesada nos rótulos (700 e 800) e regular no texto corrido.\n\nProfundidade vem de borda e de tom, não de sombra. Sombra existe só para o que flutua por cima (menus, popovers, modais, a barra do celular).",
+    "keyCharacteristics": [
+      "Controles retos, conteúdo em bolsos macios, carta com o canto dela.",
+      "Escuro por padrão, claro com a mesma lógica e o mesmo contraste AA.",
+      "Cor do jogo só em ação e estado; neutro quando não há jogo.",
+      "Uma família de letra (Outfit), números com algarismos de mesma largura.",
+      "Plano: borda de 1px e tom de fundo no lugar de sombra."
+    ],
+    "rules": [
+      {
+        "name": "A Regra do Par",
+        "body": "Toda cor nova entra com o par do tema claro, e os dois são medidos em AA sobre a superfície onde vão aparecer, não só sobre o fundo.",
+        "section": "colors"
+      },
+      {
+        "name": "A Regra da Cor de Ação",
+        "body": "A cor do jogo marca ação e estado. Ela não é fundo de seção nem decoração.",
+        "section": "colors"
+      },
+      {
+        "name": "A Regra dos 16",
+        "body": "Em tela de toque, campo de texto e select têm 16px, sempre (abaixo disso o iPhone dá zoom ao focar).",
+        "section": "typography"
+      },
+      {
+        "name": "A Regra dos Números",
+        "body": "Número que se compara (preço, contagem, porcentagem) usa algarismos de mesma largura (`font-variant-numeric: tabular-nums`).",
+        "section": "typography"
+      },
+      {
+        "name": "A Regra dos 44",
+        "body": "No celular, todo alvo de toque tem pelo menos 44px. Quando o desenho é menor (a câmera de 38px do cabeçalho), um pseudo-elemento invisível completa o alvo.",
+        "section": "layout"
+      },
+      {
+        "name": "A Regra do Plano",
+        "body": "Quem está em fluxo não tem sombra. `--shadow` vale `none` de propósito: usar `--shadow` em regra nova é pedir \"sem sombra\".",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do começar pela Coleção (sleevu.app/collection) quando uma tela nova não tiver referência.",
+      "Do usar `var(--accent)`, `var(--accent-ink)` e `var(--on-accent)` para toda cor de ação, para a tela acender na cor do jogo sozinha.",
+      "Do separar camadas com borda de 1px e tom de fundo.",
+      "Do desenhar ícones em SVG inline, com traço e `currentColor`.",
+      "Do medir contraste AA nos dois temas e anotar a medida no comentário do CSS."
+    ],
+    "donts": [
+      "Don't arredondar controle (botão, chip, aba, select, campo, busca) fora das exceções de Shapes.",
+      "Don't pôr sombra em elemento que está em fluxo.",
+      "Don't usar emoji ou glifo de texto como ícone.",
+      "Don't criar cor nova para um jogo de uma franquia que já tem cor.",
+      "Don't usar o rótulo pequeno em maiúsculas acima do título (`.eyebrow`) em tela nova. As telas que já têm perdem o rótulo quando forem mexidas por outro motivo (decisão do Fernando, 2026-12-07).",
+      "Don't trazer uma segunda família de letra para a interface."
+    ]
+  }
+}

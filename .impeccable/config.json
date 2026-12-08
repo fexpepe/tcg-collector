@@ -1,0 +1,23 @@
+{
+  "telemetry": false,
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [
+      "data/**",
+      "out/**",
+      "mobile/**",
+      "mockup-*.html",
+      ".claude/**",
+      "scripts/**",
+      "tests/**"
+    ],
+    "ignoreValues": []
+  },
+  "hook": {
+    "enabled": false,
+    "limits": {
+      "maxFindings": 5,
+      "maxChars": 8000
+    }
+  }
+}
