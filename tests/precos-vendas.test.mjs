@@ -69,7 +69,9 @@ test("precos-vendas.json: o First Stage inteiro, ids que existem e meio que bate
   const dbc = await readFile(new URL("../data/dbc/cards.js", import.meta.url), "utf8");
   // E o Naruto Card Game 2002 (nrt-*), também desde 2026-12-08.
   const nrt = await readFile(new URL("../data/naruto/cards.js", import.meta.url), "utf8");
-  const ids = new Set([...cards.matchAll(/"id":"(opcd-[^"]+)"/g), ...dbc.matchAll(/"id":"(dbc-[^"]+)"/g), ...nrt.matchAll(/"id":"(nrt-[^"]+)"/g)].map((m) => m[1]));
+  // E o SDガンダム カードダス 本弾 (gcd-*), desde 2026-12-09.
+  const gcd = await readFile(new URL("../data/gcd/cards.js", import.meta.url), "utf8");
+  const ids = new Set([...cards.matchAll(/"id":"(opcd-[^"]+)"/g), ...dbc.matchAll(/"id":"(dbc-[^"]+)"/g), ...nrt.matchAll(/"id":"(nrt-[^"]+)"/g), ...gcd.matchAll(/"id":"(gcd-[^"]+)"/g)].map((m) => m[1]));
   assert.equal(fs.size, 42, "o First Stage tem 42 cartas no catálogo");
   for (const id of fs) assert.ok(tabela.cartas[id], `${id} sem preço`);
   for (const [id, p] of Object.entries(tabela.cartas)) {
