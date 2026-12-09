@@ -1,4 +1,31 @@
 {
+  "nrt-J-003": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m77468900764",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m77468900764_1.jpg",
+    "titulo": "(初版)NARUTOカードゲーム お色気の術 術-3",
+    "revisado": "2026-12-09",
+    "aplicado": "2026-12-09",
+    "lista": "naruto-card-game-vol-1"
+  },
+  "nrt-J-007": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m32773225586",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m32773225586_1.jpg",
+    "titulo": "【美品】NARUTOカード初期　写輪眼 、スーパーレア　術-7 2002",
+    "revisado": "2026-12-09",
+    "aplicado": "2026-12-09",
+    "lista": "naruto-card-game-vol-1"
+  },
+  "nrt-J-019": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m44946427267",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m44946427267_1.jpg",
+    "titulo": "【レア】NARUTOカードゲーム 魔幻・奈落見の術 術-19",
+    "revisado": "2026-12-09",
+    "aplicado": "2026-12-09",
+    "lista": "naruto-card-game-vol-1"
+  },
   "nrt-J-276": {
     "loja": "mercari",
     "anuncio": "https://jp.mercari.com/item/m81169140586",
@@ -44,6 +71,15 @@
     "aplicado": "2026-12-09",
     "lista": "naruto-card-game-vol-14"
   },
+  "nrt-N-013": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m75380904037",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m75380904037_1.jpg",
+    "titulo": "コ*ー様 NARUTO ナルトカード 初期 三代目火影 忍-13 2002年",
+    "revisado": "2026-12-09",
+    "aplicado": "2026-12-09",
+    "lista": "naruto-card-game-vol-1"
+  },
   "nrt-N-325": {
     "loja": "mercari",
     "anuncio": "https://jp.mercari.com/item/m56079511967",
@@ -71,6 +107,15 @@
     "aplicado": "2026-12-09",
     "lista": "naruto-card-game-vol-14"
   },
+  "nrt-S-003": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m53714739056",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m53714739056_1.jpg",
+    "titulo": "木ノ葉の額あて 作-3 2002年初期 うずまきナルト NARUTOカードゲーム",
+    "revisado": "2026-12-09",
+    "aplicado": "2026-12-09",
+    "lista": "naruto-card-game-vol-1"
+  },
   "nrt-S-272": {
     "loja": "mercari",
     "anuncio": "https://jp.mercari.com/item/m25667177006",
@@ -97,6 +142,69 @@
     "revisado": "2026-12-09",
     "aplicado": "2026-12-09",
     "lista": "naruto-card-game-vol-14"
+  },
+  "nrt-jutsu-1": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m65024917458",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m65024917458_1.jpg",
+    "titulo": "NARUTOカードゲーム ナルト クナイ 術-1 2002年 初期 うみのイルカ",
+    "revisado": "2026-12-09",
+    "aplicado": "2026-12-09",
+    "lista": "naruto-card-game-vol-1"
+  },
+  "nrt-jutsu-10": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m82021738063",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m82021738063_1.jpg",
+    "titulo": "NARUTO カードゲーム 火遁・豪火球の術 術-10",
+    "revisado": "2026-12-09",
+    "aplicado": "2026-12-09",
+    "lista": "naruto-card-game-vol-1"
+  },
+  "nrt-jutsu-13": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m14964640472",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m14964640472_1.jpg",
+    "titulo": "NARUTOカードゲーム 霧隠れの術 術-13",
+    "revisado": "2026-12-09",
+    "aplicado": "2026-12-09",
+    "lista": "naruto-card-game-vol-1"
+  },
+  "nrt-jutsu-14": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m36935720773",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m36935720773_1.jpg",
+    "titulo": "NARUTOカードゲーム 無音殺人術 術-14",
+    "revisado": "2026-12-09",
+    "aplicado": "2026-12-09",
+    "lista": "naruto-card-game-vol-1"
+  },
+  "nrt-jutsu-17": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m77929209141",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m77929209141_1.jpg",
+    "titulo": "NARUTO カードゲーム 変わり身の術 術-17",
+    "revisado": "2026-12-09",
+    "aplicado": "2026-12-09",
+    "lista": "naruto-card-game-vol-1"
+  },
+  "nrt-jutsu-22": {
+    "loja": "mercari-shops",
+    "anuncio": "https://jp.mercari.com/shops/product/2JZYV7HeCJxewqth2p3dhp",
+    "foto": "https://assets.mercari-shops-static.com/-/large/plain/2JZYV7GgnFY2uS8gBrbxnZ.jpg",
+    "titulo": "BANDAI NARUTOカードゲーム 巻ノ一 心転身の術 術-22",
+    "revisado": "2026-12-09",
+    "aplicado": "2026-12-09",
+    "lista": "naruto-card-game-vol-1"
+  },
+  "nrt-jutsu-24": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m93456300595",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m93456300595_1.jpg",
+    "titulo": "NARUTOカードゲーム ナルト 倍化の術 術-24 2002年 秋道チョウジ",
+    "revisado": "2026-12-09",
+    "aplicado": "2026-12-09",
+    "lista": "naruto-card-game-vol-1"
   },
   "nrt-jutsu-277": {
     "loja": "mercari",
@@ -242,6 +350,69 @@
     "aplicado": "2026-12-09",
     "lista": "naruto-card-game-vol-14"
   },
+  "nrt-jutsu-6": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m64557528579",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m64557528579_1.jpg",
+    "titulo": "NARUTO カードゲーム 八卦の封印式 術-6 2002年",
+    "revisado": "2026-12-09",
+    "aplicado": "2026-12-09",
+    "lista": "naruto-card-game-vol-1"
+  },
+  "nrt-nin-17": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m44118036704",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m44118036704_1.jpg",
+    "titulo": "NARUTOカード 初期 白 忍-17 2002年",
+    "revisado": "2026-12-09",
+    "aplicado": "2026-12-09",
+    "lista": "naruto-card-game-vol-1"
+  },
+  "nrt-nin-20": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m65196521311",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m65196521311_1.jpg",
+    "titulo": "NARUTO カードゲーム うちはサスケ 忍-20 初期",
+    "revisado": "2026-12-09",
+    "aplicado": "2026-12-09",
+    "lista": "naruto-card-game-vol-1"
+  },
+  "nrt-nin-22": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m27476335637",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m27476335637_1.jpg",
+    "titulo": "NARUTO カードゲーム イルカ 忍-22",
+    "revisado": "2026-12-09",
+    "aplicado": "2026-12-09",
+    "lista": "naruto-card-game-vol-1"
+  },
+  "nrt-nin-23": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m91920757017",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m91920757017_1.jpg",
+    "titulo": "(初版)NARUTOカードゲーム はたけカカシ 忍-23",
+    "revisado": "2026-12-09",
+    "aplicado": "2026-12-09",
+    "lista": "naruto-card-game-vol-1"
+  },
+  "nrt-nin-24": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m35267602337",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m35267602337_1.jpg",
+    "titulo": "NARUTO カードゲーム 初期 桃地再不斬 スーパーレア 忍-24",
+    "revisado": "2026-12-09",
+    "aplicado": "2026-12-09",
+    "lista": "naruto-card-game-vol-1"
+  },
+  "nrt-nin-3": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m15002000595",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m15002000595_1.jpg",
+    "titulo": "NARUTO カードゲーム 春野サクラ 忍-3 BANDAI 初期",
+    "revisado": "2026-12-09",
+    "aplicado": "2026-12-09",
+    "lista": "naruto-card-game-vol-1"
+  },
   "nrt-nin-328": {
     "loja": "mercari",
     "anuncio": "https://jp.mercari.com/item/m61678743284",
@@ -358,6 +529,51 @@
     "revisado": "2026-12-09",
     "aplicado": "2026-12-09",
     "lista": "naruto-card-game-vol-14"
+  },
+  "nrt-saku-10": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m17324674994",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m17324674994_1.jpg",
+    "titulo": "スタミナ切れ 作-10 2002年 サスケ NARUTOカードゲーム ナルト",
+    "revisado": "2026-12-09",
+    "aplicado": "2026-12-09",
+    "lista": "naruto-card-game-vol-1"
+  },
+  "nrt-saku-14": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m21699142661",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m21699142661_1.jpg",
+    "titulo": "【希少】NARUTOカードゲーム 殺気！ 作-14 初期",
+    "revisado": "2026-12-09",
+    "aplicado": "2026-12-09",
+    "lista": "naruto-card-game-vol-1"
+  },
+  "nrt-saku-15": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m83910094913",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m83910094913_1.jpg",
+    "titulo": "NARUTO ナルト カードゲーム 内なるサクラ 作-15 2002年　初期",
+    "revisado": "2026-12-09",
+    "aplicado": "2026-12-09",
+    "lista": "naruto-card-game-vol-1"
+  },
+  "nrt-saku-18": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m66177991507",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m66177991507_1.jpg",
+    "titulo": "目覚めの朝 作-18 2002年 春野サクラ NARUTOカードゲーム ナルト",
+    "revisado": "2026-12-09",
+    "aplicado": "2026-12-09",
+    "lista": "naruto-card-game-vol-1"
+  },
+  "nrt-saku-21": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m38467933549",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m38467933549_1.jpg",
+    "titulo": "NARUTO カードゲーム 初期 戦い終えて スーパーレア 作-21",
+    "revisado": "2026-12-09",
+    "aplicado": "2026-12-09",
+    "lista": "naruto-card-game-vol-1"
   },
   "nrt-saku-269": {
     "loja": "mercari",
@@ -529,5 +745,32 @@
     "revisado": "2026-12-09",
     "aplicado": "2026-12-09",
     "lista": "naruto-card-game-vol-14"
+  },
+  "nrt-saku-5": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m65594075994",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m65594075994_1.jpg",
+    "titulo": "九尾の災厄 作-5 2002年 初期 NARUTOカードゲーム ナルト",
+    "revisado": "2026-12-09",
+    "aplicado": "2026-12-09",
+    "lista": "naruto-card-game-vol-1"
+  },
+  "nrt-saku-8": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m95100003960",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m95100003960_1.jpg",
+    "titulo": "NARUTO ナルト カードゲーム ハプニング 作-8 初期",
+    "revisado": "2026-12-09",
+    "aplicado": "2026-12-09",
+    "lista": "naruto-card-game-vol-1"
+  },
+  "nrt-saku-9": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m77622140340",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m77622140340_1.jpg",
+    "titulo": "NARUTO カードゲーム 孤独な復讐者 作-9 BANDAI",
+    "revisado": "2026-12-09",
+    "aplicado": "2026-12-09",
+    "lista": "naruto-card-game-vol-1"
   }
 }
