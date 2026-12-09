@@ -22,6 +22,24 @@ colors:
   other-language-amber: "#d99a3e"
   up-green: "#2ecc71"
   down-coral: "#ff8a7c"
+  want-pink: "#f0719a"
+  foil-violet: "#c084fc"
+  first-edition-yellow: "#fbbf24"
+  warn-amber: "#f5a524"
+  info-blue: "#2563eb"
+  proxy-violet: "#ad8ae6"
+  switch-teal: "#14b8a6"
+  vintage-bronze: "#9f7a42"
+  vintage-ink: "#c7995c"
+  tournament-peach: "#fdba74"
+  tournament-ink: "#431407"
+  on-gold: "#1c1605"
+  line-strong: "#414a58"
+  up-fill: "#1a7f45"
+  warn-fill: "#9a5b06"
+  danger-fill: "#c53a32"
+  proxy-fill: "#7e50c4"
+  shade: "#000000"
   day-bg: "#dce1e8"
   day-panel: "#ffffff"
   day-panel-strong: "#eef1f6"
@@ -35,6 +53,14 @@ colors:
   day-gold-ink: "#7a5000"
   day-accent-neutral: "#1b1f27"
   day-accent-pokemon: "#df2c2c"
+  day-want: "#b8245f"
+  day-foil: "#6f35c4"
+  day-warn: "#8a4b00"
+  day-switch: "#0f766e"
+  day-vintage-ink: "#806336"
+  day-tournament: "#c2410c"
+  day-tournament-bg: "#fed7aa"
+  day-tournament-ink: "#7c2d12"
 typography:
   display:
     fontFamily: "Outfit, Outfit Fallback, ui-sans-serif, system-ui, sans-serif"
@@ -288,12 +314,64 @@ com o jogo e três cores de significado fixo (valor, completo e outro idioma).
   e falha. Os três passam 4,5 nas três superfícies de cada tema e no chip de
   16% da própria cor.
 
+### Cores de sentido
+Uma variável por papel no `:root`, com o par do claro no bloco
+`[data-theme="light"]` (2026-12-09). Antes cada tela escrevia o próprio tom:
+cinco rosas para o "quero", três verdes para o "ok", quatro laranjas para o
+"aviso", e o tema claro herdava o tom do escuro. Tinta suave (chip, fundo de
+botão ligado, borda translúcida) é `color-mix(in srgb, var(--token) N%,
+transparent)`, nunca um `rgba()` copiado.
+- **Rosa do Quero** (want-pink / day-want, `--want`): carta na lista de
+  desejos, em qualquer tela (botão Quero, coração, carta marcada no fichário).
+  5,77 no Painel; no claro 6,08 no branco e 4,62 no Dia.
+- **Violeta do Foil** (foil-violet / day-foil, `--foil`): acabamento com
+  brilho (Foil, Holo, Prism…), no selo da versão e na etiqueta da busca do
+  deck. O Reverse usa `--gold-ink`.
+- **Amarelo da 1ª Edição** (first-edition-yellow, `--first-ed`): no claro
+  fecha no mesmo ocre do `--gold-ink`.
+- **Âmbar do Aviso** (warn-amber / day-warn, `--warn`): atenção que não é
+  erro: preço automático, campo a conferir, rascunho agendado, faixa de
+  backup, carta acima do limite no deck.
+- **Azul da Informação** (info-blue, `--info`): marcador informativo do admin
+  e do editor do blog (deploy, aviso "info"). Fundo com texto branco (5,17);
+  não é cor de texto.
+- **Violeta do Proxy** (proxy-violet, `--proxy`): carta que vai ser jogada com
+  proxy. Não é erro nem posse, é uma terceira coisa. No claro usa o violeta do
+  foil.
+- **Verde-água do Ligado** (switch-teal / day-switch, `--switch-on`): trilho do
+  interruptor ligado e o modo rápido da conta.
+- **Bronze do Vintage** (vintage-bronze, `--vintage`) e **Sépia**
+  (vintage-ink / day-vintage-ink, `--vintage-ink`): o selo de anos e a porta
+  Vintage. O bronze só aparece misturado (fundo e borda); a sépia é a tinta.
+- **Pêssego do Torneio** (tournament-peach, `--torneio`, `--torneio-bg`,
+  `--torneio-ink`): carta de torneio ou de evento. Fundo pêssego com tinta
+  marrom (9,28; no claro 6,92), e o troféu solto na cor do token.
+- **Tinta sobre o ouro** (on-gold, `--on-gold`): texto em cima do `--gold`
+  (10,0 no escuro, 4,96 no claro).
+- **Fio forte** (line-strong, `--line-strong`): a borda de um cartão sob o
+  mouse.
+- **Fundos sólidos** (up-fill, warn-fill, danger-fill, proxy-fill): o mesmo
+  tom nos dois temas, para texto branco por cima (5,0 ou mais). O hover
+  fecha com `color-mix` do próprio token com preto.
+- **Sombra** (shade, `#000000`): preto só existe como sombra, máscara de
+  degradê e escurecimento de capa (`color-mix` com a cor do fichário). Nunca é
+  texto nem fundo de tela, com uma exceção: a tinta preta dos swatches de jogo
+  em Configurações, que segue o `textOnColor` do shared.js.
+
 ### Named Rules
 **A Regra do Par.** Toda cor nova entra com o par do tema claro, e os dois
 são medidos em AA sobre a superfície onde vão aparecer, não só sobre o fundo.
 
 **A Regra da Cor de Ação.** A cor do jogo marca ação e estado. Ela não é fundo
 de seção nem decoração.
+
+**A Regra do Token.** Cor em regra de CSS é `var()` de um token desta página.
+Cor solta só onde a cor é de outra pessoa ou é desenho: as cores dos jogos nos
+swatches e na faixa da home, o vermelho da PSA, as cores de raridade do Magic,
+a prévia do Google no editor do blog, o verso de carta, o anel do avatar e o
+brilho do topo da home. Cada uma está registrada no `.impeccable/config.json`
+com o motivo, e o `tests/cores.test.mjs` reprova quando ela aparece fora do
+seletor em que foi aceita.
 
 ## Typography
 
