@@ -123,6 +123,31 @@
      opaco, puxado pro laranja pra não se confundir com o dourado do 100%. */
   --alt-lang: #d99a3e;
   --on-alt-lang: #2a1a04;
+  /* Cores de sentido (régua de cores, 2026-12-09). Antes cada tela escrevia o
+     seu tom: cinco rosas pro "quero", três verdes pro "ok", quatro laranjas pro
+     "aviso", e o tema claro herdava o tom do escuro (o rosa dava 2,8:1 sobre
+     branco, o laranja do deck 1,6). Agora é um token por papel, com o par do
+     claro no bloco [data-theme="light"]. O DESIGN.md (Colors) diz o papel de
+     cada um. Tinta suave é color-mix do token com transparent. */
+  --want: #f0719a;
+  --foil: #c084fc;
+  --first-ed: #fbbf24;
+  --warn: #f5a524;
+  --info: #2563eb;
+  --proxy: #ad8ae6;
+  --switch-on: #14b8a6;
+  --vintage: #9f7a42;
+  --vintage-ink: #c7995c;
+  --torneio: #fdba74;
+  --torneio-bg: #fdba74;
+  --torneio-ink: #431407;
+  --on-gold: #1c1605;
+  --line-strong: #414a58;
+  /* Fundo sólido com texto claro por cima: o mesmo tom nos dois temas. */
+  --up-fill: #1a7f45;
+  --warn-fill: #9a5b06;
+  --danger-fill: #c53a32;
+  --proxy-fill: #7e50c4;
   /* Passe FLAT total (pedido do Fernando, 2026-09-16): as cápsulas, cards,
      barras e painéis EM FLUXO não têm mais sombra — só borda e fundo. A sombra
      antiga sobrevive em --shadow-pop, SÓ pra quem flutua por cima do conteúdo
@@ -190,6 +215,17 @@
   --gold-ink: #7a5000;
   --alt-lang: #9a5b06;
   --on-alt-lang: #ffffff;
+  /* Par claro das cores de sentido: 4,5:1 ou mais sobre o painel branco. */
+  --want: #b8245f;
+  --foil: #6f35c4;
+  --first-ed: #7a5000;
+  --warn: #8a4b00;
+  --proxy: #6f35c4;
+  --switch-on: #0f766e;
+  --vintage-ink: #806336;
+  --torneio: #c2410c;
+  --torneio-bg: #fed7aa;
+  --torneio-ink: #7c2d12;
   --shadow: none;
   --shadow-pop: 0 16px 40px rgba(20, 28, 40, 0.12);
   --header-bg: rgba(255, 255, 255, 0.9);
@@ -1825,7 +1861,7 @@ input::placeholder {
 /* Estrelas de preferência */
 .coll-stars { display: inline-flex; gap: 1px; }
 .coll-star { border: 0; background: transparent; cursor: pointer; font-size: 15px; line-height: 1; padding: 1px 2px; color: var(--line); min-height: 0; }
-.coll-star.on { color: #f1c40f; }
+.coll-star.on { color: var(--gold); }
 
 /* Modo "trocar capa" */
 .folder-section.is-cover-pick .card-grid { outline: 2px dashed var(--accent); outline-offset: 4px; }
@@ -1903,7 +1939,7 @@ input::placeholder {
    um vermelho por tema (o --danger desde 2026-12-08) e o
    hover um vermelho mais fechado (#c53a32, 5.22 com branco). */
 .folder-del-btn { width: auto; gap: 5px; padding: 0 11px; font-size: 13px; font-weight: 700; color: var(--danger); background: rgba(226, 48, 48, 0.1); }
-.folder-del-btn:hover, [data-theme="light"] .folder-del-btn:hover { background: #c53a32; color: #fff; }
+.folder-del-btn:hover, [data-theme="light"] .folder-del-btn:hover { background: var(--danger-fill); color: #fff; }
 @media (max-width: 560px) {
   .folder-share-btn span, .folder-cover-btn span, .folder-del-btn span { display: none; }
   .folder-share-btn, .folder-cover-btn, .folder-del-btn { width: 30px; padding: 0; }
@@ -2079,8 +2115,8 @@ input::placeholder {
 .sale-price:focus { outline: none; }
 /* Preço automático (do TCGplayer, ainda não revisado) = laranja; ao digitar vira
    preto (cor padrão). Só na grade de Vendas — não vai pro share/foto. */
-.sale-price.is-auto { color: #e8820c; }
-.sale-price-field.is-auto .sale-cur { color: #e8820c; }
+.sale-price.is-auto { color: var(--warn); }
+.sale-price-field.is-auto .sale-cur { color: var(--warn); }
 /* Condição (M/NM/SP…) ao lado do preço. width:auto vence o select{width:100%}
    global, senão o select engole a linha e espreme o campo de preço. */
 .sale-cond {
@@ -2402,7 +2438,7 @@ input::placeholder {
 }
 
 .pokedex-card:hover {
-  border-color: #414a58;
+  border-color: var(--line-strong);
   transform: translateY(-2px);
 }
 
@@ -2448,7 +2484,7 @@ input::placeholder {
 .dex-have-button[aria-pressed="true"] {
   border-color: var(--gold);
   background: var(--gold);
-  color: #1c1605;
+  color: var(--on-gold);
 }
 
 /* Contagem capturados/total nos chips de geração da Pokédex. */
@@ -2471,14 +2507,14 @@ input::placeholder {
 .pdx-cont { display: flex; flex: 1 1 320px; flex-direction: column; gap: 8px; max-width: 560px; }
 .pdx-cont-n { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; margin: 0; font-size: 15px; font-weight: 700; color: var(--muted); }
 .pdx-cont-n strong { font-size: 28px; font-weight: 800; line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; }
-.pdx-pct { margin-left: 4px; padding: 1px 8px; font-size: 13px; font-weight: 800; color: #1c1605; background: var(--gold); }
+.pdx-pct { margin-left: 4px; padding: 1px 8px; font-size: 13px; font-weight: 800; color: var(--on-gold); background: var(--gold); }
 .pdx-barra { display: block; height: 6px; overflow: hidden; background: var(--line); }
 .pdx-barra i { display: block; height: 100%; background: var(--gold); }
 .pdx-barra-g { height: 8px; }
 .pdx-marcar { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
 .pdx-marcar svg { width: 18px; height: 18px; flex: none; }
 .pdx-marcar:hover { border-color: var(--gold); }
-.pdx-marcar[aria-pressed="true"] { border-color: var(--gold); background: var(--gold); color: #1c1605; }
+.pdx-marcar[aria-pressed="true"] { border-color: var(--gold); background: var(--gold); color: var(--on-gold); }
 .pdx-dica { flex-basis: 100%; margin: 0; font-size: 14px; color: var(--muted); }
 
 .pdx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; }
@@ -2499,7 +2535,7 @@ input::placeholder {
 .pdx-nome { width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13px; font-weight: 800; }
 .pdx-cartas { font-size: 12px; font-weight: 700; color: var(--subtle); font-variant-numeric: tabular-nums; }
 .pdx-cartas.is-minhas { color: var(--money); }
-.pdx-check { position: absolute; top: 6px; right: 6px; display: none; align-items: center; justify-content: center; width: 20px; height: 20px; background: var(--gold); color: #1c1605; }
+.pdx-check { position: absolute; top: 6px; right: 6px; display: none; align-items: center; justify-content: center; width: 20px; height: 20px; background: var(--gold); color: var(--on-gold); }
 .pdx-check svg { width: 13px; height: 13px; }
 .pdx-cel.is-tenho { border-color: var(--gold); }
 .pdx-cel.is-tenho .pdx-check { display: inline-flex; }
@@ -2993,7 +3029,7 @@ input::placeholder {
 .set-card:hover,
 .card:hover,
 .group-card:hover {
-  border-color: #414a58;
+  border-color: var(--line-strong);
 }
 
 .set-card:hover {
@@ -3246,7 +3282,7 @@ input::placeholder {
 .set-bonus svg { flex: none; }
 .set-bonus.has { color: var(--text); border-color: var(--gold); }
 .set-bonus.has svg { color: var(--gold-ink); }
-.set-bonus.complete { color: #1b1405; background: var(--gold); border-color: var(--gold); }
+.set-bonus.complete { color: var(--on-gold); background: var(--gold); border-color: var(--gold); }
 .set-bonus.complete svg { color: currentColor; }
 .set-bonus.complete svg path { fill: currentColor; }
 .set-release { padding: 2px 7px; font-size: 11px; }
@@ -3781,8 +3817,8 @@ html[data-detail="set"]:not([data-set-pronto]):not([data-carta]) body:not(.carta
 }
 
 .favorite-button[aria-pressed="true"] {
-  border-color: #e0506a;
-  color: #f08aa0;
+  border-color: var(--want);
+  color: var(--want);
 }
 
 .forms-toggle {
@@ -4206,8 +4242,7 @@ html[data-detail="set"]:not([data-set-pronto]):not([data-carta]) body:not(.carta
   font-size: 13px; font-weight: 700; line-height: inherit; background: transparent;
 }
 .cs-chips > .cap-rar { background: var(--rar-bg); color: var(--rar-fg); }
-.cs-chips > .cap-torneio { display: inline-flex; gap: 6px; background: #fdba74; color: #431407; }
-[data-theme="light"] .cs-chips > .cap-torneio { background: #fed7aa; color: #7c2d12; }
+.cs-chips > .cap-torneio { display: inline-flex; gap: 6px; background: var(--torneio-bg); color: var(--torneio-ink); }
 .cs-chips > .cap-torneio > svg { width: 14px; height: 14px; }
 
 /* O VALOR em destaque (o mesmo cardValue do tile), com a variação e a fonte. */
@@ -5068,11 +5103,10 @@ html[data-carta] main > :not(#cardPreviewModal):not(.cs-more):not(.cs-esqueleto)
    última medição e levou junto o fundo da cápsula — o #ba8b4e caiu pra ~4.2
    e o axe voltou a reprovar os 11 selos do HUB. Este dá ~5.0. */
 .game-badge.vintage {
-  background: rgba(159, 122, 66, 0.18);
-  color: #c7995c;
-  border: 1px solid rgba(159, 122, 66, 0.3);
+  background: color-mix(in srgb, var(--vintage) 18%, transparent);
+  color: var(--vintage-ink);
+  border: 1px solid color-mix(in srgb, var(--vintage) 30%, transparent);
 }
-[data-theme="light"] .game-badge.vintage { color: #806336; }
 
 /* Página HUB: grade de jogos (estilo Collectr) — escolha um jogo pra ver os sets.
    LARGURA CHEIA desde 2026-09-28, como Explorar, Decks e Sets: a grade morava
@@ -5218,7 +5252,7 @@ a.hub-tile:active::after { opacity: 1; }
     height: min(100cqw / var(--r), 100cqh, var(--k) * pow(var(--r), -0.6));
   }
 }
-.hub-logo-text { font-size: 20px; font-weight: 800; color: #4b4b4b; text-align: center; }
+.hub-logo-text { font-size: 20px; font-weight: 800; color: #1b1f27; text-align: center; }
 /* "Mais jogos em breve": era um tile tracejado sozinho na última fileira (o
    13º item de uma grade de 4), um retângulo vazio de 162px pra dizer uma
    frase. Virou nota discreta embaixo da grade — o recado fica, o buraco sai. */
@@ -5313,14 +5347,13 @@ a.hub-tile:active::after { opacity: 1; }
    Declarada DUAS vezes, uma por prefixo, e não num seletor só: o split-css
    reparte as regras por prefixo de classe, e cada página carrega a folha
    dela (a porta é da folha do hub; a página, da folha vintage). */
-.hub-porta { --sepia: #c7995c; }
+.hub-porta { --sepia: var(--vintage-ink); }
 /* Na porta do hub o sépia do claro fecha um tom (#6b5229, 2026-12-08): a
    porta é um véu sépia POR CIMA do fundo da página (#d6d7d7 no total), e o
    #806336 dava 3.9:1 ali. Este dá 5.1. A página Vintage segue no #806336,
    que é medido sobre os painéis dela. */
 [data-theme="light"] .hub-porta { --sepia: #6b5229; }
-.vt-pagina { --sepia: #c7995c; }
-[data-theme="light"] .vt-pagina { --sepia: #806336; }
+.vt-pagina { --sepia: var(--vintage-ink); }
 
 /* Porta do Vintage no pé do hub: um cartão no lugar dos 16 tiles. Mesma
    divisória e mesmo respiro que a seção tinha (a categoria continua separada
@@ -5332,9 +5365,9 @@ a.hub-tile:active::after { opacity: 1; }
   gap: 12px 24px;
   margin-top: 40px;
   padding: 22px 24px;
-  border: 1px solid rgba(159, 122, 66, 0.3);
+  border: 1px solid color-mix(in srgb, var(--vintage) 30%, transparent);
   border-radius: 14px;
-  background: rgba(159, 122, 66, 0.1);
+  background: color-mix(in srgb, var(--vintage) 10%, transparent);
   color: var(--text);
   text-decoration: none;
 }
@@ -6539,7 +6572,7 @@ html[data-login-app="ios"] .login-sep { display: none; }
   position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%;
   background: #fff; transition: transform .15s;
 }
-.setting-switch[aria-checked="true"] { background: #14b8a6; } /* teal ligado */
+.setting-switch[aria-checked="true"] { background: var(--switch-on); }
 .setting-switch[aria-checked="true"] .setting-switch-knob { transform: translateX(18px); }
 .setting-switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 /* Toque com 44 px de altura sem engordar a linha (o trilho segue com 26): um
@@ -6570,7 +6603,7 @@ html[data-login-app="ios"] .login-sep { display: none; }
 .setting-field-status { font-size: 12px; font-weight: 700; min-height: 1em; }
 .setting-field-status.is-good { color: #1a9c54; }
 .setting-field-status.is-bad { color: var(--danger); }
-.setting-field-status.is-warn { color: #c98a00; }
+.setting-field-status.is-warn { color: var(--warn); }
 .setting-url { display: flex; gap: 8px; align-items: stretch; }
 .setting-url .setting-input { flex: 1; min-width: 0; }
 .setting-copy {
@@ -6818,14 +6851,8 @@ a.setting-open {
 /* Admin 2.1: selos de status, botões de linha e os formulários do painel
    (custo de campanha, link de loja). */
 .adm-ok, .adm-bad { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; }
-.adm-ok { background: color-mix(in srgb, #16a34a 18%, transparent); color: #15803d; }
-.adm-bad { background: color-mix(in srgb, #dc2626 18%, transparent); color: #b91c1c; }
-:root[data-theme="dark"] .adm-ok { color: #4ade80; }
-:root[data-theme="dark"] .adm-bad { color: #f87171; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .adm-ok { color: #4ade80; }
-  :root:not([data-theme="light"]) .adm-bad { color: #f87171; }
-}
+.adm-ok { background: color-mix(in srgb, var(--up) 18%, transparent); color: var(--up); }
+.adm-bad { background: color-mix(in srgb, var(--down) 18%, transparent); color: var(--down); }
 .adm-mini { min-height: 32px; padding: 0 12px; font-size: 13px; }
 /* Qualidade v2 (2026-10-03): a chave Todos | Celular | Desktop usa o mesmo
    controle colado do período; a classe do erro é uma pílula — vermelha no que
@@ -6889,7 +6916,7 @@ a.setting-open {
 }
 /* "Agora": a linha fina de hoje/7/30 dias em cima dos cartões. */
 .adm-agora { margin: 0; font-size: 13px; color: var(--muted); }
-.adm-agora span { display: inline-block; margin-right: 6px; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; background: color-mix(in srgb, #16a34a 16%, transparent); color: var(--text); }
+.adm-agora span { display: inline-block; margin-right: 6px; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; background: color-mix(in srgb, var(--up) 16%, transparent); color: var(--text); }
 .adm-agora b { color: var(--text); font-variant-numeric: tabular-nums; }
 /* Cartão com régua: número, selo da variação, o "antes" e a forma da série. */
 .adm-kpis { grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); }
@@ -6911,15 +6938,9 @@ a.setting-open {
 .adm-stat-txt .admin-stat-val { font-size: 20px; white-space: normal; line-height: 1.2; }
 .adm-spark-ant { fill: none; stroke: var(--subtle); stroke-width: 1.2; stroke-dasharray: 3 3; opacity: 0.8; }
 .adm-delta { display: inline-flex; align-items: center; gap: 2px; padding: 1px 7px; border-radius: 999px; font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.adm-delta-bom { background: color-mix(in srgb, #16a34a 16%, transparent); color: #15803d; }
-.adm-delta-ruim { background: color-mix(in srgb, #dc2626 16%, transparent); color: #b91c1c; }
+.adm-delta-bom { background: color-mix(in srgb, var(--up) 16%, transparent); color: var(--up); }
+.adm-delta-ruim { background: color-mix(in srgb, var(--down) 16%, transparent); color: var(--down); }
 .adm-delta-igual, .adm-delta-novo { background: color-mix(in srgb, var(--subtle) 16%, transparent); color: var(--muted); }
-:root[data-theme="dark"] .adm-delta-bom { color: #4ade80; }
-:root[data-theme="dark"] .adm-delta-ruim { color: #f87171; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .adm-delta-bom { color: #4ade80; }
-  :root:not([data-theme="light"]) .adm-delta-ruim { color: #f87171; }
-}
 /* Cabeçalho de seção com controle à direita (métrica, Número | %). */
 .adm-sec-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 16px; margin-bottom: 14px; }
 .adm-sec-head h2 { margin: 0; }
@@ -6941,8 +6962,8 @@ a.setting-open {
 .adm-st-marco line { stroke: var(--gold); stroke-width: 1.5; stroke-dasharray: 4 3; }
 .adm-st-marco circle { fill: var(--gold); }
 .adm-st-marco text { fill: #101218; font-size: 11px; font-weight: 800; }
-.adm-st-marco[data-tipo="deploy"] line { stroke: #2563eb; }
-.adm-st-marco[data-tipo="deploy"] circle { fill: #2563eb; }
+.adm-st-marco[data-tipo="deploy"] line { stroke: var(--info); }
+.adm-st-marco[data-tipo="deploy"] circle { fill: var(--info); }
 .adm-st-marco[data-tipo="problema"] line { stroke: #dc2626; }
 .adm-st-marco[data-tipo="problema"] circle { fill: #dc2626; }
 .adm-st-marco[data-tipo="deploy"] text, .adm-st-marco[data-tipo="problema"] text { fill: #fff; }
@@ -6951,7 +6972,7 @@ a.setting-open {
 .adm-marcos { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); }
 .adm-marcos li { display: inline-flex; align-items: center; gap: 6px; }
 .adm-marcos b { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--gold); color: #101218; font-size: 11px; }
-.adm-marcos li[data-tipo="deploy"] b { background: #2563eb; color: #fff; }
+.adm-marcos li[data-tipo="deploy"] b { background: var(--info); color: #fff; }
 .adm-marcos li[data-tipo="problema"] b { background: #dc2626; color: #fff; }
 .adm-marcos span { font-variant-numeric: tabular-nums; color: var(--subtle); }
 /* O que mudou: duas colunas (subiu | caiu), uma linha por movimento. */
@@ -6959,7 +6980,7 @@ a.setting-open {
 .adm-movs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .adm-mov { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto auto; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background: var(--panel-strong); font-size: 14px; }
 .adm-mov-ico { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; }
-.adm-mov-sobe .adm-mov-ico { background: color-mix(in srgb, #16a34a 18%, transparent); color: #16a34a; }
+.adm-mov-sobe .adm-mov-ico { background: color-mix(in srgb, var(--up) 18%, transparent); color: var(--up); }
 .adm-mov-desce .adm-mov-ico { background: color-mix(in srgb, #dc2626 18%, transparent); color: #dc2626; }
 .adm-mov-txt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .adm-mov-txt small, .adm-mov-num small { color: var(--subtle); font-size: 11px; }
@@ -7053,7 +7074,7 @@ a.setting-open {
 .adm-mapa-grade { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(250px, 1fr); gap: 20px 28px; align-items: center; }
 .adm-mapa-lista { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .adm-hbars-pais li { grid-template-columns: minmax(110px, 1.3fr) minmax(40px, 1fr) auto; }
-.adm-hbars-pais .adm-hbar-fill { background: var(--adm-geo, #1d4ed8); }
+.adm-hbars-pais .adm-hbar-fill { background: var(--adm-geo, var(--info)); }
 .adm-mapa-lista { --adm-geo: #1d4ed8; }
 :root[data-theme="dark"] .adm-mapa-lista { --adm-geo: #93c5fd; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .adm-mapa-lista { --adm-geo: #93c5fd; } }
@@ -7109,6 +7130,7 @@ a.setting-open {
   --text: #101218; --muted: #4a5261; --subtle: #6b7383; --line: #e3e6eb;
   --panel: #fff; --panel-strong: #eceef2; --accent: #dc2626;
   --kit-vermelho: #dc2626; --kit-escuro: #101218; --kit-fundo: #f5f6f8;
+  --up: #0a6633; --down: #a51d1d;
   width: 210mm; margin: 0 auto; color: var(--text); line-height: 1.35;
   -webkit-print-color-adjust: exact; print-color-adjust: exact;
 }
@@ -7170,8 +7192,8 @@ a.setting-open {
 .adm-kit-num span { margin-top: 2px; font-size: 12px; font-weight: 700; }
 .adm-kit-num small { font-size: 11px; line-height: 1.35; color: var(--subtle); }
 .adm-kit-sobe, .adm-kit-desce { font-style: normal; font-weight: 800; }
-.adm-kit-sobe { color: #15803d; }
-.adm-kit-desce { color: #b91c1c; }
+.adm-kit-sobe { color: var(--up); }
+.adm-kit-desce { color: var(--down); }
 .adm-kit-grade2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .adm-kit-grade3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .adm-kit-card { min-width: 0; padding: 14px 16px; border: 1px solid var(--line); }
@@ -7501,7 +7523,7 @@ html[data-collector-mode] .stat-grand .collector-badge {
 }
 
 a.progress-row:hover {
-  border-color: #414a58;
+  border-color: var(--line-strong);
   transform: translateY(-2px);
 }
 
@@ -7679,7 +7701,7 @@ a.progress-row:hover {
   font-variant-numeric: tabular-nums;
   pointer-events: none;
 }
-.xpl-rank.is-top { background: var(--gold); color: #1a1405; }
+.xpl-rank.is-top { background: var(--gold); color: var(--on-gold); }
 
 /* Placeholder: caixa CINZA no formato da carta enquanto a imagem carrega (ou se
    ela falhar). A imagem aparece por cima com um fade — nada de fundo de carta nem
@@ -7804,9 +7826,8 @@ a.progress-row:hover {
 .cap-torneio {
   display: flex; align-items: center; gap: 3px;
   flex-shrink: 4; min-width: 26px;
-  background: #fdba74; color: #431407; box-shadow: none; font-weight: 700;
+  background: var(--torneio-bg); color: var(--torneio-ink); box-shadow: none; font-weight: 700;
 }
-[data-theme="light"] .cap-torneio { background: #fed7aa; color: #7c2d12; }
 .cap-torneio > svg { flex: none; width: 12px; height: 12px; }
 .cap-torneio > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 /* Só o troféu, sem a palavra, onde ela viraria "T…": ficha estreita (o
@@ -7818,8 +7839,7 @@ a.progress-row:hover {
    sobrescreve regras de lá, e com a mesma especificidade vence quem vem
    depois.) */
 /* O troféu na coluna de raridade da linha compacta. */
-.cap-trofeu { display: inline-flex; vertical-align: -1px; margin-right: 4px; color: #fdba74; }
-[data-theme="light"] .cap-trofeu { color: #c2410c; }
+.cap-trofeu { display: inline-flex; vertical-align: -1px; margin-right: 4px; color: var(--torneio); }
 
 /* Tipo (a versão: Normal, Foil, Holofoil, Reverse, 1st Edition…). É o último
    a encolher (só quando nem a raridade nem o torneio têm mais o que ceder:
@@ -7840,11 +7860,9 @@ a.progress-row:hover {
 /* .is-brilho (2026-11-24): acabamento com brilho que não é uma dessas três
    versões — a Prism/Laser/Gold do Carddass, Diamond/Rainbow/Cold Foil —, na
    mesma cor das foil (capsula.js, classeDaVersao). */
-.cap-tipo.variant-foil, .cap-tipo.variant-holo, .cap-tipo.variant-holofoil, .cap-tipo.is-brilho { color: #c084fc; box-shadow: inset 0 0 0 1px rgba(192, 132, 252, .5); }
-.cap-tipo.variant-reverse { color: #f0b84b; box-shadow: inset 0 0 0 1px rgba(240, 184, 75, .5); }
-.cap-tipo.variant-1st-edition { color: #fbbf24; box-shadow: inset 0 0 0 1px rgba(251, 191, 36, .5); }
-[data-theme="light"] .cap-tipo.variant-foil, [data-theme="light"] .cap-tipo.variant-holo, [data-theme="light"] .cap-tipo.variant-holofoil, [data-theme="light"] .cap-tipo.is-brilho { color: #7a3fd0; box-shadow: inset 0 0 0 1px rgba(122, 63, 208, .45); }
-[data-theme="light"] .cap-tipo.variant-reverse, [data-theme="light"] .cap-tipo.variant-1st-edition { color: #8a5a00; box-shadow: inset 0 0 0 1px rgba(138, 90, 0, .45); }
+.cap-tipo.variant-foil, .cap-tipo.variant-holo, .cap-tipo.variant-holofoil, .cap-tipo.is-brilho { color: var(--foil); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--foil) 50%, transparent); }
+.cap-tipo.variant-reverse { color: var(--gold-ink); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold-ink) 50%, transparent); }
+.cap-tipo.variant-1st-edition { color: var(--first-ed); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--first-ed) 50%, transparent); }
 /* Extras: o que saiu do nome e diz QUAL impressão é ("Alternate Art",
    "Manga", "Box Topper", "Winner"). Ocupam o que sobrar da linha e só
    aparecem INTEIRAS: a que não cabe desce pra uma segunda linha, escondida,
@@ -8001,25 +8019,22 @@ a.cap-set:hover { color: var(--text); text-decoration: underline; }
 
 .variant-holo,
 .variant-holofoil {
-  color: #c084fc;
+  color: var(--foil);
 }
 
 .variant-reverse {
-  color: #f0b84b;
+  color: var(--gold-ink);
 }
 
 .variant-1st-edition {
-  color: #fbbf24;
+  color: var(--first-ed);
 }
 
 .variant-unlimited {
   color: var(--muted);
 }
-/* Par do tema claro (2026-12-08): os tons acima são do escuro e davam 1.8
-   (Reverse) e 1.7 (1ª edição) sobre branco. Os mesmos do .cap-tipo claro,
-   um tom mais fechados pra passar também no fundo da página (4.5+). */
-[data-theme="light"] .variant-holo, [data-theme="light"] .variant-holofoil { color: #6f35c4; }
-[data-theme="light"] .variant-reverse, [data-theme="light"] .variant-1st-edition { color: #7a5000; }
+/* O par do tema claro (2026-12-08: os tons do escuro davam 1.8 e 1.7 sobre
+   branco) mora nos tokens --foil, --gold-ink e --first-ed desde 2026-12-09. */
 
 /* Ações da carta (querer / coleção) sozinhas na própria linha, à direita. */
 .tile-actions {
@@ -8402,11 +8417,11 @@ a.blog-versao:hover { border-color: var(--accent); color: var(--accent-ink); }
 .blog-table tr:last-child td { border-bottom: 0; }
 .blog-callout { padding: 14px 18px; border: 1px solid var(--line); border-left: 4px solid var(--co, var(--accent)); background: var(--panel); font-size: 17px; line-height: 1.6; }
 .blog-callout > * { margin: 0 0 0.6em; }
-.blog-callout--tip { --co: #16a34a; }
-.blog-callout--info { --co: #2563eb; }
-.blog-callout--warn { --co: #d97706; }
+.blog-callout--tip { --co: var(--up); }
+.blog-callout--info { --co: var(--info); }
+.blog-callout--warn { --co: var(--warn); }
 .blog-callout-title { font-weight: 800; }
-.blog-warn { padding: 8px 12px; border: 1px dashed #d97706; color: #b45309; font-size: 14px; line-height: 1.4; }
+.blog-warn { padding: 8px 12px; border: 1px dashed var(--warn); color: var(--warn); font-size: 14px; line-height: 1.4; }
 
 /* Carta embutida: destaque (imagem ao lado das informações; empilha em coluna
    estreita) e grade. O preço e os botões Tenho/Quero chegam depois, pelo
@@ -8570,13 +8585,13 @@ select.bed-input { padding: 0 10px; }
 .bed-row-slug { color: var(--subtle); font-size: 13px; }
 .bed-row-tags { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
 .bed-row-date { display: grid; gap: 2px; color: var(--muted); font-size: 13px; text-align: right; white-space: nowrap; }
-.bed-row-local { color: #d97706; font-size: 12px; font-weight: 700; }
+.bed-row-local { color: var(--warn); font-size: 12px; font-weight: 700; }
 .bed-pill {
   display: inline-flex; align-items: center; min-height: 24px; padding: 0 9px;
   border: 1px solid var(--line); color: var(--muted); font-size: 12px; font-weight: 800; white-space: nowrap;
 }
-.bed-pill--agendado { border-color: #d97706; color: #d97706; }
-.bed-pill--publicado { border-color: #16a34a; background: rgba(22, 163, 74, 0.1); color: #16a34a; }
+.bed-pill--agendado { border-color: var(--warn); color: var(--warn); }
+.bed-pill--publicado { border-color: var(--up); background: color-mix(in srgb, var(--up) 10%, transparent); color: var(--up); }
 
 /* Tela de escrever. */
 /* minmax(0, 1fr) pelo mesmo motivo do .blog-layout: a barra de ferramentas
@@ -8619,8 +8634,8 @@ select.bed-input { padding: 0 10px; }
   padding: 10px 14px; border: 1px solid var(--line); border-left-width: 4px; background: var(--panel); font-size: 14px;
 }
 .bed-aviso[hidden] { display: none; }
-.bed-aviso--info { border-left-color: #2563eb; }
-.bed-aviso--ok { border-left-color: #16a34a; }
+.bed-aviso--info { border-left-color: var(--info); }
+.bed-aviso--ok { border-left-color: var(--up); }
 .bed-aviso--erro { border-left-color: var(--accent); }
 .bed-aviso-btns { display: flex; flex-wrap: wrap; gap: 8px; }
 .bed-aviso .lst-mini { display: inline-flex; align-items: center; min-height: 38px; text-decoration: none; }
@@ -9007,7 +9022,7 @@ main.acc-pagina { width: min(640px, var(--content-w)); }
 .acc-sync::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--subtle); }
 .acc-sync.is-ok::before { background: #2ecc71; }
 .acc-id .acc-sync.is-falha { color: var(--danger); }
-.acc-sync.is-falha::before { background: #e8553c; }
+.acc-sync.is-falha::before { background: var(--danger); }
 .acc-cartao-botoes { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
 .acc-botao {
   display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 12px;
@@ -9035,8 +9050,8 @@ main.acc-pagina { width: min(640px, var(--content-w)); }
 .acc-rapido svg { flex: none; width: 20px; height: 20px; margin-bottom: auto; color: var(--muted); }
 .acc-rapido-v { max-width: 100%; font-size: 15px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .acc-rapido-r { font-size: 12px; font-weight: 600; color: var(--muted); }
-.acc-rapido[aria-pressed="true"] { border-color: #14b8a6; background: rgba(20, 184, 166, .12); }
-.acc-rapido[aria-pressed="true"] svg { color: #14b8a6; }
+.acc-rapido[aria-pressed="true"] { border-color: var(--switch-on); background: color-mix(in srgb, var(--switch-on) 12%, transparent); }
+.acc-rapido[aria-pressed="true"] svg { color: var(--switch-on); }
 /* Moeda e idioma: o <select> nativo cobre o quadrado, invisível — o toque
    abre a roleta do sistema. */
 .acc-select { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
@@ -9074,10 +9089,10 @@ main.acc-pagina { width: min(640px, var(--content-w)); }
 .acc-apoio small { font-size: 13px; line-height: 1.35; color: var(--muted); }
 html[data-iab="app"] .acc-apoio { display: none; }
 .acc-sair {
-  width: 100%; min-height: 48px; margin: 0 0 10px; border: 1px solid rgba(232, 85, 60, .45); border-radius: 0;
+  width: 100%; min-height: 48px; margin: 0 0 10px; border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent); border-radius: 0;
   background: transparent; color: var(--danger); font-size: 15px; font-weight: 800;
 }
-.acc-sair:hover { background: rgba(232, 85, 60, .1); }
+.acc-sair:hover { background: color-mix(in srgb, var(--danger) 10%, transparent); }
 /* Rodapé: Resolução de problemas, Privacidade e Termos, em texto. */
 .acc-legal { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 14px; margin: 0 0 8px; }
 .acc-legal a, .acc-legal button {
@@ -9911,12 +9926,12 @@ html:not([lang^="en"]) .sx-sobre[data-idioma="en"] { visibility: hidden; }
 .sale-sold-btn {
   width: 100%; margin-top: 6px; min-height: 34px; padding: 0 10px;
   border: 1px solid transparent; cursor: pointer;
-  background: #1a7f45; color: #fff; font-weight: 800; font-size: 13px; letter-spacing: .04em;
+  background: var(--up-fill); color: #fff; font-weight: 800; font-size: 13px; letter-spacing: .04em;
 }
 /* Verde mais fechado que o #1f9d55 de antes (3.49 com o branco; este dá
    5.04), e o hover ESCURECE (#166534, 7.13) em vez de clarear pro #23b263,
    que caía a 2.9 — lint do hallmark, 2026-12-07. */
-.sale-sold-btn:hover { background: #166534; }
+.sale-sold-btn:hover { background: color-mix(in srgb, var(--up-fill) 80%, #000); }
 /* Popup de confirmação (reusa o shell do picker). */
 .sold-confirm-panel { max-width: 420px; }
 .sold-confirm-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
@@ -10223,8 +10238,8 @@ html[data-i18n-espera] [data-i18n-placeholder]::placeholder { color: transparent
 .backup-banner {
   display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap;
   padding: 8px 16px; font-size: 13px;
-  background: color-mix(in srgb, #f5a524 12%, var(--panel));
-  border-bottom: 1px solid color-mix(in srgb, #f5a524 35%, transparent);
+  background: color-mix(in srgb, var(--warn) 12%, var(--panel));
+  border-bottom: 1px solid color-mix(in srgb, var(--warn) 35%, transparent);
   color: var(--text);
 }
 .backup-banner-text { font-weight: 700; }
@@ -10417,7 +10432,7 @@ html[data-i18n-espera] [data-i18n-placeholder]::placeholder { color: transparent
 /* Graded (PSA): mesma estrutura da cotação, com tom neutro pra diferenciar do
    preço raw, e seta de tendência colorida. */
 .graded-trend.up { color: #15a06f; }
-.graded-trend.down { color: #d4574e; }
+.graded-trend.down { color: var(--down); }
 
 .market-source {
   margin: 12px 0 0;
@@ -10704,7 +10719,7 @@ button.pf-alloc-row:hover .pf-alloc-name, a.pf-alloc-row:hover .pf-alloc-name { 
 .pf-row-end small { font-size: 12px; font-weight: 700; color: var(--subtle); white-space: nowrap; }
 .pf-tags { display: flex; flex-wrap: wrap; gap: 4px; }
 .pf-tag { padding: 1px 6px; background: var(--panel-strong); font-size: 11px; font-weight: 700; color: var(--muted); }
-.pf-tag-grade { background: color-mix(in srgb, #e8c46a 22%, transparent); color: var(--text); }
+.pf-tag-grade { background: color-mix(in srgb, var(--gold) 22%, transparent); color: var(--text); }
 /* Mais valiosas em DUAS colunas no desktop largo: 10 linhas viram 5 por
    coluna, e a seção fica da altura das outras em vez de uma tripa. */
 @media (min-width: 1100px) {
@@ -10742,8 +10757,7 @@ button.pf-alloc-row:hover .pf-alloc-name, a.pf-alloc-row:hover .pf-alloc-name { 
 .pf-list-row { min-height: 52px; }
 .pf-list-dot { flex: none; width: 10px; height: 10px; }
 .pf-list-floor { color: var(--subtle); font-weight: 700; cursor: help; }
-.pf-list-gap { color: #96700f !important; }
-[data-theme="dark"] .pf-list-gap { color: #e8c46a !important; }
+.pf-list-gap { color: var(--gold-ink) !important; }
 
 /* Selados e itens manuais: linhas com editar/remover e o botão no rodapé. */
 .pf-mi-row { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 0; border-top: 1px solid var(--line); }
@@ -10822,19 +10836,19 @@ button.pf-alloc-row:hover .pf-alloc-name, a.pf-alloc-row:hover .pf-alloc-name { 
 }
 
 .tile-want:hover:not(:disabled) {
-  border-color: #f0719a;
-  color: #f0719a;
+  border-color: var(--want);
+  color: var(--want);
 }
 
 .tile-want.active {
-  border-color: #f0719a;
-  background: rgba(240, 113, 154, 0.14);
-  color: #f0719a;
+  border-color: var(--want);
+  background: color-mix(in srgb, var(--want) 14%, transparent);
+  color: var(--want);
 }
 
 .card-tile.wanted {
-  border-color: rgba(240, 113, 154, 0.5);
-  box-shadow: 0 0 0 1px rgba(240, 113, 154, 0.22);
+  border-color: color-mix(in srgb, var(--want) 50%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--want) 22%, transparent);
 }
 
 .card-tile.owned.wanted {
@@ -11286,7 +11300,7 @@ html:not([data-cardlang="all"]) #setRegionChips {
 .binder-card-act svg { width: 16px; height: 16px; }
 /* Toque: 44px de alvo, como o resto do site no celular. */
 @media (pointer: coarse) { .binder-card-act { width: 44px; height: 44px; min-height: 44px; } }
-.binder-card-act.danger { color: #e7796f; }
+.binder-card-act.danger { color: var(--danger); }
 .binder-card-body { padding: 10px 12px 12px; }
 .binder-card-titlerow { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
 .binder-card-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; font-weight: 800; color: var(--text); text-decoration: none; }
@@ -12371,7 +12385,7 @@ html[data-detail="set"] .page-head-bar.page-head-stack,
 .binder-sheet-btn span { min-width: 0; text-align: left; overflow-wrap: anywhere; }
 .binder-sheet-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 .binder-sheet-own.is-on { border-color: var(--accent); color: var(--accent-ink); background: var(--accent-soft); }
-.binder-sheet-want.is-on { border-color: #e2445c; color: #e2445c; }
+.binder-sheet-want.is-on { border-color: var(--want); color: var(--want); }
 .binder-slot {
   position: relative;
   /* Proporção da carta (63×88mm), a mesma do bolso do fichário das grades. */
@@ -12887,7 +12901,7 @@ html[data-detail="set"] .page-head-bar.page-head-stack,
   opacity: 1;
 }
 .binder-slot-want.wanted {
-  color: #ff5d73;
+  color: var(--want);
 }
 
 /* ==========================================================================
@@ -13260,7 +13274,7 @@ select,
    de 18.7px), então precisa de 4.5:1 sobre o fundo do .secondary. O #d8443c do
    título dava 2.9 no escuro e 3.85 no claro. Um tom por tema; o h2 acima segue
    no vermelho da seção porque texto grande só pede 3:1. */
-.setting-danger-btn { color: var(--danger); border-color: rgba(216, 68, 60, 0.5); }
+.setting-danger-btn { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 50%, transparent); }
 /* O rótulo quebrava em três linhas COLADAS na borda (padding vertical 0 do
    .secondary, 2026-12-08): agora fica numa linha só, e no celular o botão desce
    pra baixo do texto em vez de espremer a descrição. */
@@ -13269,7 +13283,7 @@ select,
   .settings-danger .setting-row { flex-direction: column; align-items: flex-start; }
   .setting-danger-btn { min-height: 44px; }
 }
-.setting-danger-btn:hover { background: rgba(216, 68, 60, 0.12); border-color: var(--danger); color: var(--danger); }
+.setting-danger-btn:hover { background: color-mix(in srgb, var(--danger) 12%, transparent); border-color: var(--danger); color: var(--danger); }
 
 /* ============================================================================
    LANDING (index.html) — home nova (proposta de 2026-10-06). A anterior era
@@ -13485,10 +13499,10 @@ select,
    com o contorno de 1px (sem ele, a cápsula transparente some no fundo) e,
    por ser botão, não sobe nem ganha o anel: o hover só acende o fundo. */
 .lp-logos .lp-logo-mais a {
-  gap: 6px; background: transparent; border: 1px solid var(--line-strong, var(--line));
+  gap: 6px; background: transparent; border: 1px solid var(--line);
   color: var(--text); font-weight: 700; font-size: 16px; text-decoration: none;
 }
-.lp-logos .lp-logo-mais a:hover, .lp-logos .lp-logo-mais a:focus-visible, .lp-logos .lp-logo-mais a:active { background: var(--surface-2, rgba(127, 127, 127, 0.12)); box-shadow: none; transform: none; }
+.lp-logos .lp-logo-mais a:hover, .lp-logos .lp-logo-mais a:focus-visible, .lp-logos .lp-logo-mais a:active { background: color-mix(in srgb, var(--text) 8%, transparent); box-shadow: none; transform: none; }
 .lp-logo-mais svg { flex: none; width: 18px; height: 18px; }
 /* No Vintage a cápsula é 1/5 da largura: rótulo e seta um ponto menores e
    menos calha. Com os 16px e os 18px de calha dos modernos, o "Ver outros"
@@ -13607,7 +13621,7 @@ select,
 /* Cápsula COM legenda ("todos os jogos", só a LigaMagic): o logo se centra na
    faixa acima dela em vez de encolher. Sem :has, volta a sobrepor. */
 .lp-shop-box.has-logo:has(.lp-shop-note) .lp-shop-logo { bottom: 18px; }
-.lp-shop-text { font-size: 16px; font-weight: 800; color: #4b4b4b; text-align: center; }
+.lp-shop-text { font-size: 16px; font-weight: 800; color: #1b1f27; text-align: center; }
 /* #6b7280 e não #8a90a0: o cinza antigo dava 3.2:1 sobre o branco (AA pede
    4.5 em texto de 11px). */
 .lp-shop-note { font-size: 11px; color: #6b7280; }
@@ -13863,28 +13877,31 @@ select,
 .deck-hit-tag.rar-mythic { color: #d2691e; border-color: color-mix(in srgb, #d2691e 45%, var(--line)); }
 .deck-hit-tag.rar-rare { color: #b08d3a; border-color: color-mix(in srgb, #b08d3a 45%, var(--line)); }
 .deck-hit-tag.is-treat { color: var(--accent-ink); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
-.deck-hit-tag.is-promo { color: #9b6dd6; border-color: color-mix(in srgb, #9b6dd6 45%, var(--line)); }
-.deck-hit-tag.is-foil { color: #35d0c0; border-color: color-mix(in srgb, #35d0c0 45%, var(--line)); }
+/* Promo sem matiz próprio (2026-12-09): o roxo dele era quase o mesmo do Foil,
+   que agora usa o --foil do resto do site, e as duas etiquetas saem juntas na
+   mesma linha. Fica neutra, um degrau mais forte que a etiqueta comum. */
+.deck-hit-tag.is-promo { color: var(--text); border-color: var(--line-strong); }
+.deck-hit-tag.is-foil { color: var(--foil); border-color: color-mix(in srgb, var(--foil) 45%, var(--line)); }
 
 /* PROXY: a pessoa marca a carta que vai jogar com proxy, monta o deck inteiro e
    vê o que realmente falta comprar. Roxo (não é erro nem posse — é uma terceira
    coisa), e a linha inteira fica esmaecida pro olho separar na lista. */
 .deck-proxy { font-weight: 800; letter-spacing: 0.02em; }
-.deck-proxy.on { color: #9b6dd6; border-color: #9b6dd6; background: color-mix(in srgb, #9b6dd6 14%, transparent); }
-.deck-own.proxy { color: #9b6dd6; }
+.deck-proxy.on { color: var(--proxy); border-color: var(--proxy); background: color-mix(in srgb, var(--proxy) 14%, transparent); }
+.deck-own.proxy { color: var(--proxy); }
 .deck-row.is-proxy { opacity: 0.72; }
-.deck-row.is-proxy .deck-row-name { text-decoration: underline dotted color-mix(in srgb, #9b6dd6 70%, transparent); text-underline-offset: 3px; }
+.deck-row.is-proxy .deck-row-name { text-decoration: underline dotted color-mix(in srgb, var(--proxy) 70%, transparent); text-underline-offset: 3px; }
 .deck-tile.is-proxy .deck-tile-img { opacity: 0.6; }
 /* Canto superior DIREITO: o esquerdo é do selo de quantidade (.deck-tile-qty). */
 .deck-tile-proxy {
   position: absolute; top: 4px; right: 4px; z-index: 1;
   padding: 0 5px; border-radius: 0;
-  /* Roxo um tom abaixo do #9b6dd6 dos textos de proxy: com o branco por cima
-     ele dava 3.78; este dá 5.48 (lint do hallmark, 2026-12-07). */
-  background: #7e50c4; color: #fff;
+  /* Roxo mais fechado que o --proxy dos textos: com o branco por cima o
+     #9b6dd6 de antes dava 3.78; este dá 5.48 (lint do hallmark, 2026-12-07). */
+  background: var(--proxy-fill); color: #fff;
   font-size: 11px; font-weight: 800; text-transform: uppercase;
 }
-.deck-value-note.is-proxy { color: #9b6dd6; }
+.deck-value-note.is-proxy { color: var(--proxy); }
 
 /* Adição FORA DO COMUM (2º comandante, cópia além do limite, zona cheia): a
    carta ENTRA e pisca em âmbar — o site não barra mais, porque o Magic tem
@@ -13895,14 +13912,14 @@ select,
    prefers-reduced-motion: mantém a cor (que é o recado) e tira o movimento. */
 .deck-warned {
   animation: deck-warned-pulse 0.6s ease;
-  border-color: #c98a00 !important;
-  box-shadow: 0 0 0 2px rgba(201, 138, 0, 0.35);
+  border-color: var(--warn) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--warn) 35%, transparent);
   position: relative;
   z-index: 1;
 }
 @keyframes deck-warned-pulse {
-  0% { box-shadow: 0 0 0 0 rgba(201, 138, 0, 0.6); }
-  100% { box-shadow: 0 0 0 2px rgba(201, 138, 0, 0.35); }
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--warn) 60%, transparent); }
+  100% { box-shadow: 0 0 0 2px color-mix(in srgb, var(--warn) 35%, transparent); }
 }
 @media (prefers-reduced-motion: reduce) {
   .deck-warned { animation: none; }
@@ -14465,7 +14482,7 @@ select,
 .dkc-v-kpi span { font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: rgba(243, 245, 247, 0.65); }
 .dkc-v-kpi strong { font-size: 20px; letter-spacing: -0.02em; white-space: nowrap; }
 .dkc-v-kpi strong.have { color: #7ee2b8; }
-.dkc-v-kpi strong.miss { color: #fbbf77; }
+.dkc-v-kpi strong.miss { color: var(--warn); }
 .dkc-v-kpi small { font-size: 12px; color: rgba(243, 245, 247, 0.65); }
 .dkc-v-kpi-in a { font-size: 13px; font-weight: 700; color: #f3f5f7; }
 .dkc-v-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
@@ -14476,8 +14493,8 @@ select,
 .dkc-v-toolbar-lbl { font-size: 13px; font-weight: 700; color: var(--muted); }
 .dkc-v-legend { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font-size: 12px; font-weight: 700; color: var(--subtle); }
 .dkc-v-legend i { width: 10px; height: 10px; margin-left: 6px; }
-.dkc-v-legend i.is-have { background: #0c7a54; }
-.dkc-v-legend i.is-part { background: #b7791f; }
+.dkc-v-legend i.is-have { background: var(--up-fill); }
+.dkc-v-legend i.is-part { background: var(--warn-fill); }
 
 /* PILHAS: cada categoria é uma coluna de cartas sobrepostas. O margin-top
    negativo em % é relativo à LARGURA da coluna (= da carta): 88/63 = 139,7%
@@ -14490,8 +14507,8 @@ select,
 .dkc-v-pc img, .dkc-v-pc .deck-noimg { display: block; width: 100%; aspect-ratio: 63 / 88; object-fit: cover; border-radius: inherit; background: var(--panel-strong); box-shadow: 0 -1px 5px rgba(0, 0, 0, 0.35); }
 .dkc-v-pc:hover { z-index: 5; }
 .dkc-v-pc-qty { position: absolute; top: 5px; right: 5px; padding: 1px 6px; background: rgba(10, 12, 16, 0.85); color: #f3f5f7; font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums; }
-.dkc-v-pc.is-have .dkc-v-pc-qty { background: #0c7a54; }
-.dkc-v-pc.is-part .dkc-v-pc-qty { background: #b7791f; }
+.dkc-v-pc.is-have .dkc-v-pc-qty { background: var(--up-fill); }
+.dkc-v-pc.is-part .dkc-v-pc-qty { background: var(--warn-fill); }
 @media (prefers-reduced-motion: no-preference) {
   .dkc-v-pc { transition: transform 0.15s ease; }
   .dkc-v-pc:hover { transform: translateY(-8px); }
@@ -14561,7 +14578,7 @@ select,
 .dkc-v-name-input:hover { border-color: rgba(243, 245, 247, 0.24); }
 .dkc-v-name-input:focus { border-color: rgba(243, 245, 247, 0.55); background: rgba(10, 12, 16, 0.45); outline: none; }
 .dkc-v-legal { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 13px; font-weight: 700; color: #7ee2b8; }
-.dkc-v-legal.is-bad { color: #fbbf77; }
+.dkc-v-legal.is-bad { color: var(--warn); }
 .dkc-v-ed-bar { position: relative; margin-top: 4px; }
 .dkc-v-ed-bar .deck-view { margin-left: 0; }
 /* A lista de pontos fora das regras (quando há) logo depois do banner. */
@@ -15704,7 +15721,7 @@ select,
 .ctr-lin-ext.is-sel::before { border-color: var(--ctr-sel); }
 .ctr-lin-int.is-sel::before { background: var(--ctr-sel); }
 /* "Ajustada à borda" (ímã): um ponto verde no canto da alça. */
-.ctr-lin.is-ima::after { content: ""; position: absolute; right: 8px; top: 8px; width: 7px; height: 7px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 0 1.5px rgba(0,0,0,.75); }
+.ctr-lin.is-ima::after { content: ""; position: absolute; right: 8px; top: 8px; width: 7px; height: 7px; border-radius: 50%; background: var(--up); box-shadow: 0 0 0 1.5px rgba(0,0,0,.75); }
 .ctr-rotulo {
   position: absolute; left: 0; top: 0; z-index: 1; padding: 4px 8px; border: 1px solid var(--ctr-sel);
   background: rgba(11, 13, 18, .88); color: #f3f5f7; font-size: 12px; font-weight: 700; white-space: nowrap;

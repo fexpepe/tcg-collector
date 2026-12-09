@@ -83,6 +83,186 @@
         ],
         "createdAt": "2026-12-09T03:52:22.478Z",
         "reason": "Perfil no cabeçalho do celular (.header-profile-btn, DESIGN.md Shapes) e curvas da árvore de lore; o tests/raios.test.mjs segura por seletor"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#c8102e",
+        "files": [
+          "styles.css"
+        ],
+        "createdAt": "2026-12-09T04:36:57.020Z",
+        "reason": "Vermelho da PSA, reserva do --slab-bg no selo da graduada (.graded-badge); a cor vem da graduadora"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#1b1c1f",
+        "files": [
+          "styles.css"
+        ],
+        "createdAt": "2026-12-09T04:36:57.100Z",
+        "reason": "Verso de carta desenhado (.card-back), degradê da ilustração"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#c2c4c8",
+        "files": [
+          "styles.css"
+        ],
+        "createdAt": "2026-12-09T04:36:57.176Z",
+        "reason": "Verso de carta desenhado no tema claro ([data-theme=light] .card-back)"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#44464b",
+        "files": [
+          "styles.css"
+        ],
+        "createdAt": "2026-12-09T04:36:57.251Z",
+        "reason": "Tinta do verso de carta desenhado no tema claro ([data-theme=light] .card-back)"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#3f3d96",
+        "files": [
+          "styles.css"
+        ],
+        "createdAt": "2026-12-09T04:36:57.337Z",
+        "reason": "Cor do jogo Lorcana no swatch de Configurações (.sw-lorcana)"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#d9a400",
+        "files": [
+          "styles.css"
+        ],
+        "createdAt": "2026-12-09T04:36:57.411Z",
+        "reason": "Cor do jogo One Piece no swatch de Configurações (.sw-onepiece)"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#f65400",
+        "files": [
+          "styles.css"
+        ],
+        "createdAt": "2026-12-09T04:36:57.491Z",
+        "reason": "Cor do jogo Naruto no swatch de Configurações (.sw-naruto)"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#15803d",
+        "files": [
+          "styles.css"
+        ],
+        "createdAt": "2026-12-09T04:36:57.569Z",
+        "reason": "Cor do jogo Hunter x Hunter no swatch de Configurações (.sw-hxh)"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#4d5156",
+        "files": [
+          "styles.css"
+        ],
+        "createdAt": "2026-12-09T04:36:57.646Z",
+        "reason": "Prévia do resultado do Google no editor do blog (.bed-serp-url, .bed-serp-desc): cinza do Google"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#1a0dab",
+        "files": [
+          "styles.css"
+        ],
+        "createdAt": "2026-12-09T04:36:57.723Z",
+        "reason": "Prévia do resultado do Google no editor do blog (.bed-serp-title): azul do link do Google"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#35d0c0",
+        "files": [
+          "styles.css"
+        ],
+        "createdAt": "2026-12-09T04:36:57.826Z",
+        "reason": "Anel do avatar do Dashboard (.dash-avatar): degradê decorativo"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#7a5cff",
+        "files": [
+          "styles.css"
+        ],
+        "createdAt": "2026-12-09T04:36:57.905Z",
+        "reason": "Anel do avatar do Dashboard (.dash-avatar): degradê decorativo"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#a78bfa",
+        "files": [
+          "styles.css"
+        ],
+        "createdAt": "2026-12-09T04:36:57.983Z",
+        "reason": "Faixa de cores dos jogos na home (--lp-faixa em .lp-main)"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#facc15",
+        "files": [
+          "styles.css"
+        ],
+        "createdAt": "2026-12-09T04:36:58.067Z",
+        "reason": "Faixa de cores dos jogos na home (--lp-faixa em .lp-main)"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#38bdf8",
+        "files": [
+          "styles.css"
+        ],
+        "createdAt": "2026-12-09T04:36:58.148Z",
+        "reason": "Faixa de cores dos jogos na home (--lp-faixa em .lp-main)"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#fb923c",
+        "files": [
+          "styles.css"
+        ],
+        "createdAt": "2026-12-09T04:36:58.229Z",
+        "reason": "Faixa de cores dos jogos na home (--lp-faixa em .lp-main)"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "rgba(167, 139, 250, 0.17)",
+        "files": [
+          "styles.css"
+        ],
+        "createdAt": "2026-12-09T04:36:58.315Z",
+        "reason": "Brilho do topo da home (.lp-hero::before): luz difusa da ilustração"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "rgba(250, 204, 21, 0.1)",
+        "files": [
+          "styles.css"
+        ],
+        "createdAt": "2026-12-09T04:36:58.405Z",
+        "reason": "Brilho do topo da home (.lp-hero::before): luz difusa da ilustração"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#d2691e",
+        "files": [
+          "styles.css"
+        ],
+        "createdAt": "2026-12-09T04:36:58.501Z",
+        "reason": "Cor da raridade Mythic do Magic na busca do deck (.deck-hit-tag.rar-mythic)"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#b08d3a",
+        "files": [
+          "styles.css"
+        ],
+        "createdAt": "2026-12-09T04:36:58.578Z",
+        "reason": "Cor da raridade Rare do Magic na busca do deck (.deck-hit-tag.rar-rare)"
       }
     ]
   },
