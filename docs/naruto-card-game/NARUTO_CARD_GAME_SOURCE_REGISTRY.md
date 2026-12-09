@@ -47,7 +47,7 @@ repositório já guarda e de páginas do Wayback lidas uma a uma.
 | As outras 31 da チョコ | mesma foto: reimpressões com o desenho de estreia | Corroborado | não viram carta (mesmo desenho = mesma carta) |
 | 拡張ファイリングシート2 | Bandai: 2006年1月下旬 × curadoria anterior: 2006.3.17 | Conflitante | vale a Bandai |
 | V-Jump 2005 全員サービス (PR忍-15, PR作-18, PR依-1, PR騎士-1) | lista de cartas da Bandai ("月刊Vジャンプ2005 / 全員サービス") | Verificado oficial (a origem); a "folha especial" não aparece em fonte nenhuma | ficam em Promotion Cards; o produto "V-Jump Special Filing Sheet" é Não verificado |
-| あたり-1 | foto da carta + campanha 究極任務スタート！ do Data Carddass Mission; o CAN-001 tem o mesmo desenho | Verificado físico | é do Data Carddass, mas a mudança de linha fica pro Fernando (lacunas) |
+| あたり-1 | foto da carta + campanha 究極任務スタート！ do Data Carddass Mission; o CAN-001 tem o mesmo desenho | Verificado físico | é do Data Carddass, mas fica no Card Game, no set "Atari" Winner Cards (decisão do Fernando, 09/12/2026) |
 | あたり-2 | só o texto da carta ("キャンペーン特製カード交換") | Provável | sem mudança |
 | PR忍-1-R e as -R de 2003 | lista oficial da Bandai de 02/02/2003 (não a do snapshot) | Verificado oficial | ficam; a auditoria aceita fora da lista do snapshot |
 | 作-267, 作-321 Memorial | "MEMORIAL" impresso no lugar da raridade | Verificado físico | sem mudança |

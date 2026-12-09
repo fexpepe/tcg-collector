@@ -7,7 +7,6 @@ uma. Nada aqui foi inventado no catálogo pra "fechar" a lacuna.
 
 | lacuna | estado | o que decidir |
 |---|---|---|
-| **あたり-1 é do Data Carddass Mission** | Verificado físico (campanha 究極任務スタート！, mesmo desenho do CAN-001) | Mover pro Data Carddass muda setId e linha nas duas syncs (o id fica). Mover só a あたり-1? As duas? A あたり-2 é só Provável |
 | **作-66 no 秘技伝授スターター** | Conflitante: a página de produtos dá 作-61～66; a página `st_higi` da lista de cartas tem 17, sem o 作-66, que só aparece no 忍兵法札絵巻 弐 | Ficou no starter. Se uma foto do starter mostrar o 作-66, fecha |
 | **忍-58 砂漠 × 砂瀑** (do Vol. 3) | Em aberto desde a #466 | Qual grafia vale |
 | **Produto de cada carta na página** | O catálogo é por carta: o 忍-19 que veio no 極意忍法帳 é a carta -alt; o 忍-61 reimpresso na folha do 忍兵法札絵巻 弐 é a mesma carta do starter | Mostrar "também saiu em" na página da carta pede um campo novo (lista de produtos por número) |

@@ -88,7 +88,7 @@ lançamento. Teste: "cada produto especial tem o seu set…".
 | item | estado |
 |---|---|
 | あたり-1 é do Data Carddass Mission? | Verificado físico: sim (campanha 究極任務スタート！, mesmo desenho do CAN-001) |
-| Mudar de linha | Bloqueado: troca setId e linha nas duas syncs; decisão do Fernando (não "só pelo nome da campanha", como o pedido manda) |
+| Mudar de linha | Decidido (Fernando, 09/12/2026): **fica no Card Game**, no set "Atari" Winner Cards, como as duas estão. A origem no Data Carddass fica registrada aqui e no registro de fontes |
 
 ## 9. Raridade e acabamento
 
