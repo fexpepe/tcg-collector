@@ -279,7 +279,10 @@
         const t = S.N(titulo);
         const ns = S.nums(t);
         if (!ns.includes(S.pad(c.n))) return { b: "x", w: "sem-numero" };
-        if (!/ガンダム|GUNDAM|カードダス|CARDDASS/.test(t)) return { b: "x", w: "outro-jogo" };
+        // "カードダス" sozinho não diz o jogo: "ドラゴンボール カードダス 本弾 1弾 No.1
+        // 孫悟空" (Mercari, 03/2026) passava como a carta 1. Precisa de "ガンダム"
+        // ou do nome da carta, e outro jogo nomeado no título sai.
+        if (/ドラゴンボール|DRAGON ?BALL|セーラームーン|聖闘士|幽☆?遊☆?白書|スラムダンク/.test(t) || !(/ガンダム|GUNDAM/.test(t) || S.temNome(t, c))) return { b: "x", w: "outro-jogo" };
         if (ns.length > 1) return { b: "x", w: "varios-numeros" };
         // Número de 1 a 41 sozinho não diz o set: precisa do nome da carta ou
         // do 第1弾 no título. O ano não basta (戦国伝 e 武将列伝 também são de 1988).

@@ -81,7 +81,7 @@ test("gcd: número de 1 a 41 só vale com o nome da carta ou o 第1弾", () => {
   // Carta moderna (Gジェネ エターナル) com "本弾" no título.
   assert.deepEqual(cl("極美品/Zガンダム/6/機動戦士Zガンダム/ジージェネレーションエターナル/Gジェネ/プリズム/キラ/カードダス◆SDガンダム/本弾/carddass", "6"), { b: "x", w: "sem-contexto" });
   // Outro produto de 1988 que recomeça do 1 (com "パート1", que parece o 第1弾).
-  assert.deepEqual(cl("1988年カードダス「SD戦国武将列伝 パート1」No.2「大将 豊臣秀吉」希少", "2"), { b: "x", w: "outro-set" });
+  assert.deepEqual(cl("1988年カードダス「SD戦国武将列伝 パート1」No.2「大将 豊臣秀吉」希少", "2"), { b: "x", w: "outro-jogo" });
   // O ano sozinho não basta.
   assert.deepEqual(cl("SDガンダム カードダス No.7 1988年", "7"), { b: "x", w: "sem-contexto" });
   // Outra linha com o nome da carta.
@@ -91,6 +91,10 @@ test("gcd: número de 1 a 41 só vale com o nome da carta ou o 第1弾", () => {
   assert.deepEqual(cl("閃光のハサウェイ カードダス ガンダム クスィーガンダム VS 量産型νガンダム ①", "1"), { b: "x", w: "outro-set" });
   assert.deepEqual(cl("[C76-H63 ] 美品 当時物 SDガンダム 法術士νガンダム ② カードダス キラ プリズム", "2"), { b: "x", w: "outro-set" });
   assert.deepEqual(cl("SDガンダム カードダス No.1 HWS装着型νガンダム キラ", "1"), { b: "x", w: "outro-set" });
+  // Outro jogo da カードダス com o 1弾 e o No.1 no título (Mercari, 03/2026).
+  assert.deepEqual(cl("美品 ドラゴンボール カードダス 本弾 1弾 No.1 孫悟空 1988", "1"), { b: "x", w: "outro-jogo" });
+  // "SDガンダム 2番 ニューガンダム" (Mercari): o 番 também é número.
+  assert.deepEqual(cl("SDガンダム 2番 ニューガンダム", "2"), { b: "r" });
   // Outro 弾 do 本弾.
   assert.deepEqual(cl("SDガンダム カードダス 本弾 第2弾 No.4 サザビー キラ", "4"), { b: "x", w: "outro-set" });
 });
