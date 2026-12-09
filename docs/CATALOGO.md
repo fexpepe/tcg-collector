@@ -48,7 +48,14 @@ que ordem e como saber que terminou**.
 2. **Carta indexada nunca some.** Carta que a fonte tira fica congelada no
    catálogo (`preserveMissingCards`). Snapshot de fonte de fã só é regravado
    quando **não regride** (menos cartas é suspeito, e fica o anterior). Set
-   aposentado deixa as cartas sem par congeladas, com `retired`.
+   aposentado deixa as cartas sem par congeladas, com `retired`. A **imagem**
+   publicada também não regride (2026-12-09): no build completo, a URL nova de
+   uma carta que já estava no ar só entra se responder; senão fica a publicada,
+   que existe na origem ou no R2 ([scripts/lib/imagem-nao-regride.mjs](../scripts/lib/imagem-nao-regride.mjs)).
+   O espelho guarda por URL de origem, então é essa conferência que segura a
+   troca de fonte (as Mew RGB do 30th, um mês sem imagem com a foto no R2).
+   Tirar uma imagem de propósito = tirá-la também do catálogo versionado, no
+   mesmo commit do sync.
 3. **Dado que falta não se inventa.** Set sem logo próprio fica com
    `setLogo: ""` e a tela mostra o **nome** (sem arte de carta, sem logo
    genérico do jogo). Imagem de carta como `setLogo` é proibida, e o

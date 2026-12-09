@@ -1116,6 +1116,22 @@ jobs:
         if: env.RODA_SYNC == 'true'
         run: node scripts/build-jump.mjs || echo "build-jump falhou; mantém o catalogo versionado"
 
+      # Imagem não regride (09/12/2026): carta publicada cuja imagem mudou só
+      # leva a URL nova se ela responder; senão fica a publicada (que existe na
+      # origem ou no R2). As três Mew RGB do 30th ficaram um mês sem imagem com
+      # a foto no R2: o espelho guarda por URL de origem, e a troca pela URL da
+      # TCGdex (404) passou sem ninguém conferir. Aqui, depois do ÚLTIMO sync e
+      # antes do lint: o HEAD ainda é o catálogo no ar, e o snapshot, o espelho,
+      # a D1 e o prerender já leem o catálogo corrigido. Também confere a
+      # imagem das cartas novas; o que segurou e o set que chegou sem foto viram
+      # issue. Regra em scripts/lib/imagem-nao-regride.mjs. Falhar aqui só deixa
+      # o catálogo de hoje sem a guarda.
+      - name: Imagem não regride (URL nova só entra se responder)
+        if: env.RODA_SYNC == 'true'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/imagem-nao-regride.mjs || echo "::warning::imagem-nao-regride falhou; o catálogo de hoje vai sem a guarda de imagem"
+
       # Lint dos catálogos: FALHA o deploy em corrupção dura (ids duplicados,
       # catálogo zerado) — contrapeso dos "|| echo" de resiliência acima.
       #
