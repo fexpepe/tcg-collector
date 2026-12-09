@@ -10976,6 +10976,7 @@
     GAME_LINES,
     lineScope,
     setCrumbs,
+    jogoVintage,
     lineParamOf,
     normalize,
     artistKey,
@@ -13273,11 +13274,18 @@
     const nomeDoJogo = h1 && h1.querySelector(".h1-jogo");
     if (nomeDoJogo) { nomeDoJogo.textContent = rotulo; nomeDoJogo.hidden = false; }
     else if (h1) h1.dataset.game = rotulo;
-    // Trilha: "Jogos › Pokémon" (na linha, "Jogos › Naruto Data Carddass").
+    // Trilha: "Jogos › Pokémon" (na linha, "Vintage › Naruto Data Carddass").
     // Só se ninguém montou antes (a vista de série, no app.js, estende a
     // trilha com o próprio nível).
     const trilha = document.querySelector(".crumbs");
-    if (trilha && trilha.children.length === 1) setCrumbs([{ label: rotulo }]);
+    if (trilha && trilha.children.length === 1) setCrumbs([{ label: rotulo }], jogoVintage(game, lineParamOf()));
+  }
+
+  // O jogo (ou a linha) mora no menu Vintage? A régua é a do game.js
+  // (SLEEVU.vintageDoJogo), a mesma que acende o item Vintage do menu.
+  function jogoVintage(game, line) {
+    const sl = window.SLEEVU;
+    return !!(sl && sl.vintageDoJogo && sl.vintageDoJogo(game, line || ""));
   }
 
   // Trilha do cabeçalho (2026-09-30, pedido do Fernando, no molde do
@@ -13285,11 +13293,17 @@
   // (Jogos → hub, com data-i18n); aqui entram os seguintes. Todo nível é link
   // menos o último, que é a página atual. Desktop só: no celular a tabbar já
   // tem Jogos e o cabeçalho segue com o "← Voltar" de antes (ver .crumbs).
-  function setCrumbs(itens) {
+  // `vintage` (2026-12-09, pedido do Fernando): num jogo que saiu de linha o
+  // 1º nível é "Vintage" → /vintage, a lista de onde a pessoa veio; "Jogos"
+  // levava pro hub, que não lista esses jogos. A borda já entrega a tela do
+  // jogo vintage com ele trocado (functions/games/[[path]].js); aqui ele é
+  // montado de novo nos dois casos, pra uma 2ª chamada não herdar o da 1ª.
+  function setCrumbs(itens, vintage) {
     const nav = document.querySelector(".crumbs");
     if (!nav) return;
     const ultimo = itens.length - 1;
-    nav.innerHTML = nav.firstElementChild.outerHTML + itens.map((it, i) => i < ultimo
+    const [href, chave] = vintage ? ["vintage", "hub.vintage"] : ["hub", "nav.games"];
+    nav.innerHTML = `<a href="${href}" data-i18n="${chave}">${escapeHtml(t(chave))}</a>` + itens.map((it, i) => i < ultimo
       ? `<a href="${escapeHtml(it.href)}">${escapeHtml(it.label)}</a>`
       : `<span aria-current="page">${escapeHtml(it.label)}</span>`).join("");
     nav.hidden = false;

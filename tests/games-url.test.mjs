@@ -123,7 +123,7 @@ test("tela e set de linha: h1 e trilha não voltam ao título antigo da linha", 
   const app = ler("src/app.js");
   const corpo = /function applyLineTitle\(\) \{([\s\S]*?)\n  \}\n/.exec(app)[1];
   assert.doesNotMatch(corpo, /titleKey|\.h1-titulo|innerHTML/);
-  assert.match(corpo, /setCrumbs\(\[\{ label: lineDef\.label \}\]\)/);
+  assert.match(corpo, /setCrumbs\(\[\{ label: lineDef\.label \}\], shared\.jogoVintage\(jogoAtual, lineParam\)\)/);
   const detail = ler("src/detail.js");
   const trilha = /function trilhaDoSet\(line\) \{([\s\S]*?)\n  \}\n/.exec(detail)[1];
   assert.doesNotMatch(trilha, /titleKey/);
@@ -187,6 +187,31 @@ test("o game.js diz se um jogo, uma linha ou um set é vintage, fora do endereç
   assert.equal(S.vintageDoSet("naruto", "nrt-s01"), true);
   assert.equal(S.vintageDoSet("pokemon", "base1"), false, "o Pokémon é jogo em atividade, Base Set incluído");
   assert.equal(S.vintageDoJogo("nao-existe", ""), false);
+});
+
+// A trilha do topo começa em "Vintage" (→ /vintage) num jogo que saiu de
+// linha e em "Jogos" (→ hub) nos outros (2026-12-09, pedido do Fernando: o
+// "voltar" pela trilha leva pra lista de onde a pessoa veio). O setCrumbs de
+// verdade, com a régua do game.js, em todo endereço do registro.
+test("a trilha começa em Vintage no jogo vintage e em Jogos no de hoje", () => {
+  const nav = { innerHTML: "", hidden: true };
+  const S = loadShared("", { antes: (s) => {
+    s.SLEEVU = gameJs("/hub");
+    s.document.querySelector = (sel) => (sel === ".crumbs" ? nav : null);
+  } }).window.TCGShared;
+  const raiz = () => /^<a href="([^"]+)" data-i18n="([^"]+)">/.exec(nav.innerHTML).slice(1).join(" ");
+  for (const j of JOGOS_URL) {
+    S.setCrumbs([{ label: j.nome }], S.jogoVintage(j.game, j.linha || ""));
+    assert.equal(raiz(), j.vintage ? "vintage hub.vintage" : "hub nav.games", j.url);
+  }
+  assert.equal(S.jogoVintage("onepiece", "opcd"), true, "o Carddass do One Piece é vintage");
+  assert.equal(S.jogoVintage("onepiece", ""), false, "o One Piece de hoje, não");
+  // Uma 2ª chamada não herda o 1º nível da anterior (que era vintage), e o
+  // último nível é a página atual, sem link.
+  S.setCrumbs([{ label: "Pokémon", href: "/games/pokemon" }, { label: "Base" }], S.jogoVintage("pokemon", ""));
+  assert.equal(raiz(), "hub nav.games");
+  assert.match(nav.innerHTML, /<a href="\/games\/pokemon">Pokémon<\/a><span aria-current="page">Base<\/span>$/);
+  assert.equal(nav.hidden, false);
 });
 
 test("apelido leva pro endereço oficial; desconhecido não leva a nada", () => {

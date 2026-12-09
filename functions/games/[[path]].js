@@ -241,6 +241,18 @@ export function metaDoJogo(jogo, sets, sobre, lang = "pt", textos = null) {
 
 const atributo = (nome, valor) => ({ element(el) { el.setAttribute(nome, valor); } });
 
+// O 1º nível da trilha (o "Jogos" → hub do sets.html) vira "Vintage" →
+// /vintage na tela de um jogo vintage (2026-12-09, pedido do Fernando): a
+// lista de onde a pessoa veio, que o hub não mostra. O shared.js monta o
+// mesmo (setCrumbs); aqui é pra tela não piscar de um pro outro antes do JS,
+// e pro robô sem JS ler o link certo. "Vintage" é igual nos três idiomas.
+export const SELETOR_RAIZ_DA_TRILHA = 'nav.crumbs > a[data-i18n="nav.games"]';
+export const raizVintage = { element(el) {
+  el.setAttribute("href", "vintage");
+  el.setAttribute("data-i18n", "hub.vintage");
+  el.setInnerContent("Vintage");
+} };
+
 async function telaDoJogo(context, jogo) {
   const { env, request } = context;
   try {
@@ -277,6 +289,9 @@ async function telaDoJogo(context, jogo) {
       .on("section.results-header", { element(el) { if (meta.sobreHtml) el.before(meta.sobreHtml, { html: true }); } })
       .on("head", { element(el) { if (meta.jsonLd) el.append(meta.jsonLd + (meta.trilhaLd || ""), { html: true }); } })
       .on("main", { element(el) { if (meta.indiceHtml) el.append(meta.indiceHtml, { html: true }); } });
+    // Jogo vintage: a trilha começa em "Vintage" (antes do traduzCasca, que
+    // então não acha a chave na tabela dele e deixa o texto).
+    if (jogo.vintage) rw = rw.on(SELETOR_RAIZ_DA_TRILHA, raizVintage);
     // Jogo com o endereço em inglês (JOGOS_RAIZ_EN): o <html lang> e o texto
     // de interface da casca também (casca-en.js). Depois dos manipuladores de
     // cima: o do <title> tira o data-i18n antes.

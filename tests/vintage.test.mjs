@@ -25,6 +25,7 @@ import { dirname, join } from "node:path";
 import "../src/vintage.js";
 import { JOGOS_URL, jogoDaUrl } from "../functions/_lib/jogos.js";
 import { AREAS } from "../scripts/lib/css-areas.mjs";
+import { raizVintage, SELETOR_RAIZ_DA_TRILHA } from "../functions/games/[[path]].js";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
 // Normaliza CRLF: a checkout Windows do repo usa core.autocrlf=true.
@@ -217,4 +218,33 @@ test("o menu, a tabbar e o hub levam até a página", () => {
   assert.doesNotMatch(hub, /game-badge vintage/, "sobrou tile vintage no hub");
   // A página Vintage é neutra (sem jogo de sessão no link), como o hub.
   assert.match(ler("src/game.js"), /\|hub\|vintage\|/);
+});
+
+// A trilha do topo (desktop) de um jogo vintage começa em "Vintage" → /vintage,
+// e não em "Jogos" → hub (2026-12-09, pedido do Fernando): o "voltar" pela
+// trilha leva pra lista de onde a pessoa veio. Duas pontas: o shared.js
+// (setCrumbs, em toda tela que monta a trilha) e a borda, que já entrega a
+// tela do jogo com o 1º nível trocado (sem piscar "Jogos" antes do JS).
+// O setCrumbs em si, jogo a jogo, roda de verdade no tests/games-url.test.mjs.
+test("a trilha de um jogo vintage começa em Vintage", () => {
+  // Toda tela que monta a trilha diz se o jogo é vintage; sem o 2º argumento
+  // ela voltaria a começar em "Jogos" calada.
+  const chamadas = ["src/shared.js", "src/app.js", "src/detail.js"]
+    .flatMap((f) => [...ler(f).matchAll(/setCrumbs\((?!itens, vintage\))[^\n]*/g)].map((m) => `${f}: ${m[0]}`));
+  assert.ok(chamadas.length >= 4, chamadas.join("\n"));
+  for (const c of chamadas) assert.match(c, /(\]|itens), (shared\.)?jogoVintage\(/, c);
+  // A borda: o seletor acha o 1º nível que o sets.html traz, e a troca é a
+  // mesma do cliente. "Vintage" vai escrito: é igual nos três idiomas.
+  assert.match(ler("sets.html"), /<nav class="crumbs"[^>]*><a href="hub" data-i18n="nav\.games">/);
+  assert.equal(SELETOR_RAIZ_DA_TRILHA, 'nav.crumbs > a[data-i18n="nav.games"]');
+  const el = { attrs: {}, texto: "", setAttribute(k, v) { this.attrs[k] = v; }, setInnerContent(v) { this.texto = v; } };
+  raizVintage.element(el);
+  assert.deepEqual(el.attrs, { href: "vintage", "data-i18n": "hub.vintage" });
+  assert.equal(el.texto, "Vintage");
+  const i18n = ler("src/i18n.js");
+  assert.equal([...i18n.matchAll(/"hub\.vintage": "Vintage",/g)].length, 3, "o texto da borda é o dos três idiomas");
+  // Só no jogo vintage, e antes da tradução da casca em inglês.
+  const borda = ler("functions/games/[[path]].js");
+  const troca = borda.indexOf("if (jogo.vintage) rw = rw.on(SELETOR_RAIZ_DA_TRILHA, raizVintage);");
+  assert.ok(troca > 0 && troca < borda.indexOf("rw = traduzCasca("), "a troca vem antes do traduzCasca");
 });

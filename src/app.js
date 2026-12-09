@@ -406,7 +406,7 @@
     const head = document.querySelector(".page-head");
     const h1 = head && head.querySelector("h1");
     if (!h1) return;
-    shared.setCrumbs([{ label: lineDef.label }]);
+    shared.setCrumbs([{ label: lineDef.label }], shared.jogoVintage(jogoAtual, lineParam));
     if (!head.querySelector(".serie-back")) {
       const back = document.createElement("a");
       back.className = "serie-back";
@@ -423,10 +423,11 @@
 
   // Trilha de 3 níveis das vistas de série e de linha: Jogos › <jogo> › <aqui>.
   // O <jogo> leva pra lista completa de sets (/games/<jogo>, sem a linha), o
-  // mesmo destino do "← <jogo>" que o celular continua vendo.
+  // mesmo destino do "← <jogo>" que o celular continua vendo. Jogo vintage
+  // começa em "Vintage" (o 1º nível acompanha o <jogo>, por isso sem a linha).
   function trilhaDoJogo(aqui) {
     const nome = (window.SLEEVU && window.SLEEVU.name) || "";
-    if (nome) shared.setCrumbs([{ label: nome, href: telaSemLinha }, { label: aqui }]);
+    if (nome) shared.setCrumbs([{ label: nome, href: telaSemLinha }, { label: aqui }], shared.jogoVintage(jogoAtual, ""));
   }
 
   function hydrateFilters() {

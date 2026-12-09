@@ -948,14 +948,16 @@
     // /sets?game= só se o game.js não carregou o registro dos endereços.
     const urlDoJogo = window.SLEEVU.urlDoJogo;
     const tela = (l) => (urlDoJogo && urlDoJogo(jogo, l)) || `sets?game=${jogo}${l ? `&line=${l}` : ""}`;
-    // Set de uma LINHA: a linha é jogo próprio no endereço, e a trilha é a do
-    // JSON-LD que a borda serve, "Jogos › Naruto Data Carddass › <set>"
-    // (2026-12-03). Antes passava pelo jogo da marca e pelo título antigo da
+    // Set de uma LINHA: a linha é jogo próprio no endereço, e o 2º nível é o
+    // do JSON-LD que a borda serve, "Jogos › Naruto Data Carddass › <set>"
+    // (2026-12-03; o 1º nível visível virou "Vintage" em 2026-12-09). Antes passava pelo jogo da marca e pelo título antigo da
     // linha ("Naruto Card Game › Vintage · Data Carddass — arcade…").
     const def = line && (shared.GAME_LINES[jogo] || {})[line];
     const itens = [def ? { label: def.label, href: tela(line) } : { label: nome, href: tela("") }];
     itens.push({ label: shared.setDisplayName(sample.setId, sample.set, sample.language) });
-    shared.setCrumbs(itens);
+    // 1º nível "Vintage" quando o jogo (ou a linha) do 2º nível é vintage: o
+    // One Piece Carddass sim, o One Piece de hoje não (2026-12-09).
+    shared.setCrumbs(itens, shared.jogoVintage(jogo, def ? line : ""));
   }
   function linhaDoSet() {
     if (detailType !== "set") return "";
