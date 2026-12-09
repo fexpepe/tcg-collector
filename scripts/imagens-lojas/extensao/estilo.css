@@ -1,6 +1,9 @@
 /* Popup e revisão do coletor de imagens. Ferramenta interna (não vai pro
    site): sem i18n e fora do styles.css. Claro/escuro pelo sistema, com as
    cores do popup do coletor de vendas. */
+/* O display dos botões (flex) vencia o atributo hidden: o "Desfazer a
+   decisão" aparecia em carta sem decisão (2026-12-09). */
+[hidden] { display: none !important; }
 :root {
   color-scheme: light dark;
   --fundo: #ffffff;
@@ -67,6 +70,9 @@ body.popup { width: 380px; padding: 14px 14px 10px; }
 .ponto { width: 8px; height: 8px; border-radius: 50%; background: var(--linha); flex: none; }
 .loja[data-fase="rodando"] .ponto { background: var(--acento); }
 .loja[data-fase="esperando"] .ponto, .loja[data-fase="pausa"] .ponto { background: var(--espera); }
+/* A verificação do Suruga-ya espera a pessoa marcar a caixa: o mesmo
+   vermelho do erro, porque nada anda até alguém agir. */
+.loja[data-fase="verificacao"] .ponto { background: var(--erro); }
 .loja[data-fase="erro"] .ponto { background: var(--erro); }
 .loja[data-fase="fim"] .ponto { background: var(--acento); box-shadow: 0 0 0 2px var(--cartao), 0 0 0 3px var(--acento); }
 .barra { height: 4px; margin-top: 6px; border-radius: 2px; background: var(--linha); overflow: hidden; }
@@ -110,10 +116,15 @@ body.revisao { height: 100vh; display: grid; grid-template-columns: 260px minmax
 .cabeca dt { color: var(--fraco); }
 .cabeca dd { margin: 0; }
 .cands { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 16px 0; }
-.cand { border: 2px solid transparent; border-radius: 8px; background: var(--cartao); padding: 6px; display: grid; gap: 4px; }
+.cand { border: 2px solid transparent; border-radius: 8px; background: var(--cartao); padding: 6px; display: grid; gap: 4px; align-content: start; margin: 0; }
 .cand[aria-pressed="true"] { border-color: var(--acento); }
 .cand button.foto { padding: 0; border: 0; background: none; min-height: 0; display: block; }
+.cand button.foto { width: 100%; }
 .cand img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 4px; display: block; }
+/* A foto do Suruga-ya já é a carta inteira (349×512): em pé e sem cortar,
+   pra ver o rodapé (o ano da impressão) já na miniatura. */
+.cand[data-loja="suruga"] img { aspect-ratio: 349 / 512; object-fit: contain; }
+.cand button.foto:disabled img { opacity: .3; }
 .cand .titulo { font-size: 11.5px; line-height: 1.3; overflow-wrap: anywhere; }
 .cand .titulo mark { background: none; color: var(--acento); font-weight: 600; }
 .cand a { font-size: 11.5px; color: var(--fraco); }
