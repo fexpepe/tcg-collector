@@ -56,6 +56,11 @@ test("hxh: avulsa com o número escrito de cada jeito", () => {
   assert.deepEqual(cl("HUNTER×HUNTER カードダス キルア 路地裏のひととき C-J9", "C-J9"), { b: "r" });
   assert.deepEqual(cl("HUNTER×HUNTER カードダス オーギュ S-K1", "S-K1"), { b: "r" });
   assert.deepEqual(nums("ハンターハンター カードダス ハイパーバトル c-j1 ゴン"), ["C-J1"]);
+  // Hífen de outro tipo ("C−10", Mercari) e dois números colados.
+  assert.deepEqual(cl("HUNTER×HUNTER 魂の盗人 キルア C−10ハイパーバトル", "C10"), { b: "r" });
+  assert.deepEqual(cl("初期HUNTER×HUNTER【ノブナガ】ハイパーバトル『理論』C148N23", "C148"), { b: "x", w: "varios-numeros" });
+  // "N.1.7-2" (a N17-2 escrita torta) não vira a N01.
+  assert.deepEqual(nums("HUNTER×HUNTER カードダス クロロ N.1.7-2 剥がし済み"), []);
   // Número que não existe no catálogo não conta ("C300").
   assert.deepEqual(nums("HUNTER×HUNTER カードダス ハイパーバトル C300"), []);
   // O que parece número e não é: o código do vendedor, a máquina de 100
@@ -137,6 +142,13 @@ test("hxh: lote, lacrado, papelaria, graduada", () => {
   assert.deepEqual(cl("初期 HUNTER×HUNTER【レオリオ】ハイパーバトルカードダス C135 4枚セット", "C135"), { b: "x", w: "lote" });
   assert.deepEqual(cl("HUNTER×HUNTER カードダス E01〜E09セット", "E01"), { b: "x", w: "varios-numeros" });
   assert.deepEqual(cl("ハンターハンター カードダス ハイパーバトル 未開封 C01 HUNTER×HUNTER", "C01"), { b: "x", w: "outro-produto" });
+  // Promoção do vendedor numa avulsa não é lote (Mercari).
+  assert.deepEqual(cl("ハンターハンター センリツ C110 ハイパーバトル ★2枚がお得★", "C110"), { b: "r" });
+  assert.deepEqual(cl("ハンターハンター ゼノ C114 ハイパーバトル ★2枚購入で半額★", "C114"), { b: "r" });
+  assert.deepEqual(cl("HUNTER×HUNTER カードダス ハイパーバトル 4枚セット C150他", "C150"), { b: "x", w: "lote" });
+  assert.deepEqual(cl("HUNTER×HUNTER カードダス ハイパーバトル C163 クラピカ×３", "C163"), { b: "x", w: "lote" });
+  // "剥がし済み" é a peça descolada: sem "-2" no título, ambígua.
+  assert.deepEqual(cl("HUNTER×HUNTER カードダス ハイパーバトルN07 クラピカ剥がし済み", "N07"), { b: "x", w: "pelicula-ambigua" });
   assert.deepEqual(cl("HUNTER×HUNTER カードダス ハイパーバトル C10 キルア PSA 9", "C10"), { b: "g", g: "PSA9" });
   assert.deepEqual(cl("HUNTER×HUNTER カードダス ハイパーバトル C10 キルア 鑑定品", "C10"), { b: "x", w: "graduada-sem-nota" });
 });

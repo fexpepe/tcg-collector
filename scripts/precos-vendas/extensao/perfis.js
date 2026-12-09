@@ -561,9 +561,10 @@
   // ゼノ (Dragon Ball), シルバー, ネオン, カイト, マチ.
   const doHxh = /HUNTER|ハンター|キルア|クラピカ|レオリオ|ヒソカ|クロロ|イルミ(?!ネ)|フェイタン|シャルナーク|ノブナガ|シズク|パクノダ|フィンクス|ウボォーギン|ネテロ|ゾルディック|幻影旅団|キキョウ|トンパ|ハンゾー|ポックル|センリツ|(?<![ァ-ヺ])ゴン(?![ァ-ヺ])/;
   // Promo: "C-J1", "c-j1", "S-K1". Partes: "C10", "C-05", "No.C154",
-  // "ハイパーバトルC115", "●C45●", "N08-2". Sem espaço entre a letra e o
-  // número: "キルア S 2枚" não é a S02.
-  const numeroHb = /(?<![A-Z0-9])([CS])[-‐−–ー]?([JK])[-‐−–ー]?0*(\d{1,2})(?![0-9])|(?<![A-Z0-9-])([CSENH])[-‐−–ー.]?0*(\d{1,3})(?:\s?[-‐−–ー]\s?(2)(?![0-9]))?(?![0-9])/g;
+  // "ハイパーバトルC115", "●C45●", "N08-2", "C−10", "C148N23" (duas). Sem
+  // espaço entre a letra e o número: "キルア S 2枚" não é a S02. Número
+  // seguido de ".dígito" não é carta ("クロロ N.1.7-2 剥がし済み" não é a N01).
+  const numeroHb = /(?<![A-Z-])([CS])[-‐−–ー]?([JK])[-‐−–ー]?0*(\d{1,2})(?![0-9]|\.\d)|(?<![A-Z-])([CSENH])[-‐−–ー.]?0*(\d{1,3})(?:\s?[-‐−–ー]\s?(2)(?![0-9]))?(?![0-9]|\.\d)/g;
 
   N.PERFIS.hxh = {
     numero: /^(?:[CSENH]\d{2,3}(?:-2)?|[CS]-[JK]\d{1,2})$/,
@@ -620,8 +621,11 @@
         const base = alvo.replace(/-2$/, "");
         if (ns.length === 2 && comPelicula.has(base) && ns.includes(base) && ns.includes(base + "-2")) return { b: "x", w: "pelicula-ambigua" };
         if (ns.length > 1) return { b: "x", w: "varios-numeros" };
-        const q = t.match(/(?<![A-Z0-9])(\d+)\s*-?\s*(枚|点|CARDS?\b|PCS\b)/);
-        if (/\bLOTS?\b|SET OF|COMPLETE SET|FULL SET|BUNDLE|まとめ|セット|コンプ|全\s*\d*\s*種|\d\s*種|複数|など|計\s*\d|他(?:$|[\s★】\]、。等])/.test(t) || (q && +q[1] >= 2 && +q[1] < 1900)) return { b: "x", w: "lote" };
+        // Promoção do vendedor na avulsa ("C110 センリツ ★2枚がお得★", "★2枚購入で
+        // 半額★", Mercari) não é lote. "クラピカ×3" e "仲間たち×2" são cópias.
+        const semPromo = t.replace(/\d+\s*(?:枚|点)\s*(?:以上)?\s*(?:で|が|の)?\s*(?:お得|購入|ご購入|同時購入|まとめ買い|半額|割引|値引)/g, " ");
+        const q = semPromo.match(/(?<![A-Z0-9])(\d+)\s*-?\s*(枚|点|CARDS?\b|PCS\b)/);
+        if (/\bLOTS?\b|SET OF|COMPLETE SET|FULL SET|BUNDLE|まとめ|セット|コンプ|全\s*\d*\s*種|\d\s*種|複数|など|計\s*\d|他(?:$|[\s★】\]、。等])|×\s*[2-9](?![0-9])/.test(semPromo) || (q && +q[1] >= 2 && +q[1] < 1900)) return { b: "x", w: "lote" };
         // Lacrado e papelaria da máquina não são a carta avulsa.
         if (/未開封|BOX|ボックス|台紙|ルール紙|説明書|広告|ヘッダー|HEADER|ディスプレイ|DISPLAY|筐体|ファイル|バインダー|スリーブ|ポスター/.test(t)) return { b: "x", w: "outro-produto" };
         // "ジャンプフェスタ2001限定", "JF2001限定", "状態A 2001 ジャンプフェスタ S-J2"
