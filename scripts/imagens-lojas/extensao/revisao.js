@@ -1,8 +1,14 @@
 // Revisão das fotos (página da extensão): pra cada carta, as candidatas que a
-// busca achou no Mercari; a pessoa escolhe uma, marca os 4 cantos da carta na
-// foto e aprova, ou diz que nenhuma serve. Nada sai daqui sem essa escolha:
-// é aqui que morrem os erros que o Fernando aceitou ao liberar o Mercari
-// (carta errada, reimpressão, foto torta, reflexo, lote).
+// busca achou, as do Suruga-ya antes das do Mercari; a pessoa escolhe uma,
+// marca os 4 cantos da carta na foto e aprova, ou diz que nenhuma serve. Nada
+// sai daqui sem essa escolha: é aqui que morrem os erros que o Fernando
+// aceitou ao liberar as fotos de loja (carta errada, reimpressão, foto torta,
+// reflexo, lote).
+//
+// A foto do Suruga-ya vem rente à carta: o editor já abre com os 4 cantos na
+// borda da foto, e basta conferir o rodapé (o ano da impressão) e aprovar.
+// "Nenhuma serve" numa carta que o Mercari ainda não buscou manda a carta pra
+// busca de lá (Iniciar de novo no popup, se a busca já tinha terminado).
 //
 // O recorte endireita a carta (homografia, nucleo.js → recorta) e já sai na
 // receita das fotos de loja do README do assets/cards/naruto: 63:88, no
@@ -16,18 +22,31 @@
   const FOTO_N = (item, n) => "https://static.mercdn.net/item/detail/orig/photos/" + item + "_" + n + ".jpg";
   const msg = (t, erro) => { $("msg").textContent = t || ""; $("msg").classList.toggle("erro", !!erro); };
 
+  // buscas[id] = { s, c }: o que o Suruga-ya e o Mercari acharam pra carta.
   let lista = null, lid = "", buscas = {}, decisoes = {};
   let filtro = "pendentes", atual = null;
   // Editor: a candidata aberta, qual foto do anúncio, a foto em pixels e os cantos.
   let cand = null, fotoN = 1, foto = null, cantos = [], arrasta = -1, ultimo = -1, pedidoFoto = 0;
 
+  const candsDe = (id) => { const b = buscas[id] || {}; return N.todasCandidatas(b.s, b.c); };
   const estadoDe = (id) => {
-    const d = decisoes[id];
-    if (d && d.nenhuma) return "nenhuma";
+    const d = decisoes[id], b = buscas[id] || {};
     if (d && d.foto) return "aprovada";
-    const b = buscas[id];
-    if (!b) return "naobuscada";
-    return b.cands && b.cands.length ? "pendente" : "vazia";
+    if (d && d.nenhuma && d.mercari === "pedir") {
+      if (!b.c) return "naobuscada"; // na fila do Mercari
+      return (b.c.cands || []).length ? "pendente" : "nenhuma";
+    }
+    if (d && d.nenhuma) return "nenhuma";
+    if (!b.s && !b.c) return "naobuscada";
+    if (candsDe(id).length) return "pendente";
+    return b.c || !N.precisaMercari(b.s, b.c, d) ? "vazia" : "naobuscada";
+  };
+  // As candidatas que ainda valem: depois de "Nenhuma serve" nas do
+  // Suruga-ya, só as do Mercari.
+  const candsVivas = (id) => {
+    const d = decisoes[id];
+    const todas = candsDe(id);
+    return d && d.nenhuma && d.mercari === "pedir" ? todas.filter((x) => x.loja === "mercari") : todas;
   };
   const passaFiltro = (id) => {
     const e = estadoDe(id);
@@ -47,7 +66,7 @@
     buscas = {};
     decisoes = {};
     for (const c of lista.cartas) {
-      buscas[c.id] = tudo[N.chaveBusca(lid, c.id)];
+      buscas[c.id] = { s: tudo[N.chaveSuruga(lid, c.id)], c: tudo[N.chaveBusca(lid, c.id)] };
       decisoes[c.id] = tudo[N.chaveDecisao(lid, c.id)];
     }
   }
@@ -79,8 +98,8 @@
       num.textContent = c.numero + " " + (c.nomeJp || c.nome || "");
       const q = document.createElement("span");
       q.className = "qtd";
-      const bu = buscas[c.id];
-      q.textContent = bu ? String((bu.cands || []).length) : "–";
+      const bu = buscas[c.id] || {};
+      q.textContent = bu.s || bu.c ? String(candsVivas(c.id).length) : "–";
       b.append(p, num, q);
       b.addEventListener("click", () => abreCarta(c.id));
       li.append(b);
@@ -104,8 +123,10 @@
     $("cartaTitulo").textContent = c.numero + " " + (c.nomeJp || "");
     const dl = $("cartaDados");
     dl.textContent = "";
-    const b = buscas[id];
-    const linhas = [["Nome", c.nome], ["Set", [c.setJp, c.set].filter(Boolean).join(" · ")], ["Raridade", c.raridade], ["Ano", c.ano], ["Busca", b ? b.q.join("  →  ") + " (" + b.n + " anúncios vistos)" : "ainda não buscada"]];
+    const b = buscas[id] || {};
+    const desc = (x, loja, unid) => x ? loja + ": " + x.q.join("  →  ") + " (" + x.n + " " + unid + ")" : "";
+    const linhas = [["Nome", c.nome], ["Set", [c.setJp, c.set].filter(Boolean).join(" · ")], ["Raridade", c.raridade], ["Ano", c.ano],
+      ["Busca", [desc(b.s, "Suruga-ya", "linhas vistas"), desc(b.c, "Mercari", "anúncios vistos")].filter(Boolean).join("  ·  ") || "ainda não buscada"]];
     for (const [k, v] of linhas) {
       if (!v) continue;
       const dt = document.createElement("dt"); dt.textContent = k;
@@ -133,20 +154,25 @@
       img.style.objectFit = "contain";
       const t = document.createElement("span");
       t.className = "titulo";
-      t.textContent = "Aprovada: " + d.w + "×" + d.h + " px, do anúncio " + d.item;
+      t.textContent = "Aprovada: " + d.w + "×" + d.h + " px, " + (d.loja === "suruga" ? "do produto " + d.item + " do Suruga-ya" : "do anúncio " + d.item + " do Mercari");
       fig.append(img, t);
       box.append(fig);
     }
-    if (!b || !(b.cands || []).length) {
+    const cs = candsVivas(atual);
+    if (!cs.length) {
       const p = document.createElement("p");
       p.className = "vazio";
-      p.textContent = b ? "Nada no Mercari com este número." : "A busca ainda não chegou nesta carta.";
+      const recusou = d && d.nenhuma && d.mercari === "pedir";
+      p.textContent = !b || (!b.s && !b.c) ? "A busca ainda não chegou nesta carta."
+        : !b.c ? (recusou ? "As fotos do Suruga-ya não serviram" : "Nada no Suruga-ya") + ": a carta espera a busca do Mercari."
+        : "Nada no Suruga-ya nem no Mercari com este número.";
       box.append(p);
       return;
     }
-    for (const c of b.cands) {
+    for (const c of cs) {
       const fig = document.createElement("figure");
       fig.className = "cand";
+      fig.dataset.loja = c.loja || "mercari";
       fig.setAttribute("aria-pressed", String(!!(cand && cand.id === c.id)));
       const bt = document.createElement("button");
       bt.type = "button";
@@ -160,12 +186,15 @@
       bt.addEventListener("click", () => abreEditor(c, 1));
       const t = document.createElement("span");
       t.className = "titulo";
-      t.textContent = c.t + (c.nome ? "" : "  (sem o nome no título)");
+      const suruga = c.loja === "suruga";
+      t.textContent = (suruga ? "Suruga-ya · " : "Mercari · ") + c.t + (c.nome ? "" : "  (sem o nome no título)");
+      // Produto do Suruga-ya sem foto: a CDN dá 404 e a miniatura some.
+      img.addEventListener("error", () => { bt.disabled = true; t.textContent += "  (a loja não tem foto deste produto)"; }, { once: true });
       const a = document.createElement("a");
-      a.href = N.ANUNCIO + c.id;
+      a.href = (suruga ? N.SURUGA_PRODUTO : N.ANUNCIO) + c.id;
       a.target = "_blank";
       a.rel = "noopener noreferrer";
-      a.textContent = "anúncio" + (c.st === "SOLD_OUT" ? " (vendido)" : c.st === "ON_SALE" ? " (à venda)" : "");
+      a.textContent = suruga ? "produto na loja" : "anúncio" + (c.st === "SOLD_OUT" ? " (vendido)" : c.st === "ON_SALE" ? " (à venda)" : "");
       fig.append(bt, t, a);
       box.append(fig);
     }
@@ -192,21 +221,32 @@
     for (const f of document.querySelectorAll(".cand")) f.setAttribute("aria-pressed", "false");
     desenhaCandidatas();
     for (const bt of document.querySelectorAll("[data-foto]")) bt.setAttribute("aria-pressed", String(+bt.dataset.foto === n));
-    const url = n === 1 ? c.foto : FOTO_N(c.id, n);
+    // O produto do Suruga-ya tem uma foto só: some a escolha da foto do anúncio.
+    const suruga = c.loja === "suruga";
+    for (const bt of document.querySelectorAll("[data-foto]")) bt.hidden = suruga;
+    document.querySelector(".fotos-anuncio .fraco").hidden = suruga;
+    const url = n === 1 || suruga ? c.foto : FOTO_N(c.id, n);
     const meu = ++pedidoFoto;
     foto = null;
     $("passo").textContent = "carregando a foto…";
     try {
       // fetch da página da extensão: a permissão de host do static.mercdn.net
-      // dispensa o CORS, e o canvas não fica "sujo" (dá pra ler os pixels).
+      // e do cdn.suruga-ya.jp dispensa o CORS, e o canvas não fica "sujo"
+      // (dá pra ler os pixels).
       const r = await fetch(url);
-      if (!r.ok) throw new Error(r.status === 404 ? "o anúncio não tem a foto " + n : "a foto não veio (" + r.status + ")");
+      if (!r.ok) throw new Error(r.status === 404 ? (suruga ? "a loja não tem foto deste produto" : "o anúncio não tem a foto " + n) : "a foto não veio (" + r.status + ")");
       const bmp = await createImageBitmap(await r.blob());
       if (meu !== pedidoFoto) return;
       const tela = new OffscreenCanvas(bmp.width, bmp.height);
       const cx = tela.getContext("2d");
       cx.drawImage(bmp, 0, 0);
       foto = { bmp, url, w: bmp.width, h: bmp.height, px: cx.getImageData(0, 0, bmp.width, bmp.height).data };
+      // Foto da loja: a carta ocupa a foto inteira (vem rente, de cantos
+      // retos). Os cantos já nascem na borda; dá pra ajustar se precisar.
+      if (suruga && cantos.length === 0) {
+        cantos = [[0, 0], [foto.w, 0], [foto.w, foto.h], [0, foto.h]];
+        ultimo = 3;
+      }
       const palco = $("palco");
       palco.width = foto.w;
       palco.height = foto.h;
@@ -283,7 +323,7 @@
   // A carta recortada no tamanho final. ss = superamostragem: recorta ss×
   // maior e reduz (a borda e o texto ficam sem serrilhado); a prévia usa 1.
   function geraSaida(ss) {
-    const { w, h } = N.tamanhoSaida(cantos);
+    const { w, h } = N.tamanhoSaida(cantos, !!cand && cand.loja === "suruga");
     const W = w * ss, H = h * ss;
     const grande = new OffscreenCanvas(W, H), gx = grande.getContext("2d");
     const img = gx.createImageData(W, H);
@@ -317,7 +357,7 @@
     pv.height = s.h;
     pv.getContext("2d").drawImage(s.canvas, 0, 0);
     $("medida").textContent = s.w + " × " + s.h + " px, WebP q" + Math.round(N.qualidade(s.w) * 100);
-    if (s.w < N.PEQUENA) $("aviso").textContent = "Foto pequena: a carta tem só " + s.w + " px de largura nesta foto. Veja se outra foto do anúncio (2, 3, 4) ou outra candidata está maior.";
+    if (s.w < N.PEQUENA) $("aviso").textContent = "Foto pequena: a carta tem só " + s.w + " px de largura nesta foto. Veja se " + (cand && cand.loja === "suruga" ? "outra candidata" : "outra foto do anúncio (2, 3, 4) ou outra candidata") + " está maior.";
   }
 
   async function aprova() {
@@ -326,7 +366,7 @@
     const s = geraSaida(3);
     const dados = s && s.canvas.toDataURL("image/webp", N.qualidade(s.w));
     if (!dados || !dados.startsWith("data:image/webp")) { msg("o navegador não gerou WebP", true); $("aprovar").disabled = false; return; }
-    const d = { foto: dados, w: s.w, h: s.h, item: cand.id, url: foto.url, titulo: cand.t, n: fotoN, cantos: cantos.map((p) => [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10]), em: Date.now() };
+    const d = { foto: dados, w: s.w, h: s.h, item: cand.id, loja: cand.loja || "mercari", url: foto.url, titulo: cand.t, n: fotoN, cantos: cantos.map((p) => [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10]), em: Date.now() };
     await ST.set({ [N.chaveDecisao(lid, atual)]: d });
     decisoes[atual] = d;
     msg(cartaDe(atual).numero + " aprovada (" + s.w + "×" + s.h + ")");
@@ -334,10 +374,17 @@
   }
   async function nenhuma() {
     if (!atual) return;
-    const d = { nenhuma: true, em: Date.now() };
+    // As do Suruga-ya não servem e o Mercari ainda não buscou: a carta vai
+    // pra fila de lá, em vez de ficar sem foto.
+    const b = buscas[atual] || {};
+    const pedir = !b.c;
+    const d = pedir ? { nenhuma: true, mercari: "pedir", em: Date.now() } : { nenhuma: true, em: Date.now() };
     await ST.set({ [N.chaveDecisao(lid, atual)]: d });
     decisoes[atual] = d;
-    msg(cartaDe(atual).numero + ": nenhuma foto serve");
+    const { quer = {} } = await ST.get("quer");
+    msg(cartaDe(atual).numero + (pedir
+      ? ": nenhuma do Suruga-ya serve, a carta vai pra busca do Mercari" + (quer.rodar ? "" : " (aperte Iniciar no popup)")
+      : ": nenhuma foto serve"));
     proxima();
   }
   async function desfaz() {
@@ -413,9 +460,10 @@
     let muda = false;
     for (const k of Object.keys(mud)) {
       if (!lista) break;
-      const m = k.match(/^([ca]):([^:]+):(.+)$/);
+      const m = k.match(/^([sca]):([^:]+):(.+)$/);
       if (!m || m[2] !== lid) continue;
-      (m[1] === "c" ? buscas : decisoes)[m[3]] = mud[k].newValue;
+      if (m[1] === "a") decisoes[m[3]] = mud[k].newValue;
+      else (buscas[m[3]] = buscas[m[3]] || {})[m[1]] = mud[k].newValue;
       muda = true;
     }
     if (muda) desenhaLista();

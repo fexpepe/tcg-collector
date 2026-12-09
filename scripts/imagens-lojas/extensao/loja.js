@@ -5,6 +5,10 @@
 // ao pagina.js (mundo da página) e grava as candidatas de cada carta assim
 // que a busca volta. Se a aba recarregar no meio, o Chrome injeta tudo de
 // novo e o laço continua da carta seguinte.
+//
+// Desde 2026-12-09 o Mercari é a SEGUNDA loja: roda depois do Suruga-ya
+// (suruga.js) e só busca a carta que a loja não tinha, ou cujas fotos de lá
+// a revisão recusou (nucleo.js → precisaMercari).
 (() => {
   const N = globalThis.SLVImagens;
   if (!N || !/(^|\.)mercari\.com$/.test(location.host)) return;
@@ -41,7 +45,7 @@
   const avisa = (mud) => {
     const agora = Date.now();
     const desde = mud.fase && mud.fase !== estado.fase ? { faseDesde: agora } : {};
-    estado = Object.assign({}, estado, mud, desde, { vivo: agora });
+    estado = Object.assign({}, estado, mud, desde, { vivo: agora, loja: "mercari" });
     return ST.set({ estado });
   };
 
@@ -78,23 +82,24 @@
       if (parar) return "parado";
     }
 
-    const chaves = lista.cartas.map((c) => N.chaveBusca(lista.id, c.id));
-    const feitas = new Set(Object.keys(await ST.get(chaves)));
+    // Só as cartas que o Suruga-ya não resolveu. A conta do popup é dessas.
+    const tudo = await ST.get(lista.cartas.flatMap((c) => [N.chaveSuruga(lista.id, c.id), N.chaveBusca(lista.id, c.id), N.chaveDecisao(lista.id, c.id)]));
+    const alvo = lista.cartas.filter((c) => N.precisaMercari(tudo[N.chaveSuruga(lista.id, c.id)], tudo[N.chaveBusca(lista.id, c.id)], tudo[N.chaveDecisao(lista.id, c.id)]));
+    const feitas = new Set();
     let buscas = 0, falhas = 0, vazias = 0;
-    const conta = () => ({ feitas: feitas.size, total: lista.cartas.length });
+    const conta = () => ({ feitas: feitas.size, total: alvo.length });
 
-    for (const carta of lista.cartas) {
+    for (const carta of alvo) {
       const k = N.chaveBusca(lista.id, carta.id);
-      if (feitas.has(k)) continue;
       let cands = [], n = 0;
       const qs = N.consultas(carta);
       for (let i = 0; i < qs.length; i++) {
         if (buscas > 0) {
-          await avisa(Object.assign({ fase: "rodando", texto: "esperando a próxima busca" }, conta()));
+          await avisa(Object.assign({ fase: "rodando", texto: "Mercari: esperando a próxima busca" }, conta()));
           await dorme(N.espera(buscas));
           if (parar) return "parado";
         }
-        await avisa(Object.assign({ fase: "rodando", texto: "buscando " + carta.numero + " (" + qs[i] + ")" }, conta()));
+        await avisa(Object.assign({ fase: "rodando", texto: "Mercari: buscando " + carta.numero + " (" + qs[i] + ")" }, conta()));
         let r = null;
         try { r = await rpc("busca", { q: qs[i] }, 90000); } catch (e) { r = null; }
         buscas++;
@@ -121,15 +126,15 @@
       // "nada no Mercari" e o popup conta).
       await ST.set({ [k]: { q: qs, cands, n, em: Date.now() } });
       feitas.add(k);
-      await avisa(Object.assign({ ultima: carta.numero + ": " + cands.length + " foto(s)" }, conta()));
+      await avisa(Object.assign({ ultima: carta.numero + ": " + cands.length + " no Mercari" }, conta()));
     }
     return "fim";
   }
 
   let rodando = false;
   async function talvez() {
-    const { quer } = await ST.get("quer");
-    if (!quer || !quer.rodar) { interrompe(); return; }
+    const { quer, etapa } = await ST.get(["quer", "etapa"]);
+    if (!quer || !quer.rodar || etapa === "suruga") { interrompe(); return; }
     if (rodando || !(await souEu())) return;
     rodando = true;
     parar = false;
@@ -143,7 +148,7 @@
   }
 
   chrome.storage.onChanged.addListener((mud, area) => {
-    if (area === "local" && mud.quer) talvez();
+    if (area === "local" && (mud.quer || mud.etapa)) talvez();
   });
   talvez();
 })();
