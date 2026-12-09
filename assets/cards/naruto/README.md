@@ -143,6 +143,18 @@ Scans do dono no Card Game 2002~2006:
   "BANDAI 2006" do rodapé termina a 16 px da borda. Levada a 640×894
   (63:88), como o 忍-1; a faixa verde fica a 1–5 px da do 忍-343 escaneado
   (mesmo layout). Alfa como no 忍-176. q80, 119 KB.
+- **忍-254 君麻呂 (`nrt-nin-254`, 巻ノ十一, UR)** (2026-12-09): a imagem era
+  a miniatura da TV Tokyo (`cardimg/n254.jpg`, 80×117). Sem arquivo
+  anterior aqui, entra como `nrt-nin-254.webp`. Origem 996×1462, já
+  recortada sobre um pano escuro e achatada como a do 忍-1 (0,681), com a
+  carta girada ~0,3° no recorte: ela encosta na borda da imagem em cima, à
+  esquerda e na metade de baixo da direita, e embaixo sobram de 0 a 6 px
+  do pano. Borda medida pela cor (moldura laranja × pano: brilho > 70 ou
+  R−B > 35), uma reta por borda pelo lado de dentro; cantos em (0, 3),
+  (991, 0), (996, 1455) e (3, 1461). Perspectiva corrigida pra 640×894
+  (63:88) com supersample 4×, cantos transparentes no arco dos scans
+  (25,5 px a 640). Lado a lado com o 忍-19 escaneado, o kanji 忍 e o
+  losango do elemento caem no mesmo lugar e no mesmo tamanho. q80, 140 KB.
 
 - **忍-19/20/21 do 拡張シート 極意忍法帖 (`nrt-nin-19-alt`, `nrt-nin-20-alt`,
   `nrt-N-021-alt`)** (2026-11-24): as artes alternativas (fundo de céu azul,
