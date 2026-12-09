@@ -134,7 +134,9 @@ rounded:
   pocket: "12px"
   panel: "14px"
   card-art: "4.8% / 3.4%"
+  card-art-landscape: "3.4% / 4.8%"
   capsule: "999px"
+  circle: "50%"
 spacing:
   hair: "2px"
   xs: "4px"
@@ -402,12 +404,22 @@ Três formas, cada uma com o seu papel:
 - **Bolso (12 a 14px):** o que guarda conteúdo. Painéis de resumo (14px) e
   cartões de carta (12px), com borda de 1px.
 - **Canto da carta (4,8% / 3,4%):** a arte da carta segue o canto real de uma
-  carta de 63 × 88mm.
+  carta de 63 × 88mm. Vale para toda imagem de carta, de qualquer tamanho
+  (miniatura, casa do fichário, capa de deck), e a carta deitada usa o mesmo
+  canto girado (3,4% / 4,8%).
+
+Na dúvida entre os três: se clica, digita ou abre (botão, campo, select,
+menu, dica, selo, linha de lista), é reto; se guarda conteúdo, é bolso, com
+12px quando fica dentro de um painel de 14px; se é imagem de carta, é o canto
+da carta. Folha que sobe do pé e modal são bolsos: 14px nos cantos de cima.
 
 Exceções, todas no que flutua ou no cabeçalho do celular: a barra inferior é
 uma cápsula; no cabeçalho do celular a busca é cápsula, a câmera é redonda e o
 perfil tem canto de 8px. As barras dos gráficos têm 12px. Círculo verdadeiro,
-fora disso, só em ponto e spinner.
+fora disso, só em ponto e spinner. Fora da régua de propósito, porque desenham
+um objeto: o celular da home (46px, tela 37px, barrinha 2px) e as curvas dos
+conectores da árvore de lore (8px). O `tests/raios.test.mjs` segura a régua
+e essas exceções pelo seletor.
 
 ## Components
 

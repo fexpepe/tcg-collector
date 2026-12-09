@@ -213,6 +213,12 @@ contraste, e quase todo no tema claro.
    - o `tests/escala-tipo.test.mjs` segura a régua, e o detector foi de 605
      achados de `design-system-font-size` para 0.
    O hook segue desligado: sobram 183 de cor e 178 de raio.
+   - **Raios, 2026-12-09** (branch `claude/regua-raios`): os 178 raios fora da
+     régua zeraram no detector. 69 eram código morto, anulado por regra
+     posterior de mesmo seletor; o resto foi para o papel do DESIGN.md
+     (controle 0, bolso 12/14px, arte de carta 4,8% / 3,4%). Ficam 6 exceções
+     de desenho, registradas, e o `tests/raios.test.mjs` segura a régua.
+     Sobram 185 achados de cor para religar o hook.
 4. **[P3] Acabamento feito em 2026-12-08** (branch `claude/acabamento-p3`),
    os itens 11 a 13 e a sobra do `--money`:
    - texto corrido em 60ch: os 70ch davam 81–96 caracteres por linha, porque o
