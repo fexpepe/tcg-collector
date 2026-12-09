@@ -109,7 +109,7 @@ contraste, e quase todo no tema claro.
 
 ## P2 — incomoda e tem como contornar, ou é AA em tela secundária
 
-5. **Títulos pulando o h2.** h1 seguido de h3 em quatro lugares:
+5. **Títulos pulando o h2** (corrigido). h1 seguido de h3 em quatro lugares:
    - lista de sets do jogo: "Pokémon Sets" → nome do set;
    - página da carta: o "Histórico", em `src/grafico-preco.js:129`;
    - Coleção: o "Visão geral", em `src/detail.js:1965-1969` e
@@ -117,7 +117,8 @@ contraste, e quase todo no tema claro.
    - Desejos.
 
    Leitor de tela navega por nível. Basta trocar a tag e manter a classe.
-6. **Texto de 9 a 10,5px em 10 componentes** (o piso do detector é 11px):
+6. **Texto de 9 a 10,5px em 10 componentes** (corrigido; o piso do detector é
+   11px):
 
    | Componente | Linha | Tamanho |
    |---|---|---|
@@ -160,7 +161,8 @@ contraste, e quase todo no tema claro.
 
 - **`design-system-*`, ~1.160 achados:** vêm dos 77 tamanhos de fonte do CSS.
   Só desaparecem com uma escala de tipo; é por isso que o hook segue
-  desligado.
+  desligado. A parte de tamanho de fonte zerou com a escala (item 3 da ordem
+  abaixo); ficam os de cor e de raio.
 - **`buried-raster`, 295:** é a imagem com carregamento atrasado, que aparece
   em fade ao carregar.
 - **`text-overflow` no `.cap-extras`:** o corte é de propósito, com o contador
@@ -195,6 +197,20 @@ contraste, e quase todo no tema claro.
    - sobras do P1 no Painel: valor do azulejo do mapa (4,3 → 4,7) e passo
      feito do checklist (3,7 → 6,9 no claro), os dois sem `opacity`;
    - "Sign in" do cabeçalho quebrava em duas linhas em 1024 e 1280 no inglês.
-3. **[P2]** Títulos (5) e tamanhos (6). Vale juntar com a escala de tipo que
-   destrava o hook.
+3. **[P2] Títulos e escala de tipo feitos em 2026-12-08** (branch
+   `claude/escala-tipo-titulos`), os itens 5 e 6:
+   - nenhuma tela pula nível de título. O h3 que vinha logo depois do h1
+     virou h2 (Visão geral, Histórico, seções da tela da carta, cartões do
+     resumo do set). Lista de sets, Coleção, Desejos e o set ganharam um h2
+     escondido antes da grade;
+   - Coleção e Portfólio no celular passaram a ter h1 (escondido, para o
+     leitor de tela); antes o cabeçalho inteiro saía com `display:none`;
+   - na tela da carta (página) o nome é h1 e as seções h2. Na camada por
+     cima de outra tela, o nome segue h2 e as seções h3;
+   - régua de 13 degraus (11 a 34px) no DESIGN.md e 364 tamanhos do CSS
+     levados para ela (meio pixel sobe, nada abaixo de 11px). Isso cobre
+     todos os componentes da tabela do item 6;
+   - o `tests/escala-tipo.test.mjs` segura a régua, e o detector foi de 605
+     achados de `design-system-font-size` para 0.
+   O hook segue desligado: sobram 183 de cor e 178 de raio.
 4. **[P3]** O resto, de passagem, quando a tela for mexida.

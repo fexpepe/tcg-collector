@@ -3564,7 +3564,7 @@
             ${money}
           </article>
           <article class="insight-card insight-summary coll-overview">
-            <h3>${escapeHtml(t("insights.overview"))}</h3>
+            <h2>${escapeHtml(t("insights.overview"))}</h2>
             <dl>
               ${conta(t("stats.copies"), copies)}
               ${conta(t("stats.distinct"), distinct)}

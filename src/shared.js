@@ -5849,6 +5849,13 @@
       + `<div class="market-cards"><div class="market-card"><span class="market-card-cur">${vendas ? [ref.vu > 0 && "eBay", ref.vj > 0 && "Yahoo · Mercari"].filter(Boolean).join(" · ") : "TCGplayer"}</span><div class="market-cells">${cells}</div></div></div></div>`;
   }
 
+  // Título de seção da tela da carta: h2 na PÁGINA da carta (o nome é o h1)
+  // e h3 na camada por cima de outra tela (o nome é h2). Antes era sempre h3,
+  // e a página pulava do h1 pro h3 (auditoria de design, 2026-12-08).
+  function tituloSecao(txt) {
+    const h = document.body.classList.contains("carta-pagina") ? "h2" : "h3";
+    return `<${h}>${txt}</${h}>`;
+  }
   function marketQuoteHtml(pricing, fx, card) {
     // Formato segue o jogo da CARTA, não a sessão: carta Lorcana mostra a cotação
     // Lorcana (LigaLorcana etc.) mesmo numa sessão Pokémon, e vice-versa.
@@ -5864,7 +5871,7 @@
       const lor = lorcanaMarketHtml(card, fx);
       if (!lor) return "";
       const srcKey = vd ? "market.salesSource" : cardGame === "lorcana" ? "market.lorcanaSource" : "market.onepieceSource";
-      return `<div class="market-quote-head"><h3>${escapeHtml(t("market.title"))}</h3></div>`
+      return `<div class="market-quote-head">${tituloSecao(escapeHtml(t("market.title")))}</div>`
         + lor + `<p class="market-source">${escapeHtml(t(srcKey, { date: vd && new Date(vd + "T12:00:00").toLocaleDateString(getLocale()) }))}</p>`;
     }
     const data = pricing ? marketQuoteData(pricing, card) : { nonfoil: null, foil: null, updated: "" };
@@ -5907,7 +5914,7 @@
     if (!tcgdex && !br) return "";
     const updated = data.updated ? `<span class="market-updated">${escapeHtml(t("market.updated", { date: data.updated }))}</span>` : "";
     const srcMarket = `<p class="market-source">${escapeHtml(t(jp ? "market.jpSource" : "market.source"))}</p>`;
-    return `<div class="market-quote-head"><h3>${escapeHtml(t("market.title"))}</h3>${updated}</div>`
+    return `<div class="market-quote-head">${tituloSecao(escapeHtml(t("market.title")))}${updated}</div>`
       + tcgdex
       + br
       + srcMarket;
@@ -5960,7 +5967,7 @@
     // Ao lado do VALOR em destaque da tela da carta; sem ele, no título da cotação.
     const alvo = document.querySelector("#cardPreviewModal [data-cs-delta]");
     if (alvo) { if (!alvo.firstChild) alvo.innerHTML = priceDeltaChipHtml(pct, d.from); return; }
-    const head = section.querySelector(".market-quote-head h3");
+    const head = section.querySelector(".market-quote-head :is(h2, h3)");
     if (head && !section.querySelector(".price-delta")) head.insertAdjacentHTML("afterend", priceDeltaChipHtml(pct, d.from));
   }
 
@@ -6124,7 +6131,7 @@
         + `<span class="cp-n">${escapeHtml(t("community.fromN", { n: u.n }))}</span></span>`;
     };
 
-    section.innerHTML = `<div class="market-quote-head"><h3>${escapeHtml(t("community.title"))}</h3>
+    section.innerHTML = `<div class="market-quote-head">${tituloSecao(escapeHtml(t("community.title")))}
         <span class="cp-hint" title="${escapeAttribute(t("community.hint"))}">?</span></div>
       <div class="price-history-chart">
         <div class="price-history-plot">
@@ -6199,7 +6206,7 @@
         premio = `<p class="gp-premium">${escapeHtml(t("graded.premium", { grade: notas[0], x: mult, diff: fmtMoney(cur, diff) }))} <span class="gp-premium-note">${escapeHtml(t("graded.premiumNote"))}</span></p>`;
       }
     }
-    section.innerHTML = `<div class="market-quote-head"><h3>${escapeHtml(t("graded.priceTitle"))}</h3></div>
+    section.innerHTML = `<div class="market-quote-head">${tituloSecao(escapeHtml(t("graded.priceTitle")))}</div>
       <div class="gp-rows">${linhas}</div>
       ${premio}
       <p class="market-source">${escapeHtml(t("graded.priceSource"))}</p>`;
@@ -6991,6 +6998,7 @@
       const navOk = navIdx >= 0 && listaNav.length > 1;
       const navBtn = (passo) => `<button type="button" class="cs-nav" data-cs-nav="${passo}" aria-label="${escapeAttribute(t(passo < 0 ? "cs.prev" : "cs.next"))}"${listaNav[navIdx + passo] ? "" : " disabled"}>${passo < 0 ? CS_PREV : CS_NEXT}</button>`;
       const Titulo = modoPagina ? "h1" : "h2";
+      const Sub = modoPagina ? "h2" : "h3"; // seções: um nível abaixo do nome
 
       modal.innerHTML = `
         ${modoPagina ? "" : '<div class="card-preview-backdrop" data-preview-close></div>'}
@@ -7067,7 +7075,7 @@
                  escreve aqui; nasce vazio e some se não houver série). -->
             <div class="cs-chart" data-cs-chart></div>
             <details class="cs-sec cs-mine">
-              <summary><h3>${escapeHtml(t("cs.mine"))}</h3><span class="cs-mine-sum" data-cs-mine-sum>${escapeHtml(minhaColecaoResumo())}</span>${PREVIEW_CARET}</summary>
+              <summary><${Sub}>${escapeHtml(t("cs.mine"))}</${Sub}><span class="cs-mine-sum" data-cs-mine-sum>${escapeHtml(minhaColecaoResumo())}</span>${PREVIEW_CARET}</summary>
               ${((folders && folders.list().length) || (graded && isOwned)) ? `<div class="preview-org-row">
                 ${(folders && folders.list().length) ? `<label class="preview-folder-row"><span>${escapeHtml(t("folders.assign"))}</span>
                   <select class="preview-folder" data-preview-folder>
@@ -7108,11 +7116,11 @@
                  lugar só (até aqui as notas apareciam duas vezes, na cotação e
                  aqui). Nasce hidden: carta sem nó graded não mostra nada. -->
             <section class="cs-sec graded-price" data-graded-price hidden></section>
-            ${prices ? `<section class="cs-sec cs-shops"><h3>${escapeHtml(t("cs.shops"))}</h3>${brMarketplaceLinks(activeCard, gradedSearchTag(activeGraded), valorEmReais(activeCard, activeVariant || defaultVariant(activeCard), prices))}</section>` : ""}
+            ${prices ? `<section class="cs-sec cs-shops"><${Sub}>${escapeHtml(t("cs.shops"))}</${Sub}>${brMarketplaceLinks(activeCard, gradedSearchTag(activeGraded), valorEmReais(activeCard, activeVariant || defaultVariant(activeCard), prices))}</section>` : ""}
             <!-- FICHA da carta: raridade, artista, set, id. Aberta nos dois
                  tamanhos (é curta, e é texto que a página precisa ter). -->
             <details class="cs-sec preview-details" data-preview-details open>
-              <summary><h3>${escapeHtml(t("modal.details"))}</h3>${PREVIEW_CARET}</summary>
+              <summary><${Sub}>${escapeHtml(t("modal.details"))}</${Sub}>${PREVIEW_CARET}</summary>
               <dl>
                 <div><dt>${escapeHtml(t(acab ? "toolbar.finish" : "modal.rarity"))}</dt><dd>${escapeHtml(raridade || "-")}</dd></div>
                 ${tratamentos.length ? `<div><dt>${escapeHtml(t("facet.treatment"))}</dt><dd>${escapeHtml(tratamentos.join(" · "))}</dd></div>` : ""}
@@ -7138,7 +7146,7 @@
                  nome saiu. Nasce hidden: quem enche é o fillPrints, e SÓ quando
                  o /api/search responde 2+ impressões. -->
             <section class="cs-sec preview-prints" data-preview-prints hidden>
-              <h3>${escapeHtml(t("modal.prints"))}</h3>
+              <${Sub}>${escapeHtml(t("modal.prints"))}</${Sub}>
               <div class="preview-prints-list" data-preview-prints-list></div>
             </section>
           </div>

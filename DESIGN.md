@@ -41,11 +41,63 @@ typography:
     fontSize: "clamp(28px, 3vw, 42px)"
     fontWeight: 700
     lineHeight: 1
+  display-landing:
+    fontFamily: "Outfit, Outfit Fallback, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "clamp(28px, 4.1vw, 52px)"
+    fontWeight: 800
+    lineHeight: 1.02
+  display-value:
+    fontFamily: "Outfit, Outfit Fallback, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "clamp(34px, 1.4rem + 1.5vw, 48px)"
+    fontWeight: 800
+    lineHeight: 1
+    fontFeature: "\"tnum\" 1"
+  display-card:
+    fontFamily: "Outfit, Outfit Fallback, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "clamp(28px, 3.1vw, 40px)"
+    fontWeight: 800
+    lineHeight: 1.05
+  hero-lg:
+    fontFamily: "Outfit, Outfit Fallback, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "34px"
+    fontWeight: 800
+    lineHeight: 1.05
+  hero:
+    fontFamily: "Outfit, Outfit Fallback, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "28px"
+    fontWeight: 800
+    lineHeight: 1.08
+  stat:
+    fontFamily: "Outfit, Outfit Fallback, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "24px"
+    fontWeight: 800
+    lineHeight: 1.1
+    fontFeature: "\"tnum\" 1"
+  section:
+    fontFamily: "Outfit, Outfit Fallback, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "20px"
+    fontWeight: 800
+    lineHeight: 1.15
+  headline-lg:
+    fontFamily: "Outfit, Outfit Fallback, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "18px"
+    fontWeight: 700
+    lineHeight: 1.2
   headline:
     fontFamily: "Outfit, Outfit Fallback, ui-sans-serif, system-ui, sans-serif"
     fontSize: "17px"
     fontWeight: 700
     lineHeight: 1.2
+  input:
+    fontFamily: "Outfit, Outfit Fallback, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "16px"
+    fontWeight: 400
+    lineHeight: 1.3
+  body-lg:
+    fontFamily: "Outfit, Outfit Fallback, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "15px"
+    fontWeight: 400
+    lineHeight: 1.55
   title:
     fontFamily: "Outfit, Outfit Fallback, ui-sans-serif, system-ui, sans-serif"
     fontSize: "14px"
@@ -61,6 +113,16 @@ typography:
     fontSize: "13px"
     fontWeight: 700
     lineHeight: 1.25
+  caption:
+    fontFamily: "Outfit, Outfit Fallback, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "12px"
+    fontWeight: 600
+    lineHeight: 1.3
+  micro:
+    fontFamily: "Outfit, Outfit Fallback, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "11px"
+    fontWeight: 700
+    lineHeight: 1.2
   money:
     fontFamily: "Outfit, Outfit Fallback, ui-sans-serif, system-ui, sans-serif"
     fontSize: "22px"
@@ -242,15 +304,53 @@ sistema reescalada para ocupar o mesmo espaço)
 títulos, rótulos, chips e números, e regular no texto corrido. Uma família só.
 
 ### Hierarchy
+Uma régua só, de 13 degraus: **11 · 12 · 13 · 14 · 15 · 16 · 17 · 18 · 20 · 22 ·
+24 · 28 · 34px**. Todo `font-size` fixo do site cai num deles; os títulos
+fluidos usam `clamp()` com as duas pontas na régua (a ponta de cima pode ser
+40, 42, 48 ou 52px, os tamanhos de vitrine abaixo). Tamanho novo entra aqui
+antes de entrar no CSS; o teste `tests/escala-tipo.test.mjs` barra o resto.
+Texto de uma linha com reticências (nome de set no cartão, "set · número")
+fica no degrau em que o fim aparece: é o fim que separa um item do vizinho.
+
+Vitrine (fluida):
 - **Display** (700, clamp de 28 a 42px, entrelinha 1): o título da página (h1).
-- **Headline** (700, 17px, 1.2): título de painel e de seção dentro da página.
+- **Display Landing** (800, clamp de 28 a 52px): a frase de abertura da home.
+- **Display Value** (800, clamp de 34 a 48px, algarismos de mesma largura): o
+  patrimônio no topo do Portfólio e da Coleção.
+- **Display Card** (800, clamp de 28 a 40px): nome e preço da carta na tela da
+  carta, títulos grandes de seção da home.
+
+Degraus fixos:
+- **Hero Lg** (800, 34px) e **Hero** (800, 28px): número e título de herói em
+  tamanho fixo (pontos das conquistas, números do Resumo) e a versão celular
+  dos títulos fluidos (nome e preço da carta, título do set).
+- **Stat** (800, 24px, algarismos de mesma largura): número de destaque de
+  painel.
+- **Money** (800, 22px, algarismos de mesma largura): o valor da coleção e os
+  números grandes dos painéis.
+- **Section** (800, 20px): título de seção grande, nome em painel.
+- **Headline Lg** (700, 18px) e **Headline** (700, 17px): título de painel e de
+  seção dentro da página; o corpo do blog usa o 18 em peso 400.
+- **Input** (400, 16px): campo de texto e select em tela de toque (a Regra dos
+  16); também nome de pasta e título de grupo nos Ajustes.
+- **Body Lg** (400, 15px, 1.55): nome da carta no cartão, campo de busca, texto
+  do Sobre da carta.
 - **Title** (700, 14px): rótulo de chip, botão e item de lista.
 - **Body** (400, 14px, 1.45): texto de apoio, descrições, o "meta" da carta.
 - **Label** (700, 13px): rótulo de campo e de aba, na cor Apagado.
-- **Money** (800, 22px, algarismos de mesma largura): o valor da coleção e os
-  números grandes dos painéis.
+- **Caption** (600, 12px): legenda, meta secundária, valor pequeno no cartão.
+- **Micro** (700, 11px): o piso. Selo, contador, rótulo da barra de abas do
+  celular, data no cartão do set.
+
+Exceções (fora da régua de propósito, registradas no `.impeccable/config.json`):
+texto de SVG medido em `viewBox` (o "sub" da pizza do Dashboard, 5.5px), a
+ilustração do slab na home (8 e 6.5px, escala de desenho), o título do kit A4
+do admin (52px, feito pra impressão) e o "404" gigante (64px).
 
 ### Named Rules
+**A Regra do Piso.** Nada de texto abaixo de 11px. Selo e contador que "não
+cabem" em 11px pedem menos texto, não letra menor.
+
 **A Regra dos 16.** Em tela de toque, campo de texto e select têm 16px, sempre
 (abaixo disso o iPhone dá zoom ao focar).
 

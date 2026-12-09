@@ -3,7 +3,9 @@
 // `node scripts/gen-casca-en.mjs`. O porquê está em functions/_lib/casca-en.js.
 export const TEXTOS_CASCA_EN = {
   "aria.breadcrumb": "Breadcrumb",
+  "aria.cardGrid": "Cards",
   "aria.pages": "Pages",
+  "aria.setGrid": "All sets",
   "aria.setOrigin": "Set origin",
   "aria.setProgress": "Set progress",
   "aria.sumCollection": "Collection summary",
