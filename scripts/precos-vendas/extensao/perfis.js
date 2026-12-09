@@ -265,10 +265,12 @@
         .map((m) => (m[0] === "初弾" ? 1 : +(m[1] || m[2])));
       // Palavra de outra linha conta só fora do nome da própria carta (o
       // 第3弾 tem o No.87 武者ガンダム, o 第11弾 o 鳳凰頑駄無).
+      // "量産型νガンダム ①" (ガンダムセレクション Vol.6, 閃光のハサウェイ) contém o
+      // nome da carta 1: o que sobra em volta do nome é que diz o produto.
       S.outroSet = (t, c) => {
         const proprio = reNomes(c);
         const resto = proprio.length ? t.replace(new RegExp(proprio.join("|"), "g"), " ") : t;
-        if (/外伝|戦国伝|武者|頑駄無|聖伝|円卓|ナイト|騎士|(?<![A-Z])G\s?ガンダム|武将列伝|ネオバトル|カードダスW|元祖|ジャンボ|JUMBO|PP\s?カード|P\.P\.?\s?カード|アマダ|AMADA|ガンダムクロス|ガン消し|BB戦士|ガシャポン|ハーフ|ミニカード|ジージェネ|Gジェネ|ETERNAL|エターナル|ジークアクス|GQUU|バンプレ|スーパーバトル|フォース|モビルパワーズ|シール|STICKER|コラボ|ミク/.test(resto)) return true;
+        if (/外伝|戦国伝|武者|頑駄無|聖伝|円卓|ナイト|騎士|(?<![A-Z])G\s?ガンダム|武将列伝|ネオバトル|カードダスW|元祖|ジャンボ|JUMBO|PP\s?カード|P\.P\.?\s?カード|アマダ|AMADA|ガンダムクロス|ガン消し|BB戦士|ガシャポン|ハーフ|ミニカード|ジージェネ|Gジェネ|ETERNAL|エターナル|ジークアクス|GQUU|バンプレ|スーパーバトル|フォース|モビルパワーズ|シール|STICKER|コラボ|ミク|量産型|法術士|装着型|ハサウェイ|クスィー|Ξ/.test(resto)) return true;
         const ordem = ordemDo(c);
         return dansDe(t).some((d) => d !== ordem);
       };

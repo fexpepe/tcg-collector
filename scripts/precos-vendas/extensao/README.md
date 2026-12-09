@@ -187,6 +187,34 @@ resto da extensão segue igual. Lista sem perfil é o Hyper Battle de sempre.
   `tests/precos-vendas-perfil-nrtdc.test.mjs`. O preço é aplicado pelo
   `sync-naruto-datacarddass.mjs`, que roda também no build rápido.
 
+- **`gcd`** — SDガンダム カードダス 本弾 da Bandai, 1988–1992 (jogo `gcd`, a
+  linha World; 2026-12-09, começou no 第1弾):
+  ```bash
+  node scripts/precos-vendas/lista.mjs gcd gcd-wd01- gcd-wd01 > lista.json
+  node scripts/precos-vendas.mjs data/vintage/precos-vendas/gcd-wd01-2026-12-09 --prefixo gcd-wd01-
+  ```
+  O número do 本弾 é único do 第1弾 ao 第13弾 (1–537), mas as outras linhas
+  (外伝, 戦国伝, 聖伝, Gガンダム, ネオバトル) e outros produtos da época (SD戦国
+  武将列伝, de 1988) recomeçam do 1. Por isso número de 1 a 41 só vale com o
+  **nome** da carta ou o **第1弾** no título: o ano sozinho não basta. Título
+  com outro ano sai, inclusive a tiragem de 1989 do próprio 第1弾 (mesmo
+  desenho; decisão de 09/12, como o "BANDAI 2003" do `nrtcg`).
+
+  Duas armadilhas do título: o **código do modelo** ("MSN-02 ジオング",
+  "RX-93 νガンダム", "HP150") sai antes de ler o número, senão "MSN-02" vira a
+  carta 2; e o número em círculo negativo ("❻"), que o NFKC não resolve. As
+  cartas com o mesmo nome no set (νガンダム 1 e 2, ジオング 5 e 6) só contam
+  com o número no título.
+
+  A busca leva o ano: o Mercari busca **nome + ano**
+  (`SDガンダム カードダス 1988 ジオング`), e o Yahoo varre
+  `SDガンダム カードダス 1988`. A primeira coleta (09/12) varreu no Yahoo
+  também `SDガンダム カードダス 本弾` e os nomes das Prism (`カードダス
+  νガンダム`, `… ジオング`, `… サザビー`), que trazem mais avulsas que o termo
+  com o ano. Saiu **só com o Japão**: o 130point abriu com o aviso de termos.
+  Os testes estão em `tests/precos-vendas-perfil-gcd.test.mjs`. O preço é
+  aplicado pelo `sync-gundam-carddass.mjs`, que roda também no build rápido.
+
 ## Opções
 
 - **Ao fim, refazer as cartas com 0 venda sem confirmação da loja:** depois da

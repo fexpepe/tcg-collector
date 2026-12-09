@@ -87,6 +87,10 @@ test("gcd: número de 1 a 41 só vale com o nome da carta ou o 第1弾", () => {
   // Outra linha com o nome da carta.
   assert.deepEqual(cl("バンダイ カードダス SDガンダム ネオバトル キラ プリズム 4 サザビー", "4"), { b: "x", w: "outro-set" });
   assert.deepEqual(cl("SDガンダム外伝 カードダス No.5 ジオング 1989", "5"), { b: "x", w: "outro-set" });
+  // O nome da carta dentro de outro nome (量産型νガンダム, 武者νガンダム, HWS装着型νガンダム).
+  assert.deepEqual(cl("閃光のハサウェイ カードダス ガンダム クスィーガンダム VS 量産型νガンダム ①", "1"), { b: "x", w: "outro-set" });
+  assert.deepEqual(cl("[C76-H63 ] 美品 当時物 SDガンダム 法術士νガンダム ② カードダス キラ プリズム", "2"), { b: "x", w: "outro-set" });
+  assert.deepEqual(cl("SDガンダム カードダス No.1 HWS装着型νガンダム キラ", "1"), { b: "x", w: "outro-set" });
   // Outro 弾 do 本弾.
   assert.deepEqual(cl("SDガンダム カードダス 本弾 第2弾 No.4 サザビー キラ", "4"), { b: "x", w: "outro-set" });
 });
