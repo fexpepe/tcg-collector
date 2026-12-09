@@ -22,7 +22,7 @@
 
     // ── Página Ferramentas (tools.html) ───────────────────────────────
     "fer.subtitle": "Pra quem coleciona e negocia carta: conferir a condição, medir a centralização, calcular a proteção e fechar uma troca justa.",
-    "fer.back": "← Ferramentas",
+    "fer.back": "Ferramentas",
     "fer.cond.d": "Cinco perguntas sobre cantos, bordas, verso e superfície, e a condição na escala que as lojas usam, com o texto pronto pra mandar na negociação.",
     "fer.cond.cta": "Avaliar uma carta",
     "fer.ctr.d": "Tire ou escolha a foto da carta, endireite pelos quatro cantos e ajuste as linhas da borda: a centralização sai em porcentagem, frente e verso, com a nota de PSA, BGS, CGC, SGC e TAG.",
@@ -224,7 +224,7 @@
     "title.ferramentas": "Tools for card collectors - Sleevu",
 
     "fer.subtitle": "For people who collect and trade cards: check condition, measure centering, work out protection and make fair trades.",
-    "fer.back": "← Tools",
+    "fer.back": "Tools",
     "fer.cond.d": "Five questions about corners, edges, back and surface, and the condition on the scale stores use, with ready-to-send text for your trade.",
     "fer.cond.cta": "Check a card",
     "fer.ctr.d": "Take or pick a photo of the card, straighten it by its four corners and set the border lines: centering comes out as a percentage, front and back, with the PSA, BGS, CGC, SGC and TAG grade.",
@@ -424,7 +424,7 @@
     "title.ferramentas": "Herramientas para coleccionistas de cartas - Sleevu",
 
     "fer.subtitle": "Para quien colecciona e intercambia cartas: revisar el estado, medir el centrado, calcular la protección y cerrar un intercambio justo.",
-    "fer.back": "← Herramientas",
+    "fer.back": "Herramientas",
     "fer.cond.d": "Cinco preguntas sobre esquinas, bordes, reverso y superficie, y el estado en la escala que usan las tiendas, con el texto listo para enviar en la negociación.",
     "fer.cond.cta": "Evaluar una carta",
     "fer.ctr.d": "Saca o elige la foto de la carta, enderézala por las cuatro esquinas y ajusta las líneas del borde: el centrado sale en porcentaje, frente y reverso, con la nota de PSA, BGS, CGC, SGC y TAG.",

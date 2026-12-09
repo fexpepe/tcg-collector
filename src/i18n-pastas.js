@@ -43,7 +43,7 @@
     // Pasta aberta: cabeçalho (o mesmo cartão da Toda Coleção) e ações
     "lists.loading": "Carregando...",
     "lists.loadError": "Não deu pra carregar as cartas deste jogo. Tente de novo.",
-    "lists.backToLists": "← Pastas",
+    "lists.backToLists": "Pastas",
     "lists.notFound": "Pasta não encontrada.",
     "lists.summary": "Resumo da pasta",
     "lists.searchInFolder": "Procurar nesta pasta...",
@@ -119,7 +119,7 @@
 
     "lists.loading": "Loading...",
     "lists.loadError": "Couldn't load this game's cards. Try again.",
-    "lists.backToLists": "← Folders",
+    "lists.backToLists": "Folders",
     "lists.notFound": "Folder not found.",
     "lists.summary": "Folder summary",
     "lists.searchInFolder": "Search in this folder...",
@@ -193,7 +193,7 @@
 
     "lists.loading": "Cargando...",
     "lists.loadError": "No se pudieron cargar las cartas de este juego. Inténtalo de nuevo.",
-    "lists.backToLists": "← Carpetas",
+    "lists.backToLists": "Carpetas",
     "lists.notFound": "Carpeta no encontrada.",
     "lists.summary": "Resumen de la carpeta",
     "lists.searchInFolder": "Buscar en esta carpeta...",

@@ -381,7 +381,7 @@
       const back = document.createElement("a");
       back.className = "serie-back";
       back.href = telaDoJogo;
-      back.textContent = `← ${t("nav.sets")}`;
+      back.textContent = t("nav.sets");
       // No PAI DO H1, não no .page-head: desde que o título dividiu a faixa com
       // a busca, o h1 vive dentro de .page-head-bar-text e não é mais filho
       // direto do .page-head. insertBefore com um nó que não é filho LANÇA, e a
@@ -411,7 +411,7 @@
       const back = document.createElement("a");
       back.className = "serie-back";
       back.href = telaSemLinha;
-      back.textContent = `← ${(window.SLEEVU && window.SLEEVU.name) || ""}`;
+      back.textContent = (window.SLEEVU && window.SLEEVU.name) || "";
       // No PAI DO H1, não no .page-head: desde que o título dividiu a faixa com
       // a busca, o h1 vive dentro de .page-head-bar-text e não é mais filho
       // direto do .page-head. insertBefore com um nó que não é filho LANÇA, e a

@@ -160,7 +160,11 @@
      passa nas TRÊS superfícies do tema claro (4.71 / 6.37 / 5.62). */
   --subtle: #57606d;
   --line: #e2e6ed;
-  --money: #0c7a54; /* o verde-claro #7ee2b8 dava 1.56 sobre branco (ilegível) */
+  /* o verde-claro #7ee2b8 dava 1.56 sobre branco (ilegível). O #0c7a54 que
+     veio depois passava no painel (5.35) mas não no fundo cinza da página
+     (4.07), onde ficam o patrimônio e os totais (auditoria 2026-12-08).
+     bg / panel / panel-strong: 4.84 / 6.36 / 5.62. */
+  --money: #0a6d4b;
   /* Cores de sentido no claro (ver o :root): bg / panel / panel-strong / chip. */
   --up: #0a6633;     /* 5.40 / 7.09 / 6.26 / 4.94 */
   --down: #a51d1d;   /* 5.72 / 7.52 / 6.64 / 5.05 */
@@ -2961,6 +2965,33 @@ input::placeholder {
   color: var(--accent-ink);
 }
 
+/* Seta dos links de voltar (auditoria de design, 2026-12-08). Era o glifo "←"
+   escrito no texto das traduções, contra a regra de ícone em SVG do CLAUDE.md:
+   a seta mudava de cara com a fonte de cada sistema e o leitor de tela lia
+   "seta para a esquerda, Hub". Agora o texto é só o destino e a seta é o
+   mesmo traço do "Ver o set →", espelhado, pintado com currentColor pela
+   máscara (segue a cor do link no hover e nos dois temas). */
+.serie-back::before,
+.detail-back-link::before,
+.coll-back-btn::before,
+.dkc-v-back::before,
+.dk-back::before,
+.login-back::before {
+  content: "";
+  display: inline-block;
+  flex: none;
+  width: 1.1em;
+  height: 1.1em;
+  margin-right: 0.3em;
+  vertical-align: -0.2em;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 12H5'/%3E%3Cpath d='m11 6-6 6 6 6'/%3E%3C/svg%3E") no-repeat center / contain;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 12H5'/%3E%3Cpath d='m11 6-6 6 6 6'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+/* Nos dois que já são flex, o gap faz o respiro. */
+.detail-back-link::before,
+.coll-back-btn::before { margin-right: 0; }
+
 .set-card {
   background: var(--panel);
   border: 1px solid var(--line);
@@ -3511,7 +3542,10 @@ html[data-detail="set"]:not([data-set-pronto]):not([data-carta]) body:not(.carta
   gap: 8px;
   margin: 0;
 }
-.set-insights-rail .insight-hero .detail-values article { padding: 8px 10px; border-radius: 10px; background: var(--panel-strong); box-shadow: none; }
+/* border: 0 — a borda de 1px que vinha do .stats-grid article fazia moldura
+   dentro da moldura do cartão do set (auditoria de design, 2026-12-08). O
+   fundo panel-strong já separa os dois valores. */
+.set-insights-rail .insight-hero .detail-values article { padding: 8px 10px; border: 0; border-radius: 10px; background: var(--panel-strong); box-shadow: none; }
 .set-insights-rail .insight-hero .detail-values span { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .set-insights-rail .insight-hero .detail-values p { margin-top: 2px; font-size: 11px; }
 .set-insights-rail .insight-hero .completion-bar { margin: 0; height: 6px; }
@@ -6343,9 +6377,16 @@ html[data-login-app="ios"] .login-sep { display: none; }
 .legal p { color: var(--muted); line-height: 1.7; margin: 0 0 10px; }
 .legal a { color: var(--accent-ink); }
 .legal ul { color: var(--muted); line-height: 1.7; margin: 0 0 10px; padding-left: 20px; }
+/* Linha de leitura (auditoria de design, 2026-12-08): os 70ch da coluna davam
+   81–96 caracteres por linha em Sobre, Ajuda, Termos e Privacidade, porque o
+   "ch" é a largura do 0, mais largo que a letra média da Outfit. Em 60ch a
+   linha fica em ~70. Vale só pro texto corrido: a coluna segue em 70ch e a
+   tabela do /comparar (min-width 560px) não aperta. */
+.legal p, .legal ul, .legal ol { max-width: 60ch; }
 
-/* FAQ: cada pergunta é um <details> que expande a resposta. */
-.faq-list { max-width: 80ch; }
+/* FAQ: cada pergunta é um <details> que expande a resposta. 64ch na lista dá
+   ~60ch de texto dentro do cartão (era 80ch, ~96 caracteres por linha). */
+.faq-list { max-width: 64ch; }
 /* overflow: clip (e não hidden) — recorta igual nos cantos, mas hidden faz do
    cartão um contêiner de rolagem, e o link com âncora (faq#anuncios) aplicava o
    scroll-margin DENTRO dele: a pergunta ficava atrás do cabeçalho. O hidden
@@ -8233,7 +8274,9 @@ a.cap-set:hover { color: var(--text); text-decoration: underline; }
 /* Sem text-transform: o capitalize virava "1 De Outubro De 2026" (até
    2026-10-27). A data sai do toLocaleDateString já com a caixa de cada idioma. */
 .news-date { font-size: 15px; color: var(--accent-ink); margin: 0 0 8px; }
-.news-day ul { margin: 0; padding-left: 20px; display: grid; gap: 7px; color: var(--text); }
+/* max-width: a linha passava de 80 caracteres nos 720px da lista; 60ch dá ~70
+   (mesma conta do .legal, auditoria de 2026-12-08). */
+.news-day ul { max-width: 60ch; margin: 0; padding-left: 20px; display: grid; gap: 7px; color: var(--text); }
 [data-news-link].has-news::after { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-left: 6px; vertical-align: middle; }
 
 /* ═══ Blog (2026-09-30) — lista (/blog), post (/blog/<slug>) e a prévia do

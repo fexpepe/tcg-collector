@@ -75,7 +75,7 @@
 
       // /deck/<slug>
       "deck.titulo": (v) => `${v.deck} — deck de ${v.jogo} (${v.n} cartas)${precoUsd(v)} | Sleevu`,
-      "deck.voltar": "← Decks da comunidade",
+      "deck.voltar": "Decks da comunidade",
       "deck.capa": (v) => `Capa do deck ${v.nome}`,
       "deck.cartas": (v) => `${v.n} cartas`,
       "deck.por": (v) => `por @${v.autor}`,
@@ -137,7 +137,7 @@
       "artista.noJogo": (v) => `${v.jogo} · ${v.n} ${pl(v.n, "card", "cards")}`,
 
       "deck.titulo": (v) => `${v.deck} — ${v.jogo} deck (${v.n} cards)${precoUsd(v)} | Sleevu`,
-      "deck.voltar": "← Community decks",
+      "deck.voltar": "Community decks",
       "deck.capa": (v) => `${v.nome} deck cover`,
       "deck.cartas": (v) => `${v.n} cards`,
       "deck.por": (v) => `by @${v.autor}`,
@@ -196,7 +196,7 @@
       "artista.noJogo": (v) => `${v.jogo} · ${v.n} ${pl(v.n, "carta", "cartas")}`,
 
       "deck.titulo": (v) => `${v.deck} — deck de ${v.jogo} (${v.n} cartas)${precoUsd(v)} | Sleevu`,
-      "deck.voltar": "← Decks de la comunidad",
+      "deck.voltar": "Decks de la comunidad",
       "deck.capa": (v) => `Portada del deck ${v.nome}`,
       "deck.cartas": (v) => `${v.n} cartas`,
       "deck.por": (v) => `por @${v.autor}`,
