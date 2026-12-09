@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "Sleevu · coletor de imagens",
+  "version": "1.0.0",
+  "description": "Busca no Mercari fotos das cartas vintage do Sleevu que não têm imagem nenhuma; uma pessoa escolhe e recorta cada foto antes de exportar.",
+  "minimum_chrome_version": "111",
+  "permissions": ["storage", "unlimitedStorage", "downloads", "power", "alarms"],
+  "host_permissions": [
+    "https://jp.mercari.com/*",
+    "https://static.mercdn.net/*"
+  ],
+  "background": { "service_worker": "servico.js" },
+  "action": { "default_title": "Coletor de imagens", "default_popup": "popup.html" },
+  "content_scripts": [
+    {
+      "matches": ["https://jp.mercari.com/robots.txt"],
+      "js": ["pagina.js"],
+      "world": "MAIN",
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://jp.mercari.com/robots.txt"],
+      "js": ["nucleo.js", "loja.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

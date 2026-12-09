@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Revisão das fotos · coletor de imagens</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body class="revisao">
+  <aside>
+    <header>
+      <h1 id="listaNome">Revisão</h1>
+      <p id="contagem" class="fraco"></p>
+      <div class="filtros" role="group" aria-label="Mostrar">
+        <button type="button" data-filtro="pendentes" aria-pressed="true">A decidir</button>
+        <button type="button" data-filtro="aprovadas" aria-pressed="false">Aprovadas</button>
+        <button type="button" data-filtro="sem" aria-pressed="false">Sem foto</button>
+        <button type="button" data-filtro="todas" aria-pressed="false">Todas</button>
+      </div>
+    </header>
+    <ul id="cartas"></ul>
+    <footer>
+      <button type="button" id="exportar">Baixar as aprovadas</button>
+      <div id="depois" hidden>
+        <p class="fraco">Os arquivos foram para <code id="depoisPasta"></code> dentro de Downloads. No repositório, rode:</p>
+        <pre id="comando"></pre>
+      </div>
+      <p id="msg" class="msg" role="status" aria-live="polite"></p>
+    </footer>
+  </aside>
+
+  <main id="principal">
+    <p class="vazio" id="semCarta">Escolha uma lista no popup e rode a busca.</p>
+    <section id="carta" hidden>
+      <div class="cabeca">
+        <figure class="ref" id="ref">
+          <img id="refImg" alt="">
+          <figcaption id="refLegenda"></figcaption>
+        </figure>
+        <div>
+          <h1 id="cartaTitulo"></h1>
+          <dl id="cartaDados"></dl>
+          <div class="linha-botoes">
+            <button type="button" id="nenhuma" class="secundario">Nenhuma serve <kbd>N</kbd></button>
+            <button type="button" id="desfaz" class="texto" hidden>Desfazer a decisão</button>
+          </div>
+        </div>
+      </div>
+      <div id="cands" class="cands"></div>
+      <section id="editor" class="editor" hidden aria-label="Recorte">
+        <div>
+          <p class="passo" id="passo"></p>
+          <div class="palco"><canvas id="palco"></canvas></div>
+          <div class="linha-botoes fotos-anuncio">
+            <span class="fraco">Foto do anúncio:</span>
+            <button type="button" class="secundario" data-foto="1">1</button>
+            <button type="button" class="secundario" data-foto="2">2</button>
+            <button type="button" class="secundario" data-foto="3">3</button>
+            <button type="button" class="secundario" data-foto="4">4</button>
+            <button type="button" id="limpaCantos" class="texto">Limpar os cantos</button>
+          </div>
+        </div>
+        <div class="saida">
+          <canvas id="previa" width="63" height="88"></canvas>
+          <p class="medida" id="medida"></p>
+          <p class="aviso" id="aviso"></p>
+          <button type="button" id="aprovar" disabled>Aprovar esta <kbd>Enter</kbd></button>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script src="nucleo.js"></script>
+  <script src="revisao.js"></script>
+</body>
+</html>
