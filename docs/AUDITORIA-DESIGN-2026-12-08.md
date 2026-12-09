@@ -229,6 +229,32 @@ contraste, e quase todo no tema claro.
      e o `tests/cores.test.mjs` segura cada uma no seu seletor. Para religar
      o hook sobram 9 achados de outras regras: a pilha da fonte mono, a Arial
      da prévia do Google e duas faixas do kit A4.
+   - **Hook religado, 2026-12-09** (branch `claude/hook-detector`). Antes de
+     ligar, a varredura foi do repo inteiro (HTML, `src/*.js`, `functions/`),
+     e não só do `styles.css`: sobravam 181 achados, agora em 0. O que era
+     real foi corrigido:
+     - o hover do botão secundário da home pintava o fundo da cor de ação
+       debaixo da tinta, e o texto sumia (2,3:1);
+     - a fonte mono virou token (`--font-mono`);
+     - o Hub perdeu os rótulos em maiúsculas, e o backup ganhou título de
+       seção em 20px (hierarquia achatada);
+     - a folha impressa do fichário passou para a paleta do claro;
+     - as páginas do servidor tinham reservas de cor antigas.
+
+     O que é de outra natureza ficou registrado só no arquivo dele, com o
+     motivo:
+     - as cores de dado (regiões de idioma, séries de gráfico);
+     - o HUD de câmera do scanner;
+     - o editor de UI;
+     - a faixa listrada do Ex. e dois raios do celular da home.
+
+     O hook mora no `.claude/settings.json` (vale pra toda sessão) e roda em
+     ~0,1–0,25 s. Com `hook.limits.maxFileBytes` em 2 MB, porque sem isso ele
+     pulava o `styles.css` (902 KB). Ele avisa na hora de contraste,
+     degradê no texto, brilho e imagem quebrada, e no fim do turno roda as
+     outras regras. Não mostra as regras `design-system-*` (cor, raio e tipo
+     fora do DESIGN.md), que o motor marca como aviso brando. Essa deriva
+     segue segura pelos `tests/cores|raios|escala-tipo.test.mjs` no CI.
 4. **[P3] Acabamento feito em 2026-12-08** (branch `claude/acabamento-p3`),
    os itens 11 a 13 e a sobra do `--money`:
    - texto corrido em 60ch: os 70ch davam 81–96 caracteres por linha, porque o

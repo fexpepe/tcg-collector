@@ -228,7 +228,7 @@ export function metaDoJogo(jogo, sets, sobre, lang = "pt", textos = null) {
   // Só a tabela do idioma da página: em português, os textos fixos de sempre.
   const fixos = idioma === "en" ? textos : null;
   const indiceHtml = n ? `<section class="jogo-indice" data-indice-jogo="${escapeAttr(jogo.url)}">
-        <style>html[data-game] #cardGrid:empty~.jogo-indice{display:none}.jogo-indice{margin:40px 0 8px}.jogo-indice h2{font-size:1.05rem;margin:0 0 8px}.jogo-indice summary{cursor:pointer;color:var(--muted,#9aa0aa)}.jogo-indice ul{list-style:none;padding:0;margin:12px 0 0;columns:3 220px;column-gap:24px}.jogo-indice li{margin:0 0 6px;break-inside:avoid}.jogo-indice a{color:var(--accent,#e63946);text-decoration:none}.jogo-indice small{color:var(--muted,#9aa0aa)}</style>
+        <style>html[data-game] #cardGrid:empty~.jogo-indice{display:none}.jogo-indice{margin:40px 0 8px}.jogo-indice h2{font-size:1.05rem;margin:0 0 8px}.jogo-indice summary{cursor:pointer;color:var(--muted,#9ba4b3)}.jogo-indice ul{list-style:none;padding:0;margin:12px 0 0;columns:3 220px;column-gap:24px}.jogo-indice li{margin:0 0 6px;break-inside:avoid}.jogo-indice a{color:var(--accent-ink,#f37272);text-decoration:none}.jogo-indice small{color:var(--muted,#9ba4b3)}</style>
         <h2>${fixo("idx.setsOf", fixos)} ${escapeHtml(jogo.nome)}</h2>
         <details><summary>${verLista(n, fixos)}</summary><ul>${sets.map((s) =>
           `<li><a href="/games/${escapeAttr(jogo.url)}/${escapeAttr(s.slug)}">${escapeHtml(s.nome)}</a>${s.cartas ? ` <small>${nCartas(Number(s.cartas), fixos)}</small>` : ""}</li>`).join("")}</ul></details>

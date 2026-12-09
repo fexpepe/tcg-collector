@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-08T19:48:52.897Z",
+  "generatedAt": "2026-12-09T05:28:42.100Z",
   "title": "Design System: Sleevu",
   "extensions": {
     "colorMeta": {
@@ -498,6 +498,441 @@
           "#efbdbd",
           "#f9ebeb"
         ]
+      },
+      "want-pink": {
+        "role": "tertiary",
+        "displayName": "Rosa do Quero",
+        "canonical": "#f0719a",
+        "tonalRamp": [
+          "#45071b",
+          "#730c2d",
+          "#a11140",
+          "#d91755",
+          "#ec467c",
+          "#f17ea3",
+          "#f7b5cb",
+          "#fde8ef"
+        ]
+      },
+      "foil-violet": {
+        "role": "tertiary",
+        "displayName": "Violeta do Foil",
+        "canonical": "#c084fc",
+        "tonalRamp": [
+          "#26024b",
+          "#40037c",
+          "#5904ae",
+          "#7806ea",
+          "#9938fa",
+          "#b874fc",
+          "#d6affd",
+          "#f2e6fe"
+        ]
+      },
+      "first-edition-yellow": {
+        "role": "tertiary",
+        "displayName": "Amarelo da 1ª Edição",
+        "canonical": "#fbbf24",
+        "tonalRamp": [
+          "#4b3701",
+          "#7d5b02",
+          "#af7f03",
+          "#ebab04",
+          "#fbc437",
+          "#fcd673",
+          "#fee8af",
+          "#fff8e6"
+        ]
+      },
+      "warn-amber": {
+        "role": "tertiary",
+        "displayName": "Âmbar do Aviso",
+        "canonical": "#f5a524",
+        "tonalRamp": [
+          "#492e03",
+          "#7a4d06",
+          "#ab6c08",
+          "#e5910a",
+          "#f6af3c",
+          "#f9c776",
+          "#fbdfb1",
+          "#fef5e7"
+        ]
+      },
+      "info-blue": {
+        "role": "tertiary",
+        "displayName": "Azul da Informação",
+        "canonical": "#2563eb",
+        "tonalRamp": [
+          "#061a46",
+          "#0b2c75",
+          "#0f3ea3",
+          "#1453dc",
+          "#4479ee",
+          "#7ca1f3",
+          "#b4caf8",
+          "#e8eefd"
+        ]
+      },
+      "proxy-violet": {
+        "role": "tertiary",
+        "displayName": "Violeta do Proxy",
+        "canonical": "#ad8ae6",
+        "tonalRamp": [
+          "#200d3f",
+          "#361669",
+          "#4b1f93",
+          "#652ac5",
+          "#8957db",
+          "#ad89e6",
+          "#d0bcf1",
+          "#f0eafb"
+        ]
+      },
+      "switch-teal": {
+        "role": "tertiary",
+        "displayName": "Verde-água do Ligado",
+        "canonical": "#14b8a6",
+        "tonalRamp": [
+          "#08453e",
+          "#0d7368",
+          "#12a191",
+          "#18d8c3",
+          "#47ebd9",
+          "#7ef1e4",
+          "#b5f7f0",
+          "#e8fdfa"
+        ]
+      },
+      "vintage-bronze": {
+        "role": "tertiary",
+        "displayName": "Bronze do Vintage",
+        "canonical": "#9f7a42",
+        "tonalRamp": [
+          "#362916",
+          "#5a4525",
+          "#7e6134",
+          "#a98246",
+          "#c3a26f",
+          "#d5be9a",
+          "#e7dac5",
+          "#f8f3ed"
+        ]
+      },
+      "vintage-ink": {
+        "role": "tertiary",
+        "displayName": "Sépia",
+        "canonical": "#c7995c",
+        "tonalRamp": [
+          "#392914",
+          "#5f4421",
+          "#855f2e",
+          "#b2803d",
+          "#cba067",
+          "#dabc95",
+          "#ead9c2",
+          "#f8f3ec"
+        ]
+      },
+      "tournament-peach": {
+        "role": "tertiary",
+        "displayName": "Pêssego do Torneio",
+        "canonical": "#fdba74",
+        "tonalRamp": [
+          "#4b2701",
+          "#7e4102",
+          "#b05b03",
+          "#ec7a03",
+          "#fc9b36",
+          "#fdb972",
+          "#fed7af",
+          "#fff3e6"
+        ]
+      },
+      "tournament-ink": {
+        "role": "tertiary",
+        "displayName": "Tinta do Torneio",
+        "canonical": "#431407",
+        "tonalRamp": [
+          "#451507",
+          "#73220c",
+          "#a23011",
+          "#d94117",
+          "#ec6a46",
+          "#f1977e",
+          "#f7c3b5",
+          "#fdece8"
+        ]
+      },
+      "on-gold": {
+        "role": "neutral",
+        "displayName": "Tinta sobre o Ouro",
+        "canonical": "#1c1605",
+        "tonalRamp": [
+          "#41330c",
+          "#6c5513",
+          "#97771b",
+          "#cba024",
+          "#e0bb52",
+          "#e9cf86",
+          "#f3e4ba",
+          "#fbf6e9"
+        ]
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Fio Forte",
+        "canonical": "#414a58",
+        "tonalRamp": [
+          "#21252c",
+          "#363e49",
+          "#4c5667",
+          "#66748a",
+          "#8a96a8",
+          "#adb5c2",
+          "#d0d5dc",
+          "#f0f2f4"
+        ]
+      },
+      "up-fill": {
+        "role": "tertiary",
+        "displayName": "Fundo da Alta",
+        "canonical": "#1a7f45",
+        "tonalRamp": [
+          "#0d4022",
+          "#166a39",
+          "#1e9450",
+          "#29c76c",
+          "#56dc8f",
+          "#88e7b1",
+          "#bbf1d2",
+          "#eafbf1"
+        ]
+      },
+      "warn-fill": {
+        "role": "tertiary",
+        "displayName": "Fundo do Aviso",
+        "canonical": "#9a5b06",
+        "tonalRamp": [
+          "#4a2c03",
+          "#7b4905",
+          "#ac6607",
+          "#e78809",
+          "#f7a73b",
+          "#fac176",
+          "#fcdcb0",
+          "#fef4e6"
+        ]
+      },
+      "danger-fill": {
+        "role": "tertiary",
+        "displayName": "Fundo do Perigo",
+        "canonical": "#c53a32",
+        "tonalRamp": [
+          "#3d120f",
+          "#661e1a",
+          "#8e2a24",
+          "#bf3831",
+          "#d6635c",
+          "#e2928d",
+          "#eec1be",
+          "#faebeb"
+        ]
+      },
+      "proxy-fill": {
+        "role": "tertiary",
+        "displayName": "Fundo do Proxy",
+        "canonical": "#7e50c4",
+        "tonalRamp": [
+          "#221339",
+          "#39205f",
+          "#502d85",
+          "#6c3cb3",
+          "#8f66cc",
+          "#b094db",
+          "#d2c2ea",
+          "#f1ecf9"
+        ]
+      },
+      "shade": {
+        "role": "neutral",
+        "displayName": "Sombra",
+        "canonical": "#000000",
+        "tonalRamp": [
+          "#262626",
+          "#404040",
+          "#595959",
+          "#787878",
+          "#999999",
+          "#b8b8b8",
+          "#d6d6d6",
+          "#f2f2f2"
+        ]
+      },
+      "tool-cyan": {
+        "role": "tertiary",
+        "displayName": "Ciano das Ferramentas",
+        "canonical": "#22d3ee",
+        "tonalRamp": [
+          "#053e47",
+          "#096876",
+          "#0d91a6",
+          "#11c3df",
+          "#42d9f0",
+          "#7ae5f5",
+          "#b3f0f9",
+          "#e7fafd"
+        ]
+      },
+      "on-tool-cyan": {
+        "role": "neutral",
+        "displayName": "Tinta sobre o Ciano",
+        "canonical": "#06121a",
+        "tonalRamp": [
+          "#0e2b3e",
+          "#184868",
+          "#216491",
+          "#2d87c3",
+          "#59a6d9",
+          "#8bc1e4",
+          "#bddbf0",
+          "#eaf4fa"
+        ]
+      },
+      "day-want": {
+        "role": "tertiary",
+        "displayName": "Rosa do Quero (claro)",
+        "canonical": "#b8245f",
+        "tonalRamp": [
+          "#400d21",
+          "#6b1537",
+          "#951d4d",
+          "#c82768",
+          "#de548b",
+          "#e888ae",
+          "#f2bbd1",
+          "#fbeaf1"
+        ]
+      },
+      "day-foil": {
+        "role": "tertiary",
+        "displayName": "Violeta do Foil (claro)",
+        "canonical": "#6f35c4",
+        "tonalRamp": [
+          "#22103c",
+          "#391b64",
+          "#50268d",
+          "#6b33bd",
+          "#8e5ed4",
+          "#b08fe1",
+          "#d2bfee",
+          "#f1ebfa"
+        ]
+      },
+      "day-warn": {
+        "role": "tertiary",
+        "displayName": "Âmbar do Aviso (claro)",
+        "canonical": "#8a4b00",
+        "tonalRamp": [
+          "#4d2a00",
+          "#804500",
+          "#b36100",
+          "#f08200",
+          "#ffa233",
+          "#ffbe70",
+          "#ffdaad",
+          "#fff3e5"
+        ]
+      },
+      "day-switch": {
+        "role": "tertiary",
+        "displayName": "Verde-água do Ligado (claro)",
+        "canonical": "#0f766e",
+        "tonalRamp": [
+          "#09443f",
+          "#0e7169",
+          "#149e94",
+          "#1bd5c6",
+          "#4ae8dc",
+          "#80efe6",
+          "#b7f6f1",
+          "#e8fcfb"
+        ]
+      },
+      "day-vintage-ink": {
+        "role": "tertiary",
+        "displayName": "Sépia (claro)",
+        "canonical": "#806336",
+        "tonalRamp": [
+          "#362a17",
+          "#5a4526",
+          "#7e6135",
+          "#a98247",
+          "#c2a270",
+          "#d5be9b",
+          "#e7dac6",
+          "#f7f3ed"
+        ]
+      },
+      "day-tournament": {
+        "role": "tertiary",
+        "displayName": "Laranja do Torneio (claro)",
+        "canonical": "#c2410c",
+        "tonalRamp": [
+          "#481804",
+          "#782807",
+          "#a8380a",
+          "#e24c0e",
+          "#f3733f",
+          "#f79d79",
+          "#fac7b2",
+          "#feeee7"
+        ]
+      },
+      "day-tournament-bg": {
+        "role": "tertiary",
+        "displayName": "Pêssego do Torneio (claro)",
+        "canonical": "#fed7aa",
+        "tonalRamp": [
+          "#4c2901",
+          "#7e4401",
+          "#b05f02",
+          "#ed8003",
+          "#fda035",
+          "#fdbd72",
+          "#fed9ae",
+          "#fff3e6"
+        ]
+      },
+      "day-tournament-ink": {
+        "role": "tertiary",
+        "displayName": "Tinta do Torneio (claro)",
+        "canonical": "#7c2d12",
+        "tonalRamp": [
+          "#43180a",
+          "#6f2810",
+          "#9c3917",
+          "#d14c1e",
+          "#e5744d",
+          "#ed9d82",
+          "#f5c7b8",
+          "#fceee9"
+        ]
+      },
+      "day-tool-cyan": {
+        "role": "tertiary",
+        "displayName": "Ciano das Ferramentas (claro)",
+        "canonical": "#0e7490",
+        "tonalRamp": [
+          "#073846",
+          "#0b5e74",
+          "#1083a3",
+          "#15b0da",
+          "#45c9ed",
+          "#7dd9f2",
+          "#b5e9f8",
+          "#e8f8fd"
+        ]
       }
     },
     "typographyMeta": {
@@ -572,6 +1007,10 @@
       "micro": {
         "displayName": "Piso",
         "purpose": "O menor texto do site (11px): selo, contador, rótulo da barra de abas."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Só código e texto colado (lista de deck, export, blog). Fonte do sistema, sem download."
       }
     },
     "shadows": [
@@ -702,6 +1141,11 @@
         "name": "A Regra do Plano",
         "body": "Quem está em fluxo não tem sombra. `--shadow` vale `none` de propósito: usar `--shadow` em regra nova é pedir \"sem sombra\".",
         "section": "elevation"
+      },
+      {
+        "name": "A Regra do Token",
+        "body": "Cor em regra de CSS é var() de um token do DESIGN.md. Cor solta só onde a cor é de outra pessoa ou é desenho (cor de jogo, PSA, raridade do Magic, Google, desenho), registrada no .impeccable/config.json com o motivo e segurada pelo tests/cores.test.mjs no seletor dela. No JS valem também as cores de dado (regiões, séries de gráfico) e o HUD do scanner.",
+        "section": "colors"
       }
     ],
     "dos": [

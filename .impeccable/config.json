@@ -263,14 +263,244 @@
         ],
         "createdAt": "2026-12-09T04:36:58.578Z",
         "reason": "Cor da raridade Rare do Magic na busca do deck (.deck-hit-tag.rar-rare)"
+      },
+      {
+        "rule": "overused-font",
+        "value": "arial",
+        "files": [
+          "styles.css"
+        ],
+        "createdAt": "2026-12-09T05:04:09.307Z",
+        "reason": "Prévia do resultado do Google no editor do blog (.bed-serp): imita a fonte do Google de propósito"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "arial",
+        "files": [
+          "styles.css"
+        ],
+        "createdAt": "2026-12-09T05:04:09.381Z",
+        "reason": "Prévia do resultado do Google no editor do blog (.bed-serp): imita a fonte do Google de propósito"
+      },
+      {
+        "rule": "repeating-stripes-gradient",
+        "value": "*",
+        "files": [
+          "*.html"
+        ],
+        "createdAt": "2026-12-09T05:05:52.450Z",
+        "reason": "As duas listras do site têm função, não são decoração: a hachura âmbar da barra de progresso (parte completada com a outra língua) e os tiques da régua do Centering. O detector só aponta na página renderizada, onde não há marcador de linha"
+      },
+      {
+        "rule": "buried-raster",
+        "value": "*",
+        "files": [
+          "hub.html"
+        ],
+        "createdAt": "2026-12-09T05:05:52.528Z",
+        "reason": "Logos do hub nascem em opacity 0 e ganham .is-loaded no load (fade de entrada, com o nome em texto de reserva): não é imagem enterrada"
+      },
+      {
+        "rule": "buried-raster",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-09T05:05:52.622Z",
+        "reason": "Logos da parede de jogos da home: mesmo fade de entrada do hub (.is-loaded no load)"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-09T05:05:52.714Z",
+        "reason": "Gráfico do mock de Portfólio na home (.lp-mock-chart): a curva sangra até as bordas de propósito, como no app; o texto tem recuo próprio (comentário no styles.css)"
+      },
+      {
+        "rule": "design-system-radius",
+        "value": "46px",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-09T05:05:52.816Z",
+        "reason": "Celular desenhado na home (.lp-cel): canto do objeto, não do site"
+      },
+      {
+        "rule": "design-system-radius",
+        "value": "37px",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-09T05:05:52.929Z",
+        "reason": "Tela do celular desenhado na home (.lp-cel-tela)"
+      },
+      {
+        "rule": "design-system-font-size",
+        "value": "*",
+        "files": [
+          "src/ui-editor.js"
+        ],
+        "createdAt": "2026-12-09T05:09:51.996Z",
+        "reason": "Editor de UI (ferramenta interna do Fernando, ui-overrides.json): painel flutuante de desenvolvimento, fora do design do site"
+      },
+      {
+        "rule": "design-system-radius",
+        "value": "*",
+        "files": [
+          "src/ui-editor.js"
+        ],
+        "createdAt": "2026-12-09T05:09:52.077Z",
+        "reason": "Editor de UI (ferramenta interna do Fernando): painel flutuante de desenvolvimento, fora do design do site"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "*",
+        "files": [
+          "src/scan.js"
+        ],
+        "createdAt": "2026-12-09T05:09:52.166Z",
+        "reason": "Scanner: HUD de câmera sobre vídeo, com cores FIXAS independentes do tema (comentário do ESTILO no scan.js); ciano das guias igual ao medidor do Centering"
+      },
+      {
+        "rule": "design-system-radius",
+        "value": "*",
+        "files": [
+          "src/scan.js"
+        ],
+        "createdAt": "2026-12-09T05:09:52.278Z",
+        "reason": "Scanner: HUD de câmera sobre vídeo; a moldura imita o visor da câmera e os botões flutuam sobre a imagem"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#2aa3df",
+        "files": [
+          "src/collection.js",
+          "src/dashboard.js"
+        ],
+        "createdAt": "2026-12-09T05:09:52.369Z",
+        "reason": "Cor de dado: região de idioma inglês no gráfico de regiões (Coleção e Dashboard)"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#d23b4e",
+        "files": [
+          "src/collection.js",
+          "src/dashboard.js"
+        ],
+        "createdAt": "2026-12-09T05:09:52.451Z",
+        "reason": "Cor de dado: região de idioma japonês no gráfico de regiões (Coleção e Dashboard)"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#1f9d77",
+        "files": [
+          "src/collection.js",
+          "src/dashboard.js"
+        ],
+        "createdAt": "2026-12-09T05:09:52.559Z",
+        "reason": "Cor de dado: região de idioma português no gráfico de regiões (Coleção e Dashboard)"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#e0992f",
+        "files": [
+          "src/collection.js",
+          "src/dashboard.js"
+        ],
+        "createdAt": "2026-12-09T05:09:52.659Z",
+        "reason": "Cor de dado: região de idioma chinês no gráfico de regiões (Coleção e Dashboard)"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#34d399",
+        "files": [
+          "src/portfolio.js"
+        ],
+        "createdAt": "2026-12-09T05:09:52.780Z",
+        "reason": "Cor de dado: série \"valor combinado\" nos gráficos do Portfólio"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#2dd4bf",
+        "files": [
+          "src/portfolio.js"
+        ],
+        "createdAt": "2026-12-09T05:09:52.874Z",
+        "reason": "Cor de dado: série \"coleção\" nos gráficos do Portfólio"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#e8c46a",
+        "files": [
+          "src/portfolio.js"
+        ],
+        "createdAt": "2026-12-09T05:09:52.984Z",
+        "reason": "Cor de dado: série \"graduadas\" nos gráficos do Portfólio"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#16a34a",
+        "files": [
+          "src/admin.js"
+        ],
+        "createdAt": "2026-12-09T05:09:53.087Z",
+        "reason": "Cor de dado: série/passo dos gráficos e funis do admin (categórica, não estado da interface)"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#d97706",
+        "files": [
+          "src/admin.js"
+        ],
+        "createdAt": "2026-12-09T05:09:53.179Z",
+        "reason": "Cor de dado: série/passo dos gráficos e funis do admin (categórica, não estado da interface)"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#0891b2",
+        "files": [
+          "src/admin.js"
+        ],
+        "createdAt": "2026-12-09T05:09:53.266Z",
+        "reason": "Cor de dado: série/passo dos gráficos e funis do admin (categórica, não estado da interface)"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#7c3aed",
+        "files": [
+          "src/admin.js"
+        ],
+        "createdAt": "2026-12-09T05:09:53.367Z",
+        "reason": "Cor de dado: série/passo dos gráficos e funis do admin (categórica, não estado da interface)"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#db2777",
+        "files": [
+          "src/admin.js"
+        ],
+        "createdAt": "2026-12-09T05:09:53.446Z",
+        "reason": "Cor de dado: série/passo dos gráficos e funis do admin (categórica, não estado da interface)"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#3b6fe0",
+        "files": [
+          "src/shared.js"
+        ],
+        "createdAt": "2026-12-09T05:09:53.526Z",
+        "reason": "Cor de dado: azul padrão de lista/etiqueta nova; a cor depois é a que a pessoa escolhe"
       }
     ]
   },
   "hook": {
-    "enabled": false,
+    "enabled": true,
     "limits": {
       "maxFindings": 5,
-      "maxChars": 8000
+      "maxChars": 8000,
+      "maxFileBytes": 2000000
     }
   }
 }

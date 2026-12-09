@@ -40,6 +40,8 @@ colors:
   danger-fill: "#c53a32"
   proxy-fill: "#7e50c4"
   shade: "#000000"
+  tool-cyan: "#22d3ee"
+  on-tool-cyan: "#06121a"
   day-bg: "#dce1e8"
   day-panel: "#ffffff"
   day-panel-strong: "#eef1f6"
@@ -61,6 +63,7 @@ colors:
   day-tournament: "#c2410c"
   day-tournament-bg: "#fed7aa"
   day-tournament-ink: "#7c2d12"
+  day-tool-cyan: "#0e7490"
 typography:
   display:
     fontFamily: "Outfit, Outfit Fallback, ui-sans-serif, system-ui, sans-serif"
@@ -155,6 +158,11 @@ typography:
     fontWeight: 800
     lineHeight: 1.1
     fontFeature: "\"tnum\" 1"
+  mono:
+    fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+    fontSize: "13px"
+    fontWeight: 400
+    lineHeight: 1.45
 rounded:
   none: "0"
   pocket: "12px"
@@ -353,6 +361,12 @@ transparent)`, nunca um `rgba()` copiado.
 - **Fundos sólidos** (up-fill, warn-fill, danger-fill, proxy-fill): o mesmo
   tom nos dois temas, para texto branco por cima (5,0 ou mais). O hover
   fecha com `color-mix` do próprio token com preto.
+- **Ciano das Ferramentas** (tool-cyan / day-tool-cyan, `--fer-ink`, com a
+  tinta on-tool-cyan por cima): "olhe aqui, medida" no Centering e na
+  Condição. Mora no `.fer-page` e no `.ctr-page`, não no `:root`, para não
+  viajar no núcleo de toda página. As cores do palco do Centering (moldura,
+  corte, seleção) e a escala de condição da Liga (`--gc-*`) ficam ao lado,
+  comentadas no CSS. O aviso "no limite" usa o `--warn`.
 - **Sombra** (shade, `#000000`): preto só existe como sombra, máscara de
   degradê e escurecimento de capa (`color-mix` com a cor do fichário). Nunca é
   texto nem fundo de tela, com uma exceção: a tinta preta dos swatches de jogo
@@ -373,12 +387,28 @@ brilho do topo da home. Cada uma está registrada no `.impeccable/config.json`
 com o motivo, e o `tests/cores.test.mjs` reprova quando ela aparece fora do
 seletor em que foi aceita.
 
+No JS valem mais três casos, cada um registrado só no seu arquivo:
+- **Cores de dado:** codificam dado, não estado da interface. São as regiões
+  de idioma no gráfico da Coleção e do Dashboard, as séries do Portfólio e
+  do admin, e o azul padrão de uma lista nova (depois vale a cor que a pessoa
+  escolhe).
+- **O scanner** (`src/scan.js`): é um HUD de câmera sobre vídeo, com cores
+  fixas nos dois temas e a moldura imitando o visor. Trazê-lo para a régua
+  reta seria um redesenho dele, não uma troca de valor.
+- **O editor de UI** (`src/ui-editor.js`): ferramenta interna, fora do design
+  do site.
+
+A folha impressa do fichário e as páginas renderizadas no servidor seguem a
+paleta, sem exceção.
+
 ## Typography
 
 **Display Font:** Outfit, auto-hospedada (com "Outfit Fallback", a fonte do
 sistema reescalada para ocupar o mesmo espaço)
 **Body Font:** Outfit
-**Label/Mono Font:** `ui-monospace` só para códigos
+**Mono Font:** a pilha do sistema (`ui-monospace, SFMono-Regular, Menlo,
+Consolas, monospace`, token `--font-mono`) só para código e texto colado:
+`<code>` do blog, campo de importar deck, exportar lista, ids do admin.
 
 **Character:** uma sans geométrica e arredondada, usada pesada (700 e 800) em
 títulos, rótulos, chips e números, e regular no texto corrido. Uma família só.

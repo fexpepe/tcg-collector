@@ -678,18 +678,18 @@ function vizinhas(card, cartas, slugs, base, lang = "pt") {
 const ESTILO = `<style>
         html[data-game] #detailGrid:empty ~ .seo-carta { display: none; }
         .seo-carta { margin: 40px 0 8px; max-width: 760px; line-height: 1.65; }
-        .seo-carta summary { cursor: pointer; color: var(--muted, #9aa0aa); min-height: 44px; display: flex; align-items: center; }
+        .seo-carta summary { cursor: pointer; color: var(--muted, #9ba4b3); min-height: 44px; display: flex; align-items: center; }
         .seo-carta summary h2 { font: inherit; margin: 0; }
         .seo-carta h3 { font-size: 1rem; margin: 22px 0 8px; }
-        .seo-carta-img { float: right; width: min(180px, 38vw); height: auto; margin: 0 0 12px 16px; border-radius: 10px; }
-        .seo-carta-sub { color: var(--muted, #9aa0aa); }
+        .seo-carta-img { float: right; width: min(180px, 38vw); height: auto; margin: 0 0 12px 16px; border-radius: 4.8% / 3.4%; }
+        .seo-carta-sub { color: var(--muted, #9ba4b3); }
         .seo-carta-preco { font-weight: 800; }
         .seo-carta dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px 20px; margin: 0; }
         .seo-carta dl div { display: flex; gap: 8px; border-bottom: 1px solid var(--line, #2d333f); padding-bottom: 6px; }
-        .seo-carta dt { color: var(--muted, #9aa0aa); flex: none; }
+        .seo-carta dt { color: var(--muted, #9ba4b3); flex: none; }
         .seo-carta dd { margin: 0; font-weight: 600; }
         .seo-carta ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 6px 20px; }
-        .seo-carta a { color: var(--accent, #e63946); text-decoration: none; }
+        .seo-carta a { color: var(--accent-ink, #f37272); text-decoration: none; }
       </style>`;
 
 // O ESQUELETO da tela da carta, já no HTML (2026-11-22). A rota da carta
@@ -710,7 +710,7 @@ const ESTILO_ESQUELETO = `<style>
         .cs-esqueleto .cs-esq-img { aspect-ratio: 63 / 88; background: var(--panel); overflow: hidden; }
         .cs-esqueleto .cs-esq-img img { display: block; width: 100%; height: 100%; object-fit: contain; }
         .cs-esqueleto .cs-esq-nome { min-height: 260px; }
-        .cs-esqueleto .cs-esq-nome p { margin: 0; font-size: clamp(1.5rem, 4.5vw, 2.25rem); font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
+        .cs-esqueleto .cs-esq-nome p { margin: 0; font-size: clamp(28px, 3.1vw, 40px); font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
       </style>`;
 // `espelhar` só existe pro teste (o carimbo do deploy não está em disco).
 export function esqueletoDaCarta(card, nome, espelhar = urlDoEspelho) {

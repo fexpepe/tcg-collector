@@ -123,6 +123,9 @@
      opaco, puxado pro laranja pra não se confundir com o dourado do 100%. */
   --alt-lang: #d99a3e;
   --on-alt-lang: #2a1a04;
+  /* Fonte de código (2026-12-09): a mesma pilha estava escrita à mão em cinco
+     regras, cada uma com uma variação. DESIGN.md, typography.mono. */
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   /* Cores de sentido (régua de cores, 2026-12-09). Antes cada tela escrevia o
      seu tom: cinco rosas pro "quero", três verdes pro "ok", quatro laranjas pro
      "aviso", e o tema claro herdava o tom do escuro (o rosa dava 2,8:1 sobre
@@ -5079,7 +5082,11 @@ html[data-carta] main > :not(#cardPreviewModal):not(.cs-more):not(.cs-esqueleto)
   border: 1px solid rgba(var(--accent-rgb), 0.25);
 }
 
+/* O fundo volta pro accent-soft: sem ele o .cta:hover acima pintava o fundo de
+   --accent-dark por baixo da tinta (2,3:1 no Pokémon; achado do detector,
+   2026-12-09). */
 .secondary-cta:hover {
+  background: var(--accent-soft);
   border-color: rgba(var(--accent-rgb), 0.6);
   color: var(--accent-ink);
 }
@@ -6778,7 +6785,7 @@ a.setting-open {
 /* Várias pílulas de jogo na mesma célula (Maiores coleções): com espaço de
    texto entre elas, a segunda linha colava na primeira quando quebrava. */
 .adm-games { display: inline-flex; flex-wrap: wrap; gap: 4px; }
-.adm-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+.adm-mono { font-family: var(--font-mono); font-size: 13px; }
 .adm-scroll { overflow-x: auto; }
 .adm-banner { border: 1px solid var(--gold); background: color-mix(in srgb, var(--gold) 14%, transparent); border-radius: 12px; padding: 12px 14px; font-size: 13px; line-height: 1.5; }
 .adm-banner code { font-size: 12px; overflow-wrap: anywhere; } /* o caminho da migração vazava do aviso a 390px */
@@ -7146,6 +7153,7 @@ a.setting-open {
 .adm-kit-marca-txt { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; }
 /* Capa: a faixa escura com a barra vermelha e o brilho do og-image. */
 .adm-kit-hero { position: relative; overflow: hidden; background: var(--kit-escuro); color: #f3f5f7; padding: 44px 52px 30px; }
+/* impeccable-disable-next-line side-tab -- barra da marca no topo da folha A4 impressa, a mesma do og-image; não é acento de cartão */
 .adm-kit-hero::before { content: ""; position: absolute; inset: 0 0 auto; height: 6px; background: linear-gradient(90deg, #b91c1c, #ef4444 45%, #dc2626); }
 .adm-kit-hero::after { content: ""; position: absolute; right: -150px; top: -210px; width: 640px; height: 540px; background: radial-gradient(closest-side, rgba(220, 38, 38, 0.3), transparent 72%); pointer-events: none; }
 .adm-kit-hero > * { position: relative; z-index: 1; }
@@ -7241,6 +7249,7 @@ a.setting-open {
 .adm-kit-metodo strong { color: var(--text); }
 .adm-kit-fim .adm-kit-corpo { flex: 0 1 auto; }
 .adm-kit-contato { position: relative; overflow: hidden; margin-top: auto; padding: 30px 52px; display: flex; align-items: center; justify-content: space-between; gap: 24px; background: var(--kit-escuro); color: #f3f5f7; }
+/* impeccable-disable-next-line side-tab -- a mesma barra da marca, no rodapé de contato da folha A4 */
 .adm-kit-contato::before { content: ""; position: absolute; inset: 0 0 auto; height: 4px; background: linear-gradient(90deg, #b91c1c, #ef4444 45%, #dc2626); }
 .adm-kit-contato h3 { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
 .adm-kit-contato p { margin-top: 4px; font-size: 13px; color: #aeb5c1; }
@@ -8404,7 +8413,7 @@ a.blog-versao:hover { border-color: var(--accent); color: var(--accent-ink); }
 .blog-body blockquote { margin-left: 0; padding: 4px 0 4px 18px; border-left: 3px solid var(--accent); color: var(--muted); font-size: 1.05em; }
 .blog-body blockquote > :last-child, .blog-callout > :last-child { margin-bottom: 0; }
 .blog-body hr { margin: 2.2em 0; border: 0; border-top: 1px solid var(--line); }
-.blog-body code { padding: 0.1em 0.35em; background: var(--panel-strong); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.86em; }
+.blog-body code { padding: 0.1em 0.35em; background: var(--panel-strong); font-family: var(--font-mono); font-size: 0.86em; }
 .blog-code { overflow-x: auto; padding: 14px 16px; border: 1px solid var(--line); background: var(--panel); font-size: 14px; line-height: 1.55; }
 .blog-body .blog-code code { padding: 0; background: none; }
 .blog-figure img { display: block; width: 100%; height: auto; background: var(--panel-strong); }
@@ -9212,7 +9221,9 @@ html[data-iab="app"] .acc-apoio { display: none; }
   background: var(--gc-veil, rgba(0, 0, 0, 0.26));
   color: inherit;
 }
-.dash-section-head { font-size: 17px; margin: 26px 0 12px; }
+/* Section (20px) sobre os cartões de 15px: com 17px o degrau era 1,13× e a
+   página do backup ficava sem hierarquia (flat-type-hierarchy, 2026-12-09). */
+.dash-section-head { font-size: 20px; margin: 26px 0 12px; }
 /* Fileira de três cards: Por jogo (coluna FIXA de 398px = quadrado de 360 +
    2×18 de padding + 2×1 de borda do card) | Mais valiosas (um pouco mais
    larga: nome + set + valor) | Por região. Os dois últimos nascem escondidos e
@@ -9236,10 +9247,17 @@ html[data-iab="app"] .acc-apoio { display: none; }
    Prefixo hb-: folha "painel", só desta página (scripts/lib/css-areas.mjs).
    Canto reto e sem sombra, como o resto.
    ========================================================================== */
-.hb-eyebrow {
-  margin: 0 0 10px; font-size: 12px; font-weight: 800;
-  letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
-}
+/* Títulos do Hub sem o rótulo em maiúsculas (2026-12-09): o .eyebrow sai da
+   tela quando ela é mexida (decisão do Fernando; "Don't" do DESIGN.md). O
+   título de painel ("Onde está o valor", "Ir para", "Ferramentas") é Headline,
+   17px como o "Maiores movimentos". O de coluna e de cartão ("Em alta", "Por
+   jogo") é Label, 13px em negrito. O rótulo do patrimônio fica apagado. O
+   degrau de 1,3× entre h3 e h2 é o que faltava: com h2 de 12px e h3 de 13px
+   o detector apontava hierarquia achatada (flat-type-hierarchy). */
+.hb-tit { margin: 0 0 10px; font-size: 13px; font-weight: 700; color: var(--muted); }
+h2.hb-tit { font-size: 17px; color: inherit; }
+h3.hb-tit { color: inherit; }
+.hb-row .dash-card h3 { font-size: 13px; font-weight: 700; color: inherit; text-transform: none; letter-spacing: 0; }
 /* Topo em duas metades do mesmo peso, esticadas à mesma altura. */
 .hb-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-bottom: 30px; }
 .hb-hero, .hb-apps-wrap { padding: 22px 24px; background: var(--panel); border: 1px solid var(--line); min-width: 0; }
@@ -9248,7 +9266,7 @@ html[data-iab="app"] .acc-apoio { display: none; }
 /* Rótulo à esquerda, "Abrir o Portfólio" à direita: o botão que era uma
    linha inteira embaixo do número sobe pro canto (patrimônio condensado). */
 .hb-worth-head { display: flex; align-items: center; gap: 12px; align-self: stretch; margin-bottom: 4px; }
-.hb-worth-head .hb-eyebrow { margin: 0; }
+.hb-worth-head .hb-tit { margin: 0; }
 /* O número leva ao Portfólio (era o .stat-link do cartão antigo). */
 .hb-value {
   color: var(--text); text-decoration: none;
@@ -9436,7 +9454,7 @@ html[data-collector-mode] .hb-worth .collector-badge { font-size: 28px; font-wei
      pro fim do bloco (depois da variação e do "com preço"), de ponta a
      ponta, antes do "Onde está o valor". */
   .hb-worth-head { display: contents; }
-  .hb-worth-head .hb-eyebrow { margin-bottom: 2px; }
+  .hb-worth-head .hb-tit { margin-bottom: 2px; }
   .hb-cta { order: 1; align-self: stretch; justify-content: center; min-height: 44px; margin: 16px 0 0; }
   /* O número é link (leva ao Portfólio): 44px de toque. */
   .hb-value { padding: 4px 0; }
@@ -14104,7 +14122,7 @@ select,
 
 /* Importar lista em texto */
 .deck-modal-hint { font-size: 13px; color: var(--subtle); line-height: 1.5; margin: 0 0 10px; }
-.deck-import-area { width: 100%; border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 0; padding: 10px; font-size: 13px; font-family: ui-monospace, Menlo, Consolas, monospace; resize: vertical; }
+.deck-import-area { width: 100%; border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 0; padding: 10px; font-size: 13px; font-family: var(--font-mono); resize: vertical; }
 .deck-modal-foot { display: flex; gap: 9px; justify-content: flex-end; margin-top: 12px; }
 
 /* ============================================================================
@@ -15017,7 +15035,7 @@ select,
 @media (max-width: 880px) { .lst-keys { display: none; } }   /* sem teclado no toque */
 
 /* Export e "aplicar à coleção" */
-.lst-export { width: 100%; margin: 0; padding: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; line-height: 1.5; resize: vertical; white-space: pre; overflow-wrap: normal; overflow-x: auto; }
+.lst-export { width: 100%; margin: 0; padding: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font-family: var(--font-mono); font-size: 13px; line-height: 1.5; resize: vertical; white-space: pre; overflow-wrap: normal; overflow-x: auto; }
 /* Opções do formato (export de deck: 1x, sigla, número, foil, categorias — as
    do Archidekt). Caixinha desabilitada = depende de outra que está desligada. */
 .lst-opts { display: flex; flex-wrap: wrap; gap: 2px 18px; margin: 0 0 10px; }
@@ -15596,10 +15614,11 @@ select,
   --ctr-corte: #f3f5f7;
   --ctr-moldura: #00e5ff;
   --ctr-sel: #ff3d7f;
-  --ctr-ambar: #f59e0b;      /* "no limite": âmbar, sempre com o texto junto */
+  /* "no limite" usa o --warn do site (âmbar, sempre com o texto junto) desde
+     2026-12-09; antes era um --ctr-ambar quase igual, com outro par claro. */
   --ctr-on-ink: #06121a;     /* texto sobre o ciano do --fer-ink */
 }
-[data-theme="light"] .ctr-page { --ctr-ambar: #b45309; --ctr-on-ink: #ffffff; }
+[data-theme="light"] .ctr-page { --ctr-on-ink: #ffffff; }
 .ctr-sub { max-width: 780px; }
 .ctr-priv { display: flex; align-items: flex-start; gap: 8px; margin: -4px 0 16px; color: var(--fer-ink); font-size: 14px; font-weight: 700; line-height: 1.4; }
 .ctr-priv svg { width: 16px; height: 16px; flex: none; margin-top: 1px; }
@@ -15612,7 +15631,7 @@ select,
   min-height: 300px; padding: 28px 20px; border: 2px dashed var(--line); text-align: center;
   transition: border-color .15s, background-color .15s;
 }
-.ctr-entrada .ctr-drop.is-sobre { border-color: var(--fer-ink); background: color-mix(in srgb, var(--fer-ink) 8%, var(--surface)); }
+.ctr-entrada .ctr-drop.is-sobre { border-color: var(--fer-ink); background: color-mix(in srgb, var(--fer-ink) 8%, transparent); }
 .ctr-drop-ic { width: 44px; height: 44px; color: var(--fer-ink); }
 .ctr-drop-lado { margin: 0; color: var(--fer-ink); font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
 .ctr-drop-t { margin: 4px 0 0; font-size: 20px; }
@@ -15633,7 +15652,7 @@ select,
 .ctr-in { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .ctr-entrada .ctr-dicas-curtas h2 { margin: 0 0 10px; font-size: 16px; }
 .ctr-dicas-curtas ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; color: var(--muted); font-size: 14px; line-height: 1.45; }
-.ctr-msg { max-width: 1100px; margin: 12px 0 0; padding: 10px 12px; border-left: 3px solid var(--ctr-ambar); background: color-mix(in srgb, var(--ctr-ambar) 10%, var(--surface)); font-size: 14px; line-height: 1.45; }
+.ctr-msg { max-width: 1100px; margin: 12px 0 0; padding: 10px 12px; border-left: 3px solid var(--warn); background: color-mix(in srgb, var(--warn) 10%, transparent); font-size: 14px; line-height: 1.45; }
 /* Regiões vivas vazias (#ctrMsg, #ctrStatus): sem caixa, mas NUNCA
    display:none — fora da árvore de acessibilidade, o próximo texto que
    entrasse nelas não seria lido (o JS só esvazia, não esconde). */
@@ -15683,7 +15702,7 @@ select,
 .ctr-pop h3 { margin: 0 0 10px; font-size: 15px; }
 .ctr-pop dl { display: grid; gap: 6px; margin: 0; }
 .ctr-pop-l { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 10px; font-size: 13px; }
-.ctr-pop dt { color: var(--fer-ink); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 800; }
+.ctr-pop dt { color: var(--fer-ink); font-family: var(--font-mono); font-size: 12px; font-weight: 800; }
 .ctr-pop dd { margin: 0; color: var(--muted); }
 .ctr-pop p { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
 
@@ -15745,7 +15764,7 @@ select,
 .ctr-dica { flex: 1 1 100%; margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
 /* "Confira a moldura em cima e embaixo…" no passo Bordas: âmbar, como os
    avisos do resultado, e sempre com o texto (a cor nunca fala sozinha). */
-.ctr-aviso-b { flex: 1 1 100%; margin: 0; padding: 8px 10px; border-left: 3px solid var(--ctr-ambar); background: color-mix(in srgb, var(--ctr-ambar) 12%, var(--surface)); font-size: 13px; line-height: 1.45; }
+.ctr-aviso-b { flex: 1 1 100%; margin: 0; padding: 8px 10px; border-left: 3px solid var(--warn); background: color-mix(in srgb, var(--warn) 12%, transparent); font-size: 13px; line-height: 1.45; }
 .ctr-grupo { display: flex; flex-direction: column; gap: 8px; }
 .ctr-ctl > .ctr-grupo { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
 .ctr-fila { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -15767,7 +15786,7 @@ select,
 .ctr-toggle { justify-content: flex-start; gap: 8px; min-height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: 0; background: var(--panel); color: var(--text); font-size: 14px; }
 .ctr-toggle svg { width: 16px; height: 16px; flex: none; }
 .ctr-toggle-v { margin-left: auto; color: var(--muted); font-weight: 600; }
-.ctr-toggle[aria-pressed="true"] { border-color: color-mix(in srgb, var(--fer-ink) 55%, var(--line)); }
+.ctr-toggle[aria-pressed="true"] { border-color: color-mix(in srgb, var(--fer-ink) 55%, transparent); }
 .ctr-toggle[aria-pressed="true"] svg, .ctr-toggle[aria-pressed="true"] .ctr-toggle-v { color: var(--fer-ink); }
 .ctr-valor { margin: 0; font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .ctr-ajuste { display: flex; align-items: center; gap: 8px; }
@@ -15816,14 +15835,14 @@ select,
 .ctr-res-verso p { margin: 0; color: var(--muted); }
 .ctr-res-verso .lst-mini { min-height: 40px; }
 .ctr-avisos, .ctr-gs { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.ctr-avisos li { padding: 8px 10px; border-left: 3px solid var(--ctr-ambar); background: color-mix(in srgb, var(--ctr-ambar) 10%, var(--surface)); font-size: 13px; line-height: 1.45; }
+.ctr-avisos li { padding: 8px 10px; border-left: 3px solid var(--warn); background: color-mix(in srgb, var(--warn) 10%, transparent); font-size: 13px; line-height: 1.45; }
 .ctr-g { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 2px 10px; padding: 8px 10px; border: 1px solid var(--line); }
 .ctr-g-n { font-weight: 800; }
 .ctr-g-v { font-size: 15px; font-weight: 800; }
 .ctr-g-v small { margin-left: 4px; color: var(--muted); font-size: 11px; font-weight: 700; }
 .ctr-g-d { grid-column: 2; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
-.ctr-g.is-limite { border-color: var(--ctr-ambar); box-shadow: inset 3px 0 0 var(--ctr-ambar); }
-.ctr-g.is-limite .ctr-g-v { color: var(--ctr-ambar); }
+.ctr-g.is-limite { border-color: var(--warn); box-shadow: inset 3px 0 0 var(--warn); }
+.ctr-g.is-limite .ctr-g-v { color: var(--warn); }
 .ctr-cgc { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; font-weight: 700; }
 .ctr-cgc .ctr-seg button { min-height: 40px; }
 .ctr-mais summary { display: flex; align-items: center; min-height: 40px; font-weight: 700; cursor: pointer; }
@@ -15848,7 +15867,7 @@ select,
   position: fixed; inset: 0; z-index: 70; display: flex; flex-direction: column; max-width: none; border: 0;
   background: var(--ctr-palco); color: #f3f5f7;
   --surface: #13151b; --panel: #1d212b; --panel-strong: #262b36; --text: #f3f5f7; --muted: #9ba4b3; --subtle: #8891a1;
-  --line: #2d333f; --fer-ink: #22d3ee; --ctr-ambar: #f59e0b; --ctr-on-ink: #06121a;
+  --line: #2d333f; --fer-ink: #22d3ee; --warn: #f5a524; --ctr-on-ink: #06121a;
 }
 .ctr-imersivo button { touch-action: manipulation; }
 .ctr-imersivo .ctr-barra { flex: none; flex-wrap: nowrap; gap: 6px; min-height: 52px; padding: calc(4px + env(safe-area-inset-top, 0px)) calc(8px + env(safe-area-inset-right, 0px)) 4px calc(8px + env(safe-area-inset-left, 0px)); background: var(--surface); }
@@ -16024,7 +16043,7 @@ a.fer-btn { display: inline-flex; align-items: center; justify-content: center; 
 .fer-tool p { margin: 0 0 12px; color: var(--muted); font-size: 14px; line-height: 1.5; }
 .fer-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; padding: 0; list-style: none; }
 .fer-tags li { padding: 3px 8px; border: 1px solid var(--line); color: var(--muted); font-size: 12px; font-weight: 700; }
-.fer-tags li.is-open { border-color: color-mix(in srgb, var(--fer-ink) 45%, var(--line)); color: var(--fer-ink); }
+.fer-tags li.is-open { border-color: color-mix(in srgb, var(--fer-ink) 45%, transparent); color: var(--fer-ink); }
 .fer-tool .fer-btn { margin-top: auto; text-decoration: none; }
 @media (max-width: 760px) {
   .fer-grid { grid-template-columns: minmax(0, 1fr); }
@@ -16281,7 +16300,9 @@ html[data-game] #gcApp:empty + .gc-scale { display: none; }
    está depois de ler a parede de zeros. */
 .dash-steps { margin: 26px 0 0; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
 .pp-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
-.pp-head h2 { margin: 0; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+/* Título de painel do Hub (17px), sem o rótulo em maiúsculas (2026-12-09,
+   junto dos outros títulos do Hub; ver .hb-tit). */
+.pp-head h2 { margin: 0; font-size: 17px; }
 .pp-count { font-size: 12px; color: var(--subtle); font-variant-numeric: tabular-nums; }
 .pp-x {
   margin-left: auto; border: 0; background: none; color: var(--subtle); cursor: pointer;

@@ -130,6 +130,13 @@ e pede o de-para do 301. Contrato 7 e "Set renomeado" (3.2) do CATALOGO.
   ou set à mão, e condição (NM, SP…) não é tipo de carta.
 - Alvo de toque mínimo de 44px no celular; campo de texto com 16px no toque
   (iOS dá zoom abaixo disso).
+- O detector de design (impeccable) roda como hook depois de cada Edit/Write
+  em arquivo de interface e no fim do turno (`.claude/settings.json`). Achado
+  real se corrige. Exceção se registra só por valor e arquivo, com o motivo:
+  `impeccable ignores add-value <regra> <valor> --file <arquivo> --reason "..."`.
+  `ignore-file` e `ignore-rule` só com o Fernando. A deriva de cor, raio e tipo
+  fora do DESIGN.md o hook não mostra: quem segura são os
+  `tests/cores|raios|escala-tipo.test.mjs`.
 
 ## App (mobile/) anda junto com o site
 

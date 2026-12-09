@@ -54,7 +54,7 @@ function indice({ esperando, chaveDoTitulo, itens, textos }) {
   if (!itens.length) return "";
   const espera = esperando.map((sel) => `html[data-game] ${sel}~.indice-paginas`).join(",");
   return `<section class="indice-paginas">
-        <style>${espera}{display:none}.indice-paginas{margin:40px 0 8px}.indice-paginas h2{font-size:1.05rem;margin:0 0 8px}.indice-paginas summary{cursor:pointer;color:var(--muted,#9aa0aa);min-height:44px;display:flex;align-items:center;gap:.3em}.indice-paginas ul{list-style:none;padding:0;margin:12px 0 0;columns:3 220px;column-gap:24px}.indice-paginas li{margin:0 0 6px;break-inside:avoid}.indice-paginas a{color:var(--accent,#e63946);text-decoration:none}.indice-paginas small{color:var(--muted,#9aa0aa)}</style>
+        <style>${espera}{display:none}.indice-paginas{margin:40px 0 8px}.indice-paginas h2{font-size:1.05rem;margin:0 0 8px}.indice-paginas summary{cursor:pointer;color:var(--muted,#9ba4b3);min-height:44px;display:flex;align-items:center;gap:.3em}.indice-paginas ul{list-style:none;padding:0;margin:12px 0 0;columns:3 220px;column-gap:24px}.indice-paginas li{margin:0 0 6px;break-inside:avoid}.indice-paginas a{color:var(--accent-ink,#f37272);text-decoration:none}.indice-paginas small{color:var(--muted,#9ba4b3)}</style>
         <h2 data-i18n="${chaveDoTitulo}">${escapeHtml(textoFixo(chaveDoTitulo, textos))}</h2>
         <details><summary>${verLista(itens.length, textos)}</summary><ul>${itens.map((x) =>
           `<li><a href="${escapeAttr(x.href)}">${escapeHtml(x.nome)}</a>${x.extraHtml ? ` <small>${x.extraHtml}</small>` : ""}</li>`).join("")}</ul></details>
