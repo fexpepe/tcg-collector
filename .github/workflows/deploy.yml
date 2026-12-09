@@ -371,6 +371,14 @@ jobs:
             node scripts/sync-ppt.mjs --budget 8000 --graded --so-cache
           fi
 
+      # URL de imagem que a TCGdex dá e que responde 404 (os Mew RGB do 30th,
+      # 2026-12-09): lê o `faltando` do índice do espelho no R2, confere por
+      # HEAD as que o catálogo ainda usa e grava a lista que o merge trata como
+      # imagem vazia (entra a foto do TCGplayer). Sem rede, não faz nada.
+      - name: Lista as imagens da TCGdex que não existem
+        if: env.RODA_SYNC == 'true'
+        run: node scripts/sync-tcgdex-sem-arte.mjs || echo "sync-tcgdex-sem-arte falhou; o merge segue sem a lista"
+
       - name: Mescla catálogos num manifest unificado
         if: env.RODA_SYNC == 'true'
         run: node scripts/merge-catalogs.mjs en ja zh-cn zh-tw pt

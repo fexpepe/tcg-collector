@@ -10,6 +10,7 @@ import { chunkNumberPrefixes, missAllowed, applyVariantPrices } from "./lib/pric
 import { isRetiredChunk, resolveMergedId, stampIdMerges } from "./lib/set-supersede.mjs";
 import { extraNumbersOf } from "./lib/tcgcsv-pokemon.mjs";
 import { fillFromEn, learnLabels, findTwins } from "./lib/provisional-ids.mjs";
+import { semImagemUtil } from "./lib/tcgdex-sem-arte.mjs";
 import { carimbaApelido } from "../functions/_lib/apelidos-jp.js";
 
 const langs = process.argv.slice(2).filter((arg) => !arg.startsWith("-"));
@@ -146,6 +147,11 @@ const jaMigrado = (id) => !!(idMerges && resolveMergedId(id, idMerges));
 // Preços por impressão da TCGCSV (TCGplayer, diário): { cardId: { u, v?, img? } }.
 let csvData = {};
 try { csvData = JSON.parse(await readFile(new URL("tcgcsv-prices.generated.json", dataDir), "utf8")); } catch { /* sem TCGCSV */ }
+// URLs de imagem da TCGdex que respondem 404 (sync-tcgdex-sem-arte.mjs): valem
+// como imagem vazia no preenchimento abaixo. Sem o arquivo, nenhuma.
+let tcgdexSemArte = new Set();
+try { tcgdexSemArte = new Set(JSON.parse(await readFile(new URL("tcgdex-sem-arte.generated.json", dataDir), "utf8")).urls || []); } catch { /* sem a lista */ }
+let imgSemArteTrocadas = 0;
 let injectedNew = 0;
 let rejectedNew = 0;
 // Sets que TÊM chunk (existem na TCGdex): marcados no loop. O que sobrar em
@@ -277,9 +283,14 @@ for (const lang of langs) {
         card.setLogo = BLACK_STAR_PROMO_LOGO; changed = true;
       }
       // Imagem do TCGplayer (via TCGCSV ou PPT) onde a TCGdex não tem (ex.: era Mega JP).
+      // "Não tem" inclui a URL que a TCGdex dá e que responde 404 (os Mew RGB do
+      // 30th, 2026-12-09 — ver lib/tcgdex-sem-arte.mjs).
       const pp = pptData[card.id], cp = csvData[card.id];
       const img = (cp && cp.img) || (pp && pp.img) || mergeImgs[card.id];
-      if (img && !card.image) { card.image = img; changed = true; }
+      if (img && img !== card.image && semImagemUtil(card.image, tcgdexSemArte)) {
+        if (card.image) imgSemArteTrocadas++;
+        card.image = img; changed = true;
+      }
       // Coleta as imagens EN (já com o fill da PPT) por id, pra usar como fallback
       // nas cartas localizadas (PT/JA/ZH) que não têm imagem própria.
       if (lang === "en" && card.image) enImageById.set(card.id, card.image);
@@ -359,14 +370,19 @@ for (const lang of langs) {
   for (const chunk of chunksByLang[lang] || []) {
     let changed = false;
     for (const card of chunk.cards) {
-      if (card.image) continue;
+      // Sem imagem, ou com a URL da TCGdex que não existe (lib/tcgdex-sem-arte.mjs).
+      if (!semImagemUtil(card.image, tcgdexSemArte)) continue;
       const enImg = enImageById.get(String(card.id).replace(/-(pt|ja|zh-cn|zh-tw)$/, ""));
-      if (enImg) { card.image = enImg; imgFallbacks++; changed = true; }
+      if (enImg && enImg !== card.image && !tcgdexSemArte.has(enImg)) {
+        if (card.image) imgSemArteTrocadas++;
+        card.image = enImg; imgFallbacks++; changed = true;
+      }
     }
     if (changed) await writeFile(new URL(`sets/${lang}/${chunk.file}`, dataDir), JSON.stringify(chunk.cards), "utf8");
   }
 }
 if (imgFallbacks) console.log(`Imagem EN herdada por cartas localizadas sem imagem própria: ${imgFallbacks}`);
+if (tcgdexSemArte.size) console.log(`URLs da TCGdex sem arquivo (404): ${tcgdexSemArte.size}; trocadas por outra imagem: ${imgSemArteTrocadas}`);
 
 // Preços de mercado BR (MYP), se o sync rodou com token (data/myp-prices.
 // generated.json). Grava em pricing[id].b = { mn, md, mx }; o front prioriza
