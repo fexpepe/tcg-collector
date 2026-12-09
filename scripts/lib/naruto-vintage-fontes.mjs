@@ -150,6 +150,11 @@ export function indiceDeCuradas(nomes) {
 // qual produto: o ano do rodapé é que diz). Reimpressão com o MESMO desenho,
 // só fundo ou moldura novos (o 忍-2 de 2003), segue sendo a original.
 //
+// `mesmoSet: true` é o segundo desenho que saiu NO MESMO produto da original,
+// não numa reimpressão. É o caso das R/SR do 巻ノ十四 (2026-12-09): o booster
+// traz as duas artes com o mesmo número, as duas com BANDAI 2005. Essa carta
+// fica no set da original; as outras vão pro set de extras.
+//
 // Devolve as cartas da lista, os códigos de scan delas (o sync tira esses
 // scans da carta original) e os ids (o sync não deixa a original herdar um).
 export function lerArtesAlternativas(snap) {
@@ -165,7 +170,8 @@ export function lerArtesAlternativas(snap) {
       id,
       name: String(c.name || "").trim(),
       scan: String(c.scan || "").trim(),
-      rarity: String(c.rarity || "").trim()
+      rarity: String(c.rarity || "").trim(),
+      mesmoSet: c.mesmoSet === true
     });
   }
   return { cartas, ids, scans: new Set(cartas.map((c) => c.scan).filter(Boolean)) };

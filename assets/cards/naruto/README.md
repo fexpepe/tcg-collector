@@ -300,19 +300,27 @@ largura da carta na foto.
   - O `cards.js` vai junto, só com o campo `image` das 50.
   - A procedência de cada uma está em `data/vintage/imagens-lojas.json`
     (lista `naruto-card-game-vol-14`).
-- **Dois desenhos no mesmo número.** Nas fotos dos anúncios, várias R e SR
+- **Dois desenhos no mesmo número.** Nas fotos dos anúncios, nove R e SR
   do 巻ノ十四 aparecem com dois desenhos e o mesmo número, as duas com
-  "BANDAI 2005": 作-270, 作-274, 作-279, 作-282, 作-283, 術-284, 術-291 e
-  術-295. A loja de scans as chama de "A" e "B".
-  - Na 忍-331 o A/B da loja é a mesma arte: o Lee pisca nas 16 fotos.
-  - Carta que já tinha imagem manteve o desenho dela.
-  - Carta nova ficou com o "A" da loja quando havia (作-270, 術-291). Sem
-    rótulo, ficou com a foto mais nítida: na 作-274 a Guren caída (o outro
-    desenho é o rosto em close) e na 術-295 o Kidōmaru com a aranha (o
-    outro é a aranha de perto).
-  - O catálogo tem uma carta por número. O segundo desenho pode entrar como
-    carta à parte pelo `data/vintage/naruto-arte-alternativa.json`: decisão
-    do Fernando, em aberto.
+  "BANDAI 2005": 作-270, 作-274, 作-279, 作-281, 作-282, 作-283, 術-284,
+  術-291 e 術-295. A loja de scans as chama de "A" e "B".
+  - As outras R, SR e UR do volume têm um desenho só nas fotos (de 3 a 16
+    por carta). Na 忍-331 o A/B da loja é a mesma arte: o Lee pisca nas 16
+    fotos. O 術-288 também tem um desenho só, nas 10 fotos que conferi.
+  - Na carta que já existia ficou o desenho que ela mostrava. Na que estava
+    sem imagem, o "A" da loja quando havia (作-270, 術-291), senão a foto
+    mais nítida.
+  - **O segundo desenho virou carta à parte (2026-12-09, decisão do
+    Fernando)**: `<id>-alt` em `data/vintage/naruto-arte-alternativa.json`,
+    com `mesmoSet: true`. Como saiu no mesmo booster, fica no próprio
+    巻ノ十四, logo depois da original, com o mesmo número, nome e raridade.
+    As reimpressões continuam no set de extras. O set passa a ter 66
+    cartas no catálogo para 57 números oficiais.
+  - A foto de cada segundo desenho também vem do Mercari, pela mesma
+    receita. A procedência está no `imagens-lojas.json`, e na `prova` da
+    lista curada fica a descrição dos dois desenhos.
+  - A 作-281 B saiu de um anúncio com as duas versões lado a lado, por
+    isso ficou em 509×711. O 術-291 B é o scan "B" da loja.
 - **Errata da 術-290**: a carta impressa diz **百烈掌** (ひゃくれつしょう). O
   catálogo e a lista oficial da Bandai (`naruto-bandai-oficial.json`)
   escrevem 百列掌. O nome não foi mexido: ele vem da lista da Bandai.
