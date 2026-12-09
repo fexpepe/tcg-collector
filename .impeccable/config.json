@@ -47,6 +47,42 @@
         ],
         "createdAt": "2026-12-08T23:38:32.890Z",
         "reason": "O 404 gigante (.notfound-code), peça gráfica única"
+      },
+      {
+        "rule": "design-system-radius",
+        "value": "46px",
+        "files": [
+          "styles.css"
+        ],
+        "createdAt": "2026-12-09T03:52:22.233Z",
+        "reason": "Celular desenhado na home (.lp-cel): canto do objeto, não do site"
+      },
+      {
+        "rule": "design-system-radius",
+        "value": "37px",
+        "files": [
+          "styles.css"
+        ],
+        "createdAt": "2026-12-09T03:52:22.325Z",
+        "reason": "Tela do celular desenhado na home (.lp-cel-tela)"
+      },
+      {
+        "rule": "design-system-radius",
+        "value": "2px",
+        "files": [
+          "styles.css"
+        ],
+        "createdAt": "2026-12-09T03:52:22.401Z",
+        "reason": "Barrinha do celular desenhado na home (.lp-cel-tela::after)"
+      },
+      {
+        "rule": "design-system-radius",
+        "value": "8px",
+        "files": [
+          "styles.css"
+        ],
+        "createdAt": "2026-12-09T03:52:22.478Z",
+        "reason": "Perfil no cabeçalho do celular (.header-profile-btn, DESIGN.md Shapes) e curvas da árvore de lore; o tests/raios.test.mjs segura por seletor"
       }
     ]
   },
