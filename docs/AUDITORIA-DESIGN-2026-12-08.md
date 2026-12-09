@@ -219,6 +219,16 @@ contraste, e quase todo no tema claro.
      (controle 0, bolso 12/14px, arte de carta 4,8% / 3,4%). Ficam 6 exceções
      de desenho, registradas, e o `tests/raios.test.mjs` segura a régua.
      Sobram 185 achados de cor para religar o hook.
+   - **Cores, 2026-12-09** (branch `claude/cores-tokens`): os 185 achados de
+     cor zeraram. Cada papel virou um token no `:root` com o par do claro
+     (`--want`, `--warn`, `--foil`, `--proxy`, `--switch-on` e outros), e o
+     DESIGN.md ganhou a seção "Cores de sentido". O ganho real foi no tema
+     claro, que herdava o tom do escuro: o rosa do Quero ia de 2,8:1 para
+     6,1:1, e o interruptor de 2,5 para 5,5. Ficam 20 exceções de domínio ou
+     desenho (cor de jogo, PSA, Magic, Google, verso de carta), registradas,
+     e o `tests/cores.test.mjs` segura cada uma no seu seletor. Para religar
+     o hook sobram 9 achados de outras regras: a pilha da fonte mono, a Arial
+     da prévia do Google e duas faixas do kit A4.
 4. **[P3] Acabamento feito em 2026-12-08** (branch `claude/acabamento-p3`),
    os itens 11 a 13 e a sobra do `--money`:
    - texto corrido em 60ch: os 70ch davam 81–96 caracteres por linha, porque o
