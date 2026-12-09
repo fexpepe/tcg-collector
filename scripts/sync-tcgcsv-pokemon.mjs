@@ -41,6 +41,9 @@
 //       em vários grupos sem chunk (decks "SV: …", "sA: …", pares BW1 Black/
 //       White…) é AMBÍGUO e fica de fora até ganhar apelido por nome de grupo
 //       em ja.alias — importar tudo com o mesmo setId fundia os decks.
+//       Grupo SEM código (os sets de 2001–2006: "Flight of Legends", "Split
+//       Earth"…) só entra por apelido de nome em ja.alias, pra um set que já
+//       temos, e passa pela mesma conferência de números (jpGroupTarget).
 //
 // Uso:
 //   node scripts/sync-tcgcsv-pokemon.mjs                 # tudo (EN + JP)
@@ -52,7 +55,7 @@
 import { readFile, writeFile, mkdir, readdir } from "node:fs/promises";
 import { fetchRetry, mapLimit, sleep, normNum } from "./lib/sync-common.mjs";
 import {
-  indexGroupsByName, candidateGroups, matchGroup, groupFits, jpSetCode, jpSerieOfCode, jpAliasOf, jpAmbiguousCodes, synthesizeCard,
+  indexGroupsByName, candidateGroups, matchGroup, groupFits, jpSetCode, jpSerieOfCode, jpGroupTarget, jpAmbiguousCodes, synthesizeCard,
   enImportEntries, findImportGroup, importSetFields, importNumberFilter,
   matchGroupByName, nameFits, autoImportGroups, autoImportEntry, isModernEnGroup,
   extraNumbersOf, mirrorLangsOf, mirrorCard
@@ -355,27 +358,28 @@ if (catJA && !ONLY_EN) {
   }
 
   await mapLimit(groups, CONCURRENCY, async (g) => {
-    const code = jpSetCode(g.name);
-    if (!code) { stats.unmatchedJA.push(`${g.groupId} "${g.name}" (sem código)`); return; }
-    const key = code.toUpperCase();
-    // Apelido por nome vem ANTES da ambiguidade: "SV: Ceruledge ex…" tem
-    // apelido (SVLS) e casa mesmo com outros 17 grupos "SV: …" no ar (o 2º
-    // build de 16/09 pulou os três apelidados por conferir a ordem errada).
-    const apelido = jpAliasOf(g, code, alias);
-    if (skip.has(key) || (!apelido && ambiguos.has(code))) return;
-    const ourId = apelido || (byCode.has(key) ? byCode.get(key).id : null);
+    // Código, apelido (que vale também pra grupo SEM código: os sets de
+    // 2001–2006) e ambiguidade: a régua está no jpGroupTarget.
+    const alvo = jpGroupTarget(g, { alias, skip, ambiguous: ambiguos, ourIdOfCode: (k) => (byCode.has(k) ? byCode.get(k).id : null) });
+    if (alvo.semCodigo) { stats.unmatchedJA.push(`${g.groupId} "${g.name}" (sem código)`); return; }
+    if (alvo.pular) return;
+    const { code, ourId } = alvo;
+    const rotulo = code || ourId;
     if (ONLY_SETS.size && !ONLY_SETS.has(ourId || code)) return;
+    // Apelido pra um set que não temos: pinado errado (ou o chunk saiu). Sem
+    // isto o `set.cards` abaixo derrubava o sync inteiro.
+    const set = ourId ? sets.find((s) => s.id === ourId) : null;
+    if (ourId && !set) { stats.unmatchedJA.push(`${g.groupId} "${g.name}" (apelido ${ourId} sem chunk nosso)`); return; }
     let products, prices;
     try {
       products = await api(`/${catJA.categoryId}/${g.groupId}/products`);
       prices = await api(`/${catJA.categoryId}/${g.groupId}/prices`);
-    } catch (e) { console.warn(`  JP ${code}: grupo ${g.groupId} erro ${e.message}`); return; }
+    } catch (e) { console.warn(`  JP ${rotulo}: grupo ${g.groupId} erro ${e.message}`); return; }
     await sleep(80);
 
-    if (ourId) {
-      const set = sets.find((s) => s.id === ourId);
+    if (set) {
       const m = matchGroup(set.cards, products, prices, { setId: set.id, lang: "ja" });
-      if (!groupFits(m)) { console.log(`  JP ${code}: grupo ${g.groupId} "${g.name}" não confere com ${set.id} (${m.matched}/${m.ourCount}) — ignorado`); return; }
+      if (!groupFits(m)) { console.log(`  JP ${rotulo}: grupo ${g.groupId} "${g.name}" não confere com ${set.id} (${m.matched}/${m.ourCount}) — ignorado`); return; }
       Object.assign(out, m.entries);
       stats.jaSets++; stats.jaPriced += Object.keys(m.entries).length;
       const pinsById = pinnedIds(set.cards, set.id);
