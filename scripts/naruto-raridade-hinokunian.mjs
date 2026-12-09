@@ -32,7 +32,9 @@
 //   - o 第四弾 do Card Battle escreve "DT-" no lugar de "DN-", e o sufixo "T"
 //     do número oficial (DN-001T) não existe no nosso catálogo (DN-001).
 // A trava de verdade é no build (aplicaRaridade): a raridade só entra se o
-// NÚMERO e o NOME japonês baterem com a carta do catálogo.
+// NÚMERO e o NOME japonês baterem com a carta do catálogo. Nome que o site
+// grafa diferente da carta impressa, longe demais pro mesmoNome, vai em
+// NOME_DO_SITE (o snapshot fica fiel ao site; quem traduz é o build).
 //
 // História encerrada: roda à mão, não no CI (padrão dos snapshots manuais).
 //   node scripts/naruto-raridade-hinokunian.mjs
@@ -163,6 +165,28 @@ export function mesmoNome(a, b) {
   return distancia(a, b) <= Math.max(1, Math.floor(Math.max(a.length, b.length) / 4));
 }
 
+// Grafias do site que são a MESMA carta com outro nome, longe demais pro
+// mesmoNome. Número → [nome no site, nome impresso]. A troca só acontece
+// quando o número E o nome do site batem os dois, então não abre brecha: outra
+// carta com o mesmo número, ou o mesmo nome noutro número, segue a régua
+// normal. Entra aqui só com o nome impresso conferido na lista oficial da
+// Bandai (data/vintage/naruto-bandai-oficial.json); o teste cobra isso.
+//   - 作-25 (巻ノ弐): o site escreve "ヒーロー参上！"; a Bandai, o tcg-db e a TV
+//     Tokyo, "ヒーロー登場！". Pelo nomeChave sobram "ヒロ参上" × "ヒロ登場", dois
+//     kanji trocados em quatro: o mesmoNome não aceita, e era a única carta
+//     do 巻ノ弐 sem raridade. É R: a Bandai põe a carta no 巻ノ弐, o scan
+//     traz "BANDAI 2003" e o Yahoo vende como "・レア". Achado na coleta de
+//     preços do Vol. 2 (#463, 2026-12-09).
+export const NOME_DO_SITE = {
+  "作-25": ["ヒーロー参上！", "ヒーロー登場！"]
+};
+
+// Nome da linha do snapshot já com a grafia do site traduzida pra impressa.
+function nomeImpresso(num, nome) {
+  const troca = Object.prototype.hasOwnProperty.call(NOME_DO_SITE, num) ? NOME_DO_SITE[num] : null;
+  return troca && nomeChave(nome) === nomeChave(troca[0]) ? troca[1] : nome;
+}
+
 // Aplica o snapshot nas cartas de UMA linha (mexe nelas). Carta cujo número
 // existe no snapshot mas com OUTRO nome fica sem raridade — é o caso em que
 // o site numerou errado, e raridade de outra carta é pior que nenhuma.
@@ -171,7 +195,7 @@ export function aplicaRaridade(cards, snap, { nomeDe = (c) => c.nameJp || c.name
   const porNumero = new Map();
   for (const [num, rar, nome] of (snap && snap.cards) || []) {
     if (!porNumero.has(num)) porNumero.set(num, []);
-    porNumero.get(num).push({ rar, nome: nomeChave(nome) });
+    porNumero.get(num).push({ rar, nome: nomeChave(nomeImpresso(num, nome)) });
   }
   let aplicadas = 0;
   let nomeDiferente = 0;
