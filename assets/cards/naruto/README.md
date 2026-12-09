@@ -310,6 +310,65 @@ As 39 cartas restantes têm o scan do tcg-db da impressão de 2002
   que o sync gera. A procedência está em `data/vintage/imagens-lojas.json`
   (lista `naruto-card-game-vol-1`).
 
+### 巻ノ弐: o volume na impressão de 2003 (2026-12-09)
+
+Pedido do Fernando, logo depois do 巻ノ壱: fazer o mesmo no 巻ノ弐
+(`nrt-s02`, 57 cartas). O volume estava pior que o primeiro:
+
+- **37 cartas com a miniatura da TV Tokyo** (80×117):
+  - 作-24, 27, 28, 30, 31, 33, 34, 35, 37, 38, 39, 41, 42;
+  - 術-26, 29, 30, 31, 33, 34, 35, 36, 38, 40, 41, 42;
+  - 忍-25, 30, 31, 32, 33, 35, 36, 37, 38, 39, 40, 43.
+- **10 cartas com o scan de uma reimpressão** do tcg-db. A impressão de
+  2003 tem moldura escura e "BANDAI 2003 MADE IN JAPAN" do lado direito do
+  rodapé. As reimpressões têm moldura holográfica clara e o ano do lado
+  esquerdo, às vezes com as caixas de elemento e de signo.
+  - 作-23 e 作-40 são de 2005; 作-26, 忍-27, 忍-28, 忍-41 e 忍-42 de 2004.
+  - 作-29, 術-25 e 忍-34 são de 2003 também, mas da reimpressão de
+    moldura clara.
+  - O desenho muda em seis delas. Nos cinco 忍, o fundo vermelho da
+    impressão de 2003 vira céu claro, mas a pose é a mesma. O 作-26
+    意外性No.1 de 2004 tem outra cena, do filme (©劇場版NARUTO製作委員会
+    2004). A de 2003 é o Sasuke com o Naruto e a seta vermelha.
+
+As outras 10 (作-25, 32, 36; 術-27, 28, 32, 37, 39; 忍-26, 29) têm o scan
+do tcg-db da impressão de 2003 e ficaram.
+
+- **De onde**: fotos de anúncios do Mercari, com a busca e o recorte do
+  巻ノ壱 (seção abaixo).
+  - A lista de candidatas descarta título com outro ano (2002, 2004–2006)
+    ou com palavra de reimpressão (絵違い, 背景違い, 復刻, 再販...). Põe na
+    frente os títulos com 2003, 初期, 初版, パック版 ou 当時.
+  - Onde a primeira busca só trouxe reimpressão, uma segunda rodada pôs
+    初期 e 2003 na consulta.
+  - No 術-34 SR, as 12 primeiras fotos eram todas de 2004. No 術-41, os
+    três anúncios de moldura azul clara também.
+- **Impressão**: li o ano no rodapé ampliado de cada recorte. Só entrou
+  foto com "BANDAI 2003" do lado direito.
+- **Fotos recusadas**:
+  - Um anúncio do 忍-31 tinha a marca d'água do vendedor ("出品メルカリのみ
+    無断転載禁止") por cima da carta.
+  - A primeira foto do 忍-34 tinha o topo embaçado e foi trocada.
+- **Cantos à mão** (12 cartas). O detector errou por causa do fundo:
+  - 作-26, 作-35, 作-39, 術-36 e 忍-31: fundo saturado ou carta encostada
+    na borda da foto.
+  - 忍-27: o pano por baixo é uma ilustração.
+  - 術-31 e 術-41: um playmat estampado. O 術-41 está em perspectiva
+    forte, com o topo mais estreito.
+  - 術-34 e 忍-28: carta escura sobre fundo preto.
+  - 術-38: reflexo estourado no canto de cima à direita. É a única foto
+    de 2003 achada, e mesmo com o reflexo é melhor que a miniatura.
+  - 作-27: o detector comeu uns 20 px da borda direita. Apareceu
+    comparando o rodapé com o do 作-24.
+- **Tamanho**: 38 cartas saem com 640 px de largura. As outras nove ficam
+  com a largura que a carta tem na foto:
+  - 作-26 e 忍-25 (637), 忍-32 (611), 忍-28 (598) e 忍-33 (595);
+  - 忍-41 (573), 忍-34 (569), 作-31 (567) e 術-41 (550).
+- **Troca**: nenhuma tinha arquivo curado, então todas entram como
+  `<id>.webp`. O `cards.js` vai só com o campo `image` das 47, e é o mesmo
+  que o sync gera. A procedência está em `data/vintage/imagens-lojas.json`
+  (lista `naruto-card-game-vol-2`).
+
 ### 巻ノ十四 inteiro pelo Mercari (2026-12-09)
 
 Pedido do Fernando: completar o 巻ノ十四 豪華絢爛！忍大結集編 (`nrt-s14`, 57
