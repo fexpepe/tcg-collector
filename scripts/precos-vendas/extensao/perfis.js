@@ -276,23 +276,31 @@
   //   - O título quase nunca escreve o sufixo: 0 "T3" em 300 vendas do Yahoo
   //     e no Mercari; quem escreve põe "DN-0xxT" pra tudo. O retorno tem o
   //     mesmo nome, raridade, técnica e poder da original, então o título não
-  //     separa a tiragem. Decisão de 2026-12-08: carta que estreia no set
-  //     conta "DN-0xxT" (ou sem sufixo) sem marca de outro 弾, e T4/T5/TC2/
-  //     4弾/5弾 explícitos saem; o retorno só conta com o próprio sufixo
-  //     ("T3") ou com o 弾 do set ("3弾") no título.
+  //     separa a tiragem.
+  //   - Regra (decisão do Fernando, 2026-12-08, segunda rodada): a carta vale
+  //     em QUALQUER tiragem do mesmo número: "DN-0xxT" sem marca, T3, T4, T5,
+  //     "4弾", "第2弾"… Vale pra estreia e pro retorno, e é o padrão do Data
+  //     Carddass daqui pra frente (os próximos 弾 herdam pelo perfil). Antes,
+  //     no mesmo dia, a estreia só contava sem marca de outro 弾 e o retorno
+  //     só com "T3"/"3弾" no título; como quase ninguém escreve o sufixo, os
+  //     24 retornos do 第3弾 ficavam sem preço. Continuam fora: folha de combo
+  //     (TJ/TK/TC2/TCb e "背景違い", outro produto), sample, lote, graduada,
+  //     danificada, Mission/Formation/Cross e promo. Só no Data Carddass: o
+  //     Naruto CG, o dbc e o Hyper Battle seguem com o set separado.
   //   - "③" (Yahoo) e "1️⃣" (Mercari) são marcas de anúncio: saem antes do
   //     NFKC, senão "DN-051T③" e "DN-081T1️⃣" viram T3 e T1.
   //   - A loja chama a série de "カードゲーム" também ("うちはイタチ DN-067T
   //     爆レア NARUTO カードゲーム", Mercari): não é o Card Game de 2002.
-  //   - Marcas que a coleta viu e a regra NÃO usa pra achar a tiragem do
-  //     retorno: o ano ("【2005】" × "【2006】", um vendedor do Mercari), a
-  //     cor do foil ("赤箔押し仕様", "金箔") e "背景違い".
+  //   - Marcas que a coleta viu e a regra não usa (a tiragem não importa
+  //     mais): o ano ("【2005】" × "【2006】", um vendedor do Mercari) e a cor
+  //     do foil ("赤箔押し仕様", "金箔").
   const numeroDc = /(?<![A-Z0-9])(DN)\s*[-‐−–—―ー]?\s*(\d{1,3})(T(?:C\s?\d|CB|J|K|\d(?!\s*(?:枚|点|種|個|円|年)))?)?(?![0-9])/g;
-  // Outra marca de versão no título (a estreia não tem): fundo, arte, holo,
-  // foil ou cor trocados, "Ver違い" e a ロケテ (cartas de teste de máquina).
-  // "背景違い" na DN-081T é a da Special Combo Sheet (Yahoo: "スペシャルコンボ
-  // シート仕様 背景違い", ¥13.000; Mercari, ¥7.700 e ¥15.000 contra ~¥1.000).
-  const marcaVersao = /再録|背景変更|背景違|背景ちがい|新イラスト|イラスト違|イラスト変更|絵柄違|ホロ柄|箔押し?柄|ホロ違|箔違|柄違|色違|アナザーカラー|VER\.?\s*違|バージョン違|ロケテ/;
+  // Outra marca de versão no título: fundo, arte, holo, foil ou cor trocados,
+  // "Ver違い" e a ロケテ (cartas de teste de máquina). "背景違い" na DN-081T é a
+  // da Special Combo Sheet (Yahoo: "スペシャルコンボシート仕様 背景違い",
+  // ¥13.000; Mercari, ¥7.700 e ¥15.000 contra ~¥1.000). "再録" saiu da lista
+  // em 2026-12-08: é a mesma carta em outra tiragem, que agora conta.
+  const marcaVersao = /背景変更|背景違|背景ちがい|新イラスト|イラスト違|イラスト変更|絵柄違|ホロ柄|箔押し?柄|ホロ違|箔違|柄違|色違|アナザーカラー|VER\.?\s*違|バージョン違|ロケテ/;
 
   N.PERFIS.nrtdc = {
     numero: /^DN-\d{3}(?:T[0-9A-Z]*)?$/,
@@ -318,11 +326,9 @@
       S.codigos = (t) => [...t.matchAll(numeroDc)].map((m) => ({ n: m[1] + "-" + +m[2], suf: (m[3] || "").replace(/\s/g, "") }));
       S.nums = (t) => [...new Set(S.codigos(t).map((x) => x.n))];
       S.alvo = (n) => ({ test: (t) => S.nums(t).includes(S.pad(n)) });
-      // O 弾 do set pela etiqueta (cb3 → 3) e os 弾 que o título cita.
-      const ordemDo = (c) => +String(c.s || "").replace(/\D/g, "") || 0;
-      const dans = (t) => [...t.matchAll(/(\d{1,2}|[一二三四五六七八九十]+)\s*弾|初弾/g)].map((m) => (m[0] === "初弾" ? 1 : kanjiNum(m[1])));
-      S.outroSet = (t, c) => /ナルティメットクロス|NARUTIMATE ?CROSS|ミッション|MISSION|究極任務|フォーメーション|FORMATION/.test(t)
-        || dans(t).some((d) => d !== ordemDo(c));
+      // Outro JOGO com o mesmo nome de personagem. O 弾 citado no título não
+      // tira mais nada (2026-12-08): "第4弾【#DN071T…】" é a mesma carta.
+      S.outroSet = (t) => /ナルティメットクロス|NARUTIMATE ?CROSS|ミッション|MISSION|究極任務|フォーメーション|FORMATION/.test(t);
       // Nome de OUTRA carta do set no título, sem o desta: número trocado
       // ("はたけカカシ DN-070T": a 070 é o 白). Só nome de 3+ letras conta como
       // o da outra; nome curto ("白") casaria com qualquer coisa.
@@ -347,20 +353,13 @@
         // carta avulsa.
         if (/未開封|BOX|ボックス|台紙|シート|SHEET|ファイル|バインダー|スターター|STARTER|デッキ|DECK|サンプル|SAMPLE|見本|リーフレット/.test(t)) return { b: "x", w: "outro-produto" };
         if (/プロモ|PROMO|非売品|NOT FOR SALE|景品|大会|限定|(?<![A-Z])DNP/.test(t)) return { b: "x", w: "promo" };
-        // A tiragem: o sufixo do título contra o do catálogo.
+        // A tiragem não importa ("DN-066T", T3, T4, T5 contam), mas dois
+        // sufixos do mesmo número no título ("DN-066T DN-066T4") são duas
+        // cartas, e a folha de combo (TJ, TK, TC2, TCb) é outro produto.
         const sufs = [...new Set(S.codigos(t).filter((x) => x.n === alvo).map((x) => x.suf))];
         if (sufs.length > 1) return { b: "x", w: "varios-numeros" };
-        const suf = sufs[0];
-        const meu = (String(c.n).match(/T[0-9A-Z]*$/) || [""])[0];
-        const comum = suf === "" || suf === "T";
-        if (!meu) {
-          // Estreia: "DN-066T" ou "DN-066" contam; T4, T5, TC2… é o retorno.
-          if (!comum) return { b: "x", w: "outra-versao" };
-          if (marcaVersao.test(t)) return { b: "x", w: "reedicao" };
-        } else if (!(suf === meu && meu !== "T") && !(comum && dans(t).includes(ordemDo(c)))) {
-          // Retorno: só com o próprio sufixo (T3) ou o 弾 do set no título.
-          return { b: "x", w: comum ? "tiragem-indistinta" : "outra-versao" };
-        }
+        if (/^T[CJK]/.test(sufs[0] || "")) return { b: "x", w: "outro-produto" };
+        if (marcaVersao.test(t)) return { b: "x", w: "reedicao" };
         if (/復刻|REPRINT|再販|リメイク/.test(t)) return { b: "x", w: "reedicao" };
         if (/PROXY|FAKE|REPLICA|オリカ|レプリカ|CUSTOM|複製|偽物/.test(t)) return { b: "x", w: "replica" };
         const g = t.match(/(PSA|BGS|CGC|SGC|TAG|ARS|AGS|PCG|BECKETT)\s*(?:鑑定)?\s*-?\s*(10|[1-9](?:\.5)?)(?![0-9])/);

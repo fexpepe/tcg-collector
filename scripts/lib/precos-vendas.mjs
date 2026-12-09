@@ -10,9 +10,12 @@
 //     Best Offer aceito) e Japão (Yahoo Leilões + Mercari, juntos).
 //   - Em cada mercado, a MEDIANA das vendas avulsas (sem lote, graduada,
 //     danificada nem versão com erro): as dos últimos 90 dias se forem 3 ou
-//     mais; senão as 5 mais recentes do último ano.
-//   - Mercado com menos de 3 vendas em 12 meses fica de fora: mediana de 1 ou 2
-//     vendas é sorte, não preço.
+//     mais (MIN_VENDAS_90); senão as 5 mais recentes do último ano.
+//   - Mercado com menos de 2 vendas em 12 meses fica de fora (MIN_VENDAS).
+//     Até 2026-12-08 o corte era 3 ("mediana de 1 ou 2 vendas é sorte"); nesse
+//     dia o Fernando baixou pra 2, em todos os jogos. Com 2 vendas o preço do
+//     mercado é a média das duas. A janela de 90 dias continua pedindo 3: são
+//     números separados de propósito, e baixar um não mexe no outro.
 //   - O preço da carta (`u`) é o MEIO entre os dois mercados. Cada país pesa
 //     igual: misturar todas as vendas numa mediana só dava, na prática, o preço
 //     do Japão (lá vende ~4× mais), e o eBay sozinho deixava carta com poucas
@@ -20,7 +23,10 @@
 //   - Os dois preços ficam guardados (`vu`, `vj`) e a tela mostra os três.
 import { readFile } from "node:fs/promises";
 
-export const MIN_VENDAS = 3;
+// Mínimo de vendas no ano pro mercado entrar no preço (era 3 até 2026-12-08).
+export const MIN_VENDAS = 2;
+// Mínimo de vendas nos 90 dias pra usar só a janela curta.
+export const MIN_VENDAS_90 = 3;
 export const ARQUIVO = new URL("../../data/vintage/precos-vendas.json", import.meta.url);
 
 export function mediana(xs) {
@@ -51,7 +57,7 @@ export function lerExportacao(texto) {
 export function referenciaDoMercado(vendas) {
   const todas = vendas || [];
   const em90 = todas.filter(([d]) => d <= 90);
-  const base = em90.length >= MIN_VENDAS ? em90 : todas.filter(([d]) => d <= 365).sort((a, b) => a[0] - b[0]).slice(0, 5);
+  const base = em90.length >= MIN_VENDAS_90 ? em90 : todas.filter(([d]) => d <= 365).sort((a, b) => a[0] - b[0]).slice(0, 5);
   if (base.length < MIN_VENDAS) return null;
   return { v: arred(mediana(base.map(([, u]) => u))), n: base.length };
 }

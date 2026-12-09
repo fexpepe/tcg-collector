@@ -3,11 +3,12 @@
 // classificador com títulos de verdade do Yahoo e do Mercari medidos no
 // 第3弾 (nrt-dc-s03), a busca de cada loja e o caminho até a CLI.
 //
-// A regra que esses testes guardam (decisão de 2026-12-08): carta que ESTREIA
-// no set conta "DN-0xxT" sem marca de outro 弾, e T4/T5/TC2/4弾/5弾
-// explícitos saem; o RETORNO (DN-001T3, o DN-051T do 第3弾) só conta com o
-// próprio sufixo ou com o 弾 do set no título, porque "DN-001T" é também a
-// carta do 第1弾.
+// A regra que esses testes guardam (decisão do Fernando, 2026-12-08, segunda
+// rodada): a carta vale em QUALQUER tiragem do mesmo número, na estreia e no
+// retorno (DN-001T3, o DN-051T do 第3弾): "DN-0xxT", T3, T4, T5, "第4弾"…
+// Folha de combo (TJ/TK/TC2 e "背景違い"), lote, promo, graduada, defeito e
+// outra série (Mission/Formation) continuam fora. Na primeira rodada, no
+// mesmo dia, o retorno só contava com "T3"/"3弾" no título.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -77,13 +78,20 @@ test("nrtdc: estreia do 第3弾 vale com \"DN-0xxT\" (Yahoo e Mercari, 2026-12-0
   assert.deepEqual(cl("美品 NARUTO ナルティメットカードバトル 第3弾 白 DN-070T", "dn-070"), { b: "r" });
 });
 
-test("nrtdc: retorno de outro 弾 sai da estreia (T4/T5/TC2 e 4弾/5弾 explícitos)", () => {
+test("nrtdc: na estreia, outro 弾 conta (T4/T5 e 4弾/5弾); a folha de combo não", () => {
   // Yahoo: o mesmo vendedor separa o 弾 no título; o 第4弾 é a DN-071T4.
-  assert.deepEqual(cl("★トレカ★アニメ★データカードダス ナルティメットカードバトル第4弾【#DN071T うずまきナルト おたまじゃくし】★", "dn-071"), { b: "x", w: "outro-set" });
+  assert.deepEqual(cl("★トレカ★アニメ★データカードダス ナルティメットカードバトル第4弾【#DN071T うずまきナルト おたまじゃくし】★", "dn-071"), { b: "r" });
   // Nenhum título da coleta escreve T4/T5 colado no número; a regra fica
   // guardada com títulos montados no formato das lojas.
-  assert.deepEqual(cl("NARUTO ナルティメットカードバトル 大蛇丸 DN-066T4", "dn-066"), { b: "x", w: "outra-versao" });
-  assert.deepEqual(cl("NARUTO ナルティメットカードバトル ロック・リー DN-079T5", "dn-079"), { b: "x", w: "outra-versao" });
+  assert.deepEqual(cl("NARUTO ナルティメットカードバトル 大蛇丸 DN-066T4", "dn-066"), { b: "r" });
+  assert.deepEqual(cl("NARUTO ナルティメットカードバトル ロック・リー DN-079T5", "dn-079"), { b: "r" });
+  // "再録" é a mesma carta em outra tiragem: conta.
+  assert.deepEqual(cl("NARUTO ナルティメットカードバトル 大蛇丸 DN-066T 再録", "dn-066"), { b: "r" });
+  // Duas tiragens do mesmo número no título são duas cartas.
+  assert.deepEqual(cl("NARUTO ナルティメットカードバトル 大蛇丸 DN-066T DN-066T4", "dn-066"), { b: "x", w: "varios-numeros" });
+  // O sufixo da folha de combo (TJ, TK, TC2) é outro produto.
+  assert.deepEqual(cl("NARUTO ナルティメットカードバトル 我愛羅 DN-012TC2", "dn-012t3"), { b: "x", w: "outro-produto" });
+  assert.deepEqual(cl("NARUTO ナルティメットカードバトル うずまきナルト DN-001TJ", "dn-001t3"), { b: "x", w: "outro-produto" });
   // A folha de combo é outro produto, e "背景違い" na 081 é ela (¥7.700 e
   // ¥15.000 contra ~¥1.000 da avulsa, Mercari).
   assert.deepEqual(cl("NARUTO ナルティメットカードバトル うちはイタチ DN-081T スペシャルコンボシート仕様 背景違い", "dn-081"), { b: "x", w: "outro-produto" });
@@ -98,23 +106,27 @@ test("nrtdc: retorno de outro 弾 sai da estreia (T4/T5/TC2 e 4弾/5弾 explíci
   assert.deepEqual(cl("【ナルティメットカードバトル】DN-067T うちはイタチ 幻術 禍焔 【2006】【金】", "dn-067"), { b: "r" });
 });
 
-test("nrtdc: retorno do 第3弾 só com \"T3\" ou \"3弾\" no título", () => {
-  // O título não separa da 1ª tiragem: "DN-051T" é também a SR do 第2弾.
-  assert.deepEqual(cl("【美品】NARUTO 九尾のナルト DN-051T ナルティメットカードバトル", "dn-051t"), { b: "x", w: "tiragem-indistinta" });
-  assert.deepEqual(cl("ま*も様 うちはサスケ　火遁・鳳仙火の術　DN-055T 箔押しレア　赤", "dn-055t3"), { b: "x", w: "tiragem-indistinta" });
-  assert.deepEqual(cl("【ナルト】ナルティメットカードバトル/砂瀑の我愛羅(ノーマル仕様)DN-012T", "dn-012t3"), { b: "x", w: "tiragem-indistinta" });
+test("nrtdc: retorno do 第3弾 vale com qualquer tiragem do número", () => {
+  // "DN-051T" é também a SR do 第2弾, e agora conta igual.
+  assert.deepEqual(cl("【美品】NARUTO 九尾のナルト DN-051T ナルティメットカードバトル", "dn-051t"), { b: "r" });
+  assert.deepEqual(cl("ま*も様 うちはサスケ　火遁・鳳仙火の術　DN-055T 箔押しレア　赤", "dn-055t3"), { b: "r" });
+  assert.deepEqual(cl("【ナルト】ナルティメットカードバトル/砂瀑の我愛羅(ノーマル仕様)DN-012T", "dn-012t3"), { b: "r" });
   // O ano e a cor do foil não entram na regra.
-  assert.deepEqual(cl("【ナルティメットカードバトル】DN-052T はたけカカシ 忍術 雷切弐連突 【2006】【紫】", "dn-052t"), { b: "x", w: "tiragem-indistinta" });
-  assert.deepEqual(cl("NARUTO ナルティメットカードバトル うずまきナルト DN-054T 金箔", "dn-054t3"), { b: "x", w: "tiragem-indistinta" });
-  // Com o 弾 do set, vale; com o de outro, sai (o mesmo vendedor, Yahoo).
+  assert.deepEqual(cl("【ナルティメットカードバトル】DN-052T はたけカカシ 忍術 雷切弐連突 【2006】【紫】", "dn-052t"), { b: "r" });
+  assert.deepEqual(cl("NARUTO ナルティメットカードバトル うずまきナルト DN-054T 金箔", "dn-054t3"), { b: "r" });
+  // O 弾 no título, o do set ou o de outro, não tira (o mesmo vendedor, Yahoo).
   assert.deepEqual(cl("★トレカ★アニメ★データカードダス ナルティメットカードバトル第3弾【#DN051T 九尾のナルト 破壊の一撃】2006年★", "dn-051t"), { b: "r" });
-  assert.deepEqual(cl("★トレカ★アニメ★データカードダス ナルティメットカードバトル第2弾【#DN051T 九尾のナルト 破壊の一撃】2005年★", "dn-051t"), { b: "x", w: "outro-set" });
-  // Com o próprio sufixo (nenhum título da coleta trazia) vale; com outro, sai.
+  assert.deepEqual(cl("★トレカ★アニメ★データカードダス ナルティメットカードバトル第2弾【#DN051T 九尾のナルト 破壊の一撃】2005年★", "dn-051t"), { b: "r" });
+  // O próprio sufixo e o de outro 弾 contam.
   assert.deepEqual(cl("NARUTO ナルティメットカードバトル うずまきナルト DN-001T3", "dn-001t3"), { b: "r" });
-  assert.deepEqual(cl("NARUTO ナルティメットカードバトル うちはサスケ DN-005T4", "dn-005t3"), { b: "x", w: "outra-versao" });
+  assert.deepEqual(cl("NARUTO ナルティメットカードバトル うちはサスケ DN-005T4", "dn-005t3"), { b: "r" });
   // Marca do anúncio não é sufixo: "①" (Mercari) e "1️⃣" (keycap, Mercari).
-  assert.deepEqual(cl("ナルティメットカードバトル DN-055T うちはサスケ①", "dn-055t3"), { b: "x", w: "tiragem-indistinta" });
+  assert.deepEqual(cl("ナルティメットカードバトル DN-055T うちはサスケ①", "dn-055t3"), { b: "r" });
   assert.deepEqual(cl("欲*！様 ナルティメットカードバトル うちはイタチ DN-081T1️⃣", "dn-081"), { b: "r" });
+  // Fundo ou cor trocados seguem fora no retorno também (Mercari, 2026-12-08).
+  assert.deepEqual(cl("DN-062T 九尾のナルト 渾身の一撃 ナルティメットカードバトル 背景ちがい", "dn-062t3"), { b: "x", w: "reedicao" });
+  assert.deepEqual(cl("薬師カブト アナザーカラー DN-042T【ナルティメットカードバトル】", "dn-042t3"), { b: "x", w: "reedicao" });
+  assert.deepEqual(cl("NARUTOナルティメットカードバトル うずまきナルト DN-054T 色違い", "dn-054t3"), { b: "x", w: "reedicao" });
 });
 
 test("nrtdc: lote, promo, outra carta, graduada e defeito saem", () => {

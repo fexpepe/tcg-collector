@@ -17,9 +17,20 @@ test("mercado: menos de 3 em 90 dias usa as 5 mais recentes do ano", () => {
   assert.deepEqual(r, { v: 30, n: 5 });
 });
 
-test("mercado: menos de 3 vendas em 12 meses fica de fora", () => {
-  assert.equal(referenciaDoMercado(vendas([10, 50], [100, 10], [500, 20])), null);
+// 2026-12-08: o corte do mercado baixou de 3 pra 2 vendas no ano, e a janela
+// de 90 dias continuou pedindo 3. Os testes abaixo seguram os dois lados.
+test("mercado: menos de 2 vendas em 12 meses fica de fora", () => {
+  assert.equal(referenciaDoMercado(vendas([10, 50], [500, 20])), null);
   assert.equal(referenciaDoMercado([]), null);
+});
+
+test("mercado: 2 vendas no ano entram, e o preço é a média das duas", () => {
+  assert.deepEqual(referenciaDoMercado(vendas([10, 50], [100, 10], [500, 20])), { v: 30, n: 2 });
+});
+
+test("mercado: 2 vendas em 90 dias não bastam pra janela curta", () => {
+  // Com 2 nos 90 dias, vale o ano: entra a venda de 200 dias e a mediana é 30.
+  assert.deepEqual(referenciaDoMercado(vendas([5, 10], [20, 30], [200, 999])), { v: 30, n: 3 });
 });
 
 test("carta: o preço é o meio entre EUA e Japão, e os dois ficam guardados", () => {
@@ -28,8 +39,10 @@ test("carta: o preço é o meio entre EUA e Japão, e os dois ficam guardados", 
 });
 
 test("carta: país sem venda suficiente sai, e vale só o outro", () => {
-  const e = precoDaCarta({ eua: vendas([1, 140], [2, 145]), japao: vendas([1, 50], [2, 55], [3, 60]) }, "2026-12-03");
+  const e = precoDaCarta({ eua: vendas([1, 140]), japao: vendas([1, 50], [2, 55], [3, 60]) }, "2026-12-03");
   assert.deepEqual(e, { u: 55, vj: 55, nj: 3, d: "2026-12-03" });
+  const dois = precoDaCarta({ eua: vendas([1, 140], [2, 145]), japao: vendas([1, 50], [2, 55], [3, 60]) }, "2026-12-03");
+  assert.deepEqual(dois, { u: 98.75, vu: 142.5, nu: 2, vj: 55, nj: 3, d: "2026-12-03" });
   assert.equal(precoDaCarta({ eua: [], japao: [] }, "2026-12-03"), null);
 });
 
