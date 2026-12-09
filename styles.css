@@ -15523,54 +15523,89 @@ select,
 .market-seller-price { font-variant-numeric: tabular-nums; font-weight: 700; flex: none; }
 
 /* ── Calendário de lançamentos (lancamentos.html) ─────────────────────────
-   Prefixo rel- SEM área própria no split-css de propósito: são ~40 linhas de
-   CSS, e criar uma área pra elas custaria um request a mais na página. */
-.rel-subscribe { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 0 18px; }
-.rel-subscribe .cta { min-height: 40px; padding: 0 20px; display: inline-flex; align-items: center; }
-.rel-subscribe-hint { color: var(--muted); font-size: 13px; }
-.rel-list { display: flex; flex-direction: column; gap: 6px; }
-/* Os chips de jogo chegam com a lista (mesmo fetch) e empurravam a lista
-   (2026-10-03, S3): a fileira já nasce com a altura de uma linha e, no
-   celular, rola de lado em vez de quebrar — a regra das fileiras de chips do
-   PLANO-MOBILE-3. */
-#relGames { min-height: 44px; }
-@media (max-width: 720px) {
-  #relGames { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-  #relGames::-webkit-scrollbar { display: none; }
-  #relGames > .chip { flex: none; }
+   Prefixo rel- SEM área própria no split-css de propósito: são poucas linhas
+   de CSS, e criar uma área pra elas custaria um request a mais na página.
+   Redesenho de 2026-12-09 (o porquê está no topo do src/lancamentos.js):
+   "Assinar" secundário no topo, abas Em breve × Já saíram + select de jogo,
+   e agenda por DIA — a data uma vez à esquerda, os sets do dia ao lado, cada
+   um com o logo do jogo. O mês é um título de seção (Headline 17/700), não o
+   rótulo em caixa alta espaçada de antes (o DESIGN.md veta "eyebrow"). */
+.rel-head { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 14px 32px; }
+.rel-subscribe { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; max-width: 320px; margin: 0; }
+.rel-ics { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; font-weight: 700; text-decoration: none; }
+.rel-ics svg { width: 18px; height: 18px; flex: none; }
+.rel-subscribe-hint { color: var(--muted); font-size: 12px; line-height: 1.4; text-align: right; }
+.rel-controls { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin: 0 0 24px; }
+.rel-tabs { display: flex; }
+.rel-tabs button {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px;
+  border: 1px solid var(--line); border-radius: 0; background: var(--panel); color: var(--text);
+  font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
 }
-.rel-month {
-  margin: 18px 0 4px; font-size: 13px; font-weight: 700; letter-spacing: .04em;
-  text-transform: uppercase; color: var(--muted);
+.rel-tabs button + button { margin-left: -1px; }
+.rel-tabs button:hover { border-color: var(--text); position: relative; }
+.rel-tabs button[aria-pressed="true"] { position: relative; background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.rel-tab-n { font-variant-numeric: tabular-nums; opacity: .72; }
+.rel-filter { display: inline-flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.rel-filter select {
+  min-height: 44px; max-width: 280px; padding: 0 10px;
+  border: 1px solid var(--line); border-radius: 0; background: var(--panel); color: var(--text);
+  font: inherit; font-size: 14px; font-weight: 700;
 }
+.rel-list { display: flex; flex-direction: column; }
+.rel-month { margin: 32px 0 4px; font-size: 17px; font-weight: 700; line-height: 1.3; }
 .rel-month:first-child { margin-top: 0; }
+.rel-day { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.rel-when { display: flex; flex-wrap: wrap; align-items: baseline; align-content: flex-start; gap: 6px 8px; margin: 0; padding-top: 6px; }
+.rel-dnum { font-size: 28px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.rel-dwk { font-size: 13px; font-weight: 700; color: var(--muted); }
+.rel-badge { flex-basis: 100%; max-width: max-content; padding: 3px 8px; border: 1px solid var(--line); font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.rel-day.is-soon .rel-badge { color: var(--accent-ink); border-color: var(--accent); }
+.rel-day.is-today .rel-badge { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.rel-sets { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
 .rel-row {
-  display: grid; grid-template-columns: 60px 40px 1fr auto; align-items: center; gap: 12px;
-  padding: 10px 14px; border: 1px solid var(--line); background: var(--surface);
-  color: inherit; text-decoration: none;
+  display: flex; align-items: center; gap: 14px; height: 100%; min-height: 64px; padding: 10px 14px;
+  border: 1px solid var(--line); background: var(--panel); color: inherit; text-decoration: none;
 }
-.rel-row:hover { border-color: var(--accent); }
-/* Já lançado desbota, mas continua clicável: a pessoa pode ter vindo justamente
-   ver "o que saiu semana passada". */
-.rel-row.is-out { opacity: .62; }
-.rel-date { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 13px; }
-.rel-logo { display: grid; place-items: center; height: 34px; }
-.rel-logo img { max-width: 40px; max-height: 34px; object-fit: contain; }
+.rel-row:hover { border-color: var(--text); }
+/* Caixa BRANCA, como a do Hub (.hub-logo-box): metade dos logos de jogo tem
+   letra escura (Magic, One Piece, Union Arena) e some no tema escuro. */
+/* Limites em px, não em %: na linha de grade `auto` o max-height: 100% não
+   segura, e logo quase quadrado (Star Wars Unlimited) vazava pela caixa. */
+.rel-logo { display: flex; align-items: center; justify-content: center; flex: none; width: 84px; height: 42px; background: #fff; }
+.rel-logo img { display: block; max-width: 68px; max-height: 32px; object-fit: contain; }
 .rel-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.rel-name { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rel-meta { color: var(--muted); font-size: 12px; }
-.rel-badge {
-  font-size: 12px; font-weight: 600; color: var(--muted);
-  border: 1px solid var(--line); padding: 3px 8px; white-space: nowrap;
+.rel-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 15px; font-weight: 700; line-height: 1.3; }
+.rel-meta { color: var(--muted); font-size: 13px; }
+.rel-ver-saiu {
+  display: block; margin: 14px auto 0; min-height: 44px; padding: 0 18px;
+  border: 1px solid var(--line); border-radius: 0; background: var(--panel); color: var(--text);
+  font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
 }
-.rel-row.is-soon .rel-badge { color: var(--accent-ink); border-color: var(--accent); }
-.rel-row.is-today .rel-badge { background: var(--accent); border-color: var(--accent); color: #fff; }
+.rel-ver-saiu:hover { border-color: var(--text); }
+@media (pointer: coarse) { .rel-filter select { font-size: 16px; } }
 
 @media (max-width: 600px) {
-  /* Sem a coluna do logo: em 360px ela come o nome do set, que é o que importa. */
-  .rel-row { grid-template-columns: 52px 1fr auto; gap: 10px; padding: 10px; }
-  .rel-logo { display: none; }
-  .rel-subscribe .cta { width: 100%; justify-content: center; }
+  /* Celular: o "Assinar" desce pra baixo do título, abas na largura toda, e
+     a data do dia vira uma linha (número, dia da semana e a contagem na
+     ponta) em cima dos sets — numa coluna estreita o "em 12 dias" não cabe. */
+  .rel-head { flex-direction: column; align-items: stretch; }
+  .rel-subscribe { align-items: flex-start; max-width: none; }
+  .rel-subscribe-hint { text-align: left; }
+  .rel-controls { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-bottom: 16px; }
+  .rel-tabs button { flex: 1; justify-content: center; padding: 0 10px; }
+  .rel-filter { display: grid; grid-template-columns: auto minmax(0, 1fr); }
+  .rel-filter select { width: 100%; max-width: none; }
+  .rel-month { margin-top: 24px; }
+  .rel-day { display: block; padding: 12px 0; }
+  .rel-when { flex-wrap: nowrap; align-items: baseline; padding: 0 0 8px; }
+  .rel-dnum { font-size: 22px; }
+  .rel-badge { flex-basis: auto; margin-left: auto; }
+  .rel-sets { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .rel-row { min-height: 56px; gap: 12px; padding: 8px 12px; }
+  .rel-logo { width: 64px; height: 34px; }
+  .rel-logo img { max-width: 52px; max-height: 26px; }
+  .rel-name { font-size: 14px; }
 }
 
 /* ── Comparativo (comparar.html) ──────────────────────────────────────────

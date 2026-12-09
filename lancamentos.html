@@ -60,19 +60,35 @@
     </header>
 
     <main>
-      <div class="page-head">
-        <h1 data-i18n="rel.heading">Upcoming releases</h1>
-        <p class="page-head-sub" data-i18n="rel.sub">Release dates for sets still to come, across every game Sleevu follows.</p>
+      <div class="page-head rel-head">
+        <div>
+          <h1 data-i18n="rel.heading">Upcoming releases</h1>
+          <p class="page-head-sub" data-i18n="rel.sub">Release dates for sets still to come, across every game Sleevu follows.</p>
+        </div>
+        <!-- O .ics é ESTÁTICO, gerado no build (scripts/build-releases.mjs). Link
+             direto: assinar calendário não precisa de JS nenhum. Desde
+             2026-12-09 é botão secundário no topo: o que a página faz primeiro
+             é mostrar as datas, e o "Assinar" cheio, sozinho numa linha, era a
+             coisa mais forte da tela. -->
+        <p class="rel-subscribe">
+          <a class="secondary rel-ics" href="/lancamentos.ics" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="1"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M12 13v5M9.5 15.5h5"/></svg><span data-i18n="rel.subscribe">Add to your calendar</span></a>
+          <span class="rel-subscribe-hint" data-i18n="rel.subscribeHint">Downloads an .ics file — open it in Google Calendar, Apple Calendar or Outlook.</span>
+        </p>
       </div>
 
-      <!-- O .ics é ESTÁTICO, gerado no build (scripts/build-releases.mjs). Link
-           direto: assinar calendário não precisa de JS nenhum. -->
-      <p class="rel-subscribe">
-        <a class="cta" href="/lancamentos.ics" download data-i18n="rel.subscribe">Add to your calendar</a>
-        <span class="rel-subscribe-hint" data-i18n="rel.subscribeHint">Downloads an .ics file — open it in Google Calendar, Apple Calendar or Outlook.</span>
-      </p>
-
-      <nav id="relGames" class="chip-filter" data-i18n-aria="rel.gamesAria" aria-label="Filter by game"></nav>
+      <!-- Em breve × Já saíram (2026-12-09): até aqui era uma lista só, em ordem
+           de data a partir de 45 dias atrás, e a página "Próximos lançamentos"
+           abria com dois meses de "já saiu". O filtro de jogo virou select: 24
+           chips quebravam em três linhas no desktop. -->
+      <div class="rel-controls">
+        <div id="relTabs" class="rel-tabs" role="group" data-i18n-aria="rel.tabsAria" aria-label="Choose between upcoming and recent releases">
+          <button type="button" data-rel-tab="breve" aria-pressed="true"><span data-i18n="rel.tabSoon">Coming up</span> <span class="rel-tab-n"></span></button>
+          <button type="button" data-rel-tab="saiu" aria-pressed="false"><span data-i18n="rel.tabOut">Already out</span> <span class="rel-tab-n"></span></button>
+        </div>
+        <label class="rel-filter"><span data-i18n="rel.game">Game</span>
+          <select id="relGame" data-i18n-aria="rel.gamesAria" aria-label="Filter by game"></select>
+        </label>
+      </div>
 
       <section id="relList" class="rel-list" aria-live="polite">
         <p class="empty-state" data-i18n="rel.loading">Loading…</p>

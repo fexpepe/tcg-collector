@@ -6,33 +6,79 @@
 //
 // A data já existia em `release` na entrada de cada set do manifest: nenhuma
 // fonte nova, nenhuma chamada externa.
+//
+// Redesenho de 2026-12-09:
+//  - Duas abas, "Em breve" (de hoje pra frente, do mais perto ao mais longe)
+//    e "Já saíram" (os últimos 45 dias, do mais recente ao mais antigo). Era
+//    uma lista só a partir de 45 dias atrás, e a página "Próximos lançamentos"
+//    abria com dois meses de "já saiu" — 70 dos 86 sets no ar naquele dia.
+//  - Agenda por DIA: a data aparece uma vez, à esquerda, com a contagem
+//    ("em 2 dias"), e os sets do dia empilhados ao lado. Em 07/12 eram nove
+//    linhas seguidas de Yu-Gi-Oh! com a mesma data e o mesmo selo.
+//  - O logo do JOGO em cada linha (o mapa vem no próprio JSON, ver
+//    scripts/lib/logos-dos-jogos.mjs): numa lista de 24 jogos ele diz de quem
+//    é a data mais rápido que o nome. Com um jogo escolhido no filtro, a
+//    coluna some — seria o mesmo logo em toda linha.
+//  - O filtro de jogo virou <select>: 24 chips quebravam em três linhas.
 (function () {
   const shared = window.TCGShared;
   if (!shared) return;
   const lista = document.getElementById("relList");
   if (!lista) return;
-  const { t, escapeHtml, escapeAttribute } = shared;
-  const chips = document.getElementById("relGames");
+  const { t, tn, escapeHtml, escapeAttribute } = shared;
+  const abas = document.getElementById("relTabs");
+  const filtro = document.getElementById("relGame");
 
-  let sets = [];
-  let jogo = "";
-
-  const hojeISO = () => new Date().toISOString().slice(0, 10);
-
-  // Diferença em DIAS DE CALENDÁRIO, não em horas: "falta 1 dia" tem que valer
-  // pra amanhã de manhã e pra amanhã à noite igual.
-  function diasAte(iso) {
-    const a = Date.UTC(...hojeISO().split("-").map((n, i) => (i === 1 ? +n - 1 : +n)));
-    const b = Date.UTC(...iso.split("-").map((n, i) => (i === 1 ? +n - 1 : +n)));
-    return Math.round((b - a) / 86400000);
+  // <regras> (tests/lancamentos.test.mjs)
+  // Dias de CALENDÁRIO entre duas datas ISO, não horas: "falta 1 dia" tem que
+  // valer pra amanhã de manhã e pra amanhã à noite igual.
+  function diasEntre(deISO, ateISO) {
+    const utc = (iso) => Date.UTC(...iso.split("-").map((n, i) => (i === 1 ? +n - 1 : +n)));
+    return Math.round((utc(ateISO) - utc(deISO)) / 86400000);
   }
+  // Separa a janela do JSON nas duas abas. Hoje conta como "em breve": é o
+  // dia do lançamento, não algo que já passou. Reordena no cliente porque o
+  // arquivo sai uma vez por deploy, e o set de ontem tem que mudar de aba
+  // sozinho no dia seguinte.
+  function separa(sets, hojeISO) {
+    const breve = sets.filter((s) => s.d >= hojeISO).sort((a, b) => a.d.localeCompare(b.d));
+    const saiu = sets.filter((s) => s.d < hojeISO).sort((a, b) => b.d.localeCompare(a.d));
+    return { breve, saiu };
+  }
+  // Mês → dias → sets, na ordem em que a lista já vem.
+  function agrupa(sets) {
+    const meses = [];
+    sets.forEach((s) => {
+      const mes = s.d.slice(0, 7);
+      let m = meses[meses.length - 1];
+      if (!m || m.mes !== mes) { m = { mes, dias: [] }; meses.push(m); }
+      let dia = m.dias[m.dias.length - 1];
+      if (!dia || dia.d !== s.d) { dia = { d: s.d, sets: [] }; m.dias.push(dia); }
+      dia.sets.push(s);
+    });
+    return meses;
+  }
+  // </regras>
+
+  let porAba = { breve: [], saiu: [] };
+  let logos = {};
+  let jogo = "";
+  let aba = "breve";
+
+  const hojeISO = () => {
+    // Data LOCAL da pessoa (o toISOString daria a de Greenwich: às 22h em
+    // São Paulo o calendário já pularia pro dia seguinte).
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  };
 
   function selo(iso) {
-    const d = diasAte(iso);
-    if (d < 0) return { txt: t("rel.out"), cls: " is-out" };
+    const d = diasEntre(hojeISO(), iso);
     if (d === 0) return { txt: t("rel.today"), cls: " is-today" };
     if (d === 1) return { txt: t("rel.tomorrow"), cls: " is-soon" };
-    return { txt: t("rel.inDays", { n: d }), cls: d <= 14 ? " is-soon" : "" };
+    if (d > 1) return { txt: t("rel.inDays", { n: d }), cls: d <= 14 ? " is-soon" : "" };
+    if (d === -1) return { txt: t("rel.yesterday"), cls: "" };
+    return { txt: t("rel.daysAgo", { n: -d }), cls: "" };
   }
 
   // Nome no idioma da pessoa quando a fonte tem; senão o que veio.
@@ -41,66 +87,100 @@
     return (s.nomes && (s.nomes[lang] || s.nomes.en)) || s.n || s.id;
   }
 
-  function mesDe(iso) {
-    const d = new Date(iso + "T12:00:00Z");
-    const txt = d.toLocaleDateString(shared.getLocale(), { month: "long", year: "numeric", timeZone: "UTC" });
+  const data = (iso, opts) => new Date(iso + "T12:00:00Z").toLocaleDateString(shared.getLocale(), { ...opts, timeZone: "UTC" });
+  function mesDe(ym) {
+    const txt = data(ym + "-15", { month: "long", year: "numeric" });
     return txt.charAt(0).toUpperCase() + txt.slice(1);
   }
-  function diaDe(iso) {
-    return new Date(iso + "T12:00:00Z")
-      .toLocaleDateString(shared.getLocale(), { day: "2-digit", month: "short", timeZone: "UTC" });
+
+  function pintaAbas() {
+    if (!abas) return;
+    abas.querySelectorAll("[data-rel-tab]").forEach((b) => {
+      const k = b.dataset.relTab;
+      b.setAttribute("aria-pressed", String(k === aba));
+      const n = porAba[k].filter((s) => !jogo || s.g === jogo).length;
+      const alvo = b.querySelector(".rel-tab-n");
+      if (alvo) alvo.textContent = String(n);
+    });
   }
 
-  function pintaChips() {
-    if (!chips) return;
-    const jogos = shared.GAME_SLUGS.filter((g) => sets.some((s) => s.g === g));
-    if (jogos.length < 2) { chips.innerHTML = ""; return; }
-    const botao = (valor, rotulo) =>
-      `<button type="button" class="chip${valor === jogo ? " active" : ""}" data-rel-game="${escapeAttribute(valor)}" aria-pressed="${valor === jogo}">${escapeHtml(rotulo)}</button>`;
-    chips.innerHTML = botao("", t("filter.all.m")) + jogos.map((g) => botao(g, shared.gameLabel(g))).join("");
+  // As opções são os jogos com set na aba aberta (com a contagem), mais o
+  // escolhido mesmo que ali ele tenha zero — senão a escolha sumiria ao
+  // trocar de aba.
+  function pintaFiltro() {
+    if (!filtro) return;
+    const conta = {};
+    porAba[aba].forEach((s) => { conta[s.g] = (conta[s.g] || 0) + 1; });
+    const jogos = shared.GAME_SLUGS.filter((g) => conta[g] || g === jogo);
+    const opcao = (valor, rotulo) => `<option value="${escapeAttribute(valor)}"${valor === jogo ? " selected" : ""}>${escapeHtml(rotulo)}</option>`;
+    filtro.innerHTML = opcao("", t("rel.allGames")) + jogos.map((g) => opcao(g, `${shared.gameLabel(g)} (${conta[g] || 0})`)).join("");
+  }
+
+  function vazio() {
+    let msg;
+    if (aba === "breve") msg = t(jogo ? "rel.emptyGame" : "rel.empty");
+    else msg = t(jogo ? "rel.emptyOutGame" : "rel.empty");
+    const ver = aba === "breve" && porAba.saiu.some((s) => !jogo || s.g === jogo)
+      ? ` <button type="button" class="rel-ver-saiu" data-rel-tab="saiu">${escapeHtml(t("rel.seeOut"))}</button>`
+      : "";
+    return `<p class="empty-state">${escapeHtml(msg)}${ver}</p>`;
+  }
+
+  function linhaDoSet(s) {
+    const nome = nomeDo(s);
+    // Link pro set: o detalhe já sabe abrir por nome+setId+jogo. Set que ainda
+    // não saiu costuma não ter carta no catálogo, e a própria página de
+    // detalhe trata isso (mensagem + busca) desde o P8.
+    const href = shared.detailUrl("set", nome, "", s.g, { setId: s.id });
+    const logo = logos[s.g];
+    // Sem o logo (jogo sem arquivo), o nome do jogo vai no texto de baixo; com
+    // um jogo escolhido no filtro, nem logo nem nome (o select já diz qual é).
+    const comLogo = logo && !jogo;
+    const cartas = s.total ? tn("rel.cards", s.total, { n: s.total.toLocaleString(shared.getLocale()) }) : "";
+    const meta = [comLogo || jogo ? "" : shared.gameLabel(s.g), cartas].filter(Boolean).join(" · ");
+    return `<li><a class="rel-row" href="${escapeAttribute(href)}">
+      ${comLogo ? `<span class="rel-logo"><img src="${escapeAttribute(logo)}" alt="${escapeAttribute(shared.gameLabel(s.g))}" loading="lazy" decoding="async"></span>` : ""}
+      <span class="rel-info">
+        <strong class="rel-name">${escapeHtml(nome)}</strong>
+        ${meta ? `<span class="rel-meta">${escapeHtml(meta)}</span>` : ""}
+      </span>
+    </a></li>`;
   }
 
   function pinta() {
-    const visiveis = sets.filter((s) => !jogo || s.g === jogo);
-    if (!visiveis.length) {
-      lista.innerHTML = `<p class="empty-state">${escapeHtml(t(sets.length ? "rel.emptyGame" : "rel.empty"))}</p>`;
-      return;
-    }
-    let mesAtual = "";
+    pintaAbas();
+    pintaFiltro();
+    const visiveis = porAba[aba].filter((s) => !jogo || s.g === jogo);
+    lista.classList.toggle("is-one-game", !!jogo);
+    if (!visiveis.length) { lista.innerHTML = vazio(); return; }
     const partes = [];
-    visiveis.forEach((s) => {
-      const mes = mesDe(s.d);
-      if (mes !== mesAtual) { mesAtual = mes; partes.push(`<h2 class="rel-month">${escapeHtml(mes)}</h2>`); }
-      const sl = selo(s.d);
-      const nome = nomeDo(s);
-      // Link pro set: o detalhe já sabe abrir por nome+setId+jogo. Set que ainda
-      // não saiu costuma não ter carta no catálogo, e a própria página de
-      // detalhe trata isso (mensagem + busca) desde o P8.
-      const href = shared.detailUrl("set", nome, "", s.g, { setId: s.id });
-      // A coluna do logo existe SEMPRE, vazia quando o set não tem logo: a
-      // grade do desktop tem 4 colunas (data, logo, nome, selo), e sem o span
-      // o nome caía na coluna de 40px ("Stor…") e o selo esticava na do nome —
-      // como estava no ar em 2026-10-03, com quase todo set sem logo.
-      const logo = `<span class="rel-logo">${s.logo ? shared.localizedImg(s.logo, { alt: "", loading: "lazy" }) : ""}</span>`;
-      partes.push(`<a class="rel-row${sl.cls}" href="${escapeAttribute(href)}">
-        <span class="rel-date">${escapeHtml(diaDe(s.d))}</span>
-        ${logo}
-        <span class="rel-info">
-          <strong class="rel-name">${escapeHtml(nome)}</strong>
-          <span class="rel-meta">${escapeHtml(shared.gameLabel(s.g))}${s.total ? escapeHtml(` · ${t("rel.cards", { n: s.total })}`) : ""}</span>
-        </span>
-        <span class="rel-badge">${escapeHtml(sl.txt)}</span>
-      </a>`);
+    agrupa(visiveis).forEach((m) => {
+      partes.push(`<h2 class="rel-month">${escapeHtml(mesDe(m.mes))}</h2>`);
+      m.dias.forEach((dia) => {
+        const sl = selo(dia.d);
+        partes.push(`<div class="rel-day${sl.cls}">
+          <p class="rel-when">
+            <span class="rel-dnum">${escapeHtml(data(dia.d, { day: "numeric" }))}</span>
+            <span class="rel-dwk">${escapeHtml(data(dia.d, { weekday: "short" }).replace(/\.$/, ""))}</span>
+            <span class="rel-badge">${escapeHtml(sl.txt)}</span>
+          </p>
+          <ul class="rel-sets">${dia.sets.map(linhaDoSet).join("")}</ul>
+        </div>`);
+      });
     });
     lista.innerHTML = partes.join("");
   }
 
-  if (chips) {
-    chips.addEventListener("click", (ev) => {
-      const b = ev.target.closest("[data-rel-game]");
-      if (!b) return;
-      jogo = b.dataset.relGame;
-      pintaChips();
+  document.addEventListener("click", (ev) => {
+    const b = ev.target.closest("[data-rel-tab]");
+    if (!b || (abas && !abas.contains(b) && !lista.contains(b))) return;
+    if (b.dataset.relTab === aba) return;
+    aba = b.dataset.relTab;
+    pinta();
+  });
+  if (filtro) {
+    filtro.addEventListener("change", () => {
+      jogo = filtro.value;
       pinta();
     });
   }
@@ -108,10 +188,10 @@
   fetch("data/releases.generated.json", { cache: "no-cache" })
     .then((r) => (r.ok ? r.json() : null))
     .then((dados) => {
-      // Ordena de novo no cliente: o arquivo é gerado uma vez por deploy, e o
-      // "já saiu" de ontem tem que descer sozinho no dia seguinte sem redeploy.
-      sets = ((dados && dados.sets) || []).slice().sort((a, b) => a.d.localeCompare(b.d));
-      pintaChips();
+      porAba = separa((dados && dados.sets) || [], hojeISO());
+      logos = (dados && dados.logos) || {};
+      // Sem nada marcado pela frente, a página abre direto nos que saíram.
+      if (!porAba.breve.length && porAba.saiu.length) aba = "saiu";
       pinta();
     })
     .catch(() => { lista.innerHTML = `<p class="empty-state">${escapeHtml(t("rel.empty"))}</p>`; });

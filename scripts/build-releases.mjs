@@ -20,6 +20,7 @@
 //
 // Uso: node scripts/build-releases.mjs
 import { readFile, writeFile } from "node:fs/promises";
+import { logosDosJogos } from "./lib/logos-dos-jogos.mjs";
 
 const RAIZ = new URL("../", import.meta.url);
 
@@ -100,8 +101,15 @@ for (const [slug, dir] of JOGOS) {
 const sets = [...porChave.values()]
   .sort((a, b) => a.d.localeCompare(b.d) || a.g.localeCompare(b.g) || a.n.localeCompare(b.n));
 
+// Logo de cada jogo presente (2026-12-09): a página põe o logo do JOGO em
+// cada linha (ver scripts/lib/logos-dos-jogos.mjs). Um mapa por jogo, não um
+// campo por set: são ~20 jogos pra ~90 sets.
+const todosOsLogos = logosDosJogos(await readFile(new URL("src/app.js", RAIZ), "utf8"));
+const logos = {};
+for (const s of sets) if (todosOsLogos[s.g]) logos[s.g] = todosOsLogos[s.g];
+
 await writeFile(new URL("data/releases.generated.json", RAIZ),
-  JSON.stringify({ generatedAt: new Date().toISOString(), de: DE, ate: ATE, sets }), "utf8");
+  JSON.stringify({ generatedAt: new Date().toISOString(), de: DE, ate: ATE, logos, sets }), "utf8");
 
 // ── .ics ────────────────────────────────────────────────────────────────────
 // Eventos de DIA INTEIRO (VALUE=DATE): lançamento não tem hora, e um evento

@@ -22,7 +22,7 @@
   const pagina = document.getElementById("searchPage");
   const vitrine = document.getElementById("buscaVitrine");
   if (!shared || !pagina || !vitrine) return;
-  const { t, escapeHtml, escapeAttribute } = shared;
+  const { t, tn, escapeHtml, escapeAttribute } = shared;
 
   const RECENTES = "tcg-busca-recentes-v1";
   const TOP_GUARDADO = "tcg-explore-top-v1"; // o do src/explore.js
@@ -240,7 +240,7 @@
         setsEl.querySelector(".bsc-sets").innerHTML = sets.map((s) => {
           const nome = nomeDo(s);
           const dia = new Date(s.d + "T12:00:00Z").toLocaleDateString(shared.getLocale(), { day: "numeric", month: "short", timeZone: "UTC" });
-          const cartas = s.total ? `<span>${escapeHtml(t("rel.cards", { n: s.total }))}</span>` : "";
+          const cartas = s.total ? `<span>${escapeHtml(tn("rel.cards", s.total, { n: s.total.toLocaleString(shared.getLocale()) }))}</span>` : "";
           return `<li><a class="bsc-set" href="${escapeAttribute(shared.detailUrl("set", nome, "", s.g, { setId: s.id }))}">
               <span class="bsc-set-info">
                 <strong class="bsc-set-nome">${escapeHtml(nome)}</strong>
