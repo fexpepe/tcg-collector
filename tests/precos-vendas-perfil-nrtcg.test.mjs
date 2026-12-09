@@ -140,6 +140,55 @@ test("nrtcg: casos do Mercari de 2026-12-08", () => {
   assert.deepEqual(cl("M*o様 NARUTO ナルトカードゲーム 遠眼鏡の術 術-8 2002年 初期", "J-008"), { b: "r" });
 });
 
+// O 巻ノ弐 (nrt-s02, Vol. 2, fev/2003) com a lista de verdade: o ano do
+// volume é 2003 ("BANDAI 2003" nos scans) e os números continuam os do
+// 巻ノ壱 (作-23, 術-25, 忍-25). Títulos do Yahoo medidos em 2026-12-09.
+const saida2 = execFileSync(process.execPath, [join(raiz, "scripts/precos-vendas/lista.mjs"), "naruto", "nrt-", "nrt-s02"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+const lista2 = N.leLista(saida2);
+const col2 = N.criaColeta(lista2.cartas, lista2.perfil);
+const cl2 = (titulo, k) => js(col2.classifica(titulo, col2.cards.find((c) => c.k === k)));
+
+test("lista do Naruto Vol. 2: 57 cartas de 2003, numeração seguindo o Vol. 1", () => {
+  assert.equal(lista2.perfil, "nrtcg");
+  assert.equal(lista2.cartas.length, 57);
+  assert.deepEqual(js(lista2.cartas.find((c) => c[0] === "nin-43")), ["nin-43", "忍-43", "Haku", "白", "s02", 2003]);
+  const porCategoria = {};
+  for (const c of lista2.cartas) porCategoria[c[1][0]] = (porCategoria[c[1][0]] || 0) + 1;
+  assert.deepEqual(porCategoria, { 作: 20, 術: 18, 忍: 19 });
+});
+
+test("nrtcg Vol. 2: 2003 ou sem ano vale; 2004 e 2005 são reimpressão", () => {
+  assert.deepEqual(cl2("NARUTO ナルト カードゲーム 白 忍-43 BANDAI 2003 キラ", "nin-43"), { b: "r" });
+  assert.deepEqual(cl2("NARUTO ナルト カードゲーム 忍-43 白 BANDAI 2003年", "nin-43"), { b: "r" });
+  assert.deepEqual(cl2("NARUTO カードゲーム 白 忍-43 ウルトラレア 初期", "nin-43"), { b: "r" });
+  assert.deepEqual(cl2("★NARUTO ナルトカードゲーム★雷切★術-30 URウルトラレア★はたけカカシ★", "jutsu-30"), { b: "r" });
+  // O nome do 忍-33 (日向ネジ) é o mesmo do 忍-42: não é número trocado.
+  assert.deepEqual(cl2("NARUTO ナルト カードゲーム 日向ネジ 忍-42 BANDAI 2003", "N-042"), { b: "r" });
+  // A loja que escreve a raridade em pontos: o 作-25 é R.
+  assert.deepEqual(cl2("【ナルト】カードゲーム/ヒーロー登場！(・レア)作-25", "S-025"), { b: "r" });
+  // A tiragem de 2004 e a de 2005 das mesmas cartas.
+  assert.deepEqual(cl2("【ウルトラレア NARUTO ナルト カードゲーム 】雷切 術-30 はたけカカシ BANDAI 2004", "jutsu-30"), { b: "x", w: "ano-diferente" });
+  assert.deepEqual(cl2("NARUTO CARDGAME ナルト カードゲーム 2004年 作-31 薬草摘み ・・ BANDAI バンダイ トレカ", "saku-31"), { b: "x", w: "ano-diferente" });
+  assert.deepEqual(cl2("NARUTO ナルト カードゲーム 魔鏡氷晶 術-36 BANDAI 2005", "jutsu-36"), { b: "x", w: "ano-diferente" });
+});
+
+test("nrtcg Vol. 2: casos do Yahoo de 2026-12-09", () => {
+  // Três dígitos com zero é o 疾風伝 (2007), não o 術-41/忍-42 do 巻ノ弐.
+  assert.deepEqual(cl2("NARUTO ナルト カードゲーム 象転の術 術-041 BANDAI 2007", "jutsu-41"), { b: "x", w: "outro-set" });
+  assert.deepEqual(cl2("『極美品』NARUTO ナルト カードゲーム 我愛羅 忍-042 BANDAI 2007", "N-042"), { b: "x", w: "outro-set" });
+  // Verso gasto.
+  assert.deepEqual(cl2("NARUTO ナルトカードゲーム ロック・リー 忍-41 BANDAI 2003 裏面劣化品", "N-041"), { b: "x", w: "danificada" });
+  // Outro desenho que o catálogo não tem (a loja do Mercari escreve sem o
+  // NARUTO; aqui com ele, que é quando o perfil precisa tirar).
+  assert.deepEqual(cl2("NARUTO カードゲーム 術-29 風魔手裏剣・影風車(背景違い)", "jutsu-29"), { b: "x", w: "reedicao" });
+  // A promo PR作-24 é outra carta; o 影分身の術 do 食玩 é promo lacrada.
+  assert.deepEqual(cl2("プロモカード PR作-24 精鋭結集 NARUTO ナルト CARD GAME カードゲーム プロモ カード トレカ カードダス CARDDASS ジャンプフェスタ2006", "saku-24"), { b: "x", w: "sem-numero" });
+  assert.deepEqual(cl2("【未開封】旧NARUTO ナルト カードゲーム 影分身の術 術-25 食玩 プロモ 2006年 ナルト忍形集 木ノ葉の絆すぺしゃる 当時物 希少", "J-025"), { b: "x", w: "outro-produto" });
+  // Os três do time 7 juntos, com e sem a categoria no 2º e 3º número.
+  assert.deepEqual(cl2("NARUTO ナルト カードゲーム うずまきナルト うちはサスケ 春野サクラ 3枚セット 忍-25 忍-26 忍-27", "nin-25"), { b: "x", w: "varios-numeros" });
+  assert.deepEqual(cl2("NARUTO ナルト カードゲーム うずまきナルト うちはサスケ 春野サクラ 3枚セット 忍-25 26 27", "nin-25"), { b: "x", w: "lote" });
+});
+
 test("nrtcg: busca de cada loja", () => {
   const P = N.perfil("nrtcg");
   // Mercari: nome + número (só o número casa o jogo inteiro).

@@ -152,6 +152,20 @@ resto da extensão segue igual. Lista sem perfil é o Hyper Battle de sempre.
   (`naruto card game bandai`) ainda não foi medido: confira antes como o
   título do eBay escreve o número.
 
+  O 巻ノ弐 (`nrt-s02`, 09/12) foi pela mesma receita, com a lista do set:
+  ```bash
+  node scripts/precos-vendas/lista.mjs naruto nrt- nrt-s02 > lista.json
+  node scripts/precos-vendas.mjs data/vintage/precos-vendas/nrt-s02-2026-12-09 --prefixo nrt-
+  ```
+  O ano do volume vem da lista (o do lançamento do set). O 巻ノ弐 saiu em
+  fev/2003 e traz "BANDAI 2003" impresso, então 2003 vale e as tiragens de
+  2004 e 2005 saem. Como a varredura do Yahoo é a do jogo inteiro, a de um
+  volume serve pros outros: a do 巻ノ壱 já tinha todas as vendas do 巻ノ弐 no
+  período. O Yahoo quase não vende avulsa comum do 巻ノ弐 (81 títulos com o
+  número em 4.136 vendas, contra 909 do 巻ノ壱). O Mercari, por nome + número,
+  é quem dá preço às comuns. `劣化` (verso gasto) sai como danificada, e
+  `背景違い`/`絵違い` (outro desenho que o catálogo não tem) como reedição.
+
 - **`nrtdc`** — データカードダス ナルティメットカードバトル da Bandai, 2005–2007
   (jogo `naruto`, linha `dc`; 2026-12-08, começou no 第3弾). O `lista.mjs`
   escolhe sozinho quando todos os sets pedidos são `nrt-dc-`:
