@@ -289,6 +289,28 @@ export function jpAliasOf(group, code, alias) {
   return a[name] || a[code] || a[String(code || "").toUpperCase()] || null;
 }
 
+// Destino de um grupo JP no sync: { code, ourId } (ourId null = set que não
+// temos, importado inteiro pelo código), { semCodigo: true } ou { pular: true }.
+// O apelido pelo NOME vale também pra grupo SEM código: os sets japoneses de
+// 2001–2006 (VS, web, e-Card, ADV, PCG) o TCGplayer batiza só com o nome em
+// inglês ("Flight of Legends", "Split Earth"), e o "sem código" saía antes de
+// olhar o ja.alias — 17 sets que temos, com o grupo inteiro no TCGplayer e
+// casando 100% pelo número, ficavam sem preço nenhum (09/12/2026). Grupo sem
+// código só entra por apelido de um set que JÁ temos: sem código não há setId
+// estável pra importar.
+// O apelido vem ANTES da ambiguidade: "SV: Ceruledge ex…" tem apelido (SVLS) e
+// casa mesmo com outros 17 grupos "SV: …" no ar (o 2º build de 16/09 pulou os
+// três apelidados por conferir a ordem errada).
+//   alias: ja.alias; skip: Set de códigos em maiúsculas; ambiguous: Map de
+//   jpAmbiguousCodes; ourIdOfCode: código em maiúsculas -> nosso setId ou null
+export function jpGroupTarget(group, { alias, skip, ambiguous, ourIdOfCode }) {
+  const code = jpSetCode(group && group.name);
+  const apelido = jpAliasOf(group, code, alias);
+  if (!code && !apelido) return { semCodigo: true };
+  if (code && ((skip && skip.has(code.toUpperCase())) || (!apelido && ambiguous && ambiguous.has(code)))) return { pular: true };
+  return { code, ourId: apelido || (code ? ourIdOfCode(code.toUpperCase()) : null) };
+}
+
 // Códigos AMBÍGUOS entre os grupos JP sem chunk nosso: o mesmo código em mais
 // de um grupo (16/09/2026, 1º build do import JP em produção: 11 decks
 // "SV: …", 5 "sA: … Starter Set V", os pares BW1 Black/White Collection…).

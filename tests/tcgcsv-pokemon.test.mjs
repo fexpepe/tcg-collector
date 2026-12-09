@@ -181,7 +181,7 @@ test("speciesOf: tira sufixos de mecânica", () => {
 // ── Import de set EN inteiro (16/09/2026: "30th Celebration" antes da TCGdex) ──
 import {
   jpSerieOfCode, enImportEntries, findImportGroup, importSetFields, importNumberFilter, splitByDenominator,
-  jpAliasOf, jpAmbiguousCodes
+  jpAliasOf, jpAmbiguousCodes, jpGroupTarget
 } from "../scripts/lib/tcgcsv-pokemon.mjs";
 
 test("jpSerieOfCode: série do set JP importado pelo prefixo do código (mais longo primeiro)", () => {
@@ -301,6 +301,32 @@ test("jpAmbiguousCodes: código repetido em grupos sem chunk é ambíguo; chunk 
   assert.equal(jpAliasOf({ name: "SVP Promo" }, "SVP", { svp: "SV-P" }), null);
   assert.equal(jpAliasOf({ name: "SVP Promo" }, "SVP", { SVP: "SV-P" }), "SV-P");
   assert.equal(jpAmbiguousCodes([], { codeOf: () => null, hasChunk: () => false, alias: {} }).size, 0);
+});
+
+// 09/12/2026: os sets JP de 2001–2006 que o TCGplayer chama só pelo nome em
+// inglês ("Flight of Legends" = PCG1) caíam no "sem código" antes de o sync
+// olhar o ja.alias, e 17 sets nossos ficavam sem preço nenhum.
+test("jpGroupTarget: apelido pelo nome vale pra grupo SEM código; sem apelido segue 'sem código'", () => {
+  const alias = { "Flight of Legends": "PCG1", "SV: Ceruledge ex Stellar Tera Type Starter Set": "SVLS" };
+  const temos = new Map([["PCG1", "PCG1"], ["SV4A", "SV4a"]]);
+  const opts = { alias, skip: new Set(["SKIPME"]), ambiguous: new Map([["SV", []]]), ourIdOfCode: (k) => temos.get(k) || null };
+  assert.deepEqual(jpGroupTarget({ name: "Flight of Legends" }, opts), { code: null, ourId: "PCG1" });
+  assert.deepEqual(jpGroupTarget({ name: "Holon Phantom" }, opts), { semCodigo: true });          // sem apelido: como antes
+  assert.deepEqual(jpGroupTarget({ name: "SV4a: Shiny Treasure ex" }, opts), { code: "SV4a", ourId: "SV4a" });
+  assert.deepEqual(jpGroupTarget({ name: "M6a: 30th Celebration" }, opts), { code: "M6a", ourId: null }); // não temos: import
+  assert.deepEqual(jpGroupTarget({ name: "SV: Chien-Pao ex Battle Master Deck" }, opts), { pular: true }); // ambíguo
+  assert.deepEqual(jpGroupTarget({ name: "SV: Ceruledge ex Stellar Tera Type Starter Set" }, opts), { code: "SV", ourId: "SVLS" }); // apelido vence a ambiguidade
+  assert.deepEqual(jpGroupTarget({ name: "SKIPME: Qualquer" }, opts), { pular: true });
+});
+
+test("ja.alias versionado: apelido de grupo SEM código aponta pra um set que temos (senão o sync só pula)", async () => {
+  const { readFile, access } = await import("node:fs/promises");
+  const pins = JSON.parse(await readFile(new URL("../data/tcgcsv-set-map.json", import.meta.url), "utf8"));
+  const semCodigo = Object.entries(pins.ja.alias).filter(([nome]) => !jpSetCode(nome));
+  assert.ok(semCodigo.length >= 17, `esperava os 17 sets de 2001–2006, achei ${semCodigo.length}`);
+  for (const [nome, setId] of semCodigo) {
+    await assert.doesNotReject(access(new URL(`../data/sets/ja/${setId}.json`, import.meta.url)), `"${nome}" -> ${setId} sem chunk em data/sets/ja`);
+  }
 });
 
 // ── Casamento por NOME (Classic Collection: numeração que não bate) ──────────

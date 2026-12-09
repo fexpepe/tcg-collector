@@ -1,5 +1,5 @@
 {
-  "_": "Pins do casamento set nosso ↔ grupo do TCGplayer (scripts/sync-tcgcsv-pokemon.mjs). en: setId TCGdex -> groupId (ou lista, quando a TCGdex junta a galeria TG/GG no chunk), ou o NOME do grupo quando o nome do SET diverge entre as bases (a Classic Collection do 30 anos chama-se 30th Classic Collection aqui e ME: 30th Celebration Classic Collection lá, então o casamento por nome de set não acha o grupo sozinho). Só entra aqui o que foi conferido à mão; o resto o sync casa pelo nome e CONFIRMA pelos números. ja.alias: NOME exato do grupo do TCGplayer Japan (ou o código) -> nosso setId, quando divergem — é também o que desambigua decks que só levam o código da era no nome (SV: …, sA: …): código repetido em vários grupos sem chunk é pulado até ter apelido aqui (o log do deploy lista os grupos); ja.skip: códigos a ignorar. enImport: sets EN INTEIROS que a TCGdex ainda não publicou, importados do grupo do TCGplayer — { group: nome (normalizado) ou groupId, setId (decisão editorial: o id que a TCGdex deve usar, pra casar depois), name, serie, numbers? (regex sobre o número impresso, pra dividir um grupo em dois sets), date?, total? }. Pin de set que já tem chunk é ignorado (segue o casamento normal). extraNumbers: numeradores que o set IMPRIME fora do padrão da TCGdex e que a guarda de numeração (missAllowed) recusaria — { setId: { numbers: regex do numerador, mirror?: idiomas pra onde a carta EN é espelhada enquanto a fonte do idioma não publica } }; o 30th tem o Mew RGB ('R/RGB', 'G/RGB', 'B/RGB'), que sai no Brasil no mesmo set.",
+  "_": "Pins do casamento set nosso ↔ grupo do TCGplayer (scripts/sync-tcgcsv-pokemon.mjs). en: setId TCGdex -> groupId (ou lista, quando a TCGdex junta a galeria TG/GG no chunk), ou o NOME do grupo quando o nome do SET diverge entre as bases (a Classic Collection do 30 anos chama-se 30th Classic Collection aqui e ME: 30th Celebration Classic Collection lá, então o casamento por nome de set não acha o grupo sozinho). Só entra aqui o que foi conferido à mão; o resto o sync casa pelo nome e CONFIRMA pelos números. ja.alias: NOME exato do grupo do TCGplayer Japan (ou o código) -> nosso setId, quando divergem — é também o que desambigua decks que só levam o código da era no nome (SV: …, sA: …): código repetido em vários grupos sem chunk é pulado até ter apelido aqui (o log do deploy lista os grupos). Grupo SEM código no nome (os sets JP de 2001–2006, que o TCGplayer chama só pelo nome em inglês: Flight of Legends = PCG1) só entra por apelido aqui, pra set que já temos, e ainda passa pela conferência dos números. Os PMCG1–6 e neo1–4 NÃO têm apelido: o TCGplayer não dá número a essas cartas (o casamento por número dá 0, ou 1 por acaso no neo4, que a conferência aceitaria) — esses pedem casamento por nome; ja.skip: códigos a ignorar. enImport: sets EN INTEIROS que a TCGdex ainda não publicou, importados do grupo do TCGplayer — { group: nome (normalizado) ou groupId, setId (decisão editorial: o id que a TCGdex deve usar, pra casar depois), name, serie, numbers? (regex sobre o número impresso, pra dividir um grupo em dois sets), date?, total? }. Pin de set que já tem chunk é ignorado (segue o casamento normal). extraNumbers: numeradores que o set IMPRIME fora do padrão da TCGdex e que a guarda de numeração (missAllowed) recusaria — { setId: { numbers: regex do numerador, mirror?: idiomas pra onde a carta EN é espelhada enquanto a fonte do idioma não publica } }; o 30th tem o Mew RGB ('R/RGB', 'G/RGB', 'B/RGB'), que sai no Brasil no mesmo set.",
   "en": {
     "base1": 604, "base2": 635, "base3": 630, "base4": 605, "base5": 1373,
     "gym1": 1441, "gym2": 1440,
@@ -11,14 +11,20 @@
     "swsh4.5": 2754,
     "sv01": 22873, "sv03": 23228, "sv03.5": 23237, "sv04.5": 23353, "sv05": 23381,
     "sv06": 23473, "sv06.5": 23529, "sv07": 23537, "sv08": 23651, "sv08.5": 23821, "sv09": 24073,
-    "mep": 24451, "smp": 1861, "svp": 22872, "swshp": 2545, "xyp": 1451,
+    "mep": 24451, "smp": 1861, "svp": 22872, "swshp": 2545, "xyp": 1451, "dpp": 1421,
     "30th-c": "ME: 30th Celebration Classic Collection"
   },
   "ja": {
     "alias": {
       "SV: Ceruledge ex Stellar Tera Type Starter Set": "SVLS",
       "SV: Sylveon ex Stellar Tera Type Starter Set": "SVLN",
-      "SV: Stellar Miracle Deck Build Box": "SVK"
+      "SV: Stellar Miracle Deck Build Box": "SVK",
+      "Pokemon VS": "VS1", "Pokemon Web": "web1",
+      "Base Expansion Pack": "E1", "The Town on No Map": "E2", "Wind from the Sea": "E3", "Split Earth": "E4", "Mysterious Mountains": "E5",
+      "ADV Expansion Pack": "ADV1",
+      "Flight of Legends": "PCG1", "Clash of the Blue Sky": "PCG2", "Rocket Gang Strikes Back": "PCG3",
+      "Golden Sky, Silvery Ocean": "PCG4", "Mirage Forest": "PCG5", "Holon Research Tower": "PCG6",
+      "Holon Phantom": "PCG7", "Miracle Crystal": "PCG8", "Offense and Defense of the Furthest Ends": "PCG9"
     },
     "skip": []
   },
