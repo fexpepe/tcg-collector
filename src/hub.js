@@ -31,6 +31,31 @@
     if (img.complete) reveal();
   });
 
+  // Sets e cartas de cada jogo, embaixo do nome (2026-12-09, o tile no molde
+  // do cartão do Vintage). O número vem do data/game-pages/contagem.json que o
+  // prerender-catalog.mjs publica no deploy — o mesmo que o Vintage lê, chave
+  // = o endereço /games/<jogo> do tile. Sem o arquivo (desenvolvimento, ou um
+  // deploy que falhou nele), o tile fica só com o nome: a linha já tem altura
+  // reservada no CSS e nada pula quando o número chega.
+  var sharedJa = window.TCGShared;
+  if (sharedJa && sharedJa.tn) {
+    fetch("data/game-pages/contagem.json")
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (contagem) {
+        if (!contagem) return;
+        var locale = sharedJa.getLocale ? sharedJa.getLocale() : undefined;
+        var numero = function (n) { return Number(n).toLocaleString(locale); };
+        document.querySelectorAll("a.hub-tile").forEach(function (a) {
+          var alvo = a.querySelector("[data-hub-conta]");
+          var url = (a.getAttribute("href") || "").replace(/^\/games\//, "");
+          var c = contagem[url];
+          if (!alvo || !c || !(c[1] > 0)) return;
+          alvo.textContent = sharedJa.tn("hub.sets", c[0], { n: numero(c[0]) }) + " · " + sharedJa.tn("hub.cards", c[1], { n: numero(c[1]) });
+        });
+      })
+      .catch(function () { /* sem contagem: o tile fica só com o nome */ });
+  }
+
   // Cor do jogo por TILE: o carimbo data-game-accent faz o --accent daquele
   // tile virar o do jogo do link (o anel do hover e o contorno do foco saem
   // nessa cor — a mesma das páginas do jogo depois do clique). O jogo sai do
