@@ -321,9 +321,13 @@ largura da carta na foto.
     lista curada fica a descrição dos dois desenhos.
   - A 作-281 B saiu de um anúncio com as duas versões lado a lado, por
     isso ficou em 509×711. O 術-291 B é o scan "B" da loja.
-- **Errata da 術-290**: a carta impressa diz **百烈掌** (ひゃくれつしょう). O
-  catálogo e a lista oficial da Bandai (`naruto-bandai-oficial.json`)
-  escrevem 百列掌. O nome não foi mexido: ele vem da lista da Bandai.
+- **Errata da 術-290**: a carta impressa diz **百烈掌** (ひゃくれつしょう), e a
+  lista oficial da Bandai (`naruto-bandai-oficial.json`) escreve 百列掌.
+  Como o tcg-db não tem a carta, o catálogo herdava o erro. Desde
+  2026-12-09 (decisão do Fernando) o `BANDAI_ERRATA` do
+  `scripts/sync-naruto-vintage.mjs` troca o nome para o impresso. O
+  snapshot da Bandai fica como a fonte publicou. A tradução continua
+  "Hundred Palm Strikes", e o id não muda.
 - **O que não mudou**:
   - A 作-268 segue com a foto de 349 px do Suruga-ya: no Mercari só havia a
     mesma foto, na loja do Suruga-ya de lá.
