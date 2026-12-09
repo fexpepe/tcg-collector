@@ -18,6 +18,13 @@ poucos.)
   sem ordem com o JS: sem ela, a seção nova mostra o aviso. Pode aplicar duas
   vezes. Conferir com as consultas do cabeçalho do arquivo.
 
+  **Aplicada em 2026-12-09** pelo Fernando ("SQL feito") e conferida por
+  curl anônimo no mesmo dia: `rpc/admin_pago` e `rpc/_pago` respondem 401
+  (`42501 permission denied for function …`), ou seja, existem e estão
+  fechadas pro anon; um nome inventado (`admin_pago_nao_existe`) responde
+  404 (`PGRST202`). O painel só mostra a seção quando o JS da PR #453 for pro
+  ar.
+
 - `20261130a` — libera os slugs `pcd` (Pokémon Carddass, Bandai, 1996–1997)
   e `pcda` (Pokémon Carddass Anime Collection, Bandai, 1998–1999, o jogo
   vintage das Partes 1–8 da série do anime) nas duas whitelists de jogo
