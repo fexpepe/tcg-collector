@@ -131,9 +131,11 @@ test("cada token de sentido tem o valor da paleta do DESIGN.md nos dois temas", 
   }
 });
 
+// Só as do styles.css: as cores de dado do JS (regiões, séries de gráfico) e o
+// scanner têm exceção própria, com escopo no arquivo delas.
 test("as exceções do teste e as do .impeccable/config.json são as mesmas", () => {
   const doConfig = config.detector.ignoreValues
-    .filter((v) => v.rule === "design-system-color")
+    .filter((v) => v.rule === "design-system-color" && (v.files || []).includes("styles.css"))
     .map((v) => v.value.toLowerCase())
     .sort();
   assert.deepEqual(doConfig, Object.keys(EXCECOES).map((v) => v.toLowerCase()).sort());
