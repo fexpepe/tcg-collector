@@ -11303,21 +11303,23 @@ html:not([data-cardlang="all"]) #setRegionChips {
   padding: 0 10px;
 }
 
-/* --- Galeria de binders (criar + lista/grid, clicar abre o binder) ---
-   2026-09-26, no molde da galeria de Pastas: "+ Novo binder" à esquerda abre o
-   formulário logo abaixo; Visualização (o .view-toggle do site) e Ordenar na
-   ponta direita. */
+/* --- Galeria de binders ---
+   2026-12-09, no molde de Meus Decks (a "Vitrine" dos decks, .dkc-v-*): o
+   "Criar novo binder" é o 1º cartão da grade, tracejado (abre o formulário
+   logo acima), e cada binder é um cartão-link reto — capa, etiqueta, nome,
+   "Editado em", números e a barra do quanto você tem — com Duplicar/Excluir
+   em texto no pé. Antes: "+ Novo binder" em botão cheio no topo, formulário
+   aberto de cara sem binder nenhum, cartão de canto 12px com sombra e
+   ícones de duplicar/lixeira por cima da capa. Visualização e Ordenar
+   continuam na ponta direita. */
 .binder-gallery-controls {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   flex-wrap: wrap;
   gap: 10px 14px;
   margin: 0 0 16px;
 }
-.binder-new-toggle { gap: 8px; min-height: 44px; padding: 0 18px; border: 0; }
-.binder-new-toggle svg { width: 16px; height: 16px; flex: none; }
-.binder-new-toggle[aria-expanded="true"] { background: var(--accent-dark); }
 .binder-gallery-tools { display: flex; align-items: center; gap: 10px; }
 .binder-sort-label {
   display: inline-flex;
@@ -11333,121 +11335,118 @@ html:not([data-cardlang="all"]) #setRegionChips {
   background: var(--panel);
   color: var(--text);
 }
+.binder-create-acts { display: flex; gap: 10px; margin-left: auto; }
+.binder-create-acts button { min-height: 44px; padding: 0 18px; }
 .binder-gallery.is-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 18px;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 16px;
 }
 .binder-gallery.is-list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
+/* Cartão-link reto, como o de Meus Decks: o que se clica pra abrir é reto
+   (DESIGN.md, Shapes). A classe .has-color continua no HTML e não pinta
+   nada aqui: a cor do binder vive na capa. */
 .binder-card {
-  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: var(--shadow);
-  cursor: pointer;
-  transition: border-color 120ms ease, transform 120ms ease;
+  color: var(--text);
 }
-.binder-card:hover { border-color: var(--accent-dark); transform: translateY(-2px); }
-/* Sem a faixa de 4px na borda esquerda do binder com cor (2026-12-07): a
-   capa logo abaixo já é pintada na cor dele (.binder-card-cover), e a faixa
-   lateral num bolso de canto 12px era o "side-tab" que o impeccable aponta.
-   A classe .has-color continua no HTML (binders.js) e não pinta nada aqui. */
-/* Capa = a 1ª página do binder em miniatura (binders.js, miniPageHtml), sobre
-   a cor dele — a mesma "capa" do fichário aberto (.binder-spread). */
+.binder-card:hover { border-color: var(--text); }
+.binder-card-open { display: flex; flex-direction: column; flex: 1; min-width: 0; color: inherit; text-decoration: none; }
+/* Capa = o binder ABERTO (binders.js, miniSpreadHtml): as duas primeiras
+   páginas lado a lado, sobre a cor dele. 16:10, a mesma capa do deck. */
 .binder-card-cover {
-  position: relative;
-  aspect-ratio: 4 / 3;
   display: flex; align-items: center; justify-content: center;
+  aspect-ratio: 16 / 10;
   padding: 12px;
-  background: linear-gradient(160deg, color-mix(in srgb, var(--binder-color, #2b2f38) 88%, #fff), color-mix(in srgb, var(--binder-color, #2b2f38) 82%, #000));
   overflow: hidden;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--binder-color, #2b2f38) 88%, #fff), color-mix(in srgb, var(--binder-color, #2b2f38) 82%, #000));
 }
+.binder-mini-spread { display: flex; justify-content: center; gap: 3px; height: 100%; }
 .binder-mini-page {
   height: 100%; aspect-ratio: 63 / 88;
   display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows, 3), minmax(0, 1fr));
-  gap: 3px; padding: 5px;
+  gap: 2px; padding: 4px;
   border-radius: 0; background: var(--panel);
 }
 .binder-mini-cell { min-width: 0; min-height: 0; overflow: hidden; border-radius: 4.8% / 3.4%; background: var(--panel-strong); }
 .binder-mini-cell img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .binder-mini-cell.is-tpl img { object-fit: contain; opacity: 0.55; }
 .binder-mini-cell.is-free { background: var(--line); }
-.binder-card-acts {
-  position: absolute; top: 8px; right: 8px;
-  display: flex; gap: 6px;
-  opacity: 0; transition: opacity 120ms ease;
-}
-.binder-card:hover .binder-card-acts,
-.binder-card:focus-within .binder-card-acts { opacity: 1; }
-@media (hover: none) { .binder-card-acts { opacity: 1; } }
+.binder-card-body { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px 14px; }
+.binder-card-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.binder-card-type { padding: 2px 7px; border: 1px solid var(--line-strong); font-size: 11px; font-weight: 800; color: var(--muted); }
+.binder-card-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 16px; font-weight: 800; line-height: 1.25; }
+.binder-card-by { font-size: 13px; color: var(--subtle); }
+.binder-card-stats { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.binder-card-prog { display: flex; align-items: center; gap: 8px; margin-top: 2px; font-size: 12px; font-weight: 700; color: var(--muted); }
+.binder-card-prog-bar { flex: 1; min-width: 32px; height: 5px; background: var(--line); }
+.binder-card-prog-bar i { display: block; height: 100%; background: var(--money); }
+.binder-card-prog-txt { white-space: nowrap; }
+.binder-card-prog.is-ok .binder-card-prog-txt { color: var(--money); }
+.binder-card-acts { display: flex; gap: 8px; padding: 0 14px 14px; }
 .binder-card-act {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 32px; height: 32px; min-height: 32px; padding: 0;
-  border-radius: 0;
-  border: 1px solid var(--line);
-  background: var(--panel-strong);
-  color: var(--text);
-  cursor: pointer;
+  flex: 1; min-height: 36px; padding: 0 12px;
+  border: 1px solid var(--line); border-radius: 0; background: none;
+  color: var(--text); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
 }
-.binder-card-act svg { width: 16px; height: 16px; }
-/* Toque: 44px de alvo, como o resto do site no celular. */
-@media (pointer: coarse) { .binder-card-act { width: 44px; height: 44px; min-height: 44px; } }
+.binder-card-act:hover { border-color: var(--text); background: none; }
 .binder-card-act.danger { color: var(--danger); }
-.binder-card-body { padding: 10px 12px 12px; }
-.binder-card-titlerow { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
-.binder-card-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; font-weight: 800; color: var(--text); text-decoration: none; }
-.binder-card-name:hover { text-decoration: underline; }
-.binder-card-type {
-  flex: none;
-  font-size: 11px; font-weight: 700;
-  padding: 2px 8px; border-radius: 999px;
-  background: var(--surface); color: var(--subtle);
-  border: 1px solid var(--line);
+.binder-card-act.danger:hover { border-color: var(--danger); }
+/* Toque: 44px de alvo, como o resto do site no celular. */
+@media (pointer: coarse) { .binder-card-act { min-height: 44px; } }
+/* "Criar novo binder": tracejado, do tamanho dos outros (o .dkc-v-novo). */
+.binder-novo {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  min-height: 220px; padding: 20px;
+  border: 1px dashed var(--line-strong); border-radius: 0; background: none;
+  color: var(--muted); font: inherit; font-size: 14px; font-weight: 800; cursor: pointer;
 }
-.binder-card-meta {
-  display: flex; justify-content: space-between;
-  font-size: 12px; color: var(--muted);
-  margin: 8px 0 6px;
-}
-/* Lista: capa pequena à esquerda, infos em linha. */
-.binder-gallery.is-list .binder-card {
-  display: grid;
-  grid-template-columns: 96px 1fr;
-  align-items: center;
-}
-.binder-gallery.is-list .binder-card-cover { aspect-ratio: auto; height: 100%; min-height: 64px; padding: 6px; }
-.binder-gallery.is-list .binder-card-body { padding: 10px 56px 10px 14px; }
-/* Toque (sem hover): as ações do cartão saem de cima da capa e viram uma
-   fileira no pé do cartão — por cima, dois botões de 44px tampavam a
-   miniatura da página num cartão de ~170px. */
-@media (hover: none) {
-  .binder-card-acts { position: static; opacity: 1; justify-content: flex-end; padding: 0 8px 8px; }
-  .binder-gallery.is-list .binder-card-acts { grid-column: 1 / -1; }
-  .binder-gallery.is-list .binder-card-body { padding-right: 14px; }
-}
+.binder-novo svg { width: 22px; height: 22px; }
+/* Sem binder nenhum: o cartão ocupa a linha e leva o convite. */
+.binder-gallery.is-empty .binder-novo { grid-column: 1 / -1; min-height: 180px; color: var(--text); }
+.binder-novo-sub { max-width: 420px; font-size: 14px; font-weight: 400; line-height: 1.45; color: var(--muted); text-align: center; text-wrap: balance; }
+.binder-novo:hover, .binder-novo[aria-expanded="true"] { border-color: var(--text); color: var(--text); background: none; }
+/* Lista: capa pequena à esquerda, infos no meio, ações na ponta. */
+.binder-gallery.is-list .binder-card { flex-direction: row; align-items: center; }
+.binder-gallery.is-list .binder-card-open { flex-direction: row; align-items: center; }
+.binder-gallery.is-list .binder-card-cover { flex: none; width: 128px; padding: 6px; }
+.binder-gallery.is-list .binder-card-body { flex: 1; min-width: 0; padding: 10px 14px; }
+.binder-gallery.is-list .binder-card-prog { max-width: 360px; }
+.binder-gallery.is-list .binder-card-acts { flex: none; padding: 0 14px; }
+.binder-gallery.is-list .binder-card-act { flex: none; }
+.binder-gallery.is-list .binder-novo { flex-direction: row; min-height: 56px; }
 /* Celular: DUAS colunas de cartões (um por linha dava ~400px de altura cada
    e a galeria virava um rolo), formulário em grade — nome e template na linha
-   toda, tipo e formato lado a lado e o "Criar binder" embaixo. */
+   toda, tipo e formato lado a lado e Cancelar/Criar embaixo. */
 @media (max-width: 560px) {
   .binder-gallery.is-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .binder-card-cover { padding: 8px; }
-  .binder-card-body { padding: 8px 10px 10px; }
-  .binder-card-titlerow { flex-wrap: wrap; gap: 4px 6px; }
-  .binder-card-meta { flex-direction: column; gap: 2px; margin: 6px 0; font-size: 12px; }
-  .binder-gallery-controls { gap: 10px; }
-  .binder-new-toggle { flex: 1 1 100%; justify-content: center; }
+  .binder-card-body { gap: 5px; padding: 10px 10px 12px; }
+  .binder-card-name { font-size: 15px; }
+  .binder-card-stats { flex-direction: column; gap: 2px; font-size: 12px; }
+  .binder-card-acts { gap: 6px; padding: 0 10px 10px; }
+  .binder-card-act { padding: 0 6px; }
+  .binder-novo { min-height: 0; }
+  .binder-gallery.is-list .binder-card { flex-wrap: wrap; }
+  .binder-gallery.is-list .binder-card-open { flex: 1 1 100%; }
+  .binder-gallery.is-list .binder-card-cover { width: 104px; }
+  .binder-gallery.is-list .binder-card-acts { flex: 1 1 100%; padding: 0 10px 10px; }
+  .binder-gallery.is-list .binder-card-act { flex: 1; }
   .binder-gallery-tools { flex: 1 1 100%; justify-content: space-between; }
   .binder-toolbar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .binder-toolbar input[type="text"],
   .binder-toolbar .binder-grid-label:first-of-type { grid-column: 1 / -1; }
   .binder-grid-label select { width: 100%; }
-  .binder-toolbar .primary { grid-column: 1 / -1; }
+  .binder-create-acts { grid-column: 1 / -1; margin-left: 0; }
+  .binder-create-acts button { flex: 1; }
 }
 /* Campo de texto com 16px no toque: abaixo disso o iOS dá zoom na página. */
 @media (pointer: coarse) {

@@ -72,14 +72,14 @@
             <h1 data-i18n="binders.heading">Binders</h1>
             <p class="page-head-sub" data-i18n="binders.subtitle">Build visual binders of your cards, organize them in pages and export as image or PDF.</p>
           </div>
-          <a href="dashboard" class="serie-back" data-i18n="nav.backDashboard">Hub</a>
         </div>
-        <!-- Fileira de ações da galeria (2026-09-26, no molde da de Pastas):
-             "+ Novo binder" à esquerda abre o formulário logo abaixo (fechado
-             quando já há binders — ele ocupava meia tela no celular à toa);
-             Visualização e Ordenar na ponta direita. -->
+        <!-- Fileira da galeria (2026-12-09): só Visualização e Ordenar. O
+             "Criar novo binder" é o 1º cartão da grade (binders.js), no molde
+             de Meus Decks, e é ele que abre o formulário de baixo — que nasce
+             FECHADO mesmo sem binder nenhum: quatro campos de cara assustavam
+             mais do que convidavam. O "← Hub" saiu: a tabbar e o cabeçalho
+             já levam ao Hub. -->
         <div class="binder-gallery-controls">
-          <button type="button" id="binderNewToggle" class="cta binder-new-toggle" aria-expanded="false" aria-controls="binderCreatePanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span data-i18n="binders.new">New binder</span></button>
           <div class="binder-gallery-tools">
             <div class="view-toggle binder-view-toggle" role="group" data-i18n-aria="toolbar.view" aria-label="View">
               <button type="button" data-view="grid" class="view-toggle-btn binder-view-btn" data-i18n-aria="aria.viewGrid" aria-label="Grid" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5"/></svg></button>
@@ -101,10 +101,13 @@
           <label class="binder-grid-label"><span data-i18n="binders.grid">Layout</span>
             <select id="binderGrid"></select>
           </label>
-          <button id="binderCreate" class="primary" data-i18n="binders.create">Create binder</button>
+          <div class="binder-create-acts">
+            <button type="button" id="binderCreateCancel" class="secondary" data-i18n="binders.cancel">Cancel</button>
+            <button id="binderCreate" class="primary" data-i18n="binders.create">Create binder</button>
+          </div>
         </section>
 
-        <p id="binderEmpty" class="empty-state" data-i18n="binders.empty" hidden>You haven't created any binders yet. Create your first one above.</p>
+        <p id="binderEmpty" class="empty-state" data-i18n="binders.empty" hidden>You don't have any binders yet. Start from scratch or from a ready-made template.</p>
         <section id="binderList" class="binder-gallery" aria-live="polite"></section>
       </div>
 

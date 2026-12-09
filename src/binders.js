@@ -10,7 +10,7 @@
   if (!root) return;
 
   const {
-    t, escapeHtml, escapeAttribute, localizedImg, cardImageSources, cardLabel,
+    t, tn, escapeHtml, escapeAttribute, localizedImg, cardImageSources, cardLabel,
     cardCode, matchesCardQuery, loadCatalog, defaultVariant, getLocale,
     CARD_CONDITIONS, DEFAULT_CONDITION, debounce
   } = shared;
@@ -691,7 +691,7 @@
     sortSelect: document.getElementById("binderSort"),
     createButton: document.getElementById("binderCreate"),
     createPanel: document.getElementById("binderCreatePanel"),
-    newToggle: document.getElementById("binderNewToggle"),
+    createCancel: document.getElementById("binderCreateCancel"),
     viewToggle: document.querySelector(".binder-view-toggle")
   };
 
@@ -726,53 +726,90 @@
     return arr;
   }
 
-  // Capa do cartão da galeria = a 1ª PÁGINA do binder em miniatura (no formato
-  // dele: 2×2 … 5×5), sobre a cor do binder. Até 2026-09-26 era a primeira
-  // carta recortada em 16:10 — todo binder começado por um Charizard tinha a
-  // mesma capa, e nada dizia que aquilo era um fichário.
-  function miniPageHtml(binder) {
+  // Capa do cartão da galeria = o binder ABERTO em miniatura: as duas primeiras
+  // páginas lado a lado (no formato dele: 2×2 … 5×5), sobre a cor do binder.
+  // Até 2026-09-26 era a primeira carta recortada em 16:10 — todo binder
+  // começado por um Charizard tinha a mesma capa, e nada dizia que aquilo era
+  // um fichário. De 2026-09-26 a 2026-12-09, uma página só, perdida no meio
+  // de uma capa 4:3; o par aberto enche a capa 16:10 do cartão de Meus Decks.
+  // Binder de uma página mostra só ela (a da direita vazia parecia defeito).
+  function miniSpreadHtml(binder) {
+    const pages = Math.min(2, pageCount(binder));
+    let html = "";
+    for (let p = 0; p < pages; p++) html += miniPageHtml(binder, p);
+    return `<span class="binder-mini-spread" aria-hidden="true">${html}</span>`;
+  }
+  function miniPageHtml(binder, page) {
     const g = GRIDS[binder.grid] || GRIDS[DEFAULT_GRID];
-    const cells = (binder.slots || []).slice(0, g.cols * g.rows).map((slot) => {
+    const per = g.cols * g.rows;
+    const inicio = (page || 0) * per;
+    const cells = (binder.slots || []).slice(inicio, inicio + per).map((slot) => {
       if (!slot) return `<span class="binder-mini-cell"></span>`;
       if (slot.template) return `<span class="binder-mini-cell is-tpl"><img src="${escapeAttribute(slot.image || "")}" alt="" loading="lazy"></span>`;
       if (slot.photoId) return `<span class="binder-mini-cell is-filled"><img data-photo-id="${escapeAttribute(slot.photoId)}" alt=""></span>`;
       if (slot.image) return `<span class="binder-mini-cell is-filled">${localizedImg(slot.image, { alt: "", fallback: slot.fallback || "", loading: "lazy", thumb: true })}</span>`;
       return `<span class="binder-mini-cell is-free"></span>`;
     }).join("");
-    return `<span class="binder-mini-page" style="--cols:${g.cols};--rows:${g.rows}" aria-hidden="true">${cells}</span>`;
+    return `<span class="binder-mini-page" style="--cols:${g.cols};--rows:${g.rows}">${cells}</span>`;
   }
 
+  // Cartão do binder (2026-12-09), no molde do cartão de Meus Decks (a
+  // "Vitrine" dos decks): capa, etiqueta, nome, "Editado em", números e a
+  // barra do quanto você tem — o cartão inteiro é o link. Duplicar e Excluir
+  // viraram botões de texto no pé: antes eram ícones por cima da capa, e a
+  // lixeira ficava a um toque errado de quem só queria abrir o binder.
   function galleryCardHtml(binder) {
     const stats = binderStats(binder);
     const colorStyle = binder.color ? ` style="--binder-color:${escapeAttribute(binder.color)}"` : "";
-    const typeTag = `<span class="binder-card-type">${escapeHtml(t(isSaleBinder(binder) ? "binders.type.sale" : "binders.type.collection"))}</span>`;
-    const act = (attr, icon, key, extra) =>
-      `<button type="button" class="binder-card-act${extra || ""}" ${attr}="${escapeAttribute(binder.id)}" aria-label="${escapeAttribute(t(key))}" title="${escapeAttribute(t(key))}">${icon}</button>`;
+    const venda = isSaleBinder(binder);
+    // Só o binder de VENDA leva etiqueta: "Coleção" em todo cartão era ruído.
+    const tags = venda ? `<span class="binder-card-tags"><span class="binder-card-type">${escapeHtml(t("binders.type.sale"))}</span></span>` : "";
+    const quando = binder.updatedAt ? new Date(binder.updatedAt).toLocaleDateString(shared.getLocale()) : "";
+    const completo = stats.cards > 0 && stats.owned === stats.cards;
+    // A barra é do binder de coleção (o quanto falta juntar); no de venda as
+    // cartas já são suas e a barra diria sempre a mesma coisa.
+    const prog = stats.cards && !venda
+      ? `<span class="binder-card-prog${completo ? " is-ok" : ""}"><span class="binder-card-prog-bar"><i style="width:${stats.pct}%"></i></span><span class="binder-card-prog-txt">${escapeHtml(completo ? t("binders.complete") : t("binders.ownedOf", { o: stats.owned, t: stats.cards }))}</span></span>`
+      : "";
     return `
-      <article class="binder-card${binder.color ? " has-color" : ""}" data-open-id="${escapeAttribute(binder.id)}"${colorStyle}>
-        <div class="binder-card-cover">${miniPageHtml(binder)}</div>
-        <div class="binder-card-body">
-          <div class="binder-card-titlerow"><a class="binder-card-name" href="binders?id=${encodeURIComponent(binder.id)}">${escapeHtml(binder.name)}</a>${typeTag}</div>
-          <div class="binder-card-meta"><span>${escapeHtml(t("binders.ownedOf", { o: stats.owned, t: stats.cards }))}</span><span>${escapeHtml(gridLabel(binder))} · ${escapeHtml(t("binders.pagesCount", { n: stats.pages }))}</span></div>
-          <div class="progress-bar"><span style="width:${stats.pct}%"></span></div>
-        </div>
+      <article class="binder-card${binder.color ? " has-color" : ""}"${colorStyle}>
+        <a class="binder-card-open" href="binders?id=${encodeURIComponent(binder.id)}">
+          <span class="binder-card-cover">${miniSpreadHtml(binder)}</span>
+          <span class="binder-card-body">
+            ${tags}
+            <span class="binder-card-name">${escapeHtml(binder.name)}</span>
+            ${quando ? `<span class="binder-card-by">${escapeHtml(t("binders.updated", { d: quando }))}</span>` : ""}
+            <span class="binder-card-stats"><span>${escapeHtml(tn("binders.cards", stats.cards))}</span><span>${escapeHtml(gridLabel(binder))} · ${escapeHtml(tn("binders.pages", stats.pages))}</span></span>
+            ${prog}
+          </span>
+        </a>
         <div class="binder-card-acts">
-          ${act("data-duplicate-id", IC.copy, "binders.duplicate")}
-          ${act("data-delete-id", IC.trash, "binders.delete", " danger")}
+          <button type="button" class="binder-card-act" data-duplicate-id="${escapeAttribute(binder.id)}">${escapeHtml(t("binders.duplicate"))}</button>
+          <button type="button" class="binder-card-act danger" data-delete-id="${escapeAttribute(binder.id)}">${escapeHtml(t("binders.delete"))}</button>
         </div>
       </article>`;
+  }
+
+  // "Criar novo binder" = o 1º cartão da grade (como o "Criar novo deck"):
+  // abre o formulário logo acima dela. Sem binder nenhum ele é a grade inteira
+  // e leva o convite dentro (um tracejado só, em vez do aviso numa caixa e o
+  // cartão noutra, um embaixo do outro).
+  const IC_MAIS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+  function novoCardHtml(vazio) {
+    const convite = vazio ? `<small class="binder-novo-sub">${escapeHtml(t("binders.empty"))}</small>` : "";
+    return `<button type="button" class="binder-novo" data-binder-new aria-controls="binderCreatePanel" aria-expanded="${elements.createPanel && !elements.createPanel.hidden}">${IC_MAIS}<span>${escapeHtml(t("binders.newCard"))}</span>${convite}</button>`;
   }
 
   function renderGallery() {
     elements.detail.hidden = true;
     elements.gallery.hidden = false;
     const binders = sortedBinders();
-    elements.empty.hidden = binders.length > 0;
-    // Sem binder nenhum o formulário já nasce aberto (é a única coisa a fazer
-    // na tela); com binders ele fica atrás do "+ Novo binder".
-    if (!binders.length) setCreateOpen(true);
-    elements.galleryGrid.className = `binder-gallery ${galleryView === "list" ? "is-list" : "is-grid"}`;
-    elements.galleryGrid.innerHTML = binders.map(galleryCardHtml).join("");
+    elements.empty.hidden = true; // o convite mora no cartão de criar
+    // O formulário nasce FECHADO mesmo sem binder nenhum (até 2026-12-09 ele
+    // já abria): quem chega vê o convite e o cartão de criar, e os quatro
+    // campos só aparecem quando a pessoa pede.
+    elements.galleryGrid.className = `binder-gallery ${galleryView === "list" ? "is-list" : "is-grid"}${binders.length ? "" : " is-empty"}`;
+    elements.galleryGrid.innerHTML = novoCardHtml(!binders.length) + binders.map(galleryCardHtml).join("");
     elements.galleryGrid.querySelectorAll("img[data-photo-id]").forEach((img) => {
       photoURL(img.dataset.photoId).then((url) => { if (url) img.src = url; });
     });
@@ -930,7 +967,7 @@
                 <span class="binder-card-type">${esc(t(isSale ? "binders.type.sale" : "binders.type.collection"))}</span>
                 <span>${esc(gridLabel(binder))}</span>
                 <span aria-hidden="true">·</span>
-                <span>${esc(t("binders.pagesCount", { n: pages }))}</span>
+                <span>${esc(tn("binders.pages", pages))}</span>
               </span>
               ${binder.description ? `<span class="binder-hero-desc">${esc(binder.description)}</span>` : ""}
             </div>
@@ -2105,17 +2142,19 @@
       if (event.key === "Enter") elements.createButton.click();
     });
   }
-  // "+ Novo binder": abre/fecha o formulário (e já põe o cursor no nome).
+  // Cartão "Criar novo binder" (o 1º da grade): abre/fecha o formulário logo
+  // acima da grade e já põe o cursor no nome. "Cancelar" fecha.
   function setCreateOpen(open) {
     if (!elements.createPanel) return;
     elements.createPanel.hidden = !open;
-    if (elements.newToggle) elements.newToggle.setAttribute("aria-expanded", String(open));
+    const novo = elements.galleryGrid && elements.galleryGrid.querySelector("[data-binder-new]");
+    if (novo) novo.setAttribute("aria-expanded", String(open));
   }
-  if (elements.newToggle) {
-    elements.newToggle.addEventListener("click", () => {
-      const abrir = elements.createPanel.hidden;
-      setCreateOpen(abrir);
-      if (abrir && elements.nameInput) elements.nameInput.focus();
+  if (elements.createCancel) {
+    elements.createCancel.addEventListener("click", () => {
+      setCreateOpen(false);
+      const novo = elements.galleryGrid && elements.galleryGrid.querySelector("[data-binder-new]");
+      if (novo) novo.focus();
     });
   }
 
@@ -2126,9 +2165,15 @@
       if (dup) { event.stopPropagation(); duplicateBinder(dup.dataset.duplicateId).then(render); return; }
       const del = event.target.closest("[data-delete-id]");
       if (del) { event.stopPropagation(); if (confirm(t("binders.deleteConfirm"))) { removeBinder(del.dataset.deleteId); render(); } return; }
-      if (event.target.closest("a[href]")) return; // o nome é link: ele mesmo navega
-      const open = event.target.closest("[data-open-id]");
-      if (open) { window.location.href = `binders?id=${encodeURIComponent(open.dataset.openId)}`; }
+      if (event.target.closest("[data-binder-new]")) {
+        const abrir = elements.createPanel.hidden;
+        setCreateOpen(abrir);
+        if (abrir) {
+          elements.createPanel.scrollIntoView({ block: "nearest", behavior: "smooth" });
+          if (elements.nameInput) elements.nameInput.focus({ preventScroll: true });
+        }
+      }
+      // O cartão do binder é um link (.binder-card-open): ele mesmo navega.
     });
   }
   if (elements.viewToggle) {
