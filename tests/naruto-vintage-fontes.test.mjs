@@ -112,19 +112,21 @@ test("imagem curada: a arte trocada entra como -v2 e vence o arquivo sem versão
 // ── Arte alternativa (lista curada) ──────────────────────────────────────────
 test("arte alternativa: a lista curada vira cartas, scans e ids; linha sem número ou id, ou id repetido, fica de fora", () => {
   const { cartas, ids, scans } = lerArtesAlternativas({ cards: [
-    { num: "忍-1", name: "うずまきナルト", id: "nrt-N-001-alt", scan: "N-001_2", rarity: "N", produto: "雪姫忍法帖" },
+    { num: "忍-1", name: "うずまきナルト", id: "nrt-N-001-alt", scan: "N-001_2", rarity: "N", produto: "雪姫忍法帖", set: " nrt-sp-yuki " },
     { num: "忍-19", name: "うずまきナルト", id: "nrt-nin-19-alt", scan: "", rarity: "N", mesmoSet: "sim" }, // só true vale
-    { num: "作-270", id: "nrt-saku-270-alt", rarity: "SR", mesmoSet: true },
+    { num: "作-270", id: "nrt-saku-270-alt", rarity: "SR", mesmoSet: true, tvt: "s270b.jpg" },
+    { num: "術-259", id: "nrt-J-259-alt", tvt: "../x.jpg", mesmoSet: true },  // tvt fora do formato: vazio
     { num: "忍-20", id: "nrt-nin-19-alt", scan: "X-1" },   // id repetido: vale a 1ª
     { num: "", id: "nrt-x-alt" },                         // sem número
     { num: "忍-4", scan: "N-004_2" }                     // sem id
   ] });
   assert.deepEqual(cartas, [
-    { num: "忍-1", id: "nrt-N-001-alt", name: "うずまきナルト", scan: "N-001_2", rarity: "N", mesmoSet: false },
-    { num: "忍-19", id: "nrt-nin-19-alt", name: "うずまきナルト", scan: "", rarity: "N", mesmoSet: false },
-    { num: "作-270", id: "nrt-saku-270-alt", name: "", scan: "", rarity: "SR", mesmoSet: true }
+    { num: "忍-1", id: "nrt-N-001-alt", name: "うずまきナルト", scan: "N-001_2", tvt: "", rarity: "N", mesmoSet: false, set: "nrt-sp-yuki" },
+    { num: "忍-19", id: "nrt-nin-19-alt", name: "うずまきナルト", scan: "", tvt: "", rarity: "N", mesmoSet: false, set: "" },
+    { num: "作-270", id: "nrt-saku-270-alt", name: "", scan: "", tvt: "s270b.jpg", rarity: "SR", mesmoSet: true, set: "" },
+    { num: "術-259", id: "nrt-J-259-alt", name: "", scan: "", tvt: "", rarity: "", mesmoSet: true, set: "" }
   ]);
-  assert.deepEqual([...ids], ["nrt-N-001-alt", "nrt-nin-19-alt", "nrt-saku-270-alt"]);
+  assert.deepEqual([...ids], ["nrt-N-001-alt", "nrt-nin-19-alt", "nrt-saku-270-alt", "nrt-J-259-alt"]);
   assert.deepEqual([...scans], ["N-001_2"]);
   assert.deepEqual(lerArtesAlternativas(null).cartas, []);
 });
@@ -198,12 +200,13 @@ test("catálogo: erros da TV Tokyo corrigidos sem trocar a carta por trás do id
 });
 
 test("catálogo: volume com a faixa inteira bate com o total oficial", () => {
-  // O vol. 10 é a exceção conhecida: 75 números na faixa, total 80 na fonte.
   // O total oficial conta NÚMEROS: o segundo desenho de mesmo número que fica no
-  // volume (as R/SR do 巻ノ十四, `mesmoSet`) não entra na conta.
+  // volume (as R/SR do 巻ノ十三 e do 巻ノ十四, `mesmoSet`) não entra na conta.
+  // O vol. 10 era a exceção (75 na faixa, total 80) até 09/12/2026: os 忍-230～
+  // 233 são do 忍兵法札絵巻 弐, e o volume tem 71 (57 + 14 dos starters).
   const porSet = new Map();
   for (const c of vintage) if (!artesAlt.ids.has(c.id)) porSet.set(c.setId, (porSet.get(c.setId) || 0) + 1);
-  for (const c of vintage.filter((x) => /^nrt-s\d\d$/.test(x.setId) && x.setId !== "nrt-s10")) {
+  for (const c of vintage.filter((x) => /^nrt-s\d\d$/.test(x.setId))) {
     assert.equal(porSet.get(c.setId), c.setTotal, `${c.setId}: ${porSet.get(c.setId)} de ${c.setTotal}`);
   }
 });
@@ -349,24 +352,28 @@ test("catálogo: imagem curada aponta pra arquivo que existe, e é a versão mai
   }
 });
 
-test("catálogo: cada arte alternativa é uma carta à parte, no set de extras (ou no da original, se saiu no mesmo produto), com o número e o nome da original", () => {
-  assert.equal(artesAlt.cartas.length, 18);
-  assert.equal(artesAlt.cartas.filter((a) => a.mesmoSet).length, 9);
+test("catálogo: cada arte alternativa é uma carta à parte, no set do produto da reimpressão (ou no da original, se saiu no mesmo produto), com o número e o nome da original", () => {
+  assert.equal(artesAlt.cartas.length, 29);
+  assert.equal(artesAlt.cartas.filter((a) => a.mesmoSet).length, 20);
+  // toda arte que não é do mesmo produto diz o produto (nenhuma cai no nrt-extra)
+  assert.deepEqual(artesAlt.cartas.filter((a) => !a.mesmoSet && !/^nrt-sp-/.test(a.set)).map((a) => a.id), []);
   for (const a of artesAlt.cartas) {
     const c = cards.find((x) => x.id === a.id);
     const original = porNumero.get(a.num);
     assert.ok(c, `${a.id} não está no catálogo`);
     assert.ok(original && original.id !== a.id, `${a.num}: a original sumiu ou ficou com o id da alternativa`);
-    assert.equal(c.setId, a.mesmoSet ? original.setId : "nrt-extra", a.id);
+    assert.equal(c.setId, a.mesmoSet ? original.setId : a.set, a.id);
     assert.equal(c.number, original.number);
     assert.equal(c.nameJp, original.nameJp, a.id);
     assert.equal(c.name, original.name, a.id);
     assert.deepEqual(c.variants, ["Normal"]);
     // raridade do produto da reimpressão, não a da estreia (o 忍-19 é UR no 巻ノ壱)
     assert.equal(c.rarity, a.rarity, a.id);
-    // imagem: o scan da reimpressão, ou a curada quando o tcg-db não tem scan
+    // imagem: o scan da reimpressão, a curada quando o tcg-db não tem scan, ou
+    // a miniatura da TV Tokyo (as -a/-b do 巻ノ十三)
     if (a.scan) assert.ok(c.image.includes(encodeURIComponent(`/nrt/${a.scan}.jpg`)), `${a.id}: ${c.image}`);
-    else assert.equal(c.image, `/assets/cards/naruto/${a.id}.webp`);
+    else if (c.image.startsWith("/assets/")) assert.equal(c.image, `/assets/cards/naruto/${a.id}.webp`);
+    else assert.ok(a.tvt && c.image.includes(encodeURIComponent(`cardimg/${a.tvt}`)), `${a.id}: ${c.image}`);
     // e a original nunca fica com o scan da reimpressão
     if (a.scan) assert.ok(!original.image.includes(encodeURIComponent(`/nrt/${a.scan}.jpg`)), `${a.num} original com o scan ${a.scan}`);
   }
@@ -383,4 +390,85 @@ test("catálogo: o 作-22 do 巻ノ壱 mostra o scan de 2002 (S-022_2), não o d
   assert.equal(c.setId, "nrt-s01");
   assert.ok(c.image.includes(encodeURIComponent("/nrt/S-022_2.jpg")), c.image);
   assert.ok(cards.find((x) => x.id === "nrt-S-022_2-alt").image.includes(encodeURIComponent("/nrt/S-022.jpg")));
+});
+
+// ── Auditoria de 09/12/2026 (docs/naruto-card-game/) ────────────────────────
+// Produtos especiais fora dos volumes: um set por produto, com as cartas que
+// estrearam nele (PRODUTOS em scripts/sync-naruto-vintage.mjs). Até aqui as
+// 126 iam pro "Expansions & Specials" (nrt-extra).
+test("auditoria: cada produto especial tem o seu set, com as faixas novas da página de produtos da Bandai", () => {
+  const doSet = (setId) => vintage.filter((c) => c.setId === setId);
+  const numeros = (setId) => doSet(setId).filter((c) => !artesAlt.ids.has(c.id)).map((c) => c.number).sort();
+  const faixa = (tipo, de, ate) => Array.from({ length: ate - de + 1 }, (_, i) => `${tipo}-${de + i}`);
+  const esperado = {
+    "nrt-sp-higi": [...faixa("忍", 61, 66), ...faixa("術", 61, 66), ...faixa("作", 61, 66)],
+    "nrt-sp-gokui": [...faixa("忍", 115, 117), ...faixa("術", 106, 108), ...faixa("作", 108, 114)],
+    "nrt-sp-yuki": [...faixa("忍", 181, 185), ...faixa("術", 169, 172), ...faixa("作", 169, 173), ...faixa("依", 20, 24)],
+    "nrt-sp-bs2": [...faixa("忍", 230, 233), ...faixa("術", 212, 213), ...faixa("作", 214, 219)],
+    "nrt-sp-coin1": faixa("COIN", 1, 8),
+    "nrt-sp-kfs": [...faixa("忍", 284, 287), ...faixa("騎", 1, 6)],
+    "nrt-sp-daizen": faixa("忍", 307, 324),
+    "nrt-sp-kfs2": ["忍-343", ...faixa("術", 296, 304)],
+    "nrt-sp-coin2": faixa("COIN", 9, 16),
+    "nrt-sp-spc2": [...faixa("忍", 393, 396), "依-43"],
+    "nrt-sp-choco": []
+  };
+  for (const [setId, nums] of Object.entries(esperado)) assert.deepEqual(numeros(setId), [...nums].sort(), setId);
+  // as artes alternativas de reimpressão, no produto delas
+  const alts = (setId) => doSet(setId).filter((c) => artesAlt.ids.has(c.id)).map((c) => c.id).sort();
+  assert.deepEqual(alts("nrt-sp-gokui"), ["nrt-N-021-alt", "nrt-nin-19-alt", "nrt-nin-20-alt"]);
+  assert.deepEqual(alts("nrt-sp-yuki"), ["nrt-N-001-alt", "nrt-S-043-alt"]);
+  assert.deepEqual(alts("nrt-sp-kfs2"), ["nrt-N-004-alt", "nrt-N-227-alt", "nrt-N-239-alt"]);
+  assert.deepEqual(alts("nrt-sp-choco"), ["nrt-S-022_2-alt"]);
+  // o set de antes ficou vazio (é só rede pra número fora de faixa)
+  assert.deepEqual(doSet("nrt-extra").map((c) => c.number), []);
+  // data só com o mês, a que a Bandai dá; a チョコ não tem mês
+  const datas = Object.fromEntries(Object.keys(esperado).map((s) => [s, (doSet(s)[0] || {}).setReleaseDate]));
+  assert.deepEqual(datas, {
+    "nrt-sp-higi": "2003-07", "nrt-sp-gokui": "2003-12", "nrt-sp-yuki": "2004-08", "nrt-sp-bs2": "2005-02",
+    "nrt-sp-coin1": "2005-05", "nrt-sp-kfs": "2005-08", "nrt-sp-daizen": "2005-11", "nrt-sp-kfs2": "2006-01",
+    "nrt-sp-coin2": "2006-05", "nrt-sp-spc2": "2006-07", "nrt-sp-choco": ""
+  });
+  // o total do set de produto é o que o catálogo tem nele (as estreias)
+  for (const setId of Object.keys(esperado)) for (const c of doSet(setId)) assert.equal(c.setTotal, doSet(setId).length, c.id);
+});
+
+test("auditoria: vol. 10 tem 71 cartas e os 忍-230～233 são do 忍兵法札絵巻 弐", () => {
+  const v10 = vintage.filter((c) => c.setId === "nrt-s10");
+  assert.equal(v10.length, 71);
+  assert.ok(v10.every((c) => c.setTotal === 71));
+  for (const n of ["忍-230", "忍-231", "忍-232", "忍-233"]) assert.equal(porNumero.get(n).setId, "nrt-sp-bs2", n);
+  // a lista da Bandai: o 忍-230 nunca aparece na página do 巻ノ十 nem na do starter
+  const paginas = oficial.pages.filter((p) => p.cards.some((x) => x.num === "忍-230")).map((p) => p.page).sort();
+  assert.deepEqual(paginas, ["bst_nin2", "ex_nin2", "st_daizen"]);
+});
+
+test("auditoria: volume sem dia na Bandai sai só com o mês (sem dia 01 ou 25 inventado)", () => {
+  const data = (setId) => vintage.find((c) => c.setId === setId).setReleaseDate;
+  for (const [setId, mes] of [["nrt-s02", "2003-02"], ["nrt-s03", "2003-05"], ["nrt-s06", "2004-01"], ["nrt-s11", "2005-04"], ["nrt-s12", "2005-07"], ["nrt-s14", "2005-12"]]) {
+    assert.equal(data(setId), mes, setId);
+  }
+  assert.equal(data("nrt-s01"), "2002-12-13", "o dia do 巻ノ壱 é da própria Bandai (2002年12月13日発売)");
+  // toda data da linha é AAAA-MM ou AAAA-MM-DD (ou vazia nas promos)
+  for (const c of vintage) assert.match(c.setReleaseDate, /^(\d{4}-\d{2}(-\d{2})?)?$/, c.id);
+});
+
+test("auditoria: as onze cartas de dois desenhos do 巻ノ十三 têm a segunda arte, e a カゲロウ tem a imagem dela", () => {
+  const alts13 = vintage.filter((c) => c.setId === "nrt-s13" && artesAlt.ids.has(c.id)).map((c) => c.number).sort();
+  assert.deepEqual(alts13, ["作-255", "作-257", "作-259", "作-262", "術-255", "術-259", "術-262", "術-264", "術-268", "術-269", "術-270"].sort());
+  // as duas que não tinham imagem ficam com o desenho -a, e a -alt com o -b
+  assert.match(porNumero.get("術-270").image, /cardimg%2Fj270a\.jpg/);
+  assert.match(cards.find((c) => c.id === "nrt-jutsu-270-alt").image, /cardimg%2Fj270b\.jpg/);
+  assert.match(porNumero.get("作-257").image, /cardimg%2Fs257a\.jpg/);
+  // a página da TV Tokyo usa a n297.jpg (琴姫) também no 忍-302
+  assert.match(porNumero.get("忍-302").image, /cardimg%2Fn302\.jpg/);
+  assert.match(porNumero.get("忍-297").image, /N-297|n297/);
+  // o total do volume segue contando números
+  assert.equal(vintage.filter((c) => c.setId === "nrt-s13").length, 58 + 11);
+});
+
+test("auditoria: nenhum nome de set se repete entre setIds no catálogo do naruto (o nome é a chave do endereço)", () => {
+  const setIds = new Map();
+  for (const c of cards) { if (!setIds.has(c.set)) setIds.set(c.set, new Set()); setIds.get(c.set).add(c.setId); }
+  assert.deepEqual([...setIds].filter(([, v]) => v.size > 1).map(([k, v]) => `${k}: ${[...v].join(", ")}`), []);
 });

@@ -33,6 +33,12 @@
 // "dbc-h30"; baseDoEnderecoDoSet, em paginas-de-set.mjs). Os 52 endereços de
 // antes estão em `games`: quem trocar a regra de novo registra os que sumirem.
 //
+// Set APOSENTADO, que o sync dividiu em outros (o "Expansions & Specials" do
+// Naruto Card Game virou um set por produto em 09/12/2026): o setId em `games`
+// é "" e o endereço antigo leva 301 pra página do jogo, que lista os sets de
+// hoje. Mandar pra um dos sets novos diria que o antigo virou aquele. As
+// cartas já saem pelo data/cartas-movidas.json, cada uma pro set dela.
+//
 // Mudança de sync que renomeie set já publicado: rodar o prerender sem rede
 // antes e depois, acrescentar em `games` os slugs que sumiram e, em `set`, as
 // chaves do legado-sets.json que passaram a levar a outro set
@@ -149,6 +155,8 @@ export function enderecosRenomeados(pages, tabela, registro, idDeHoje) {
       // Um set de hoje com o slug antigo é dono do endereço: o de-para não
       // passa por cima de página que existe.
       if (vivos.has(`${url}\t${antigo}`)) continue;
+      // Set aposentado: "" no mapa do jogo, a borda manda pra página do jogo.
+      if (setId === "") { r[antigo] = ""; continue; }
       const hoje = slugDoSetId.get(`${url}\t${setId}`);
       if (!hoje) { avisos.push(`${url}/${antigo}: o set ${setId} não está mais em /games/${url}`); continue; }
       r[antigo] = hoje;

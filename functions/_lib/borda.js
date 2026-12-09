@@ -72,6 +72,15 @@ export function setDoDePara(mapa, slug) {
   return mapa.s && hasOwn(mapa.s, r[s]) ? r[s] : null;
 }
 
+// Set aposentado (dividido em outros sets, como o "Expansions & Specials" do
+// Naruto Card Game em 09/12/2026): o de-para do build tem "" no lugar do slug
+// de hoje, e o endereço antigo vai pra página do jogo (scripts/lib/sets-renomeados.mjs).
+export function setAposentado(mapa, slug) {
+  const r = mapa && mapa.r;
+  const s = String(slug || "");
+  return Boolean(r && hasOwn(r, s) && r[s] === "");
+}
+
 // O mapa das cartas que tinham página em /card/<slug> é fatiado pela 1ª letra
 // do slug (data/game-pages/legado-cartas/<letra>.json, 2026-10-08): com toda
 // carta de Pokémon, Lorcana e One Piece ele passa de 7 MB, e cada 301 leria o
