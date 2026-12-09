@@ -149,12 +149,12 @@ contraste, e quase todo no tema claro.
 
 ## P3 — acabamento
 
-11. **Linhas de ~100 caracteres no desktop** em Sobre, Ajuda, Termos,
+11. **Linhas de ~100 caracteres no desktop** (corrigido) em Sobre, Ajuda, Termos,
     Privacidade e Novidades. Ler é mais confortável abaixo de 75–80;
     `max-width: 70ch` no texto corrido resolve.
-12. **Seta "←" como texto nos links de voltar** (`.serie-back`,
+12. **Seta "←" como texto nos links de voltar** (corrigido; `.serie-back`,
     `detail-back-link`, login), em 11 páginas. A regra pede SVG.
-13. **Painel de valores do set** (`#detailValues > article`): um cartão dentro
+13. **Painel de valores do set** (corrigido; `#detailValues > article`): um cartão dentro
     de outro, com dupla moldura.
 
 ## Falsos positivos (conferidos, não são erro)
@@ -213,4 +213,15 @@ contraste, e quase todo no tema claro.
    - o `tests/escala-tipo.test.mjs` segura a régua, e o detector foi de 605
      achados de `design-system-font-size` para 0.
    O hook segue desligado: sobram 183 de cor e 178 de raio.
-4. **[P3]** O resto, de passagem, quando a tela for mexida.
+4. **[P3] Acabamento feito em 2026-12-08** (branch `claude/acabamento-p3`),
+   os itens 11 a 13 e a sobra do `--money`:
+   - texto corrido em 60ch: os 70ch davam 81–96 caracteres por linha, porque o
+     "ch" é o 0 da Outfit, mais largo que a letra média. Agora a mediana fica
+     em 68–76 em Sobre, Ajuda, Termos, Privacidade, Novidades, FAQ e
+     Comparar. A coluna segue em 70ch, para a tabela do Comparar não apertar;
+   - seta de voltar em SVG (`::before` com máscara, `currentColor`) em todos
+     os links de voltar. Eram 65 "←" escritos no texto das traduções, do HTML
+     e do JS; o texto agora é só o destino;
+   - painel de valores do set sem a borda de dentro;
+   - `--money` do claro `#0c7a54` → `#0a6d4b`: 4,07 → 4,84 sobre o fundo da
+     página, 6,36 no painel.

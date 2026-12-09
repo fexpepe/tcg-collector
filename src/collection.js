@@ -1760,7 +1760,7 @@
         <button type="button" class="folder-act folder-act-danger folder-del-btn" data-folder-delete title="${escapeAttribute(t("folders.deleteBtn"))}" aria-label="${escapeAttribute(t("folders.deleteBtn"))}">${TRASH_ICON}<span>${escapeHtml(t("folders.deleteBtn"))}</span></button>
       </span>`;
     const pickHint = (!isNone && coverPickId === folder.id) ? `<p class="coll-cover-hint">${escapeHtml(t("folders.coverPick"))}</p>` : "";
-    const backBtn = isOpen ? `<button type="button" class="secondary coll-back-btn" data-folder-back>← ${escapeHtml(t("folders.back"))}</button>` : "";
+    const backBtn = isOpen ? `<button type="button" class="secondary coll-back-btn" data-folder-back>${escapeHtml(t("folders.back"))}</button>` : "";
     return `<section class="folder-section${isNone ? " folder-none" : ""}${(!isNone && coverPickId === folder.id) ? " is-cover-pick" : ""}" data-folder-id="${escapeAttribute(isNone ? "" : folder.id)}">
       <header class="folder-head">
         ${backBtn}
@@ -3153,7 +3153,7 @@
       const val = groupVal(gp, items);
       const meta = `${items.length}${val > 0 ? `<span class="cm-val"> · ${escapeHtml(groupMoney(gp, val))}</span>` : ""}`;
       const gset = new Set(items.map((it) => it.g).filter(Boolean));
-      const back = (opts && opts.back) ? `<button type="button" class="secondary coll-back-btn" data-vitrine-back>← ${escapeHtml(t("folders.back"))}</button>` : "";
+      const back = (opts && opts.back) ? `<button type="button" class="secondary coll-back-btn" data-vitrine-back>${escapeHtml(t("folders.back"))}</button>` : "";
       return `<section class="folder-section">
         <header class="folder-head">
           ${back}

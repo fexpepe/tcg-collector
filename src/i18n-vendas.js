@@ -37,7 +37,7 @@
     "sales.folders.top": "Mais valiosas à venda",
 
     // Pasta aberta
-    "sales.folders.back": "← Vendas e Trocas",
+    "sales.folders.back": "Vendas e Trocas",
     "sales.folders.rename": "Nome da pasta",
     "sales.folders.searchFolder": "Procurar nesta pasta…",
     "sales.folders.summary": "Resumo da pasta de venda",
@@ -90,7 +90,7 @@
     "sales.folders.top": "Most valuable for sale",
 
     // Pasta aberta
-    "sales.folders.back": "← Sales & Trades",
+    "sales.folders.back": "Sales & Trades",
     "sales.folders.rename": "Folder name",
     "sales.folders.searchFolder": "Search this folder…",
     "sales.folders.summary": "Sale folder summary",
@@ -143,7 +143,7 @@
     "sales.folders.top": "Más valiosas en venta",
 
     // Pasta aberta
-    "sales.folders.back": "← Ventas y Cambios",
+    "sales.folders.back": "Ventas y Cambios",
     "sales.folders.rename": "Nombre de la carpeta",
     "sales.folders.searchFolder": "Buscar en esta carpeta…",
     "sales.folders.summary": "Resumen de la carpeta de venta",

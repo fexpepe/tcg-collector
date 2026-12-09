@@ -29,7 +29,7 @@ colors:
   day-text: "#1b1f27"
   day-muted: "#525b68"
   day-subtle: "#57606d"
-  day-money: "#0c7a54"
+  day-money: "#0a6d4b"
   day-up: "#0a6633"
   day-down: "#a51d1d"
   day-gold-ink: "#7a5000"
@@ -447,6 +447,10 @@ fora disso, só em ponto e spinner.
   largura; a ativa vem na cor de ação cheia.
 - **Celular:** a barra inferior é uma cápsula opaca flutuando a 10px das
   bordas, com ícone sobre rótulo.
+- **Voltar:** o texto é só o destino ("Hub", "Ferramentas"); a seta é um SVG
+  de traço pintado com `currentColor` no `::before` das classes de voltar
+  (`.serie-back`, `.detail-back-link`, `.coll-back-btn`…). Link de voltar novo
+  entra na mesma regra, nunca com "←" no texto da tradução.
 
 ### Cartão de carta (signature)
 O bolso da carta: arte com o canto real dela, etiquetas retas abaixo (Promo,

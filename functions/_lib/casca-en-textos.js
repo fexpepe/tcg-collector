@@ -12,7 +12,7 @@ export const TEXTOS_CASCA_EN = {
   "aria.values": "Values",
   "aria.viewGrid": "Grid",
   "aria.viewList": "List",
-  "detail.back": "← Back",
+  "detail.back": "Back",
   "detail.label": "Detail",
   "detail.loading": "Loading",
   "filter.all.f": "All",
