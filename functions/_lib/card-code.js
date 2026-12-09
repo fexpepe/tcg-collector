@@ -20,12 +20,23 @@ export function splitNumberTotal(card) {
   return { num, total };
 }
 
-// Numeração CORRIDA (o Gundam Carddass, ids gcd-): o número segue de uma
-// parte pra outra e a carta não imprime total, então o código é só o número
-// ("83", não "83/41"; auditoria de 15/11/2026). Quem chama com um objeto
-// montado (o prerender, a página de set) passa o id junto. O endereço da
-// carta (slug-carta.js) não passa por aqui: segue com o total.
-export const numeracaoCorrida = (card) => /^gcd-/.test(card && card.id);
+// O NARUTO カードゲーム (Bandai, 2002–2006: a linha nrtcg do naruto). Os ids
+// dele são os do sync vintage (nrt-N-001, nrt-nin-343, nrt-PRN-001R,
+// nrt-COIN-001, nrt-atari-1…); as outras linhas do naruto têm prefixo
+// minúsculo próprio (nrt-dc-, nrt-nf-, nrt-nx-, nrt-ccg-, nrt-scg-) e ficam de
+// fora. Quem monta o objeto sem `vintageLine` (a borda, o prerender) passa o id.
+export const narutoCardGame = (card) => Boolean(card) &&
+  (card.vintageLine === "nrtcg" || /^nrt-(?:[A-Z]+|nin|jutsu|saku|irai|ki|atari)-/.test(String(card.id || "")));
+
+// Numeração CORRIDA: o número segue de uma parte pra outra e a carta não
+// imprime total, então o código é só o número. O Gundam Carddass (ids gcd-:
+// "83", não "83/41"; auditoria de 15/11/2026) e o Naruto Card Game (o 忍-343
+// do 拡張ファイリングシート2 saía "忍-343/126", o tamanho do set do Sleevu que
+// junta os especiais; a carta imprime só "忍-343": auditoria de 09/12/2026).
+// Quem chama com um objeto montado (o prerender, a página de set) passa o id
+// junto. O endereço da carta (slug-carta.js) não passa por aqui: segue com o
+// total (e no Naruto o número não é só dígito, então o total nunca entrou nele).
+export const numeracaoCorrida = (card) => /^gcd-/.test(card && card.id) || narutoCardGame(card);
 
 export function cardCode(card) {
   const number = String(card.number || "").trim();
@@ -66,6 +77,8 @@ export function cardCodeForms(card) {
   add(String(card.number || "").trim());
   nums.forEach(add);
   add(n4);
+  // "忍343" pro "忍-343": hífen depois de letra japonesa (2026-12-09).
+  if (/[^\x00-\x7F]-\d/.test(num)) add(num.replace(/-/g, ""));
   const cauda = /\d$/.test(num) && !/^\d+$/.test(num) ? num.match(/(\d+)$/)[1] : "";
   if (cauda) numberSearchForms(cauda, 3).forEach(add);
   if (total) {
