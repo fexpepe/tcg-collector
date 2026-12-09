@@ -335,7 +335,7 @@ As outras 10 (作-25, 32, 36; 術-27, 28, 32, 37, 39; 忍-26, 29) têm o scan
 do tcg-db da impressão de 2003 e ficaram.
 
 - **De onde**: fotos de anúncios do Mercari, com a busca e o recorte do
-  巻ノ壱 (seção abaixo).
+  巻ノ壱 (seção acima).
   - A lista de candidatas descarta título com outro ano (2002, 2004–2006)
     ou com palavra de reimpressão (絵違い, 背景違い, 復刻, 再販...). Põe na
     frente os títulos com 2003, 初期, 初版, パック版 ou 当時.
@@ -368,6 +368,49 @@ do tcg-db da impressão de 2003 e ficaram.
   `<id>.webp`. O `cards.js` vai só com o campo `image` das 47, e é o mesmo
   que o sync gera. A procedência está em `data/vintage/imagens-lojas.json`
   (lista `naruto-card-game-vol-2`).
+
+### 巻ノ参: as raras na impressão de 2003 (2026-12-09)
+
+Terceiro volume do mesmo pedido (`nrt-s03`, 57 cartas). Aqui o problema
+era só um:
+
+- **18 cartas com a miniatura da TV Tokyo** (80×117), quase todas R, SR
+  ou UR:
+  - 依-1 e 依-4;
+  - 作-45, 47, 52;
+  - 術-43, 48, 54, 55, 57, 60;
+  - 忍-44, 45, 55, 56, 58, 59, 60.
+- **As outras 39 já tinham o scan certo** do tcg-db. Li o rodapé de cada
+  uma, e todas têm moldura escura e "BANDAI 2003" do lado direito, sem
+  nenhuma reimpressão. Ficaram como estavam.
+
+O que foi feito:
+
+- **De onde**: fotos de anúncios do Mercari, com a busca do 巻ノ弐 (seção
+  acima). Foram duas consultas por carta, uma com 初期 e outra com o
+  número e 2003.
+- **Impressão**: o ano sozinho não decide. Uma foto do 忍-56 diz
+  "BANDAI 2003", mas tem a moldura clara da reimpressão e ficou de fora.
+  O 作-52, o 術-55 e o 術-60 trouxeram muita reimpressão de 2004 e 2005.
+- **Escolha**: no 術-43 e no 忍-58 troquei a primeira escolha por uma foto
+  com menos reflexo. A do 忍-58 é de uma página de fichário.
+  - O nome das SR e UR é estampado em folha dourada e sai apagado em
+    quase toda foto (術-48, 術-55, 忍-60, 作-47). Não há foto melhor.
+- **Cantos à mão** (9 cartas). Para conferir, desenhei o quadrilátero por
+  cima da foto e medi a borda em vários pontos de cada lado.
+  - 依-1: a carta está sobre um playmat estampado.
+  - 作-52 e 忍-45: carta deitada e fotografada de lado, com perspectiva
+    forte. O 忍-45 tem ainda a curva da lente.
+  - 忍-58: a carta de trás no fichário aparece na borda.
+  - 忍-44 e 忍-59: o detector cortou o rodapé.
+  - 術-43, 術-48 e 術-55: o mesmo vendedor, com fundo cinza. Nessas fotos
+    o detector perdia uns 20 px da borda direita. Apareceu no rodapé: o
+    "JAPAN" encostava na borda.
+- **Tamanho**: 17 cartas saem com 640 px de largura; o 作-52 fica com 628.
+- **Troca**: nenhuma tinha arquivo curado, então todas entram como
+  `<id>.webp`. O `cards.js` vai só com o campo `image` das 18, igual ao que
+  o sync gera. A procedência está em `data/vintage/imagens-lojas.json`
+  (lista `naruto-card-game-vol-3`).
 
 ### 巻ノ十四 inteiro pelo Mercari (2026-12-09)
 
