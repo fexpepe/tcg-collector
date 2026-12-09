@@ -4123,12 +4123,15 @@
       // minúsculas e cortado — é o que o /admin usa como CANAL da 1ª visita,
       // pra medir quem cada campanha traz que FICA, não só quem chega.
       // Desde 2026-10-06 (auditoria de aquisição) também o anúncio (a =
-      // utm_content), pra comparar criativo e não só campanha. O utm_medium
-      // ficou de fora pelo teto do check-size (sobravam 98 B): source +
-      // campaign + content já separam canal, campanha e peça.
+      // utm_content), pra comparar criativo e não só campanha.
+      // O utm_medium (m) entrou em 2026-12-08, com as campanhas pagas do
+      // Meta: o utm_source que o Meta preenche (fb, ig, an, msg) não diz se
+      // o clique foi PAGO, e um link de bio com utm_source=instagram também é
+      // "campanha". É o medium (paid_social) que a admin_pago (20261208a)
+      // usa pra separar o pago do orgânico.
       const qs = new URLSearchParams(location.search);
       const utm = (k) => String(qs.get(k) || "").toLowerCase().replace(/[^a-z0-9_.-]/g, "").slice(0, 30);
-      for (const x of ["usource", "ccampaign", "acontent"]) if (utm("utm_" + x.slice(1))) p[x[0]] = utm("utm_" + x.slice(1));
+      for (const x of ["usource", "mmedium", "ccampaign", "acontent"]) if (utm("utm_" + x.slice(1))) p[x[0]] = utm("utm_" + x.slice(1));
       // Clique de anúncio que chega SEM utm (o Google Ads só carimba o gclid):
       // o _canal do banco o contava como busca orgânica. Grava o NOME do
       // parâmetro (k), nunca o id; gclid/gbraid/wbraid só existem em anúncio
@@ -4138,6 +4141,13 @@
       const k = (location.search.match(/[?&](gclid|gbraid|wbraid|fbclid)=/) || [])[1];
       if (k) p.k = k;
       if (k && k[0] != "f" && !p.u) p.u = "google-ads";
+      // Lidos, saem da barra (2026-12-08): a etiqueta do anúncio ia junto em
+      // todo link copiado ou compartilhado dali, e quem abrisse entrava no
+      // /admin como clique pago. O resto da query fica; sem entrada nova no
+      // histórico. Roda antes dos scripts da página, e com a medição
+      // desligada também — limpar a barra não mede nada.
+      const q = location.search.replace(/[?&](utm_\w+|gclid|gbraid|wbraid|fbclid)=[^&]*/gi, "").replace(/^&/, "?");
+      if (q != location.search) history.replaceState(history.state, "", location.pathname + q + location.hash);
     } catch (e) { /* sem contexto, o pageview vale do mesmo jeito */ }
     return p;
   }

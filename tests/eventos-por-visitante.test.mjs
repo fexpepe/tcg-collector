@@ -53,9 +53,11 @@ const shared = ler(join("src", "shared.js"));
 const ini = shared.indexOf("      const qs = new URLSearchParams(location.search);");
 const fimTrecho = shared.indexOf("    } catch (e) { /* sem contexto, o pageview vale do mesmo jeito */ }", ini);
 const trecho = shared.slice(ini, fimTrecho);
+// Desde 2026-12-08 o trecho também tira os parâmetros da barra
+// (history.replaceState; ver o utm-pago.test.mjs).
 function campanha(search) {
   const p = {};
-  vm.runInNewContext(trecho, { p, location: { search }, URLSearchParams });
+  vm.runInNewContext(trecho, { p, location: { search, pathname: "/", hash: "" }, history: { state: null, replaceState() {} }, URLSearchParams });
   return p;
 }
 

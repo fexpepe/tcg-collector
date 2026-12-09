@@ -668,7 +668,9 @@
   const STORES_BR = ["liga", "ligabra", "myp"];
   const CANAL = {
     direto: "Direto / app", busca: "Busca (Google…)", social: "Redes sociais",
-    ia: "IA (ChatGPT…)", site: "Outros sites", campanha: "Campanha (utm)"
+    ia: "IA (ChatGPT…)", site: "Outros sites", campanha: "Campanha (utm)",
+    // Só a admin_pago (20261208a) separa este: nas outras o pago é "Campanha".
+    pago: "Pago (anúncios)"
   };
   const SHARE_KIND = { collection: "Coleção", binder: "Fichário", deck: "Deck", "?": "—" };
 
@@ -711,7 +713,7 @@
     jogos: ["jogos"],
     blog: ["blog"],
     crescimento: ["growth", "notas"], parceiros: ["dash", "retention", "stores", "demand", "growth", "engagement", "users", "anuncios", "pulso", "geo", "jogos"],
-    canais: ["retention", "growth"], retencao: ["retention"], funil: ["funnel", "retention", "engagement"],
+    canais: ["retention", "growth", "pago"], retencao: ["retention"], funil: ["funnel", "retention", "engagement"],
     lojas: ["stores"], demanda: ["demand"], anuncios: ["anuncios"],
     usuarios: ["users"], colecoes: ["users"], segmentos: ["users"], campanhas: ["campaigns", "anunciosutm"],
     tempo: ["engagement"], experimentos: ["experiments"], portal: ["partners", "stores"], sets: ["demand"],
@@ -726,7 +728,7 @@
     partners: "admin_partner_links", health: "admin_health", erros: "admin_erros",
     pulso: "admin_pulso", paginas: "admin_paginas", plataformas: "admin_plataformas", descartes: "admin_descartes",
     notas: "admin_notas", anunciosutm: "admin_anuncios", geo: "admin_geo", jogos: "admin_jogos",
-    blog: "admin_blog"
+    blog: "admin_blog", pago: "admin_pago"
   };
   // RPCs sem parâmetro: mandar { days } a elas faz o PostgREST procurar uma
   // assinatura que não existe (404) e o painel acharia que a migração falta.
@@ -745,7 +747,10 @@
   const OPCIONAIS = {
     parceiros: ["users", "anuncios", "pulso", "geo", "jogos"], qualidade: ["erros"],
     geral: ["pulso", "notas", "geo", "jogos"], audiencia: ["pulso", "geo"], crescimento: ["notas"], campanhas: ["anunciosutm"],
-    medicao: ["descartes", "geo"]
+    medicao: ["descartes", "geo"],
+    // Pago × orgânico (20261208a): sem ela, a seção mostra o aviso e a aba
+    // Canais pinta o resto como sempre.
+    canais: ["pago"]
   };
   const PERIODS = [7, 30, 90];
   // metrica = a série do gráfico principal do Resumo; pct = barras
@@ -1649,12 +1654,57 @@
     ], (rows || []).map((x) => `<tr><td>${esc(x.label || x.k)}</td><td class="num">${esc(fmt(x.n))}</td><td class="num">${esc(pct(x.ativou, x.n))}</td><td class="num">${esc(pct(x.dez, x.n))}</td><td class="num">${esc(pct(x.contas, x.n))}</td><td class="num" title="${esc(`${fmt(x.d7)} de ${fmt(x.el7)} que já tinham 14 dias`)}">${esc(x.el7 ? pct(x.d7, x.el7) : "—")}</td></tr>`), 8);
   }
 
+  // ── Canais: pago × orgânico (2026-12-08, admin_pago, 20261208a) ──────────
+  // As campanhas do Meta Ads levam utm_medium=paid_social, e o site não tem
+  // Meta Pixel: a etiqueta gravada pela própria medição é o único jeito de ver
+  // aqui quanto do tráfego veio dos anúncios. Antes disto o clique pago caía
+  // em "Campanha (utm)" junto do link de bio e do push.
+  const pedePago = (oque) => `<p class="adm-banner">${esc(oque)} precisa da migração <code>supabase/migrations/20261208a_admin_pago.sql</code> — aplique no SQL Editor. Nada se perde enquanto isso: o site grava o utm_medium do anúncio desde o deploy desta mudança, e tudo aparece quando ela entrar.</p>`;
+  // utm_source que o Meta põe com {{site_source_name}}: onde o anúncio rodou.
+  const FONTE_PAGA = { fb: "Facebook", ig: "Instagram", an: "Audience Network", msg: "Messenger", th: "Threads", "google-ads": "Google Ads", "?": "Sem utm_source" };
+  const COR_PAGO = "var(--accent)", COR_ORG = "#9aa3ae";
+  function secaoPago(pg) {
+    const titulo = "Pago × orgânico (visitas)";
+    if (pg === undefined) return section(titulo, pedePago("A separação do tráfego pago"));
+    if (!pg) return section(titulo, naoVeio("pago", "A separação do tráfego pago"));
+    const cs = (pg.canais || []).slice().sort((p, q) => q.a - p.a);
+    const soma = (xs, k) => xs.reduce((t, x) => t + (Number(x[k]) || 0), 0);
+    const P = cs.find((x) => x.k === "pago") || { a: 0, b: 0, visitantes: 0, engajadas: 0 };
+    const org = cs.filter((x) => x.k !== "pago");
+    const O = { a: soma(org, "a"), b: soma(org, "b"), engajadas: soma(org, "engajadas") };
+    const linha = (rotulo) => (x) => `<tr><td>${rotulo(x)}</td><td class="num">${esc(fmt(x.visitas))}</td><td class="num">${esc(fmt(x.visitantes))}</td><td class="num">${esc(pct(x.novos, x.visitantes))}</td><td class="num">${esc(pct(x.engajadas, x.visitas))}</td><td class="num">${esc(pct(x.logados, x.visitantes))}</td><td class="num"><strong>${esc(pct(x.ativaram, x.visitantes))}</strong></td><td class="num">${esc(pct(x.contas, x.visitantes))}</td><td class="num">${esc(pct(x.loja, x.visitantes))}</td></tr>`;
+    const cols = (primeira) => [{ t: primeira }, { t: "Visitas", num: true }, { t: "Visitantes", num: true }, { t: "Novos", num: true }, { t: "Engajaram", num: true }, { t: "Já tinham conta", num: true }, { t: "Ativaram", num: true }, { t: "Conta", num: true }, { t: "Loja", num: true }];
+    const desde = pg.desde
+      ? `O utm_medium é gravado desde ${dataBR(pg.desde)}; antes disso, clique pago do Meta não tem como ser separado e fica em "Campanha (utm)".`
+      : "Nenhuma visita do período chegou com utm_medium ainda.";
+    return `
+      ${section(titulo, `<div class="admin-stats adm-kpis">
+          ${kpi("Visitas pagas", fmt(P.a), P.a, P.b, { nota: `${fmt(P.visitantes)} visitantes` })}
+          ${cartao("Parte paga", pct(P.a, P.a + O.a), `das ${fmt(P.a + O.a)} visitas do período`)}
+          ${kpi("Visitas orgânicas", fmt(O.a), O.a, O.b)}
+          ${cartao("Engajaram (2+ páginas)", pct(P.engajadas, P.a), `pagas · orgânicas: ${pct(O.engajadas, O.a)}`)}
+        </div>
+        ${barrasMov(cs, (k) => CANAL[k] || k, (k) => (k === "pago" ? COR_PAGO : COR_ORG))}`,
+        `Pela 1ª página de cada visita. Pago = link com utm_medium de mídia paga (paid_social, cpc…) ou clique do Google Ads; o resto é o canal orgânico de sempre, e "Campanha (utm)" ali é link com etiqueta que não é anúncio (bio, push). ${desde}`)}
+      ${section("Visitas por dia", lines(pg.serie || [], [
+        { key: "pagas", label: "Pagas", color: COR_PAGO },
+        { key: "organicas", label: "Orgânicas", color: COR_ORG }
+      ], Object.assign(CW(), { aria: "Visitas pagas e orgânicas por dia" })))}
+      ${section("Onde o anúncio rodou", hbars((pg.fontes || []).map((x) => ({ label: FONTE_PAGA[x.fonte] || x.fonte, value: x.visitas, sub: `${fmt(x.visitantes)} visitantes` }))),
+        "O utm_source que o Meta preenche sozinho no anúncio: fb, ig, an (Audience Network) ou msg (Messenger).")}
+      ${section("Pago por campanha", paged("pago-camp", cols("Campanha"), (pg.campanhas || []).map(linha((x) => `<span class="adm-mono">${esc(x.campanha)}</span>`)), 10),
+        "Visitas e visitantes pagos no período. Novos = a visita paga foi a 1ª página da vida no site. Engajaram = visitas com 2+ páginas. Já tinham conta = chegaram logados. Ativaram, Conta e Loja = 1ª carta na coleção, conta criada e clique em loja DEPOIS da 1ª visita paga, ainda no período. Quem viu duas peças da mesma campanha conta uma vez nela.")}
+      ${section("Pago por anúncio", paged("pago-ads", cols("Campanha / anúncio"), (pg.anuncios || []).map(linha((x) => `<small>${esc(x.campanha)}</small><br><span class="adm-mono">${esc(x.anuncio)}</span>`)), 10),
+        "Uma linha por peça (utm_content). Peça com muita visita e pouca ativação é clique barato que não vira uso.")}`;
+  }
+
   // ── Canais: de onde vem quem FICA ─────────────────────────────────────────
-  function tabCanais(ret, gr) {
+  function tabCanais(ret, gr, pg) {
     const gp = ret.grupos || {};
     const v = gr.viral || {};
     const k = v.compartilhadores ? (v.novos / v.compartilhadores) : null;
     return `
+      ${secaoPago(pg)}
       ${section(`Canal da primeira visita (quem chegou nos últimos ${ret.days} dias)`, recorteTable("canal", (gp.canal || []).map((x) => Object.assign({ label: CANAL[x.k] || x.k }, x)), "Canal"),
         "Direto inclui app instalado, favoritos e links abertos de dentro de apps que escondem a origem (WhatsApp, Instagram no celular). Pra medir uma campanha de verdade, use links com ?utm_source=instagram&utm_campaign=nome — viram \"Campanha\" aqui e a origem aparece abaixo.")}
       ${section("Origem (site ou campanha)", recorteTable("origem", gp.origem || [], "Origem"))}
@@ -2984,7 +3034,7 @@ if (v === "b") { /* versão nova */ }</pre>
     produto: (x) => tabProduto(x.dash), qualidade: (x) => tabQualidade(x.dash, x.erros),
     crescimento: (x) => tabCrescimento(x.growth, x.notas),
     parceiros: (x) => tabParceiros(x.dash, x.retention, x.stores, x.demand, x.growth, x.engagement, x.users, x.anuncios, x.pulso, x.geo, x.jogos),
-    canais: (x) => tabCanais(x.retention, x.growth), retencao: (x) => tabRetencao(x.retention),
+    canais: (x) => tabCanais(x.retention, x.growth, x.pago), retencao: (x) => tabRetencao(x.retention),
     funil: (x) => tabFunil(x.funnel, x.retention, x.engagement), lojas: (x) => tabLojas(x.stores), demanda: (x) => tabDemanda(x.demand),
     anuncios: (x) => tabVitrine(x.anuncios),
     usuarios: (x) => tabUsuarios(x.users), colecoes: (x) => tabColecoes(x.users), segmentos: (x) => tabSegmentos(x.users),
@@ -3090,7 +3140,8 @@ if (v === "b") { /* versão nova */ }</pre>
     erros: "20261003a_erros_v2.sql",
     pulso: "20261009a_admin_v3.sql", paginas: "20261009a_admin_v3.sql", plataformas: "20261009a_admin_v3.sql",
     descartes: "20261009a_admin_v3.sql", notas: "20261009a_admin_v3.sql", anunciosutm: "20261009a_admin_v3.sql",
-    geo: "20261110a_admin_geo.sql", jogos: "20261111g_admin_jogos.sql", blog: "20261121a_admin_blog.sql"
+    geo: "20261110a_admin_geo.sql", jogos: "20261111g_admin_jogos.sql", blog: "20261121a_admin_blog.sql",
+    pago: "20261208a_admin_pago.sql"
   };
   function pendente(keys) {
     if (keys.every((k) => k === "jogos")) return pedeJogos("Esta tela");

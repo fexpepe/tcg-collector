@@ -8,6 +8,16 @@ poucos.)
 
 ## Pendentes de aplicar
 
+- `20261208a` — /admin: o tráfego **pago** separado do orgânico, com a
+  quebra por campanha e por anúncio (Aquisição › Canais;
+  `20261208a_admin_pago.sql`). Só funções novas: `_pago(props)` (utm_medium
+  de mídia paga — `paid_social`, `cpc`… — ou clique do Google Ads) e
+  `admin_pago(days)`, pela 1ª página de cada visita. Sem tabela nova e sem
+  mexer no `events_guard`: o `utm_medium` chega em `props.m` do pageview, que
+  o shared.js grava desde o deploy do JS, com ou sem esta migração. ADITIVA e
+  sem ordem com o JS: sem ela, a seção nova mostra o aviso. Pode aplicar duas
+  vezes. Conferir com as consultas do cabeçalho do arquivo.
+
 - `20261130a` — libera os slugs `pcd` (Pokémon Carddass, Bandai, 1996–1997)
   e `pcda` (Pokémon Carddass Anime Collection, Bandai, 1998–1999, o jogo
   vintage das Partes 1–8 da série do anime) nas duas whitelists de jogo
