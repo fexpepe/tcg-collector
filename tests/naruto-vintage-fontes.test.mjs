@@ -113,16 +113,18 @@ test("imagem curada: a arte trocada entra como -v2 e vence o arquivo sem versão
 test("arte alternativa: a lista curada vira cartas, scans e ids; linha sem número ou id, ou id repetido, fica de fora", () => {
   const { cartas, ids, scans } = lerArtesAlternativas({ cards: [
     { num: "忍-1", name: "うずまきナルト", id: "nrt-N-001-alt", scan: "N-001_2", rarity: "N", produto: "雪姫忍法帖" },
-    { num: "忍-19", name: "うずまきナルト", id: "nrt-nin-19-alt", scan: "", rarity: "N" },
+    { num: "忍-19", name: "うずまきナルト", id: "nrt-nin-19-alt", scan: "", rarity: "N", mesmoSet: "sim" }, // só true vale
+    { num: "作-270", id: "nrt-saku-270-alt", rarity: "SR", mesmoSet: true },
     { num: "忍-20", id: "nrt-nin-19-alt", scan: "X-1" },   // id repetido: vale a 1ª
     { num: "", id: "nrt-x-alt" },                         // sem número
     { num: "忍-4", scan: "N-004_2" }                     // sem id
   ] });
   assert.deepEqual(cartas, [
-    { num: "忍-1", id: "nrt-N-001-alt", name: "うずまきナルト", scan: "N-001_2", rarity: "N" },
-    { num: "忍-19", id: "nrt-nin-19-alt", name: "うずまきナルト", scan: "", rarity: "N" }
+    { num: "忍-1", id: "nrt-N-001-alt", name: "うずまきナルト", scan: "N-001_2", rarity: "N", mesmoSet: false },
+    { num: "忍-19", id: "nrt-nin-19-alt", name: "うずまきナルト", scan: "", rarity: "N", mesmoSet: false },
+    { num: "作-270", id: "nrt-saku-270-alt", name: "", scan: "", rarity: "SR", mesmoSet: true }
   ]);
-  assert.deepEqual([...ids], ["nrt-N-001-alt", "nrt-nin-19-alt"]);
+  assert.deepEqual([...ids], ["nrt-N-001-alt", "nrt-nin-19-alt", "nrt-saku-270-alt"]);
   assert.deepEqual([...scans], ["N-001_2"]);
   assert.deepEqual(lerArtesAlternativas(null).cartas, []);
 });
@@ -180,8 +182,10 @@ test("catálogo: erros da TV Tokyo corrigidos sem trocar a carta por trás do id
 
 test("catálogo: volume com a faixa inteira bate com o total oficial", () => {
   // O vol. 10 é a exceção conhecida: 75 números na faixa, total 80 na fonte.
+  // O total oficial conta NÚMEROS: o segundo desenho de mesmo número que fica no
+  // volume (as R/SR do 巻ノ十四, `mesmoSet`) não entra na conta.
   const porSet = new Map();
-  for (const c of vintage) porSet.set(c.setId, (porSet.get(c.setId) || 0) + 1);
+  for (const c of vintage) if (!artesAlt.ids.has(c.id)) porSet.set(c.setId, (porSet.get(c.setId) || 0) + 1);
   for (const c of vintage.filter((x) => /^nrt-s\d\d$/.test(x.setId) && x.setId !== "nrt-s10")) {
     assert.equal(porSet.get(c.setId), c.setTotal, `${c.setId}: ${porSet.get(c.setId)} de ${c.setTotal}`);
   }
@@ -328,14 +332,15 @@ test("catálogo: imagem curada aponta pra arquivo que existe, e é a versão mai
   }
 });
 
-test("catálogo: cada arte alternativa é uma carta à parte, no set de extras, com o número e o nome da original", () => {
-  assert.equal(artesAlt.cartas.length, 9);
+test("catálogo: cada arte alternativa é uma carta à parte, no set de extras (ou no da original, se saiu no mesmo produto), com o número e o nome da original", () => {
+  assert.equal(artesAlt.cartas.length, 18);
+  assert.equal(artesAlt.cartas.filter((a) => a.mesmoSet).length, 9);
   for (const a of artesAlt.cartas) {
     const c = cards.find((x) => x.id === a.id);
     const original = porNumero.get(a.num);
     assert.ok(c, `${a.id} não está no catálogo`);
     assert.ok(original && original.id !== a.id, `${a.num}: a original sumiu ou ficou com o id da alternativa`);
-    assert.equal(c.setId, "nrt-extra", a.id);
+    assert.equal(c.setId, a.mesmoSet ? original.setId : "nrt-extra", a.id);
     assert.equal(c.number, original.number);
     assert.equal(c.nameJp, original.nameJp, a.id);
     assert.equal(c.name, original.name, a.id);

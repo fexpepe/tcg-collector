@@ -454,6 +454,7 @@ async function run() {
   // promo do tcg-db > extras (produtos especiais) > desconhecido.
   const volByNo = new Map(OFFICIAL_VOLUMES.map((v) => [v.vol, v]));
   const setsOut = new Map(); // setName -> { meta, cards: [] }
+  const setDoNum = new Map(); // num -> setName da carta original
   // O set curado vence tudo: é escolha feita à mão, com fonte (ver acima).
   for (const num of setsCurados.keys()) if (!byNum.has(num)) console.log(`  ⚠ set curado: ${num} não está em fonte nenhuma — fica de fora.`);
   for (const card of byNum.values()) {
@@ -468,18 +469,22 @@ async function run() {
     else { setName = UNKNOWN_SET; meta = null; }
     if (!setsOut.has(setName)) setsOut.set(setName, { meta, cards: [] });
     setsOut.get(setName).cards.push(card);
+    setDoNum.set(card.num, setName);
   }
 
   // Artes alternativas: no set de extras (folhas de expansão, starters,
   // coletâneas — os produtos de reimpressão), com o nome japonês da ORIGINAL
-  // (a tradução casa pelo nome, então as duas saem com o mesmo inglês).
+  // (a tradução casa pelo nome, então as duas saem com o mesmo inglês). A de
+  // `mesmoSet` saiu no mesmo produto da original e fica no set dela: as R/SR
+  // de dois desenhos do 巻ノ十四. A ordem por número põe a original primeiro.
   let altSemOriginal = 0;
   for (const a of artesAlt.cartas) {
     const original = byNum.get(a.num);
     if (!original) { altSemOriginal++; console.log(`  ⚠ arte alternativa ${a.id}: número ${a.num} não está no catálogo — fica de fora.`); continue; }
     if (a.name && a.name !== original.name) console.log(`  ⚠ arte alternativa ${a.id}: nome curado ${a.name} ≠ ${original.name} (vale o da original).`);
-    if (!setsOut.has(EXTRA_SET)) setsOut.set(EXTRA_SET, { meta: null, cards: [] });
-    setsOut.get(EXTRA_SET).cards.push({ num: a.num, name: original.name, alt: a });
+    const alvo = a.mesmoSet ? setDoNum.get(a.num) : EXTRA_SET;
+    if (!setsOut.has(alvo)) setsOut.set(alvo, { meta: null, cards: [] });
+    setsOut.get(alvo).cards.push({ num: a.num, name: original.name, alt: a });
   }
   console.log(`  artes alternativas: ${artesAlt.cartas.length - altSemOriginal} cartas à parte (de ${artesAlt.cartas.length} curadas).`);
 
