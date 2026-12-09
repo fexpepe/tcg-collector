@@ -51,6 +51,10 @@ export const AREAS = [
   // do teto do check-size. A etiqueta de jogo dos tiles (.tile-game) NÃO é
   // daqui: Coleção e Wishlist também a desenham, e ela mora no núcleo.
   { nome: "explorar",  prefixos: ["xpl-"],                         paginas: ["explore.html"] },
+  // bsc- (2026-12-09) é a vitrine da Busca com o campo vazio: buscas
+  // recentes, mais vistas e sets novos. Só o src/busca.js e o search.html
+  // desenham; o resto da tela é a paleta (.cmdk-), que é do núcleo.
+  { nome: "busca",     prefixos: ["bsc-"],                         paginas: ["search.html"] },
   // sw- (as pastilhas de cor por jogo) só existe no settings.html e vive LOGO
   // DEPOIS do .setting-swatch, sobrescrevendo a cor do texto dele. Se um sai e o
   // outro fica, a ordem inverte e a pastilha muda de cor — por isso viajam juntos.

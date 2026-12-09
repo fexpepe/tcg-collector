@@ -193,6 +193,8 @@ const SHELL_ASSETS = [
   // As telas com as cartas da pessoa (Coleção, Painel, Explorar, Portfólio,
   // Desejos, Badges, Fichários) desenham da cópia guardada (2026-11-27).
   "src/colecao-guardada.js",
+  // Busca (2026-12-09): recentes, mais vistas e sets novos debaixo do campo.
+  "src/busca.js",
   // Vitrine (2026-09-27): o espaço das páginas de catálogo. Offline ele mostra
   // a vitrine da casa (a config vem do cache de dado); sem ele no shell a
   // página funcionaria igual, só sem o espaço.

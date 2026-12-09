@@ -71,10 +71,35 @@
            resultados. Nasceu pro celular — a aba Busca da tabbar abria a
            paleta em tela cheia, que cobria a própria tabbar. Sem catálogo:
            os nomes vêm do cmdk-names de cada jogo, sob demanda. -->
-      <div id="searchPage"></div>
+      <div class="bsc-pagina">
+        <div id="searchPage"></div>
+        <!-- Com o campo vazio (2026-12-09): mais vistas e sets novos. As buscas
+             recentes entram DENTRO do painel, abaixo dos chips. Tudo do
+             src/busca.js; cada bloco só aparece quando tem o que mostrar. -->
+        <section id="buscaVitrine" class="bsc" hidden>
+          <div class="bsc-bloco" data-bsc-vistas hidden>
+            <div class="bsc-cab">
+              <h2 class="bsc-tit" data-i18n="busca.topViewed">Most viewed</h2>
+              <a class="bsc-acao" href="explore" data-i18n="busca.seeMore">See more</a>
+            </div>
+            <ul class="bsc-trilho"></ul>
+          </div>
+          <div class="bsc-bloco" data-bsc-sets hidden>
+            <div class="bsc-cab">
+              <h2 class="bsc-tit" data-i18n="busca.newSets">New sets</h2>
+              <a class="bsc-acao" href="lancamentos" data-i18n="busca.calendar">Calendar</a>
+            </div>
+            <ul class="bsc-sets"></ul>
+          </div>
+        </section>
+      </div>
     </main>
 
     <script defer src="src/i18n.js"></script>
     <script defer src="src/shared.js" fetchpriority="high"></script>
+    <!-- Cópia da última resposta da borda: as mais vistas pintam sem esperar
+         a rede, a mesma cópia do Explorar. Antes do busca.js, que a usa. -->
+    <script defer src="src/colecao-guardada.js"></script>
+    <script defer src="src/busca.js"></script>
   </body>
 </html>
