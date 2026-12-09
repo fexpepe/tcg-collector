@@ -146,12 +146,16 @@
   // o localStorage fora de *.sleevu.app, como o getSession do shared.js): se
   // ela estiver vencida, o portão do /dashboard resolve como sempre.
   // A home em inglês (/en/, 2026-11-28) é a mesma landing: vale igual.
+  // A query vai junto (2026-12-08): quem já tem conta e toca num anúncio do
+  // Meta cai aqui com o ?utm_… do anúncio, e sem ela a visita paga chegava
+  // ao /admin como "direto". Quem lê e limpa a etiqueta é o shared.js, já no
+  // /dashboard.
   try {
     if (/^\/(index(\.html)?|en\/?)?$/.test(location.pathname)
       && !/access_token|error_description/.test(location.hash)
       && (document.referrer || "").indexOf(location.origin + "/") !== 0
       && (/(?:^|; )sleevu_session=/.test(document.cookie) || localStorage.getItem("tcg-supabase-session-v1"))) {
-      location.replace("/dashboard");
+      location.replace("/dashboard" + location.search);
     }
   } catch (e) { /* cookie/armazenamento bloqueado: fica na landing */ }
 
