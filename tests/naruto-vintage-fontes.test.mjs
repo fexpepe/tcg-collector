@@ -163,6 +163,16 @@ test("catálogo: ids únicos e todo nome em inglês (o original fica no nameJp)"
   assert.deepEqual(semTraducao, []);
 });
 
+test("catálogo: o 術-290 tem o nome impresso na carta (百烈掌), não o da lista da Bandai (百列掌)", () => {
+  const c = porNumero.get("術-290");
+  assert.equal(c.id, "nrt-jutsu-290");
+  assert.equal(c.nameJp, "百烈掌");
+  assert.equal(c.name, "Hundred Palm Strikes");
+  // a lista da Bandai segue com o erro: a correção é do sync, não do snapshot
+  const naLista = oficial.pages.flatMap((p) => p.cards).find((x) => x.num === "術-290");
+  assert.equal(naLista.name, "百列掌");
+});
+
 test("catálogo: erros da TV Tokyo corrigidos sem trocar a carta por trás do id", () => {
   // エミナ é o 依-35 e segue com o id que as coleções marcaram.
   const emina = cards.find((c) => c.id === "nrt-saku-35");

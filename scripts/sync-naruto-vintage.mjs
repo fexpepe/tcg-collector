@@ -298,6 +298,16 @@ const TVT_ERRATA = [
 ];
 const ID_DO_NUMERO = { "nrt-saku-35": "依-35" }; // id publicado -> número certo
 
+// Erros de digitação da lista oficial da Bandai, conferidos na carta impressa.
+// 術-290 (巻ノ十四): a lista escreve 百列掌, mas a carta diz 百烈掌 (ひゃくれつしょう),
+// como a lista de raridade do hinokunian e a do Data Carddass da própria
+// Bandai. Conferido na foto do anúncio m63841502591 do Mercari (2026-12-09).
+// Como o tcg-db não tem a carta, o nome vinha só da Bandai. A troca acontece
+// só enquanto o nome for o errado: se a lista for corrigida, nada muda aqui.
+const BANDAI_ERRATA = [
+  { num: "術-290", lista: "百列掌", impresso: "百烈掌" }
+];
+
 async function run() {
   console.log("NARUTO カードゲーム (Bandai 2002–2006, vintage)");
   let snapDb = await readSnapshot(SNAP_DB);
@@ -416,6 +426,10 @@ async function run() {
       byNum.set(c.num, { num: c.num, name: c.name, code: "", img: "", dbSet: p.page === "promo" ? PROMO_SET : "", bandai: p.page });
       novasBandai++;
     }
+  }
+  for (const e of BANDAI_ERRATA) {
+    const c = byNum.get(e.num);
+    if (c && c.name === e.lista) { c.name = e.impresso; nomesBandai++; }
   }
   console.log(`  Bandai (lista oficial): +${novasBandai} cartas que nenhuma fonte tinha, ${nomesBandai} nomes corrigidos.`);
 
