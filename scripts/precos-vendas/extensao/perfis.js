@@ -158,6 +158,151 @@
     },
   };
 
+  // --- SDガンダム カードダス 本弾 (Bandai, 1988–1992): jogo gcd ---
+  // Medido em 2026-12-09 no 第1弾 (gcd-wd01, 1988), com as notas na pasta da
+  // sessão "COLETOR PREÇOS" (gcd-wd01-medicao.md):
+  //   - O número do 本弾 é ÚNICO do 第1弾 ao 第13弾 (1–537; o 第2弾 começa no
+  //     42). Quem recomeça do 1 são as OUTRAS linhas (外伝, 戦国伝, 聖伝,
+  //     Gガンダム), outros produtos da mesma época ("SD戦国武将列伝 パート1
+  //     No.2", 1988) e as cartas novas que os vendedores marcam com "本弾" no
+  //     título (Gジェネ エターナル, セレクション). Por isso número de 1 a 41
+  //     só vale com o NOME daquela carta no título, ou com o 第1弾 do lado.
+  //   - O número vem como "No.1", "№502", "①" (o NFKC resolve), "❷"/"❻" (o
+  //     círculo NEGATIVO, que o NFKC não resolve: tabela abaixo), "4’ サザビー"
+  //     (apóstrofo de um vendedor do Mercari), "/4/" (barra de um do Yahoo)
+  //     ou solto junto do nome ("18 アムロ", "νガンダム①"). O círculo vira
+  //     "No.N" na normalização: "νガンダム 当時物 プリズム ②" é a carta 2.
+  //   - O código do modelo vem no título o tempo todo ("MSN-02 ジオング",
+  //     "RX-93 νガンダム", "MS-06R-2", "HP150"): sai ANTES de ler o número,
+  //     senão "MSN-02" vira a carta 2.
+  //   - νガンダム (1 e 2) e ジオング (5 e 6) repetem o nome no mesmo set: sem
+  //     o número, não dá pra saber qual, e o anúncio fica de fora.
+  //   - Reedição do 本弾: 20th, 30th com ミニ台紙, LIMITED3000, コンプリート
+  //     ボックス. "カードダス20" é o nome da máquina de 20 ienes, não o 20th.
+  // [primeiro código, número dele, quantos]: ①–⑳, ❶–❿, ➀–➉, ➊–➓, ⓫–⓴.
+  const CIRC = [[0x2460, 1, 20], [0x2776, 1, 10], [0x2780, 1, 10], [0x278a, 1, 10], [0x24eb, 11, 10]];
+  const circulos = (s) => s.replace(/[①-⑳❶-➓⓫-⓴]/g, (ch) => {
+    const x = ch.charCodeAt(0);
+    for (const [ini, base, qtd] of CIRC) if (x >= ini && x < ini + qtd) return " NO." + (x - ini + base) + " ";
+    return ch;
+  });
+  // Grafias do nome que o anúncio usa além da do catálogo. A expressão é
+  // sobre o título já normalizado (NFKC + maiúsculas: o "ν" vira "Ν").
+  const APELIDOS = {
+    "νガンダム": ["νガンダム", "ニューガンダム", "ν-ガンダム"],
+    "シャア": ["シャア(?!専用)"],
+    "ジム": ["ジム", "(?<![A-Z])GM(?![A-Z])"],
+    "マチルダさん": ["マチルダ"],
+    "ホワイトベース": ["ホワイト・?ベース"],
+    "フラウボウ": ["フラウ"],
+    "旧ザク": ["旧ザク", "ザクI(?!I)"],
+    "ザク": ["(?<!旧)ザク(?!I|2|3|改|マリン|キャノン|タンク|レロ|ウォーリア|専用)"],
+    "ゴッグ": ["(?<!ズ)ゴッグ"],
+    "ドダイYS": ["ドダイ"],
+    "マゼラアタック": ["マゼラ"],
+    "ガズR": ["ガズ・?(?:R|アール)"],
+    "ガズL": ["ガズ・?(?:L|エル)"],
+  };
+  // A busca do Mercari leva o nome curto (o anúncio não escreve "さん").
+  const BUSCA = { "マチルダさん": "マチルダ", "フラウボウ": "フラウ", "ドダイYS": "ドダイ", "ガズR": "ガズ", "ガズL": "ガズ" };
+  // No gcd o nome japonês às vezes está só no `name` (ボール, ズゴッグ).
+  const nomeJp = (c) => c.jp || (/[ぁ-ヿ一-龯]/.test(c.en || "") ? c.en : "");
+
+  N.PERFIS.gcd = {
+    numero: /^\d{1,3}$/,
+    // Uma busca por NOME + ano: "SDガンダム カードダス 1988 νガンダム" cobre o
+    // ano inteiro no Mercari (71 itens), e o termo sem nome só ~3 meses.
+    consulta(fonte, c) {
+      const jp = nomeJp(c);
+      if (fonte === "mercari") return "SDガンダム カードダス " + c.ano + " " + (BUSCA[jp] || jp || "No." + c.n);
+      return "sd gundam carddass " + c.ano;
+    },
+    // Yahoo: "SDガンダム カードダス 1988" (124 vendas em 180 dias, 2 páginas)
+    // é o termo com mais avulsa do 第1弾 por página; o "本弾" (864) vem cheio
+    // de reedição e o termo sem nada (12.445) não dá pra varrer. A coleta de
+    // 2026-12-09 juntou também as buscas pelos nomes das Prism (ver notas).
+    termo(fonte, cards) {
+      const anos = {};
+      for (const c of cards) anos[c.ano] = (anos[c.ano] || 0) + 1;
+      const ano = Object.keys(anos).sort((a, b) => anos[b] - anos[a])[0];
+      if (fonte === "130point") return "sd gundam carddass " + ano;
+      return "SDガンダム カードダス " + ano;
+    },
+    ajusta(S) {
+      S.N = (s) => circulos(s || "").normalize("NFKC").toUpperCase().replace(/[\s(（【\[★☆]*検索.*$/, "");
+      S.pad = (n) => String(+n);
+      const reNomes = (c) => {
+        const jp = nomeJp(c);
+        if (!jp) return [];
+        return (APELIDOS[jp] || [esc(jp)]).map((r) => r.normalize("NFKC").toUpperCase());
+      };
+      const todos = [...new Set(S.cards.flatMap(reNomes))].sort((a, b) => b.length - a.length);
+      const nomeRe = todos.length ? todos.join("|") : "(?!)";
+      S.temNome = (t, c) => reNomes(c).some((r) => new RegExp(r).test(t));
+      // Código do modelo e HP impressos: "MSN-02", "RX-93", "MS-06R-2",
+      // "AMX-004", "FA-010B", "RX 78", "HP150", "F91", "GP03".
+      const semModelo = (t) => t
+        .replace(/(?<![A-Z0-9])(?!NO[.\s\d])[A-Z]{1,5}\s?[-−‐ー]\s?\d[\dA-Z]*(?:[-−‐ー]\d[\dA-Z]*)*/g, " ")
+        .replace(/(?<![A-Z0-9])(?:RX|MSN|MSZ|AMX|PMX|NRX|MSA|RGM|HP|F|GP)\s?\d{2,5}[A-Z0-9]*/g, " ");
+      const antes = new RegExp("(?<![0-9A-Z.])(?<!(?:PART|パート|第)\\s*)(\\d{1,3})\\s*[:./、]?\\s*(?:" + nomeRe + ")", "g");
+      const depois = new RegExp("(?:" + nomeRe + ")\\s*/?\\s*(\\d{1,3})(?![0-9弾枚種])", "g");
+      S.nums = (t0) => {
+        const t = semModelo(t0);
+        const out = [];
+        for (const m of t.matchAll(/(?<![A-Z])(?:NO|#)\s*\.?\s*(\d{1,3})(?![0-9])/g)) out.push(m[1]);
+        for (const m of t.matchAll(/(?<![0-9])(\d{1,3})\s*番/g)) out.push(m[1]);
+        for (const m of t.matchAll(/(?<![0-9A-Z.])(\d{1,3})\s*['’′]/g)) out.push(m[1]);
+        for (const m of t.matchAll(/【\s*(\d{1,3})\s*】/g)) out.push(m[1]);
+        for (const m of t.matchAll(/\/\s*(\d{1,3})\s*\//g)) out.push(m[1]);
+        for (const m of t.matchAll(antes)) out.push(m[1]);
+        for (const m of t.matchAll(depois)) out.push(m[1]);
+        return [...new Set(out.map((x) => String(+x)))];
+      };
+      S.alvo = (n) => ({ test: (t) => S.nums(t).includes(S.pad(n)) });
+
+      // 弾 do título (第1弾, 1弾, パート1, PART1, G1): o 第N弾 do set.
+      const dansDe = (t) => [...t.matchAll(/(?:第|パート|PART|(?<![A-Z])G)\s*(\d{1,2})(?![0-9])|(\d{1,2})\s*弾|初弾/g)]
+        .map((m) => (m[0] === "初弾" ? 1 : +(m[1] || m[2])));
+      // Palavra de outra linha conta só fora do nome da própria carta (o
+      // 第3弾 tem o No.87 武者ガンダム, o 第11弾 o 鳳凰頑駄無).
+      S.outroSet = (t, c) => {
+        const proprio = reNomes(c);
+        const resto = proprio.length ? t.replace(new RegExp(proprio.join("|"), "g"), " ") : t;
+        if (/外伝|戦国伝|武者|頑駄無|聖伝|円卓|ナイト|騎士|(?<![A-Z])G\s?ガンダム|武将列伝|ネオバトル|カードダスW|元祖|ジャンボ|JUMBO|PP\s?カード|P\.P\.?\s?カード|アマダ|AMADA|ガンダムクロス|ガン消し|BB戦士|ガシャポン|ハーフ|ミニカード|ジージェネ|Gジェネ|ETERNAL|エターナル|ジークアクス|GQUU|バンプレ|スーパーバトル|フォース|モビルパワーズ|シール|STICKER|コラボ|ミク/.test(resto)) return true;
+        const ordem = ordemDo(c);
+        return dansDe(t).some((d) => d !== ordem);
+      };
+
+      S.classifica = (titulo, c) => {
+        const t = S.N(titulo);
+        const ns = S.nums(t);
+        if (!ns.includes(S.pad(c.n))) return { b: "x", w: "sem-numero" };
+        if (!/ガンダム|GUNDAM|カードダス|CARDDASS/.test(t)) return { b: "x", w: "outro-jogo" };
+        if (ns.length > 1) return { b: "x", w: "varios-numeros" };
+        // Número de 1 a 41 sozinho não diz o set: precisa do nome da carta ou
+        // do 第1弾 no título. O ano não basta (戦国伝 e 武将列伝 também são de 1988).
+        const nome = S.temNome(t, c);
+        const doSet = dansDe(t).includes(ordemDo(c));
+        if (!nome && !doSet) return { b: "x", w: "sem-contexto" };
+        const q = t.match(/(?<![A-Z0-9])(\d+)\s*-?\s*(枚|点|CARDS?\b|PCS\b)/);
+        if (/\bLOTS?\b|SET OF|COMPLETE SET|FULL SET|BUNDLE|まとめ|セット|コンプ|全\s*\d*\s*種|大量|(?<![0-9])\d+\s*種/.test(t) || (q && +q[1] >= 2 && +q[1] < 1900)
+          || /(?:NO|#)\s*\.?\s*\d{1,3}\s*[〜~-]\s*(?:NO\s*\.?\s*)?\d{1,3}/.test(t)) return { b: "x", w: "lote" };
+        if (S.outroSet(t, c)) return { b: "x", w: "outro-set" };
+        // Ano que não é o do set ("1980年代" é a década, não um ano).
+        const anos = [...t.matchAll(/(?<![0-9])(19[89]\d|20[0-2]\d)(?![0-9円]|年代)/g)].map((m) => +m[1]);
+        if (anos.some((a) => a !== c.ano)) return { b: "x", w: "ano-diferente" };
+        if (/(?<![0-9])(?:20|25|30|35|40)\s?TH|周年|ミニ台紙|LIMITED|コンプリート\s?ボックス|COMPLETE\s?BOX|復刻|REPRINT|再販|リバイバル|REVIVAL|プレミアム|PREMIUM|セレクション|SELECTION|リメイク|REMAKE/.test(t)) return { b: "x", w: "reedicao" };
+        if (/PROXY|FAKE|REPLICA|オリカ|レプリカ|CUSTOM|複製/.test(t)) return { b: "x", w: "replica" };
+        const g = t.match(/(PSA|BGS|CGC|SGC|TAG|ARS|AGS|BECKETT)\s*-?\s*(10|[1-9](?:\.5)?)(?![0-9])/);
+        if (g) return { b: "g", g: (g[1] === "BECKETT" ? "BGS" : g[1]) + g[2] };
+        if (/PSA|BGS|CGC|SGC|ARS|鑑定|GRADED|SLAB/.test(t)) return { b: "x", w: "graduada-sem-nota" };
+        if (/ジャンク|傷あり|キズあり|傷有|難あり|劣品|打痕|DAMAGED|\bPOOR\b|HEAVILY|CREASE|折れ(?!.{0,6}なし)/.test(t)) return { b: "x", w: "danificada" };
+        if (/ERROR|ERRATA|MISPRINT|エラー|誤植|ミスプリ/.test(t)) return { b: "e" };
+        return { b: "r" };
+      };
+    },
+  };
+
   // --- NARUTO カードゲーム (Bandai, 2002–2006): linha nrtcg do jogo naruto ---
   // Medido em 2026-12-08 no 巻ノ壱 (nrt-s01, Vol. 1, 2002), com as notas na
   // pasta da sessão "COLETOR PREÇOS" (naruto-vol1-medicao.md):

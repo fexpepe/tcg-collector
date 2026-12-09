@@ -880,7 +880,8 @@ jobs:
       # carta foi transcrito dos scans (scripts/data/gundam-carddass-nomes.json).
       # Cria data/gcd/ sozinho e TIRA do catalogo do Gundam as cartas gcd- que
       # moraram la enquanto isto foi linha dele (10/11/2026) -- por isso roda
-      # DEPOIS do sync-gundam. Sem preco.
+      # DEPOIS do sync-gundam. Preco so de vendas reais
+      # (data/vintage/precos-vendas.json, coleta a mao; 09/12/2026: SD Gundam World 1).
       - name: Catalogo vintage Gundam Carddass
         if: env.RODA_SYNC == 'true'
         run: node scripts/sync-gundam-carddass.mjs || echo "sync-gundam-carddass falhou; segue com o snapshot versionado"

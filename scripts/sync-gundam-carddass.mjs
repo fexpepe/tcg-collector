@@ -54,11 +54,19 @@
 // fonte fica — menos a que foi JUNTADA em outra no data/card-id-merges.json
 // (a gcd-wd13-500b, ver CORRECOES), que não volta.
 //
+// Preço (2026-12-09): nenhuma API tem preço do Gundam Carddass. Carta com
+// COLETA de vendas reais (data/vintage/precos-vendas.json, feito à mão por
+// scripts/precos-vendas.mjs; a régua está em scripts/lib/precos-vendas.mjs)
+// ganha o preço de referência, como o dbc e o One Piece Carddass Hyper
+// Battle. Começou no 本弾 第1弾 (gcd-wd01). Roda também no build rápido
+// (--no-fetch): coleta nova vai ao ar no merge.
+//
 //   node scripts/sync-gundam-carddass.mjs             # fetch (se der) + build
 //   node scripts/sync-gundam-carddass.mjs --no-fetch  # só build do snapshot
 import { readFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { readGlobalVar, readSnapshot, writeSnapshot, snapshotCardCount, writeGameCatalog, decodeEntities, sleep } from "./lib/sync-common.mjs";
+import { aplicaPrecosVendas, lePrecosVendas } from "./lib/precos-vendas.mjs";
 
 const ROOT = new URL("../", import.meta.url);
 const GAME = "gcd";
@@ -459,12 +467,18 @@ async function build(snapshot) {
   // O catálogo é só deste sync; mas carta publicada nunca some.
   const have = new Set(line.map((c) => c.id));
   const merged = line.concat(existing.filter((c) => c && c.id && !have.has(c.id) && !JUNTADAS.has(c.id)));
-  const pricing = (await readGlobalVar(new URL("pricing.js", OUT), "TCG_PRICING")) || {}; // sem preço
+  const pricing = (await readGlobalVar(new URL("pricing.js", OUT), "TCG_PRICING")) || {};
+  // A única fonte de preço do jogo é a coleta de vendas: o que veio dela no
+  // build anterior sai e entra de novo, então carta que saiu do
+  // precos-vendas.json não fica com preço velho no pricing.js.
+  for (const id of Object.keys(pricing)) if (pricing[id] && pricing[id].vd) delete pricing[id];
+  aplicaPrecosVendas(pricing, await lePrecosVendas(), new Set(merged.map((c) => c.id)));
   await writeGameCatalog(OUT, { cards: merged, pricing, webDir: `data/${GAME}/` });
   const tiradas = await tiraDoGundam();
   const semNome = line.filter((c) => /^No\. /.test(c.name)).length;
   const comEn = line.filter((c) => c.nameJp).length;
-  console.log(`  ${GAME}: ${line.length} cartas em ${(snapshot.sets || []).length} partes (${comEn} com nome EN, ${semNome} sem nome) -> ${merged.length} totais${tiradas ? `; ${tiradas} saíram do catálogo do Gundam` : ""}`);
+  const comPreco = Object.values(pricing).filter((p) => p && p.vd).length;
+  console.log(`  ${GAME}: ${line.length} cartas em ${(snapshot.sets || []).length} partes (${comEn} com nome EN, ${semNome} sem nome) -> ${merged.length} totais${tiradas ? `; ${tiradas} saíram do catálogo do Gundam` : ""}${comPreco ? `; ${comPreco} com preço de vendas` : ""}`);
 }
 
 async function run() {
