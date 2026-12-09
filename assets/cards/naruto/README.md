@@ -255,6 +255,61 @@ substitui a foto pela regra do `-v2`.
   Desde 2026-12-02 as cinco são o set 巻ノ零 (`nrt-vol0`), o 全員サービス do
   週刊少年ジャンプ 2003.
 
+### 巻ノ壱: as raras na impressão de 2002 (2026-12-09)
+
+Pedido do Fernando: ver quais cartas do 巻ノ壱 (`nrt-s01`, 70 cartas)
+estavam ruins e trocar por versões melhores. Havia dois problemas:
+
+- **22 cartas com a miniatura da TV Tokyo** (`cardimg/*.jpg`, 80×117),
+  ampliada para 440 px na tela. Quase todas são R, SR ou UR: é justamente
+  o que o tcg-db não tem do volume.
+  - São elas: 作-5, 8, 9, 10, 14, 15, 18, 21; 術-1, 6, 10, 13, 14, 17,
+    22, 24; 忍-3, 17, 20, 22, 23, 24.
+- **6 cartas com o scan de uma reimpressão.** O tcg-db só tinha o scan de
+  reimpressões de 2003–2006 (os grupos "※確認中"). Elas têm moldura
+  holográfica clara e o ano do lado esquerdo do rodapé; a de 2002 tem
+  moldura escura e "BANDAI 2002 MADE IN JAPAN" do lado direito.
+  - 作-3 e 術-7 são de 2004, 術-3 e 術-19 de 2003.
+  - O 忍-13 三代目火影 é de 2006, feito na China, com **outro desenho**: o
+    Hokage em combate, com o bastão. O de 2002 é ele de pé, de túnica
+    branca e chapéu.
+  - O 作-13 ガトーカンパニー tinha o scan de 2002 no tcg-db (`S-013_2`,
+    grupo 巻ノ壱), mas o sync preferia o `S-013` (reimpressão de 2005) por
+    ser o código base. O sync agora não deixa um scan de grupo ※確認中
+    tomar o lugar do scan do volume. Conferido no snapshot inteiro: só o
+    作-13 muda. O 作-22 já era tratado como arte alternativa.
+
+As 39 cartas restantes têm o scan do tcg-db da impressão de 2002
+(340×500, reto e limpo) e ficaram. Os três que já eram curados (忍-1,
+忍-2, 忍-19) também.
+
+- **De onde**: fotos de anúncios do Mercari (1080 px) e um scan de loja do
+  Mercari Shops (術-22). A busca e o recorte são os do 巻ノ十四 (seção
+  abaixo), uma consulta por carta.
+- **Impressão**: o Vol. 1 foi muito reimpresso, e boa parte dos anúncios é
+  das reimpressões de 2003–2006, que têm a moldura holográfica. Para cada
+  recorte li o ano no rodapé ampliado. Só entrou foto com "BANDAI 2002"
+  do lado direito.
+  - Em 作-5, 作-18 e 術-6, as primeiras cinco fotos eram todas de 2004.
+    Foi preciso ir mais fundo na lista, dando preferência aos títulos com
+    初期, 2002 ou 初版.
+- **Escolha**: a foto mais nítida e maior, sem reflexo no rosto ou no
+  texto.
+  - SR e UR de 2002 têm o desenho holográfico, e o brilho aparece na foto.
+  - A 忍-20 UR tem o fundo arco-íris, como na miniatura da TV Tokyo.
+- **Cantos à mão**:
+  - 作-8: o detector parava na linha do rodapé.
+  - 術-19: o tapete cinza confundia o detector. Os lados esquerdo e direito
+    vieram da máscara de saturação, e o topo e a base do zoom.
+- **Tamanho**: 20 cartas saem com 640 px de largura. As outras sete ficam
+  com a largura que a carta tem na foto:
+  - 作-18 (623), 術-3 e 忍-23 (631), 作-8 (632) e 忍-24 (639);
+  - 忍-3 (591) e 忍-17 (505).
+- **Troca**: nenhuma tinha arquivo curado, então todas entram como
+  `<id>.webp`. O `cards.js` vai só com o campo `image` das 27, e é o mesmo
+  que o sync gera. A procedência está em `data/vintage/imagens-lojas.json`
+  (lista `naruto-card-game-vol-1`).
+
 ### 巻ノ十四 inteiro pelo Mercari (2026-12-09)
 
 Pedido do Fernando: completar o 巻ノ十四 豪華絢爛！忍大結集編 (`nrt-s14`, 57

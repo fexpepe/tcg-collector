@@ -173,6 +173,13 @@ test("catálogo: o 術-290 tem o nome impresso na carta (百烈掌), não o da l
   assert.equal(naLista.name, "百列掌");
 });
 
+test("catálogo: scan de grupo ※確認中 do tcg-db não toma o lugar do scan do volume (作-13 do 巻ノ壱)", () => {
+  const c = porNumero.get("作-13");
+  assert.equal(c.id, "nrt-S-013_2");
+  // S-013 é a reimpressão de 2005 (verde-claro holo); a de 2002 é a S-013_2.
+  assert.doesNotMatch(c.image, /nrt%2FS-013\.jpg/);
+});
+
 test("catálogo: erros da TV Tokyo corrigidos sem trocar a carta por trás do id", () => {
   // エミナ é o 依-35 e segue com o id que as coleções marcaram.
   const emina = cards.find((c) => c.id === "nrt-saku-35");

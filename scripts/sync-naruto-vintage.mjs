@@ -283,6 +283,10 @@ const numCanonico = (num) => String(num).replace(/^K-(\d+)$/, "騎-$1");
 // 秋道チョウジ).
 const NOME_PROVISORIO = new Set(["名称確認中", "＆"]);
 
+// Grupo do tcg-db com cartas de produto ainda não identificado ("※確認中1"
+// a "※確認中5"): na prática, reimpressões com moldura nova.
+const A_CONFIRMAR = /確認中/;
+
 // Erros de digitação da TV Tokyo, conferidos na lista oficial da Bandai.
 // 作戦-035 エミナ (vol. 13): a miniatura é ir035 (依頼人) e a Bandai lista
 // 依-35 エミナ; o 作-35 de verdade é 紅き四つ葉のクローバーを探せ, do vol. 2.
@@ -335,8 +339,15 @@ async function run() {
       // um registro só, com o scan de código base (sem sufixo _N) — o id
       // nrt-<código> derivado dele é o estável. Com desenho novo, o scan é de
       // uma arte alternativa e já saiu logo acima.
+      // Exceção: o scan de um grupo "※確認中" do tcg-db (reimpressões de
+      // 2003–2006 com moldura nova, de produto ainda não identificado) não
+      // toma o lugar do scan do volume certo, mesmo tendo o código base. Sem
+      // isto, o 作-13 do 巻ノ壱 ficava com a reimpressão de 2005 (S-013, verde
+      // claro holo) no lugar da original de 2002 (S-013_2). Conferido em
+      // 2026-12-09: é o único número em que isso acontece (o 作-22 já sai
+      // como arte alternativa).
       if (!cur) byNum.set(c.num, { num: c.num, name: c.name, code: c.code, img: "", dbSet: s.name });
-      else if (cur.code.includes("_") && !c.code.includes("_")) { cur.code = c.code; cur.name = c.name; }
+      else if (cur.code.includes("_") && !c.code.includes("_") && !(A_CONFIRMAR.test(s.name) && !A_CONFIRMAR.test(cur.dbSet))) { cur.code = c.code; cur.name = c.name; }
     }
   }
   for (const s of (snapTvt && snapTvt.sets) || []) {
