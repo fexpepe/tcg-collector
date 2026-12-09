@@ -255,6 +255,73 @@ substitui a foto pela regra do `-v2`.
   Desde 2026-12-02 as cinco são o set 巻ノ零 (`nrt-vol0`), o 全員サービス do
   週刊少年ジャンプ 2003.
 
+### 巻ノ十四 inteiro pelo Mercari (2026-12-09)
+
+Pedido do Fernando: completar o 巻ノ十四 豪華絢爛！忍大結集編 (`nrt-s14`, 57
+cartas) com a melhor resolução que houvesse. Antes, 23 cartas não tinham
+imagem, 9 eram scans do tcg-db (340×500) e 19 eram as fotos do Suruga-ya
+(~350×490) da seção acima. Ficou 57 de 57: 50 cartas com foto nova,
+todas em 640×894, menos a 依-37 (604×844) e a 作-270 (626×874), que são a
+largura da carta na foto.
+
+- **De onde**: fotos de anúncios do Mercari, 44 delas no tamanho original
+  (`static.mercdn.net/item/detail/orig/photos/<id>_1.jpg`, 1080 px).
+  As outras 6 são do Mercari Shops (`assets.mercari-shops-static.com/-/large/plain/…`).
+  Uma loja de lá vende o volume carta a carta, com scan em fundo branco
+  (~750×1024, título "BANDAI NARUTOカードゲーム 巻ノ十四 <nome>(SR)A 術-291");
+  dela vieram a 術-291 e a 忍-331. A busca foi feita num navegador sem
+  janela, uma consulta a cada 25–40 s (e 60 s a cada dez), duas por carta:
+  "<número> <nome>" e "<número> ナルト カード". A 術-290 está na segunda
+  foto de um anúncio que chama a carta de "ナルティメットカードバトル": a
+  primeira foto corta a carta.
+- **Qual anúncio**: o número no título (com 作/術/忍, hífen opcional).
+  - Ficam fora: lote (まとめ, セット, "N枚", 複数), reimpressão (絵違い,
+    背景違い, 年度版, 自販機) e título com outro número.
+  - Do que sobra: folha de contato com o recorte de cada anúncio, escolha à
+    mão. Critérios: carta inteira, sem reflexo no rosto nem no texto, mais
+    nítida (variância do laplaciano) e maior.
+  - Foto menor que 600 px de largura nem entra: é a mesma foto de ~350 px
+    do Suruga-ya.
+- **Recorte**:
+  - **Cantos pela cor do fundo**: distância Lab da mediana da borda, Otsu,
+    maior componente, envoltória convexa e uma reta ajustada por lado.
+  - **Refino**: perfil de gradiente de cor ao longo de cada lado.
+  - **Cantos à mão**: onde o detector errou (fundo claro ou estampado,
+    carta encostada na borda, scan em fundo branco), cantos marcados numa
+    grade e refinados.
+  - **Saída**: cantos puxados 0,4% para dentro (tira a franja do fundo),
+    homografia com 3× de superamostragem e 63:88. A largura é a da carta na
+    foto, com teto de 640 e sem esticar. Canto arredondado no alfa, WebP
+    q80. É a receita do `confereReceita` (`scripts/lib/imagens-lojas.mjs`).
+- **Troca**:
+  - Carta que tinha arquivo curado ganhou o `-v2` (o `/assets` é immutable)
+    e o arquivo velho saiu: são as 18 fotos do Suruga-ya.
+  - Carta sem imagem ou com scan do tcg-db ganhou `<id>.webp`.
+  - O `cards.js` vai junto, só com o campo `image` das 50.
+  - A procedência de cada uma está em `data/vintage/imagens-lojas.json`
+    (lista `naruto-card-game-vol-14`).
+- **Dois desenhos no mesmo número.** Nas fotos dos anúncios, várias R e SR
+  do 巻ノ十四 aparecem com dois desenhos e o mesmo número, as duas com
+  "BANDAI 2005": 作-270, 作-274, 作-279, 作-282, 作-283, 術-284, 術-291 e
+  術-295. A loja de scans as chama de "A" e "B".
+  - Na 忍-331 o A/B da loja é a mesma arte: o Lee pisca nas 16 fotos.
+  - Carta que já tinha imagem manteve o desenho dela.
+  - Carta nova ficou com o "A" da loja quando havia (作-270, 術-291). Sem
+    rótulo, ficou com a foto mais nítida: na 作-274 a Guren caída (o outro
+    desenho é o rosto em close) e na 術-295 o Kidōmaru com a aranha (o
+    outro é a aranha de perto).
+  - O catálogo tem uma carta por número. O segundo desenho pode entrar como
+    carta à parte pelo `data/vintage/naruto-arte-alternativa.json`: decisão
+    do Fernando, em aberto.
+- **Errata da 術-290**: a carta impressa diz **百烈掌** (ひゃくれつしょう). O
+  catálogo e a lista oficial da Bandai (`naruto-bandai-oficial.json`)
+  escrevem 百列掌. O nome não foi mexido: ele vem da lista da Bandai.
+- **O que não mudou**:
+  - A 作-268 segue com a foto de 349 px do Suruga-ya: no Mercari só havia a
+    mesma foto, na loja do Suruga-ya de lá.
+  - As outras seis já tinham imagem boa e ficaram como estavam: 作-276,
+    作-278, 術-281, 術-288 e 忍-327 em 640, e 忍-333 em 520.
+
 ### 任務完遂証明書 de 2006 (2026-12-02)
 
 `nrt-TR-2006-S` a `-D`: as imagens oficiais da página do 任務完遂ポイントシステム
