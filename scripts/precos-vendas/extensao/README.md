@@ -166,13 +166,19 @@ resto da extensão segue igual. Lista sem perfil é o Hyper Battle de sempre.
   mesmo nome, raridade, técnica e poder da original, então o título não
   separa a tiragem.
 
-  A regra, decidida em 08/12:
-  - a carta que estreia no set conta "DN-0xxT" (ou sem sufixo) sem marca de
-    outro 弾;
-  - `T4`/`T5`/`TC2`, `4弾`/`5弾` e as marcas de versão (`ホロ柄変更`,
-    `背景変更`, `Ver違い`) saem;
-  - o retorno (no catálogo, número com sufixo: `DN-001T3`, e o `DN-051T` do
-    第3弾) só conta com o próprio sufixo ou com o 弾 do set no título.
+  A regra, decidida em 08/12 (segunda rodada, e padrão de todo o Data
+  Carddass daqui pra frente):
+  - a carta vale em **qualquer tiragem** do mesmo número: "DN-0xxT" sem
+    marca, `T3`, `T4`, `T5`, `4弾`, `第2弾`… Vale pra estreia e pro retorno
+    (no catálogo, número com sufixo: `DN-001T3`, e o `DN-051T` do 第3弾);
+  - a folha de combo (`TJ`, `TK`, `TC2`) e as marcas de versão (`背景違い`,
+    `色違い`, `アナザーカラー`, `Ver違い`) saem, como sample, lote, promo,
+    graduada, danificada e outra série (Mission, Formation, Cross).
+
+  Na primeira rodada do mesmo dia o retorno só contava com o próprio sufixo
+  ou com o 弾 do set no título, e os 24 retornos do 第3弾 ficavam sem preço.
+  A regra é só do Data Carddass: o `nrtcg`, o `dbc` e o Hyper Battle seguem
+  com o set separado.
 
   O set da lista é `cbN`, o 弾 tirado do nome japonês: o setId não acompanha o
   弾 depois das folhas de combo, porque `nrt-dc-s05` é o 第4弾. O Yahoo varre
