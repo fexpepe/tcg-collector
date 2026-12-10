@@ -215,26 +215,52 @@
     // db = { chave: { q, rows: [[ms, usd, título, id], ...], ok } }.
     // agora = hora da exportação: os "dias" de cada venda contam dela (a CLI
     // conta da data da pasta, que é o dia da exportação).
-    S.analisa = (chave, db, agora) => {
+    // reimp = vendas de reimpressão de cada carta, somadas nas lojas da
+    // coleta (S.reimpressoes, logo abaixo); sem ele, nada muda.
+    S.analisa = (chave, db, agora, reimp) => {
       const c = db[chave];
       const card = S.cards.find((x) => x.k === chave);
+      const exigeMarca = !!(reimp && S.corteReimpressao && (reimp[chave] || 0) >= S.corteReimpressao);
       const k = [], x = {};
       for (const [ms, usd, t, id] of c.rows) {
-        const cl = S.classifica(t, card);
+        let cl = S.classifica(t, card);
+        if (exigeMarca && cl.b === "r" && !S.temMarca(t, card)) cl = { b: "x", w: "sem-marca" };
         if (cl.b === "x") { x[cl.w] = (x[cl.w] || 0) + 1; continue; }
         k.push([Math.round((agora - ms) / 864e5), usd, cl.b === "g" ? cl.g : cl.b, t, id]);
       }
       return { n: c.rows.length, k, x };
+    };
+    // Reimpressão à venda (2026-12-10, decisão do Fernando no NARUTO カード
+    // ゲーム): o título sem ano não diz se a carta é a tiragem do set ou a
+    // reimpressão de mesmo desenho, e onde a reimpressão vende muito o "sem
+    // ano" tem boa chance de ser ela (o 忍-43 do 巻ノ弐: uma de 2004 e três
+    // "復刻版" no Mercari, e o "sem ano" puxava o preço pra US$ 25 contra
+    // US$ 67 do que diz 初期/当時). O perfil diz o que é venda de reimpressão
+    // (S.ehReimpressao), o que marca a tiragem do set (S.temMarca) e a partir
+    // de quantas vendas de reimpressão em 365 dias o título sem marca deixa
+    // de contar (S.corteReimpressao). A conta é por carta e SOMA as lojas
+    // (S.exportaLojas): 2 no Yahoo e 1 no Mercari são 3. Perfil sem isso
+    // (Hyper Battle, dbc…) não muda.
+    S.reimpressoes = (db, agora) => {
+      const n = {};
+      if (!S.ehReimpressao) return n;
+      for (const c of S.cards) {
+        if (!db[c.k]) continue;
+        for (const [ms, , t] of db[c.k].rows) {
+          if (Math.round((agora - ms) / 864e5) <= 365 && S.ehReimpressao(t, c)) n[c.k] = (n[c.k] || 0) + 1;
+        }
+      }
+      return n;
     };
     S.fmt = (v) => (v < 20 ? v.toFixed(1) : String(Math.round(v)));
     // Uma linha por carta (chave = id sem o prefixo): C04|n151|r=dias:US$,...|e=n:med:mín:máx|g=PSA10:n:med,...|x=motivo:n,...
     // r = até 40 avulsas do último ano, as mais recentes primeiro.
     // Na ordem da lista (o coletor antigo saía na ordem da busca, que era a
     // mesma; a CLI não depende da ordem). Carta ainda não buscada fica de fora.
-    S.exporta = (db, agora = Date.now()) => {
+    S.exporta = (db, agora = Date.now(), reimp) => {
       const med = (xs) => { const s = [...xs].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
       return S.cards.filter((x) => db[x.k]).map((x) => x.k).map((n) => {
-        const c = S.analisa(n, db, agora);
+        const c = S.analisa(n, db, agora, reimp);
         const k = c.k.filter((v) => v[0] <= 365).sort((a, b) => a[0] - b[0]);
         const r = k.filter((v) => v[2] === "r").slice(0, 40).map((v) => v[0] + ":" + S.fmt(v[1])).join(",");
         const e = k.filter((v) => v[2] === "e").map((v) => v[1]);
@@ -244,6 +270,17 @@
         const gs = Object.entries(gm).map(([g, xs]) => g + ":" + xs.length + ":" + S.fmt(med(xs))).join(",");
         return n + "|n" + c.n + "|r=" + r + "|e=" + es + "|g=" + gs + "|x=" + Object.entries(c.x).map(([a, b]) => a + ":" + b).join(",");
       }).join("\n");
+    };
+    // As lojas de uma coleta juntas ({ yahoo: db, mercari: db, … }): soma as
+    // vendas de reimpressão de cada carta em todas e exporta cada loja com a
+    // soma. É o que o popup chama; uma loja sozinha não vê a reimpressão que
+    // vendeu na outra.
+    S.exportaLojas = (dbs, agora = Date.now()) => {
+      const reimp = {};
+      for (const db of Object.values(dbs)) for (const [k, n] of Object.entries(S.reimpressoes(db, agora))) reimp[k] = (reimp[k] || 0) + n;
+      const out = {};
+      for (const [f, db] of Object.entries(dbs)) out[f] = S.exporta(db, agora, reimp);
+      return out;
     };
 
     // Varredura do termo (LOJAS.varre): cada venda vai pra toda carta cujo

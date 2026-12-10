@@ -385,6 +385,25 @@
       const ninjas = [...new Set(S.cards.filter((x) => /^忍-/.test(x.n) && (x.jp || "").length >= 3).map((x) => S.N(x.jp)))];
       S.outroNinja = (t, c) => /^忍-/.test(c.n) && !t.includes(S.N(c.jp)) && ninjas.some((nm) => nm !== S.N(c.jp) && t.includes(nm));
 
+      // Reimpressão à venda (nucleo.js → S.reimpressoes; decisão do Fernando
+      // em 2026-12-10, notas em naruto-cg-todo-regras.md). Venda de
+      // reimpressão = avulsa com outro ano no título, ou com 復刻/再販/再録/
+      // REPRINT mesmo sem ano (o "復刻版" do Mercari não escreve o ano). Com
+      // 3 ou mais em 365 dias, somando as lojas, o título sem ano só vale com
+      // 初期/当時/パック版/初版 ou com o ano do volume. Abaixo de 3 o "sem
+      // ano" continua valendo: 1 ou 2 reimpressões não bastam pra dizer que
+      // o anúncio sem ano é delas (o 忍-129, com uma reimpressão à venda,
+      // perderia 118 das 124 vendas).
+      S.corteReimpressao = 3;
+      S.ehReimpressao = (titulo, c) => {
+        const cl = S.classifica(titulo, c);
+        return cl.w === "ano-diferente" || (cl.w === "reedicao" && /復刻|再販|再録|REPRINT/.test(S.N(titulo)));
+      };
+      S.temMarca = (titulo, c) => {
+        const t = S.N(titulo);
+        return !!(c.ano && t.includes(String(c.ano))) || /初期|当時|パック版|初版/.test(t);
+      };
+
       S.classifica = (titulo, c) => {
         const t = S.N(titulo);
         const ns = S.nums(t);
