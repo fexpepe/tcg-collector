@@ -598,6 +598,57 @@ páginas dos jogos de que fala (`/games/dragon-ball-carddass`,
 `/games/gundam-carddass`, `/vintage`…), e nenhuma página do catálogo linka o
 post. É edição de texto no editor do blog, não código.
 
+## Relatório de Páginas (2026-12-08)
+
+Print do Fernando em 10/12 (os exemplos foram rastreados em 07 e 08/12),
+quatro dias depois de o site inteiro passar a sair em inglês (ADR-6, passos 3
+e 4). Medido ao vivo em 10/12: o sitemap tem 66 arquivos e 454.143 URLs, e
+uma amostra de 264 (quatro de cada arquivo, user agent do Googlebot) deu 200
+em todas, sem `noindex` e com canonical pra si mesma.
+
+| Motivo | 10/11 | 08/12 | Leitura |
+|---|---|---|---|
+| Detectada, mas não indexada | 269.940 | 334.014 | a fila; o sitemap foi de 347 mil pra 454 mil URLs no período. Não é erro de código |
+| Rastreada, mas não indexada | 9.626 | 98.260 | página de carta lida e não aceita (abaixo) |
+| Página com redirecionamento | 4.936 | 14.428 | as ~4,2 mil `-en` que viraram 301 em 04/12, os `/set/<slug>-en` de julho, set renomeado na fonte (o "Romance Dawn" do One Piece virou `op01-romance-dawn` em 03/12) e o total no endereço da carta (Secret Lair). Os 11 exemplos do print levam a uma página 200 num 301 só. Esperado |
+| Excluída pela tag "noindex" | 5.707 | 5.867 | as telas de Pokémon, artista e treinador em `/detail?…` e, desde 04/12, as telas pessoais (saíram do robots e ganharam noindex). Esperado |
+| Não encontrado (404) | 895 | 973 | sem exemplo no print |
+| Página alternativa com tag canônica adequada | 296 | 553 | o `www` (segue 200, sem a Redirect Rule do item 3 de "Fora do repositório"), `?game=` e afins. Esperado |
+| Cópia, o Google escolheu outra canônica | 113 | 826 | subiu, sem exemplo no print |
+| Bloqueada pelo robots.txt | 12 | 14 | filtros e `/admin`. Esperado |
+| Erro soft 404 | 0 | 2 | **bug, corrigido** (abaixo) |
+| Erro no servidor (5xx) | — | 0 | |
+
+**Soft 404: o verso de carta sem imagem.** O exemplo que ainda responde 200,
+`/games/pokemon/si-100/tauros-336-414-zh`, sai da borda com o texto todo
+(título, h1, "About this card"), mas depois do JS tinha **62 vezes "Image Not
+Found"**: o verso cinza da carta sem foto, repetido na carta, nas Impressões e
+no "Mais do set", todas chinesas sem imagem. Era a única frase de "não
+encontrado" numa página de carta, e a linha do soft 404 voltou no painel
+logo depois de o site virar inglês (em pt o aviso era "Imagem não
+Encontrada"). Desde 2026-12-10 o aviso mora só no `aria-label` do verso e o
+CSS o desenha (`.card-back::before`, `content: attr(aria-label)`), então não
+entra no texto da página; e a frase virou "No image" / "Sem imagem" / "Sin
+imagen". Travado em `tests/verso-sem-imagem.test.mjs`. O outro exemplo
+(`/games/one-piece-card-game/romance-dawn/caribou-op01-007`) não deu pra
+reproduzir: hoje é 301 pro set renomeado, e a página de destino não tem
+verso nenhum. No painel, depois do deploy: "Validar a correção" na linha do
+soft 404.
+
+**Rastreada, mas não indexada.** Dez vezes mais em um mês. Os exemplos do
+print (Plains do Shards of Alara, Creature Swap do Yu-Gi-Oh!, cartas chinesas
+do Pokémon, Secret Lair, Digimon) respondem 200, `index, follow` e canonical
+próprio: é a régua de qualidade do Google pra página de carta, a mesma
+leitura de 10/11, e o veto a tirar carta do índice segue valendo. O verso
+pesava aqui também: carta chinesa ou japonesa sem foto mostrava de 60 a 80
+avisos "Image Not Found", mais texto que o próprio parágrafo da carta. O
+print não traz o número de **indexadas**, e sem ele não dá pra saber se a
+linha cresce com página nova lida pela primeira vez ou com página que saiu
+do índice (eram 46,4 mil indexadas em 12/10).
+
+Pra fechar a leitura, falta abrir no painel as linhas do 404 e da cópia com
+outra canônica e anotar os exemplos.
+
 ## O que o código não resolve
 
 - **Links de fora.** É o que tira um domínio novo do "Detectada, mas não
