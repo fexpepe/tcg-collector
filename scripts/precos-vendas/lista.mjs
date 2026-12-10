@@ -106,6 +106,9 @@ const foraNrtcg = (c) => {
   if (PERFIL !== "nrtcg") return "";
   if (/^(?:TR-|あたり-)|\(PS\)$/.test(numero(c))) return "número que os anúncios não escrevem";
   if (!/^nrt-s\d\d$/.test(c.setId) && numerosDeVolume.has(numero(c))) return "mesmo número de uma carta de volume";
+  // O 2º desenho dentro do próprio volume (Vol. 14: 作-270-alt…, mesmo
+  // número e mesmo nome): a venda fica com a carta principal.
+  if (/-alt$/.test(c.id) && porNumeroNoSet[c.setId + "|" + numero(c)].length > 1) return "2º desenho com o mesmo número e nome no volume";
   return "";
 };
 

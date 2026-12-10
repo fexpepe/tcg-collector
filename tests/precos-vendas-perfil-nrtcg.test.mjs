@@ -167,9 +167,12 @@ const doJogo = (titulo) => js(colTodo.cartasDo(titulo).map((c) => c.n));
 const clTodo = (titulo, n) => js(colTodo.classifica(titulo, colTodo.cards.find((c) => c.n === n)));
 
 test("nrtcg jogo inteiro: lista sem as cartas que o título não separa", () => {
-  // 1.293 no catálogo; fora 15 TR-20xx, 4 忍-n(PS), 2 あたり e as 9 "-alt" do
-  // extra com o número de uma carta de volume.
-  assert.equal(listaTodo.cartas.length, 1263);
+  // 1.293 no catálogo; fora 15 TR-20xx, 4 忍-n(PS), 2 あたり, as 9 "-alt" do
+  // extra com o número de uma carta de volume e as 9 "-alt" do Vol. 14 (2º
+  // desenho com o mesmo número e o mesmo nome).
+  assert.equal(listaTodo.cartas.length, 1254);
+  assert.ok(!listaTodo.cartas.some((c) => /-alt$/.test(c[0])));
+  assert.deepEqual(js(listaTodo.cartas.filter((c) => c[1] === "作-270").map((c) => c[0])), ["saku-270"]);
   const ns = new Set(listaTodo.cartas.map((c) => c[1]));
   for (const n of ["PR忍-1", "PR忍-1-R", "OP忍-2", "CAN-5", "COIN-8", "PR騎士-1", "忍-61", "依-37"]) assert.ok(ns.has(n), n);
   assert.ok(![...ns].some((n) => /^TR-|^あたり-|\(PS\)$/.test(n)));
