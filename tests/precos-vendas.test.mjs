@@ -71,7 +71,9 @@ test("precos-vendas.json: o First Stage inteiro, ids que existem e meio que bate
   const nrt = await readFile(new URL("../data/naruto/cards.js", import.meta.url), "utf8");
   // E o SDガンダム カードダス 本弾 (gcd-*), desde 2026-12-09.
   const gcd = await readFile(new URL("../data/gcd/cards.js", import.meta.url), "utf8");
-  const ids = new Set([...cards.matchAll(/"id":"(opcd-[^"]+)"/g), ...dbc.matchAll(/"id":"(dbc-[^"]+)"/g), ...nrt.matchAll(/"id":"(nrt-[^"]+)"/g), ...gcd.matchAll(/"id":"(gcd-[^"]+)"/g)].map((m) => m[1]));
+  // E o HUNTER×HUNTER Hyper Battle (hxh-hb-*), desde 2026-12-09.
+  const hxh = await readFile(new URL("../data/hxh/cards.js", import.meta.url), "utf8");
+  const ids = new Set([...cards.matchAll(/"id":"(opcd-[^"]+)"/g), ...dbc.matchAll(/"id":"(dbc-[^"]+)"/g), ...nrt.matchAll(/"id":"(nrt-[^"]+)"/g), ...gcd.matchAll(/"id":"(gcd-[^"]+)"/g), ...hxh.matchAll(/"id":"(hxh-hb-[^"]+)"/g)].map((m) => m[1]));
   assert.equal(fs.size, 42, "o First Stage tem 42 cartas no catálogo");
   for (const id of fs) assert.ok(tabela.cartas[id], `${id} sem preço`);
   for (const [id, p] of Object.entries(tabela.cartas)) {

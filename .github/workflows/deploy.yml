@@ -371,6 +371,14 @@ jobs:
             node scripts/sync-ppt.mjs --budget 8000 --graded --so-cache
           fi
 
+      # URL de imagem que a TCGdex dá e que responde 404 (os Mew RGB do 30th,
+      # 2026-12-09): lê o `faltando` do índice do espelho no R2, confere por
+      # HEAD as que o catálogo ainda usa e grava a lista que o merge trata como
+      # imagem vazia (entra a foto do TCGplayer). Sem rede, não faz nada.
+      - name: Lista as imagens da TCGdex que não existem
+        if: env.RODA_SYNC == 'true'
+        run: node scripts/sync-tcgdex-sem-arte.mjs || echo "sync-tcgdex-sem-arte falhou; o merge segue sem a lista"
+
       - name: Mescla catálogos num manifest unificado
         if: env.RODA_SYNC == 'true'
         run: node scripts/merge-catalogs.mjs en ja zh-cn zh-tw pt
@@ -849,10 +857,19 @@ jobs:
 
       # Carddass Hyper Battle HUNTER x HUNTER (1999-2001): linha PRINCIPAL do
       # jogo hxh. Fonte: Hunterpedia (API MediaWiki) - unica com scan carta a
-      # carta. Cria data/hxh/ sozinho se faltar. Sem preco.
+      # carta. Cria data/hxh/ sozinho se faltar. Preco so de vendas reais
+      # (data/vintage/precos-vendas.json, coleta a mao; 09/12/2026: as 6 partes
+      # e as promos, so Japao).
       - name: Anexa Carddass Hyper Battle (Hunter x Hunter)
         if: env.RODA_SYNC == 'true'
         run: node scripts/sync-hxh-hyper-battle.mjs || echo "sync-hxh-hyper-battle falhou; segue com o snapshot versionado"
+
+      # O mesmo jogo no build RAPIDO (push), sem rede: coleta nova de vendas
+      # (data/vintage/precos-vendas.json) vai ao ar no deploy do merge, e nao
+      # so no cron -- o mesmo caminho do Gundam Carddass.
+      - name: Anexa Carddass Hyper Battle (Hunter x Hunter) (build rapido, sem rede)
+        if: env.RODA_SYNC != 'true'
+        run: node scripts/sync-hxh-hyper-battle.mjs --no-fetch || echo "sync-hxh-hyper-battle --no-fetch falhou; segue com o catalogo do cache"
 
       # Carddass Masters (Bandai 1996-2009): o jogo vintage cdm, uma secao por
       # IP, cada uma com lista versionada (scripts/data/carddass-masters-<ip>.json)
@@ -1107,6 +1124,22 @@ jobs:
       - name: Compila catálogo JUMP (curadoria)
         if: env.RODA_SYNC == 'true'
         run: node scripts/build-jump.mjs || echo "build-jump falhou; mantém o catalogo versionado"
+
+      # Imagem não regride (09/12/2026): carta publicada cuja imagem mudou só
+      # leva a URL nova se ela responder; senão fica a publicada (que existe na
+      # origem ou no R2). As três Mew RGB do 30th ficaram um mês sem imagem com
+      # a foto no R2: o espelho guarda por URL de origem, e a troca pela URL da
+      # TCGdex (404) passou sem ninguém conferir. Aqui, depois do ÚLTIMO sync e
+      # antes do lint: o HEAD ainda é o catálogo no ar, e o snapshot, o espelho,
+      # a D1 e o prerender já leem o catálogo corrigido. Também confere a
+      # imagem das cartas novas; o que segurou e o set que chegou sem foto viram
+      # issue. Regra em scripts/lib/imagem-nao-regride.mjs. Falhar aqui só deixa
+      # o catálogo de hoje sem a guarda.
+      - name: Imagem não regride (URL nova só entra se responder)
+        if: env.RODA_SYNC == 'true'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/imagem-nao-regride.mjs || echo "::warning::imagem-nao-regride falhou; o catálogo de hoje vai sem a guarda de imagem"
 
       # Lint dos catálogos: FALHA o deploy em corrupção dura (ids duplicados,
       # catálogo zerado) — contrapeso dos "|| echo" de resiliência acima.

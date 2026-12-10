@@ -522,4 +522,127 @@
       };
     },
   };
+
+  // --- HUNTER×HUNTER カードダスハイパーバトル (Bandai, 1999–2001): jogo hxh ---
+  // Medido em 2026-12-09 nas 6 partes e nas promos (hxh-hb-*, 291 cartas), com
+  // as notas na pasta da sessão "COLETOR PREÇOS" (hxh-hb-medicao.md):
+  //   - O número é o do Hyper Battle do One Piece (mesma máquina da Bandai):
+  //     letra + dígitos (C10, S34, N20, E07, H01), corrido entre as partes, e
+  //     as promos com C-J/S-J (Jump Festa) e C-K/S-K (Game Boy). O número já
+  //     diz a parte; o que separa do One Piece é o HUNTER do título.
+  //   - Muita avulsa do Mercari não diz ハイパーバトル ("HUNTER×HUNTER
+  //     カードダス クロロ C146"), e o "カードダス" traz junto o Miracle Battle, a
+  //     Carddass Masters e outras do HxH. Vale o número no formato do Hyper
+  //     Battle e nenhuma marca de outro produto (decisão da COLETOR PREÇOS,
+  //     09/12). Masters ("No.23", "SP1") e Miracle Battle ("HH01-001",
+  //     "04/46") não têm número nesse formato.
+  //   - Toda carta tem DOIS anos impressos: o © do anime em cima (1999, em
+  //     todas) e o BANDAI da parte embaixo (P1 1999, P2/P3 2000, P4–P6 2001).
+  //     Entra título sem ano, com o da parte ou com 1999; outro ano sai (um C10
+  //     "BANDAI 2001" a ¥25.000 em 12/2026).
+  //   - As Secret Holo N07, N08 e N17 têm película: descolada, mostra a N07-2
+  //     (etc.), que o catálogo tem como carta à parte. Inteira ("未剥がし")
+  //     vale ¥15–35 mil; as peças, ¥3–10 mil. "-2" no título vai pra carta -2;
+  //     o número sem "-2" só vale com 未剥がし/UNPEELED; sem isso é ambíguo e
+  //     fica fora (motivo "pelicula-ambigua", pra rever depois).
+  //   - As promos do Game Boy (ハンターの系譜) saem no Yahoo sem número, só
+  //     com o personagem: valem pelo nome, se ele aparece numa só das 6 (hoje
+  //     os 6 são diferentes). A fita do jogo não é a carta.
+  //   - O ano da Jump Festa é o do evento ("ジャンプフェスタ2000" é a de
+  //     dez/1999, "JF2001" a de dez/2000), não o da impressão: sai antes da
+  //     regra do ano.
+  //   - O ①②③ do fim ("●C45●トンパ③", um vendedor do Yahoo) é o nº da cópia
+  //     à venda, não carta: sai antes do NFKC.
+  const GB_JP = { "Gon Freecss": "ゴン", "Kurapika": "クラピカ", "Leorio Paradinight": "レオリオ", "Killua Zoldyck": "キルア", "Hisoka Morow": "ヒソカ", "Ogyu": "オーギュ" };
+  // O jogo no título: HUNTER/ハンター ou um personagem que só o HxH tem
+  // ("1999年 C10キルア 魂の盗人 ハイパーバトルカード", ¥31.000 no Mercari: o
+  // Hyper Battle do One Piece usa os mesmos números). Fora da lista os nomes
+  // que são palavra comum ou de outro jogo: ゴン dentro de ドラゴン, イルミネーション,
+  // ゼノ (Dragon Ball), シルバー, ネオン, カイト, マチ.
+  const doHxh = /HUNTER|ハンター|キルア|クラピカ|レオリオ|ヒソカ|クロロ|イルミ(?!ネ)|フェイタン|シャルナーク|ノブナガ|シズク|パクノダ|フィンクス|ウボォーギン|ネテロ|ゾルディック|幻影旅団|キキョウ|トンパ|ハンゾー|ポックル|センリツ|(?<![ァ-ヺ])ゴン(?![ァ-ヺ])/;
+  // Promo: "C-J1", "c-j1", "S-K1". Partes: "C10", "C-05", "No.C154",
+  // "ハイパーバトルC115", "●C45●", "N08-2", "C−10", "C148N23" (duas). Sem
+  // espaço entre a letra e o número: "キルア S 2枚" não é a S02. Número
+  // seguido de ".dígito" não é carta ("クロロ N.1.7-2 剥がし済み" não é a N01).
+  const numeroHb = /(?<![A-Z-])([CS])[-‐−–ー]?([JK])[-‐−–ー]?0*(\d{1,2})(?![0-9]|\.\d)|(?<![A-Z-])([CSENH])[-‐−–ー.]?0*(\d{1,3})(?:\s?[-‐−–ー]\s?(2)(?![0-9]))?(?![0-9]|\.\d)/g;
+
+  N.PERFIS.hxh = {
+    numero: /^(?:[CSENH]\d{2,3}(?:-2)?|[CS]-[JK]\d{1,2})$/,
+    // Busca por carta (opção do popup): o número com o nome do jogo. A coleta
+    // de 2026-12-09 foi por termo (abaixo e na nota da medição).
+    consulta(fonte, c) {
+      if (fonte === "mercari") return "HUNTER×HUNTER カードダス " + c.n;
+      return "hunter x hunter hyper battle " + c.n;
+    },
+    // Yahoo: "ハイパーバトル ハンター" = 475 vendas em 180 dias (5 páginas),
+    // 78% com número. O "HUNTER×HUNTER カードダス" (789) junta Masters e
+    // Miracle Battle, e acrescenta pouco.
+    termo(fonte) {
+      if (fonte === "130point") return "hunter x hunter hyper battle";
+      return "ハイパーバトル ハンター";
+    },
+    ajusta(S) {
+      S.N = (s) => (s || "").replace(/[\u2460-\u2473]|\d\uFE0F?\u20E3/g, " ").normalize("NFKC").toUpperCase();
+      S.pad = (n) => {
+        const p = /^([CS])-([JK])0*(\d+)$/.exec(n);
+        if (p) return p[1] + "-" + p[2] + +p[3];
+        const m = /^([CSENH])0*(\d+)(-2)?$/.exec(n);
+        return m ? m[1] + String(+m[2]).padStart(2, "0") + (m[3] || "") : n;
+      };
+      const conhecidos = new Set(S.cards.map((c) => S.pad(c.n)));
+      S.lidos = (t) => [...t.matchAll(numeroHb)].map((m) => (m[1] ? m[1] + "-" + m[2] + +m[3] : m[4] + String(+m[5]).padStart(2, "0") + (m[6] ? "-2" : "")));
+      // Game Boy sem número: o personagem que só tem UMA das 6 cartas.
+      const gb = S.cards.filter((c) => c.s === "gb");
+      const quantas = {};
+      for (const c of gb) quantas[c.en] = (quantas[c.en] || 0) + 1;
+      const gbPorNome = gb.filter((c) => quantas[c.en] === 1 && GB_JP[c.en]).map((c) => ({ n: S.pad(c.n), nome: S.N(GB_JP[c.en]) }));
+      // "ゲームボーイアドバンス特典" é o brinde de outro jogo (GBA), não estas.
+      S.doGameBoy = (t) => (/ゲームボーイ|GAME ?BOY|系譜/.test(t) && !/カセット|ソフトのみ|ソフト単品|本体|箱説|アドバンス|ADVANCE|GBA/.test(t)
+        ? gbPorNome.filter((x) => t.includes(x.nome)).map((x) => x.n) : []);
+      S.nums = (t) => {
+        const ns = [...new Set(S.lidos(t))].filter((n) => conhecidos.has(n));
+        return ns.length ? ns : S.doGameBoy(t);
+      };
+      S.alvo = (n) => ({ test: (t) => S.nums(t).includes(S.pad(n)) });
+      // N07, N08, N17: as que têm a carta "-2" (o lado de baixo da película).
+      const comPelicula = new Set(S.cards.filter((c) => /-2$/.test(c.n)).map((c) => S.pad(c.n).replace(/-2$/, "")));
+
+      S.classifica = (titulo, c) => {
+        const t = S.N(titulo);
+        const ns = S.nums(t);
+        const alvo = S.pad(c.n);
+        if (!ns.includes(alvo)) return { b: "x", w: "sem-numero" };
+        if (!doHxh.test(t) || /ONE ?PIECE|ワンピース|ドラゴンボール|DRAGON ?BALL|NARUTO|ナルト|デジモン|DIGIMON|遊戯王|ポケモン|POKEMON/.test(t)) return { b: "x", w: "outro-jogo" };
+        // Outra carta do HxH com o mesmo "カードダス" (Miracle Battle, Masters,
+        // Union Arena, Jumbo) e a carta da Jump que não é do Hyper Battle.
+        if (/ミラクルバトル|ミラバト|MIRACLE ?BATTLE|マスターズ|MASTERS|ユニオンアリーナ|UNION ?ARENA|ジャンボ|JUMBO|ウエハース|WJカード|データカードダス|DATA ?CARDDASS/.test(t)) return { b: "x", w: "outro-produto" };
+        // As duas peças da película juntas ("クラピカ N07 N07-2", Mercari):
+        // ambígua, conta junto com o número sem 未剥がし.
+        const base = alvo.replace(/-2$/, "");
+        if (ns.length === 2 && comPelicula.has(base) && ns.includes(base) && ns.includes(base + "-2")) return { b: "x", w: "pelicula-ambigua" };
+        if (ns.length > 1) return { b: "x", w: "varios-numeros" };
+        // Promoção do vendedor na avulsa ("C110 センリツ ★2枚がお得★", "★2枚購入で
+        // 半額★", Mercari) não é lote. "クラピカ×3" e "仲間たち×2" são cópias.
+        const semPromo = t.replace(/\d+\s*(?:枚|点)\s*(?:以上)?\s*(?:で|が|の)?\s*(?:お得|購入|ご購入|同時購入|まとめ買い|半額|割引|値引)/g, " ");
+        const q = semPromo.match(/(?<![A-Z0-9])(\d+)\s*-?\s*(枚|点|CARDS?\b|PCS\b)/);
+        if (/\bLOTS?\b|SET OF|COMPLETE SET|FULL SET|BUNDLE|まとめ|セット|コンプ|全\s*\d*\s*種|\d\s*種|複数|など|計\s*\d|他(?:$|[\s★】\]、。等])|×\s*[2-9](?![0-9])/.test(semPromo) || (q && +q[1] >= 2 && +q[1] < 1900)) return { b: "x", w: "lote" };
+        // Lacrado e papelaria da máquina não são a carta avulsa.
+        if (/未開封|BOX|ボックス|台紙|ルール紙|説明書|広告|ヘッダー|HEADER|ディスプレイ|DISPLAY|筐体|ファイル|バインダー|スリーブ|ポスター/.test(t)) return { b: "x", w: "outro-produto" };
+        // "ジャンプフェスタ2001限定", "JF2001限定", "状態A 2001 ジャンプフェスタ S-J2"
+        // (Yahoo, 11/2026): o ano do evento, antes ou depois do nome.
+        const semEvento = t.replace(/(?:20\d\d\s*)?(?:ジャンプ\s*フェスタ|JUMP\s*FESTA|(?<![A-Z])JF)\s*(?:20\d\d)?/g, " ");
+        const anos = [...semEvento.matchAll(/(?<![0-9])(19[89]\d|20[0-2]\d)(?![0-9円]|年代)/g)].map((m) => +m[1]);
+        if (anos.some((a) => a !== c.ano && a !== 1999)) return { b: "x", w: "ano-diferente" };
+        if (/復刻|REPRINT|再販|リメイク|REMAKE/.test(t)) return { b: "x", w: "reedicao" };
+        if (/PROXY|FAKE|REPLICA|オリカ|レプリカ|CUSTOM|複製|偽物/.test(t)) return { b: "x", w: "replica" };
+        const g = t.match(/(PSA|BGS|CGC|SGC|TAG|ARS|AGS|PCG|BECKETT)\s*(?:鑑定)?\s*-?\s*(10|[1-9](?:\.5)?)(?![0-9])/);
+        if (g) return { b: "g", g: (g[1] === "BECKETT" ? "BGS" : g[1]) + g[2] };
+        if (/PSA|BGS|CGC|SGC|ARS|PCG|鑑定|GRADED|SLAB/.test(t)) return { b: "x", w: "graduada-sem-nota" };
+        if (/ジャンク|傷あり|キズあり|傷有|キズ有|傷イタミ|傷み|傷多|訳あり|訳アリ|難あり|難有|ダメージ|打痕|劣化|DAMAGED|\bPOOR\b|HEAVILY|CREASE|折れ(?!.{0,6}なし)/.test(t)) return { b: "x", w: "danificada" };
+        if (comPelicula.has(alvo) && !/未剥|未はがし|未ハガシ|UNPEELED/.test(t)) return { b: "x", w: "pelicula-ambigua" };
+        if (/ERROR|ERRATA|MISPRINT|エラー|誤植|ミスプリ/.test(t)) return { b: "e" };
+        return { b: "r" };
+      };
+    },
+  };
 })(typeof globalThis !== "undefined" ? globalThis : this);

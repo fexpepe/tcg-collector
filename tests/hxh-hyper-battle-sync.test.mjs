@@ -44,3 +44,14 @@ test("promos: as 23 que a Hunterpedia conta (6 do Game Boy + 17 da Jump Festa)",
   assert.equal(promos.length, 23);
   assert.ok(promos.every((c) => c.rarity === "Promo"));
 });
+
+// Preço por vendas reais (2026-12-09): o sync aplica o precos-vendas.json e
+// roda também no build rápido (--no-fetch), senão coleta nova só ia ao ar no
+// cron.
+test("preço de vendas: o sync aplica a tabela e o deploy roda nos dois modos", () => {
+  const sync = readFileSync(new URL("../scripts/sync-hxh-hyper-battle.mjs", import.meta.url), "utf8");
+  assert.match(sync, /aplicaPrecosVendas\(pricing, await lePrecosVendas\(\)/);
+  const deploy = readFileSync(new URL("../.github/workflows/deploy.yml", import.meta.url), "utf8").replace(/\r\n/g, "\n");
+  assert.match(deploy, /if: env\.RODA_SYNC == 'true'\n\s+run: node scripts\/sync-hxh-hyper-battle\.mjs \|\|/);
+  assert.match(deploy, /if: env\.RODA_SYNC != 'true'\n\s+run: node scripts\/sync-hxh-hyper-battle\.mjs --no-fetch \|\|/);
+});

@@ -215,6 +215,44 @@ resto da extensão segue igual. Lista sem perfil é o Hyper Battle de sempre.
   Os testes estão em `tests/precos-vendas-perfil-gcd.test.mjs`. O preço é
   aplicado pelo `sync-gundam-carddass.mjs`, que roda também no build rápido.
 
+- **`hxh`** — HUNTER×HUNTER カードダスハイパーバトル da Bandai, 1999–2001 (jogo
+  `hxh`, as 6 partes, a Jump Festa e o Game Boy; 2026-12-09, tudo de uma vez):
+  ```bash
+  node scripts/precos-vendas/lista.mjs hxh hxh-hb- --todos-menos x --nome hxh-hb > lista.json
+  node scripts/precos-vendas.mjs data/vintage/precos-vendas/hxh-hb-2026-12-09 --prefixo hxh-hb-
+  ```
+  O número é o do Hyper Battle do One Piece (mesma máquina): letra + dígitos,
+  corrido entre as partes (C01–C189, S01–S41, N01–N24, E01–E10, H01) e as
+  promos com hífen (C-J/S-J da Jump Festa, C-K/S-K do Game Boy). O número já
+  diz a parte; o que separa do One Piece é o **HUNTER**/ハンター do título ou um
+  personagem que só o HxH tem (キルア, クラピカ, ヒソカ…). Marca de outra
+  カードダス do HxH no título (ミラクルバトル, マスターズ, ユニオンアリーナ) tira a
+  venda, mesmo com número do Hyper Battle.
+
+  As regras decididas na medição (09/12):
+  - **Ano:** toda carta tem o © 1999 do anime em cima e o BANDAI da parte
+    embaixo. Entra título sem ano, com o da parte ou com 1999; outro ano sai.
+    O ano da Jump Festa ("ジャンプフェスタ2001", "JF2001") é o do evento e não
+    conta.
+  - **Película:** a N07, a N08 e a N17 têm uma película que, descolada,
+    mostra a N07-2 (etc.). "-2" no título vai pra carta -2; o número sem "-2"
+    só vale com 未剥がし/UNPEELED. Número sozinho, ou as duas peças juntas, sai
+    como `pelicula-ambigua`.
+  - **Game Boy:** o Yahoo vende as 6 promos de ハンターの系譜 sem número; o
+    título com ゲームボーイ/系譜 e o personagem vale a carta, se o personagem
+    tem uma só das 6 (hoje os 6 são diferentes). A fita e o brinde do jogo de
+    Game Boy Advance não contam.
+
+  A coleta é por **termo**, não por carta (a busca "キルア C11" no Mercari não
+  trouxe nada que o termo não trazia): o Yahoo varre `ハイパーバトル ハンター`
+  (~5 páginas em 180 dias) e `HUNTER×HUNTER カードダス` (~8), e o Mercari os
+  dois termos até um ano, juntos pelo id. O `HUNTER×HUNTER カードダス` traz a
+  Masters e a Miracle Battle junto, mas também a avulsa que não escreve
+  ハイパーバトル ("HUNTER×HUNTER カードダス クロロ C146"). A primeira coleta saiu
+  **só com o Japão**: o 130point abriu com o aviso de termos. Os testes estão
+  em `tests/precos-vendas-perfil-hxh.test.mjs`. O preço é aplicado pelo
+  `sync-hxh-hyper-battle.mjs`, que roda também no build rápido.
+
 ## Opções
 
 - **Ao fim, refazer as cartas com 0 venda sem confirmação da loja:** depois da

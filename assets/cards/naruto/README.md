@@ -412,6 +412,143 @@ O que foi feito:
   o sync gera. A procedência está em `data/vintage/imagens-lojas.json`
   (lista `naruto-card-game-vol-3`).
 
+### 巻ノ四: Suruga-ya primeiro, Mercari no resto (2026-12-09)
+
+Quarto volume do mesmo pedido (`nrt-s04`, 57 cartas). Foi o primeiro com a
+regra nova do Fernando: **o Suruga-ya antes do Mercari** ("normalmente o
+que tem lá a qualidade ja é o suficiente"). A loja só abre no Chrome dele,
+por causa da verificação do Cloudflare.
+
+**Como reconhecer a impressão de 2003.** Aqui a regra é outra que a dos
+Vols. 1 a 3. O 巻ノ四 original (agosto de 2003) já sai com a moldura clara,
+o "BANDAI 2003 MADE IN JAPAN" do lado esquerdo, a cobra e os selos (印).
+As reimpressões mudam assim:
+
+- **2004**: mantêm a cobra e os selos, mas o rodapé diz 2004.
+- **2005**: perdem a cobra e os selos. O 作-82 diz até "MADE IN CHINA".
+
+Quem decide é o ano no rodapé.
+
+**O que estava no ar.** Eram 43 cartas a trocar:
+
+- **33 com a miniatura da TV Tokyo** (80×117).
+- **10 com scan do tcg-db de reimpressão** (2004 ou 2005).
+- **14 scans do tcg-db já eram de 2003** e ficaram como estavam: 作-67, 72,
+  75, 81; 術-67, 75, 77, 81, 82; 忍-73, 74, 76, 77, 82.
+
+O que foi feito:
+
+- **Suruga-ya: 19 cartas.** Usei a busca de compra (`/kaitori/search_buy`),
+  que traz o volume no título.
+  - A foto vem da CDN, rente à carta, com 347–351 px de largura. O
+    irai-6 veio com 699 e sai com 640.
+  - Recorte na receita do 術-211: 63:88 na largura da foto, sem ampliar.
+  - A loja marca a reimpressão no título com `(背景違い)` ou `(20xx年度版)`,
+    mas não sempre. Oito fotos (依-7, 作-76, 79, 82, 84; 術-72, 74, 78)
+    tinham título limpo e rodapé de 2004 ou 2005, e ficaram de fora.
+  - `(パック版)` e `(自販機版)` têm a mesma arte, mas a de máquina pode ter
+    raridade menor. O 術-84 é R no pacote e N na máquina; valeu a
+    raridade do catálogo (N, a de máquina).
+  - O 作-70 (`GL398674`) a loja arquiva no 巻ノ参, com data de 2003/05/22.
+    O número é da faixa do 巻ノ四 e o rodapé diz 2003, então entrou.
+- **Mercari: 21 cartas.** Usei a busca do 巻ノ弐 (seção acima): duas
+  consultas por carta, uma com 初期 e outra com o número e 2003. Li o
+  rodapé de 134 candidatas.
+  - Cantos à mão em duas:
+    - 術-68: o detector pegou o tapete preto em volta.
+    - 忍-68: o detector pegou a mesa de fibra de carbono no topo. A foto
+      tem curva de lente, e a borda direita sai uns 6 px mais fina no meio.
+  - **Tamanho**: 17 saem com 640 px. As outras 4 ficam menores, porque a
+    foto é menor (忍-68 503, 忍-69 636, 忍-71 486, 忍-72 584).
+  - Os rookies holográficos (忍-67 a 72) têm brilho em quase toda foto. Ficou
+    a de menos reflexo.
+- **Ficaram como estavam, sem foto de 2003 nas duas lojas:**
+  - 依-7: scan de 2004.
+  - 作-76: scan de reimpressão.
+  - 術-78: miniatura da TV Tokyo. A foto do Suruga-ya é reimpressão, e o
+    Mercari não tinha a carta.
+- **Troca**: nenhuma das 40 tinha arquivo curado, então todas entram como
+  `<id>.webp`. O `cards.js` vai só com o campo `image` das 40, igual ao que o
+  sync gera. A procedência está em `data/vintage/imagens-lojas.json` (lista
+  `naruto-card-game-vol-4`; loja `suruga-ya` com a página do produto, ou
+  `mercari` com o anúncio).
+
+### 巻ノ五: o gato, os selos e as cópias de deck (2026-12-10)
+
+Quinto volume do mesmo pedido (`nrt-s05`, 78 cartas, lançado em 23/10/2003).
+Mesma ordem do 巻ノ四: o Suruga-ya primeiro, pelo Chrome do Fernando, e o
+Mercari só no que faltou.
+
+**Como reconhecer a impressão original.** O 巻ノ五 de booster tem o rodapé
+"BANDAI 2003 MADE IN JAPAN", a marca do volume (a cara de gato preto) e os
+selos (印). No 作 e no 術 os selos ficam à direita do rodapé; no 忍, na linha
+do número. Quem decide é o ano, mas o ano sozinho não basta, por causa das
+cópias que saíram nos decks:
+
+- **Deck do próprio volume** (巻ノ五 雷鳴の書 / 風雲の書): gato e 2003, mas
+  **sem selos**. A loja vende como a mesma carta. O 作-100 do Suruga-ya
+  (`GL636944`) é essa cópia; a miniatura da TV Tokyo tem selos, então ele
+  saiu do Suruga-ya e entrou pelo Mercari.
+- **Decks de volumes depois**: mantêm o ano de 2003, mas trocam a marca pela
+  do volume do deck. O redemoinho é do 巻ノ十 (烈火の書 / 迅雷の書), a folha é
+  do 巻ノ八 e o 人 é do 巻ノ十二 (já com 2005). A fonte é
+  `data/vintage/naruto-bandai-oficial.json` (páginas `st_*`, `bst_*`, `ex_*`).
+- **Exclusivas de deck**: 作-106, 作-107 e 忍-109, 110 e 111 não têm selos em
+  cópia nenhuma, nem miniatura da TV Tokyo. Nelas, sem selos é o normal. Os
+  arquivos curados de 作-106 e 忍-109 a 111 (2003, gato) ficaram.
+
+**O que estava no ar.** Eram 61 cartas a trocar:
+
+- **50 com a miniatura da TV Tokyo**, e o 作-107 sem imagem.
+- **8 com scan de reimpressão**: 依-8 e 11, 術-92, 忍-92, 93 e 113 do tcg-db,
+  e os arquivos curados de 忍-112 e 114.
+- **2 com scan do tcg-db da cópia do deck do 巻ノ十** (redemoinho): 忍-88 e 94.
+- **17 ficaram como estavam**: 13 scans do tcg-db já de 2003 com gato (依-9,
+  10; 作-93, 102, 105; 術-90, 93, 94, 100, 102, 105; 忍-91, 107) e os quatro
+  curados das exclusivas de deck acima.
+
+O que foi feito:
+
+- **Suruga-ya: 24 cartas**, com 347–353 px de largura (a foto da CDN). O
+  忍-94 é a exceção: a foto tem 693 px e sai com 640.
+  - Ficaram de fora as fotos de reimpressão (rodapé de 2004 ou 2005) e as
+    de cópia de deck: o 作-100 (gato, sem selos) e o 忍-92 (`GL636917`,
+    redemoinho).
+  - O 忍-94 tem duas fichas na loja. Ficou a `GN751193`, de 2003 com gato e
+    selos.
+  - O 作-104 entrou pelo Mercari. A foto do Suruga-ya (`GL636946`) também é
+    de 2003, mas a loja lista a carta como N.
+- **Mercari: 34 cartas.** Duas consultas por carta (com 初期, e com o número
+  e 2003), e uma rodada extra para o 作-100 e o 作-106. Li o rodapé de 177
+  candidatas.
+  - O 作-106 só aparece sem selos, nas três cópias de 2003 que achei. Isso
+    confirmou que ele é exclusivo de deck, e o curado ficou.
+  - Cantos à mão em oito, e em seis pela saturação da borda. Várias fotos
+    são em tapete de feltro preto, que o detector pega junto com a carta. A
+    borda colorida da carta (azul, verde ou vermelha) se separa bem do feltro
+    cinza pela saturação, e não pelo brilho, porque o feltro tem fiapos
+    claros.
+  - O 忍-89 só tinha foto de 2003 dentro de um toploader. Os cantos são os
+    da carta lá dentro, não os do plástico.
+  - O 忍-87 da primeira escolha estava empenado, e a base não saía reta.
+    Ficou outra cópia de 2003 (`m28366902755`).
+  - **Tamanho**: 24 saem com 640 px. As outras dez ficam menores, porque a
+    foto é menor (作-104 628, 術-92 635, 忍-85 541, 忍-93 588, 忍-95 589,
+    忍-96 620, 忍-97 613, 忍-99 598, 忍-103 585, 忍-113 632).
+- **Ficaram como estavam, sem cópia de 2003 nas duas lojas:**
+  - 術-86: o Suruga-ya só tinha a de 2004, e o Mercari não tinha a carta.
+  - 忍-90: no Mercari, uma cópia sem marca (reimpressão) e outra lacrada no
+    pacote, sem rodapé à vista.
+  - 忍-104: só cópias de 2004 e 2005.
+- **Raridade**: o ponto do rodapé confirma o catálogo em dois casos em que a
+  loja diz outra coisa. O 作-104 é R, e o Suruga-ya lista N. O 忍-92 é R, e a
+  N do Suruga-ya é a cópia do deck do redemoinho.
+- **Troca**: 忍-112 e 忍-114 tinham arquivo curado (de reimpressão) e entram
+  como `<id>-v2.webp`, para não pegar o cache antigo. As outras 56 entram
+  como `<id>.webp`. O `cards.js` vai só com o campo `image` das 58, igual ao
+  que o sync gera. A procedência está em `data/vintage/imagens-lojas.json`
+  (lista `naruto-card-game-vol-5`).
+
 ### 巻ノ十四 inteiro pelo Mercari (2026-12-09)
 
 Pedido do Fernando: completar o 巻ノ十四 豪華絢爛！忍大結集編 (`nrt-s14`, 57
