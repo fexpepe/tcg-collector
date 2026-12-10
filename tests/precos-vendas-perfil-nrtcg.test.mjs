@@ -140,6 +140,55 @@ test("nrtcg: casos do Mercari de 2026-12-08", () => {
   assert.deepEqual(cl("M*o様 NARUTO ナルトカードゲーム 遠眼鏡の術 術-8 2002年 初期", "J-008"), { b: "r" });
 });
 
+// O 巻ノ弐 (nrt-s02, Vol. 2, fev/2003) com a lista de verdade: o ano do
+// volume é 2003 ("BANDAI 2003" nos scans) e os números continuam os do
+// 巻ノ壱 (作-23, 術-25, 忍-25). Títulos do Yahoo medidos em 2026-12-09.
+const saida2 = execFileSync(process.execPath, [join(raiz, "scripts/precos-vendas/lista.mjs"), "naruto", "nrt-", "nrt-s02"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+const lista2 = N.leLista(saida2);
+const col2 = N.criaColeta(lista2.cartas, lista2.perfil);
+const cl2 = (titulo, k) => js(col2.classifica(titulo, col2.cards.find((c) => c.k === k)));
+
+test("lista do Naruto Vol. 2: 57 cartas de 2003, numeração seguindo o Vol. 1", () => {
+  assert.equal(lista2.perfil, "nrtcg");
+  assert.equal(lista2.cartas.length, 57);
+  assert.deepEqual(js(lista2.cartas.find((c) => c[0] === "nin-43")), ["nin-43", "忍-43", "Haku", "白", "s02", 2003]);
+  const porCategoria = {};
+  for (const c of lista2.cartas) porCategoria[c[1][0]] = (porCategoria[c[1][0]] || 0) + 1;
+  assert.deepEqual(porCategoria, { 作: 20, 術: 18, 忍: 19 });
+});
+
+test("nrtcg Vol. 2: 2003 ou sem ano vale; 2004 e 2005 são reimpressão", () => {
+  assert.deepEqual(cl2("NARUTO ナルト カードゲーム 白 忍-43 BANDAI 2003 キラ", "nin-43"), { b: "r" });
+  assert.deepEqual(cl2("NARUTO ナルト カードゲーム 忍-43 白 BANDAI 2003年", "nin-43"), { b: "r" });
+  assert.deepEqual(cl2("NARUTO カードゲーム 白 忍-43 ウルトラレア 初期", "nin-43"), { b: "r" });
+  assert.deepEqual(cl2("★NARUTO ナルトカードゲーム★雷切★術-30 URウルトラレア★はたけカカシ★", "jutsu-30"), { b: "r" });
+  // O nome do 忍-33 (日向ネジ) é o mesmo do 忍-42: não é número trocado.
+  assert.deepEqual(cl2("NARUTO ナルト カードゲーム 日向ネジ 忍-42 BANDAI 2003", "N-042"), { b: "r" });
+  // A loja que escreve a raridade em pontos: o 作-25 é R.
+  assert.deepEqual(cl2("【ナルト】カードゲーム/ヒーロー登場！(・レア)作-25", "S-025"), { b: "r" });
+  // A tiragem de 2004 e a de 2005 das mesmas cartas.
+  assert.deepEqual(cl2("【ウルトラレア NARUTO ナルト カードゲーム 】雷切 術-30 はたけカカシ BANDAI 2004", "jutsu-30"), { b: "x", w: "ano-diferente" });
+  assert.deepEqual(cl2("NARUTO CARDGAME ナルト カードゲーム 2004年 作-31 薬草摘み ・・ BANDAI バンダイ トレカ", "saku-31"), { b: "x", w: "ano-diferente" });
+  assert.deepEqual(cl2("NARUTO ナルト カードゲーム 魔鏡氷晶 術-36 BANDAI 2005", "jutsu-36"), { b: "x", w: "ano-diferente" });
+});
+
+test("nrtcg Vol. 2: casos do Yahoo de 2026-12-09", () => {
+  // Três dígitos com zero é o 疾風伝 (2007), não o 術-41/忍-42 do 巻ノ弐.
+  assert.deepEqual(cl2("NARUTO ナルト カードゲーム 象転の術 術-041 BANDAI 2007", "jutsu-41"), { b: "x", w: "outro-set" });
+  assert.deepEqual(cl2("『極美品』NARUTO ナルト カードゲーム 我愛羅 忍-042 BANDAI 2007", "N-042"), { b: "x", w: "outro-set" });
+  // Verso gasto.
+  assert.deepEqual(cl2("NARUTO ナルトカードゲーム ロック・リー 忍-41 BANDAI 2003 裏面劣化品", "N-041"), { b: "x", w: "danificada" });
+  // Outro desenho que o catálogo não tem (a loja do Mercari escreve sem o
+  // NARUTO; aqui com ele, que é quando o perfil precisa tirar).
+  assert.deepEqual(cl2("NARUTO カードゲーム 術-29 風魔手裏剣・影風車(背景違い)", "jutsu-29"), { b: "x", w: "reedicao" });
+  // A promo PR作-24 é outra carta; o 影分身の術 do 食玩 é promo lacrada.
+  assert.deepEqual(cl2("プロモカード PR作-24 精鋭結集 NARUTO ナルト CARD GAME カードゲーム プロモ カード トレカ カードダス CARDDASS ジャンプフェスタ2006", "saku-24"), { b: "x", w: "sem-numero" });
+  assert.deepEqual(cl2("【未開封】旧NARUTO ナルト カードゲーム 影分身の術 術-25 食玩 プロモ 2006年 ナルト忍形集 木ノ葉の絆すぺしゃる 当時物 希少", "J-025"), { b: "x", w: "outro-produto" });
+  // Os três do time 7 juntos, com e sem a categoria no 2º e 3º número.
+  assert.deepEqual(cl2("NARUTO ナルト カードゲーム うずまきナルト うちはサスケ 春野サクラ 3枚セット 忍-25 忍-26 忍-27", "nin-25"), { b: "x", w: "varios-numeros" });
+  assert.deepEqual(cl2("NARUTO ナルト カードゲーム うずまきナルト うちはサスケ 春野サクラ 3枚セット 忍-25 26 27", "nin-25"), { b: "x", w: "lote" });
+});
+
 test("nrtcg: busca de cada loja", () => {
   const P = N.perfil("nrtcg");
   // Mercari: nome + número (só o número casa o jogo inteiro).
@@ -155,4 +204,119 @@ test("nrtcg: da exportação ao id do catálogo", () => {
   const txt = col.exporta(db, Date.parse("2026-12-08"));
   assert.match(txt, /^S-013_2\|/);
   assert.deepEqual(Object.keys(lerExportacao(txt)), ["S-013_2"]);
+});
+
+// Reimpressão à venda (decisão do Fernando, 2026-12-10): carta com 3 ou mais
+// vendas de reimpressão em 365 dias, somando as lojas, só aceita título sem
+// ano com 初期/当時/パック版/初版 (ou com o ano do volume). Títulos e datas de
+// verdade: o 忍-43 do Mercari de 2026-12-09 (coleta do 巻ノ弐) e o resto da
+// varredura do jogo inteiro de 2026-12-10.
+const REIMP = N.criaColeta([
+  ["nin-43", "忍-43", "Haku", "白", "s02", 2003],
+  ["nin-58", "忍-58", "Gaara of the Desert", "砂漠の我愛羅", "s03", 2003],
+  ["nin-83", "忍-83", "Anko Mitarashi", "みたらしアンコ", "s04", 2003],
+  ["nin-86", "忍-86", "Sasuke Uchiha", "うちはサスケ", "s05", 2003],
+], "nrtcg");
+const AGORA = Date.parse("2026-12-10T23:59:00+09:00");
+const em = (d, iene, t, id) => [Date.parse(d + "T12:00:00+09:00"), Math.round((iene / N.JPY) * 100) / 100, t, id];
+const ha = (dias, usd, t, id) => [Date.parse("2026-12-09T23:59:00+09:00") - dias * 864e5, usd, t, id];
+const LOJAS = {
+  yahoo: {
+    "nin-43": { q: "x", ok: 1, rows: [
+      ha(106, 49.89, "NARUTO カードゲーム BANDAI 忍-43 白 初期", "z665276706"),
+      ha(65, 74.84, "NARUTO ナルト カードゲーム 忍-43 白 BANDAI 2003年", "z686482648"),
+      ha(127, 71.72, "NARUTO ナルト カードゲーム 忍-43 白 ", "z655479106"),
+    ] },
+    "nin-58": { q: "x", ok: 1, rows: [
+      em("2026-07-12", 1500, "NARUTO ナルトカードゲーム 砂漠の我愛羅 忍-58 BANDAI 2004", "z639388638"),
+      em("2026-08-02", 9700, "ナルト カードゲーム 砂瀑の我愛羅 忍-58 BANDAI 2004 NARUTO 我愛羅", "z653939796"),
+      em("2026-08-07", 8316, "【y2906】 ナルト NARUTO カードゲーム 砂瀑の我愛羅 忍-58 ウルトラレア", "s1239538799"),
+      em("2026-08-02", 6400, "NARUTO ナルト カードゲーム 砂瀑の我愛羅 忍-58 BANDAI 2003 ウルトラレア", "z655023742"),
+    ] },
+    "nin-83": { q: "x", ok: 1, rows: [
+      em("2026-07-28", 1000, "【希少】【美品】NARUTO ナルト カードゲーム みたらしアンコ 忍-83 BANDAI 2005", "z643057706"),
+      em("2026-10-16", 900, "NARUTO ナルト カードゲーム みたらしアンコ 忍-83 BANDAI 2005", "z704364756"),
+      em("2026-10-05", 1000, "NARUTO ナルト カードゲーム みたらしアンコ 忍-83 BANDAI 2005", "z683936194"),
+      em("2026-11-29", 870, "NARUTO-ナルト- カードゲーム みたらしアンコ 忍-83 ウルトラレア", "s1253884238"),
+      em("2026-11-04", 1200, "NARUTO ナルト カードゲーム みたらしアンコ 忍-83 BANDAI 2003", "z693388428"),
+    ] },
+    "nin-86": { q: "x", ok: 1, rows: [
+      em("2026-09-06", 3000, "NARUTO ナルト カードゲーム うちはサスケ 忍-86 BANDAI 2004", "s1243051574"),
+      em("2026-10-31", 6500, "NARUTO CARDGAME ナルト カードゲーム 2004年 忍-86 うちはサスケ ・・・ BANDAI バンダイ トレカ", "m1250093602"),
+      em("2026-10-11", 4700, "NARUTO うちはサスケ ナルト カードゲーム 忍-86 BANDAI ナルトカード", "z702438320"),
+      em("2026-08-19", 6500, "NARUTO ナルト カードゲーム 忍-86 うちはサスケ UR BANDAI 2003", "z663810560"),
+    ] },
+  },
+  mercari: {
+    "nin-43": { q: "x", ok: 1, rows: [
+      ha(139, 9.35, "バ*ル様 NARUTOカードゲーム 白 忍-43 ホロ仕様 2004年 ウルトラ", "m35298127032"),
+      ha(119, 15.59, "NARUTOカードゲーム 忍-43 白、復刻版ウルトラレア", "m75239091933"),
+      ha(159, 3.74, "え*り様 NARUTO ナルト カードゲーム ウルトラレア、復刻版白 忍-43", "m13334556474"),
+      ha(162, 14.34, "1*読様 NARUTO カード忍-43、ウルトラレア、復刻版白", "m27101619860"),
+      ha(14, 31.18, "NARUTO カードゲーム 白 忍-43", "m31680913933"),
+      ha(44, 9.35, "t*a様 NARUTO カード 忍-43 白 希少 美品 『当時物』", "m13148914965"),
+      ha(125, 207.88, "【絶版】白（ハク）忍-43 パック版UR NARUTOカードゲーム", "m57958589167"),
+    ] },
+    "nin-58": { q: "x", ok: 1, rows: [
+      em("2026-10-08", 12800, "NARUTO カードゲーム 砂漠の我愛羅 忍-58 UR 2004年", "m75235474448"),
+      em("2026-11-01", 5000, "ウルトラレア UR NARUTO 砂瀑の我愛羅 忍-58 2003年", "m95455593002"),
+    ] },
+    "nin-83": { q: "x", ok: 1, rows: [
+      em("2026-10-19", 1480, "NARUTO ナルトカードゲーム みたらしアンコ 忍-83 UR ホロ 初期", "m30107936865"),
+    ] },
+    "nin-86": { q: "x", ok: 1, rows: [
+      em("2026-10-11", 12222, "【極美品】 NARUTO カードゲーム うちはサスケ 忍-86 初期", "m44936101394"),
+    ] },
+  },
+};
+const somaReimp = (dbs) => {
+  const r = {};
+  for (const db of Object.values(dbs)) for (const [k, n] of Object.entries(REIMP.reimpressoes(db, AGORA))) r[k] = (r[k] || 0) + n;
+  return r;
+};
+const ficam = (loja, k, reimp, dbs = LOJAS) => js(REIMP.analisa(k, dbs[loja], AGORA, reimp).k.map((v) => v[4]).sort());
+
+test("nrtcg reimpressão: o que conta como venda de reimpressão", () => {
+  // Outro ano no título conta; "復刻版" sem ano também (o Mercari não escreve
+  // o ano da reimpressão). A tiragem do volume (2003) não conta.
+  assert.deepEqual(js(REIMP.reimpressoes(LOJAS.yahoo, AGORA)), { "nin-58": 2, "nin-83": 3, "nin-86": 2 });
+  assert.deepEqual(js(REIMP.reimpressoes(LOJAS.mercari, AGORA)), { "nin-43": 4, "nin-58": 1 });
+  // Venda de mais de um ano não conta.
+  const velho = { "nin-83": { ...LOJAS.yahoo["nin-83"], rows: LOJAS.yahoo["nin-83"].rows.map((r) => (r[3] === "z643057706" ? [Date.parse("2025-11-30T12:00:00+09:00"), ...r.slice(1)] : r)) } };
+  assert.deepEqual(js(REIMP.reimpressoes(velho, AGORA)), { "nin-83": 2 });
+  // Marca de época: 初期, 当時, パック版, 初版 ou o ano do volume.
+  const c43 = REIMP.cards.find((c) => c.k === "nin-43");
+  assert.equal(REIMP.temMarca("NARUTO カードゲーム 白 忍-43", c43), false);
+  for (const t of ["NARUTO カードゲーム BANDAI 忍-43 白 初期", "t*a様 NARUTO カード 忍-43 白 希少 美品 『当時物』", "【絶版】白（ハク）忍-43 パック版UR NARUTOカードゲーム", "NARUTO ナルト カードゲーム 忍-43 白 BANDAI 2003年"]) assert.equal(REIMP.temMarca(t, c43), true, t);
+});
+
+test("nrtcg reimpressão: com 3 ou mais, o título sem ano precisa de marca", () => {
+  const reimp = somaReimp(LOJAS);
+  assert.deepEqual(reimp, { "nin-43": 4, "nin-58": 3, "nin-83": 3, "nin-86": 2 });
+  // 忍-43 (1 de 2004 + 3 復刻版): "NARUTO カードゲーム 白 忍-43" sai nas duas
+  // lojas; 初期, 当時物, パック版 e "2003年" ficam.
+  assert.deepEqual(ficam("mercari", "nin-43", reimp), ["m13148914965", "m57958589167"]);
+  assert.deepEqual(ficam("yahoo", "nin-43", reimp), ["z665276706", "z686482648"]);
+  assert.deepEqual(js(REIMP.analisa("nin-43", LOJAS.mercari, AGORA, reimp).x), { "ano-diferente": 1, reedicao: 3, "sem-marca": 1 });
+  // 忍-83 (três de 2005 no Yahoo): exatamente no corte, também sai.
+  assert.deepEqual(ficam("yahoo", "nin-83", reimp), ["z693388428"]);
+  assert.deepEqual(ficam("mercari", "nin-83", reimp), ["m30107936865"]);
+  // 忍-86 (duas de 2004): abaixo do corte, o título sem ano continua valendo.
+  assert.deepEqual(ficam("yahoo", "nin-86", reimp), ["z663810560", "z702438320"]);
+  // Sem a soma, nada muda.
+  assert.deepEqual(ficam("yahoo", "nin-43", undefined), ["z655479106", "z665276706", "z686482648"]);
+});
+
+test("nrtcg reimpressão: a soma é das lojas juntas", () => {
+  // 忍-58: duas de 2004 no Yahoo e uma no Mercari. Sozinho, o Yahoo fica
+  // abaixo do corte e o "y2906" sem ano vale; com o Mercari, são 3 e ele sai.
+  const soYahoo = REIMP.exportaLojas({ yahoo: LOJAS.yahoo }, AGORA).yahoo;
+  const juntas = REIMP.exportaLojas(LOJAS, AGORA);
+  const linha = (txt, k) => txt.split("\n").find((l) => l.startsWith(k + "|"));
+  assert.equal(lerExportacao(linha(soYahoo, "nin-58"))["nin-58"].length, 2);
+  assert.equal(lerExportacao(linha(juntas.yahoo, "nin-58"))["nin-58"].length, 1);
+  assert.match(linha(juntas.yahoo, "nin-58"), /\|x=ano-diferente:2,sem-marca:1$/);
+  // É o mesmo que exportar cada loja com a soma.
+  assert.equal(juntas.yahoo, REIMP.exporta(LOJAS.yahoo, AGORA, somaReimp(LOJAS)));
+  assert.equal(juntas.mercari, REIMP.exporta(LOJAS.mercari, AGORA, somaReimp(LOJAS)));
 });
