@@ -126,9 +126,10 @@ $("arquivo").addEventListener("change", async () => {
 });
 
 // --- Exportar ---
-// Uma linha por carta, no formato que a CLI lê (nucleo.js → S.exporta). O
-// download é da extensão, não do site: o bloqueio de downloads automáticos
-// seguidos do Chrome não vale aqui.
+// Uma linha por carta, no formato que a CLI lê (nucleo.js → S.exporta). As
+// lojas saem juntas (S.exportaLojas): a reimpressão vendida numa conta na
+// outra. O download é da extensão, não do site: o bloqueio de downloads
+// automáticos seguidos do Chrome não vale aqui.
 $("exportar").addEventListener("click", async () => {
   const tudo = await ST.get(null);
   const lista = tudo.lista;
@@ -138,15 +139,19 @@ $("exportar").addEventListener("click", async () => {
   const col = N.criaColeta(lista.cartas, lista.perfil);
   const agora = Date.now();
   const feitos = [];
+  const dbs = {};
   for (const f of FONTES) {
     const db = {};
     for (const c of col.cards) {
       const e = tudo[N.chaveCarta(lista.id, f, c.k)];
       if (e) db[c.k] = e;
     }
-    const n = Object.keys(db).length;
-    if (!n) continue;
-    const texto = col.exporta(db, agora) + NL;
+    if (Object.keys(db).length) dbs[f] = db;
+  }
+  const textos = col.exportaLojas(dbs, agora);
+  for (const f of Object.keys(dbs)) {
+    const n = Object.keys(dbs[f]).length;
+    const texto = textos[f] + NL;
     try {
       await chrome.downloads.download({
         url: "data:text/plain;charset=utf-8," + encodeURIComponent(texto),

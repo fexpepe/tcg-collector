@@ -33,6 +33,7 @@ são os dele.
 | F5/F6 · SEO-051/061/062 métricas | **BLOQUEADO** | Sem GSC, Bing ou CrUX. O KEYWORD_MAP já tem as URLs-alvo. |
 | Dados dos pilotos | pendente (dado) | 4 sets abaixo do total impresso; 977 cartas do GCD sem nome legível; 139 cartas da NDC sem imagem (AUDIT, seção 7). Só com fonte, pelo docs/CATALOGO.md. |
 | Achado do QA do passo 2: aba "Sets - Sleevu" na cópia genérica | **feito, no ar** (PR #424) | Um jogo ainda não visitado abre pela reserva do service worker (o `sets.html` genérico, `reservaDaNavegacao`), e a aba ficava "Sets - Sleevu" até a próxima visita. O `app.js` agora dá o nome do jogo ou da linha a essa cópia (`title.gameSets`, no molde do título curto da borda). A reserva não mudou; o robô não tem service worker e não é afetado. |
+| GSC de 08/12: soft 404 do verso sem imagem | **feito** (2026-12-10) | A carta sem foto escrevia "Image Not Found" na página renderizada (62 vezes numa carta chinesa). O aviso passou pro `aria-label`, desenhado pelo CSS, e virou "No image". A leitura das outras linhas do relatório está no docs/SEO.md, "Relatório de Páginas (2026-12-08)". |
 
 ## Arquivos mexidos na PR #412 e por quê
 
