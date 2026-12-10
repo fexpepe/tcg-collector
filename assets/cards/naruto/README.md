@@ -1007,6 +1007,66 @@ largura da carta na foto.
   - As outras seis já tinham imagem boa e ficaram como estavam: 作-276,
     作-278, 術-281, 術-288 e 忍-327 em 640, e 忍-333 em 520.
 
+### 巻ノ十五: o galho, e três números com dois desenhos (2026-12-10)
+
+Décimo quinto volume do mesmo pedido (`nrt-s15`, 64 cartas, março de
+2006). O Suruga-ya veio primeiro, pelo Chrome do Fernando, e o Mercari só no
+que faltou.
+
+**Como reconhecer a impressão original.** O rodapé diz "BANDAI 2006 MADE IN
+JAPAN" e a marca do volume é um galho. Do starter 暗躍の書, que saiu junto,
+entram as cartas com número deste volume (作-303 e 忍-366), de mesma marca e
+mesmo ano. As de número antigo do starter são reimpressões e não são destes
+volumes. Ficam de fora:
+
+- **Cartas de outros números** que vêm na busca pelo nome: um ロック・リー de
+  2004, com a folha, e um 作-61 de 2005.
+- **Cartões de outros produtos**: um Data Carddass (NX-223) e um cartão
+  "NARUTO MYTHOS TCG".
+
+**O que estava no ar.** Eram 39 cartas sem imagem nenhuma. Ficaram como
+estavam 25 que já eram da impressão original:
+
+- 3 scans do tcg-db: 作-294; 術-313; 忍-362.
+- 22 imagens daqui: 作-295, 296, 297, 298, 300, 301, 302, 304; 術-309, 314,
+  315, 317, 322, 323; 忍-344, 347, 354, 355, 363, 364, 365, 367.
+
+O que foi feito:
+
+- **Suruga-ya: 10 cartas**, todas com 640 px: 依-38; 作-291, 303; 術-305;
+  忍-345, 348, 356, 358, 360, 366. O 作-288 da loja (`GU839407`) está sem
+  foto.
+- **Mercari: 21 cartas** (依-39; 作-286, 287, 288, 289, 290, 292, 299;
+  術-306, 311, 312, 316, 319, 320; 忍-346, 349, 350, 351, 352, 353, 361).
+  - Quase todas saem com 640 px. O 作-289 sai com 636, o 忍-353 com 603 e o
+    忍-346 com 491: a carta ocupa pouco da foto. O 作-290 sai com 354, de uma
+    foto de loja do Mercari Shops, a única com o número.
+  - **Cantos à mão no 忍-346.** O detector pegou a carta torta. Medi as
+    bordas a 1/4 e 3/4 de cada lado, e os cantos são o encontro das retas.
+- **Três números têm dois desenhos**, como as R/SR do 巻ノ十三 e do
+  巻ノ十四. O catálogo tem uma carta só para cada um, então entrou um
+  desenho, pela regra do 巻ノ十四: o "A" da loja de scans do Mercari Shops
+  ou, sem ele, a foto mais nítida.
+  - **作-299 懸賞金の手配書**: o "A" da loja (`2JT6v6rPw4HwyUP5Sg2NAG`) é o
+    do homem de quimono com o cartaz na mão, e foi esse que entrou
+    (`m18324902393`). O "B" tem o cartaz "百万両" e um ninja de bandana na
+    frente (`m53733604374`).
+  - **作-286 お弁当**: entrou o do cão mordendo (`m49251200263`). O outro é
+    a mão segurando um bolinho com um rosto desenhado (`m42231929849`,
+    `m70612402492`). Um anúncio vende os dois como "ＶＥＲ違い".
+  - **作-288 伝説の発端**: entrou o que tem o de pele escura no alto, à
+    esquerda (`m50187624775`). No outro ele está no alto, ao centro, com os
+    outros três abaixo (`m85141501524`, `m51747455843`).
+  - Os segundos desenhos podem virar cartas `-alt`, como no 巻ノ十四.
+- **Oito comuns continuam sem imagem**: 作-293; 術-307, 308, 310, 318, 321;
+  忍-357, 359. Ninguém vende avulsas: a busca pelo nome e pelo número só traz
+  lotes e outras coisas. A loja do Suruga-ya também não tem.
+- **Troca**: nenhuma das 31 tinha arquivo curado, então todas entram como
+  `<id>.webp`. A procedência está em `data/vintage/imagens-lojas.json`
+  (lista `naruto-card-game-vol-15`).
+
+O `cards.js` vai só com o campo `image` das 31, igual ao que o sync gera.
+
 ### 任務完遂証明書 de 2006 (2026-12-02)
 
 `nrt-TR-2006-S` a `-D`: as imagens oficiais da página do 任務完遂ポイントシステム
