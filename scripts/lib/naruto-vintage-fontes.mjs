@@ -152,7 +152,8 @@ export function indiceDeCuradas(nomes) {
 //
 // `mesmoSet: true` é o segundo desenho que saiu NO MESMO produto da original,
 // não numa reimpressão. É o caso das R/SR do 巻ノ十四 (2026-12-09): o booster
-// traz as duas artes com o mesmo número, as duas com BANDAI 2005. Essa carta
+// traz as duas artes com o mesmo número, as duas com BANDAI 2005. O 十五 e o
+// 十七 repetem isso, e no 十六 as SR saem em 赤箔 e 青箔 (2026-12-10). Essa carta
 // fica no set da original. As outras vão pro set do produto em que o desenho
 // novo saiu (`set`, um setId dos PRODUTOS do sync, 2026-12-09); sem `set`, pro
 // set de extras.

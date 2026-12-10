@@ -201,7 +201,7 @@ test("catálogo: erros da TV Tokyo corrigidos sem trocar a carta por trás do id
 
 test("catálogo: volume com a faixa inteira bate com o total oficial", () => {
   // O total oficial conta NÚMEROS: o segundo desenho de mesmo número que fica no
-  // volume (as R/SR do 巻ノ十三 e do 巻ノ十四, `mesmoSet`) não entra na conta.
+  // volume (as R/SR do 巻ノ十三 ao 十七, `mesmoSet`) não entra na conta.
   // O vol. 10 era a exceção (75 na faixa, total 80) até 09/12/2026: os 忍-230～
   // 233 são do 忍兵法札絵巻 弐, e o volume tem 71 (57 + 14 dos starters).
   const porSet = new Map();
@@ -353,8 +353,8 @@ test("catálogo: imagem curada aponta pra arquivo que existe, e é a versão mai
 });
 
 test("catálogo: cada arte alternativa é uma carta à parte, no set do produto da reimpressão (ou no da original, se saiu no mesmo produto), com o número e o nome da original", () => {
-  assert.equal(artesAlt.cartas.length, 29);
-  assert.equal(artesAlt.cartas.filter((a) => a.mesmoSet).length, 20);
+  assert.equal(artesAlt.cartas.length, 39);
+  assert.equal(artesAlt.cartas.filter((a) => a.mesmoSet).length, 30);
   // toda arte que não é do mesmo produto diz o produto (nenhuma cai no nrt-extra)
   assert.deepEqual(artesAlt.cartas.filter((a) => !a.mesmoSet && !/^nrt-sp-/.test(a.set)).map((a) => a.id), []);
   for (const a of artesAlt.cartas) {
@@ -466,6 +466,20 @@ test("auditoria: as onze cartas de dois desenhos do 巻ノ十三 têm a segunda 
   assert.match(porNumero.get("忍-297").image, /N-297|n297/);
   // o total do volume segue contando números
   assert.equal(vintage.filter((c) => c.setId === "nrt-s13").length, 58 + 11);
+});
+
+test("catálogo: os segundos desenhos dos 巻ノ十五 e 十七 e os 青箔 do 巻ノ十六 são cartas à parte, no volume, com foto própria", () => {
+  // 2026-12-10: no 十五 e no 十七 o booster traz dois desenhos com o mesmo
+  // número; no 十六 as SR saem em 赤箔 (a carta do catálogo) e 青箔 (a -alt). O
+  // 忍-391 só existe em 赤箔, e por isso não tem -alt.
+  const alts = (setId) => vintage.filter((c) => c.setId === setId && artesAlt.ids.has(c.id)).map((c) => c.number).sort();
+  assert.deepEqual(alts("nrt-s15"), ["作-286", "作-288", "作-299"].sort());
+  assert.deepEqual(alts("nrt-s16"), ["作-314", "忍-369", "忍-370", "忍-371", "忍-372"].sort());
+  assert.deepEqual(alts("nrt-s17"), ["術-346", "術-356"].sort());
+  for (const c of vintage.filter((x) => /^nrt-s1[567]$/.test(x.setId) && artesAlt.ids.has(x.id))) {
+    assert.equal(c.image, `/assets/cards/naruto/${c.id}.webp`, c.id);
+    assert.equal(c.rarity, porNumero.get(c.number).rarity, c.id);
+  }
 });
 
 test("auditoria: nenhum nome de set se repete entre setIds no catálogo do naruto (o nome é a chave do endereço)", () => {

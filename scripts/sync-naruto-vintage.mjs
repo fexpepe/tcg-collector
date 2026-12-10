@@ -614,8 +614,8 @@ async function run() {
   // um setId de PRODUTOS: as folhas, a チョコ), com o nome japonês da ORIGINAL
   // (a tradução casa pelo nome, então as duas saem com o mesmo inglês). A de
   // `mesmoSet` saiu no mesmo produto da original e fica no set dela: as R/SR
-  // de dois desenhos do 巻ノ十三 e do 巻ノ十四. A ordem por número põe a
-  // original primeiro.
+  // de dois desenhos dos 巻ノ十三 a 十五 e do 十七, e os 青箔 do 十六. A ordem
+  // por número põe a original primeiro.
   let altSemOriginal = 0;
   for (const a of artesAlt.cartas) {
     const original = byNum.get(a.num);
