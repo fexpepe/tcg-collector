@@ -209,6 +209,11 @@ resto da extensão segue igual. Lista sem perfil é o Hyper Battle de sempre.
     e a `あたり`.
   - **Reimpressão à venda** (a regra do 巻ノ弐, acima): nesta coleta ela
     pegou 忍-58, 忍-83, 忍-112, 忍-203, 作-114 e 忍-61.
+  - **O 巻ノ壱 foi refeito com a regra** (10/12), das mesmas linhas cruas
+    de 08/12 e na mesma pasta (`nrt-s01-2026-12-08`). Sem a regra, a
+    exportação sai igual à anterior byte a byte. Com ela, mudam 作-1
+    (8,4 → 9,3), 作-8 (9,7 → 11,15), 忍-1 (111 → 116) e 忍-2 (44,5 → 38).
+    O 忍-3 chega ao corte (3) e não muda.
 
 - **`nrtdc`** — データカードダス ナルティメットカードバトル da Bandai, 2005–2007
   (jogo `naruto`, linha `dc`; 2026-12-08, começou no 第3弾). O `lista.mjs`
