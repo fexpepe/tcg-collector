@@ -42,7 +42,7 @@
 // como "anteriores", com o preço que tinham, e saem de lá (tiraDoNaruto) — no
 // CI este sync roda antes dos do Naruto, e o sync-naruto-vintage não as
 // preserva mais.
-import { fetchJsonRetry, mapLimit, readGlobalVar, writeGameCatalog, preserveMissingCards, slug } from "./lib/sync-common.mjs";
+import { dataDoGrupo, fetchJsonRetry, mapLimit, readGlobalVar, writeGameCatalog, preserveMissingCards, slug } from "./lib/sync-common.mjs";
 import { fileURLToPath } from "node:url";
 import { nomeDoSet } from "./lib/nome-do-set.mjs";
 
@@ -175,7 +175,7 @@ export function cardOf(p, g, setId, by = new Map()) {
     setId,
     number: ext(p, "Number"),
     setTotal: 0, // contado por set em uniformizaSets
-    setReleaseDate: (g.publishedOn || "").slice(0, 10),
+    setReleaseDate: dataDoGrupo(g),
     rarity: ext(p, "Rarity"),
     artist: "",
     language: "en",

@@ -26,7 +26,7 @@
 //   node scripts/sync-fab.mjs
 import { fileURLToPath } from "node:url";
 import { existsSync } from "node:fs";
-import { writeGameCatalog, readGlobalVar, preserveMissingCards, winSafeName } from "./lib/sync-common.mjs";
+import { dataDoGrupo, writeGameCatalog, readGlobalVar, preserveMissingCards, winSafeName } from "./lib/sync-common.mjs";
 import { desempataSetIds } from "./lib/setid-unico.mjs";
 import { nomeDoSet } from "./lib/nome-do-set.mjs";
 import { codigoDoSet } from "./lib/codigo-do-set.mjs";
@@ -122,7 +122,7 @@ async function run() {
 
     const setId = g.abbreviation || String(g.groupId);
     marcas.push({ groupId: g.groupId, setId, de: cards.length });
-    const release = (g.publishedOn || "").slice(0, 10);
+    const release = dataDoGrupo(g);
     for (const p of setCards) {
       const id = `fab-${p.productId}`;
       const by = priceBy.get(p.productId) || new Map();

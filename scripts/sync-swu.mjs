@@ -23,7 +23,7 @@
 //   node scripts/sync-swu.mjs
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { writeGameCatalog, readGlobalVar, preserveMissingCards, winSafeName } from "./lib/sync-common.mjs";
+import { dataDoGrupo, writeGameCatalog, readGlobalVar, preserveMissingCards, winSafeName } from "./lib/sync-common.mjs";
 import { nomeDoSet } from "./lib/nome-do-set.mjs";
 
 const ROOT = new URL("../", import.meta.url);
@@ -99,7 +99,7 @@ async function run() {
     if (!setCards.length) { console.log(`  ${g.abbreviation || g.groupId} ${g.name}: 0 cartas (só selados)`); continue; }
 
     const setId = setIdOf(g);
-    const release = (g.publishedOn || "").slice(0, 10);
+    const release = dataDoGrupo(g);
     for (const p of setCards) {
       const id = `swu-${p.productId}`;
       const by = priceBy.get(p.productId) || new Map();

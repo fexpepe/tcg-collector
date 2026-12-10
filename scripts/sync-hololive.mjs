@@ -39,7 +39,7 @@
 //
 //   node scripts/sync-hololive.mjs
 import { fileURLToPath } from "node:url";
-import { writeGameCatalog, readGlobalVar, preserveMissingCards, fetchJsonRetry, sleep } from "./lib/sync-common.mjs";
+import { dataDoGrupo, writeGameCatalog, readGlobalVar, preserveMissingCards, fetchJsonRetry, sleep } from "./lib/sync-common.mjs";
 import { nomeDoSet } from "./lib/nome-do-set.mjs";
 
 const ROOT = new URL("../", import.meta.url);
@@ -97,7 +97,7 @@ export function cardOf(p, g, setId, setTotal, by = new Map(), subtipos = new Set
     // "hBP01-001": o código impresso, com o "h" minúsculo da marca.
     number: ext(p, "Number"),
     setTotal,
-    setReleaseDate: (g.publishedOn || "").slice(0, 10),
+    setReleaseDate: dataDoGrupo(g),
     // Common, Uncommon, Rare, Double Rare, Super Rare, Holomem Rare, Ultra
     // Rare, as do Oshi (Oshi Common / Super Rare / Ultra Rare), Secret Rare,
     // Special, Special Yell e Promo.

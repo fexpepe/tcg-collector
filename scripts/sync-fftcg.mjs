@@ -50,7 +50,7 @@
 //
 //   node scripts/sync-fftcg.mjs
 import { fileURLToPath } from "node:url";
-import { writeGameCatalog, readGlobalVar, preserveMissingCards, fetchJsonRetry, sleep } from "./lib/sync-common.mjs";
+import { dataDoGrupo, writeGameCatalog, readGlobalVar, preserveMissingCards, fetchJsonRetry, sleep } from "./lib/sync-common.mjs";
 import { nomeDoSet } from "./lib/nome-do-set.mjs";
 import { fotosDasIrmas } from "./lib/imagem-da-irma.mjs";
 
@@ -198,7 +198,7 @@ export function cardOf(p, g, setId, setTotal, by = new Map(), subtipos = new Set
     setId,
     number,
     setTotal,
-    setReleaseDate: DATA_FIXA[g.groupId] || (g.publishedOn || "").slice(0, 10),
+    setReleaseDate: DATA_FIXA[g.groupId] || dataDoGrupo(g),
     // Common/Rare/Hero/Legend/Starter/Promo. As cartas dos Boss Decks vêm
     // "None": sem raridade.
     rarity: raridade === "None" ? "" : raridade,

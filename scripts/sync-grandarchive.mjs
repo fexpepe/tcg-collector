@@ -41,7 +41,7 @@
 //
 //   node scripts/sync-grandarchive.mjs
 import { fileURLToPath } from "node:url";
-import { writeGameCatalog, readGlobalVar, preserveMissingCards, fetchJsonRetry, sleep } from "./lib/sync-common.mjs";
+import { dataDoGrupo, writeGameCatalog, readGlobalVar, preserveMissingCards, fetchJsonRetry, sleep } from "./lib/sync-common.mjs";
 import { nomeDoSet } from "./lib/nome-do-set.mjs";
 
 const ROOT = new URL("../", import.meta.url);
@@ -96,7 +96,7 @@ export function cardOf(p, g, setId, setTotal, by = new Map(), subtipos = new Set
     setId,
     number: ext(p, "Number"),
     setTotal,
-    setReleaseDate: DATA_FIXA[g.groupId] || (g.publishedOn || "").slice(0, 10),
+    setReleaseDate: DATA_FIXA[g.groupId] || dataDoGrupo(g),
     // Common, Uncommon, Rare, Super Rare, Ultra Rare, Promo e as de
     // colecionador (Collector Super Rare / Ultra Rare / Promo).
     rarity: ext(p, "Rarity"),

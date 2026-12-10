@@ -172,6 +172,15 @@ junto. Sem isso, o endereço antigo das cartas movidas dá 404.
 - A tela de Sets mostra o set com **nome, data e X/Y**. O Y é o total oficial
   (`setTotal`) quando a fonte tem, senão a contagem do chunk. O nome é só o do
   set, sem o jogo ou a linha na frente (contrato 7).
+- **Data do set na TCGCSV:** sempre pela `dataDoGrupo(g)` de
+  [scripts/lib/sync-common.mjs](../scripts/lib/sync-common.mjs), nunca pelo
+  `publishedOn` cru. Grupo sem data no TCGplayer vem com a hora em que a
+  TCGCSV gerou o arquivo, e até 2026-12-10 ~80 grupos antigos apareciam todo
+  dia como lançados ontem em /lancamentos e nos "Sets novos" da Busca. Sem
+  data, o set fica fora de /lancamentos e vai pro fim do Ordenar por data;
+  quando a data real tem fonte, ela entra no `DATA_FIXA` do sync (Final
+  Fantasy, Grand Archive e WoW já têm). O
+  `tests/tcgcsv-data-do-grupo.test.mjs` barra a leitura crua.
 - **Set renomeado** (mudança de sync, ou a fonte trocou o nome): o slug de
   `/games/<jogo>/<set>` sai do nome, então o endereço do set e o das cartas
   mudam. O 301 cobre sozinho o nome que só GANHOU prefixo (`setRenomeado` em

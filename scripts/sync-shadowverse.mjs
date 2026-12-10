@@ -54,7 +54,7 @@
 //
 //   node scripts/sync-shadowverse.mjs
 import { fileURLToPath } from "node:url";
-import { writeGameCatalog, readGlobalVar, preserveMissingCards, fetchJsonRetry, sleep } from "./lib/sync-common.mjs";
+import { dataDoGrupo, writeGameCatalog, readGlobalVar, preserveMissingCards, fetchJsonRetry, sleep } from "./lib/sync-common.mjs";
 import { nomeDoSet } from "./lib/nome-do-set.mjs";
 
 const ROOT = new URL("../", import.meta.url);
@@ -138,7 +138,7 @@ export function cardOf(p, g, setId, setName, setTotal, by = new Map()) {
     // "BP01-001EN": o código impresso.
     number,
     setTotal,
-    setReleaseDate: (g.publishedOn || "").slice(0, 10),
+    setReleaseDate: dataDoGrupo(g),
     // Bronze, Silver, Gold e Legendary (a escada), Premium (a foil), Super
     // Legendary, Ultimate, Special, Super Special, Anniversary e Promo.
     rarity: /^none$/i.test(rarity) ? "" : rarity,
