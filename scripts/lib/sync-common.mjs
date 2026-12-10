@@ -301,7 +301,13 @@ export function setManifestMeta(chunkCards, pricing) {
 // duro + humano). Um pin manual no sync do jogo (ex.: ABREV_FIXA do One Piece)
 // continua valendo mais: ele age antes do logo ser resolvido — aqui o sync já
 // pode ter procurado o logo pelo nome novo e não achado (cosmético, o log avisa).
-async function repinSetIdsRenomeados(cards, outDirUrl) {
+//
+// `aposentados`: setIds que o sync DIVIDIU de propósito e que podem sumir do
+// catálogo. Sem isto, a divisão parece rename e volta inteira: em 09/12/2026 o
+// "Expansions & Specials" do Naruto (nrt-extra) virou um set por produto
+// (nrt-sp-*), e cada set novo cuja carta publicada vinha toda do nrt-extra
+// era re-fixado nele.
+async function repinSetIdsRenomeados(cards, outDirUrl, aposentados) {
   if (!cards || !cards.length) return;
   const prev = await readGlobalVar(new URL("cards.js", outDirUrl), "TCG_CARDS");
   if (!prev || !prev.length) return;
@@ -323,6 +329,7 @@ async function repinSetIdsRenomeados(cards, outDirUrl) {
     const corte = sigAntiga.indexOf("|");
     if (sigAntiga.slice(0, corte) !== sig.slice(0, sig.indexOf("|"))) continue; // idioma mudou: régua decide
     const setIdAntigo = sigAntiga.slice(corte + 1);
+    if (aposentados && aposentados.has(setIdAntigo)) continue;  // divisão de propósito (o sync diz)
     const setIdNovo = grupo[0].setId;
     for (const c of grupo) c.setId = setIdAntigo;
     console.log(`  setId re-fixado (a fonte renomeou o set): "${setIdNovo}" -> "${setIdAntigo}" (${grupo.length} cartas; se o set tem logo local, confira — e considere um pin manual no sync)`);
@@ -338,7 +345,7 @@ export function jogoDoDiretorio(outDirUrl, webDir) {
   return m ? m[1] : "";
 }
 
-export async function writeGameCatalog(outDirUrl, { cards, indexes, pricing, webDir }) {
+export async function writeGameCatalog(outDirUrl, { cards, indexes, pricing, webDir, setIdsAposentados }) {
   await mkdir(outDirUrl, { recursive: true });
   // Apelidos em romaji ("sasuke" acha うちはサスケ): o texto sai do name/nameJp e
   // vai gravado na carta, pra o cliente só juntar `card.apelidos` ao texto de
@@ -350,7 +357,7 @@ export async function writeGameCatalog(outDirUrl, { cards, indexes, pricing, web
   // da franquia dele (2026-11-29).
   carimbaApelidos(cards, jogoDoDiretorio(outDirUrl, webDir));
   // setId estável: rename de abreviação na fonte não reescreve o que já foi publicado.
-  await repinSetIdsRenomeados(cards, outDirUrl);
+  await repinSetIdsRenomeados(cards, outDirUrl, new Set(setIdsAposentados || []));
   const w = (name, varName, value) => writeFile(new URL(name, outDirUrl), `window.${varName} = ${JSON.stringify(value)};\n`, "utf8");
   const idx = indexes || buildSetIndexes(cards);
   await w("cards.js", "TCG_CARDS", cards);

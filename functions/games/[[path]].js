@@ -43,7 +43,7 @@ import { verLista, nCartas, fixo } from "../_lib/indices.js";
 import { decoraApp, tituloDaTela } from "../_lib/decora-app.js";
 import { traduzCasca } from "../_lib/casca-en.js";
 import { TEXTOS_CASCA_EN } from "../_lib/casca-en-textos.js";
-import { naoAchou, redireciona, jsonDoSite, jsonDoSiteOuFalha, daBorda, guardaNaBorda, hasOwn, setRenomeado, setDoDePara } from "../_lib/borda.js";
+import { naoAchou, redireciona, jsonDoSite, jsonDoSiteOuFalha, daBorda, guardaNaBorda, hasOwn, setRenomeado, setDoDePara, setAposentado } from "../_lib/borda.js";
 import { jsonLdSeguro } from "../_lib/json-ld.js";
 import { basePricingId } from "../api/_search-sql.js";
 // O "Sobre" dos jogos vintage: o MESMO renderizador que o navegador usa (ver o
@@ -425,6 +425,11 @@ async function telaDoSetDecorada(context, rota) {
     const en = !rota.carta && /^(.+)-en$/.exec(rota.set);
     const novoEn = en && (setDoDePara(mapa, en[1]) || setRenomeado(chaves, en[1]));
     if (novoEn) return redireciona(request, `/games/${rota.jogo.url}/${novoEn}${raizEn ? "" : "-en"}${busca}`, 301);
+    // Set aposentado, dividido em outros (2026-12-09): a página do jogo lista
+    // os de hoje. A carta dele já saiu acima, pelo cartaQueMudouDeSet.
+    if (setAposentado(mapa, rota.set) || (en && setAposentado(mapa, en[1]))) {
+      return redireciona(request, `/games/${rota.jogo.url}${busca}`, 301);
+    }
     return naoAchou(env, request);
   }
   const entrada = sets[rota.set];

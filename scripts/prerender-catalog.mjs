@@ -1113,7 +1113,8 @@ function escreveMapasDosJogos(pages, legadoCartas) {
     m.r = r;
     for (const [antigo, hoje] of Object.entries(r)) {
       deParas++;
-      if (!Object.prototype.hasOwnProperty.call(legadoSets, antigo)) legadoSets[antigo] = `${url}/${hoje}`;
+      // "" = set aposentado (dividido em outros): só o 301 de /games, sem /set/.
+      if (hoje && !Object.prototype.hasOwnProperty.call(legadoSets, antigo)) legadoSets[antigo] = `${url}/${hoje}`;
     }
   }
   Object.assign(legadoSets, fixados);

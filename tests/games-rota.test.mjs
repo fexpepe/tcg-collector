@@ -274,6 +274,31 @@ test("carta inventada no set segue 404 sem ler os chunks dos outros sets", async
   assert.equal(cartaQueMudouDeSet(mapa, "data-carddass-1", "naruto-uzumaki-dn-001-jp"), null);
 });
 
+// Set aposentado, dividido em outros (o "Expansions & Specials" do Naruto Card
+// Game, 2026-12-09): "" no de-para. O set e a variante -en vão pra página do
+// jogo; a carta segue pelo registro das movidas, pro set dela.
+test("set aposentado: o endereço do set (e o -en) leva 301 pra página do jogo, e a carta pro set de hoje", async () => {
+  const mapa = {
+    g: "naruto",
+    s: { "data-carddass-2": { n: DC2, f: ["data/naruto/sets/nrt-dc-s02.json"], c: 2, d: "" } },
+    r: { "data-carddass-1": "" },
+    m: { "data-carddass-1/nine-tails-naruto-dn-051-jp": "naruto-data-carddass/data-carddass-2/nine-tails-naruto-dn-051-jp" }
+  };
+  const { pedidos, pede } = bordaDoDataCarddass(mapa);
+  const set = await pede("/games/naruto-data-carddass/data-carddass-1?ref=x");
+  assert.equal(set.status, 301);
+  assert.equal(set.headers.get("location"), "https://sleevu.app/games/naruto-data-carddass?ref=x");
+  const en = await pede("/games/naruto-data-carddass/data-carddass-1-en");
+  assert.equal(en.status, 301);
+  assert.equal(en.headers.get("location"), "https://sleevu.app/games/naruto-data-carddass");
+  const carta = await pede(ANTIGO);
+  assert.equal(carta.headers.get("location"), "https://sleevu.app/games/naruto-data-carddass/data-carddass-2/nine-tails-naruto-dn-051-jp");
+  assert.ok(pedidos.every((p) => p === "/data/game-pages/naruto-data-carddass.json"), `o 301 só lê o mapa: ${pedidos.join(", ")}`);
+  // sem a marca, o set que sumiu segue 404
+  const { pede: pedeSem } = bordaDoDataCarddass({ ...mapa, r: {} });
+  assert.equal((await pedeSem("/games/naruto-data-carddass/data-carddass-1")).status, 404);
+});
+
 test("o registro do mapa: só chave própria e destino com cara de endereço", () => {
   const mapa = { m: { "a-set/a-carta": "jogo/b-set/a-carta", "x/y": "../../admin", "z/w": "" } };
   assert.equal(cartaQueMudouDeSet(mapa, "a-set", "a-carta"), "jogo/b-set/a-carta");

@@ -120,6 +120,24 @@
     "nrt-tournament": "Tournament & Trophy Cards",
     // 巻ノ零: o 全員サービス do 週刊少年ジャンプ 2003 (as cinco promos -R).
     "nrt-vol0": "Vol. 0 — Legendary Ninja of the Hidden Leaf Village",
+    // Produtos especiais fora dos volumes (09/12/2026): cada um é um set com
+    // as cartas que estrearam nele (PRODUTOS em scripts/sync-naruto-vintage.mjs).
+    // Até aí as 126 iam todas pro "Expansions & Specials" (nrt-extra), que
+    // fica só como rede pra número fora de faixa e hoje não tem carta.
+    "nrt-sp-higi": "Secret Technique Starter Box",
+    "nrt-sp-gokui": "Gokui Ninpocho Expansion Sheets",
+    "nrt-sp-yuki": "Ninja Clash in the Land of Snow — Movie Expansion Sheets",
+    "nrt-sp-bs2": "Best Select II — Shinobi Strategy Scroll II",
+    // "Vol. 1/2" e não "Coin Plus"/"Coin Plus 2": o 疾風伝 Card Game (nrt-scg-coin),
+    // no mesmo jogo, já se chama "Coin Plus", e o nome é a chave do set e do
+    // endereço (contrato 7 do docs/CATALOGO.md).
+    "nrt-sp-coin1": "Coin Plus Vol. 1",
+    "nrt-sp-kfs": "Expansion Filing Sheet — Legend of the Stone of Gelel",
+    "nrt-sp-daizen": "Collection Box — Shinobi Card Encyclopedia",
+    "nrt-sp-kfs2": "Expansion Filing Sheet 2 — Narutimate Hero 3",
+    "nrt-sp-coin2": "Coin Plus Vol. 2",
+    "nrt-sp-spc2": "Special Combo Sheet 2",
+    "nrt-sp-choco": "Card Game Chocolate",
     "nrt-extra": "Expansions & Specials",
     "nrt-atari": "\"Atari\" Winner Cards",
     // ---- Naruto · Data Carddass (Narutimate Card Battle / Mission)

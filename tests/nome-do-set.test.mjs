@@ -17,7 +17,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { JOGOS_URL, urlDoSet } from "../functions/_lib/jogos.js";
 import { slugify } from "../functions/_lib/slug-carta.js";
-import { setDoDePara } from "../functions/_lib/borda.js";
+import { setDoDePara, setAposentado } from "../functions/_lib/borda.js";
 import { enderecosRenomeados } from "../scripts/lib/sets-renomeados.mjs";
 import { baseDoEnderecoDoSet } from "../scripts/lib/paginas-de-set.mjs";
 import { nomeDoSet, NOMES_DO_JOGO as NOMES_TCGCSV } from "../scripts/lib/nome-do-set.mjs";
@@ -219,7 +219,8 @@ test("sets-renomeados.json: todo endereço antigo leva a um set que existe naque
     for (const [antigo, setId] of Object.entries(dePara)) {
       total++;
       assert.match(antigo, /^[a-z0-9]+(-[a-z0-9]+)*$/, `${url}: "${antigo}" não é slug`);
-      assert.ok(setIds.has(setId), `${url}/${antigo}: o set ${setId} não está em /games/${url}`);
+      // "" = set aposentado (dividido em outros): vai pra página do jogo.
+      if (setId !== "") assert.ok(setIds.has(setId), `${url}/${antigo}: o set ${setId} não está em /games/${url}`);
       // Se um set de hoje tem esse nome, o endereço é dele e o de-para não vale.
       assert.ok(!slugsDeHoje.has(antigo), `${url}/${antigo}: é o slug de um set de hoje`);
     }
@@ -253,6 +254,21 @@ test("enderecosRenomeados: setId -> slug de hoje; set vivo com o slug antigo ven
   assert.deepEqual(legado, { "promotion-cards": "naruto-card-game/promotion-cards" });
   assert.equal(avisos.length, 2);
   assert.match(avisos.join(" "), /nrt-ccg-s99/);
+});
+
+test("set aposentado: \"\" no de-para vira \"\" no mapa do jogo, sem chave do /set/, e a borda reconhece", () => {
+  const pages = [{ url: "naruto-card-game-2002", slug: "secret-technique-starter-box", cards: [{ setId: "nrt-sp-higi" }] }];
+  const { porUrl, legado, avisos } = enderecosRenomeados(pages, { games: { "naruto-card-game-2002": { "expansions-specials": "", "secret-technique-starter-box": "" } } });
+  // o slug de um set de hoje não vira aposentado
+  assert.deepEqual(porUrl.get("naruto-card-game-2002"), { "expansions-specials": "" });
+  assert.deepEqual(legado, {});
+  assert.deepEqual(avisos, []);
+  const mapa = { s: { "secret-technique-starter-box": {} }, r: { "expansions-specials": "", "velho": "secret-technique-starter-box" } };
+  assert.equal(setAposentado(mapa, "expansions-specials"), true);
+  assert.equal(setAposentado(mapa, "velho"), false);
+  assert.equal(setAposentado(mapa, "outro"), false);
+  assert.equal(setAposentado(null, "expansions-specials"), false);
+  assert.equal(setDoDePara(mapa, "expansions-specials"), null);
 });
 
 test("setDoDePara: só devolve set que está no mapa", () => {
