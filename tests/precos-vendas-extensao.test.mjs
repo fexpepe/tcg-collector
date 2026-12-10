@@ -158,6 +158,23 @@ test("exportação: no máximo 40 avulsas, as mais recentes", () => {
   assert.deepEqual(r[39], [40, 40]);
 });
 
+test("exportação das lojas juntas: perfil sem regra de reimpressão sai igual", () => {
+  // A regra da reimpressão à venda (S.corteReimpressao) é do perfil nrtcg;
+  // no Hyper Battle três reimpressões de 2003 não tiram o título sem ano.
+  const agora = Date.UTC(2026, 11, 4, 12);
+  const v = (dias, usd, t, id) => [agora - dias * 864e5, usd, t, id];
+  const reimp = [1, 2, 3].map((d) => v(d, 5, "One Piece Hyper Battle C04 Luffy 2003", "rp" + d));
+  const dbs = {
+    yahoo: { C04: { q: "C04", ok: 1, rows: [...reimp, v(4, 20, "ワンピース ハイパーバトル C04 ルフィ", "y1")] } },
+    mercari: { C04: { q: "C04", ok: 1, rows: [v(6, 30, "ワンピース ハイパーバトル C04 ルフィ", "m1")] } },
+  };
+  assert.deepEqual(JSON.parse(JSON.stringify(col.reimpressoes(dbs.yahoo, agora))), {});
+  const t = col.exportaLojas(dbs, agora);
+  assert.equal(t.yahoo, col.exporta(dbs.yahoo, agora));
+  assert.equal(t.mercari, col.exporta(dbs.mercari, agora));
+  assert.match(t.yahoo, /^C04\|n4\|r=4:20\|e=\|g=\|x=ano-diferente:3$/);
+});
+
 test("lista: lê o JSON do lista.mjs, a lista pura e o formato antigo do console", () => {
   const cartas = [["C01", "C01", "Luffy", "ルフィ", "st1", 1999]];
   const a = N.leLista(JSON.stringify({ jogo: "onepiece", prefixo: "opcd-", nome: "x", sets: ["opcd-first-stage"], cartas }));

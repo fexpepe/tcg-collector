@@ -320,7 +320,10 @@
   //     ("BANDAI 2003") e com desenho novo (o 忍-19/20/21 do 極意忍法帖, 2003;
   //     o 忍-1 do 雪姫忍法帖, 2004), que o catálogo põe à parte no set de
   //     extras. O que separa é o ano impresso: título com outro ano que não o
-  //     do volume sai como reimpressão.
+  //     do volume sai como reimpressão. O ano do volume vem da lista (o ano do
+  //     lançamento do set): o 巻ノ弐 (fev/2003) traz "BANDAI 2003" impresso nos
+  //     scans, e as tiragens de 2004 e 2005 das mesmas cartas saem (medido em
+  //     2026-12-09, notas em naruto-vol2-medicao.md).
   //   - Promo que o anúncio escreve sem o "PR" ("忍-3 プロモ", "非売品") sai.
   //   - Número de TRÊS dígitos com zero na frente ("術-024", "忍-014",
   //     "作-006") é do 疾風伝 Card Game (2007): o 術-024 é o 白眼 do Neji, e o
@@ -332,6 +335,9 @@
   //     "韓国版" é a edição coreana: saem mesmo quando o anúncio não traz o ano.
   //     "イラスト違い" (Mercari, 忍-19/20 a ¥3.000–4.900 contra ¥30.000+ da
   //     UR) é o desenho novo do 極意忍法帖, também à parte; e "偽物" é falsa.
+  //     "背景違い" / "絵違い" (Mercari, 2026-12-09: "術-29 … 風魔手裏剣・影風車
+  //     (背景違い)") é outro desenho da mesma carta que o catálogo não tem:
+  //     sai junto.
   const CATS = "忍|術|作戦?|依|騎士?";
   // Uma vez por título: o número com o traço que vier, sem o "戦" do 作戦.
   // Seguido de quantidade ("お色気の術 5枚") não é número de carta; "忍-1
@@ -406,6 +412,25 @@
         return ninjas.some((nm) => nm !== proprio && tt.includes(nm));
       };
 
+      // Reimpressão à venda (nucleo.js → S.reimpressoes; decisão do Fernando
+      // em 2026-12-10, notas em naruto-cg-todo-regras.md). Venda de
+      // reimpressão = avulsa com outro ano no título, ou com 復刻/再販/再録/
+      // REPRINT mesmo sem ano (o "復刻版" do Mercari não escreve o ano). Com
+      // 3 ou mais em 365 dias, somando as lojas, o título sem ano só vale com
+      // 初期/当時/パック版/初版 ou com o ano do volume. Abaixo de 3 o "sem
+      // ano" continua valendo: 1 ou 2 reimpressões não bastam pra dizer que
+      // o anúncio sem ano é delas (o 忍-129, com uma reimpressão à venda,
+      // perderia 118 das 124 vendas).
+      S.corteReimpressao = 3;
+      S.ehReimpressao = (titulo, c) => {
+        const cl = S.classifica(titulo, c);
+        return cl.w === "ano-diferente" || (cl.w === "reedicao" && /復刻|再販|再録|REPRINT/.test(S.N(titulo)));
+      };
+      S.temMarca = (titulo, c) => {
+        const t = S.N(titulo);
+        return !!(c.ano && t.includes(String(c.ano))) || /初期|当時|パック版|初版/.test(t);
+      };
+
       S.classifica = (titulo, c) => {
         const t = S.N(titulo);
         const ns = S.nums(t);
@@ -430,15 +455,16 @@
         // têm ano na lista (ano 0): o ano do título é o da própria carta.
         const anos = [...t.matchAll(/(?<![0-9])(20[0-2]\d)(?![0-9円])/g)].map((m) => +m[1]);
         if (c.ano && anos.some((a) => a !== c.ano)) return { b: "x", w: "ano-diferente" };
-        if (/復刻|REPRINT|再販|再録|リメイク|劇場版|劇場公開|雪姫|極意|忍法帖|忍兵法札絵巻|ベストセレクション|BEST SELECTION|イラスト違/.test(t)) return { b: "x", w: "reedicao" };
+        if (/復刻|REPRINT|再販|再録|リメイク|劇場版|劇場公開|雪姫|極意|忍法帖|忍兵法札絵巻|ベストセレクション|BEST SELECTION|イラスト違|背景違|絵違/.test(t)) return { b: "x", w: "reedicao" };
         if (/PROXY|FAKE|REPLICA|オリカ|レプリカ|CUSTOM|複製|偽物/.test(t)) return { b: "x", w: "replica" };
         // "【ARS鑑定7】" (Yahoo) e "PCG9" também são nota.
         const g = t.match(/(PSA|BGS|CGC|SGC|TAG|ARS|AGS|PCG|BECKETT)\s*(?:鑑定)?\s*-?\s*(10|[1-9](?:\.5)?)(?![0-9])/);
         if (g) return { b: "g", g: (g[1] === "BECKETT" ? "BGS" : g[1]) + g[2] };
         if (/PSA|BGS|CGC|SGC|ARS|PCG|鑑定|GRADED|SLAB/.test(t)) return { b: "x", w: "graduada-sem-nota" };
         // Além das grafias do dbc, as do Yahoo/Mercari do Naruto: "［傷有り］",
-        // "【訳あり】", "【ダメージ品】", "傷多め", "目立つ傷みあり".
-        if (/ジャンク|傷あり|キズあり|傷有|キズ有|傷多|傷み|難あり|難有|訳あり|訳アリ|ダメージ|打痕|DAMAGED|\bPOOR\b|HEAVILY|\bHP\b|CREASE|折れ(?!.{0,6}なし)/.test(t)) return { b: "x", w: "danificada" };
+        // "【訳あり】", "【ダメージ品】", "傷多め", "目立つ傷みあり", "難あり" e, no
+        // 巻ノ弐, "裏面劣化品" (verso gasto, ¥800 contra ¥1.100 da 忍-41 boa).
+        if (/ジャンク|傷あり|キズあり|傷有|キズ有|傷多|傷み|劣化|難あり|難有|訳あり|訳アリ|ダメージ|打痕|DAMAGED|\bPOOR\b|HEAVILY|\bHP\b|CREASE|折れ(?!.{0,6}なし)/.test(t)) return { b: "x", w: "danificada" };
         if (/ERROR|ERRATA|MISPRINT|エラー|誤植|ミスプリ/.test(t)) return { b: "e" };
         return { b: "r" };
       };
