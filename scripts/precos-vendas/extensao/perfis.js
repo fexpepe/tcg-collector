@@ -339,10 +339,22 @@
   // Colado ("忍3") ou com hífen ("作 -8") é número; separado só por espaço
   // não: em "お色気の術 3" o 術 é o fim do nome e o 3 é a quantidade (Mercari,
   // ¥20.000 por três cartas).
-  const numeroNrt = new RegExp("(?<![A-Z])(?:(PR|OP|SP)\\s*-?\\s*)?(" + CATS + ")(?:\\s*-\\s*)?(\\d{1,3})(?![0-9])(?!\\s*(?:枚|点|種|個|円|年))", "g");
+  // Jogo inteiro (2026-12-10): a promo de prêmio em folha ("PR忍-1-R", "PR作
+  // -2-R", do Vol. 0 e do torneio) é outra carta que a "PR忍-1" comum (¥200
+  // mil contra ¥60 mil no Yahoo), e o título escreve o "-R" ("PR忍-1-R
+  // うずまきナルト 箔押し"). O "-R" só conta depois de PR/OP: "忍-1 R" é a
+  // raridade.
+  const numeroNrt = new RegExp("(?<![A-Z])(?:(PR|OP|SP)\\s*-?\\s*)?(" + CATS + ")(?:\\s*-\\s*)?(\\d{1,3})(?![0-9])(\\s*-\\s*R(?![A-Z])|R(?![A-Z]))?(?!\\s*(?:枚|点|種|個|円|年))", "g");
+  // Promo do 食玩 ("CAN-5", "CAN-001") e as da linha Coin+ ("COIN-8 ホロ"):
+  // número sem categoria de kanji, único no jogo.
+  const numeroLetras = /(?<![A-Z])(CAN|COIN)\s*-?\s*0*(\d{1,3})(?![0-9])/g;
 
   N.PERFIS.nrtcg = {
-    numero: /^(?:忍|術|作|依|騎)-\d{1,3}$/,
+    // Volume (忍-1), promo (PR忍-1, PR忍-1-R, OP忍-2, PR騎士-1), CAN-1 e
+    // COIN-1. Fora da lista ficam, pelo lista.mjs: TR-2003-A (o número não
+    // aparece nos títulos), あたり-1, os 忍-n(PS) e as "-alt" do extra que
+    // repetem o número de uma carta de volume.
+    numero: /^(?:(?:PR|OP)?(?:忍|術|作|依|騎士?)-\d{1,3}|(?:PR|OP)(?:忍|術|作|依|騎士?)-\d{1,3}-R|(?:CAN|COIN)-\d{1,3})$/,
     // Mercari: nome + número. Só o número ("忍-1") casa qualquer 忍 com
     // qualquer 1 e a página de 120 cobre ~5 dias; com o nome, ~6 semanas na
     // carta mais vendida (春野サクラ 忍-3).
@@ -362,10 +374,11 @@
       S.N = (s) => (s || "").normalize("NFKC").toUpperCase()
         .replace(new RegExp("(" + CATS + ")\\s*[ー‐−–—―〜~]\\s*(?=\\d)", "g"), "$1-")
         .replace(new RegExp("(PR|OP)\\s*[ー‐−–—―]\\s*(?=" + CATS + ")", "g"), "$1-");
-      S.pad = (n) => String(n).replace(/^作戦/, "作").replace(/-0*(\d)/, "-$1");
+      S.pad = (n) => String(n).replace(/作戦/, "作").replace(/騎士/, "騎").replace(/-0*(\d)/, "-$1");
       S.nums = (t) => {
         const out = [];
-        for (const m of t.matchAll(numeroNrt)) out.push((m[1] || "") + m[2].replace(/^作戦$/, "作").replace(/^騎士$/, "騎") + "-" + +m[3]);
+        for (const m of t.matchAll(numeroNrt)) out.push((m[1] || "") + m[2].replace(/^作戦$/, "作").replace(/^騎士$/, "騎") + "-" + +m[3] + (m[1] && m[4] ? "-R" : ""));
+        for (const m of t.matchAll(numeroLetras)) out.push(m[1] + "-" + +m[2]);
         return [...new Set(out)];
       };
       S.alvo = (n) => ({ test: (t) => S.nums(t).includes(S.pad(n)) });
@@ -395,11 +408,14 @@
         // brinde) não são a carta avulsa. "パック" sozinho fica: "パックから
         // 出したばかり" é carta avulsa.
         if (/未開封|BOX|ボックス|台紙|シート|SHEET|ファイル|スターター|STARTER|デッキ|DECK/.test(t)) return { b: "x", w: "outro-produto" };
-        if (/プロモ|PROMO|非売品|NOT FOR SALE|景品|大会/.test(t)) return { b: "x", w: "promo" };
+        // A promo de verdade (PR/OP/CAN/COIN no número) é anunciada como
+        // プロモ/非売品; nela isso não tira a venda.
+        if (!/^(?:PR|OP|CAN|COIN)/.test(c.n) && /プロモ|PROMO|非売品|NOT FOR SALE|景品|大会/.test(t)) return { b: "x", w: "promo" };
         // Ano que não é o do volume: reimpressão (2003 de mesmo desenho, as de
-        // desenho novo de 2003, 2004 e 2006) ou outra carta.
+        // desenho novo de 2003, 2004 e 2006) ou outra carta. Promo e extra não
+        // têm ano na lista (ano 0): o ano do título é o da própria carta.
         const anos = [...t.matchAll(/(?<![0-9])(20[0-2]\d)(?![0-9円])/g)].map((m) => +m[1]);
-        if (anos.some((a) => a !== c.ano)) return { b: "x", w: "ano-diferente" };
+        if (c.ano && anos.some((a) => a !== c.ano)) return { b: "x", w: "ano-diferente" };
         if (/復刻|REPRINT|再販|再録|リメイク|劇場版|劇場公開|雪姫|極意|忍法帖|忍兵法札絵巻|ベストセレクション|BEST SELECTION|イラスト違/.test(t)) return { b: "x", w: "reedicao" };
         if (/PROXY|FAKE|REPLICA|オリカ|レプリカ|CUSTOM|複製|偽物/.test(t)) return { b: "x", w: "replica" };
         // "【ARS鑑定7】" (Yahoo) e "PCG9" também são nota.

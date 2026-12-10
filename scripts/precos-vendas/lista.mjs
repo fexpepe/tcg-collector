@@ -97,8 +97,24 @@ const numero = (c) => (PERFIL ? String(c.number) : /^\d+$/.test(c.number) ? "C" 
 const porNumeroNoSet = {};
 for (const c of escolhidas) (porNumeroNoSet[c.setId + "|" + numero(c)] ||= []).push(c);
 
+// Naruto Card Game inteiro (2026-12-10): o número do volume é global, então
+// uma carta do extra com o MESMO número de uma do volume (as "-alt": 忍-1,
+// 忍-19/20/21, 作-22…) não se separa pelo título; e TR-2003-A (torneio),
+// あたり-1 e 忍-1(PS) não aparecem escritos assim nos anúncios. Ficam fora.
+const numerosDeVolume = new Set(PERFIL === "nrtcg" ? escolhidas.filter((c) => /^nrt-s\d\d$/.test(c.setId)).map(numero) : []);
+const foraNrtcg = (c) => {
+  if (PERFIL !== "nrtcg") return "";
+  if (/^(?:TR-|あたり-)|\(PS\)$/.test(numero(c))) return "número que os anúncios não escrevem";
+  if (!/^nrt-s\d\d$/.test(c.setId) && numerosDeVolume.has(numero(c))) return "mesmo número de uma carta de volume";
+  return "";
+};
+
 const lista = [];
 for (const c of escolhidas) {
+  if (foraNrtcg(c)) {
+    console.error(`fora: ${c.id} (${numero(c)}: ${foraNrtcg(c)})`);
+    continue;
+  }
   const irmas = porNumeroNoSet[c.setId + "|" + numero(c)];
   if (irmas.length > 1 && irmas.some((x) => !x.nameJp)) {
     console.error(`fora: ${c.id} (${numero(c)} repetido no set, sem nome japonês pra separar)`);
