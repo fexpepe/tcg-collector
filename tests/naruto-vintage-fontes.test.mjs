@@ -456,12 +456,13 @@ test("auditoria: volume sem dia na Bandai sai só com o mês (sem dia 01 ou 25 i
 test("auditoria: as onze cartas de dois desenhos do 巻ノ十三 têm a segunda arte, e a カゲロウ tem a imagem dela", () => {
   const alts13 = vintage.filter((c) => c.setId === "nrt-s13" && artesAlt.ids.has(c.id)).map((c) => c.number).sort();
   assert.deepEqual(alts13, ["作-255", "作-257", "作-259", "作-262", "術-255", "術-259", "術-262", "術-264", "術-268", "術-269", "術-270"].sort());
-  // as duas que não tinham imagem ficam com o desenho -a, e a -alt com o -b
-  assert.match(porNumero.get("術-270").image, /cardimg%2Fj270a\.jpg/);
-  assert.match(cards.find((c) => c.id === "nrt-jutsu-270-alt").image, /cardimg%2Fj270b\.jpg/);
-  assert.match(porNumero.get("作-257").image, /cardimg%2Fs257a\.jpg/);
-  // a página da TV Tokyo usa a n297.jpg (琴姫) também no 忍-302
-  assert.match(porNumero.get("忍-302").image, /cardimg%2Fn302\.jpg/);
+  // as duas que não tinham imagem ficaram com o desenho -a da TV Tokyo, e a
+  // -alt com o -b. Desde 2026-12-10 as três (e o 忍-302, a カゲロウ, que a
+  // página da TV Tokyo mostrava com a n297.jpg do 琴姫) têm a foto da
+  // impressão de 2005, casada com a miniatura pelo desenho (README das
+  // imagens, 巻ノ十三).
+  for (const id of ["nrt-jutsu-270", "nrt-jutsu-270-alt", "nrt-saku-257", "nrt-nin-302"])
+    assert.equal(cards.find((c) => c.id === id).image, `/assets/cards/naruto/${id}.webp`, id);
   assert.match(porNumero.get("忍-297").image, /N-297|n297/);
   // o total do volume segue contando números
   assert.equal(vintage.filter((c) => c.setId === "nrt-s13").length, 58 + 11);
