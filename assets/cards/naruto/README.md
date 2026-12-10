@@ -725,6 +725,47 @@ O que foi feito:
 
 O `cards.js` vai só com o campo `image` das 35, igual ao que o sync gera.
 
+### 巻ノ九: o anel da Akatsuki (2026-12-10)
+
+Nono volume do mesmo pedido (`nrt-s09`, 57 cartas, setembro de 2004). O
+Suruga-ya veio primeiro, pelo Chrome do Fernando, e o Mercari só no que
+faltou.
+
+**Como reconhecer a impressão original.** O rodapé diz "BANDAI 2004 MADE IN
+JAPAN", a marca do volume é o anel da Akatsuki (com o kanji 朱) e todas as
+cartas têm selos (印): no 作 e no 術 ficam à direita do rodapé, no 忍 ficam
+na linha do número. As cartas do filme têm uma segunda linha de copyright,
+"©劇場版NARUTO製作委員会2004": entre as trocadas, 依-25, 作-185, 186 e
+術-181, 186, 190. Isso é normal, não é reimpressão.
+
+**O que estava no ar.** Eram 32 cartas a trocar, todas com a miniatura da
+TV Tokyo. Os 25 scans do tcg-db já tinham anel, selos e 2004 e ficaram como
+estavam: 依-26; 作-175, 181, 184, 187, 189; 術-173, 174, 175, 176, 177,
+179, 180, 182, 183, 185, 189, 191; 忍-188, 191, 193, 194, 198, 199, 200.
+
+O que foi feito:
+
+- **Suruga-ya: 31 cartas.** A maioria sai com 347–353 px de largura (a foto
+  da CDN). Seis têm foto maior e saem com 640: 作-182, 186, 190; 術-178;
+  忍-192, 202.
+  - O 作-186 a loja lista como ノーマル, mas o impresso tem a bolinha de R,
+    como no catálogo. Entrou à mão.
+  - Com duas fotos, vale a do pacote (パック版), não a do vending machine
+    (自販機版): 作-190 `GL625078` e 忍-202 `GU587892`. Ficam de fora os
+    anúncios "絵違い" do 作-178 e do 作-190.
+  - O 術-181 tem página na loja, mas a CDN não tem a foto (404).
+- **Mercari: 1 carta**, o 術-181 (`m76286528523`, 640 px). Das duas
+  candidatas, as duas eram da impressão original; ficou a mais nítida.
+- **Troca**: nenhuma das 32 tinha arquivo curado, então todas entram como
+  `<id>.webp`. A procedência está em `data/vintage/imagens-lojas.json`
+  (lista `naruto-card-game-vol-9`).
+
+**O 術-187 é 魔幻, não 幻術.** A lista da Bandai dá o 術-187 como
+幻術・樹縛封鎖, mas o impresso é 魔幻・樹縛封鎖 (furigana まげん), como no
+catálogo e no Suruga-ya. O nome fica.
+
+O `cards.js` vai só com o campo `image` das 32, igual ao que o sync gera.
+
 ### 巻ノ十四 inteiro pelo Mercari (2026-12-09)
 
 Pedido do Fernando: completar o 巻ノ十四 豪華絢爛！忍大結集編 (`nrt-s14`, 57
