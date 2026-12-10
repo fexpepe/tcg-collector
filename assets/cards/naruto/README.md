@@ -668,6 +668,198 @@ com 忍-143 impresso). O 忍-143 já vinha do tcg-db certo.
 O `cards.js` vai com o campo `image` das 36 e o nome, o nome japonês e a
 raridade do 忍-142, igual ao que o sync gera.
 
+### 巻ノ八: a folha, e as exclusivas dos decks sem selo (2026-12-10)
+
+Oitavo volume do mesmo pedido (`nrt-s08`, 71 cartas, julho de 2004). O
+Suruga-ya veio primeiro, pelo Chrome do Fernando, e o Mercari só no que
+faltou.
+
+**Como reconhecer a impressão original.** O rodapé diz "BANDAI 2004 MADE IN
+JAPAN" e a marca do volume é uma folha. As cartas do booster têm selos (印):
+no 作 e no 術 ficam à direita do rodapé, no 忍 ficam na linha do número. As
+exclusivas dos decks do próprio volume (蝦蟇の書 e 守鶴の書: 術-164 a 168,
+忍-173 a 180) também têm a folha e 2004, mas saíram sem selos. Ficam de fora:
+
+- **Cópias do deck 巻ノ十 迅雷の書**: mantêm 2004, mas trocam a folha pelo
+  redemoinho e perdem os selos.
+- **Reimpressões de 2006**, com a marca da kunai no lugar da folha.
+
+**O que estava no ar.** Eram 35 cartas a trocar:
+
+- **26 com a miniatura da TV Tokyo.**
+- **4 sem imagem**: 術-164, 166; 忍-174, 180.
+- **5 com scan do tcg-db de cópia do deck do 巻ノ十** (redemoinho, sem
+  selos): 術-146, 160, 161 e 忍-160, 161. São os `nrt-J-146_2`,
+  `nrt-J-160_2`, `nrt-J-161`, `nrt-N-160` e `nrt-N-161`.
+- **Ficaram como estavam** 36 cartas que já eram da impressão original:
+  - 28 scans do tcg-db com folha, selos e 2004.
+  - 8 imagens daqui, todas exclusivas dos decks (folha, 2004, sem selo):
+    術-165, 167, 168 e 忍-173, 176, 177, 178, 179.
+
+O que foi feito:
+
+- **Suruga-ya: 31 cartas.** A maioria sai com 347–353 px de largura (a foto
+  da CDN). Quatro têm foto maior e saem com 640: 作-155 e 術-145, 151, 166.
+  - O 作-151 a loja lista como 巻ノ七, mas o impresso é o do 巻ノ八 (folha,
+    2004, selos).
+  - Ficou de fora o 忍-160 (`GL410636`): é de 2006, com a kunai.
+  - O 術-161 tem um anúncio "絵違い" (`GL406751`) que ficou de fora. A carta
+    do catálogo é o desenho do `GL194236`, o mesmo do scan do tcg-db.
+  - Com duas fotos (パック版 e 自販機版, a do vending machine), vale a do
+    pacote: 作-157 `GL238777` e 忍-172 `GL627124`.
+- **Mercari: 4 cartas** (忍-154, 160, 174, 180). Duas consultas por carta
+  (com 初期, e com o número e 2004). Li o rodapé de 20 candidatas.
+  - Ficaram de fora o 忍-160 com redemoinho (cópia do 巻ノ十) e um 忍伝-169
+    de 2008, que vem na busca pelo nome.
+  - Cantos à mão no 忍-174 (`m39765896456`). A foto é sobre tapete escuro e
+    nem o detector nem o `tapete.py` acertaram os cantos de baixo.
+  - Os quatro saem com 640 px (忍-174 com 639).
+- **O 忍-157 vai sem selo.** O booster tem selos, mas nem o Suruga-ya nem o
+  Mercari têm essa cópia. As três que achei (`GL591803` e `m81687124444`,
+  com folha; `m49388567350`, com redemoinho) são de deck. Fica a do
+  Suruga-ya: a cópia do 蝦蟇の書 do próprio 巻ノ八, com folha e 2004. Se
+  aparecer uma com selos, ela é a troca.
+- **Troca**: nenhuma das 35 tinha arquivo curado, então todas entram como
+  `<id>.webp`. A procedência está em `data/vintage/imagens-lojas.json`
+  (lista `naruto-card-game-vol-8`).
+
+O `cards.js` vai só com o campo `image` das 35, igual ao que o sync gera.
+
+### 巻ノ九: o anel da Akatsuki (2026-12-10)
+
+Nono volume do mesmo pedido (`nrt-s09`, 57 cartas, setembro de 2004). O
+Suruga-ya veio primeiro, pelo Chrome do Fernando, e o Mercari só no que
+faltou.
+
+**Como reconhecer a impressão original.** O rodapé diz "BANDAI 2004 MADE IN
+JAPAN", a marca do volume é o anel da Akatsuki (com o kanji 朱) e todas as
+cartas têm selos (印): no 作 e no 術 ficam à direita do rodapé, no 忍 ficam
+na linha do número. As cartas do filme têm uma segunda linha de copyright,
+"©劇場版NARUTO製作委員会2004": entre as trocadas, 依-25, 作-185, 186 e
+術-181, 186, 190. Isso é normal, não é reimpressão.
+
+**O que estava no ar.** Eram 32 cartas a trocar, todas com a miniatura da
+TV Tokyo. Os 25 scans do tcg-db já tinham anel, selos e 2004 e ficaram como
+estavam: 依-26; 作-175, 181, 184, 187, 189; 術-173, 174, 175, 176, 177,
+179, 180, 182, 183, 185, 189, 191; 忍-188, 191, 193, 194, 198, 199, 200.
+
+O que foi feito:
+
+- **Suruga-ya: 31 cartas.** A maioria sai com 347–353 px de largura (a foto
+  da CDN). Seis têm foto maior e saem com 640: 作-182, 186, 190; 術-178;
+  忍-192, 202.
+  - O 作-186 a loja lista como ノーマル, mas o impresso tem a bolinha de R,
+    como no catálogo. Entrou à mão.
+  - Com duas fotos, vale a do pacote (パック版), não a do vending machine
+    (自販機版): 作-190 `GL625078` e 忍-202 `GU587892`. Ficam de fora os
+    anúncios "絵違い" do 作-178 e do 作-190.
+  - O 術-181 tem página na loja, mas a CDN não tem a foto (404).
+- **Mercari: 1 carta**, o 術-181 (`m76286528523`, 640 px). Das duas
+  candidatas, as duas eram da impressão original; ficou a mais nítida.
+- **Troca**: nenhuma das 32 tinha arquivo curado, então todas entram como
+  `<id>.webp`. A procedência está em `data/vintage/imagens-lojas.json`
+  (lista `naruto-card-game-vol-9`).
+
+**O 術-187 é 魔幻, não 幻術.** A lista da Bandai dá o 術-187 como
+幻術・樹縛封鎖, mas o impresso é 魔幻・樹縛封鎖 (furigana まげん), como no
+catálogo e no Suruga-ya. O nome fica.
+
+O `cards.js` vai só com o campo `image` das 32, igual ao que o sync gera.
+
+### 巻ノ十: o redemoinho, sem selo nenhum (2026-12-10)
+
+Décimo volume do mesmo pedido (`nrt-s10`, 71 cartas, dezembro de 2004). O
+Suruga-ya veio primeiro, pelo Chrome do Fernando, e o Mercari só no que
+faltou.
+
+**Como reconhecer a impressão original.** O rodapé diz "BANDAI 2004 MADE IN
+JAPAN" e a marca do volume é o redemoinho. Aqui não há selos (印) em carta
+nenhuma, nem no booster. É a mesma marca das cópias do deck 巻ノ十 迅雷の書
+que aparecem nos volumes anteriores: lá o redemoinho denuncia a cópia, aqui
+ele é o original. As cartas do filme trazem a linha "©劇場版NARUTO製作委員会2004"
+(como o 作-205), o que é normal.
+
+**O que estava no ar.** Eram 16 cartas a trocar:
+
+- **13 com a miniatura da TV Tokyo.**
+- **3 sem imagem**: 作-205, 210 e 術-195.
+- **Ficaram como estavam** 55 cartas que já eram da impressão original:
+  - 46 scans do tcg-db com redemoinho e 2004.
+  - 9 imagens daqui: 作-200, 204, 211, 212, 213 e 術-199, 202, 203, 211.
+
+O que foi feito:
+
+- **Suruga-ya: 14 cartas.** A maioria sai com 347–353 px de largura (a foto
+  da CDN). Oito têm foto maior e saem com 640: 作-210; 術-195, 207;
+  忍-217, 220, 221, 222, 223.
+  - O 作-197 e o 作-198 a loja lista como 巻ノ九, mas o impresso é o do
+    巻ノ十 (redemoinho), como na lista da Bandai.
+  - Com duas fotos, vale a do pacote (パック版) ou a sem marcação, não a do
+    vending machine (自販機版): 忍-220 `GU587891` e 忍-221 `GL637075`. No
+    術-195, a mais nítida (`GN751194`).
+  - 作-205 e 術-205 têm página na loja, mas a CDN não tem a foto (404).
+- **Mercari: 2 cartas**, o 作-205 (`m37524820372`) e o 術-205
+  (`m73916040327`), as duas com 640 px. Li o rodapé de 9 candidatas, todas
+  com redemoinho e 2004; ficaram as mais limpas.
+- **Troca**: nenhuma das 16 tinha arquivo curado, então todas entram como
+  `<id>.webp`. A procedência está em `data/vintage/imagens-lojas.json`
+  (lista `naruto-card-game-vol-10`).
+
+O `cards.js` vai só com o campo `image` das 16, igual ao que o sync gera.
+
+### 巻ノ十一: o pergaminho, e o nome do 作-232 (2026-12-10)
+
+Décimo primeiro volume do mesmo pedido (`nrt-s11`, 57 cartas, abril de
+2005). O Suruga-ya veio primeiro, pelo Chrome do Fernando, e o Mercari só
+no que faltou.
+
+**Como reconhecer a impressão original.** O rodapé diz "BANDAI 2005 MADE IN
+JAPAN", a marca do volume é um pergaminho e não há selos (印), como no
+巻ノ十. Ficam de fora:
+
+- **Reimpressões de 2006**, com a marca da kunai.
+- **Cópias do deck 巻ノ十二 木ノ葉の書**: mantêm 2005, mas trocam o
+  pergaminho pelo kanji 人.
+
+**O que estava no ar.** Eram 22 cartas a trocar, todas com a miniatura da
+TV Tokyo. Ficaram como estavam 35 cartas que já eram da impressão original:
+
+- **24 scans do tcg-db**: 作-220, 221, 222, 223, 225, 227, 228, 234;
+  術-214, 217, 218, 222, 226, 227, 228; 忍-238, 239, 240, 241, 242, 243,
+  244, 247, 249.
+- **11 imagens daqui**: 作-224, 226, 229, 233; 術-215, 220, 223, 225, 230,
+  231; 忍-254.
+
+O que foi feito:
+
+- **Suruga-ya: 20 cartas.** A maioria sai com 347–353 px de largura (a foto
+  da CDN). Três têm foto maior e saem com 640: 術-216, 219 e 忍-251.
+  - O 忍-234, 235 e 236 a loja lista como 巻ノ十, mas o impresso é o do
+    巻ノ十一 (pergaminho, 2005), como na lista da Bandai.
+  - Ficou de fora o 忍-245 `GL406860`: é de 2006, com a kunai.
+  - Com duas fotos, vale a do pacote (パック版): 忍-250 `GL809561`. No
+    忍-251, a mais nítida (`GN874356`).
+  - O 術-224 tem página na loja, mas a CDN não tem a foto (404).
+- **Mercari: 2 cartas**, o 術-224 (`m34391601155`) e o 忍-245
+  (`m50144272601`), as duas com 640 px. Li o rodapé de 9 candidatas. Ficou
+  de fora um 忍-245 com o 人 (`m86365384820`), que é cópia do deck do
+  巻ノ十二.
+- **Troca**: nenhuma das 22 tinha arquivo curado, então todas entram como
+  `<id>.webp`. A procedência está em `data/vintage/imagens-lojas.json`
+  (lista `naruto-card-game-vol-11`).
+
+**O 作-232 é シカマルの分析, não 一服.** A TV Tokyo dá ao 作-232 o nome do
+作-204 (一服, do 巻ノ十). A miniatura dela, porém, já mostrava a carta
+certa, e o nome impresso é シカマルの分析, como na lista da Bandai e na foto
+do Suruga-ya (`GL406699`; o título do anúncio diz 分身, erro de digitação
+da loja). O `TVT_TROCADAS` do `scripts/sync-naruto-vintage.mjs` ganhou essa
+entrada, com `manterImg` porque a imagem da TV Tokyo não estava errada. Com
+o nome certo, o 作-232 passa a casar com a raridade do hinokunian (N) e
+ganha o nome em inglês "Shikamaru's Analysis".
+
+O `cards.js` vai com o campo `image` das 22 e o nome, a raridade e o
+apelido de busca do 作-232, igual ao que o sync gera.
+
 ### 巻ノ十二: o 人, e os dois decks pelo Mercari (2026-12-10)
 
 Décimo segundo volume do mesmo pedido (`nrt-s12`, 73 cartas, julho de 2005).
