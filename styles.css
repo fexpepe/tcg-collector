@@ -2695,9 +2695,11 @@ input::placeholder {
 }
 
 /* Verso estreito (modo lista da grade, ~74px): o aviso quebrava em 3 linhas
-   por cima do logo. Ali fica só o logo; o aria-label do verso segue avisando. */
+   por cima do logo. Ali fica só o logo; o aria-label do verso segue avisando.
+   O ::before do próprio container obedece à consulta dele (a regra da spec
+   vale pros ancestrais INCLUSIVOS da origem do pseudo-elemento). */
 @container (max-width: 90px) {
-  .card-back-label { display: none; }
+  .card-back::before { display: none; }
 }
 
 [data-theme="light"] .card-back {
@@ -2722,7 +2724,11 @@ input::placeholder {
   mask: url("assets/brand/sleevu-wordmark.svg") no-repeat center / contain;
 }
 
-.card-back-label {
+/* O aviso "Sem imagem" sai do aria-label, não de um texto no HTML: texto
+   repetido em toda carta sem imagem fazia o Google ler a página como soft 404
+   ("Image Not Found" 62 vezes numa carta chinesa; ver cardBackPlaceholder). */
+.card-back::before {
+  content: attr(aria-label);
   position: absolute;
   top: 7%;
   left: 0;
