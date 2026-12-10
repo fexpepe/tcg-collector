@@ -53,7 +53,7 @@
 //   node scripts/sync-tcgcsv-pokemon.mjs --no-import     # só preço, sem sets novos (EN e JP)
 //   node scripts/sync-tcgcsv-pokemon.mjs --no-auto       # EN: sem a janela de lançamento automática
 import { readFile, writeFile, mkdir, readdir } from "node:fs/promises";
-import { fetchRetry, mapLimit, sleep, normNum } from "./lib/sync-common.mjs";
+import { dataDoGrupo, fetchRetry, mapLimit, sleep, normNum } from "./lib/sync-common.mjs";
 import {
   indexGroupsByName, candidateGroups, matchGroup, groupFits, jpSetCode, jpSerieOfCode, jpGroupTarget, jpAmbiguousCodes, synthesizeCard,
   enImportEntries, findImportGroup, importSetFields, importNumberFilter,
@@ -334,7 +334,7 @@ if (catEN && !ONLY_JA) {
   // a régua automática não pegou (nome fora do padrão de era, fora da janela).
   for (const g of groups) {
     if (usados.has(g.groupId) || autoIds.has(g.groupId)) continue;
-    if (isModernEnGroup(g.name)) stats.candidatesEN.push(`${g.groupId} "${g.name}" (${String(g.publishedOn || "").slice(0, 10)})`);
+    if (isModernEnGroup(g.name)) stats.candidatesEN.push(`${g.groupId} "${g.name}" (${dataDoGrupo(g)})`);
   }
 }
 

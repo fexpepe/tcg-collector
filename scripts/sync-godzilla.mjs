@@ -43,7 +43,7 @@
 //
 //   node scripts/sync-godzilla.mjs
 import { fileURLToPath } from "node:url";
-import { writeGameCatalog, readGlobalVar, preserveMissingCards, fetchJsonRetry, sleep } from "./lib/sync-common.mjs";
+import { dataDoGrupo, writeGameCatalog, readGlobalVar, preserveMissingCards, fetchJsonRetry, sleep } from "./lib/sync-common.mjs";
 import { nomeDoSet } from "./lib/nome-do-set.mjs";
 
 const ROOT = new URL("../", import.meta.url);
@@ -140,7 +140,7 @@ export function cardOf(p, g, setId, setTotal, by = new Map(), subtipos = new Set
     setId,
     number,
     setTotal,
-    setReleaseDate: (g.publishedOn || "").slice(0, 10),
+    setReleaseDate: dataDoGrupo(g),
     rarity: ext(p, "Rarity"),
     artist: "", // nem a TCGCSV nem o site oficial publicam o ilustrador
     language: "en",

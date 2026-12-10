@@ -58,7 +58,7 @@
 //   node scripts/sync-vanguard.mjs
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { writeGameCatalog, readGlobalVar, preserveMissingCards, fetchJsonRetry, sleep } from "./lib/sync-common.mjs";
+import { dataDoGrupo, writeGameCatalog, readGlobalVar, preserveMissingCards, fetchJsonRetry, sleep } from "./lib/sync-common.mjs";
 import { nomeDoSet } from "./lib/nome-do-set.mjs";
 import { fotosDasIrmas } from "./lib/imagem-da-irma.mjs";
 
@@ -186,7 +186,7 @@ export function cardOf(p, g, setId, setName, setTotal, by = new Map()) {
     setId,
     number,
     setTotal,
-    setReleaseDate: (g.publishedOn || "").slice(0, 10),
+    setReleaseDate: dataDoGrupo(g),
     rarity: raridadeDaCarta(ext(p, "Rarity")),
     artist: "", // a TCGCSV não publica o ilustrador
     language: "en",

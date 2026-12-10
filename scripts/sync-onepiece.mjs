@@ -21,7 +21,7 @@
 //   node scripts/sync-onepiece.mjs
 import { writeFile, mkdir, access } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { writeGameCatalog } from "./lib/sync-common.mjs";
+import { dataDoGrupo, writeGameCatalog } from "./lib/sync-common.mjs";
 import { desempataSetIds } from "./lib/setid-unico.mjs";
 import { nomeDoSet } from "./lib/nome-do-set.mjs";
 import { fotosDasIrmas, REGRAS_BANDAI } from "./lib/imagem-da-irma.mjs";
@@ -193,7 +193,7 @@ async function run() {
 
     const setId = ABREV_FIXA[g.groupId] || g.abbreviation || String(g.groupId);
     marcas.push({ groupId: g.groupId, setId, de: cards.length });
-    const release = (g.publishedOn || "").slice(0, 10);
+    const release = dataDoGrupo(g);
     for (const p of setCards) {
       const id = `op-${p.productId}`;
       const normal = priceBy.get(`${p.productId}|Normal`);

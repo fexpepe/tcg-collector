@@ -74,6 +74,25 @@ export async function mapLimit(items, limit, fn) {
   return out;
 }
 
+// Data de lançamento de um grupo da TCGCSV, "AAAA-MM-DD" ou "" (desconhecida).
+// Quando o TCGplayer não tem a data do grupo, a TCGCSV preenche o publishedOn
+// com a HORA em que gerou o arquivo — "2026-12-09T20:00:06.3357822Z", o mesmo
+// valor em todos os grupos da categoria. Lido como data, o set andava um dia
+// a cada build (o "The Lost Art Promotion" do Yu-Gi-Oh! saiu de 23/07 e
+// chegou a 07/12/2026 sem nunca ter tido data): ~80 grupos antigos, quase
+// todos promos, apareciam em /lancamentos como lançados ontem, encabeçavam os
+// "Sets novos" da Busca e iam pro topo do Ordenar por data. Achado em
+// 2026-12-10. Data real vem à meia-noite ("2026-12-04T00:00:00", 3.038 de
+// 3.038 grupos conferidos); sobrou dígito diferente de zero depois do dia, é
+// hora de verdade, e hora de verdade aqui é o carimbo. Sem data o set some de
+// /lancamentos e vai pro fim do Ordenar, como os sets sem data do DBZ. Onde a
+// data real é conhecida, o DATA_FIXA do sync continua mandando.
+export function dataDoGrupo(g) {
+  const v = String((g && g.publishedOn) || "");
+  if (!/^\d{4}-\d{2}-\d{2}/.test(v)) return "";
+  return /[1-9]/.test(v.slice(10)) ? "" : v.slice(0, 10);
+}
+
 export function slug(s) {
   return String(s).normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase()
     .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");

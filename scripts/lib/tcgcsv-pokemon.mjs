@@ -3,7 +3,7 @@
 // sintetizar carta nova. Sem rede e sem fs de propósito — é o que os testes
 // travam (tests/tcgcsv-pokemon.test.mjs), já que o sync de verdade só roda no
 // deploy com a fonte viva.
-import { normNum, numDoId } from "./sync-common.mjs";
+import { dataDoGrupo, normNum, numDoId } from "./sync-common.mjs";
 import { cardNameKey } from "./set-supersede.mjs";
 import { compactTcgcsvPrice, chunkNumberPrefixes, missAllowed, VARIANTS, variantOfPrinting } from "./pricing.mjs";
 
@@ -511,7 +511,7 @@ export function synthesizeCard({ product, price, img, setId, lang, sib, group, p
     setId,
     setLogo: (sib && sib.setLogo) || "", setSymbol: (sib && sib.setSymbol) || "",
     setTotal: (sib && sib.setTotal) || total || "",
-    setReleaseDate: (sib && sib.setReleaseDate) || (group && String(group.publishedOn || "").slice(0, 10)) || "",
+    setReleaseDate: (sib && sib.setReleaseDate) || dataDoGrupo(group) || "",
     setSerieId: (sib && sib.setSerieId) || "", setSerieName: (sib && sib.setSerieName) || "",
     artist: "", rarity: String(rarity || ""), language: lang,
     image: img,
@@ -566,7 +566,7 @@ export function autoImportGroups(groups, { usedIds, existingIds, hoje = Date.now
   const out = [];
   for (const g of groups || []) {
     if (!g || usados.has(g.groupId) || !isModernEnGroup(g.name)) continue;
-    const t = Date.parse(String(g.publishedOn || ""));
+    const t = Date.parse(dataDoGrupo(g));
     if (!Number.isFinite(t) || t < corte) continue;
     const setId = autoImportSetId(g.name, existingIds);
     if (!setId) continue;

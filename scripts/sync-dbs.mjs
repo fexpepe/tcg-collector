@@ -33,7 +33,7 @@
 //
 //   node scripts/sync-dbs.mjs
 import { fileURLToPath } from "node:url";
-import { writeGameCatalog, readGlobalVar, preserveMissingCards, fetchJsonRetry, sleep } from "./lib/sync-common.mjs";
+import { dataDoGrupo, writeGameCatalog, readGlobalVar, preserveMissingCards, fetchJsonRetry, sleep } from "./lib/sync-common.mjs";
 import { nomeDoSet } from "./lib/nome-do-set.mjs";
 import { fotosDasIrmas } from "./lib/imagem-da-irma.mjs";
 
@@ -97,7 +97,7 @@ export function cardOf(p, g, setId, setTotal, by = new Map(), subtipos = new Set
     // "BT10-001", "P-123", "SD4-01", "EX21-05": o código impresso.
     number: ext(p, "Number"),
     setTotal,
-    setReleaseDate: (g.publishedOn || "").slice(0, 10),
+    setReleaseDate: dataDoGrupo(g),
     // Common, Uncommon, Rare, Super Rare, Special Rare, Secret Rare, Starter
     // Rare, Expansion Rare, Promo e as raras de coleção (God Rare, Special
     // Leader Rare, Concept Rare…).

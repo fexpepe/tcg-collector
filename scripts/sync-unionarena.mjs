@@ -18,7 +18,7 @@
 //
 //   node scripts/sync-unionarena.mjs
 import { fileURLToPath } from "node:url";
-import { writeGameCatalog, readGlobalVar, preserveMissingCards } from "./lib/sync-common.mjs";
+import { dataDoGrupo, writeGameCatalog, readGlobalVar, preserveMissingCards } from "./lib/sync-common.mjs";
 import { desempataSetIds } from "./lib/setid-unico.mjs";
 import { nomeDoSet } from "./lib/nome-do-set.mjs";
 
@@ -92,7 +92,7 @@ async function run() {
 
     const setId = g.abbreviation || String(g.groupId);
     marcas.push({ groupId: g.groupId, setId, de: cards.length });
-    const release = (g.publishedOn || "").slice(0, 10);
+    const release = dataDoGrupo(g);
     for (const p of setCards) {
       const id = `ua-${p.productId}`;
       const by = priceBy.get(p.productId) || new Map();

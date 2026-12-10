@@ -78,7 +78,7 @@
 //
 //   node scripts/sync-ikorr.mjs
 import { fileURLToPath } from "node:url";
-import { writeGameCatalog, readGlobalVar, preserveMissingCards, fetchJsonRetry, sleep } from "./lib/sync-common.mjs";
+import { dataDoGrupo, writeGameCatalog, readGlobalVar, preserveMissingCards, fetchJsonRetry, sleep } from "./lib/sync-common.mjs";
 import { nomeDoSet } from "./lib/nome-do-set.mjs";
 
 const ROOT = new URL("../", import.meta.url);
@@ -221,7 +221,7 @@ export function cardOf(grupo, g, setId, setTotal, linhas = new Map(), prevIds = 
     setId,
     number,
     setTotal,
-    setReleaseDate: (g.publishedOn || "").slice(0, 10),
+    setReleaseDate: dataDoGrupo(g),
     // C, U, R, UR, A (Alt Art) e T (Token).
     rarity: campo("Rarity"),
     artist: "", // a TCGCSV não publica (ver cabeçalho)
