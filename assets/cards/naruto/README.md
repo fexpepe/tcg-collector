@@ -225,7 +225,10 @@ substitui a foto pela regra do `-v2`.
     de 2005 com o tipo em foil dourado, de desenho diferente. A do catálogo é
     a "（金箔押し）", e foi essa que entrou.
   - a 忍-391 四代目火影＆ガマブン太 só aparece como `(赤箔押し)`, a paralela
-    com o nome em foil vermelho, e ficou de fora.
+    com o nome em foil vermelho, e ficou de fora. **Leitura errada,
+    corrigida em 2026-12-10**: no 巻ノ十六 toda SR sai em 赤箔 e 青箔 (a cor
+    do foil no tipo e no elemento), e a 忍-391 só existe em 赤箔. Ela entrou
+    pelo Mercari; ver "巻ノ十六".
   - "MEMORIAL" impresso no lugar da raridade (作-321) é da própria carta, não
     marca de reimpressão.
   - três nomes da loja têm erro de digitação e foram conferidos na foto:
@@ -1006,6 +1009,75 @@ largura da carta na foto.
     mesma foto, na loja do Suruga-ya de lá.
   - As outras seis já tinham imagem boa e ficaram como estavam: 作-276,
     作-278, 術-281, 術-288 e 忍-327 em 640, e 忍-333 em 520.
+
+### 巻ノ十六: a kunai, e as SR em 赤箔 e 青箔 (2026-12-10)
+
+Décimo sexto volume do mesmo pedido (`nrt-s16`, 66 cartas, junho de 2006).
+O Suruga-ya veio primeiro, pelo Chrome do Fernando, e o Mercari só no que
+faltou.
+
+**Como reconhecer a impressão original.** O rodapé diz "BANDAI 2006 MADE IN
+JAPAN" e a marca do volume é uma ponta de kunai. Ficam de fora:
+
+- **Cartas de outro número com o mesmo nome**: o 術-325 潜影蛇手 do Mercari é
+  sempre o 術-76 (2003 e 2005). Um 四代目火影 de outra carta (5/3, não 5/4)
+  e o 作-117 英雄の残したもの (2004) vêm na busca pelo 忍-371.
+- **Lote de 2002** na busca pelo 忍-377.
+- **作-313 呪印の疼き**: o único anúncio diz "作-318" no título, e a foto está
+  borrada demais para ler o número impresso.
+
+**O que estava no ar.** Eram 38 cartas sem imagem nenhuma. Ficaram como
+estavam 28 que já eram da impressão original: 23 fotos do Suruga-ya (da
+leva de 2026-12-01) e 5 scans do tcg-db (作-315, 318; 術-332; 忍-378, 384).
+
+**As SR saem em duas versões, 赤箔 e 青箔.** A loja do Suruga-ya escreve
+"(赤箔押し)" e "(青箔押し)", e os anúncios do Mercari dizem "赤箔", "青箔",
+"SR赤" e "青". As fotos lado a lado mostram a diferença: é a cor do foil no
+tipo (忍, 作戦) e no círculo do elemento, vermelho ou azul. Nos quatro 火影
+muda também o fundo, de chamas vermelhas ou ondas azuis. No 作-314 muda até
+o desenho. O catálogo tem uma carta só por número, e a regra deste volume é
+o **赤箔**, a única versão da 忍-391. A nota da leva de 2026-12-01 que tirou
+a 忍-391 como "paralela com o nome em foil vermelho" leu errado: o nome
+vermelho é só dessa carta.
+
+- **忍-369 二代目火影**: 赤箔 `m62162384050`. 青箔: `m75214335811`,
+  `m18910486851`.
+- **忍-370 三代目火影**: 赤箔 `m18881117606`. 青箔: `m13657500435`.
+- **忍-371 四代目火影**: 赤箔 `m50986609959`. 青箔: `m49920994051`. As duas
+  do Suruga-ya (`GU981031` e `GU981032`) estão sem foto.
+- **忍-372 五代目火影**: 赤箔 `m41919462339`. O 青箔 não apareceu nas fotos.
+- **作-314 閉ざされた記憶**: 赤箔 do Suruga-ya (`GU986718`), a サスケ de corpo
+  inteiro num barco, na névoa. O 青箔 é a サスケ de perfil, em close
+  (`m79052847282`, `m11604722312`, `m36100461004`). O da loja (`GU986719`)
+  está sem foto.
+- **忍-391 四代目火影＆ガマブン太**: só 赤箔, com o nome também em foil
+  vermelho (`m44778873530`).
+- As versões 青箔 podem virar cartas `-alt`, como os segundos desenhos do
+  巻ノ十四.
+
+O que foi feito:
+
+- **Suruga-ya: 3 cartas**, com 640 px: 作-314; 術-326; 忍-380.
+- **Mercari: 25 cartas** (依-40, 42; 作-307, 308, 309, 310, 311, 316, 319,
+  320; 術-329, 331, 333, 336, 340, 343; 忍-369, 370, 371, 372, 377, 381,
+  386, 387, 391).
+  - Quase todas saem com 640 px. O 作-308 e o 忍-371 saem com 627, o 作-320
+    com 612, o 依-42 com 602, o 術-329 com 595, o 作-316 com 562, o 忍-370
+    com 477 e o 忍-372 com 466: a carta ocupa pouco da foto.
+  - **Cantos à mão** no 依-40, no 作-311, no 作-316 e no 忍-377: o detector
+    pegou a carta torta ou cortou o alto. Medi as bordas a 1/4 e 3/4 de cada
+    lado, e os cantos são o encontro das retas. O outro 忍-377 bom
+    (`m97519245378`) tem o suporte de acrílico na frente do rodapé.
+  - O 作-320 tem "MEMORIAL" no lugar da raridade: é da carta, como no
+    作-321.
+- **Dez comuns continuam sem imagem**: 作-306, 312, 313, 317; 術-325, 327,
+  334, 337, 338; 忍-379. Ninguém vende avulsas: a busca pelo nome e pelo
+  número só traz lotes e outras coisas. A loja do Suruga-ya também não tem.
+- **Troca**: nenhuma das 28 tinha arquivo curado, então todas entram como
+  `<id>.webp`. A procedência está em `data/vintage/imagens-lojas.json`
+  (lista `naruto-card-game-vol-16`).
+
+O `cards.js` vai só com o campo `image` das 28, igual ao que o sync gera.
 
 ### 任務完遂証明書 de 2006 (2026-12-02)
 
