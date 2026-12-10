@@ -345,10 +345,22 @@
   // Colado ("忍3") ou com hífen ("作 -8") é número; separado só por espaço
   // não: em "お色気の術 3" o 術 é o fim do nome e o 3 é a quantidade (Mercari,
   // ¥20.000 por três cartas).
-  const numeroNrt = new RegExp("(?<![A-Z])(?:(PR|OP|SP)\\s*-?\\s*)?(" + CATS + ")(?:\\s*-\\s*)?(\\d{1,3})(?![0-9])(?!\\s*(?:枚|点|種|個|円|年))", "g");
+  // Jogo inteiro (2026-12-10): a promo de prêmio em folha ("PR忍-1-R", "PR作
+  // -2-R", do Vol. 0 e do torneio) é outra carta que a "PR忍-1" comum (¥200
+  // mil contra ¥60 mil no Yahoo), e o título escreve o "-R" ("PR忍-1-R
+  // うずまきナルト 箔押し"). O "-R" só conta depois de PR/OP: "忍-1 R" é a
+  // raridade.
+  const numeroNrt = new RegExp("(?<![A-Z])(?:(PR|OP|SP)\\s*-?\\s*)?(" + CATS + ")(?:\\s*-\\s*)?(\\d{1,3})(?![0-9])(\\s*-\\s*R(?![A-Z])|R(?![A-Z]))?(?!\\s*(?:枚|点|種|個|円|年))", "g");
+  // Promo do 食玩 ("CAN-5", "CAN-001") e as da linha Coin+ ("COIN-8 ホロ"):
+  // número sem categoria de kanji, único no jogo.
+  const numeroLetras = /(?<![A-Z])(CAN|COIN)\s*-?\s*0*(\d{1,3})(?![0-9])/g;
 
   N.PERFIS.nrtcg = {
-    numero: /^(?:忍|術|作|依|騎)-\d{1,3}$/,
+    // Volume (忍-1), promo (PR忍-1, PR忍-1-R, OP忍-2, PR騎士-1), CAN-1 e
+    // COIN-1. Fora da lista ficam, pelo lista.mjs: TR-2003-A (o número não
+    // aparece nos títulos), あたり-1, os 忍-n(PS) e as "-alt" do extra que
+    // repetem o número de uma carta de volume.
+    numero: /^(?:(?:PR|OP)?(?:忍|術|作|依|騎士?)-\d{1,3}|(?:PR|OP)(?:忍|術|作|依|騎士?)-\d{1,3}-R|(?:CAN|COIN)-\d{1,3})$/,
     // Mercari: nome + número. Só o número ("忍-1") casa qualquer 忍 com
     // qualquer 1 e a página de 120 cobre ~5 dias; com o nome, ~6 semanas na
     // carta mais vendida (春野サクラ 忍-3).
@@ -368,22 +380,37 @@
       S.N = (s) => (s || "").normalize("NFKC").toUpperCase()
         .replace(new RegExp("(" + CATS + ")\\s*[ー‐−–—―〜~]\\s*(?=\\d)", "g"), "$1-")
         .replace(new RegExp("(PR|OP)\\s*[ー‐−–—―]\\s*(?=" + CATS + ")", "g"), "$1-");
-      S.pad = (n) => String(n).replace(/^作戦/, "作").replace(/-0*(\d)/, "-$1");
+      S.pad = (n) => String(n).replace(/作戦/, "作").replace(/騎士/, "騎").replace(/-0*(\d)/, "-$1");
       S.nums = (t) => {
         const out = [];
-        for (const m of t.matchAll(numeroNrt)) out.push((m[1] || "") + m[2].replace(/^作戦$/, "作").replace(/^騎士$/, "騎") + "-" + +m[3]);
+        for (const m of t.matchAll(numeroNrt)) out.push((m[1] || "") + m[2].replace(/^作戦$/, "作").replace(/^騎士$/, "騎") + "-" + +m[3] + (m[1] && m[4] ? "-R" : ""));
+        for (const m of t.matchAll(numeroLetras)) out.push(m[1] + "-" + +m[2]);
         return [...new Set(out)];
       };
       S.alvo = (n) => ({ test: (t) => S.nums(t).includes(S.pad(n)) });
       S.outroSet = (t) => /疾風伝|SHIPPUDEN|データカードダス|DATA ?CARDDASS|ナルティメット|NARUTIMATE|カードバトル|CARD ?BATTLE|フォーメーション|FORMATION|クロス|ミッション|MISSION|ミラクルバトル|MIRACLE ?BATTLE|BORUTO|ボルト|COLLECTIBLE|CCG|英語版|ENGLISH|海外版|韓国版|台湾版|中国版|忍伝/.test(t)
-        || /(?:忍|術|作戦?|依|騎)\s*-?\s*0\d\d(?![0-9])/.test(t);
+        || /(?:忍|術|作戦?|依|騎)\s*-?\s*0\d\d(?![0-9])/.test(t)
+        // "CAN-001" com três dígitos é a うずまきナルト 3D da Data Carddass
+        // (nrt-dc-s16, ¥30–46 mil na Mercari); a deste jogo é "CAN-1".
+        || /CAN\s*-?\s*0\d\d(?![0-9])/.test(t);
 
       // Nome de OUTRO ninja do volume no título, sem o desta carta: número
       // trocado ("はたけカカシ 忍-2": o 忍-2 é a サスケ). Só nos 忍, que levam
       // o nome do personagem; título de 作/術 cita personagem à vontade. Nome
       // curto ("白") casaria com qualquer coisa.
-      const ninjas = [...new Set(S.cards.filter((x) => /^忍-/.test(x.n) && (x.jp || "").length >= 3).map((x) => S.N(x.jp)))];
-      S.outroNinja = (t, c) => /^忍-/.test(c.n) && !t.includes(S.N(c.jp)) && ninjas.some((nm) => nm !== S.N(c.jp) && t.includes(nm));
+      // Jogo inteiro (2026-12-10): o nome da dupla vale por partes (o 忍-306
+      // é "うずまきナルト＆サクラ" no catálogo e "うずまきナルト＆春野サクラ"
+      // no anúncio), e 砂漠/砂瀑 são o mesmo nome (o catálogo escreve "砂漠の
+      // 我愛羅" no 忍-58 e no 忍-295, o anúncio escreve 砂瀑, como no 忍-112).
+      // Sem isso, 52 vendas do 忍-306 e as do 忍-58 saíam como outra carta.
+      const nomeNrt = (s) => S.N(s).replace(/砂漠/g, "砂瀑");
+      const ninjas = [...new Set(S.cards.filter((x) => /^忍-/.test(x.n) && (x.jp || "").length >= 3).map((x) => nomeNrt(x.jp)))];
+      S.outroNinja = (t, c) => {
+        if (!/^忍-/.test(c.n)) return false;
+        const tt = t.replace(/砂漠/g, "砂瀑"), proprio = nomeNrt(c.jp);
+        if (proprio.split(/[&・]/).every((p) => tt.includes(p.trim()))) return false;
+        return ninjas.some((nm) => nm !== proprio && tt.includes(nm));
+      };
 
       // Reimpressão à venda (nucleo.js → S.reimpressoes; decisão do Fernando
       // em 2026-12-10, notas em naruto-cg-todo-regras.md). Venda de
@@ -420,11 +447,14 @@
         // brinde) não são a carta avulsa. "パック" sozinho fica: "パックから
         // 出したばかり" é carta avulsa.
         if (/未開封|BOX|ボックス|台紙|シート|SHEET|ファイル|スターター|STARTER|デッキ|DECK/.test(t)) return { b: "x", w: "outro-produto" };
-        if (/プロモ|PROMO|非売品|NOT FOR SALE|景品|大会/.test(t)) return { b: "x", w: "promo" };
+        // A promo de verdade (PR/OP/CAN/COIN no número) é anunciada como
+        // プロモ/非売品; nela isso não tira a venda.
+        if (!/^(?:PR|OP|CAN|COIN)/.test(c.n) && /プロモ|PROMO|非売品|NOT FOR SALE|景品|大会/.test(t)) return { b: "x", w: "promo" };
         // Ano que não é o do volume: reimpressão (2003 de mesmo desenho, as de
-        // desenho novo de 2003, 2004 e 2006) ou outra carta.
+        // desenho novo de 2003, 2004 e 2006) ou outra carta. Promo e extra não
+        // têm ano na lista (ano 0): o ano do título é o da própria carta.
         const anos = [...t.matchAll(/(?<![0-9])(20[0-2]\d)(?![0-9円])/g)].map((m) => +m[1]);
-        if (anos.some((a) => a !== c.ano)) return { b: "x", w: "ano-diferente" };
+        if (c.ano && anos.some((a) => a !== c.ano)) return { b: "x", w: "ano-diferente" };
         if (/復刻|REPRINT|再販|再録|リメイク|劇場版|劇場公開|雪姫|極意|忍法帖|忍兵法札絵巻|ベストセレクション|BEST SELECTION|イラスト違|背景違|絵違/.test(t)) return { b: "x", w: "reedicao" };
         if (/PROXY|FAKE|REPLICA|オリカ|レプリカ|CUSTOM|複製|偽物/.test(t)) return { b: "x", w: "replica" };
         // "【ARS鑑定7】" (Yahoo) e "PCG9" também são nota.
@@ -432,9 +462,9 @@
         if (g) return { b: "g", g: (g[1] === "BECKETT" ? "BGS" : g[1]) + g[2] };
         if (/PSA|BGS|CGC|SGC|ARS|PCG|鑑定|GRADED|SLAB/.test(t)) return { b: "x", w: "graduada-sem-nota" };
         // Além das grafias do dbc, as do Yahoo/Mercari do Naruto: "［傷有り］",
-        // "【訳あり】", "【ダメージ品】", "傷多め", "目立つ傷みあり" e, no
+        // "【訳あり】", "【ダメージ品】", "傷多め", "目立つ傷みあり", "難あり" e, no
         // 巻ノ弐, "裏面劣化品" (verso gasto, ¥800 contra ¥1.100 da 忍-41 boa).
-        if (/ジャンク|傷あり|キズあり|傷有|キズ有|傷多|傷み|劣化|訳あり|訳アリ|ダメージ|打痕|DAMAGED|\bPOOR\b|HEAVILY|\bHP\b|CREASE|折れ(?!.{0,6}なし)/.test(t)) return { b: "x", w: "danificada" };
+        if (/ジャンク|傷あり|キズあり|傷有|キズ有|傷多|傷み|劣化|難あり|難有|訳あり|訳アリ|ダメージ|打痕|DAMAGED|\bPOOR\b|HEAVILY|\bHP\b|CREASE|折れ(?!.{0,6}なし)/.test(t)) return { b: "x", w: "danificada" };
         if (/ERROR|ERRATA|MISPRINT|エラー|誤植|ミスプリ/.test(t)) return { b: "e" };
         return { b: "r" };
       };

@@ -206,6 +206,79 @@ test("nrtcg: da exportação ao id do catálogo", () => {
   assert.deepEqual(Object.keys(lerExportacao(txt)), ["S-013_2"]);
 });
 
+// O jogo inteiro (2026-12-10): os 17 volumes, as promos (PR/OP/CAN), os
+// produtos especiais (nrt-sp-*: COIN, 極意, 秘儀, ベストセレクション…; até a
+// auditoria #468 eram um set só, nrt-extra), o torneio, o Vol. 0 e as あたり.
+const SETS_TODOS = [...Array.from({ length: 17 }, (_, i) => "nrt-s" + String(i + 1).padStart(2, "0")), "nrt-sp-bs2", "nrt-tournament", "nrt-vol0", "nrt-promo",
+  ...["coin1", "coin2", "yuki", "spc2", "kfs", "choco", "higi", "gokui", "kfs2", "daizen"].map((p) => "nrt-sp-" + p), "nrt-atari"];
+const todoJogo = execFileSync(process.execPath, [join(raiz, "scripts/precos-vendas/lista.mjs"), "naruto", "nrt-", ...SETS_TODOS], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+const listaTodo = N.leLista(todoJogo);
+const colTodo = N.criaColeta(listaTodo.cartas, listaTodo.perfil);
+const doJogo = (titulo) => js(colTodo.cartasDo(titulo).map((c) => c.n));
+const clTodo = (titulo, n) => js(colTodo.classifica(titulo, colTodo.cards.find((c) => c.n === n)));
+
+test("nrtcg jogo inteiro: lista sem as cartas que o título não separa", () => {
+  // 1.304 no catálogo; fora 15 TR-20xx, 4 忍-n(PS), 2 あたり, as 9 "-alt" dos
+  // produtos especiais com o número de uma carta de volume e as 20 "-alt" do
+  // Vol. 13 e do Vol. 14 (2º desenho com o mesmo número e o mesmo nome).
+  assert.equal(listaTodo.cartas.length, 1254);
+  assert.ok(!listaTodo.cartas.some((c) => /-alt$/.test(c[0])));
+  assert.deepEqual(js(listaTodo.cartas.filter((c) => c[1] === "作-270").map((c) => c[0])), ["saku-270"]);
+  const ns = new Set(listaTodo.cartas.map((c) => c[1]));
+  for (const n of ["PR忍-1", "PR忍-1-R", "OP忍-2", "CAN-5", "COIN-8", "PR騎士-1", "忍-61", "依-37"]) assert.ok(ns.has(n), n);
+  assert.ok(![...ns].some((n) => /^TR-|^あたり-|\(PS\)$/.test(n)));
+  // O 忍-1 é um só: o do 巻ノ壱 (a "-alt" do extra ficou fora).
+  assert.deepEqual(js(listaTodo.cartas.filter((c) => c[1] === "忍-1").map((c) => c[4])), ["s01"]);
+  // Ano: o do volume ou do produto especial; promo sem ano.
+  const ano = (n) => listaTodo.cartas.find((c) => c[1] === n)[5];
+  assert.deepEqual([ano("忍-44"), ano("忍-118"), ano("忍-234"), ano("忍-397"), ano("COIN-1"), ano("忍-61"), ano("PR忍-1")], [2003, 2004, 2005, 2006, 2005, 2003, 0]);
+});
+
+test("nrtcg jogo inteiro: PR忍-1 não vira o 忍-1 do Vol. 1, nem o contrário", () => {
+  // Títulos do Yahoo de 2026-12-08.
+  assert.deepEqual(doJogo("NARUTO ナルト カードゲーム 最初期 PR忍-1 うずまきナルト プロモ"), ["PR忍-1"]);
+  assert.deepEqual(doJogo("NARUTO カードゲーム 忍-1 うずまきナルト 最初期 当時品"), ["忍-1"]);
+  // A de prêmio em folha é uma terceira carta.
+  assert.deepEqual(doJogo("NARUTO ナルト カードゲーム PR忍-1-R うずまきナルト　箔押し　初期プロモ"), ["PR忍-1-R"]);
+  assert.deepEqual(doJogo("NARUTO ナルトカードゲーム 最初期上位入賞者プロモ(PR忍-1-R)うずまきナルト　箔押し"), ["PR忍-1-R"]);
+  assert.deepEqual(clTodo("NARUTO ナルト カードゲーム 最初期 PR忍-1 うずまきナルト プロモ", "忍-1"), { b: "x", w: "sem-numero" });
+  assert.deepEqual(clTodo("NARUTO カードゲーム 忍-1 うずまきナルト 最初期 当時品", "PR忍-1"), { b: "x", w: "sem-numero" });
+  assert.deepEqual(clTodo("NARUTO ナルト カードゲーム PR忍-1-R うずまきナルト　箔押し　初期プロモ", "PR忍-1"), { b: "x", w: "sem-numero" });
+  // "R" solto depois do número de volume é a raridade, não a folha.
+  assert.deepEqual(doJogo("NARUTO カードゲーム 忍-1 R うずまきナルト"), ["忍-1"]);
+});
+
+test("nrtcg jogo inteiro: a promo é anunciada como プロモ/非売品 e vale", () => {
+  assert.deepEqual(clTodo("NARUTO ナルト カードゲーム 最初期 PR忍-1 うずまきナルト プロモ", "PR忍-1"), { b: "r" });
+  assert.deepEqual(clTodo("【非売品】NARUTO ナルト カードゲーム うずまきナルト PR忍-1 BANDAI", "PR忍-1"), { b: "r" });
+  // O ano no título da promo é o da própria carta (a lista não tem ano).
+  assert.deepEqual(clTodo("NARUTO ナルト カードゲーム うちはサスケ OP忍-2 プロモ 非売品 BANDAI 2004 ほっかほか亭", "OP忍-2"), { b: "r" });
+  assert.deepEqual(clTodo("NARUTO-ナルト- カードゲーム　PR術-1 雷切弐連突　Vジャンプ プロモカード　バンダイ 2004　はたけカカシ", "PR術-1"), { b: "r" });
+  // CAN e COIN: número sem kanji, com zero na frente ou não.
+  assert.deepEqual(doJogo("食玩カード CAN-5 師から弟子へ NARUTO ナルト CARD GAME カードゲーム プロモ カード トレカ カードダス CARDDASS はたけカカシ"), ["CAN-5"]);
+  assert.deepEqual(clTodo("NARUTO ナルト カードゲーム うちはイタチ COIN-8 ホロ", "COIN-8"), { b: "r" });
+  assert.deepEqual(clTodo("【未開封】NARUTO カード　ゲーム　プロモ　ナルト CAN-001 3D", "CAN-1"), { b: "x", w: "outro-set" });
+  // Duas promos no título: lote.
+  assert.deepEqual(clTodo("NARUTO ナルト カードゲーム うずまきナルト OP忍-1 うちはサスケ OP忍-2 BANDAI 2005 プロモ", "OP忍-1"), { b: "x", w: "varios-numeros" });
+  // "CAN-001" (três dígitos) é a 3D da Data Carddass, não a CAN-1 deste jogo.
+  assert.deepEqual(clTodo("NARUTO うずまきナルト CAN-001 3D レンチキュラー　プロモ", "CAN-1"), { b: "x", w: "outro-set" });
+  assert.deepEqual(clTodo("NARUTO カードゲーム うずまきナルト＆うちはサスケ CAN-1", "CAN-1"), { b: "r" });
+  // "難あり" é carta danificada (Mercari, PR作-9 a ¥299 contra ¥800+).
+  assert.deepEqual(clTodo("【難あり】ナルトカードゲーム PR 作-9 強者、集う", "PR作-9"), { b: "x", w: "danificada" });
+  // Carta de volume com "プロモ" no título continua saindo.
+  assert.deepEqual(clTodo("NARUTO カードゲーム 春野サクラ 忍-3 プロモ", "忍-3"), { b: "x", w: "promo" });
+});
+
+test("nrtcg jogo inteiro: nome da dupla por partes e 砂漠 = 砂瀑", () => {
+  // Títulos da Mercari de 2026: o catálogo diz "うずまきナルト＆サクラ" e
+  // "砂漠の我愛羅"; o anúncio, "春野サクラ" e "砂瀑".
+  assert.deepEqual(clTodo("NARUTOカードゲーム うずまきナルト＆春野サクラ 忍-306", "忍-306"), { b: "r" });
+  assert.deepEqual(clTodo("【美品】NARUTOカードゲーム UR砂瀑の我愛羅 忍-58 UR ナルト", "忍-58"), { b: "r" });
+  assert.deepEqual(clTodo("NARUTOカードゲーム 砂瀑の我愛羅 忍-295", "忍-295"), { b: "r" });
+  // Número trocado continua saindo: só a ナルト, sem a サクラ, no 忍-306.
+  assert.deepEqual(clTodo("NARUTOカードゲーム はたけカカシ 忍-306", "忍-306"), { b: "x", w: "outra-carta" });
+});
+
 // Reimpressão à venda (decisão do Fernando, 2026-12-10): carta com 3 ou mais
 // vendas de reimpressão em 365 dias, somando as lojas, só aceita título sem
 // ano com 初期/当時/パック版/初版 (ou com o ano do volume). Títulos e datas de

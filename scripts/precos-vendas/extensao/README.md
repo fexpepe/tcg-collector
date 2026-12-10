@@ -186,6 +186,35 @@ resto da extensão segue igual. Lista sem perfil é o Hyper Battle de sempre.
   巻ノ弐 a regra pegou o 術-30 (8 reimpressões), o 忍-25 (5) e o 忍-43 (4):
   32,5 → 39, 8,1 → 11,8 e 25 → 67.
 
+  **Jogo inteiro (10/12, `nrtcg-2026-12-10`).** Vol. 3–17, promo, produtos
+  especiais (`nrt-sp-*`), torneio e Vol. 0 numa coleta só. O Vol. 1 e o Vol. 2 ficaram de fora do
+  arquivo: o CLI apaga o preço da carta cuja linha vem sem venda suficiente.
+  ```bash
+  node scripts/precos-vendas/lista.mjs naruto nrt- nrt-s01 nrt-s02 nrt-s03 nrt-s04 nrt-s05 nrt-s06 nrt-s07 nrt-s08 nrt-s09 nrt-s10 nrt-sp-bs2 nrt-s11 nrt-s12 nrt-s13 nrt-s14 nrt-s15 nrt-s16 nrt-s17 nrt-tournament nrt-vol0 nrt-promo nrt-sp-coin1 nrt-sp-coin2 nrt-sp-yuki nrt-sp-spc2 nrt-sp-kfs nrt-sp-choco nrt-sp-higi nrt-sp-gokui nrt-sp-kfs2 nrt-sp-daizen nrt-atari --nome nrtcg > lista.json
+  node scripts/precos-vendas.mjs data/vintage/precos-vendas/nrtcg-2026-12-10 --prefixo nrt-
+  ```
+  - **Mercari:** varre `NARUTO カードゲーム` em seis faixas de preço, em vez
+    de buscar carta por carta. A busca só guarda cerca de 1 ano: toda faixa
+    acabou em página vazia antes do teto de 100 páginas. Essa varredura achou
+    as 20 vendas do Vol. 1/2 que a busca por carta tinha trazido.
+  - **Promos têm número próprio** (`PR忍-1`, `PR忍-1-R`, `OP忍-2`, `CAN-1`,
+    `COIN-8`). `PR忍-1` não é o `忍-1` do Vol. 1, e o `-R` só conta depois do
+    PR/OP. Nelas, `プロモ`/`非売品` não tira a venda.
+  - **`CAN-001`, com três dígitos, é a 3D da Data Carddass** (`nrt-dc-s16`),
+    não a `CAN-1` deste jogo.
+  - **Nome no catálogo ≠ nome no anúncio.** O nome da dupla vale por partes
+    (`うずまきナルト＆サクラ` × `＆春野サクラ`), e `砂漠` é o mesmo que `砂瀑`.
+  - **Ficam fora da lista:** as `-alt` (2º desenho com o mesmo número e o
+    mesmo nome; a venda fica com a carta principal), os `TR-20xx`, os `(PS)`
+    e a `あたり`.
+  - **Reimpressão à venda** (a regra do 巻ノ弐, acima): nesta coleta ela
+    pegou 忍-58, 忍-83, 忍-112, 忍-203, 作-114 e 忍-61.
+  - **O 巻ノ壱 foi refeito com a regra** (10/12), das mesmas linhas cruas
+    de 08/12 e na mesma pasta (`nrt-s01-2026-12-08`). Sem a regra, a
+    exportação sai igual à anterior byte a byte. Com ela, mudam 作-1
+    (8,4 → 9,3), 作-8 (9,7 → 11,15), 忍-1 (111 → 116) e 忍-2 (44,5 → 38).
+    O 忍-3 chega ao corte (3) e não muda.
+
 - **`nrtdc`** — データカードダス ナルティメットカードバトル da Bandai, 2005–2007
   (jogo `naruto`, linha `dc`; 2026-12-08, começou no 第3弾). O `lista.mjs`
   escolhe sozinho quando todos os sets pedidos são `nrt-dc-`:
