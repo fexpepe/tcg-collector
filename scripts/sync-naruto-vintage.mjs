@@ -398,9 +398,14 @@ const ID_DO_NUMERO = { "nrt-saku-35": "依-35" }; // id publicado -> número cer
 // segunda コテツ, sem raridade (a do hinokunian casa pelo nome). O nome
 // troca, e a miniatura, que é a da outra carta, fica de fora. A troca só vale
 // enquanto a TV Tokyo mantiver o erro.
+// 作-232 (vol. 11): só o NOME está errado. A TV Tokyo chama a carta de 一服 (que
+// é o 作-204 do vol. 10), mas a s232.jpg já mostra a carta certa, シカマルの分析,
+// como na lista da Bandai e na foto do Suruga-ya (GL406699, conferida em
+// 2026-12-10). Por isso essa entrada mantém a miniatura (manterImg).
 const TVT_TROCADAS = [
   { vol: 7, num: "忍-142", tvt: "はがねコテツ", certo: "神月イズモ" },
-  { vol: 7, num: "忍-143", tvt: "神月イズモ", certo: "はがねコテツ" }
+  { vol: 7, num: "忍-143", tvt: "神月イズモ", certo: "はがねコテツ" },
+  { vol: 11, num: "作-232", tvt: "一服", certo: "シカマルの分析", manterImg: true }
 ];
 
 // Erros de digitação da lista oficial da Bandai, conferidos na carta impressa.
@@ -455,7 +460,7 @@ async function run() {
     for (const c0 of s.cards || []) {
       const errata = TVT_ERRATA.find((e) => e.vol === s.vol && e.num === c0.num && e.name === c0.name);
       const trocada = TVT_TROCADAS.find((e) => e.vol === s.vol && e.num === c0.num && e.tvt === c0.name);
-      const c = errata ? { ...c0, num: errata.para } : trocada ? { ...c0, name: trocada.certo, img: "" } : c0;
+      const c = errata ? { ...c0, num: errata.para } : trocada ? { ...c0, name: trocada.certo, img: trocada.manterImg ? c0.img : "" } : c0;
       const cur = byNum.get(c.num);
       if (cur) { if (!cur.img && c.img) cur.img = c.img; if (cur.tvtVol == null) cur.tvtVol = s.vol; }
       else byNum.set(c.num, { num: c.num, name: c.name, code: "", img: c.img, dbSet: "", tvtVol: s.vol, nomeSolto: !!c.nomeSolto });

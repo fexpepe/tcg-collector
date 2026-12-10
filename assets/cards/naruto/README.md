@@ -807,6 +807,59 @@ O que foi feito:
 
 O `cards.js` vai só com o campo `image` das 16, igual ao que o sync gera.
 
+### 巻ノ十一: o pergaminho, e o nome do 作-232 (2026-12-10)
+
+Décimo primeiro volume do mesmo pedido (`nrt-s11`, 57 cartas, abril de
+2005). O Suruga-ya veio primeiro, pelo Chrome do Fernando, e o Mercari só
+no que faltou.
+
+**Como reconhecer a impressão original.** O rodapé diz "BANDAI 2005 MADE IN
+JAPAN", a marca do volume é um pergaminho e não há selos (印), como no
+巻ノ十. Ficam de fora:
+
+- **Reimpressões de 2006**, com a marca da kunai.
+- **Cópias do deck 巻ノ十二 木ノ葉の書**: mantêm 2005, mas trocam o
+  pergaminho pelo kanji 人.
+
+**O que estava no ar.** Eram 22 cartas a trocar, todas com a miniatura da
+TV Tokyo. Ficaram como estavam 35 cartas que já eram da impressão original:
+
+- **24 scans do tcg-db**: 作-220, 221, 222, 223, 225, 227, 228, 234;
+  術-214, 217, 218, 222, 226, 227, 228; 忍-238, 239, 240, 241, 242, 243,
+  244, 247, 249.
+- **11 imagens daqui**: 作-224, 226, 229, 233; 術-215, 220, 223, 225, 230,
+  231; 忍-254.
+
+O que foi feito:
+
+- **Suruga-ya: 20 cartas.** A maioria sai com 347–353 px de largura (a foto
+  da CDN). Três têm foto maior e saem com 640: 術-216, 219 e 忍-251.
+  - O 忍-234, 235 e 236 a loja lista como 巻ノ十, mas o impresso é o do
+    巻ノ十一 (pergaminho, 2005), como na lista da Bandai.
+  - Ficou de fora o 忍-245 `GL406860`: é de 2006, com a kunai.
+  - Com duas fotos, vale a do pacote (パック版): 忍-250 `GL809561`. No
+    忍-251, a mais nítida (`GN874356`).
+  - O 術-224 tem página na loja, mas a CDN não tem a foto (404).
+- **Mercari: 2 cartas**, o 術-224 (`m34391601155`) e o 忍-245
+  (`m50144272601`), as duas com 640 px. Li o rodapé de 9 candidatas. Ficou
+  de fora um 忍-245 com o 人 (`m86365384820`), que é cópia do deck do
+  巻ノ十二.
+- **Troca**: nenhuma das 22 tinha arquivo curado, então todas entram como
+  `<id>.webp`. A procedência está em `data/vintage/imagens-lojas.json`
+  (lista `naruto-card-game-vol-11`).
+
+**O 作-232 é シカマルの分析, não 一服.** A TV Tokyo dá ao 作-232 o nome do
+作-204 (一服, do 巻ノ十). A miniatura dela, porém, já mostrava a carta
+certa, e o nome impresso é シカマルの分析, como na lista da Bandai e na foto
+do Suruga-ya (`GL406699`; o título do anúncio diz 分身, erro de digitação
+da loja). O `TVT_TROCADAS` do `scripts/sync-naruto-vintage.mjs` ganhou essa
+entrada, com `manterImg` porque a imagem da TV Tokyo não estava errada. Com
+o nome certo, o 作-232 passa a casar com a raridade do hinokunian (N) e
+ganha o nome em inglês "Shikamaru's Analysis".
+
+O `cards.js` vai com o campo `image` das 22 e o nome, a raridade e o
+apelido de busca do 作-232, igual ao que o sync gera.
+
 ### 巻ノ十四 inteiro pelo Mercari (2026-12-09)
 
 Pedido do Fernando: completar o 巻ノ十四 豪華絢爛！忍大結集編 (`nrt-s14`, 57
