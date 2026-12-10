@@ -33,7 +33,15 @@ on:
     # deixa a cota diária livre pra um build manual.
   # Disparo manual (aba Actions -> Run workflow): redispara sem inventar commit
   # quando o deploy falhou por credencial/infra e o código está certo.
+  # Com "rapido" marcado, é um build RÁPIDO (o do push): republica a main com
+  # o catálogo do último build completo. É o que o job "republica" dispara
+  # quando a main andou durante um build completo (ver concurrency abaixo).
   workflow_dispatch:
+    inputs:
+      rapido:
+        description: "Build rápido: republica a main com o catálogo do último build completo, sem sincronizar"
+        type: boolean
+        default: false
 
 permissions:
   contents: write # o build commita o snapshot do catálogo Pokémon de volta (ver passo "Versiona")
@@ -44,14 +52,32 @@ permissions:
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
 
-# Uma execução por branch (um push novo na mesma branch cancela o anterior).
+# Duas filas por branch (2026-12-10):
+#  - RÁPIDO (push, e o build rápido que o job "republica" dispara): o novo
+#    cancela o anterior, porque só a leva mais nova importa;
+#  - COMPLETO (agendado e manual): fila própria, que NENHUM push cancela. Um
+#    completo que chega com outro rodando espera a vez.
+# Antes era uma fila só, com cancel-in-progress, e o push que chegava durante
+# os ~50 min do completo o derrubava. O cron do GitHub atrasa horas (nesta
+# semana o das 06:20 UTC saiu entre 15:48 e 21:21), bem no horário dos pushes:
+# em 09/12 o agendado caiu com 23 min por um push, e nenhum completo terminou
+# de 08/12 até esta mudança: catálogo e preços parados, e a correção da #484
+# sem chegar ao site.
+# Correndo ao lado dos pushes, o completo não pode publicar código mais velho
+# por cima de um push que já foi ao ar: se a main andou, ele não publica
+# (passo "Confere se a main andou") e o job "republica" dispara um build
+# rápido da main, que pega o catálogo novo no cache.
 concurrency:
-  group: deploy-${{ github.ref }}
-  cancel-in-progress: true
+  group: deploy-${{ github.ref }}-${{ (github.event_name == 'push' || inputs.rapido == true) && 'rapido' || 'completo' }}
+  cancel-in-progress: ${{ github.event_name == 'push' || inputs.rapido == true }}
 
 jobs:
   build-deploy:
     runs-on: ubuntu-latest
+    # O commit que este build publicou (vazio se não publicou): o job
+    # "republica" compara com a ponta da main.
+    outputs:
+      publicado: ${{ steps.publica.outputs.sha }}
     env:
       CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       # Acervo do histórico de preços no R2 (scripts/sync-price-history.mjs):
@@ -77,7 +103,8 @@ jobs:
       #
       # Push = SÓ BUILD: reaproveita os artefatos do último build completo, que
       # é o mesmo byte que está em produção agora (não há como divergir).
-      # Schedule/manual = build COMPLETO, com todos os syncs.
+      # Schedule/manual = build COMPLETO, com todos os syncs. Manual com
+      # "rapido" marcado = como o push.
       #
       # O que NÃO é gated de propósito: lint, prerender, fatias de índice,
       # minificação e deploy rodam sempre. O prerender em especial — ele muda
@@ -165,7 +192,7 @@ jobs:
       # completo, e o log diz por quê.
       - name: Decide o modo do build (rápido ou completo)
         run: |
-          if [ "${{ github.event_name }}" != "push" ]; then
+          if [ "${{ github.event_name }}" != "push" ] && [ "${{ inputs.rapido }}" != "true" ]; then
             echo "Evento '${{ github.event_name }}': build COMPLETO."
             echo "RODA_SYNC=true" >> $GITHUB_ENV
             exit 0
@@ -242,6 +269,11 @@ jobs:
       # mudança no sync-ppt num preview: Run workflow na branch (manual paga).
       - name: Decide se usa as APIs pagas
         run: |
+          if [ "${{ inputs.rapido }}" = "true" ]; then
+            echo "Build rápido manual: não sincroniza, então não usa as APIs por crédito."
+            echo "RODA_PAGO=false" >> $GITHUB_ENV
+            exit 0
+          fi
           if [ "${{ github.event_name }}" = "push" ] && [ "${{ github.ref }}" != "refs/heads/main" ]; then
             echo "Push em branch (preview): sem APIs por crédito — a PPT sai do cache."
             echo "RODA_PAGO=false" >> $GITHUB_ENV
@@ -1179,9 +1211,19 @@ jobs:
       # ("carta que some da API é mantida"), garante que carta indexada nunca
       # desaparece — API morreu = catálogo congela, nenhum item de portfólio
       # some. Só na main; o marcador skip-ci na mensagem evita loop de deploy.
-      # Push direto, sem rebase (o workspace do build fica sujo de propósito):
-      # numa race com push manual, pula — o próximo build versiona.
       # (build rápido não sincronizou nada, então não há snapshot a versionar)
+      #
+      # Main que andou durante o build (2026-12-10): desde que o push não
+      # cancela mais o completo (concurrency no topo), é o caso comum, e não
+      # mais uma corrida rara. Antes o passo só tentava o push direto e, se
+      # recusado, desistia. Agora, se a main andou, o snapshot entra por cima
+      # dela por cherry-pick num worktree à parte: o workspace do build fica
+      # sujo de propósito e não é tocado. Conflito (um push mexeu no mesmo
+      # arquivo de catálogo, ex.: o cards.js do Naruto, que é uma linha só)
+      # deixa o snapshot de fora com um aviso, como antes; o próximo completo
+      # versiona. Isto importa além da durabilidade: as pastas sets/ do Magic e
+      # do Yu-Gi-Oh! não vão no cache do build rápido, então só chegam aos
+      # pushes seguintes pelo snapshot.
       #
       # src/shared.js vai JUNTO: é onde o retire-imported-sets carimba o de-para
       # de id (SLEEVU_ID_MERGES) a partir do data/card-id-merges.json. Commitar
@@ -1199,11 +1241,36 @@ jobs:
           git add data src/shared.js
           if git diff --cached --quiet; then
             echo "Catálogo sem mudanças — nada a versionar."
-          else
-            git commit -m "Catálogo: snapshot automático do build [skip ci]"
-            git push origin HEAD:main && echo "Snapshot versionado." \
-              || echo "Push rejeitado (race com outro push); o próximo build versiona."
+            exit 0
           fi
+          git commit -m "Catálogo: snapshot automático do build [skip ci]"
+          snap=$(git rev-parse HEAD)
+          for tentativa in 1 2 3; do
+            # Refspec explícito: o checkout do Actions é raso e pode não ter
+            # refspec configurado; sem ele, o origin/main não se moveria.
+            git fetch --quiet origin +refs/heads/main:refs/remotes/origin/main \
+              || { echo "::warning::fetch da main falhou; o próximo build completo versiona."; exit 0; }
+            if git merge-base --is-ancestor origin/main HEAD; then
+              # Main parada desde o início do build: push direto, como sempre.
+              git push origin HEAD:main && { echo "Snapshot versionado."; exit 0; }
+            else
+              wt="$RUNNER_TEMP/snapshot-$tentativa"
+              git worktree add --quiet --detach "$wt" origin/main \
+                || { echo "::warning::worktree do snapshot falhou; o próximo build completo versiona."; exit 0; }
+              if git -C "$wt" cherry-pick "$snap" > /dev/null; then
+                git -C "$wt" push origin HEAD:main \
+                  && { echo "Snapshot versionado por cima da main que andou durante o build."; exit 0; }
+              else
+                conflitos=$(git -C "$wt" diff --name-only --diff-filter=U | head -5 | tr '\n' ' ')
+                git -C "$wt" cherry-pick --abort || true
+                echo "::warning::Snapshot não versionado: conflita com o que entrou na main durante o build ($conflitos). O próximo build completo versiona."
+                exit 0
+              fi
+            fi
+            echo "Push do snapshot recusado (a main andou de novo); tentativa $tentativa de 3."
+            sleep 10
+          done
+          echo "::warning::Push do snapshot recusado 3 vezes; o próximo build completo versiona."
 
       # SEO: pré-renderiza uma página HTML estática por set — Pokémon, Lorcana e
       # One Piece — em /set/<slug>.html (title, meta, Open Graph, JSON-LD e a lista
@@ -1552,6 +1619,27 @@ jobs:
       - name: Poda o que o site não pede (crus do modo dev, logos sem uso)
         run: node scripts/poda-deploy.mjs
 
+      # Build COMPLETO que correu ao lado de pushes (concurrency no topo): se a
+      # main andou desde que ele começou, publicá-lo poria código MAIS VELHO por
+      # cima do que um push já pôs no ar. Aí ele não publica (nem purga a borda
+      # nem avisa o IndexNow). O catálogo novo já está salvo no cache ("Salva
+      # catálogo construído") e no snapshot, e o job "republica" dispara um
+      # build rápido da ponta da main, que junta os dois. ANTES do "Remove
+      # arquivos", que apaga o .git. O sha publicado vira saída do job.
+      - name: Confere se a main andou (build completo)
+        id: publica
+        run: |
+          publica=true
+          if [ "${{ github.event_name }}" != "push" ] && [ "${{ inputs.rapido }}" != "true" ] && [ "${{ github.ref }}" = "refs/heads/main" ]; then
+            if git fetch --quiet origin +refs/heads/main:refs/remotes/origin/main \
+               && ! git merge-base --is-ancestor origin/main HEAD; then
+              publica=false
+              echo "::notice::A main andou durante o build completo ($(git rev-parse --short HEAD) → $(git rev-parse --short origin/main)). Este build não publica; o job republica dispara um build rápido da main com o catálogo novo."
+            fi
+          fi
+          echo "PUBLICA=$publica" >> $GITHUB_ENV
+          if [ "$publica" = "true" ]; then echo "sha=$(git rev-parse HEAD)" >> $GITHUB_OUTPUT; fi
+
       # data/magic/cards.js: o monolito do Magic (~37 MiB no build completo)
       # estoura o teto de 25 MiB/arquivo do Cloudflare Pages. Em produção NADA o
       # usa — o modo manifest carrega manifest.generated.js + chunks por set; o
@@ -1629,7 +1717,7 @@ jobs:
       # Deploy no Cloudflare Pages. main = produção; outras branches = preview
       # (URL única <hash>.tcg-collector.pages.dev). Pulado se o secret faltar.
       - name: Deploy para Cloudflare Pages
-        if: ${{ env.CF_API_TOKEN != '' }}
+        if: ${{ env.CF_API_TOKEN != '' && env.PUBLICA != 'false' }}
         run: |
           npx --yes wrangler@3 pages project create tcg-collector --production-branch=main 2>/dev/null || true
           npx --yes wrangler@3 pages deploy . --project-name=tcg-collector --branch="${{ github.ref_name }}"
@@ -1649,7 +1737,7 @@ jobs:
       # Zone > Cache Purge na zona sleevu.app; o mesmo par liga a purga do
       # espelho de imagens). Sem eles, o passo só avisa.
       - name: Purga da borda os arquivos-índice do catálogo
-        if: github.ref == 'refs/heads/main' && env.CF_API_TOKEN != ''
+        if: github.ref == 'refs/heads/main' && env.CF_API_TOKEN != '' && env.PUBLICA != 'false'
         continue-on-error: true
         env:
           CF_ZONE_ID: ${{ secrets.CF_ZONE_ID }}
@@ -1687,7 +1775,7 @@ jobs:
       # caso, tenta de novo a cada minuto, por até 10 minutos. A resposta vai
       # inteira pro log, porque foi o corpo, e não o código, que disse o que era.
       - name: IndexNow — avisa os buscadores das URLs novas
-        if: github.ref == 'refs/heads/main' && env.CF_API_TOKEN != ''
+        if: github.ref == 'refs/heads/main' && env.CF_API_TOKEN != '' && env.PUBLICA != 'false'
         continue-on-error: true
         run: |
           shopt -s nullglob
@@ -1711,6 +1799,36 @@ jobs:
               *) echo "::warning::IndexNow respondeu HTTP $code para $(basename "$f"): $(head -c 300 "$resp")" ;;
             esac
           done
+
+  # Fecha o ciclo do build COMPLETO (2026-12-10, concurrency no topo). Se a
+  # ponta da main não é o commit que ele publicou — porque não publicou (a
+  # main andou durante ele), ou porque um push entrou depois e foi ao ar com
+  # o catálogo de antes no cache —, dispara um build rápido da main: código
+  # da ponta + catálogo novo do cache. Job à parte pra só ele poder disparar
+  # workflow (actions: write); o GITHUB_TOKEN dispara workflow_dispatch, ao
+  # contrário de push. O build disparado leva rapido=true e não passa por
+  # aqui, então não há laço.
+  republica:
+    needs: build-deploy
+    if: github.ref == 'refs/heads/main' && github.event_name != 'push' && inputs.rapido != true
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: Dispara build rápido se a main andou
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUBLICADO: ${{ needs.build-deploy.outputs.publicado }}
+        run: |
+          ponta=$(gh api "repos/${{ github.repository }}/commits/main" --jq .sha)
+          if [ "$ponta" = "$PUBLICADO" ]; then
+            echo "O site já está com a ponta da main ($ponta)."
+            exit 0
+          fi
+          echo "Publicado: ${PUBLICADO:-nada}; ponta da main: $ponta. Disparando o build rápido."
+          gh workflow run deploy.yml --repo "${{ github.repository }}" --ref main -f rapido=true
 
   # Varredura pós-deploy (D8 do docs/PLANO-TECNICO.md): com a leva nova no ar,
   # abre as telas principais num Chromium de verdade, em desktop 1366 e
