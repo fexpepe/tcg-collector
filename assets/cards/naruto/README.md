@@ -928,6 +928,68 @@ O que foi feito:
 
 O `cards.js` vai só com o campo `image` das 49, igual ao que o sync gera.
 
+### 巻ノ十三: a bandana riscada, e onze números com dois desenhos (2026-12-10)
+
+Décimo terceiro volume do mesmo pedido (`nrt-s13`, 69 cartas, setembro de
+2005). O Suruga-ya veio primeiro, pelo Chrome do Fernando, e o Mercari só no
+que faltou.
+
+**Como reconhecer a impressão original.** O rodapé diz "BANDAI 2005 MADE IN
+JAPAN" e a marca do volume é a bandana com um risco. Os pontos depois do
+número (•, ••) são da raridade. Ficam de fora:
+
+- **O 忍-298 `GN431407`**, reimpressão de 2006 do starter 暗躍の書 (do
+  巻ノ十五), com o galho no lugar da bandana.
+- **O 術-259 "(背景違い)" `GL271390`**, de moldura roxa e com outra marca
+  no rodapé.
+- **O 作-262 `m60464531028` do Mercari**: tem o desenho do -alt, mas com
+  outra moldura e outra marca. Não é a carta do volume.
+
+**Onze números têm dois desenhos**, um no id sem e outro no id com `-alt`:
+作-255, 257, 259, 262; 術-255, 259, 262, 264, 268, 269, 270. No Suruga-ya a
+パック版 e a 自販機版 trazem artes diferentes, e "(絵違い)" ou "(b)" marcam o
+segundo desenho. Casei cada foto com a miniatura da TV Tokyo do mesmo id,
+pelo desenho.
+
+**O que estava no ar.** Eram 45 cartas a trocar:
+
+- **44 com a miniatura da TV Tokyo.**
+- **1 sem imagem**: 騎-8.
+- **Ficaram como estavam** 24 cartas que já eram da impressão original:
+  - 19 scans do tcg-db: 騎-7; 作-255, 259, 263, 267; 術-255, 257, 258,
+    259, 262, 266, 272, 273, 275; 忍-290, 291, 297, 299, 303.
+  - 5 imagens daqui: 依-34; 作-262; 術-264, 268, 269.
+
+O que foi feito:
+
+- **Suruga-ya: 39 cartas.** 27 saem com 348–355 px de largura (a foto da
+  CDN). Doze têm foto maior e saem com 640: 作-255-alt, 257-alt, 264, 265,
+  266; 術-256, 260, 261, 264-alt, 265, 270-alt; 忍-294.
+  - Os segundos desenhos: 作-255-alt `GU587886` (絵違い), 作-257-alt
+    `GU954951`, 作-259-alt `GL406711`, 術-259-alt `GL406789`, 術-262-alt
+    `GN255947` ("(b)"), 術-264-alt `GU574288` (自販機版, 絵違い),
+    術-269-alt `GL637179` e 術-270-alt `GL637181` (自販機版). O 作-257 do
+    outro desenho é o `GL124344`.
+  - O 忍-289 a loja vende como スーパーレア (`GL238792`), e o catálogo diz
+    UR. O rodapé é o de 2005, com a bandana.
+  - O 忍-298 é o `GL637159`, não a reimpressão do starter.
+  - Foram para o Mercari: 作-262-alt e 術-255-alt (a loja não tem), 術-268-alt
+    (a loja só tem o outro desenho) e 術-270, cuja パック版 `GL637182` está
+    sem foto. O 忍-305 e o 306 também não estão na loja.
+- **Mercari: 5 cartas** (術-255-alt, 268-alt, 270; 忍-305, 306), todas com
+  640 px.
+  - **Cantos à mão em quatro** (術-268-alt, 術-270, 忍-305, 306). São fotos
+    sobre tecido, ou com sombra, que o detector junta com a carta. Medi as
+    bordas a 1/4 e 3/4 de cada lado, e os cantos são o encontro das retas.
+- **O 作-262-alt continua com a miniatura da TV Tokyo.** O único anúncio com
+  o número é o da outra moldura. Se aparecer um de 2005 com a moldura verde e
+  a bandana, ele é a troca.
+- **Troca**: nenhuma das 44 tinha arquivo curado, então todas entram como
+  `<id>.webp`. A procedência está em `data/vintage/imagens-lojas.json`
+  (lista `naruto-card-game-vol-13`).
+
+O `cards.js` vai só com o campo `image` das 44, igual ao que o sync gera.
+
 ### 巻ノ十四 inteiro pelo Mercari (2026-12-09)
 
 Pedido do Fernando: completar o 巻ノ十四 豪華絢爛！忍大結集編 (`nrt-s14`, 57
