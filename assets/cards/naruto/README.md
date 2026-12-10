@@ -1109,20 +1109,22 @@ O que foi feito:
   - **Cantos à mão no 忍-346.** O detector pegou a carta torta. Medi as
     bordas a 1/4 e 3/4 de cada lado, e os cantos são o encontro das retas.
 - **Três números têm dois desenhos**, como as R/SR do 巻ノ十三 e do
-  巻ノ十四. O catálogo tem uma carta só para cada um, então entrou um
-  desenho, pela regra do 巻ノ十四: o "A" da loja de scans do Mercari Shops
-  ou, sem ele, a foto mais nítida.
+  巻ノ十四. Na carta do número entrou um desenho, pela regra do 巻ノ十四: o
+  "A" da loja de scans do Mercari Shops ou, sem ele, a foto mais nítida. O
+  outro é uma carta à parte, `<id>-alt`, desde o mesmo dia (decisão do
+  Fernando).
   - **作-299 懸賞金の手配書**: o "A" da loja (`2JT6v6rPw4HwyUP5Sg2NAG`) é o
     do homem de quimono com o cartaz na mão, e foi esse que entrou
     (`m18324902393`). O "B" tem o cartaz "百万両" e um ninja de bandana na
-    frente (`m53733604374`).
+    frente (`m53733604374`), e é o -alt.
   - **作-286 お弁当**: entrou o do cão mordendo (`m49251200263`). O outro é
-    a mão segurando um bolinho com um rosto desenhado (`m42231929849`,
-    `m70612402492`). Um anúncio vende os dois como "ＶＥＲ違い".
+    a mão segurando um bolinho com um rosto desenhado: no -alt está o
+    `m42231929849`, de cor natural (o `m70612402492` puxa para o azul). Um
+    anúncio vende os dois como "ＶＥＲ違い".
   - **作-288 伝説の発端**: entrou o que tem o de pele escura no alto, à
     esquerda (`m50187624775`). No outro ele está no alto, ao centro, com os
-    outros três abaixo (`m85141501524`, `m51747455843`).
-  - Os segundos desenhos podem virar cartas `-alt`, como no 巻ノ十四.
+    outros três abaixo: no -alt está o `m51747455843` (no `m85141501524` o
+    brilho do foil cobre o desenho).
 - **Oito comuns continuam sem imagem**: 作-293; 術-307, 308, 310, 318, 321;
   忍-357, 359. Ninguém vende avulsas: a busca pelo nome e pelo número só traz
   lotes e outras coisas. A loja do Suruga-ya também não tem.
@@ -1156,26 +1158,27 @@ leva de 2026-12-01) e 5 scans do tcg-db (作-315, 318; 術-332; 忍-378, 384).
 "(赤箔押し)" e "(青箔押し)", e os anúncios do Mercari dizem "赤箔", "青箔",
 "SR赤" e "青". As fotos lado a lado mostram a diferença: é a cor do foil no
 tipo (忍, 作戦) e no círculo do elemento, vermelho ou azul. Nos quatro 火影
-muda também o fundo, de chamas vermelhas ou ondas azuis. No 作-314 muda até
-o desenho. O catálogo tem uma carta só por número, e a regra deste volume é
-o **赤箔**, a única versão da 忍-391. A nota da leva de 2026-12-01 que tirou
-a 忍-391 como "paralela com o nome em foil vermelho" leu errado: o nome
-vermelho é só dessa carta.
+muda também a cor das chamas do fundo, e no 作-314 muda até o desenho. A
+carta do número fica com o **赤箔**, a única versão da 忍-391, e o 青箔 é uma
+carta à parte, `<id>-alt`, desde o mesmo dia (decisão do Fernando). A nota da
+leva de 2026-12-01 que tirou a 忍-391 como "paralela com o nome em foil
+vermelho" leu errado: o nome vermelho é só dessa carta.
 
-- **忍-369 二代目火影**: 赤箔 `m62162384050`. 青箔: `m75214335811`,
-  `m18910486851`.
-- **忍-370 三代目火影**: 赤箔 `m18881117606`. 青箔: `m13657500435`.
-- **忍-371 四代目火影**: 赤箔 `m50986609959`. 青箔: `m49920994051`. As duas
-  do Suruga-ya (`GU981031` e `GU981032`) estão sem foto.
-- **忍-372 五代目火影**: 赤箔 `m41919462339`. O 青箔 não apareceu nas fotos.
-- **作-314 閉ざされた記憶**: 赤箔 do Suruga-ya (`GU986718`), a サスケ de corpo
-  inteiro num barco, na névoa. O 青箔 é a サスケ de perfil, em close
-  (`m79052847282`, `m11604722312`, `m36100461004`). O da loja (`GU986719`)
-  está sem foto.
+- **忍-369 二代目火影**: 赤箔 `m62162384050`. 青箔 no -alt:
+  `m75214335811` (o `m18910486851` também serve, com 591 px).
+- **忍-370 三代目火影**: 赤箔 `m18881117606`. 青箔 no -alt: `m13657500435`.
+- **忍-371 四代目火影**: 赤箔 `m50986609959`. 青箔 no -alt: `m49920994051`, com
+  cantos à mão (a foto é uma montagem do vendedor, e o fundo dela entrava no
+  canto). As duas do Suruga-ya (`GU981031` e `GU981032`) estão sem foto.
+- **忍-372 五代目火影**: 赤箔 `m41919462339`. 青箔 no -alt: `m36398636820`, com
+  cantos à mão (o tapete preto enganou o detector). A primeira versão desta
+  nota dizia que o 青箔 não tinha aparecido: estava na busca.
+- **作-314 閉ざされた記憶**: 赤箔 do Suruga-ya (`GU986718`), a figura de
+  corpo inteiro na névoa. O 青箔 é o rosto de perfil, em close: no -alt está
+  o `m36100461004` (o `m79052847282` é amarelado e o `m11604722312` tem 477
+  px). O da loja (`GU986719`) está sem foto.
 - **忍-391 四代目火影＆ガマブン太**: só 赤箔, com o nome também em foil
   vermelho (`m44778873530`).
-- As versões 青箔 podem virar cartas `-alt`, como os segundos desenhos do
-  巻ノ十四.
 
 O que foi feito:
 
@@ -1239,18 +1242,19 @@ O que foi feito:
   - O 術-346 é o scan da loja do Mercari Shops (`2JNKTY9hY8VMfqeCx5BR8P`).
   - O primeiro 忍-417 estava num sleeve. Entrou o outro anúncio
     (`m49298383725`).
-- **Duas SR têm dois desenhos**, como as do 巻ノ十三 ao 十五. O catálogo tem
-  uma carta só para cada uma. A loja de scans tem só o 術-346, sem "A" nem
-  "B", e o desenho dela foi o que entrou. No 術-356 entrou a foto mais
-  nítida que mostra a carta inteira.
-  - **術-346 月光螺旋丸**: entrou o da ナルト nos ombros do grandalhão de
-    roupa azul com espetos. O outro é um close em tons de roxo
-    (`m98025579157`, `m83126865473`, `2JYWRZGyc8nv3Z3Mqmvxjs`).
-  - **術-356 師匠譲りの豪腕**: entrou a cena escura, na rocha rachada
-    (`m28212743135`). O outro é a サクラ sorrindo de perfil
-    (`2JYWQgq2iUuzKstLc6Z3Rb`, do Mercari Shops), mas a foto corta o
-    rodapé.
-  - Os segundos desenhos podem virar cartas `-alt`, como no 巻ノ十四.
+- **Duas SR têm dois desenhos**, como as do 巻ノ十三 ao 十五. A loja de scans
+  tem só o 術-346, sem "A" nem "B", e o desenho dela é o da carta do número.
+  O segundo desenho é uma carta à parte, `<id>-alt`, desde o mesmo dia
+  (decisão do Fernando).
+  - **術-346 月光螺旋丸**: na carta do número, o Naruto nos ombros do
+    grandalhão de roupa azul com espetos. No -alt, o rosto dele em close,
+    gritando (`m98025579157`; o `m83126865473` tem reflexo do holo por cima
+    do desenho, e o `2JYWRZGyc8nv3Z3Mqmvxjs` está cortado).
+  - **術-356 師匠譲りの豪腕**: na carta do número, a figura de costas e a
+    rocha rachada (`m28212743135`). No -alt, a Sakura de frente, com o punho
+    no rosto (`m89477002719`, com cantos à mão: a carta está num sleeve). A
+    primeira versão desta nota dizia que só havia foto cortada desse desenho
+    (`2JYWQgq2iUuzKstLc6Z3Rb`); a inteira estava na busca.
 - **33 cartas continuam sem imagem**: 依-44, 45, 46; 作-323, 324, 325, 326,
   327, 328, 329, 330, 333, 336, 337; 術-344, 348, 349, 351, 352, 354, 355,
   358, 359, 360; 忍-397, 401, 402, 404, 407, 408, 410, 411, 413.
