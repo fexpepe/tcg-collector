@@ -33,7 +33,7 @@ test("Data Carddass: a linha nrt-dc cobre os quatro títulos do arcade", () => {
 test("jogo principal do Naruto exclui TODOS os prefixos das linhas", () => {
   const principal = lineScope("naruto", "");
   assert.equal(principal.def, null);
-  for (const setId of ["nrt-s01", "nrt-s17", "nrt-promo", "nrt-extra"]) {
+  for (const setId of ["nrt-s01", "nrt-s17", "nrt-promo", "nrt-extra", "nrt-sp-higi", "nrt-sp-choco"]) {
     assert.ok(principal.includes(setId), `${setId} é do Card Game 2002~2006`);
   }
   for (const setId of ["nrt-dc-s01", "nrt-nf-s01", "nrt-nx-s14", "nrt-ccg-s01", "nrt-scg-s01", "nrt-scg-promo"]) {

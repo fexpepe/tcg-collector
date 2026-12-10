@@ -155,6 +155,44 @@ test("outras impressões e vizinhas de número apontam pras páginas certas", ()
   assert.doesNotMatch(corpoHtml, /<li><a href="\/games\/pokemon\/sv03-5-151\/charizard-ex-006-165">/);
 });
 
+// Naruto Card Game (auditoria de 09/12/2026): no set de especiais há oito
+// 「うずまきナルト」 de números diferentes, e cada número é OUTRA carta. A
+// página do 忍-343 listava as outras sete como "outras impressões". Impressão
+// lá é o mesmo número (a segunda arte, -alt); o mesmo nome com outro número
+// vai na lista "Outras cartas com o nome …". Os outros jogos seguem pelo nome
+// (o teste de cima, do Pokémon, trava isso).
+test("Naruto Card Game: outra impressão é o mesmo NÚMERO, não o mesmo nome", () => {
+  const jogoNrt = jogoDaUrl("naruto-card-game-2002");
+  const setNrt = { slug: "expansions-specials", nome: "Expansions & Specials" };
+  const base = { set: "Expansions & Specials", setId: "nrt-extra", setTotal: 126, language: "ja", vintageLine: "nrtcg" };
+  const nrt = [
+    { ...base, id: "nrt-nin-343", name: "Naruto Uzumaki", number: "忍-343" },
+    { ...base, id: "nrt-COIN-001", name: "Naruto Uzumaki", number: "COIN-1" },
+    { ...base, id: "nrt-N-061", name: "Naruto Uzumaki", number: "忍-61" },
+    { ...base, id: "nrt-N-001-alt", name: "Naruto Uzumaki", number: "忍-1" },
+    { ...base, id: "nrt-N-004-alt", name: "Ino Yamanaka", number: "忍-4" },
+    // duas artes do MESMO número no mesmo set (o padrão das -alt do 巻ノ十四)
+    { ...base, id: "nrt-saku-270", name: "Mission: Capture the Prisoner", number: "作-270" },
+    { ...base, id: "nrt-saku-270-alt", name: "Mission: Capture the Prisoner", number: "作-270" }
+  ];
+  const s = slugsDasCartas(nrt);
+  const corpo = (card) => pecasDaCarta({ card, jogo: jogoNrt, set: setNrt, cartas: nrt, slugs: s, preco: 0 }).corpoHtml;
+  const lista = (html, titulo) => {
+    const m = html.match(new RegExp(`<h3>${titulo}</h3>\\s*<ul>([\\s\\S]*?)</ul>`));
+    return m ? [...m[1].matchAll(/>([^<]+)<\/a>/g)].map((x) => x[1]) : [];
+  };
+  const h343 = corpo(nrt[0]);
+  assert.deepEqual(lista(h343, "(?:Outras impressões desta carta|Other prints of this card)"), [], "nenhum outro 忍-343 no set");
+  assert.deepEqual(lista(h343, "(?:Outras cartas com o nome|Other cards named) Naruto Uzumaki"),
+    ["Naruto Uzumaki COIN-1", "Naruto Uzumaki 忍-61", "Naruto Uzumaki 忍-1"]);
+  assert.doesNotMatch(h343, /also appears in|também aparece em/, "o texto não conta outra carta como impressão");
+  assert.doesNotMatch(h343, /忍-343\/126/, "a carta imprime só o número, sem o total do set do Sleevu");
+  // A segunda arte do mesmo número é impressão, e não se repete na outra lista.
+  const h270 = corpo(nrt[5]);
+  assert.deepEqual(lista(h270, "(?:Outras impressões desta carta|Other prints of this card)"), ["Mission: Capture the Prisoner 作-270 (Japonês)"]);
+  assert.deepEqual(lista(h270, "(?:Outras cartas com o nome|Other cards named) Mission: Capture the Prisoner"), []);
+});
+
 test("nome hostil não fecha o <script> do JSON-LD nem vira HTML", () => {
   const hostil = { ...cartas[1], id: "x-1", name: "</script><img src=x onerror=alert(1)>" };
   // Com preço, pra sair também o Product (o nome vai nos dois blocos).

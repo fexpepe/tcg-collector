@@ -153,7 +153,9 @@ export function indiceDeCuradas(nomes) {
 // `mesmoSet: true` é o segundo desenho que saiu NO MESMO produto da original,
 // não numa reimpressão. É o caso das R/SR do 巻ノ十四 (2026-12-09): o booster
 // traz as duas artes com o mesmo número, as duas com BANDAI 2005. Essa carta
-// fica no set da original; as outras vão pro set de extras.
+// fica no set da original. As outras vão pro set do produto em que o desenho
+// novo saiu (`set`, um setId dos PRODUTOS do sync, 2026-12-09); sem `set`, pro
+// set de extras.
 //
 // Devolve as cartas da lista, os códigos de scan delas (o sync tira esses
 // scans da carta original) e os ids (o sync não deixa a original herdar um).
@@ -170,8 +172,13 @@ export function lerArtesAlternativas(snap) {
       id,
       name: String(c.name || "").trim(),
       scan: String(c.scan || "").trim(),
+      // Miniatura da TV Tokyo (cardimg/<arquivo>), quando o tcg-db não tem scan
+      // do desenho: as -b do 巻ノ十三 (2026-12-09).
+      tvt: /^[a-z]+\d+[a-z]*\.jpg$/.test(String(c.tvt || "").trim()) ? String(c.tvt).trim() : "",
       rarity: String(c.rarity || "").trim(),
-      mesmoSet: c.mesmoSet === true
+      mesmoSet: c.mesmoSet === true,
+      // setId do produto em que o desenho novo saiu (PRODUTOS, no sync).
+      set: String(c.set || "").trim()
     });
   }
   return { cartas, ids, scans: new Set(cartas.map((c) => c.scan).filter(Boolean)) };

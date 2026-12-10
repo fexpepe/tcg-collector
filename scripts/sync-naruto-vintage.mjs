@@ -69,33 +69,105 @@ const NO_FETCH = process.argv.includes("--no-fetch");
 // (web.archive.org/web/20021215134330/http://www.carddas.com/naruto/product/index.shtml,
 // "2002年12月13日発売"). A Bandai vence o cardcheckbox: os vols. 2 e 3, que
 // ali eram "2003年00月" e tinham mês estimado (03 e 06), são 2003年2月 e 5月;
-// os vols. 11, 12 e 14 são "上旬" (início do mês), não dias 13/15/16. Mês sem
-// dia, ou "上旬", vira dia 01; "下旬" (fim do mês) vira dia 25; os demais
-// volumes batem com a Bandai. total: o "構成" oficial (inclui cartas que as fontes ainda não
-// listam — o progresso x/total fica honesto). ranges: faixas de numeração
-// novas de cada volume; buracos entre faixas são produtos especiais (starters,
-// folhas de expansão) e caem no set "拡張・スペシャル".
+// os vols. 11, 12 e 14 são "上旬" (início do mês), não dias 13/15/16.
+// Data só com o MÊS ("2003-02") quando a Bandai não dá o dia (auditoria de
+// 09/12/2026): até aqui "上旬" e mês sem dia viravam dia 01 e "下旬" dia 25,
+// dias que nenhuma fonte diz e que a tela mostrava como se fossem o
+// lançamento. O mês sozinho é o formato que o Data Carddass já usa. Nos
+// outros volumes o dia é o do cardcheckbox e o mês bate com a Bandai.
+// total: o "構成" oficial (inclui cartas que as fontes ainda não listam — o
+// progresso x/total fica honesto), mais as cartas novas dos starters lançados
+// junto (風雲/雷鳴, 守鶴/蝦蟇, 烈火/迅雷, 木ノ葉/呪印, 暗躍, 豪雷), que a
+// faixa do volume inclui. ranges: faixas de numeração novas de cada volume;
+// buracos entre faixas são produtos especiais (PRODUTOS, abaixo).
+//
+// Vol. 10 (auditoria de 09/12/2026): era 忍-205～233 e total 80. Os 忍-230～
+// 233 não são do 巻ノ十: a Bandai só os lista no 忍兵法札絵巻 弐 (booster e
+// folha) e no 忍兵法札大全, e a página de produtos dá "忍-230～233" como
+// cartas NOVAS do 弐 (2005年2月); a TV Tokyo não os põe no vol. 10. O volume é
+// 57 (booster) + 14 (as novas dos starters 烈火の書/迅雷の書: 忍-224～229,
+// 術-210/211, 作-208～213) = 71, a mesma conta dos vols. 5, 8, 12, 15 e 16.
 const OFFICIAL_VOLUMES = [
   { vol: 1,  name: "巻ノ壱",                        date: "2002-12-13", total: 70, ranges: { "忍": [1, 24],    "術": [1, 24],    "作": [1, 22] } },
-  { vol: 2,  name: "巻ノ弐 鬼人！再不斬編",         date: "2003-02-01", total: 57, ranges: { "忍": [25, 43],   "術": [25, 42],   "作": [23, 42] } },
-  { vol: 3,  name: "巻ノ参 挑戦者集結！編",         date: "2003-05-01", total: 57, ranges: { "忍": [44, 60],   "術": [43, 60],   "作": [43, 60],   "依": [1, 4] } },
+  { vol: 2,  name: "巻ノ弐 鬼人！再不斬編",         date: "2003-02",    total: 57, ranges: { "忍": [25, 43],   "術": [25, 42],   "作": [23, 42] } },
+  { vol: 3,  name: "巻ノ参 挑戦者集結！編",         date: "2003-05",    total: 57, ranges: { "忍": [44, 60],   "術": [43, 60],   "作": [43, 60],   "依": [1, 4] } },
   { vol: 4,  name: "巻ノ四 死の森の試験！編",       date: "2003-08-08", total: 57, ranges: { "忍": [67, 84],   "術": [67, 84],   "作": [67, 84],   "依": [5, 7] } },
   { vol: 5,  name: "巻ノ五 実力伯仲！予選死闘編",   date: "2003-10-24", total: 78, ranges: { "忍": [85, 114],  "術": [85, 105],  "作": [85, 107],  "依": [8, 11] } },
-  { vol: 6,  name: "巻ノ六 それぞれの試験！編",     date: "2004-01-25", total: 57, ranges: { "忍": [118, 135], "術": [109, 126], "作": [115, 132], "依": [12, 14] } },
+  { vol: 6,  name: "巻ノ六 それぞれの試験！編",     date: "2004-01",    total: 57, ranges: { "忍": [118, 135], "術": [109, 126], "作": [115, 132], "依": [12, 14] } },
   { vol: 7,  name: "巻ノ七 激突！中忍最終選抜戦編", date: "2004-04-16", total: 57, ranges: { "忍": [136, 153], "術": [127, 144], "作": [133, 150], "依": [15, 17] } },
   { vol: 8,  name: "巻ノ八 強襲！木ノ葉崩し編",     date: "2004-07-09", total: 71, ranges: { "忍": [154, 180], "術": [145, 168], "作": [151, 168], "依": [18, 19] } },
   { vol: 9,  name: "巻ノ九 暁の凶星編",             date: "2004-09-25", total: 57, ranges: { "忍": [186, 204], "術": [173, 191], "作": [174, 190], "依": [25, 26] } },
-  { vol: 10, name: "巻ノ十 受け継ぎ託すもの編",     date: "2004-12-07", total: 80, ranges: { "忍": [205, 233], "術": [192, 211], "作": [191, 213], "依": [27, 29] } },
-  { vol: 11, name: "巻ノ十一 結成！木ノ葉小隊編",   date: "2005-04-01", total: 57, ranges: { "忍": [234, 254], "術": [214, 231], "作": [220, 235], "依": [30, 31] } },
-  { vol: 12, name: "巻ノ十二 戦慄の刻印編",         date: "2005-07-01", total: 73, ranges: { "忍": [255, 283], "術": [232, 254], "作": [236, 254], "依": [32, 33] } },
+  { vol: 10, name: "巻ノ十 受け継ぎ託すもの編",     date: "2004-12-07", total: 71, ranges: { "忍": [205, 229], "術": [192, 211], "作": [191, 213], "依": [27, 29] } },
+  { vol: 11, name: "巻ノ十一 結成！木ノ葉小隊編",   date: "2005-04",    total: 57, ranges: { "忍": [234, 254], "術": [214, 231], "作": [220, 235], "依": [30, 31] } },
+  { vol: 12, name: "巻ノ十二 戦慄の刻印編",         date: "2005-07",    total: 73, ranges: { "忍": [255, 283], "術": [232, 254], "作": [236, 254], "依": [32, 33] } },
   { vol: 13, name: "巻ノ十三 両雄激突！終末の谷編", date: "2005-09-06", total: 58, ranges: { "忍": [288, 306], "術": [255, 275], "作": [255, 267], "依": [34, 36], "騎": [7, 8] } },
-  { vol: 14, name: "巻ノ十四 豪華絢爛！忍大結集編", date: "2005-12-01", total: 57, ranges: { "忍": [325, 342], "術": [276, 295], "作": [268, 285], "依": [37, 37] } },
+  { vol: 14, name: "巻ノ十四 豪華絢爛！忍大結集編", date: "2005-12",    total: 57, ranges: { "忍": [325, 342], "術": [276, 295], "作": [268, 285], "依": [37, 37] } },
   { vol: 15, name: "巻ノ十五 若き日の伝説編",       date: "2006-03-17", total: 64, ranges: { "忍": [344, 367], "術": [305, 323], "作": [286, 304], "依": [38, 39] } },
   { vol: 16, name: "巻ノ十六 火の継承者 編",        date: "2006-06-09", total: 66, ranges: { "忍": [368, 392], "術": [324, 343], "作": [305, 322], "依": [40, 42] } },
   { vol: 17, name: "巻ノ十七 雄き獣の島編",         date: "2006-09-08", total: 57, ranges: { "忍": [397, 417], "術": [344, 361], "作": [323, 337], "依": [44, 46] } }
 ];
+// ── Produtos especiais, fora dos 17 volumes (auditoria de 09/12/2026) ────────
+// Até aqui as cartas deles caíam todas num set só, "拡張・スペシャル"
+// (Expansions & Specials, 126 cartas de 11 produtos e 4 anos). Agora cada
+// produto tem o seu set, com as cartas que ESTREARAM nele: número novo
+// (ranges, as faixas "novas" que a página de produtos da Bandai dá) ou
+// desenho novo de número antigo (as artes alternativas com `set`, em
+// data/vintage/naruto-arte-alternativa.json). Reimpressão com o mesmo
+// desenho não vira carta: é a mesma carta do produto de estreia (o 忍兵法札絵巻
+// de 2004 e a チョコ só reimprimem, salvo o 作-22 da チョコ).
+// Fonte: web.archive.org/web/20070103022221/http://www.carddas.com/naruto/product/
+// (faixas novas, preço e mês) e a lista de cartas da Bandai
+// (naruto-bandai-oficial.json, o nome do produto no "収録"). date: só o mês,
+// que é o que a Bandai dá; o 上旬/中旬/下旬 fica no comentário.
+//   秘技伝授スターター: 2003年7月, 2 formas (ナルト＆イルカ先生, サスケ＆カカシ先生), 840円.
+//     A lista da Bandai tem 17 das 18 novas (falta o 作-66; a página de
+//     produtos dá 作-61～66).
+//   拡張シート 極意忍法帳: 2003年12月上旬, 13 folhas.
+//   雪姫忍法帖: 2004年8月, folhas do filme 大活劇！雪姫忍法帖だってばよ!!.
+//   忍兵法札絵巻 弐: 2005年2月上旬, booster (84) e folha (52) com as MESMAS 12
+//     novas; as PR忍-5～6/PR作-1～3 do booster e as OP忍-1～5 da folha ficam
+//     nos sets de promos (decisão do Fernando, 2026-12-02).
+//   コインプラス / コインプラス2 (a lista de cartas escreve COIN+ e COIN+2; o
+//     nome em katakana é o da página de produtos): 2005年5月 e 2006年5月上旬,
+//     carta + moeda.
+//   拡張ファイリングシート: 2005年8月下旬, folhas do filme 大激突！幻の地底遺跡だってばよ
+//     (os 騎-1～6 são os 騎士 do filme).
+//   忍兵法札大全: 2005年11月上旬, caixa de coleção (2625円).
+//   拡張ファイリングシート2: 2006年1月下旬, folhas da ナルティメットヒーロー3. A
+//     curadoria das artes alternativas anotava "2006.3.17" pras três -alt
+//     dele; vale o mês da Bandai.
+//   スペシャルコンボシート2: 2006年7月中旬, 1 carta do Card Game por folha (as 45
+//     do Data Carddass estão no nrt-dc-s07).
+//   NARUTO-ナルト-カードゲームチョコ: Bandai Candy, 2006 (sem mês na página:
+//     www.bandai.co.jp/candy/products/2006/33312.html), 32 cartas no formato
+//     novo; só o 作-22 tem desenho novo (as outras 31 são reimpressão).
+const PRODUTOS = [
+  { setId: "nrt-sp-higi",   name: "秘技伝授スターター",                 date: "2003-07", ranges: { "忍": [61, 66], "術": [61, 66], "作": [61, 66] } },
+  { setId: "nrt-sp-gokui",  name: "拡張シート 極意忍法帳",              date: "2003-12", ranges: { "忍": [115, 117], "術": [106, 108], "作": [108, 114] } },
+  { setId: "nrt-sp-yuki",   name: "雪姫忍法帖",                         date: "2004-08", ranges: { "忍": [181, 185], "術": [169, 172], "作": [169, 173], "依": [20, 24] } },
+  { setId: "nrt-sp-bs2",    name: "忍兵法札絵巻 弐",                    date: "2005-02", ranges: { "忍": [230, 233], "術": [212, 213], "作": [214, 219] } },
+  { setId: "nrt-sp-coin1",  name: "コインプラス",                       date: "2005-05", ranges: { "COIN": [1, 8] } },
+  { setId: "nrt-sp-kfs",    name: "拡張ファイリングシート",             date: "2005-08", ranges: { "忍": [284, 287], "騎": [1, 6] } },
+  { setId: "nrt-sp-daizen", name: "忍兵法札大全",                       date: "2005-11", ranges: { "忍": [307, 324] } },
+  { setId: "nrt-sp-kfs2",   name: "拡張ファイリングシート2",            date: "2006-01", ranges: { "忍": [343, 343], "術": [296, 304] } },
+  { setId: "nrt-sp-coin2",  name: "コインプラス2",                      date: "2006-05", ranges: { "COIN": [9, 16] } },
+  { setId: "nrt-sp-spc2",   name: "スペシャルコンボシート2",            date: "2006-07", ranges: { "忍": [393, 396], "依": [43, 43] } },
+  { setId: "nrt-sp-choco",  name: "NARUTO-ナルト-カードゲームチョコ",   date: "",        ranges: {} }
+];
+const produtoDoSetId = new Map(PRODUTOS.map((p) => [p.setId, p]));
+function classifyProduto(num) {
+  const m = String(num).match(/^(忍|術|作|依|騎|COIN)-(\d+)$/);
+  if (!m) return null;
+  const n = Number(m[2]);
+  return PRODUTOS.find((p) => p.ranges[m[1]] && n >= p.ranges[m[1]][0] && n <= p.ranges[m[1]][1]) || null;
+}
+
 const PROMO_SET = "プロモーションカード";
-const EXTRA_SET = "拡張・スペシャル";   // starters, folhas de expansão, boxes (fora das faixas dos volumes)
+// Número de produto especial que nenhuma faixa de PRODUTOS cobre (hoje
+// nenhum: o teste tests/naruto-vintage-fontes.test.mjs trava o set vazio).
+// Fica como rede: carta nova da lista da Bandai num buraco das faixas entra
+// aqui, com aviso, em vez de sumir.
+const EXTRA_SET = "拡張・スペシャル";
 const ATARI_SET = "あたりカード";       // comprovantes de prêmio das vending machines (curados, sem fonte)
 // Prêmios de torneio e certificados (naruto-torneio.json). Vem primeiro na
 // seção de promos (groupNarutoSets, src/app.js).
@@ -111,8 +183,22 @@ const UNKNOWN_SET = "※確認中";          // sobras que nenhuma faixa/fonte c
 // setId de cada set fora dos volumes. Set curado com nome fora daqui vira
 // nrt-unk<N> (e o sync avisa).
 const SET_ID_FIXO = { [TORNEIO_SET]: "nrt-tournament", [VOL0_SET]: "nrt-vol0", [PROMO_SET]: "nrt-promo", [EXTRA_SET]: "nrt-extra", [ATARI_SET]: "nrt-atari" };
-// Ordem dos sets fora dos volumes no catálogo (a página de Sets tem a própria).
-const SETS_DEPOIS_DOS_VOLUMES = [TORNEIO_SET, VOL0_SET, PROMO_SET, EXTRA_SET, ATARI_SET, UNKNOWN_SET];
+for (const p of PRODUTOS) SET_ID_FIXO[p.name] = p.setId;
+// Ordem dos sets fora dos volumes no catálogo (a página de Sets tem a própria):
+// os produtos especiais em ordem de lançamento, depois as promos.
+const SETS_DEPOIS_DOS_VOLUMES = [...PRODUTOS.map((p) => p.name), TORNEIO_SET, VOL0_SET, PROMO_SET, EXTRA_SET, ATARI_SET, UNKNOWN_SET];
+
+// Imagem da TV Tokyo que o leitor da página não pega ou que a página troca
+// (auditoria de 09/12/2026, card_13.html do 巻ノ十三):
+//   - 忍-302 カゲロウ: a página usa a n297.jpg (琴姫, o 忍-297) também na linha
+//     do 忍-302; a n302.jpg do mesmo servidor é a カゲロウ.
+//   - 術-270 e 作-257: as duas cartas têm dois desenhos no booster e a página
+//     lista "術-270-a"/"術-270-b", que o leitor (só "<tipo>-<número>") pula.
+//     A carta do catálogo fica com o desenho -a, e a -b é arte alternativa
+//     (naruto-arte-alternativa.json), como as outras nove de dois desenhos
+//     do volume, que já tinham imagem.
+// Só vale pra carta sem scan do tcg-db e sem imagem curada.
+const TVT_IMAGEM = { "忍-302": "n302.jpg", "術-270": "j270a.jpg", "作-257": "s257a.jpg" };
 
 async function fetchText(url) {
   for (let i = 0; i < 3; i++) {
@@ -459,6 +545,10 @@ async function run() {
     if (c && c.name === e.lista) { c.name = e.impresso; nomesBandai++; }
   }
   console.log(`  Bandai (lista oficial): +${novasBandai} cartas que nenhuma fonte tinha, ${nomesBandai} nomes corrigidos.`);
+  for (const [num, file] of Object.entries(TVT_IMAGEM)) {
+    const c = byNum.get(num);
+    if (c && !c.code) c.img = file;
+  }
 
   // Ids pegajosos: número -> id já publicado no catálogo atual.
   const existing = (await readGlobalVar(new URL("cards.js", OUT), "TCG_CARDS")) || [];
@@ -501,29 +591,33 @@ async function run() {
   for (const card of byNum.values()) {
     const vol = card.tvtVol != null ? volByNo.get(card.tvtVol) : classifyByRange(card.num);
     const setCurado = setsCurados.get(card.num);
+    const produto = classifyProduto(card.num);
     let setName, meta;
     if (setCurado) { setName = setCurado; meta = null; }
     else if (vol) { setName = vol.name; meta = vol; }
+    else if (produto) { setName = produto.name; meta = null; }
     else if (card.dbSet === ATARI_SET) { setName = ATARI_SET; meta = null; }
     else if (/^(PR|OP忍|CAN-)|\(PS\)$/.test(card.num) || card.dbSet === PROMO_SET) { setName = PROMO_SET; meta = null; }
-    else if (/^(忍|術|作|依|騎|K|COIN)/.test(card.num)) { setName = EXTRA_SET; meta = null; }
+    else if (/^(忍|術|作|依|騎|K|COIN)/.test(card.num)) { setName = EXTRA_SET; meta = null; console.log(`  ⚠ ${card.num}: fora das faixas dos volumes e dos produtos — vai pro ${EXTRA_SET}.`); }
     else { setName = UNKNOWN_SET; meta = null; }
     if (!setsOut.has(setName)) setsOut.set(setName, { meta, cards: [] });
     setsOut.get(setName).cards.push(card);
     setDoNum.set(card.num, setName);
   }
 
-  // Artes alternativas: no set de extras (folhas de expansão, starters,
-  // coletâneas — os produtos de reimpressão), com o nome japonês da ORIGINAL
+  // Artes alternativas: no set do produto em que o desenho novo saiu (`set`,
+  // um setId de PRODUTOS: as folhas, a チョコ), com o nome japonês da ORIGINAL
   // (a tradução casa pelo nome, então as duas saem com o mesmo inglês). A de
   // `mesmoSet` saiu no mesmo produto da original e fica no set dela: as R/SR
-  // de dois desenhos do 巻ノ十四. A ordem por número põe a original primeiro.
+  // de dois desenhos do 巻ノ十三 e do 巻ノ十四. A ordem por número põe a
+  // original primeiro.
   let altSemOriginal = 0;
   for (const a of artesAlt.cartas) {
     const original = byNum.get(a.num);
     if (!original) { altSemOriginal++; console.log(`  ⚠ arte alternativa ${a.id}: número ${a.num} não está no catálogo — fica de fora.`); continue; }
     if (a.name && a.name !== original.name) console.log(`  ⚠ arte alternativa ${a.id}: nome curado ${a.name} ≠ ${original.name} (vale o da original).`);
-    const alvo = a.mesmoSet ? setDoNum.get(a.num) : EXTRA_SET;
+    if (!a.mesmoSet && a.set && !produtoDoSetId.has(a.set)) console.log(`  ⚠ arte alternativa ${a.id}: set ${a.set} não está em PRODUTOS — vai pro ${EXTRA_SET}.`);
+    const alvo = a.mesmoSet ? setDoNum.get(a.num) : (produtoDoSetId.has(a.set) ? produtoDoSetId.get(a.set).name : EXTRA_SET);
     if (!setsOut.has(alvo)) setsOut.set(alvo, { meta: null, cards: [] });
     setsOut.get(alvo).cards.push({ num: a.num, name: original.name, alt: a });
   }
@@ -540,6 +634,9 @@ async function run() {
   orderedNames.forEach((setName, i) => {
     const { meta, cards } = setsOut.get(setName);
     const setId = meta ? `nrt-s${String(meta.vol).padStart(2, "0")}` : (SET_ID_FIXO[setName] || `nrt-unk${i}`);
+    // Data: a do volume, ou a do produto especial (só o mês); promos sem data.
+    const produto = produtoDoSetId.get(setId);
+    const dataDoSet = meta ? meta.date : (produto ? produto.date : "");
     if (!meta && !SET_ID_FIXO[setName]) console.log(`  ⚠ set ${setName} sem setId fixo — saiu ${setId}.`);
     const cmp = (a, b) => String(a.num).localeCompare(String(b.num), "ja", { numeric: true });
     for (const c of cards.sort(cmp)) {
@@ -553,11 +650,11 @@ async function run() {
           setId,
           number: c.num,
           setTotal: meta ? meta.total : cards.length,
-          setReleaseDate: meta ? meta.date : "",
+          setReleaseDate: dataDoSet,
           rarity: c.alt.rarity,
           artist: "",
           language: "ja",
-          image: curated || (c.alt.scan ? IMG_DB(c.alt.scan) : ""),
+          image: curated || (c.alt.scan ? IMG_DB(c.alt.scan) : (c.alt.tvt ? IMG_TVT(c.alt.tvt) : "")),
           variants: ["Normal"],
           setLogo: "/assets/games/game_naruto_vintage.webp",
           vintage: true,
@@ -572,7 +669,7 @@ async function run() {
         setId,
         number: c.num,
         setTotal: meta ? meta.total : cards.length,
-        setReleaseDate: meta ? meta.date : "",
+        setReleaseDate: dataDoSet,
         rarity: c.rarity || "",
         artist: "",
         language: "ja",
@@ -624,7 +721,9 @@ async function run() {
   for (const id of Object.keys(pricing)) if (daLinha.has(id) && pricing[id] && pricing[id].vd) delete pricing[id];
   aplicaPrecosVendas(pricing, await lePrecosVendas(), daLinha);
 
-  await writeGameCatalog(OUT, { cards: merged, pricing, webDir: "data/naruto/" });
+  // nrt-extra: dividido nos sets de produto (PRODUTOS) em 09/12/2026; sem
+  // carta, ele some do catálogo e não é rename (ver repinSetIdsRenomeados).
+  await writeGameCatalog(OUT, { cards: merged, pricing, webDir: "data/naruto/", setIdsAposentados: ["nrt-extra"] });
   console.log(`Gravado em ${fileURLToPath(OUT)} — ${merged.length} cartas totais.`);
 }
 

@@ -7849,12 +7849,15 @@
   // "83/41" misturava o número da linha com o tamanho da parte (auditoria de
   // 15/11/2026): o código é só o número. Só a exibição: o endereço da carta
   // (functions/_lib/slug-carta.js) segue com o total e nenhum link muda. A
-  // cópia da borda (functions/_lib/card-code.js) tem a mesma regra.
+  // cópia da borda (functions/_lib/card-code.js) tem a mesma regra. O Naruto
+  // Card Game (linha nrtcg) também é corrido: "忍-343", não "忍-343/126"
+  // (auditoria de 09/12/2026; os ids da linha estão no narutoCardGame de lá).
   function cardCode(card) {
     const number = String(card.number || "").trim();
     if (!number) return "";
     const total = String(card.setTotal || "").trim();
-    if (number.includes("/") || !total || /^gcd-/.test(card.id)) return number;
+    if (number.includes("/") || !total || /^gcd-/.test(card.id) || card.vintageLine === "nrtcg" ||
+      /^nrt-(?:[A-Z]+|nin|jutsu|saku|irai|ki|atari)-/.test(card.id)) return number;
     if (/^0\d+$/.test(number) && /^\d+$/.test(total)) return `${number}/${total.padStart(number.length, "0")}`;
     return `${number}/${total}`;
   }
@@ -7900,6 +7903,10 @@
     add(String(card.number || "").trim());
     nums.forEach(add);
     add(n4);
+    // Hífen depois de letra japonesa ("忍-343", "PR忍-1-R", "忍伝-001"): quem
+    // digita costuma juntar, "忍343", e não achava (auditoria do Naruto Card
+    // Game, 09/12/2026). A escrita sem hífen entra como forma a mais.
+    if (/[^\x00-\x7F]-\d/.test(num)) add(num.replace(/-/g, ""));
     // Código com prefixo ("OP05-119", "BT1-001"): a parte numérica final vira
     // forma própria ("119"; "001" e "1") — "luffy 119" acha a carta, como a
     // borda (que indexa a palavra "119") já achava.

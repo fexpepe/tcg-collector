@@ -1,0 +1,20 @@
+{
+  "naruto-card-game-2002": {
+    "nome": "NARUTO カードゲーム (Bandai, 2002–2006)",
+    "jogo": "naruto",
+    "filtro": { "vintageLine": "nrtcg" },
+    "altId": "-alt$",
+    "imagemNumero": [
+      { "regex": "cardimg/(ir|n|j|s)(\\d+)[a-z]?\\.jpg", "tipos": { "n": "忍", "j": "術", "s": "作", "ir": "依" } },
+      { "regex": "card/nrt/([NJSIK])-(\\d+)(?:_\\d+)?\\.jpg", "tipos": { "N": "忍", "J": "術", "S": "作", "I": "依", "K": "騎" } }
+    ],
+    "listaOficial": { "arquivo": "data/vintage/naruto-bandai-oficial.json", "caminho": "pages.*.cards.*.num" },
+    "setsSemTotal": "^nrt-(promo|tournament|atari|extra)$",
+    "setsTotalComAlt": "^nrt-sp-",
+    "foraDaListaAceitos": "^PR(忍|作)-\\d+-R$",
+    "notas": {
+      "setsTotalComAlt": "No produto especial (nrt-sp-*) a reimpressão com desenho novo (id -alt) é carta do produto e conta no total; no volume o total é o oficial da Bandai, que conta números (o segundo desenho -alt/mesmoSet fica de fora).",
+      "foraDaListaAceitos": "As cinco promos -R (箔押し) de 2003 estão na lista oficial da Bandai de 02/02/2003, não na lista de cartas que o snapshot guarda (memória pr-nin-1-r-origem; testes em naruto-vintage-fontes)."
+    }
+  }
+}

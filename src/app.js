@@ -2246,16 +2246,25 @@
   // promoção da Jump de 2003) logo depois, a pedido do Fernando (02/12/2026);
   // o resto segue pela data (sem data, pelo setId). O 巻ノ零 fica aqui, não
   // antes do 巻ノ壱: não tem data exata e não é volume de booster.
+  // Os produtos especiais (starters, folhas, moedas, a caixa 忍兵法札大全, a
+  // チョコ: setId nrt-sp-*, 09/12/2026) têm seção própria entre os volumes e as
+  // promos, em ordem de lançamento; a チョコ, sem mês, fica no fim dela.
   const NARUTO_PROMOS_NA_FRENTE = ["nrt-tournament", "nrt-vol0"];
   function groupNarutoSets(setItems) {
     const isMain = (set) => /^nrt-s\d+$/i.test(String(set.setId || "").trim());
+    const isProduto = (set) => /^nrt-sp-/i.test(String(set.setId || "").trim());
     const main = setItems.filter(isMain).sort(sortByReleaseAsc);
+    const produtos = setItems.filter(isProduto).sort(sortByReleaseAsc);
     const naFrente = (set) => { const i = NARUTO_PROMOS_NA_FRENTE.indexOf(set.setId); return i < 0 ? NARUTO_PROMOS_NA_FRENTE.length : i; };
-    const extras = setItems.filter((s) => !isMain(s)).sort((a, b) => (naFrente(a) - naFrente(b)) || sortByReleaseAsc(a, b));
+    const extras = setItems.filter((s) => !isMain(s) && !isProduto(s)).sort((a, b) => (naFrente(a) - naFrente(b)) || sortByReleaseAsc(a, b));
     const items = [];
     if (main.length) {
       items.push(cabecalhoDeSecao("sets.category.main", main.length));
       main.forEach((set) => items.push(set));
+    }
+    if (produtos.length) {
+      items.push(cabecalhoDeSecao("sets.category.extraBoosters", produtos.length));
+      produtos.forEach((set) => items.push(set));
     }
     if (extras.length) {
       items.push(cabecalhoDeSecao("sets.category.promos", extras.length));
