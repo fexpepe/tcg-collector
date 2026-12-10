@@ -152,6 +152,38 @@ resto da extensão segue igual. Lista sem perfil é o Hyper Battle de sempre.
   (`naruto card game bandai`) ainda não foi medido: confira antes como o
   título do eBay escreve o número.
 
+  **Jogo inteiro (10/12, `nrtcg-2026-12-10`).** Vol. 3–17, promo, extra,
+  torneio e Vol. 0 numa coleta só. O Vol. 1 e o Vol. 2 ficaram de fora do
+  arquivo: o CLI apaga o preço da carta cuja linha vem sem venda suficiente.
+  ```bash
+  node scripts/precos-vendas/lista.mjs naruto nrt- nrt-s01 nrt-s02 nrt-s03 nrt-s04 nrt-s05 nrt-s06 nrt-s07 nrt-s08 nrt-s09 nrt-s10 nrt-s11 nrt-s12 nrt-s13 nrt-s14 nrt-s15 nrt-s16 nrt-s17 nrt-tournament nrt-vol0 nrt-promo nrt-extra nrt-atari --nome nrtcg > lista.json
+  node scripts/precos-vendas.mjs data/vintage/precos-vendas/nrtcg-2026-12-10 --prefixo nrt-
+  ```
+  - **Mercari:** varre `NARUTO カードゲーム` em seis faixas de preço, em vez
+    de buscar carta por carta. A busca só guarda cerca de 1 ano: toda faixa
+    acabou em página vazia antes do teto de 100 páginas. Essa varredura achou
+    as 20 vendas do Vol. 1/2 que a busca por carta tinha trazido.
+  - **Promos têm número próprio** (`PR忍-1`, `PR忍-1-R`, `OP忍-2`, `CAN-1`,
+    `COIN-8`). `PR忍-1` não é o `忍-1` do Vol. 1, e o `-R` só conta depois do
+    PR/OP. Nelas, `プロモ`/`非売品` não tira a venda.
+  - **`CAN-001`, com três dígitos, é a 3D da Data Carddass** (`nrt-dc-s16`),
+    não a `CAN-1` deste jogo.
+  - **Nome no catálogo ≠ nome no anúncio.** O nome da dupla vale por partes
+    (`うずまきナルト＆サクラ` × `＆春野サクラ`), e `砂漠` é o mesmo que `砂瀑`.
+  - **Ficam fora da lista:** as `-alt` (2º desenho com o mesmo número e o
+    mesmo nome; a venda fica com a carta principal), os `TR-20xx`, os `(PS)`
+    e a `あたり`.
+  - **Regra do título sem ano (decisão do Fernando, 10/12):** a regra é a de
+    sempre: título com outro ano é reimpressão, título sem ano entra. A
+    exceção vale só na carta que teve **3 ou mais vendas de reimpressão** em
+    12 meses, somando Yahoo e Mercari. Conta como venda de reimpressão a venda
+    avulsa com outro ano no título ou com `復刻`/`再販`/`再録`/`REPRINT`. Nessas
+    cartas, o título sem ano só entra com `初期`, `当時`, `パック版`, `初版` ou
+    com o ano do volume. Nesta coleta, a exceção pegou 忍-58, 忍-83, 忍-112 e
+    忍-203. O corte é por carta e precisa da contagem da coleta inteira, por
+    isso não está no `classifica`: a coleta exporta as duas versões e o
+    arquivo leva a da regra.
+
 - **`nrtdc`** — データカードダス ナルティメットカードバトル da Bandai, 2005–2007
   (jogo `naruto`, linha `dc`; 2026-12-08, começou no 第3弾). O `lista.mjs`
   escolhe sozinho quando todos os sets pedidos são `nrt-dc-`:
