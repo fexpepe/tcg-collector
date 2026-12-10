@@ -809,6 +809,42 @@
     "aplicado": "2026-12-09",
     "lista": "naruto-card-game-vol-1"
   },
+  "nrt-jutsu-195": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN751194",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn751194.jpg",
+    "titulo": "術-195[スーパーレア]:火遁・蝦蟇油炎弾",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-10"
+  },
+  "nrt-jutsu-196": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL406759",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl406759.jpg",
+    "titulo": "術-196[ノーマル]:チャクラのメス",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-10"
+  },
+  "nrt-jutsu-205": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m73916040327",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m73916040327_1.jpg",
+    "titulo": "NARUTO ナルト カード 術-205 分裂",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-10"
+  },
+  "nrt-jutsu-207": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL637089",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl637089.jpg",
+    "titulo": "術-207[ノーマル]:治療系",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-10"
+  },
   "nrt-jutsu-22": {
     "loja": "mercari-shops",
     "anuncio": "https://jp.mercari.com/shops/product/2JZYV7HeCJxewqth2p3dhp",
@@ -1655,6 +1691,42 @@
     "aplicado": "2026-12-09",
     "lista": "naruto-card-game-vol-1"
   },
+  "nrt-nin-206": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL637068",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl637068.jpg",
+    "titulo": "忍-206[レア]:春野サクラ&山中いの",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-10"
+  },
+  "nrt-nin-211": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL406844",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl406844.jpg",
+    "titulo": "忍-211[レア]:シズネ",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-10"
+  },
+  "nrt-nin-212": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL637070",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl637070.jpg",
+    "titulo": "忍-212[ノーマル]:トントン",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-10"
+  },
+  "nrt-nin-217": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL637072",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl637072.jpg",
+    "titulo": "忍-217[ウルトラレア]:大蛇丸",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-10"
+  },
   "nrt-nin-22": {
     "loja": "mercari",
     "anuncio": "https://jp.mercari.com/item/m27476335637",
@@ -1663,6 +1735,42 @@
     "revisado": "2026-12-09",
     "aplicado": "2026-12-09",
     "lista": "naruto-card-game-vol-1"
+  },
+  "nrt-nin-220": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU587891",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu587891.jpg",
+    "titulo": "忍-220[スーパーレア]:ガマブン太(パック版)",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-10"
+  },
+  "nrt-nin-221": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL637075",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl637075.jpg",
+    "titulo": "忍-221[スーパーレア]:マンダ",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-10"
+  },
+  "nrt-nin-222": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL637076",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl637076.jpg",
+    "titulo": "忍-222[スーパーレア]:カツユ",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-10"
+  },
+  "nrt-nin-223": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL637077",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl637077.jpg",
+    "titulo": "忍-223[ウルトラレア]:綱手姫&シズネ",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-10"
   },
   "nrt-nin-23": {
     "loja": "mercari",
@@ -2411,6 +2519,33 @@
     "aplicado": "2026-12-09",
     "lista": "naruto-card-game-vol-1"
   },
+  "nrt-saku-197": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL406682",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl406682.jpg",
+    "titulo": "作-197[ノーマル]:モヤ忍三人衆",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-10"
+  },
+  "nrt-saku-198": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL406683",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl406683.jpg",
+    "titulo": "作-198[ノーマル]:すなっくイチャイチャ",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-10"
+  },
+  "nrt-saku-205": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m37524820372",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m37524820372_1.jpg",
+    "titulo": "【希少・2004年製 当時物】NARUTO カードゲーム 木ノ葉の大うん動会",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-10"
+  },
   "nrt-saku-21": {
     "loja": "mercari",
     "anuncio": "https://jp.mercari.com/item/m38467933549",
@@ -2419,6 +2554,15 @@
     "revisado": "2026-12-09",
     "aplicado": "2026-12-09",
     "lista": "naruto-card-game-vol-1"
+  },
+  "nrt-saku-210": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN510743",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn510743.jpg",
+    "titulo": "作-210[ノーマル]:カカシティーチャーの素顔?",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-10"
   },
   "nrt-saku-24": {
     "loja": "mercari",

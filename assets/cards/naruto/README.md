@@ -668,6 +668,47 @@ com 忍-143 impresso). O 忍-143 já vinha do tcg-db certo.
 O `cards.js` vai com o campo `image` das 36 e o nome, o nome japonês e a
 raridade do 忍-142, igual ao que o sync gera.
 
+### 巻ノ十: o redemoinho, sem selo nenhum (2026-12-10)
+
+Décimo volume do mesmo pedido (`nrt-s10`, 71 cartas, dezembro de 2004). O
+Suruga-ya veio primeiro, pelo Chrome do Fernando, e o Mercari só no que
+faltou.
+
+**Como reconhecer a impressão original.** O rodapé diz "BANDAI 2004 MADE IN
+JAPAN" e a marca do volume é o redemoinho. Aqui não há selos (印) em carta
+nenhuma, nem no booster. É a mesma marca das cópias do deck 巻ノ十 迅雷の書
+que aparecem nos volumes anteriores: lá o redemoinho denuncia a cópia, aqui
+ele é o original. As cartas do filme trazem a linha "©劇場版NARUTO製作委員会2004"
+(como o 作-205), o que é normal.
+
+**O que estava no ar.** Eram 16 cartas a trocar:
+
+- **13 com a miniatura da TV Tokyo.**
+- **3 sem imagem**: 作-205, 210 e 術-195.
+- **Ficaram como estavam** 55 cartas que já eram da impressão original:
+  - 46 scans do tcg-db com redemoinho e 2004.
+  - 9 imagens daqui: 作-200, 204, 211, 212, 213 e 術-199, 202, 203, 211.
+
+O que foi feito:
+
+- **Suruga-ya: 14 cartas.** A maioria sai com 347–353 px de largura (a foto
+  da CDN). Oito têm foto maior e saem com 640: 作-210; 術-195, 207;
+  忍-217, 220, 221, 222, 223.
+  - O 作-197 e o 作-198 a loja lista como 巻ノ九, mas o impresso é o do
+    巻ノ十 (redemoinho), como na lista da Bandai.
+  - Com duas fotos, vale a do pacote (パック版) ou a sem marcação, não a do
+    vending machine (自販機版): 忍-220 `GU587891` e 忍-221 `GL637075`. No
+    術-195, a mais nítida (`GN751194`).
+  - 作-205 e 術-205 têm página na loja, mas a CDN não tem a foto (404).
+- **Mercari: 2 cartas**, o 作-205 (`m37524820372`) e o 術-205
+  (`m73916040327`), as duas com 640 px. Li o rodapé de 9 candidatas, todas
+  com redemoinho e 2004; ficaram as mais limpas.
+- **Troca**: nenhuma das 16 tinha arquivo curado, então todas entram como
+  `<id>.webp`. A procedência está em `data/vintage/imagens-lojas.json`
+  (lista `naruto-card-game-vol-10`).
+
+O `cards.js` vai só com o campo `image` das 16, igual ao que o sync gera.
+
 ### 巻ノ十四 inteiro pelo Mercari (2026-12-09)
 
 Pedido do Fernando: completar o 巻ノ十四 豪華絢爛！忍大結集編 (`nrt-s14`, 57
