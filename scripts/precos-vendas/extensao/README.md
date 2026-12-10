@@ -152,6 +152,40 @@ resto da extensão segue igual. Lista sem perfil é o Hyper Battle de sempre.
   (`naruto card game bandai`) ainda não foi medido: confira antes como o
   título do eBay escreve o número.
 
+  O 巻ノ弐 (`nrt-s02`, 09/12) foi pela mesma receita, com a lista do set:
+  ```bash
+  node scripts/precos-vendas/lista.mjs naruto nrt- nrt-s02 > lista.json
+  node scripts/precos-vendas.mjs data/vintage/precos-vendas/nrt-s02-2026-12-09 --prefixo nrt-
+  ```
+  O ano do volume vem da lista (o do lançamento do set). O 巻ノ弐 saiu em
+  fev/2003 e traz "BANDAI 2003" impresso, então 2003 vale e as tiragens de
+  2004 e 2005 saem. Como a varredura do Yahoo é a do jogo inteiro, a de um
+  volume serve pros outros: a do 巻ノ壱 já tinha todas as vendas do 巻ノ弐 no
+  período. O Yahoo quase não vende avulsa comum do 巻ノ弐 (81 títulos com o
+  número em 4.136 vendas, contra 909 do 巻ノ壱). O Mercari, por nome + número,
+  é quem dá preço às comuns. `劣化` (verso gasto) sai como danificada, e
+  `背景違い`/`絵違い` (outro desenho que o catálogo não tem) como reedição.
+
+  **Reimpressão à venda (10/12, decisão do Fernando).** O título sem ano não
+  diz se a carta é a tiragem do volume ou a reimpressão de mesmo desenho.
+  Onde a reimpressão vende muito, o "sem ano" tem boa chance de ser ela: no
+  忍-43 (uma de 2004 e três `復刻版` no Mercari), ele puxava o preço pra
+  US$ 25 contra US$ 67 do que diz `初期`/`当時`. A regra:
+  - venda de reimpressão = avulsa com **outro ano** no título, ou com
+    `復刻`/`再販`/`再録`/`REPRINT` mesmo sem ano;
+  - carta com **3 ou mais** em 365 dias, **somando as lojas** (2 no Yahoo e
+    1 no Mercari são 3): o título sem ano só vale com `初期`, `当時`,
+    `パック版`, `初版` ou com o ano do volume; o resto sai como `sem-marca`;
+  - abaixo de 3, o "sem ano" continua valendo. Exigir a marca já com uma
+    reimpressão à venda jogava fora 118 das 124 vendas do 忍-129.
+
+  A conta é feita na exportação (`S.exportaLojas` no `nucleo.js`, que o
+  popup chama com as lojas juntas; o perfil diz o que é reimpressão, o que é
+  marca e o corte). Por isso as lojas de uma coleta saem sempre juntas: uma
+  loja exportada sozinha não vê a reimpressão que vendeu na outra. No
+  巻ノ弐 a regra pegou o 術-30 (8 reimpressões), o 忍-25 (5) e o 忍-43 (4):
+  32,5 → 39, 8,1 → 11,8 e 25 → 67.
+
 - **`nrtdc`** — データカードダス ナルティメットカードバトル da Bandai, 2005–2007
   (jogo `naruto`, linha `dc`; 2026-12-08, começou no 第3弾). O `lista.mjs`
   escolhe sozinho quando todos os sets pedidos são `nrt-dc-`:
