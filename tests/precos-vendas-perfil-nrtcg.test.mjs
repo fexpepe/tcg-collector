@@ -206,11 +206,24 @@ test("nrtcg jogo inteiro: a promo é anunciada como プロモ/非売品 e vale",
   // CAN e COIN: número sem kanji, com zero na frente ou não.
   assert.deepEqual(doJogo("食玩カード CAN-5 師から弟子へ NARUTO ナルト CARD GAME カードゲーム プロモ カード トレカ カードダス CARDDASS はたけカカシ"), ["CAN-5"]);
   assert.deepEqual(clTodo("NARUTO ナルト カードゲーム うちはイタチ COIN-8 ホロ", "COIN-8"), { b: "r" });
-  assert.deepEqual(clTodo("【未開封】NARUTO カード　ゲーム　プロモ　ナルト CAN-001 3D", "CAN-1"), { b: "x", w: "outro-produto" });
+  assert.deepEqual(clTodo("【未開封】NARUTO カード　ゲーム　プロモ　ナルト CAN-001 3D", "CAN-1"), { b: "x", w: "outro-set" });
   // Duas promos no título: lote.
   assert.deepEqual(clTodo("NARUTO ナルト カードゲーム うずまきナルト OP忍-1 うちはサスケ OP忍-2 BANDAI 2005 プロモ", "OP忍-1"), { b: "x", w: "varios-numeros" });
+  // "CAN-001" (três dígitos) é a 3D da Data Carddass, não a CAN-1 deste jogo.
+  assert.deepEqual(clTodo("NARUTO うずまきナルト CAN-001 3D レンチキュラー　プロモ", "CAN-1"), { b: "x", w: "outro-set" });
+  assert.deepEqual(clTodo("NARUTO カードゲーム うずまきナルト＆うちはサスケ CAN-1", "CAN-1"), { b: "r" });
   // "難あり" é carta danificada (Mercari, PR作-9 a ¥299 contra ¥800+).
   assert.deepEqual(clTodo("【難あり】ナルトカードゲーム PR 作-9 強者、集う", "PR作-9"), { b: "x", w: "danificada" });
   // Carta de volume com "プロモ" no título continua saindo.
   assert.deepEqual(clTodo("NARUTO カードゲーム 春野サクラ 忍-3 プロモ", "忍-3"), { b: "x", w: "promo" });
+});
+
+test("nrtcg jogo inteiro: nome da dupla por partes e 砂漠 = 砂瀑", () => {
+  // Títulos da Mercari de 2026: o catálogo diz "うずまきナルト＆サクラ" e
+  // "砂漠の我愛羅"; o anúncio, "春野サクラ" e "砂瀑".
+  assert.deepEqual(clTodo("NARUTOカードゲーム うずまきナルト＆春野サクラ 忍-306", "忍-306"), { b: "r" });
+  assert.deepEqual(clTodo("【美品】NARUTOカードゲーム UR砂瀑の我愛羅 忍-58 UR ナルト", "忍-58"), { b: "r" });
+  assert.deepEqual(clTodo("NARUTOカードゲーム 砂瀑の我愛羅 忍-295", "忍-295"), { b: "r" });
+  // Número trocado continua saindo: só a ナルト, sem a サクラ, no 忍-306.
+  assert.deepEqual(clTodo("NARUTOカードゲーム はたけカカシ 忍-306", "忍-306"), { b: "x", w: "outra-carta" });
 });

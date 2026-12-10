@@ -383,14 +383,28 @@
       };
       S.alvo = (n) => ({ test: (t) => S.nums(t).includes(S.pad(n)) });
       S.outroSet = (t) => /疾風伝|SHIPPUDEN|データカードダス|DATA ?CARDDASS|ナルティメット|NARUTIMATE|カードバトル|CARD ?BATTLE|フォーメーション|FORMATION|クロス|ミッション|MISSION|ミラクルバトル|MIRACLE ?BATTLE|BORUTO|ボルト|COLLECTIBLE|CCG|英語版|ENGLISH|海外版|韓国版|台湾版|中国版|忍伝/.test(t)
-        || /(?:忍|術|作戦?|依|騎)\s*-?\s*0\d\d(?![0-9])/.test(t);
+        || /(?:忍|術|作戦?|依|騎)\s*-?\s*0\d\d(?![0-9])/.test(t)
+        // "CAN-001" com três dígitos é a うずまきナルト 3D da Data Carddass
+        // (nrt-dc-s16, ¥30–46 mil na Mercari); a deste jogo é "CAN-1".
+        || /CAN\s*-?\s*0\d\d(?![0-9])/.test(t);
 
       // Nome de OUTRO ninja do volume no título, sem o desta carta: número
       // trocado ("はたけカカシ 忍-2": o 忍-2 é a サスケ). Só nos 忍, que levam
       // o nome do personagem; título de 作/術 cita personagem à vontade. Nome
       // curto ("白") casaria com qualquer coisa.
-      const ninjas = [...new Set(S.cards.filter((x) => /^忍-/.test(x.n) && (x.jp || "").length >= 3).map((x) => S.N(x.jp)))];
-      S.outroNinja = (t, c) => /^忍-/.test(c.n) && !t.includes(S.N(c.jp)) && ninjas.some((nm) => nm !== S.N(c.jp) && t.includes(nm));
+      // Jogo inteiro (2026-12-10): o nome da dupla vale por partes (o 忍-306
+      // é "うずまきナルト＆サクラ" no catálogo e "うずまきナルト＆春野サクラ"
+      // no anúncio), e 砂漠/砂瀑 são o mesmo nome (o catálogo escreve "砂漠の
+      // 我愛羅" no 忍-58 e no 忍-295, o anúncio escreve 砂瀑, como no 忍-112).
+      // Sem isso, 52 vendas do 忍-306 e as do 忍-58 saíam como outra carta.
+      const nomeNrt = (s) => S.N(s).replace(/砂漠/g, "砂瀑");
+      const ninjas = [...new Set(S.cards.filter((x) => /^忍-/.test(x.n) && (x.jp || "").length >= 3).map((x) => nomeNrt(x.jp)))];
+      S.outroNinja = (t, c) => {
+        if (!/^忍-/.test(c.n)) return false;
+        const tt = t.replace(/砂漠/g, "砂瀑"), proprio = nomeNrt(c.jp);
+        if (proprio.split(/[&・]/).every((p) => tt.includes(p.trim()))) return false;
+        return ninjas.some((nm) => nm !== proprio && tt.includes(nm));
+      };
 
       S.classifica = (titulo, c) => {
         const t = S.N(titulo);
