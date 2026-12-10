@@ -1201,6 +1201,67 @@ O que foi feito:
 
 O `cards.js` vai só com o campo `image` das 28, igual ao que o sync gera.
 
+### 巻ノ十七: a lua crescente, e duas SR com dois desenhos (2026-12-10)
+
+Décimo sétimo volume do mesmo pedido (`nrt-s17`, 57 cartas, setembro de
+2006), o do filme da ilha dos animais. O Suruga-ya veio primeiro, pelo
+Chrome do Fernando, e o Mercari só no que faltou.
+
+**Como reconhecer a impressão original.** O rodapé diz "BANDAI 2006 MADE IN
+JAPAN" e a marca do volume é uma lua crescente. As cartas do filme têm uma
+segunda linha, "©劇場版NARUTO製作委員会 2006", que é da carta e não marca de
+reimpressão. Ficam de fora:
+
+- **Cartas de outro número com o mesmo nome**: o 術-360 百花繚乱 do Mercari é
+  sempre o 術伝-166 do 疾風伝 (2008), e um 春野サクラ é o 忍伝-192 (2008).
+  Na busca pelo 忍-399 vêm o 忍-41 (2003) e uma ロック・リー de 2004. Uma das
+  薬師カブト do 忍-416 é o 忍-216 (2004): o número impresso desempatou,
+  porque o 5/2 e o 6/3 já não batiam.
+- **O 忍-397 うずまきナルト**: só aparecem cartas de 2005 e lotes.
+- **O 作-325 星のかけら**: o único anúncio fotografa a carta dentro do
+  pacote, e o rodapé fica de fora.
+- **Cartões de outro produto**: um "NARUTO MYTHOS TCG".
+
+**O que estava no ar.** Eram 52 cartas sem imagem nenhuma. Ficaram como
+estavam 5 que já eram da impressão original:
+
+- 3 fotos do Suruga-ya, da leva de 2026-12-01 (術-353; 忍-406, 414).
+- 2 scans do tcg-db (作-332; 術-347).
+
+O que foi feito:
+
+- **Suruga-ya: 1 carta**, o 作-334 (640 px). As outras não estão na loja,
+  ou estão sem foto.
+- **Mercari: 18 cartas** (作-331, 335; 術-345, 346, 350, 356, 357, 361;
+  忍-398, 399, 400, 403, 405, 409, 412, 415, 416, 417).
+  - Quase todas saem com 640 px. O 術-361 sai com 627, o 忍-398 com 595, o
+    術-356 com 585, o 忍-400 com 573, o 忍-417 com 560 e o 忍-403 com 551.
+  - O 術-346 é o scan da loja do Mercari Shops (`2JNKTY9hY8VMfqeCx5BR8P`).
+  - O primeiro 忍-417 estava num sleeve. Entrou o outro anúncio
+    (`m49298383725`).
+- **Duas SR têm dois desenhos**, como as do 巻ノ十三 ao 十五. O catálogo tem
+  uma carta só para cada uma. A loja de scans tem só o 術-346, sem "A" nem
+  "B", e o desenho dela foi o que entrou. No 術-356 entrou a foto mais
+  nítida que mostra a carta inteira.
+  - **術-346 月光螺旋丸**: entrou o da ナルト nos ombros do grandalhão de
+    roupa azul com espetos. O outro é um close em tons de roxo
+    (`m98025579157`, `m83126865473`, `2JYWRZGyc8nv3Z3Mqmvxjs`).
+  - **術-356 師匠譲りの豪腕**: entrou a cena escura, na rocha rachada
+    (`m28212743135`). O outro é a サクラ sorrindo de perfil
+    (`2JYWQgq2iUuzKstLc6Z3Rb`, do Mercari Shops), mas a foto corta o
+    rodapé.
+  - Os segundos desenhos podem virar cartas `-alt`, como no 巻ノ十四.
+- **33 cartas continuam sem imagem**: 依-44, 45, 46; 作-323, 324, 325, 326,
+  327, 328, 329, 330, 333, 336, 337; 術-344, 348, 349, 351, 352, 354, 355,
+  358, 359, 360; 忍-397, 401, 402, 404, 407, 408, 410, 411, 413.
+  - Ninguém vende essas avulsas: a busca pelo nome e pelo número só traz
+    lotes e outras coisas.
+- **Troca**: nenhuma das 19 tinha arquivo curado, então todas entram como
+  `<id>.webp`. A procedência está em `data/vintage/imagens-lojas.json`
+  (lista `naruto-card-game-vol-17`).
+
+O `cards.js` vai só com o campo `image` das 19, igual ao que o sync gera.
+
 ### 任務完遂証明書 de 2006 (2026-12-02)
 
 `nrt-TR-2006-S` a `-D`: as imagens oficiais da página do 任務完遂ポイントシステム
