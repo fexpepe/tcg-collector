@@ -473,6 +473,55 @@ O que foi feito:
   `naruto-card-game-vol-4`; loja `suruga-ya` com a página do produto, ou
   `mercari` com o anúncio).
 
+### 巻ノ六: o girino, sem selos (2026-12-10)
+
+Sexto volume do mesmo pedido (`nrt-s06`, 57 cartas, janeiro de 2004). O
+Suruga-ya veio primeiro, pelo Chrome do Fernando, e o Mercari só no que
+faltou.
+
+**Como reconhecer a impressão original.** O rodapé diz "BANDAI 2004 MADE IN
+JAPAN" e a marca do volume é um girino. Diferente dos Vols. 4, 5 e 7, o
+booster do 巻ノ六 **não tem selos (印)**, então a falta deles não indica cópia
+de deck. Ficam de fora:
+
+- **Cópias dos decks de volumes depois**: mantêm o ano de 2004, mas trocam o
+  girino pela marca do deck. O redemoinho é do 巻ノ十 e a folha, do 巻ノ八.
+  A regra está na seção do 巻ノ五.
+- **Reimpressões de 2005 e 2006**: sem girino. Algumas dizem "MADE IN CHINA".
+
+**O que estava no ar.** Eram 45 cartas a trocar:
+
+- **41 com a miniatura da TV Tokyo.**
+- **4 com scan do tcg-db que não é o original**: 術-126 (reimpressão de
+  2006, feita na China), 術-122 e 忍-120 (redemoinho) e 忍-121 (folha).
+- **12 scans do tcg-db já tinham girino e 2004** e ficaram como estavam:
+  作-116, 118, 120, 122, 123, 126, 132; 術-110, 116, 119, 121, 124.
+
+O que foi feito:
+
+- **Suruga-ya: 38 cartas.** A maioria sai com 347–353 px de largura (a foto
+  da CDN). Seis têm foto maior e saem com 640: 作-117, 119, 125; 術-111;
+  忍-121 e 129.
+  - A busca do volume só funcionou com 試練. O título com 試験 trouxe uma
+    linha só.
+  - Quando a loja tinha mais de uma foto da mesma carta, valeu a de girino
+    e 2004.
+  - Ficaram de fora as fotos de reimpressão ou de cópia de deck, como o
+    術-112 (`GL406741`, de 2005 e feito na China) e o 作-121 (`GL124329`,
+    com redemoinho).
+- **Mercari: 7 cartas** (作-121, 131; 術-112, 115, 122, 126; 忍-126). Duas
+  consultas por carta (com 初期, e com o número e 2004). Li o rodapé de 37
+  candidatas.
+  - Ficaram de fora quatro candidatas: uma cópia com redemoinho de cada
+    um de 作-121, 術-112 e 術-122, e uma de 2005 do 忍-126.
+  - No 忍-126, o recorte automático da foto maior cortou a esquerda. Ficou
+    a outra cópia de 2004, com 598 px. As outras seis saem com 640.
+- **Nenhuma ficou como estava**: as 45 têm cópia com girino e 2004.
+- **Troca**: nenhuma das 45 tinha arquivo curado, então todas entram como
+  `<id>.webp`. O `cards.js` vai só com o campo `image` das 45, igual ao que o
+  sync gera. A procedência está em `data/vintage/imagens-lojas.json` (lista
+  `naruto-card-game-vol-6`).
+
 ### 巻ノ十四 inteiro pelo Mercari (2026-12-09)
 
 Pedido do Fernando: completar o 巻ノ十四 豪華絢爛！忍大結集編 (`nrt-s14`, 57
