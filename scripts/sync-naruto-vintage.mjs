@@ -302,6 +302,21 @@ const TVT_ERRATA = [
 ];
 const ID_DO_NUMERO = { "nrt-saku-35": "依-35" }; // id publicado -> número certo
 
+// Cartas que a TV Tokyo trocou entre si: o número está certo, mas o nome E a
+// miniatura são os da outra carta. 忍-142/忍-143 (vol. 7): a TV Tokyo dá o
+// 忍-142 como はがねコテツ (n142.jpg mostra a コテツ) e o 忍-143 como 神月イズモ.
+// A carta impressa é o contrário: 忍-142 神月イズモ e 忍-143 はがねコテツ, como na
+// lista da Bandai, na de raridade e nas fotos do Mercari (m43171472468 e
+// 2Ja35R4Ddx3Ujt3GAoqhW6, conferidas em 2026-12-10). O 忍-143 vem do tcg-db
+// com nome e scan certos; o 忍-142 só tinha a TV Tokyo, então saía como uma
+// segunda コテツ, sem raridade (a do hinokunian casa pelo nome). O nome
+// troca, e a miniatura, que é a da outra carta, fica de fora. A troca só vale
+// enquanto a TV Tokyo mantiver o erro.
+const TVT_TROCADAS = [
+  { vol: 7, num: "忍-142", tvt: "はがねコテツ", certo: "神月イズモ" },
+  { vol: 7, num: "忍-143", tvt: "神月イズモ", certo: "はがねコテツ" }
+];
+
 // Erros de digitação da lista oficial da Bandai, conferidos na carta impressa.
 // 術-290 (巻ノ十四): a lista escreve 百列掌, mas a carta diz 百烈掌 (ひゃくれつしょう),
 // como a lista de raridade do hinokunian e a do Data Carddass da própria
@@ -353,7 +368,8 @@ async function run() {
   for (const s of (snapTvt && snapTvt.sets) || []) {
     for (const c0 of s.cards || []) {
       const errata = TVT_ERRATA.find((e) => e.vol === s.vol && e.num === c0.num && e.name === c0.name);
-      const c = errata ? { ...c0, num: errata.para } : c0;
+      const trocada = TVT_TROCADAS.find((e) => e.vol === s.vol && e.num === c0.num && e.tvt === c0.name);
+      const c = errata ? { ...c0, num: errata.para } : trocada ? { ...c0, name: trocada.certo, img: "" } : c0;
       const cur = byNum.get(c.num);
       if (cur) { if (!cur.img && c.img) cur.img = c.img; if (cur.tvtVol == null) cur.tvtVol = s.vol; }
       else byNum.set(c.num, { num: c.num, name: c.name, code: "", img: c.img, dbSet: "", tvtVol: s.vol, nomeSolto: !!c.nomeSolto });

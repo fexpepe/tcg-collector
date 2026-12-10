@@ -473,6 +473,76 @@ O que foi feito:
   `naruto-card-game-vol-4`; loja `suruga-ya` com a página do produto, ou
   `mercari` com o anúncio).
 
+### 巻ノ七: o leque, e o 忍-142 que era a イズモ (2026-12-10)
+
+Sétimo volume do mesmo pedido (`nrt-s07`, 57 cartas, abril de 2004). O
+Suruga-ya veio primeiro, pelo Chrome do Fernando, e o Mercari só no que
+faltou.
+
+**Como reconhecer a impressão original.** O rodapé diz "BANDAI 2004 MADE IN
+JAPAN", a marca do volume é um leque (uchiwa) e a carta tem selos (印): no
+作 e no 術 ficam à direita do rodapé, no 忍 ficam na linha do número. Ficam
+de fora:
+
+- **Cópias dos decks de volumes depois**, que perdem os selos e trocam a
+  marca. O redemoinho é do 巻ノ十 迅雷の書 (忍-139, 140; 作-133) e a marca
+  人 é do 巻ノ十二 (忍-148, 149, 150), que já diz 2005. A regra está na seção
+  do 巻ノ五.
+- **Reimpressões de 2005**: sem leque.
+
+**O que estava no ar.** Eram 36 cartas a trocar:
+
+- **34 com a miniatura da TV Tokyo.**
+- **2 com scan do tcg-db de cópia do deck do 巻ノ十** (redemoinho, sem
+  selos): 忍-139 e 忍-140, as versões `_2` do catálogo.
+- **21 scans do tcg-db já tinham leque, selos e 2004** e ficaram como
+  estavam: 依-16; 作-135, 136, 137, 139, 141, 143, 144, 145, 148, 150;
+  術-129, 134, 138, 140; 忍-137, 138, 143, 144, 147, 151.
+
+O que foi feito:
+
+- **Suruga-ya: 27 cartas.** A maioria sai com 347–353 px de largura (a foto
+  da CDN). Quatro têm foto maior e saem com 640: 依-17 e 術-133, 137, 143.
+  - Ficaram de fora seis fotos:
+    - 忍-148, 149, 150 e 作-133: de 2005.
+    - 忍-140 (`GL194240`): com redemoinho.
+    - 忍-142 (`GL636978`): de 2004, mas sem leque e sem selos.
+  - 作-140 e 術-142 têm página na loja, mas a CDN não tem a foto (404).
+    O 作-142 a loja não tem.
+- **Mercari: 9 cartas** (作-133, 140, 142; 術-142; 忍-140, 142, 148, 149,
+  150). Duas consultas por carta (com 初期, e com o número e 2004). Li o
+  rodapé de 40 candidatas.
+  - Ficaram de fora as de 2005 (忍-148, 149 e 150) e as do Narutimate Cross,
+    de 2009, que vêm na busca pelo nome.
+  - Cantos à mão no 忍-149. A busca por saturação (`tapete.py`) achou o topo
+    e os lados, mas o canto de baixo à direita é escuro e enganou a base.
+  - **Tamanho**: seis saem com 640 px (作-133, 140, 142; 忍-142, 149, 150).
+    Três ficam menores porque a foto é menor: 忍-140 635, 忍-148 606 e
+    術-142 481.
+- **Nenhuma ficou como estava**: as 36 têm cópia com leque, selos e 2004.
+- **Troca**: nenhuma das 36 tinha arquivo curado, então todas entram como
+  `<id>.webp`. A procedência está em `data/vintage/imagens-lojas.json`
+  (lista `naruto-card-game-vol-7`).
+
+**O 忍-142 não era a コテツ.** O catálogo tinha o 忍-142 como はがねコテツ, uma
+segunda コテツ ao lado do 忍-143, e sem raridade. A culpa é da TV Tokyo, que
+trocou as duas cartas: dá o 忍-142 como コテツ, com a miniatura da コテツ, e o
+忍-143 como イズモ. A carta impressa é o contrário: 忍-142 神月イズモ e 忍-143
+はがねコテツ. Isso está na lista da Bandai, na de raridade e nas fotos do
+Mercari (o 忍-142 de `m43171472468`, e a コテツ de `2Ja35R4Ddx3Ujt3GAoqhW6`
+com 忍-143 impresso). O 忍-143 já vinha do tcg-db certo.
+
+- **No sync**, a correção é a lista `TVT_TROCADAS` em
+  `scripts/sync-naruto-vintage.mjs`. Ela põe o nome certo e larga a
+  miniatura trocada, e só vale enquanto a TV Tokyo mantiver o erro.
+- **No catálogo**, o `nrt-nin-142` passa a ser 神月イズモ (Izumo Kamizuki),
+  raridade N. A do hinokunian casa pelo nome e agora acha a carta.
+- **O id fica**, porque vem do número. Quem marcou o `nrt-nin-142` marcou o
+  忍-142, que é a イズモ.
+
+O `cards.js` vai com o campo `image` das 36 e o nome, o nome japonês e a
+raridade do 忍-142, igual ao que o sync gera.
+
 ### 巻ノ十四 inteiro pelo Mercari (2026-12-09)
 
 Pedido do Fernando: completar o 巻ノ十四 豪華絢爛！忍大結集編 (`nrt-s14`, 57
