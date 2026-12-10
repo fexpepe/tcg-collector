@@ -860,6 +860,74 @@ ganha o nome em inglês "Shikamaru's Analysis".
 O `cards.js` vai com o campo `image` das 22 e o nome, a raridade e o
 apelido de busca do 作-232, igual ao que o sync gera.
 
+### 巻ノ十二: o 人, e os dois decks pelo Mercari (2026-12-10)
+
+Décimo segundo volume do mesmo pedido (`nrt-s12`, 73 cartas, julho de 2005).
+O Suruga-ya veio primeiro, pelo Chrome do Fernando, e o Mercari só no que
+faltou.
+
+**Como reconhecer a impressão original.** O rodapé diz "BANDAI 2005 MADE IN
+JAPAN", a marca do volume é o kanji 人 e não há selos (印). As exclusivas
+dos decks 木ノ葉の書 e 呪印の書 têm a mesma marca e o mesmo ano. Ficam de
+fora:
+
+- **Reimpressões de 2006**, com a kunai, e a de "BANDAI 2006 MADE IN
+  CHINA".
+- **Cartões de outros produtos da Bandai** que vêm na busca pelo nome: os de
+  plástico com o logo "NARUTO" no alto, o 忍伝-169 de 2008 e o 左近 de 2004,
+  com o anel, que é outra carta.
+
+As R de estado 2 (忍-280 a 283) trazem a figura do personagem translúcida
+por cima do texto. Isso é do desenho, não é reflexo na foto. O 次郎坊
+(忍-281) tem, também pelo desenho, a metade de cima marrom.
+
+**O que estava no ar.** Eram 50 cartas a trocar:
+
+- **40 com a miniatura da TV Tokyo.**
+- **9 sem imagem**, todas exclusivas dos decks: 作-252, 254; 術-252, 253;
+  忍-276, 280, 281, 282, 283.
+- **O 忍-274** (うずまきナルト, do 木ノ葉の書), com uma imagem daqui que é
+  reimpressão.
+- **Ficaram como estavam** 23 cartas que já eram da impressão original:
+  - 7 scans do tcg-db: 作-240; 術-232, 237; 忍-259, 262, 263, 270.
+  - 16 imagens daqui: 作-237, 245, 248, 250, 253; 術-233, 236, 238, 241,
+    244, 248, 254; 忍-275, 277, 278, 279.
+
+O que foi feito:
+
+- **Suruga-ya: 38 cartas.** A maioria sai com 347–353 px de largura (a foto
+  da CDN). Cinco têm foto maior e saem com 640: 術-243 e 忍-255, 258, 264,
+  272.
+  - Com duas fotos, vale a do pacote (パック版), não a do vending machine
+    (自販機版): 忍-255 `GU587890`, 忍-258 `GU587889` e 忍-264 `GU587888`.
+  - Ficou de fora o 作-238 `GL637149`: é de 2006, com a kunai.
+  - As exclusivas dos decks a loja não vende avulsas, então foram todas para
+    o Mercari.
+- **Mercari: 11 cartas** (依-33; 作-238, 252, 254; 術-252, 253; 忍-276, 280,
+  281, 282, 283).
+  - Quase todas saem com 640 px. O 忍-276 e o 忍-280 saem com 631, e o
+    作-254 com 464.
+  - **Cantos à mão em cinco.** O 術-252, 253, 忍-276 e 280 são fotos de um
+    mesmo vendedor, sobre um tapete estampado que o detector junta com a
+    carta. Medi as bordas a 1/4 e 3/4 de cada lado, e os cantos são o
+    encontro das retas.
+  - **O 作-254 é a carta da esquerda** de uma foto com duas (`m73214878893`).
+    A da direita sai pela beirada da foto, no canto de baixo.
+  - **O 作-254 não aparecia na busca:** o catálogo escreve 状態２の力 (com o
+    2 largo) e o anúncio, 状態2の力. Achei o anúncio lendo os resultados à
+    mão.
+  - **O 忍-282 é o da capinha** (`m41446408919`). O mesmo vendedor do tapete
+    tem outro, mas esse sai limpo pelo detector.
+- **O 忍-274 continua como estava.** O único anúncio do Mercari com o
+  número no título é a reimpressão de 2006 (MADE IN CHINA). A busca pelo
+  deck só traz caixas lacradas do 木ノ葉の書. Se aparecer um 2005 com o 人,
+  ele é a troca.
+- **Troca**: nenhuma das 49 tinha arquivo curado, então todas entram como
+  `<id>.webp`. A procedência está em `data/vintage/imagens-lojas.json`
+  (lista `naruto-card-game-vol-12`).
+
+O `cards.js` vai só com o campo `image` das 49, igual ao que o sync gera.
+
 ### 巻ノ十四 inteiro pelo Mercari (2026-12-09)
 
 Pedido do Fernando: completar o 巻ノ十四 豪華絢爛！忍大結集編 (`nrt-s14`, 57

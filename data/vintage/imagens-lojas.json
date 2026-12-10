@@ -548,6 +548,24 @@
     "aplicado": "2026-12-10",
     "lista": "naruto-card-game-vol-11"
   },
+  "nrt-irai-32": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL637153",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl637153.jpg",
+    "titulo": "依-32[ノーマル]:うちはテヤキ",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-12"
+  },
+  "nrt-irai-33": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m55454085086",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m55454085086_1.jpg",
+    "titulo": "NARUTOカードゲーム うちはウルチ 依-33",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-12"
+  },
   "nrt-irai-37": {
     "loja": "mercari",
     "anuncio": "https://jp.mercari.com/item/m79755647120",
@@ -1124,6 +1142,33 @@
     "aplicado": "2026-12-10",
     "lista": "naruto-card-game-vol-11"
   },
+  "nrt-jutsu-234": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL637135",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl637135.jpg",
+    "titulo": "術-234[ノーマル]:自決",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-12"
+  },
+  "nrt-jutsu-235": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL406777",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl406777.jpg",
+    "titulo": "術-235[ノーマル]:ダイナミックマーキング",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-12"
+  },
+  "nrt-jutsu-239": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL406781",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl406781.jpg",
+    "titulo": "術-239[ノーマル]:多連拳",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-12"
+  },
   "nrt-jutsu-24": {
     "loja": "mercari",
     "anuncio": "https://jp.mercari.com/item/m93456300595",
@@ -1132,6 +1177,105 @@
     "revisado": "2026-12-09",
     "aplicado": "2026-12-09",
     "lista": "naruto-card-game-vol-1"
+  },
+  "nrt-jutsu-240": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL637138",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl637138.jpg",
+    "titulo": "術-240[ノーマル]:口寄せ・羅生門",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-12"
+  },
+  "nrt-jutsu-242": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL406783",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl406783.jpg",
+    "titulo": "術-242[ノーマル]:口寄せの術",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-12"
+  },
+  "nrt-jutsu-243": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL637139",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl637139.jpg",
+    "titulo": "術-243[ノーマル]:魔境の乱",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-12"
+  },
+  "nrt-jutsu-245": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL406784",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl406784.jpg",
+    "titulo": "術-245[ノーマル]:柳の舞",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-12"
+  },
+  "nrt-jutsu-246": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL637142",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl637142.jpg",
+    "titulo": "術-246[ノーマル]:椿の舞",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-12"
+  },
+  "nrt-jutsu-247": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL406785",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl406785.jpg",
+    "titulo": "術-247[ノーマル]:唐松の舞",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-12"
+  },
+  "nrt-jutsu-249": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL406786",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl406786.jpg",
+    "titulo": "術-249[ノーマル]:黒秘技機々一発",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-12"
+  },
+  "nrt-jutsu-250": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL406787",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl406787.jpg",
+    "titulo": "術-250[ノーマル]:大カマイタチの術",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-12"
+  },
+  "nrt-jutsu-251": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL637145",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl637145.jpg",
+    "titulo": "術-251[ノーマル]:影首縛りの術",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-12"
+  },
+  "nrt-jutsu-252": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m46866884312",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m46866884312_1.jpg",
+    "titulo": "【当時物】NARUTO ナルト カードゲーム 鉄線花の舞・蔓",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-12"
+  },
+  "nrt-jutsu-253": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m12765814463",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m12765814463_1.jpg",
+    "titulo": "【当時物】NARUTO ナルト カードゲーム 鉄線花の舞・花",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-12"
   },
   "nrt-jutsu-26": {
     "loja": "mercari",
@@ -2357,6 +2501,186 @@
     "aplicado": "2026-12-10",
     "lista": "naruto-card-game-vol-11"
   },
+  "nrt-nin-255": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU587890",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu587890.jpg",
+    "titulo": "忍-255[スーパーレア]:大蛇丸(パック版)",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-12"
+  },
+  "nrt-nin-256": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL637122",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl637122.jpg",
+    "titulo": "忍-256[ノーマル]:うずまきナルト",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-12"
+  },
+  "nrt-nin-257": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124304",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124304.jpg",
+    "titulo": "忍-257[ウルトラレア]:うちはサスケ",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-12"
+  },
+  "nrt-nin-258": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU587889",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu587889.jpg",
+    "titulo": "忍-258[スーパーレア]:ロック・リー(パック版)",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-12"
+  },
+  "nrt-nin-260": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124305",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124305.jpg",
+    "titulo": "忍-260[ノーマル]:うちはフガク",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-12"
+  },
+  "nrt-nin-261": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124306",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124306.jpg",
+    "titulo": "忍-261[ノーマル]:うちはミコト",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-12"
+  },
+  "nrt-nin-264": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU587888",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu587888.jpg",
+    "titulo": "忍-264[スーパーレア]:奈良シカマル&テマリ(パック版)",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-12"
+  },
+  "nrt-nin-265": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL406866",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl406866.jpg",
+    "titulo": "忍-265[レア]:右近",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-12"
+  },
+  "nrt-nin-266": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL637126",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl637126.jpg",
+    "titulo": "忍-266[ノーマル]:君麻呂",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-12"
+  },
+  "nrt-nin-267": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL637127",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl637127.jpg",
+    "titulo": "忍-267[ノーマル]:怒鬼",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-12"
+  },
+  "nrt-nin-268": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL637128",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl637128.jpg",
+    "titulo": "忍-268[ウルトラレア]:砂漠の我愛羅",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-12"
+  },
+  "nrt-nin-269": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL406867",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl406867.jpg",
+    "titulo": "忍-269[レア]:カンクロウ",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-12"
+  },
+  "nrt-nin-271": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL637129",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl637129.jpg",
+    "titulo": "忍-271[ノーマル]:クロアリ",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-12"
+  },
+  "nrt-nin-272": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL637130",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl637130.jpg",
+    "titulo": "忍-272[ノーマル]:カラス&クロアリ",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-12"
+  },
+  "nrt-nin-273": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL637131",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl637131.jpg",
+    "titulo": "忍-273[ノーマル]:双頭狼",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-12"
+  },
+  "nrt-nin-276": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m86533342693",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m86533342693_1.jpg",
+    "titulo": "【当時物】NARUTO ナルト カードゲーム 秋道チョウジ",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-12"
+  },
+  "nrt-nin-280": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m22890225683",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m22890225683_1.jpg",
+    "titulo": "NARUTOカードゲーム 鬼童丸 忍-280",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-12"
+  },
+  "nrt-nin-281": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m54774797524",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m54774797524_1.jpg",
+    "titulo": "NARUTO カードゲーム 次郎坊 忍-281",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-12"
+  },
+  "nrt-nin-282": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m41446408919",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m41446408919_1.jpg",
+    "titulo": "NARUTOカードゲーム 左近 忍-282",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-12"
+  },
+  "nrt-nin-283": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m17545977082",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m17545977082_1.jpg",
+    "titulo": "ナルトカードゲーム 多由也 忍-283 2005",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-12"
+  },
   "nrt-nin-3": {
     "loja": "mercari",
     "anuncio": "https://jp.mercari.com/item/m15002000595",
@@ -3365,6 +3689,33 @@
     "aplicado": "2026-12-10",
     "lista": "naruto-card-game-vol-11"
   },
+  "nrt-saku-236": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL637146",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl637146.jpg",
+    "titulo": "作-236[ノーマル]:不意の遭遇",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-12"
+  },
+  "nrt-saku-238": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m87549980041",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m87549980041_1.jpg",
+    "titulo": "NARUTOカードゲーム 蘇える野獣 作-238",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-12"
+  },
+  "nrt-saku-239": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL406702",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl406702.jpg",
+    "titulo": "作-239[ノーマル]:人獣混合変化",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-12"
+  },
   "nrt-saku-24": {
     "loja": "mercari",
     "anuncio": "https://jp.mercari.com/item/m89300245248",
@@ -3373,6 +3724,96 @@
     "revisado": "2026-12-09",
     "aplicado": "2026-12-09",
     "lista": "naruto-card-game-vol-2"
+  },
+  "nrt-saku-241": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL406704",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl406704.jpg",
+    "titulo": "作-241[ノーマル]:苦境",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-12"
+  },
+  "nrt-saku-242": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL637150",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl637150.jpg",
+    "titulo": "作-242[ノーマル]:夢の器",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-12"
+  },
+  "nrt-saku-243": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL637151",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl637151.jpg",
+    "titulo": "作-243[ノーマル]:かぐや一族",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-12"
+  },
+  "nrt-saku-244": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL406705",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl406705.jpg",
+    "titulo": "作-244[ノーマル]:異形の姿",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-12"
+  },
+  "nrt-saku-246": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL406706",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl406706.jpg",
+    "titulo": "作-246[ノーマル]:木ノ葉同盟国",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-12"
+  },
+  "nrt-saku-247": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL637152",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl637152.jpg",
+    "titulo": "作-247[ノーマル]:多忙",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-12"
+  },
+  "nrt-saku-249": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL406707",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl406707.jpg",
+    "titulo": "作-249[ノーマル]:合流のサイン",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-12"
+  },
+  "nrt-saku-251": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL406709",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl406709.jpg",
+    "titulo": "作-251[ノーマル]:襲撃の延期",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-12"
+  },
+  "nrt-saku-252": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m37241077792",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m37241077792_1.jpg",
+    "titulo": "NARUTO ナルト カードゲーム 作252 力の結集",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-12"
+  },
+  "nrt-saku-254": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m73214878893",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m73214878893_1.jpg",
+    "titulo": "【当時物】NARUTO ナルト カードゲーム 状態2の力 2枚セット",
+    "revisado": "2026-12-10",
+    "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-12"
   },
   "nrt-saku-269": {
     "loja": "mercari",
