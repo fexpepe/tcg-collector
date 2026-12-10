@@ -18,9 +18,15 @@
 //
 //   node scripts/sync-hxh-hyper-battle.mjs             # fetch (se der) + build
 //   node scripts/sync-hxh-hyper-battle.mjs --no-fetch  # só build do snapshot
+//
+// PREÇO (2026-12-09): só o de vendas reais (data/vintage/precos-vendas.json,
+// coleta a mão do Yahoo e do Mercari pelo scripts/precos-vendas.mjs). Nenhuma
+// API tem a linha. O --no-fetch roda também no build rápido (deploy.yml), então
+// coleta nova vai ao ar no merge, sem esperar o cron.
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { readGlobalVar, readSnapshot, writeSnapshot, snapshotCardCount, writeGameCatalog, sleep } from "./lib/sync-common.mjs";
+import { aplicaPrecosVendas, lePrecosVendas } from "./lib/precos-vendas.mjs";
 
 const ROOT = new URL("../", import.meta.url);
 const SNAP = new URL("data/vintage/hxh-hyper-battle.json", ROOT);
@@ -246,9 +252,15 @@ async function build(snapshot) {
   const have = new Set(kept.map((c) => c.id));
   const merged = kept.concat(line.filter((c) => !have.has(c.id)));
   const pricing = (await readGlobalVar(new URL("pricing.js", outDir), "TCG_PRICING")) || {};
+  // A única fonte de preço do jogo é a coleta de vendas: o que veio dela no
+  // build anterior sai e entra de novo, então carta que saiu do
+  // precos-vendas.json não fica com preço velho no pricing.js.
+  for (const id of Object.keys(pricing)) if (pricing[id] && pricing[id].vd) delete pricing[id];
+  aplicaPrecosVendas(pricing, await lePrecosVendas(), new Set(merged.map((c) => c.id)));
   await writeGameCatalog(outDir, { cards: merged, pricing, webDir: `data/${GAME}/` });
   const named = line.filter((c) => !/^(Character|Hunter|Event|Licence|Ability|Card) /.test(c.name)).length;
-  console.log(`  ${GAME}: +${line.length} cartas Hyper Battle (${(snapshot.sets || []).length} sets, ${named} com personagem) -> ${merged.length} totais`);
+  const comPreco = Object.values(pricing).filter((p) => p && p.vd).length;
+  console.log(`  ${GAME}: +${line.length} cartas Hyper Battle (${(snapshot.sets || []).length} sets, ${named} com personagem) -> ${merged.length} totais${comPreco ? `; ${comPreco} com preço de vendas` : ""}`);
 }
 
 async function run() {

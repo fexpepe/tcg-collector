@@ -857,10 +857,19 @@ jobs:
 
       # Carddass Hyper Battle HUNTER x HUNTER (1999-2001): linha PRINCIPAL do
       # jogo hxh. Fonte: Hunterpedia (API MediaWiki) - unica com scan carta a
-      # carta. Cria data/hxh/ sozinho se faltar. Sem preco.
+      # carta. Cria data/hxh/ sozinho se faltar. Preco so de vendas reais
+      # (data/vintage/precos-vendas.json, coleta a mao; 09/12/2026: as 6 partes
+      # e as promos, so Japao).
       - name: Anexa Carddass Hyper Battle (Hunter x Hunter)
         if: env.RODA_SYNC == 'true'
         run: node scripts/sync-hxh-hyper-battle.mjs || echo "sync-hxh-hyper-battle falhou; segue com o snapshot versionado"
+
+      # O mesmo jogo no build RAPIDO (push), sem rede: coleta nova de vendas
+      # (data/vintage/precos-vendas.json) vai ao ar no deploy do merge, e nao
+      # so no cron -- o mesmo caminho do Gundam Carddass.
+      - name: Anexa Carddass Hyper Battle (Hunter x Hunter) (build rapido, sem rede)
+        if: env.RODA_SYNC != 'true'
+        run: node scripts/sync-hxh-hyper-battle.mjs --no-fetch || echo "sync-hxh-hyper-battle --no-fetch falhou; segue com o catalogo do cache"
 
       # Carddass Masters (Bandai 1996-2009): o jogo vintage cdm, uma secao por
       # IP, cada uma com lista versionada (scripts/data/carddass-masters-<ip>.json)

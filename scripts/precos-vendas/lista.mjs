@@ -19,6 +19,7 @@
 //   node scripts/precos-vendas/lista.mjs naruto nrt- nrt-s01 > lista.json     (Naruto Card Game 2002, perfil "nrtcg")
 //   node scripts/precos-vendas/lista.mjs naruto nrt-dc- nrt-dc-s03 > lista.json   (Narutimate Card Battle, perfil "nrtdc")
 //   node scripts/precos-vendas/lista.mjs gcd gcd-wd01- gcd-wd01 > lista.json   (SDガンダム カードダス 本弾, perfil "gcd")
+//   node scripts/precos-vendas/lista.mjs hxh hxh-hb- --todos-menos x --nome hxh-hb > lista.json   (HUNTER×HUNTER カードダスハイパーバトル, perfil "hxh")
 //   --nome <nome>  o nome da coleta (vira a pasta da exportação, com a data
 //                  no fim); sem ele, o setId quando é um set só.
 //
@@ -63,8 +64,11 @@ const escolhidas = cartas.filter((c) => sets.has(c.setId) !== todosMenos);
 //   gcd  SDガンダム カードダス 本弾 (2026-12-09): número só com dígitos, ÚNICO
 //        do 第1弾 ao 第13弾 (1–537); set = wd01…wd13 (o 弾). Outras linhas do
 //        jogo (外伝 gd, 戦国伝 sg…) recomeçam do 1 e ainda não têm coleta.
+//   hxh  HUNTER×HUNTER カードダスハイパーバトル (2026-12-09): número com a letra
+//        (C01, S07, N07-2, C-J1, S-K1), ÚNICO nas 6 partes e nas promos; set =
+//        p1…p6, gb, jf00…jf02 (o setId sem o "hxh-hb-").
 const soDc = escolhidas.length > 0 && escolhidas.every((c) => String(c.setId).startsWith("nrt-dc-"));
-const PERFIL = jogo === "naruto" && soDc ? "nrtdc" : { dbc: "dbc", naruto: "nrtcg", gcd: "gcd" }[jogo] || "";
+const PERFIL = jogo === "naruto" && soDc ? "nrtdc" : { dbc: "dbc", naruto: "nrtcg", gcd: "gcd", hxh: "hxh" }[jogo] || "";
 
 // Família do set pelo setId (Hyper Battle): Nth Stage, Grand Box N/DX,
 // Grand Line Compilation N. No dbc, a etiqueta é o código do set (h01); no
@@ -72,6 +76,7 @@ const PERFIL = jogo === "naruto" && soDc ? "nrtdc" : { dbc: "dbc", naruto: "nrtc
 function etiqueta(setId, setJp) {
   if (PERFIL === "dbc") return setId.replace(/^dbc-/, "");
   if (PERFIL === "gcd") return setId.replace(/^gcd-/, "");
+  if (PERFIL === "hxh") return setId.replace(/^hxh-hb-/, "");
   if (PERFIL === "nrtdc") {
     const m = String(setJp || "").normalize("NFKC").match(/ナルティメットカードバトル\s*第\s*(\d+)\s*弾/);
     return m ? "cb" + m[1] : setId.replace(/^nrt-dc-/, "");
