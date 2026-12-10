@@ -5296,15 +5296,21 @@
   }
 
   // Verso de carta para quando NENHUMA API tem imagem (ex.: promos, McDonald's,
-  // sets novos). Mantém a estrutura/tamanho de uma carta e avisa "Imagem não
-  // Encontrada" no topo. Essas cartas ficam por último na grade
+  // sets novos). Mantém a estrutura/tamanho de uma carta e avisa "Sem imagem"
+  // no topo. Essas cartas ficam por último na grade
   // (cardHasImage = false). Desde 2026-11-12 o verso é da Sleevu, igual em todo
   // jogo: fundo cinza e o wordmark no meio, pintado pelo CSS (mask, como o
   // .brand do header). Antes era azul com uma pokébola, que não fazia sentido
   // numa carta de One Piece ou de Magic.
+  // O aviso mora SÓ no aria-label, e o CSS o desenha (`.card-back::before`,
+  // content: attr(aria-label)). Até 2026-12-10 ele também era texto num <span>:
+  // a página de uma carta chinesa sem imagem renderizava "Image Not Found" 62
+  // vezes (a carta, as impressões e o "Mais do set"), e o Google passou a
+  // marcar essas páginas como soft 404 logo depois de o site virar inglês
+  // (04/12; em pt era "Imagem não Encontrada"). Conteúdo gerado pelo CSS não
+  // entra no texto da página; leitor de tela segue lendo o aria-label.
   function cardBackPlaceholder() {
     return `<div class="card-back" role="img" aria-label="${escapeAttribute(t("card.noImageFound"))}">`
-      + `<span class="card-back-label">${escapeHtml(t("card.noImageFound"))}</span>`
       + `<span class="card-back-art"></span>`
       + `</div>`;
   }
