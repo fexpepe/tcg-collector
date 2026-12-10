@@ -152,11 +152,11 @@ resto da extensão segue igual. Lista sem perfil é o Hyper Battle de sempre.
   (`naruto card game bandai`) ainda não foi medido: confira antes como o
   título do eBay escreve o número.
 
-  **Jogo inteiro (10/12, `nrtcg-2026-12-10`).** Vol. 3–17, promo, extra,
-  torneio e Vol. 0 numa coleta só. O Vol. 1 e o Vol. 2 ficaram de fora do
+  **Jogo inteiro (10/12, `nrtcg-2026-12-10`).** Vol. 3–17, promo, produtos
+  especiais (`nrt-sp-*`), torneio e Vol. 0 numa coleta só. O Vol. 1 e o Vol. 2 ficaram de fora do
   arquivo: o CLI apaga o preço da carta cuja linha vem sem venda suficiente.
   ```bash
-  node scripts/precos-vendas/lista.mjs naruto nrt- nrt-s01 nrt-s02 nrt-s03 nrt-s04 nrt-s05 nrt-s06 nrt-s07 nrt-s08 nrt-s09 nrt-s10 nrt-s11 nrt-s12 nrt-s13 nrt-s14 nrt-s15 nrt-s16 nrt-s17 nrt-tournament nrt-vol0 nrt-promo nrt-extra nrt-atari --nome nrtcg > lista.json
+  node scripts/precos-vendas/lista.mjs naruto nrt- nrt-s01 nrt-s02 nrt-s03 nrt-s04 nrt-s05 nrt-s06 nrt-s07 nrt-s08 nrt-s09 nrt-s10 nrt-sp-bs2 nrt-s11 nrt-s12 nrt-s13 nrt-s14 nrt-s15 nrt-s16 nrt-s17 nrt-tournament nrt-vol0 nrt-promo nrt-sp-coin1 nrt-sp-coin2 nrt-sp-yuki nrt-sp-spc2 nrt-sp-kfs nrt-sp-choco nrt-sp-higi nrt-sp-gokui nrt-sp-kfs2 nrt-sp-daizen nrt-atari --nome nrtcg > lista.json
   node scripts/precos-vendas.mjs data/vintage/precos-vendas/nrtcg-2026-12-10 --prefixo nrt-
   ```
   - **Mercari:** varre `NARUTO カードゲーム` em seis faixas de preço, em vez
@@ -179,8 +179,8 @@ resto da extensão segue igual. Lista sem perfil é o Hyper Battle de sempre.
     12 meses, somando Yahoo e Mercari. Conta como venda de reimpressão a venda
     avulsa com outro ano no título ou com `復刻`/`再販`/`再録`/`REPRINT`. Nessas
     cartas, o título sem ano só entra com `初期`, `当時`, `パック版`, `初版` ou
-    com o ano do volume. Nesta coleta, a exceção pegou 忍-58, 忍-83, 忍-112 e
-    忍-203. O corte é por carta e precisa da contagem da coleta inteira, por
+    com o ano do volume. Nesta coleta, a exceção pegou 忍-58, 忍-83, 忍-112,
+    忍-203, 作-114 e 忍-61. O corte é por carta e precisa da contagem da coleta inteira, por
     isso não está no `classifica`: a coleta exporta as duas versões e o
     arquivo leva a da regra.
 

@@ -157,9 +157,11 @@ test("nrtcg: da exportação ao id do catálogo", () => {
   assert.deepEqual(Object.keys(lerExportacao(txt)), ["S-013_2"]);
 });
 
-// O jogo inteiro (2026-12-10): os 17 volumes, as promos (PR/OP/CAN), o extra
-// (COIN, os numerados de starter), o torneio, o Vol. 0 e as あたり.
-const SETS_TODOS = [...Array.from({ length: 17 }, (_, i) => "nrt-s" + String(i + 1).padStart(2, "0")), "nrt-promo", "nrt-extra", "nrt-tournament", "nrt-vol0", "nrt-atari"];
+// O jogo inteiro (2026-12-10): os 17 volumes, as promos (PR/OP/CAN), os
+// produtos especiais (nrt-sp-*: COIN, 極意, 秘儀, ベストセレクション…; até a
+// auditoria #468 eram um set só, nrt-extra), o torneio, o Vol. 0 e as あたり.
+const SETS_TODOS = [...Array.from({ length: 17 }, (_, i) => "nrt-s" + String(i + 1).padStart(2, "0")), "nrt-sp-bs2", "nrt-tournament", "nrt-vol0", "nrt-promo",
+  ...["coin1", "coin2", "yuki", "spc2", "kfs", "choco", "higi", "gokui", "kfs2", "daizen"].map((p) => "nrt-sp-" + p), "nrt-atari"];
 const todoJogo = execFileSync(process.execPath, [join(raiz, "scripts/precos-vendas/lista.mjs"), "naruto", "nrt-", ...SETS_TODOS], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
 const listaTodo = N.leLista(todoJogo);
 const colTodo = N.criaColeta(listaTodo.cartas, listaTodo.perfil);
@@ -167,9 +169,9 @@ const doJogo = (titulo) => js(colTodo.cartasDo(titulo).map((c) => c.n));
 const clTodo = (titulo, n) => js(colTodo.classifica(titulo, colTodo.cards.find((c) => c.n === n)));
 
 test("nrtcg jogo inteiro: lista sem as cartas que o título não separa", () => {
-  // 1.293 no catálogo; fora 15 TR-20xx, 4 忍-n(PS), 2 あたり, as 9 "-alt" do
-  // extra com o número de uma carta de volume e as 9 "-alt" do Vol. 14 (2º
-  // desenho com o mesmo número e o mesmo nome).
+  // 1.304 no catálogo; fora 15 TR-20xx, 4 忍-n(PS), 2 あたり, as 9 "-alt" dos
+  // produtos especiais com o número de uma carta de volume e as 20 "-alt" do
+  // Vol. 13 e do Vol. 14 (2º desenho com o mesmo número e o mesmo nome).
   assert.equal(listaTodo.cartas.length, 1254);
   assert.ok(!listaTodo.cartas.some((c) => /-alt$/.test(c[0])));
   assert.deepEqual(js(listaTodo.cartas.filter((c) => c[1] === "作-270").map((c) => c[0])), ["saku-270"]);
@@ -178,9 +180,9 @@ test("nrtcg jogo inteiro: lista sem as cartas que o título não separa", () => 
   assert.ok(![...ns].some((n) => /^TR-|^あたり-|\(PS\)$/.test(n)));
   // O 忍-1 é um só: o do 巻ノ壱 (a "-alt" do extra ficou fora).
   assert.deepEqual(js(listaTodo.cartas.filter((c) => c[1] === "忍-1").map((c) => c[4])), ["s01"]);
-  // Ano: o do volume; promo e extra sem ano.
+  // Ano: o do volume ou do produto especial; promo sem ano.
   const ano = (n) => listaTodo.cartas.find((c) => c[1] === n)[5];
-  assert.deepEqual([ano("忍-44"), ano("忍-118"), ano("忍-234"), ano("忍-397"), ano("PR忍-1")], [2003, 2004, 2005, 2006, 0]);
+  assert.deepEqual([ano("忍-44"), ano("忍-118"), ano("忍-234"), ano("忍-397"), ano("COIN-1"), ano("忍-61"), ano("PR忍-1")], [2003, 2004, 2005, 2006, 2005, 2003, 0]);
 });
 
 test("nrtcg jogo inteiro: PR忍-1 não vira o 忍-1 do Vol. 1, nem o contrário", () => {
