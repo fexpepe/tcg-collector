@@ -209,6 +209,8 @@ test("nrtcg jogo inteiro: a promo é anunciada como プロモ/非売品 e vale",
   assert.deepEqual(clTodo("【未開封】NARUTO カード　ゲーム　プロモ　ナルト CAN-001 3D", "CAN-1"), { b: "x", w: "outro-produto" });
   // Duas promos no título: lote.
   assert.deepEqual(clTodo("NARUTO ナルト カードゲーム うずまきナルト OP忍-1 うちはサスケ OP忍-2 BANDAI 2005 プロモ", "OP忍-1"), { b: "x", w: "varios-numeros" });
+  // "難あり" é carta danificada (Mercari, PR作-9 a ¥299 contra ¥800+).
+  assert.deepEqual(clTodo("【難あり】ナルトカードゲーム PR 作-9 強者、集う", "PR作-9"), { b: "x", w: "danificada" });
   // Carta de volume com "プロモ" no título continua saindo.
   assert.deepEqual(clTodo("NARUTO カードゲーム 春野サクラ 忍-3 プロモ", "忍-3"), { b: "x", w: "promo" });
 });

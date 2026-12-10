@@ -424,7 +424,7 @@
         if (/PSA|BGS|CGC|SGC|ARS|PCG|鑑定|GRADED|SLAB/.test(t)) return { b: "x", w: "graduada-sem-nota" };
         // Além das grafias do dbc, as do Yahoo/Mercari do Naruto: "［傷有り］",
         // "【訳あり】", "【ダメージ品】", "傷多め", "目立つ傷みあり".
-        if (/ジャンク|傷あり|キズあり|傷有|キズ有|傷多|傷み|訳あり|訳アリ|ダメージ|打痕|DAMAGED|\bPOOR\b|HEAVILY|\bHP\b|CREASE|折れ(?!.{0,6}なし)/.test(t)) return { b: "x", w: "danificada" };
+        if (/ジャンク|傷あり|キズあり|傷有|キズ有|傷多|傷み|難あり|難有|訳あり|訳アリ|ダメージ|打痕|DAMAGED|\bPOOR\b|HEAVILY|\bHP\b|CREASE|折れ(?!.{0,6}なし)/.test(t)) return { b: "x", w: "danificada" };
         if (/ERROR|ERRATA|MISPRINT|エラー|誤植|ミスプリ/.test(t)) return { b: "e" };
         return { b: "r" };
       };
