@@ -150,3 +150,32 @@ test("cardCode: numeração corrida do Gundam Carddass sai só com o número, no
   // a busca continua achando pela fração, que alguém pode digitar
   assert.ok(api.cardCodeForms(gcd83).includes("83/41"));
 });
+
+// Naruto Card Game (Bandai, 2002–2006, linha nrtcg): a numeração também é
+// corrida (忍-1…忍-396 atravessa os volumes) e a carta imprime só o código. O
+// 忍-343 do set de especiais (setTotal 126) saía "忍-343/126" (auditoria de
+// 09/12/2026). As outras linhas do naruto (Data Carddass, CCG americano,
+// Shippuden) seguem a regra geral.
+test("cardCode: Naruto Card Game sai só com o código, nos dois lados, e acha sem hífen", () => {
+  const n343 = { id: "nrt-nin-343", name: "うずまきナルト", number: "忍-343", setTotal: 126, setId: "nrt-extra", vintageLine: "nrtcg" };
+  const pr1r = { id: "nrt-PRN-001R", name: "うずまきナルト", number: "PR忍-1-R", setTotal: 34, setId: "nrt-tournament" };
+  const coin = { id: "nrt-COIN-001", name: "うずまきナルト", number: "COIN-1", setTotal: 126 };
+  const atari = { id: "nrt-atari-1", name: "あたりカード", number: "あたり-1", setTotal: 2 };
+  for (const c of [n343, pr1r, coin, atari]) {
+    assert.equal(api.cardCode(c), c.number, c.id);
+    assert.equal(build.cardCode(c), c.number, c.id);
+    assert.deepEqual(build.cardCodeForms(c), api.cardCodeForms(c), c.id);
+    assert.deepEqual(build.alternateCodes(c), [], c.id);
+  }
+  // pelo id, sem a vintageLine (o objeto que a borda e o prerender montam)
+  assert.equal(build.cardCode({ id: "nrt-N-088", number: "忍-88", setTotal: 70 }), "忍-88");
+  assert.equal(api.cardLabel(n343), "うずまきナルト (忍-343)");
+  // as outras linhas do naruto ficam como eram
+  assert.equal(api.cardCode({ id: "nrt-dc-dn-001", number: "DN-001", setTotal: 50 }), "DN-001/50");
+  assert.equal(api.cardCode({ id: "nrt-ccg-j-001", number: "J-001", setTotal: 127 }), "J-001/127");
+  assert.equal(api.cardCode({ id: "nrt-scg-nin-001", number: "忍伝-001", setTotal: 70 }), "忍伝-001/70");
+  // a busca: com hífen, sem hífen, separado e só o número
+  for (const q of ["忍-343", "忍343", "忍 343", "343", "ナルト 忍-343"]) assert.ok(api.matchesCardQuery(n343, q), q);
+  for (const q of ["PR忍-1-R", "PR忍1R"]) assert.ok(api.matchesCardQuery(pr1r, q), q);
+  assert.ok(!api.matchesCardQuery(n343, "忍-344"));
+});

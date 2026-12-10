@@ -12,7 +12,7 @@
 // os endereços novos. Função pura: recebe os dados já resolvidos e devolve o
 // HTML. Quem busca chunk, preço e casca é a Function, e o
 // tests/pagina-carta.test.mjs testa daqui sem precisar da borda.
-import { cardCode, alternateCodes } from "./card-code.js";
+import { cardCode, alternateCodes, narutoCardGame } from "./card-code.js";
 import { jsonLdSeguro } from "./json-ld.js";
 import { rotuloDoDesempate } from "./desempate-carta.js";
 import { urlDoEspelho } from "./img-espelho.js";
@@ -566,6 +566,7 @@ const TEXTOS_DA_CARTA = {
     cor: "Cor", hp: "HP", serie: "Série", dex: "Nº na Pokédex", acabamentos: "Acabamentos",
     lancamento: "Lançamento do set", cartasNoSet: "Cartas no set",
     sobre: "Sobre esta carta", impressoes: "Outras impressões desta carta", maisDoSet: (s) => `Mais cartas de ${s}`,
+    mesmoNome: (n) => `Outras cartas com o nome ${n}`,
     verSet: "Ver o set completo:", jogos: "Jogos"
   },
   en: {
@@ -574,6 +575,7 @@ const TEXTOS_DA_CARTA = {
     cor: "Color", hp: "HP", serie: "Series", dex: "Pokédex No.", acabamentos: "Finishes",
     lancamento: "Set release", cartasNoSet: "Cards in set",
     sobre: "About this card", impressoes: "Other prints of this card", maisDoSet: (s) => `More cards from ${s}`,
+    mesmoNome: (n) => `Other cards named ${n}`,
     verSet: "See the whole set:", jogos: "Games"
   }
 };
@@ -652,10 +654,27 @@ function rotuloDaCarta(c) {
 // As outras cartas da página que valem link: as outras IMPRESSÕES da mesma
 // carta (outro idioma, arte paralela) e as vizinhas de número no mesmo idioma.
 // Tudo sai da própria página do set, que é o que a borda tem em mão.
+//
+// Impressão é o mesmo NOME na regra geral (no Magic, mesmo nome = mesma
+// carta). No Naruto Card Game não (auditoria de 09/12/2026): há dezenas de
+// 「うずまきナルト」 e cada NÚMERO é outra carta, com outro efeito e outra arte
+// — a página do 忍-343 listava COIN-1, 忍-61, 忍-115, 忍-284, 忍-307 e 忍-393
+// como "outras impressões". Lá a impressão é o mesmo número (a segunda arte do
+// mesmo booster, as -alt), e o mesmo nome com outro número vai numa lista à
+// parte (`mesmoNome`), cujo título diz o que ela é.
 function vizinhas(card, cartas, slugs, base, lang = "pt") {
   const nome = String(card.name || "").toLowerCase();
-  const impressoes = cartas.filter((o) => o.id !== card.id && String(o.name || "").toLowerCase() === nome).slice(0, 12);
+  const doMesmoNome = (o) => o.id !== card.id && String(o.name || "").toLowerCase() === nome;
+  const peloNumero = narutoCardGame(card);
+  const numero = String(card.number || "").trim();
+  const impressoes = cartas.filter((o) => (peloNumero
+    ? o.id !== card.id && numero !== "" && String(o.number || "").trim() === numero
+    : doMesmoNome(o))).slice(0, 12);
   const jaListadas = new Set(impressoes.map((o) => o.id));
+  const mesmoNome = peloNumero
+    ? cartas.filter((o) => doMesmoNome(o) && !jaListadas.has(o.id)).slice(0, 12)
+    : [];
+  mesmoNome.forEach((o) => jaListadas.add(o.id));
   const mesmoIdioma = cartas.filter((o) => (o.language || "en") === (card.language || "en"))
     .sort((a, b) => cmpNumero(a.number, b.number));
   const i = mesmoIdioma.findIndex((o) => o.id === card.id);
@@ -665,6 +684,7 @@ function vizinhas(card, cartas, slugs, base, lang = "pt") {
   const idiomaBit = (o) => (rotuloDoIdioma(o, lang) ? ` (${rotuloDoIdioma(o, lang)})` : "");
   return {
     impressoes: impressoes.map((o) => ({ href: href(o), rotulo: `${o.name} ${cardCode(o)}${idiomaBit(o)}`.trim() })),
+    mesmoNome: mesmoNome.map((o) => ({ href: href(o), rotulo: `${o.name} ${cardCode(o)}`.trim() })),
     irmas: janela.map((o) => ({ href: href(o), rotulo: `${o.name} ${cardCode(o)}`.trim() }))
   };
 }
@@ -778,7 +798,7 @@ export function pecasDaCarta({ card, jogo, set, cartas, slugs, preco, moeda = "U
     ? `${quem}${edicao ? `, ${EDICAO[edicao].en} edition,` : ""} from the ${set.nome}${/\bset$/i.test(set.nome) ? "" : " set"} of ${jogo.nome}.${priceBit} See the image, track the price and add it to your collection for free on Sleevu.`
     : `${quem}${edicao ? ` da edição ${EDICAO[edicao].pt}` : ""} do set ${set.nome} de ${jogo.nome}.${priceBit} Veja a imagem, acompanhe o preço e marque na sua coleção grátis no Sleevu.`;
   const img = absUrl(card.image) || "";
-  const { impressoes, irmas } = vizinhas(card, cartas, slugs, baseDoSet, idioma);
+  const { impressoes, mesmoNome, irmas } = vizinhas(card, cartas, slugs, baseDoSet, idioma);
 
   // Parágrafo de abertura (ver textoDaCarta): o do idioma da página no corpo,
   // os outros em <template> pro popup.
@@ -885,6 +905,7 @@ export function pecasDaCarta({ card, jogo, set, cartas, slugs, preco, moeda = "U
         <p class="seo-carta-texto"${idioma === "pt" ? "" : ` data-lingua="${idioma}"`}>${escapeHtml(texto)}</p>${outrasLinguas}
         ${fichaTecnica(card, jogo, set, sCode, idioma)}
         ${listaDeCartas(T.impressoes, impressoes)}
+        ${listaDeCartas(T.mesmoNome(card.name), mesmoNome)}
         ${listaDeCartas(T.maisDoSet(set.nome), irmas)}
         <p>${escapeHtml(T.verSet)} <a href="${escapeAttr(baseDoSet)}">${escapeHtml(set.nome)}</a></p>
       </details>`;
