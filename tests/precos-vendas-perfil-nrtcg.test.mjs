@@ -218,10 +218,13 @@ const doJogo = (titulo) => js(colTodo.cartasDo(titulo).map((c) => c.n));
 const clTodo = (titulo, n) => js(colTodo.classifica(titulo, colTodo.cards.find((c) => c.n === n)));
 
 test("nrtcg jogo inteiro: lista sem as cartas que o título não separa", () => {
-  // 1.304 no catálogo; fora 15 TR-20xx, 4 忍-n(PS), 2 あたり, as 9 "-alt" dos
-  // produtos especiais com o número de uma carta de volume e as 20 "-alt" do
-  // Vol. 13 e do Vol. 14 (2º desenho com o mesmo número e o mesmo nome).
-  assert.equal(listaTodo.cartas.length, 1254);
+  // 1.314 no catálogo; fora 15 TR-20xx, 4 忍-n(PS), 2 あたり, as 9 "-alt" dos
+  // produtos especiais com o número de uma carta de volume, as 20 "-alt" do
+  // Vol. 13 e do Vol. 14 (2º desenho com o mesmo número e o mesmo nome) e, dos
+  // Vols. 15 a 17, as 10 cartas com as vendas separadas por versão mais as 10
+  // "-alt" delas (nrtcg-versoes-2026-12-11; ver precos-vendas-versoes.test.mjs).
+  assert.equal(listaTodo.cartas.length, 1244);
+  assert.deepEqual(js(listaTodo.cartas.filter((c) => ["忍-371", "作-314", "術-356"].includes(c[1]))), []);
   assert.ok(!listaTodo.cartas.some((c) => /-alt$/.test(c[0])));
   assert.deepEqual(js(listaTodo.cartas.filter((c) => c[1] === "作-270").map((c) => c[0])), ["saku-270"]);
   const ns = new Set(listaTodo.cartas.map((c) => c[1]));
