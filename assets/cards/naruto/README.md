@@ -1195,9 +1195,15 @@ O que foi feito:
     (`m97519245378`) tem o suporte de acrílico na frente do rodapé.
   - O 作-320 tem "MEMORIAL" no lugar da raridade: é da carta, como no
     作-321.
-- **Dez comuns continuam sem imagem**: 作-306, 312, 313, 317; 術-325, 327,
-  334, 337, 338; 忍-379. Ninguém vende avulsas: a busca pelo nome e pelo
-  número só traz lotes e outras coisas. A loja do Suruga-ya também não tem.
+- **Mais três do Suruga-ya em 2026-12-11**: 作-312 (`GL406717`), 作-317
+  (`GL406719`) e 術-334 (`GL406804`), todas `[ノーマル]`. A primeira versão
+  desta nota dizia que a loja não tinha. Tem: o título do anúncio é que não
+  traz "巻ノ十六", e a busca com o volume não acha. Procure só por
+  `NARUTO カードゲーム <nome>`. As fotos têm 348×512 e saem na receita do
+  術-211 (348×486, q90, ~52 KB). O rodapé diz 2006, com a ponta de kunai.
+- **Sete continuam sem imagem**: 作-306, 313; 術-325, 327, 337, 338; 忍-379.
+  Ninguém vende avulsas: a busca pelo nome e pelo número só traz lotes e
+  outras coisas.
 - **Troca**: nenhuma das 28 tinha arquivo curado, então todas entram como
   `<id>.webp`. A procedência está em `data/vintage/imagens-lojas.json`
   (lista `naruto-card-game-vol-16`).
@@ -1255,9 +1261,13 @@ O que foi feito:
     no rosto (`m89477002719`, com cantos à mão: a carta está num sleeve). A
     primeira versão desta nota dizia que só havia foto cortada desse desenho
     (`2JYWQgq2iUuzKstLc6Z3Rb`); a inteira estava na busca.
-- **33 cartas continuam sem imagem**: 依-44, 45, 46; 作-323, 324, 325, 326,
+- **Mais uma do Suruga-ya em 2026-12-11**: o 術-360 (`GL314582`,
+  `[ノーマル]`), achado na busca só pelo nome, como as três do 巻ノ十六. A
+  foto tem 349×512 e sai em 349×487, q90. O rodapé diz 2006, com a lua
+  crescente e a linha do filme.
+- **32 cartas continuam sem imagem**: 依-44, 45, 46; 作-323, 324, 325, 326,
   327, 328, 329, 330, 333, 336, 337; 術-344, 348, 349, 351, 352, 354, 355,
-  358, 359, 360; 忍-397, 401, 402, 404, 407, 408, 410, 411, 413.
+  358, 359; 忍-397, 401, 402, 404, 407, 408, 410, 411, 413.
   - Ninguém vende essas avulsas: a busca pelo nome e pelo número só traz
     lotes e outras coisas.
 - **Troca**: nenhuma das 19 tinha arquivo curado, então todas entram como
