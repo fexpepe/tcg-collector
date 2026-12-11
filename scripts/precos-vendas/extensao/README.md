@@ -205,8 +205,28 @@ resto da extensão segue igual. Lista sem perfil é o Hyper Battle de sempre.
   - **Nome no catálogo ≠ nome no anúncio.** O nome da dupla vale por partes
     (`うずまきナルト＆サクラ` × `＆春野サクラ`), e `砂漠` é o mesmo que `砂瀑`.
   - **Ficam fora da lista:** as `-alt` (2º desenho com o mesmo número e o
-    mesmo nome; a venda fica com a carta principal), os `TR-20xx`, os `(PS)`
-    e a `あたり`.
+    mesmo nome; a venda fica com a carta principal), os `TR-20xx`, os `(PS)`,
+    a `あたり` e as 10 cartas dos Vols. 15 a 17 com as vendas separadas por
+    versão (abaixo).
+  - **Duas versões no mesmo número** (11/12/2026, `nrtcg-versoes-2026-12-11`):
+    o 赤箔 × 青箔 do Vol. 16 (忍-369 a 忍-372 e 作-314) e os 2ºs desenhos dos
+    Vols. 15 e 17 (作-286, 作-288, 作-299, 術-346 e 術-356). O título quase
+    nunca diz qual é: a **foto** de cada anúncio foi vista e comparada com as
+    duas cartas do catálogo. Anúncio com mais de uma carta na foto é lote e sai, mesmo
+    que o título não diga (foram 4). A tabela é o `vendas.tsv` da pasta, com o
+    id de cada anúncio; o `versoes.mjs` faz dela o `yahoo.txt` e o
+    `mercari.txt`, e a CLI segue igual:
+    ```bash
+    node scripts/precos-vendas/versoes.mjs data/vintage/precos-vendas/nrtcg-versoes-2026-12-11
+    node scripts/precos-vendas.mjs data/vintage/precos-vendas/nrtcg-versoes-2026-12-11 --prefixo nrt-
+    ```
+    - A cor do título pode enganar: um 忍-370 "赤SR" tem folha azul em todas
+      as fotos. Vale a foto.
+    - O preço antigo do 術-356 e do 作-286 era todo da `-alt`. A original de
+      cada um fica sem preço até aparecerem 2 vendas dela; a `-alt` da 作-299
+      também.
+    - As 20 `-alt` dos Vols. 13 e 14 ainda têm o problema: a venda das duas
+      versões cai na carta principal.
   - **Reimpressão à venda** (a regra do 巻ノ弐, acima): nesta coleta ela
     pegou 忍-58, 忍-83, 忍-112, 忍-203, 作-114 e 忍-61.
   - **O 巻ノ壱 foi refeito com a regra** (10/12), das mesmas linhas cruas
