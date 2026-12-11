@@ -204,10 +204,8 @@ resto da extensão segue igual. Lista sem perfil é o Hyper Battle de sempre.
     não a `CAN-1` deste jogo.
   - **Nome no catálogo ≠ nome no anúncio.** O nome da dupla vale por partes
     (`うずまきナルト＆サクラ` × `＆春野サクラ`), e `砂漠` é o mesmo que `砂瀑`.
-  - **Ficam fora da lista:** as `-alt` (2º desenho com o mesmo número e o
-    mesmo nome; a venda fica com a carta principal), os `TR-20xx`, os `(PS)`,
-    a `あたり` e as 10 cartas dos Vols. 15 a 17 com as vendas separadas por
-    versão (abaixo).
+  - **Ficam fora da lista:** os números com duas versões no mesmo volume, a
+    carta e a `-alt` (abaixo), os `TR-20xx`, os `(PS)` e a `あたり`.
   - **Duas versões no mesmo número** (11/12/2026, `nrtcg-versoes-2026-12-11`):
     o 赤箔 × 青箔 do Vol. 16 (忍-369 a 忍-372 e 作-314) e os 2ºs desenhos dos
     Vols. 15 e 17 (作-286, 作-288, 作-299, 術-346 e 術-356). O título quase
@@ -225,8 +223,21 @@ resto da extensão segue igual. Lista sem perfil é o Hyper Battle de sempre.
     - O preço antigo do 術-356 e do 作-286 era todo da `-alt`. A original de
       cada um fica sem preço até aparecerem 2 vendas dela; a `-alt` da 作-299
       também.
-    - As 20 `-alt` dos Vols. 13 e 14 ainda têm o problema: a venda das duas
-      versões cai na carta principal.
+    - **Os 20 pares dos Vols. 13 e 14** (11/12/2026,
+      `nrtcg-s13-s14-versoes-2026-12-11`), todos 2º desenho, pela mesma
+      receita: 157 vendas com o número, 92 avulsas. 13 das 40 cartas têm
+      preço. 9 pares não tiveram nenhuma venda que a régua aceite e nem entram
+      nas exportações (作-259, 術-262, 術-268, 術-269, 作-274, 作-279, 作-282,
+      術-284 e 術-295).
+    - **A foto pega a reimpressão que o título não conta**: um 術-255 e um
+      術-259 sem ano no título têm a moldura dos volumes seguintes (o símbolo
+      num círculo) e `BANDAI 2006` no rodapé. Saem como `ano-diferente`.
+    - A busca no Mercari por nome e número perde anúncio com o nome errado
+      (a única venda do 作-262 está como 養幻自在). Vale repetir só com
+      `NARUTO <número>`.
+    - O `lista.mjs` tira da coleta por número todo número com duas versões no
+      mesmo volume, pelo catálogo: os 30 pares dos Vols. 13 a 17 e qualquer
+      `-alt` nova.
   - **Reimpressão à venda** (a regra do 巻ノ弐, acima): nesta coleta ela
     pegou 忍-58, 忍-83, 忍-112, 忍-203, 作-114 e 忍-61.
   - **O 巻ノ壱 foi refeito com a regra** (10/12), das mesmas linhas cruas
