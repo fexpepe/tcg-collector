@@ -3,6 +3,7 @@
 // "-alt". A coleta por número (lista.mjs + extensão) não separa as duas: o
 // número e o nome são iguais, e quase nenhum título diz a versão. Aqui quem
 // separa é a FOTO de cada anúncio, vista uma a uma.
+// O lista.mjs já deixa essas cartas fora da coleta por número.
 //
 // Este script só transforma a tabela já separada nas exportações que o
 // scripts/precos-vendas.mjs lê:
@@ -17,7 +18,7 @@
 //   vendida_em  hora do Japão
 //   ienes       preço da venda
 //   situacao    avulsa, ou por que ficou fora (lote, graduada, mais de uma
-//               carta na foto…)
+//               carta na foto, ano-diferente lido no rodapé da foto…)
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";

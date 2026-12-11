@@ -32,7 +32,6 @@
 //     (opcd-S75, "A Journey to The Legend", e o S75 Luffy Pirates) fica de
 //     fora: o título do anúncio não diz qual das duas é.
 import { readFile } from "node:fs/promises";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
 
 const args = process.argv.slice(2);
 const iNome = args.indexOf("--nome");
@@ -103,29 +102,22 @@ for (const c of escolhidas) (porNumeroNoSet[c.setId + "|" + numero(c)] ||= []).p
 // 忍-19/20/21, 作-22…) não se separa pelo título; e TR-2003-A (torneio),
 // あたり-1 e 忍-1(PS) não aparecem escritos assim nos anúncios. Ficam fora.
 const numerosDeVolume = new Set(PERFIL === "nrtcg" ? escolhidas.filter((c) => /^nrt-s\d\d$/.test(c.setId)).map(numero) : []);
-// Carta com as vendas separadas por versão (2026-12-11, pastas
-// "<nome>-versoes-<data>"; ver versoes.mjs): o 赤箔 × 青箔 do Vol. 16 e os 2ºs
-// desenhos dos Vols. 15 e 17. Uma coleta por número misturaria as duas de novo
-// e trocaria o preço da original pelo da mistura, calada. Saem a original e a
-// "-alt"; quem refaz o preço delas é a coleta das versões.
-const PASTA_VENDAS = new URL("../../data/vintage/precos-vendas/", import.meta.url);
-const separadas = new Set();
-for (const d of readdirSync(PASTA_VENDAS)) {
-  const tsv = new URL(d + "/vendas.tsv", PASTA_VENDAS);
-  if (!/-versoes-\d{4}-\d{2}-\d{2}$/.test(d) || !existsSync(tsv)) continue;
-  for (const l of readFileSync(tsv, "utf8").trim().split(/\r?\n/).slice(1)) {
-    const carta = l.split("\t")[1];
-    if (carta !== "-") separadas.add(prefixo + carta.replace(/-alt$/, ""));
-  }
-}
+// Número com DUAS versões no mesmo volume (a carta e a "-alt": o 赤箔 × 青箔 do
+// Vol. 16 e os 2ºs desenhos dos Vols. 13 a 17): o título não diz qual das duas
+// é, e a coleta por número trocaria o preço da original pelo da mistura,
+// calada. Saem as DUAS; quem faz o preço delas é a coleta das versões
+// ("<nome>-versoes-<data>", pela foto de cada anúncio; ver versoes.mjs). A
+// regra vem do catálogo, e não das tabelas já coletadas (como foi no começo de
+// 11/12/2026): assim vale pra carta que nunca teve venda e pra "-alt" nova.
+const temDuasVersoes = (c) => {
+  const irmas = porNumeroNoSet[c.setId + "|" + numero(c)];
+  return irmas.length > 1 && irmas.some((x) => /-alt$/.test(x.id));
+};
 const foraNrtcg = (c) => {
   if (PERFIL !== "nrtcg") return "";
-  if (separadas.has(c.id.replace(/-alt$/, ""))) return "vendas separadas por versão na coleta das versões";
   if (/^(?:TR-|あたり-)|\(PS\)$/.test(numero(c))) return "número que os anúncios não escrevem";
   if (!/^nrt-s\d\d$/.test(c.setId) && numerosDeVolume.has(numero(c))) return "mesmo número de uma carta de volume";
-  // O 2º desenho dentro do próprio volume (Vol. 14: 作-270-alt…, mesmo
-  // número e mesmo nome): a venda fica com a carta principal.
-  if (/-alt$/.test(c.id) && porNumeroNoSet[c.setId + "|" + numero(c)].length > 1) return "2º desenho com o mesmo número e nome no volume";
+  if (temDuasVersoes(c)) return "duas versões no mesmo número: vai pela coleta das versões";
   return "";
 };
 
