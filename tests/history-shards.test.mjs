@@ -15,7 +15,7 @@ import { fragmentoDoSet, fragmentosPara, montaFragmentos, MAX_FRAGMENTOS } from 
 import { basePricingId } from "../scripts/lib/sync-common.mjs";
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), "..");
-const shared = readFileSync(join(raiz, "src/shared.js"), "utf8");
+const shared = readFileSync(join(raiz, "src/shared.js"), "utf8").replace(/\r\n/g, "\n");
 
 // A cópia do cliente: tirada do shared.js e avaliada aqui.
 function fragmentoDoCliente() {
@@ -93,6 +93,6 @@ test("o popup pede o fragmento do set e só cai nos arquivos inteiros sem a flag
   const frag = corpo("fragmentoDaCarta");
   assert.ok(frag.includes("meta.manifest.hs") && frag.includes("if (!n) return undefined;"));
   assert.ok(frag.includes("history-shards/${fragmentoDoSet(card.setId, n)}.json"));
-  const split = readFileSync(join(raiz, "scripts/split-pricing.mjs"), "utf8");
+  const split = readFileSync(join(raiz, "scripts/split-pricing.mjs"), "utf8").replace(/\r\n/g, "\n");
   assert.ok(split.includes("manifest.hs = montados.n;") && split.includes("delete manifest.hs;"));
 });

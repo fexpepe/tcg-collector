@@ -36,7 +36,7 @@ test("fetchCardPricing: fora do Pokémon não pede a TCGdex; 404 fica guardado",
 });
 
 test("fetchCardPricing tem prazo", () => {
-  const shared = readFileSync(join(raiz, "src/shared.js"), "utf8");
+  const shared = readFileSync(join(raiz, "src/shared.js"), "utf8").replace(/\r\n/g, "\n");
   const i = shared.indexOf("async function fetchCardPricing(card) {");
   const corpo = shared.slice(i, shared.indexOf("\n  }\n", i));
   assert.ok(corpo.includes("AbortSignal.timeout(5000)"));
@@ -47,7 +47,7 @@ test("as Impressões moram no fim da tela da carta, depois das ações e da fich
   // elas nascem escondidas no FIM da coluna, então aparecer quando a borda
   // responde não empurra a fileira do "+" (que no celular ainda fica presa no
   // pé da tela). A ficha não desce mais por DOM.
-  const shared = readFileSync(join(raiz, "src/shared.js"), "utf8");
+  const shared = readFileSync(join(raiz, "src/shared.js"), "utf8").replace(/\r\n/g, "\n");
   const acoes = shared.indexOf('<div class="preview-actions">');
   const ficha = shared.indexOf('<details class="cs-sec preview-details" data-preview-details open>');
   const imp = shared.indexOf('<section class="cs-sec preview-prints" data-preview-prints hidden>');

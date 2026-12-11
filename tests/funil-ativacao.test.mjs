@@ -20,7 +20,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), "..");
-const ler = (p) => readFileSync(join(raiz, p), "utf8");
+const ler = (p) => readFileSync(join(raiz, p), "utf8").replace(/\r\n/g, "\n");
 const shared = ler("src/shared.js");
 const scan = ler("src/scan.js");
 

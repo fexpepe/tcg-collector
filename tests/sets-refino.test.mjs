@@ -16,7 +16,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), "..");
-const app = readFileSync(join(raiz, "src/app.js"), "utf8");
+const app = readFileSync(join(raiz, "src/app.js"), "utf8").replace(/\r\n/g, "\n");
 
 function corpo(nome) {
   const i = app.search(new RegExp(`^ {2}(?:async )?function ${nome}\\s*\\(`, "m"));

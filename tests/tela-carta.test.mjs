@@ -9,8 +9,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const shared = readFileSync(new URL("../src/shared.js", import.meta.url), "utf8");
-const detail = readFileSync(new URL("../src/detail.js", import.meta.url), "utf8");
+const shared = readFileSync(new URL("../src/shared.js", import.meta.url), "utf8").replace(/\r\n/g, "\n");
+const detail = readFileSync(new URL("../src/detail.js", import.meta.url), "utf8").replace(/\r\n/g, "\n");
 const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8").replace(/\r\n/g, "\n");
 
 function regra(seletor, desde = 0) {
