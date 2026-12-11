@@ -1203,7 +1203,14 @@ O que foi feito:
   術-211 (348×486, q90, ~52 KB). O rodapé diz 2006, com a ponta de kunai.
 - **Sete continuam sem imagem**: 作-306, 313; 術-325, 327, 337, 338; 忍-379.
   Ninguém vende avulsas: a busca pelo nome e pelo número só traz lotes e
-  outras coisas.
+  outras coisas. Em 2026-12-11 a procura foi mais longe, sem foto boa:
+  - No Mercari, a busca `<número> <nome>` casa também com a descrição do
+    anúncio, e é assim que aparecem os lotes que listam as cartas (foi o
+    que achou 11 cartas do 巻ノ十七). Para estas sete, nenhum lote.
+  - No Yahoo Leilões, os encerrados (`/closedsearch/`, liberado no
+    robots.txt) têm uma "巻ノ十六 ノーマルコンプ" (`g1214993740`), mas cada
+    foto tem 600×450 para 18 cartas: ~95 px por carta.
+  - Na Rakuma (`fril.jp/s?query=`), nada.
 - **Troca**: nenhuma das 28 tinha arquivo curado, então todas entram como
   `<id>.webp`. A procedência está em `data/vintage/imagens-lojas.json`
   (lista `naruto-card-game-vol-16`).
@@ -1226,7 +1233,8 @@ reimpressão. Ficam de fora:
   Na busca pelo 忍-399 vêm o 忍-41 (2003) e uma ロック・リー de 2004. Uma das
   薬師カブト do 忍-416 é o 忍-216 (2004): o número impresso desempatou,
   porque o 5/2 e o 6/3 já não batiam.
-- **O 忍-397 うずまきナルト**: só aparecem cartas de 2005 e lotes.
+- **O 忍-397 うずまきナルト**: avulsa, só aparecem cartas de 2005. A de 2006
+  veio de um lote em 2026-12-11 (ver abaixo).
 - **O 作-325 星のかけら**: o único anúncio fotografa a carta dentro do
   pacote, e o rodapé fica de fora.
 - **Cartões de outro produto**: um "NARUTO MYTHOS TCG".
@@ -1265,16 +1273,104 @@ O que foi feito:
   `[ノーマル]`), achado na busca só pelo nome, como as três do 巻ノ十六. A
   foto tem 349×512 e sai em 349×487, q90. O rodapé diz 2006, com a lua
   crescente e a linha do filme.
-- **32 cartas continuam sem imagem**: 依-44, 45, 46; 作-323, 324, 325, 326,
-  327, 328, 329, 330, 333, 336, 337; 術-344, 348, 349, 351, 352, 354, 355,
-  358, 359; 忍-397, 401, 402, 404, 407, 408, 410, 411, 413.
-  - Ninguém vende essas avulsas: a busca pelo nome e pelo número só traz
-    lotes e outras coisas.
 - **Troca**: nenhuma das 19 tinha arquivo curado, então todas entram como
   `<id>.webp`. A procedência está em `data/vintage/imagens-lojas.json`
   (lista `naruto-card-game-vol-17`).
 
 O `cards.js` vai só com o campo `image` das 19, igual ao que o sync gera.
+
+**Mais 11 cartas em 2026-12-11, de dois lotes do Mercari.** A primeira
+rodada só olhou o título dos anúncios, e ninguém vende essas avulsas. A
+busca `<número> <nome>` casa também com a descrição, e é nela que os lotes
+listam as cartas. O rodapé de todas diz 2006, com a lua crescente e a linha
+do filme.
+
+- **`m38956247768`** ("9枚セット … 劇場版 2006"; a descrição lista 忍-397…404
+  e 依-44/46): 忍-397, 402, 404; 依-44, 46. Uma carta por foto, 640 px.
+  Cantos à mão, porque a foto pega as vizinhas (no 忍-404 e no 依-46 o
+  refino errou o canto de cima, à esquerda).
+- **`m59157046675`** ("劇場版みかづき島のアニマル騒動 15枚セット", 2 a 4
+  cartas por foto): 術-348 (487 px), 依-45 (318), 忍-401 (313), e 術-359,
+  作-327 e 作-323 com ~230 px (quatro cartas numa foto de 1080). Pequenas,
+  mas são a carta inteira, de frente e nítida. O detector rodou numa janela
+  de cada carta, para não juntar com as vizinhas. O outro 忍-401
+  (`m32299173905`, foto 8) tem 329 px, mas o reflexo lava as cores.
+- Um lote de 18 cartas do mesmo filme (`m63976656353`) tem ~160–200 px por
+  carta: ficou de fora.
+- **Raridade**: dez delas não tinham (o 依-44 já estava lido). Pelos pontos
+  do rodapé, o 術-348 é SR (••), o 忍-404 é R (•), e as outras oito são N.
+  As linhas estão em `data/vintage/naruto-raridade-impressa.json`, e o
+  `cards.js` leva também o campo `rarity` dessas dez. Nas fotos de ~230 px
+  o ponto ainda aparece: ele tem ~3 px, claro sobre o verde ou o azul.
+- **Troca**: nenhuma das 11 tinha imagem, então todas entram como
+  `<id>.webp`, na mesma lista `naruto-card-game-vol-17`.
+- **21 cartas continuam sem imagem**: 作-324, 325, 326, 328, 329, 330, 333,
+  336, 337; 術-344, 349, 351, 352, 354, 355, 358; 忍-407, 408, 410, 411, 413.
+  O Yahoo Leilões e a Rakuma não têm nenhuma delas com foto boa.
+
+### Os cinco conjuntos especiais, na impressão original (2026-12-11)
+
+Pedido do Fernando no mesmo dia: as cartas sem imagem do starter 秘技伝授
+(`nrt-sp-higi`), das folhas do 極意忍法帳 (`nrt-sp-gokui`), das folhas do
+filme 雪姫忍法帖 (`nrt-sp-yuki`), da Coin Plus Vol. 1 (`nrt-sp-coin1`) e da
+folha de expansão da pedra de Gelel (`nrt-sp-kfs`). Eram 31 sem imagem, e
+entraram as 31. O Suruga-ya veio primeiro, pelo Chrome do Fernando, e parou a
+busca com a verificação do Cloudflare depois de 38 consultas. O resto veio
+do Mercari.
+
+**Como reconhecer a impressão original.** O ano do rodapé decide, como nos
+volumes:
+
+- 秘技伝授: BANDAI 2003, com a marca do pergaminho e a fileira de selos. A
+  reimpressão de 2005 não tem nenhum dos dois, e no 作-61 e no 作-65 até o
+  desenho muda.
+- 極意忍法帳: BANDAI 2003, com o ponto. Ficam de fora uma de 2006
+  (`m34177943071`) e o 術伝-108 de 2008, que é de outro jogo (`m10540189100`).
+- 雪姫忍法帖: "BANDAI 2004 MADE IN JAPAN", com a linha do filme e a moldura
+  antiga. O 忍-182 do Suruga-ya é a reimpressão de 2006, de moldura nova (ver
+  a seção do Suruga-ya).
+- Coin Plus: BANDAI 2005, holo.
+- Pedra de Gelel: "BANDAI 2005 MADE IN CHINA", com a linha do filme. As
+  cartas das folhas são feitas na China, como as da 拡張ファイリングシート２.
+
+O que foi feito:
+
+- **秘技伝授: 5 cartas pelo Mercari** (作-61, 65; 術-65; 忍-65, 66), 640 px,
+  menos o 忍-66 (471: a única foto de 2003 é pequena). O 術-65 煙玉 foi o
+  último: a busca pelo nome só trazia a reimpressão de 2005, e o de 2003
+  apareceu buscando `術-65 煙玉 2003` (`m52599267708`, "2003年 初期"; o
+  rodapé confirma).
+- **極意忍法帳: 6 cartas pelo Mercari** (作-108, 109, 112; 術-107, 108;
+  忍-115). O 作-112 sai com 519 px e o 忍-115 com 611.
+- **雪姫忍法帖: 10 cartas.**
+  - Suruga-ya: 依-21 e 依-24 (348×486, receita do 術-211), 作-171, 作-173 e
+    術-169 (640 px). A loja vende estas como versões do 巻ノ八/九 (máquina
+    ou rara), mas o rodapé é o de 2004 e o desenho é o mesmo.
+  - Mercari: 依-22, 術-172, 忍-181, 182, 184. Cantos à mão no 依-22 e no
+    忍-181: o reflexo rosa escondia a borda de cima, à direita, e a borda de
+    verdade fica onde o reflexo acaba. O 忍-184 é o `m53481552263`, de
+    rodapé nítido; o `m86888982021` é mais borrado.
+- **Coin Plus: 2 cartas pelo Mercari** (COIN-5, 7). O COIN-7 está num
+  sleeve: cantos à mão.
+- **Pedra de Gelel: as 8 que faltavam, pelo Mercari** (騎-1, 3, 4, 6;
+  忍-284, 285, 286, 287).
+  - **Os quatro 忍 trazem impresso 忍-274 a 忍-277**, não 忍-284 a 287 como
+    na lista oficial da Bandai e no catálogo. São as mesmas quatro cartas,
+    na mesma ordem (ナルト, サクラ, シカマル, 我愛羅), com o fundo de pedra do
+    filme e o rodapé "MADE IN CHINA". O número do catálogo ficou como está:
+    no 巻ノ十二, o 忍-276 é a チョウジ, também com 忍-276 impresso. Fotos do
+    `m84993916319` (uma carta por foto); o lote `m43405854467` confirma a
+    シカマル e o 我愛羅.
+  - O 騎-1 é a テムジン com o escudo. A outra テムジン (騎-7) é do 巻ノ十三.
+- **Troca**: nenhuma das 31 tinha imagem, então todas entram como
+  `<id>.webp`. A procedência está em `data/vintage/imagens-lojas.json`, numa
+  lista por conjunto (`naruto-card-game-secret-technique-starter-box`,
+  `-gokui-ninpocho-expansion-sheets`,
+  `-ninja-clash-in-the-land-of-snow-movie-expansion-sheets`,
+  `-coin-plus-vol-1` e `-expansion-filing-sheet-legend-of-the-stone-of-gelel`).
+
+O `cards.js` vai só com o campo `image` das 42 cartas desta leva, igual ao
+que o sync gera.
 
 ### 任務完遂証明書 de 2006 (2026-12-02)
 

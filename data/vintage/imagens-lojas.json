@@ -1,4 +1,22 @@
 {
+  "nrt-COIN-005": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m26557153411",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m26557153411_1.jpg",
+    "titulo": "NARUTO カードゲーム ロック・リー COIN-5 BANDAI 2005",
+    "revisado": "2026-12-11",
+    "aplicado": "2026-12-11",
+    "lista": "naruto-card-game-coin-plus-vol-1"
+  },
+  "nrt-COIN-007": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m65240620557",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m65240620557_1.jpg",
+    "titulo": "NARUTO 白　COIN-7 カードゲーム",
+    "revisado": "2026-12-11",
+    "aplicado": "2026-12-11",
+    "lista": "naruto-card-game-coin-plus-vol-1"
+  },
   "nrt-I-008": {
     "loja": "suruga-ya",
     "anuncio": "https://www.suruga-ya.jp/product/detail/GL636948",
@@ -566,6 +584,33 @@
     "aplicado": "2026-12-10",
     "lista": "naruto-card-game-vol-7"
   },
+  "nrt-irai-21": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL759372",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl759372.jpg",
+    "titulo": "依-21[ノーマル]：浅間三太夫(自販機版)",
+    "revisado": "2026-12-11",
+    "aplicado": "2026-12-11",
+    "lista": "naruto-card-game-ninja-clash-in-the-land-of-snow-movie-expansion-sheets"
+  },
+  "nrt-irai-22": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m90142537214",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m90142537214_1.jpg",
+    "titulo": "◇2004年バンダイ初代NARUTOナルトカード初期巻ノ　風花早雪",
+    "revisado": "2026-12-11",
+    "aplicado": "2026-12-11",
+    "lista": "naruto-card-game-ninja-clash-in-the-land-of-snow-movie-expansion-sheets"
+  },
+  "nrt-irai-24": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL759373",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl759373.jpg",
+    "titulo": "依-24[ノーマル]：風花小雪(自販機版)",
+    "revisado": "2026-12-11",
+    "aplicado": "2026-12-11",
+    "lista": "naruto-card-game-ninja-clash-in-the-land-of-snow-movie-expansion-sheets"
+  },
   "nrt-irai-25": {
     "loja": "suruga-ya",
     "anuncio": "https://www.suruga-ya.jp/product/detail/GL406885",
@@ -674,6 +719,33 @@
     "aplicado": "2026-12-10",
     "lista": "naruto-card-game-vol-16"
   },
+  "nrt-irai-44": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m38956247768",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m38956247768_9.jpg",
+    "titulo": "9枚セット NARUTO ナルト カードゲーム 劇場版 2006",
+    "revisado": "2026-12-11",
+    "aplicado": "2026-12-11",
+    "lista": "naruto-card-game-vol-17"
+  },
+  "nrt-irai-45": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m59157046675",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m59157046675_9.jpg",
+    "titulo": "NARUTO カードゲーム カード 劇場版みかづき島のアニマル騒動 15枚セット",
+    "revisado": "2026-12-11",
+    "aplicado": "2026-12-11",
+    "lista": "naruto-card-game-vol-17"
+  },
+  "nrt-irai-46": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m38956247768",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m38956247768_10.jpg",
+    "titulo": "9枚セット NARUTO ナルト カードゲーム 劇場版 2006",
+    "revisado": "2026-12-11",
+    "aplicado": "2026-12-11",
+    "lista": "naruto-card-game-vol-17"
+  },
   "nrt-irai-5": {
     "loja": "suruga-ya",
     "anuncio": "https://www.suruga-ya.jp/product/detail/GL636913",
@@ -736,6 +808,24 @@
     "revisado": "2026-12-10",
     "aplicado": "2026-12-10",
     "lista": "naruto-card-game-vol-5"
+  },
+  "nrt-jutsu-107": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m50357932036",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m50357932036_1.jpg",
+    "titulo": "NARUTO カードゲーム 無音殺人術 カカシ 再不斬 術-107",
+    "revisado": "2026-12-11",
+    "aplicado": "2026-12-11",
+    "lista": "naruto-card-game-gokui-ninpocho-expansion-sheets"
+  },
+  "nrt-jutsu-108": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m50144383189",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m50144383189_1.jpg",
+    "titulo": "NARUTO ナルト トレーディングカード 白眼 術-108",
+    "revisado": "2026-12-11",
+    "aplicado": "2026-12-11",
+    "lista": "naruto-card-game-gokui-ninpocho-expansion-sheets"
   },
   "nrt-jutsu-109": {
     "loja": "suruga-ya",
@@ -1070,6 +1160,15 @@
     "aplicado": "2026-12-10",
     "lista": "naruto-card-game-vol-8"
   },
+  "nrt-jutsu-169": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU845203",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu845203.jpg",
+    "titulo": "術-169[レア]：頭突き",
+    "revisado": "2026-12-11",
+    "aplicado": "2026-12-11",
+    "lista": "naruto-card-game-ninja-clash-in-the-land-of-snow-movie-expansion-sheets"
+  },
   "nrt-jutsu-17": {
     "loja": "mercari",
     "anuncio": "https://jp.mercari.com/item/m77929209141",
@@ -1078,6 +1177,15 @@
     "revisado": "2026-12-09",
     "aplicado": "2026-12-09",
     "lista": "naruto-card-game-vol-1"
+  },
+  "nrt-jutsu-172": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m14551956664",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m14551956664_1.jpg",
+    "titulo": "NARUTO ナルト 不老不死の術 大蛇丸 カードゲーム 術-172",
+    "revisado": "2026-12-11",
+    "aplicado": "2026-12-11",
+    "lista": "naruto-card-game-ninja-clash-in-the-land-of-snow-movie-expansion-sheets"
   },
   "nrt-jutsu-178": {
     "loja": "suruga-ya",
@@ -1844,6 +1952,15 @@
     "aplicado": "2026-12-10",
     "lista": "naruto-card-game-vol-17"
   },
+  "nrt-jutsu-348": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m59157046675",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m59157046675_2.jpg",
+    "titulo": "NARUTO カードゲーム カード 劇場版みかづき島のアニマル騒動 15枚セット",
+    "revisado": "2026-12-11",
+    "aplicado": "2026-12-11",
+    "lista": "naruto-card-game-vol-17"
+  },
   "nrt-jutsu-35": {
     "loja": "mercari",
     "anuncio": "https://jp.mercari.com/item/m25719359841",
@@ -1887,6 +2004,15 @@
     "titulo": "NARUTO カードゲーム 尾行忍術 術-357",
     "revisado": "2026-12-10",
     "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-17"
+  },
+  "nrt-jutsu-359": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m59157046675",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m59157046675_11.jpg",
+    "titulo": "NARUTO カードゲーム カード 劇場版みかづき島のアニマル騒動 15枚セット",
+    "revisado": "2026-12-11",
+    "aplicado": "2026-12-11",
     "lista": "naruto-card-game-vol-17"
   },
   "nrt-jutsu-36": {
@@ -2014,6 +2140,15 @@
     "revisado": "2026-12-09",
     "aplicado": "2026-12-09",
     "lista": "naruto-card-game-vol-3"
+  },
+  "nrt-jutsu-65": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m52599267708",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m52599267708_1.jpg",
+    "titulo": "NARUTOカードゲーム ナルト 煙玉 術-65 2003年 初期 うみのイルカ",
+    "revisado": "2026-12-11",
+    "aplicado": "2026-12-11",
+    "lista": "naruto-card-game-secret-technique-starter-box"
   },
   "nrt-jutsu-69": {
     "loja": "mercari",
@@ -2195,6 +2330,42 @@
     "aplicado": "2026-12-10",
     "lista": "naruto-card-game-vol-5"
   },
+  "nrt-ki-1": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m43405854467",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m43405854467_2.jpg",
+    "titulo": "NARUTO カードゲーム 劇場版 7枚セット",
+    "revisado": "2026-12-11",
+    "aplicado": "2026-12-11",
+    "lista": "naruto-card-game-expansion-filing-sheet-legend-of-the-stone-of-gelel"
+  },
+  "nrt-ki-3": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m56200500527",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m56200500527_1.jpg",
+    "titulo": "NARUTOカードゲーム ハイド兵 騎士 騎-3",
+    "revisado": "2026-12-11",
+    "aplicado": "2026-12-11",
+    "lista": "naruto-card-game-expansion-filing-sheet-legend-of-the-stone-of-gelel"
+  },
+  "nrt-ki-4": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m77579341286",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m77579341286_1.jpg",
+    "titulo": "ナルト　カードゲーム　カミラ",
+    "revisado": "2026-12-11",
+    "aplicado": "2026-12-11",
+    "lista": "naruto-card-game-expansion-filing-sheet-legend-of-the-stone-of-gelel"
+  },
+  "nrt-ki-6": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m74226558582",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m74226558582_1.jpg",
+    "titulo": "NARUTO ナルト カードゲーム 「フガイ」 騎-6",
+    "revisado": "2026-12-11",
+    "aplicado": "2026-12-11",
+    "lista": "naruto-card-game-expansion-filing-sheet-legend-of-the-stone-of-gelel"
+  },
   "nrt-ki-8": {
     "loja": "suruga-ya",
     "anuncio": "https://www.suruga-ya.jp/product/detail/GL406895",
@@ -2284,6 +2455,15 @@
     "revisado": "2026-12-10",
     "aplicado": "2026-12-10",
     "lista": "naruto-card-game-vol-5"
+  },
+  "nrt-nin-115": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m28692593918",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m28692593918_1.jpg",
+    "titulo": "NARUTO　カードゲーム　うずまきナルト　キラ　レア　忍-115",
+    "revisado": "2026-12-11",
+    "aplicado": "2026-12-11",
+    "lista": "naruto-card-game-gokui-ninpocho-expansion-sheets"
   },
   "nrt-nin-118": {
     "loja": "suruga-ya",
@@ -2608,6 +2788,33 @@
     "revisado": "2026-12-10",
     "aplicado": "2026-12-10",
     "lista": "naruto-card-game-vol-8"
+  },
+  "nrt-nin-181": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m11933095579",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m11933095579_1.jpg",
+    "titulo": "◇2004年バンダイ初代NARUTOナルトカード初期巻ノ　狼牙ナダレ",
+    "revisado": "2026-12-11",
+    "aplicado": "2026-12-11",
+    "lista": "naruto-card-game-ninja-clash-in-the-land-of-snow-movie-expansion-sheets"
+  },
+  "nrt-nin-182": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m81867072856",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m81867072856_3.jpg",
+    "titulo": "名*し様 NARUTOカードゲーム 4枚セット 忍-182 忍-183 他",
+    "revisado": "2026-12-11",
+    "aplicado": "2026-12-11",
+    "lista": "naruto-card-game-ninja-clash-in-the-land-of-snow-movie-expansion-sheets"
+  },
+  "nrt-nin-184": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m53481552263",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m53481552263_1.jpg",
+    "titulo": "NARUTO 忍ー184 風花ドトウ カードゲーム トレーディングカード",
+    "revisado": "2026-12-11",
+    "aplicado": "2026-12-11",
+    "lista": "naruto-card-game-ninja-clash-in-the-land-of-snow-movie-expansion-sheets"
   },
   "nrt-nin-186": {
     "loja": "suruga-ya",
@@ -3112,6 +3319,42 @@
     "revisado": "2026-12-10",
     "aplicado": "2026-12-10",
     "lista": "naruto-card-game-vol-12"
+  },
+  "nrt-nin-284": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m84993916319",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m84993916319_2.jpg",
+    "titulo": "NARUTO カードゲーム 劇場版4枚セット",
+    "revisado": "2026-12-11",
+    "aplicado": "2026-12-11",
+    "lista": "naruto-card-game-expansion-filing-sheet-legend-of-the-stone-of-gelel"
+  },
+  "nrt-nin-285": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m84993916319",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m84993916319_4.jpg",
+    "titulo": "NARUTO カードゲーム 劇場版4枚セット",
+    "revisado": "2026-12-11",
+    "aplicado": "2026-12-11",
+    "lista": "naruto-card-game-expansion-filing-sheet-legend-of-the-stone-of-gelel"
+  },
+  "nrt-nin-286": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m84993916319",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m84993916319_6.jpg",
+    "titulo": "NARUTO カードゲーム 劇場版4枚セット",
+    "revisado": "2026-12-11",
+    "aplicado": "2026-12-11",
+    "lista": "naruto-card-game-expansion-filing-sheet-legend-of-the-stone-of-gelel"
+  },
+  "nrt-nin-287": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m84993916319",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m84993916319_8.jpg",
+    "titulo": "NARUTO カードゲーム 劇場版4枚セット",
+    "revisado": "2026-12-11",
+    "aplicado": "2026-12-11",
+    "lista": "naruto-card-game-expansion-filing-sheet-legend-of-the-stone-of-gelel"
   },
   "nrt-nin-288": {
     "loja": "suruga-ya",
@@ -3689,6 +3932,15 @@
     "aplicado": "2026-12-10",
     "lista": "naruto-card-game-vol-16"
   },
+  "nrt-nin-397": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m38956247768",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m38956247768_2.jpg",
+    "titulo": "9枚セット NARUTO ナルト カードゲーム 劇場版 2006",
+    "revisado": "2026-12-11",
+    "aplicado": "2026-12-11",
+    "lista": "naruto-card-game-vol-17"
+  },
   "nrt-nin-398": {
     "loja": "mercari",
     "anuncio": "https://jp.mercari.com/item/m93321710901",
@@ -3725,6 +3977,24 @@
     "aplicado": "2026-12-10",
     "lista": "naruto-card-game-vol-17"
   },
+  "nrt-nin-401": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m59157046675",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m59157046675_9.jpg",
+    "titulo": "NARUTO カードゲーム カード 劇場版みかづき島のアニマル騒動 15枚セット",
+    "revisado": "2026-12-11",
+    "aplicado": "2026-12-11",
+    "lista": "naruto-card-game-vol-17"
+  },
+  "nrt-nin-402": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m38956247768",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m38956247768_6.jpg",
+    "titulo": "9枚セット NARUTO ナルト カードゲーム 劇場版 2006",
+    "revisado": "2026-12-11",
+    "aplicado": "2026-12-11",
+    "lista": "naruto-card-game-vol-17"
+  },
   "nrt-nin-403": {
     "loja": "mercari",
     "anuncio": "https://jp.mercari.com/item/m14148746557",
@@ -3732,6 +4002,15 @@
     "titulo": "NARUTO カードゲーム イシダテ 忍-403",
     "revisado": "2026-12-10",
     "aplicado": "2026-12-10",
+    "lista": "naruto-card-game-vol-17"
+  },
+  "nrt-nin-404": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m38956247768",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m38956247768_8.jpg",
+    "titulo": "9枚セット NARUTO ナルト カードゲーム 劇場版 2006",
+    "revisado": "2026-12-11",
+    "aplicado": "2026-12-11",
     "lista": "naruto-card-game-vol-17"
   },
   "nrt-nin-405": {
@@ -3859,6 +4138,24 @@
     "revisado": "2026-12-09",
     "aplicado": "2026-12-09",
     "lista": "naruto-card-game-vol-3"
+  },
+  "nrt-nin-65": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m73862697148",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m73862697148_1.jpg",
+    "titulo": "NARUTOカードゲーム モエギ 忍-65",
+    "revisado": "2026-12-11",
+    "aplicado": "2026-12-11",
+    "lista": "naruto-card-game-secret-technique-starter-box"
+  },
+  "nrt-nin-66": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m99038640391",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m99038640391_1.jpg",
+    "titulo": "NARUTO ナルト カードゲーム 忍-66 ウドン",
+    "revisado": "2026-12-11",
+    "aplicado": "2026-12-11",
+    "lista": "naruto-card-game-secret-technique-starter-box"
   },
   "nrt-nin-67": {
     "loja": "mercari",
@@ -4093,6 +4390,33 @@
     "revisado": "2026-12-10",
     "aplicado": "2026-12-10",
     "lista": "naruto-card-game-vol-5"
+  },
+  "nrt-saku-108": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m95212549227",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m95212549227_1.jpg",
+    "titulo": "NARUTOカードゲーム ナルト 願い 作-108 春野サクラ、うちはサスケ",
+    "revisado": "2026-12-11",
+    "aplicado": "2026-12-11",
+    "lista": "naruto-card-game-gokui-ninpocho-expansion-sheets"
+  },
+  "nrt-saku-109": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m96547232098",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m96547232098_1.jpg",
+    "titulo": "お*ん様 NARUTOカードゲーム　女の戦い【作-109】",
+    "revisado": "2026-12-11",
+    "aplicado": "2026-12-11",
+    "lista": "naruto-card-game-gokui-ninpocho-expansion-sheets"
+  },
+  "nrt-saku-112": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m81905227536",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m81905227536_1.jpg",
+    "titulo": "【NARUTO】カードゲーム　作-106. 作-112 はたけカカシ　金文字",
+    "revisado": "2026-12-11",
+    "aplicado": "2026-12-11",
+    "lista": "naruto-card-game-gokui-ninpocho-expansion-sheets"
   },
   "nrt-saku-115": {
     "loja": "suruga-ya",
@@ -4381,6 +4705,24 @@
     "revisado": "2026-12-10",
     "aplicado": "2026-12-10",
     "lista": "naruto-card-game-vol-8"
+  },
+  "nrt-saku-171": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU520955",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu520955.jpg",
+    "titulo": "作-171[レア]：届け物",
+    "revisado": "2026-12-11",
+    "aplicado": "2026-12-11",
+    "lista": "naruto-card-game-ninja-clash-in-the-land-of-snow-movie-expansion-sheets"
+  },
+  "nrt-saku-173": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU520956",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu520956.jpg",
+    "titulo": "作-173[レア]：告別",
+    "revisado": "2026-12-11",
+    "aplicado": "2026-12-11",
+    "lista": "naruto-card-game-ninja-clash-in-the-land-of-snow-movie-expansion-sheets"
   },
   "nrt-saku-174": {
     "loja": "suruga-ya",
@@ -5210,6 +5552,24 @@
     "aplicado": "2026-12-10",
     "lista": "naruto-card-game-vol-16"
   },
+  "nrt-saku-323": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m59157046675",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m59157046675_11.jpg",
+    "titulo": "NARUTO カードゲーム カード 劇場版みかづき島のアニマル騒動 15枚セット",
+    "revisado": "2026-12-11",
+    "aplicado": "2026-12-11",
+    "lista": "naruto-card-game-vol-17"
+  },
+  "nrt-saku-327": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m59157046675",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m59157046675_11.jpg",
+    "titulo": "NARUTO カードゲーム カード 劇場版みかづき島のアニマル騒動 15枚セット",
+    "revisado": "2026-12-11",
+    "aplicado": "2026-12-11",
+    "lista": "naruto-card-game-vol-17"
+  },
   "nrt-saku-33": {
     "loja": "mercari",
     "anuncio": "https://jp.mercari.com/item/m79813719321",
@@ -5353,6 +5713,24 @@
     "revisado": "2026-12-09",
     "aplicado": "2026-12-09",
     "lista": "naruto-card-game-vol-3"
+  },
+  "nrt-saku-61": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m61253859469",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m61253859469_1.jpg",
+    "titulo": "NARUTO ナルト カード 作-61 木ノ葉丸軍団参上！",
+    "revisado": "2026-12-11",
+    "aplicado": "2026-12-11",
+    "lista": "naruto-card-game-secret-technique-starter-box"
+  },
+  "nrt-saku-65": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m62170133750",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m62170133750_1.jpg",
+    "titulo": "NARUTO ナルト カード 作-65 空き缶拾い",
+    "revisado": "2026-12-11",
+    "aplicado": "2026-12-11",
+    "lista": "naruto-card-game-secret-technique-starter-box"
   },
   "nrt-saku-70": {
     "loja": "suruga-ya",
