@@ -36,6 +36,10 @@ import { aplicaRaridade } from "./naruto-raridade-hinokunian.mjs";
 import { parseTvtCards, indiceDeCuradas, lerArtesAlternativas } from "./lib/naruto-vintage-fontes.mjs";
 import { aplicaPrecosVendas, lePrecosVendas } from "./lib/precos-vendas.mjs";
 const SNAP_RARIDADE = new URL("../data/vintage/naruto-raridade.json", import.meta.url);
+// Raridade lida na própria carta (os pontos do rodapé), pros 巻ノ十六 e 十七,
+// que o hinokunian não tem. Feita à mão, em 2026-12-10; a nota do arquivo
+// explica os pontos.
+const SNAP_RARIDADE_IMPRESSA = new URL("../data/vintage/naruto-raridade-impressa.json", import.meta.url);
 const SNAP_BANDAI = new URL("../data/vintage/naruto-bandai-oficial.json", import.meta.url);
 
 const ROOT = new URL("../", import.meta.url);
@@ -696,6 +700,12 @@ async function run() {
   // do produto da reimpressão, que vem da lista curada.
   const rar = aplicaRaridade(cardsNrt.filter((c) => !artesAlt.ids.has(c.id)), await readSnapshot(SNAP_RARIDADE), { nomeDe: (c) => c.name });
   console.log(`  raridade: ${rar.aplicadas} cartas (hinokunian); ${rar.nomeDiferente} com nome diferente ficaram sem.`);
+  // Os 巻ノ十六 e 十七 (2026-12-10): as 123 cartas saíam sem raridade, porque o
+  // hinokunian para no 巻ノ十五 e a lista da Bandai não diz. A carta diz: são os
+  // pontos depois do número. Mesma trava de número E nome, e só na carta que
+  // ainda está vazia (os números não se cruzam com os do hinokunian).
+  const impressa = aplicaRaridade(cardsNrt.filter((c) => !c.rarity && !artesAlt.ids.has(c.id)), await readSnapshot(SNAP_RARIDADE_IMPRESSA), { nomeDe: (c) => c.name });
+  console.log(`  raridade impressa na carta: ${impressa.aplicadas} cartas (巻ノ十六/十七); ${impressa.nomeDiferente} com nome diferente ficaram sem.`);
   const withScan = cardsNrt.filter((c) => c.image.includes("tcg-db")).length;
   const withThumb = cardsNrt.filter((c) => c.image.includes("tv-tokyo")).length;
   console.log(`  build: ${cardsNrt.length} cartas em ${orderedNames.length} sets (${withScan} scans tcg-db, ${withThumb} thumbs TV Tokyo, ${cardsNrt.length - withScan - withThumb} sem imagem).`);
