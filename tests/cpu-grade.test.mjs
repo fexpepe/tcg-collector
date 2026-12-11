@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), "..");
-const ler = (f) => readFileSync(join(raiz, f), "utf8");
+const ler = (f) => readFileSync(join(raiz, f), "utf8").replace(/\r\n/g, "\n");
 
 test("ordenar por nome usa um Intl.Collator por ordenação", () => {
   const o = ler("src/ordenar.js");

@@ -16,7 +16,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), "..");
-const linhas = readFileSync(join(raiz, "_headers"), "utf8").split("\n");
+const linhas = readFileSync(join(raiz, "_headers"), "utf8").replace(/\r\n/g, "\n").split("\n");
 
 function cabecalhosDoBloco(caminho) {
   const i = linhas.indexOf(caminho);

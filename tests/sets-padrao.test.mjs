@@ -28,7 +28,7 @@ function constante(nome) {
 // A régua de EDIÇÃO (2nd Edition, Worldwide English…) mora no
 // src/nomes-sets.js, que a lista de Sets e a página do set carregam.
 const fakeWindow = {};
-new Function("window", readFileSync(join(raiz, "src/nomes-sets.js"), "utf8"))(fakeWindow);
+new Function("window", readFileSync(join(raiz, "src/nomes-sets.js"), "utf8").replace(/\r\n/g, "\n"))(fakeWindow);
 const edicaoDoSet = fakeWindow.SLEEVU_NOMES_SETS.edicaoDoSet;
 
 const sortByReleaseDesc = (a, b) => (b.releaseDate || "").localeCompare(a.releaseDate || "") || a.name.localeCompare(b.name);
@@ -253,7 +253,7 @@ test("data só com ano e mês não ganha dia inventado no estilo longo", () => {
 // do "Sobre" dos vintage, que a borda põe antes do .results-header. Assim a
 // linha de contador/Ordenar/Visualização fica embaixo do topo nos dois.
 test("o topo mora fora da grade, acima da linha do contador", () => {
-  const html = readFileSync(join(raiz, "sets.html"), "utf8");
+  const html = readFileSync(join(raiz, "sets.html"), "utf8").replace(/\r\n/g, "\n");
   const topo = html.indexOf('id="setsTopo"');
   assert.ok(topo >= 0 && topo < html.indexOf('class="results-header results-header-sets"'));
   assert.ok(corpo("pintaTopo").includes("createHero(heroi)"));
@@ -268,7 +268,7 @@ function ordena(lista, ordem) {
   return fn(sortByReleaseDesc, sortByReleaseAsc, { getLocale: () => "pt-BR" })(lista, ordem);
 }
 test("Ordenar dos Sets: as opções do HTML são as do app.js", () => {
-  const html = readFileSync(join(raiz, "sets.html"), "utf8");
+  const html = readFileSync(join(raiz, "sets.html"), "utf8").replace(/\r\n/g, "\n");
   const select = html.slice(html.indexOf('<select id="setsSort"'), html.indexOf("</select>", html.indexOf('<select id="setsSort"')));
   const doHtml = [...select.matchAll(/<option value="([^"]+)"/g)].map((m) => m[1]);
   const doApp = JSON.parse(constante("ORDENS_DOS_SETS").replace(/^.*?=\s*/, "").replace(/;$/, "").replace(/'/g, '"'));

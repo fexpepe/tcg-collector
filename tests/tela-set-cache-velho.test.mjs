@@ -18,7 +18,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), "..");
-const fonte = readFileSync(join(raiz, "src/detail.js"), "utf8");
+const fonte = readFileSync(join(raiz, "src/detail.js"), "utf8").replace(/\r\n/g, "\n");
 
 function trecho(inicio, fim) {
   const i = fonte.indexOf(inicio);

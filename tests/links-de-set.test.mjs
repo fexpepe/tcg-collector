@@ -17,7 +17,7 @@ import { readFileSync } from "node:fs";
 import { metaDoJogo } from "../functions/games/[[path]].js";
 import { jogoDaUrl } from "../functions/_lib/jogos.js";
 
-const ler = (f) => readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
+const ler = (f) => readFileSync(new URL(`../${f}`, import.meta.url), "utf8").replace(/\r\n/g, "\n");
 const app = ler("src/app.js");
 const detail = ler("src/detail.js");
 

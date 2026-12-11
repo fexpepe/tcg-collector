@@ -19,7 +19,7 @@ import { JOGOS_URL, APELIDOS, jogoDaUrl, urlOficial, urlDoJogo, urlDoSet } from 
 import { loadShared } from "./lib/shared-sandbox.mjs";
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), "..");
-const ler = (p) => readFileSync(join(raiz, p), "utf8");
+const ler = (p) => readFileSync(join(raiz, p), "utf8").replace(/\r\n/g, "\n");
 
 // O game.js num navegador de mentira, só pra ler o registro que ele expõe.
 // `attrs` recebe o que ele carimba no <html> (data-detail, data-cardlang…).

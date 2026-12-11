@@ -18,7 +18,7 @@ import vm from "node:vm";
 import { loadShared } from "./lib/shared-sandbox.mjs";
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), "..");
-const GAME = readFileSync(join(raiz, "src/game.js"), "utf8");
+const GAME = readFileSync(join(raiz, "src/game.js"), "utf8").replace(/\r\n/g, "\n");
 
 // game.js como no <head> do detail.html, com o manifest que nunca responde.
 function gameComScriptPendurado() {
@@ -72,7 +72,7 @@ test("sem o manifest depois do teto, o catálogo vira erro (com saída), não \"
 });
 
 test("chunks: prazo em cada pedido e espera antes da 2ª tentativa", () => {
-  const shared = readFileSync(join(raiz, "src/shared.js"), "utf8");
+  const shared = readFileSync(join(raiz, "src/shared.js"), "utf8").replace(/\r\n/g, "\n");
   const i = shared.indexOf("async function fetchSetChunks(");
   const corpo = shared.slice(i, shared.indexOf("\n  }\n", i));
   assert.ok(corpo.includes("AbortSignal.timeout(45000)"));
