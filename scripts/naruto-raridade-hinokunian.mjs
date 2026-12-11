@@ -7,7 +7,9 @@
 //     Desde 2026-11-27 a lista do Ameblo (naruto-raridade-ameblo.mjs) é
 //     aplicada por cima: estas páginas relistam os 弾 anteriores com raridade
 //     trocada (DN-025, DN-053, DN-067) e erram DN-026 e DN-062.
-// Os 巻ノ十六/十七, o resto do Card Battle e a Mission não têm página.
+// Os 巻ノ十六/十七, o resto do Card Battle e a Mission não têm página. A dos
+// 巻ノ十六/十七 é lida na própria carta desde 2026-12-10 (os pontos do rodapé,
+// data/vintage/naruto-raridade-impressa.json).
 //
 // Desde 2026-11-13 lê também os 14 produtos FORA dos boosters (starters,
 // 拡張シート, 忍兵法札絵巻/大全), que é onde estreou toda carta que os volumes
