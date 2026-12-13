@@ -9,9 +9,10 @@
 //     no kit ela é opcional (sem a migração, o resto da aba pinta);
 //   - o SQL: portão, fechada pro anon, 30 s, só a janela de 2 × days, uma
 //     passada só em events e nenhum cifrão no corpo;
-//   - a capa do kit: logos em no máximo 3 fileiras. A página é A4 de altura
-//     fixa e o que passa some calado — com 30 jogos em 7 colunas, o gráfico
-//     de crescimento ia parar embaixo do rodapé.
+//   - a capa do kit: logos em 2 fileiras fixas de 7 (até 2026-12-13 eram 3
+//     fileiras de largura variável). A página é A4 de altura fixa e o que
+//     passa some calado — com 30 jogos em 7 colunas, o gráfico de
+//     crescimento ia parar embaixo do rodapé.
 // O comportamento do SQL foi ensaiado no PGlite (README das migrações); aqui
 // fica a forma, que é o que uma edição futura quebra sem perceber.
 // Roda com: node --test tests/
@@ -44,7 +45,7 @@ test("aba Jogos: busca a admin_jogos; no Resumo e no kit ela é opcional", () =>
   assert.ok(admin.includes("jogos: (x) => tabJogos(x.jogos)"), "RENDER");
   assert.ok(admin.includes('geral: ["dash", "pulso", "notas", "geo", "jogos"]'), "o Resumo busca");
   assert.ok(admin.includes('geral: ["pulso", "notas", "geo", "jogos"]'), "…e não trava sem ela");
-  assert.ok(admin.includes('parceiros: ["users", "anuncios", "pulso", "geo", "jogos"]'), "o kit não trava sem as RPCs novas");
+  assert.ok(admin.includes('parceiros: ["users", "anuncios", "pulso", "geo", "jogos", "pago"]'), "o kit não trava sem as RPCs novas (o pago entrou em 2026-12-13)");
   assert.ok(admin.includes('if (keys.every((k) => k === "jogos")) return pedeJogos('), "migração faltando = o aviso da 20261111g, não o da 20260923a");
 });
 
@@ -81,15 +82,16 @@ test("README das migrações registra a 20261111g como aplicada", () => {
 });
 
 // ── Kit para parceiros ───────────────────────────────────────────────────────
-test("capa do kit: os logos cabem em 3 fileiras com qualquer número de jogos", () => {
-  assert.ok(admin.includes("const colunasLogo = Math.max(7, Math.ceil(Object.keys(KIT_LOGO).length / 3));"));
-  assert.ok(admin.includes('<ul class="adm-kit-logos" style="--kit-cols:${colunasLogo}">'));
-  assert.ok(css.includes("grid-template-columns: repeat(var(--kit-cols, 7), minmax(0, 1fr))"), "o CSS lê a coluna do JS");
+test("capa do kit: duas fileiras de 7 logos, qualquer que seja o número de jogos", () => {
+  // Até 2026-12-13 a coluna estreitava pra caber TODOS os jogos em 3
+  // fileiras; com 51 jogos, cada logo saía com 21 × 11 px. Agora a grade é
+  // fixa (13 logos + "+N jogos") e a escolha mora no logosDoKit
+  // (tests/admin-kit.test.mjs).
+  assert.ok(admin.includes('<ul class="adm-kit-logos">${logos}</ul>'));
+  assert.ok(admin.includes("const KIT_LOGOS_CAPA = 14;"));
+  assert.ok(!admin.includes("--kit-cols"), "a coluna não depende mais do número de jogos");
+  assert.ok(css.includes(".adm-kit-logos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr));"), "7 colunas fixas no CSS");
   const bloco = admin.slice(admin.indexOf("const KIT_LOGO = {"), admin.indexOf("};", admin.indexOf("const KIT_LOGO = {")));
   const n = (bloco.match(/: "game_/g) || []).length;
   assert.ok(n >= 25, `${n} logos no kit`);
-  for (const jogos of [n, n + 6, 40]) {
-    const cols = Math.max(7, Math.ceil(jogos / 3));
-    assert.ok(Math.ceil(jogos / cols) <= 3, `${jogos} jogos em ${cols} colunas`);
-  }
 });

@@ -425,6 +425,31 @@
       || parsePrice(elements.priceMin) != null || parsePrice(elements.priceMax) != null);
   }
 
+  // BUSCA MEDIDA (2026-12-13): a mesma do src/explore.js (registraBusca, com
+  // as travas da paleta do shared.js e a mesma chave de sessão — o termo que
+  // a paleta já mandou antes de trazer a pessoa pra cá não conta de novo).
+  // Só com o texto sozinho: com set, raridade ou preço ligados, "nenhuma
+  // carta" é resposta da barra de filtros, não da busca.
+  let buscaTimer = null;
+  function registraBusca(q, n) {
+    clearTimeout(buscaTimer);
+    const nq = shared.normalize(q || "").trim();
+    const soTexto = !elements.setFilter.value && !elements.rarityFilter.value && !valorDoAcabamento()
+      && parsePrice(elements.priceMin) == null && parsePrice(elements.priceMax) == null;
+    if (!soTexto || nq.length < 3 || /@|\d{5,}/.test(nq)) return;
+    buscaTimer = setTimeout(() => {
+      if (shared.normalize(elements.search.value || "").trim() !== nq) return;
+      const chave = (tipo) => `sleevu-busca-${tipo}:${nq}`;
+      try {
+        if (sessionStorage.getItem(chave("hit")) || sessionStorage.getItem(chave("vazia"))) return;
+        sessionStorage.setItem(chave(n ? "hit" : "vazia"), "1");
+      } catch (e) { return; }
+      const g = (window.SLEEVU && window.SLEEVU.game) || "";
+      if (n) shared.logEvento("search_hit", { q: nq.slice(0, 40), g, n });
+      else shared.logEvento("search_empty", { q: nq.slice(0, 40), g });
+    }, 1500);
+  }
+
   function filterCards() {
     const setValue = elements.setFilter.value;
     const languageValue = elements.languageFilter.value;
@@ -530,6 +555,7 @@
   function render(options) {
     const searching = isSearching();
     if (!searching) {
+      registraBusca(""); // apagou o campo: o termo de antes não vale mais
       const showTop = topViewedPairs.length >= 4;
       elements.intro.hidden = showTop;
       elements.empty.hidden = true;
@@ -564,6 +590,9 @@
     pager.render(tiles, ({ card, variant }) => shared.variantTile(card, variant, owned, wishlist, prices, { addMode: true, grouped: agrupaVersoes, compact: cardsView === "compact", lists: true }), options || {});
     elements.empty.hidden = tiles.length > 0;
     elements.resultCount.textContent = tn("results.count", tiles.length);
+    // Daqui pra baixo há resposta de verdade (o catálogo inteiro ou a da
+    // borda pra este termo): os esqueletos acima saem antes.
+    registraBusca(textoDaBusca(), tiles.length);
   }
 
   // Atualiza posse/desejo dos tiles no DOM existente, sem reconstruir a grade.

@@ -129,6 +129,33 @@
   const term = () => String(elements.search.value || "").trim();
   const isSearching = () => term().length >= 2;
 
+  // BUSCA MEDIDA (2026-12-13). Até aqui só a paleta (Ctrl+K e a aba Busca)
+  // mandava search_hit/search_empty — e a paleta só conhece nome de Pokémon,
+  // set e ilustrador. A busca de CARTA, que mora aqui, não mandava nada, e o
+  // "O que mais se busca" do kit de parceiros saía vazio. As travas são as da
+  // paleta (talvezBuscaVazia no shared.js), copiadas porque o núcleo está no
+  // teto de peso: 3+ letras, nada que pareça e-mail ou telefone, 1,5 s sem
+  // digitar e uma vez por termo por aba — a mesma chave de sessão da paleta,
+  // então o termo que ela já mandou não conta de novo aqui. `n` = cartas que
+  // a busca achou (antes dos filtros).
+  let buscaTimer = null;
+  function registraBusca(q, g, n) {
+    clearTimeout(buscaTimer);
+    const nq = shared.normalize(q || "").trim();
+    if (nq.length < 3 || /@|\d{5,}/.test(nq)) return;
+    buscaTimer = setTimeout(() => {
+      if (shared.normalize(term()).trim() !== nq) return;
+      const chave = (tipo) => `sleevu-busca-${tipo}:${nq}`;
+      try {
+        if (sessionStorage.getItem(chave("hit")) || sessionStorage.getItem(chave("vazia"))) return;
+        sessionStorage.setItem(chave(n ? "hit" : "vazia"), "1");
+      } catch (e) { return; }
+      const jogo = (shared.GAME_SLUGS || []).indexOf(g) >= 0 ? g : "";
+      if (n) shared.logEvento("search_hit", { q: nq.slice(0, 40), g: jogo, n });
+      else shared.logEvento("search_empty", { q: nq.slice(0, 40), g: jogo });
+    }, 1500);
+  }
+
   // "Mais vistas pela comunidade" (antes na home): estado INICIAL do Explorar,
   // estilo Collectr. Top do contador anônimo de views (card_views) de todos os
   // jogos; só aparece com dados suficientes (>= 4 cartas com 2+ views) e some
@@ -474,6 +501,7 @@
     const searching = isSearching();
     pintouSemCambio = !temCambio();
     if (!searching) {
+      registraBusca(""); // apagou o campo: o termo de antes não vale mais
       const showTop = topViewedReady && topViewedPairs.length >= 4;
       elements.intro.hidden = showTop;
       elements.resultCount.textContent = "";
@@ -522,6 +550,10 @@
       const list = cards.filter((card) => shared.cardMatchesGameFilter(card, gameFilter) && matchesCardQuery(card, q));
       base = { q, game: gameFilter, list, total: list.length, truncated: false };
     }
+    // Só resposta de verdade vira busca medida: a da borda (options.list) ou
+    // a do catálogo inteiro. A base de memória já foi medida, e o filtro sobre
+    // o catálogo ainda vazio daria "nenhuma carta" sem ninguém ter respondido.
+    if ((options && options.list) || catalogPronto) registraBusca(q, gameFilter, base.total);
     ultimaBase = base;
     const matched = base.list;
     pintaAviso(base);

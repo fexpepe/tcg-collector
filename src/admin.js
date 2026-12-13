@@ -569,8 +569,66 @@
     return `<div class="adm-mapa"><svg viewBox="0 0 ${Number(geo.w)} ${Number(geo.h)}" role="img" aria-label="${esc(o.aria)}">${formas}${pontos}</svg>${escala}</div>`;
   }
 
+  // ── Kit para parceiros: o que vai pro papel (2026-12-13) ─────────────────
+  // Três escolhas do kit que eram feitas no meio do HTML e saíam erradas no
+  // PDF sem nenhum aviso. Puras pra serem testadas (tests/admin-kit.test.mjs).
+  //
+  // Termos de busca. O cartão "O que mais se busca" lia só o search_hit, e a
+  // paleta (o único lugar que mandava busca até aqui) só conhece nome de
+  // Pokémon, set e ilustrador: "luffy", com 588 cartas de One Piece, caía em
+  // search_empty — e o cartão do kit saía "Sem dados no período". Pro
+  // parceiro, as duas listas são o MESMO dado: o que as pessoas digitam. Um
+  // termo por linha (somando jogos e as duas listas) e só termo de `min`
+  // pessoas ou mais, a regra do CSV da loja: o que sai daqui não pode deixar
+  // adivinhar o que uma pessoa procurou. `pessoas` fica com o MAIOR recorte
+  // (somar contaria duas vezes quem fez as duas buscas), então o corte erra
+  // pro lado de esconder.
+  function buscasDoKit(dm, min, max) {
+    const por = new Map();
+    [].concat((dm && dm.buscas_top) || [], (dm && dm.buscas) || []).forEach((x) => {
+      const q = String((x && x.q) || "").trim().toLowerCase();
+      if (!q) return;
+      const a = por.get(q) || { q, n: 0, pessoas: 0 };
+      a.n += Number(x.n) || 0;
+      a.pessoas = Math.max(a.pessoas, Number(x.pessoas) || 0);
+      por.set(q, a);
+    });
+    return Array.from(por.values())
+      .filter((x) => x.pessoas >= min)
+      .sort((a, b) => b.n - a.n || b.pessoas - a.pessoas || a.q.localeCompare(b.q))
+      .slice(0, max);
+  }
+  // Logos da capa. Os 51 jogos em até 3 fileiras davam logos de 21 × 11 px —
+  // no papel, borrões de 5 mm. Vão `max` logos num tamanho que se lê: os
+  // jogos com mais público no período primeiro (é o que a loja quer ver),
+  // completando na ordem do mapa, e cada ARQUIVO uma vez só (Naruto e Naruto
+  // Trading Cards usam o mesmo logo). `resto` = jogos que ficaram de fora,
+  // pro "+N jogos" no fim da grade.
+  function logosDoKit(mapa, ordem, max, total) {
+    const vistos = new Set(), lista = [];
+    (ordem || []).concat(Object.keys(mapa || {})).forEach((g) => {
+      const arq = mapa && Object.prototype.hasOwnProperty.call(mapa, g) ? mapa[g] : "";
+      if (!arq || vistos.has(arq) || lista.length >= max) return;
+      vistos.add(arq);
+      lista.push(g);
+    });
+    return { lista, resto: Math.max(0, (total || 0) - lista.length) };
+  }
+  // Quanto do período veio de anúncio pago: visitas cuja 1ª página chegou
+  // por link de anúncio (admin_pago, 20261208a). Desde 08/12 a campanha do
+  // Meta põe centenas de visitas por dia, e o kit somava tudo na audiência
+  // e no crescimento sem dizer. Sem a RPC ou sem visita paga, null: o kit
+  // não fala de anúncio que não houve.
+  function fatiaPaga(pg) {
+    const canais = pg && Array.isArray(pg.canais) ? pg.canais : [];
+    const soma = (lista) => lista.reduce((n, x) => n + (Number(x && x.a) || 0), 0);
+    const total = soma(canais), pagas = soma(canais.filter((x) => x && x.k === "pago"));
+    return pagas > 0 && total > 0 ? { pagas, total } : null;
+  }
+
   window.TCGAdminCharts = { squarify, treemap, segmentos, partes, nomePais, faixasMapa, mapaMundo, dailyBars, lines, columns, hbars, funnel, esc, fmt, pct, pageSlice, toCsv, monthly, niceMax, compacto, area,
-    variacao, mediaMovel, movimentos, diaCurto, sparkline, serieTempo, mapaCalor, matriz, barrasEmpilhadas, marcosSvg };
+    variacao, mediaMovel, movimentos, diaCurto, sparkline, serieTempo, mapaCalor, matriz, barrasEmpilhadas, marcosSvg,
+    buscasDoKit, logosDoKit, fatiaPaga };
 
   // ── Página ────────────────────────────────────────────────────────────────
   const shared = window.TCGShared;
@@ -712,7 +770,7 @@
     geral: ["dash", "pulso", "notas", "geo", "jogos"], audiencia: ["dash", "pulso", "geo"], conteudo: ["dash"], produto: ["dash"], qualidade: ["dash", "erros"],
     jogos: ["jogos"],
     blog: ["blog"],
-    crescimento: ["growth", "notas"], parceiros: ["dash", "retention", "stores", "demand", "growth", "engagement", "users", "anuncios", "pulso", "geo", "jogos"],
+    crescimento: ["growth", "notas"], parceiros: ["dash", "retention", "stores", "demand", "growth", "engagement", "users", "anuncios", "pulso", "geo", "jogos", "pago"],
     canais: ["retention", "growth", "pago"], retencao: ["retention"], funil: ["funnel", "retention", "engagement"],
     lojas: ["stores"], demanda: ["demand"], anuncios: ["anuncios"],
     usuarios: ["users"], colecoes: ["users"], segmentos: ["users"], campanhas: ["campaigns", "anunciosutm"],
@@ -745,7 +803,9 @@
   // v5: os jogos (20261111g) são enfeite no Resumo e no kit (sem eles, o
   // recorte antigo e a tabela sem a coluna de cadastros); em Jogos, são a aba.
   const OPCIONAIS = {
-    parceiros: ["users", "anuncios", "pulso", "geo", "jogos"], qualidade: ["erros"],
+    // O pago (20261208a) também: sem ele, o kit sai sem a linha do anúncio e
+    // com o "Como chegam" antigo.
+    parceiros: ["users", "anuncios", "pulso", "geo", "jogos", "pago"], qualidade: ["erros"],
     geral: ["pulso", "notas", "geo", "jogos"], audiencia: ["pulso", "geo"], crescimento: ["notas"], campanhas: ["anunciosutm"],
     medicao: ["descartes", "geo"],
     // Pago × orgânico (20261208a): sem ela, a seção mostra o aviso e a aba
@@ -1302,6 +1362,8 @@
   // Contato público: o mesmo da página Sobre e do data/ads.json (`contato`).
   const KIT_CONTATO = { email: "hi@sleevu.app", instagram: "@sleevu.app", site: "sleevu.app" };
   const KIT_PAGINAS = 4;
+  // Casas da grade de logos da capa: 2 fileiras de 7 (ver logosDoKit).
+  const KIT_LOGOS_CAPA = 14;
   // Largura do A4 em px CSS (210 mm a 96 dpi): a prévia é desenhada nela e
   // encolhe com zoom quando a tela é mais estreita (ajustaKit).
   const KIT_LARGURA = 794;
@@ -1336,11 +1398,13 @@
   // Barras do kit: rótulo e valor em cima, a barra embaixo em largura cheia —
   // cabe nos cartões estreitos do A4 (a .adm-hbars do painel reserva 170 px só
   // pro rótulo). `v` dá o tamanho da barra; `valor` é o texto da direita.
-  function kitBarras(items) {
+  // `min` (opcional) deixa o encaixaKit cortar a lista do fim até esse
+  // tamanho quando a página passa da folha (as barras vêm do maior pro menor).
+  function kitBarras(items, min) {
     const lista = (items || []).filter((it) => it && it.v > 0);
     if (!lista.length) return `<p class="adm-kit-vazio">Sem dados no período.</p>`;
     const teto = Math.max(...lista.map((it) => it.v));
-    return `<ul class="adm-kit-barras">${lista.map((it) => `<li><span class="adm-kit-barra-rot">${esc(it.label)}${it.sub ? ` <small>${esc(it.sub)}</small>` : ""}</span><b>${esc(it.valor)}</b><span class="adm-kit-trilho"><span style="width:${Math.max(1.5, (100 * it.v) / teto).toFixed(1)}%;background:${esc(it.cor || KIT_CORES.escuro)}"></span></span></li>`).join("")}</ul>`;
+    return `<ul class="adm-kit-barras"${min ? ` data-kit-min="${Number(min)}"` : ""}>${lista.map((it) => `<li><span class="adm-kit-barra-rot">${esc(it.label)}${it.sub ? ` <small>${esc(it.sub)}</small>` : ""}</span><b>${esc(it.valor)}</b><span class="adm-kit-trilho"><span style="width:${Math.max(1.5, (100 * it.v) / teto).toFixed(1)}%;background:${esc(it.cor || KIT_CORES.escuro)}"></span></span></li>`).join("")}</ul>`;
   }
   // Divisão em 100% (aparelho, idioma): uma barra fatiada e a legenda.
   function kitFatias(items) {
@@ -1361,7 +1425,9 @@
   // anterior (admin_pulso), o país (admin_geo) e o movimento por jogo
   // (admin_jogos). Os três são opcionais: sem a migração de cada um, o kit
   // sai como antes naquele pedaço.
-  function tabParceiros(dash, ret, st, dm, gr, eg, us, vt, pu, geo, jg) {
+  // v6 (2026-12-13): + o anúncio pago (admin_pago, `pg`, opcional) e o
+  // encaixe na folha (encaixaKit). Ver buscasDoKit, logosDoKit e fatiaPaga.
+  function tabParceiros(dash, ret, st, dm, gr, eg, us, vt, pu, geo, jg, pg) {
     const o = dash.overview || {}, tx = ret.taxas || {}, stk = ret.stickiness || {};
     const PA = (pu && pu.atual) || null, PB = (pu && pu.anterior) || {};
     const JA = (jg && jg.atual) || null, JB = (jg && jg.anterior) || {};
@@ -1400,17 +1466,34 @@
     const cresc = g0 && g1 && g0.mau ? (g1.mau - g0.mau) / g0.mau : null;
     // 112 px (era 150): com os logos em 3 fileiras e os 8 números, é o que
     // sobra na capa sem o gráfico ir pra baixo do rodapé.
+    // Com a linha do anúncio pago (fatiaPaga, logo abaixo), o gráfico cede a
+    // altura dela: a capa não tem lista pra cortar, e com 112 ela passava 25
+    // px da folha (medido em 13/12).
+    const fp = fatiaPaga(pg);
     const grafico = janela.length >= 14
-      ? kitCard("Crescimento da audiência", area(janela.map((d) => ({ day: d.day, v: d.mau })), { h: 112, aria: "Visitantes únicos em janela móvel de 30 dias" })
+      ? kitCard("Crescimento da audiência", area(janela.map((d) => ({ day: d.day, v: d.mau })), { h: fp ? 88 : 112, aria: "Visitantes únicos em janela móvel de 30 dias" })
         + `<p class="adm-kit-nota">Visitantes únicos nos 30 dias até cada dia: de ${esc(fmt(g0.mau))} para ${esc(fmt(g1.mau))} em ${esc(String(janela.length))} dias${cresc == null ? "" : ` (${esc(sinal(cresc))})`}.</p>`)
       : "";
-    // A página é A4 de altura FIXA e o que passa some (overflow hidden). Com
-    // 7 colunas, os 30 jogos de 2026-11-11 davam 5 fileiras de logo, e o
-    // gráfico de crescimento ia parar embaixo do rodapé — sem erro nenhum na
-    // tela. Agora são no máximo 3 fileiras: jogo novo estreita a coluna em vez
-    // de empurrar a página.
-    const colunasLogo = Math.max(7, Math.ceil(Object.keys(KIT_LOGO).length / 3));
-    const logos = Object.keys(KIT_LOGO).map((g) => `<li><img src="assets/games/${esc(KIT_LOGO[g])}" alt="${esc(gameName(g))}" loading="eager" decoding="async"></li>`).join("");
+    // A página é A4 de altura FIXA e o que passa some (overflow hidden). Em
+    // 2026-11-11 eram 5 fileiras de logo empurrando o gráfico pra baixo do
+    // rodapé; a saída foi estreitar a coluna (até 3 fileiras), e com 51 jogos
+    // cada logo ficou com 21 × 11 px. Agora são DUAS fileiras de 7, fixas:
+    // 13 logos que se leem (os jogos com mais público primeiro) e o "+N
+    // jogos" na última casa. Jogo novo não mexe mais na altura da capa.
+    const ordemPublico = (jogosJg || ((dash.games && dash.games.views) || []).filter((x) => x.visitors > 0)).map((x) => x.game);
+    const lg = logosDoKit(KIT_LOGO, ordemPublico, nJogos > KIT_LOGOS_CAPA ? KIT_LOGOS_CAPA - 1 : KIT_LOGOS_CAPA, nJogos);
+    const logos = lg.lista.map((g) => `<li><img src="assets/games/${esc(KIT_LOGO[g])}" alt="${esc(gameName(g))}" loading="eager" decoding="async"></li>`).join("")
+      + (lg.resto ? `<li class="adm-kit-logos-mais"><strong>+${esc(fmt(lg.resto))}</strong><span>jogos</span></li>` : "");
+    // Anúncio pago: a capa diz quanto do período veio dele. Desde 08/12 a
+    // campanha do Meta põe centenas de visitas por dia, e audiência,
+    // crescimento e engajamento somavam esse público calados. `desde` é o 1º
+    // dia com o utm_medium gravado: antes dele o anúncio não se separa, e a
+    // fração é um piso.
+    const desdePago = pg && /^\d{4}-\d{2}-\d{2}$/.test(pg.desde || "") && pg.desde > ini.toISOString().slice(0, 10)
+      ? new Date(`${pg.desde}T12:00:00`).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) : "";
+    const notaPago = fp
+      ? `<p class="adm-kit-nota adm-kit-nota-pago"><strong>${esc(pctK(fp.pagas, fp.total))} das visitas do período vieram de anúncio pago</strong>${desdePago ? ` (medido desde ${esc(desdePago)})` : ""}. Os números deste kit incluem esse público.</p>`
+      : "";
     const p1 = `<section class="adm-kit-page">
       <header class="adm-kit-hero">
         <div class="adm-kit-hero-topo"><span class="adm-kit-marca">${marca(1)}</span><span class="adm-kit-selo">Kit para parceiros</span></div>
@@ -1426,7 +1509,7 @@
       </header>
       <div class="adm-kit-corpo">
         <p class="adm-kit-pitch">Catálogo por variante e condição, scanner pela câmera, valor da coleção no tempo, decks, fichários, wishlist com alerta de preço e vendas com link público — sem plano pago e sem limite de cartas.</p>
-        <ul class="adm-kit-logos" style="--kit-cols:${colunasLogo}">${logos}</ul>
+        <ul class="adm-kit-logos">${logos}</ul>
         <h2 class="adm-kit-h2">Destaques do período</h2>
         <div class="adm-kit-nums">
           ${kitNum(fmt(o.mau), "Visitantes únicos", "nos últimos 30 dias", cresc30)}
@@ -1442,6 +1525,7 @@
             : kitNum(compacto(lastDef(serie, "valor_catalogado"), true), "Valor em coleções", "a preço de mercado")}
           ${kitNum(fmt(st.total), "Cliques para lojas", st.valor ? `${compacto(st.valor, true)} em cartas` : "")}
         </div>
+        ${notaPago}
         ${grafico}
       </div>
       ${rodape(1)}
@@ -1459,7 +1543,13 @@
     const corLang = { pt: KIT_CORES.vermelho, en: KIT_CORES.escuro, es: KIT_CORES.cinza };
     const langTot = langs.reduce((n, x) => n + (x.visitors || 0), 0);
     const pt = (langs.find((x) => x.k === "pt") || {}).visitors || 0;
-    const canais = ((ret.grupos || {}).canal || []);
+    // Como chegam: com a admin_pago, as VISITAS do período pela origem da 1ª
+    // página, com o anúncio pago em barra própria (vermelha). Sem ela, o
+    // recorte antigo (visitante novo pelo 1º acesso), em que o anúncio cai
+    // dentro de "Campanha (utm)".
+    const canaisPago = pg && Array.isArray(pg.canais)
+      ? pg.canais.filter((x) => x && x.a > 0).map((x) => ({ k: x.k, n: x.a })).sort((a, b) => b.n - a.n) : [];
+    const canais = canaisPago.length ? canaisPago : ((ret.grupos || {}).canal || []);
     const totCanais = canais.reduce((n, x) => n + x.n, 0);
     const jogos = ((dash.games && dash.games.views) || []).filter((x) => x.game && x.game !== "hub" && x.game !== "?");
     const totJogos = jogos.reduce((n, x) => n + (x.visitors || 0), 0);
@@ -1471,9 +1561,9 @@
     };
     const perfis = r && r.contas ? (us.perfis || []).filter((x) => PERFIL_KIT[x.k] && x.n > 0).sort((a, b) => b.n - a.n) : [];
     const cardPerfil = perfis.length
-      ? kitCard("Perfil de quem tem conta", kitBarras(perfis.map((x) => ({ label: PERFIL_KIT[x.k][0], sub: PERFIL_KIT[x.k][1], v: x.n, valor: pctK(x.n, r.contas), cor: KIT_CORES.vermelho })))
+      ? kitCard("Perfil de quem tem conta", kitBarras(perfis.map((x) => ({ label: PERFIL_KIT[x.k][0], sub: PERFIL_KIT[x.k][1], v: x.n, valor: pctK(x.n, r.contas), cor: KIT_CORES.vermelho })), 4)
         + `<p class="adm-kit-nota">% das ${esc(fmt(r.contas))} contas com coleção; uma conta pode ter vários perfis.${r.valor_mediano ? ` Coleção mediana: ${esc(brl(r.valor_mediano))} e ${esc(fmt(r.copias_mediana))} cartas.` : ""}</p>`)
-      : kitCard("Onde estão as coleções", kitBarras(((dash.games && dash.games.collection) || []).slice(0, 8).map((x) => ({ label: gameName(x.game), v: x.users, valor: `${fmt(x.users)} contas`, cor: gameColor(x.game) }))));
+      : kitCard("Onde estão as coleções", kitBarras(((dash.games && dash.games.collection) || []).slice(0, 8).map((x) => ({ label: gameName(x.game), v: x.users, valor: `${fmt(x.users)} contas`, cor: gameColor(x.game) })), 4));
     // País (v4): toma o lugar do idioma na grade — o idioma segue na frase de
     // abertura da página, e pra loja o que pesa é onde a pessoa está.
     const corPais = [KIT_CORES.vermelho, KIT_CORES.escuro, KIT_CORES.cinza];
@@ -1484,12 +1574,14 @@
     // Jogos (v5): a fatia de cada jogo nos visitantes do período, e as
     // cartas que entraram nas coleções dele.
     const cardJogos = jogosJg && jogosJg.length
-      ? kitCard("Jogos mais acessados", kitBarras(jogosJg.slice(0, 8).map((x) => ({ label: gameName(x.game), sub: x.cartas ? `${fmt(x.cartas)} cartas cadastradas` : "", v: x.visitantes, valor: pctK(x.visitantes, JA.visitantes), cor: gameColor(x.game) })))
+      ? kitCard("Jogos mais acessados", kitBarras(jogosJg.slice(0, 8).map((x) => ({ label: gameName(x.game), sub: x.cartas ? `${fmt(x.cartas)} cartas cadastradas` : "", v: x.visitantes, valor: pctK(x.visitantes, JA.visitantes), cor: gameColor(x.game) })), 4)
         + `<p class="adm-kit-nota">Fatia dos ${esc(fmt(JA.visitantes))} visitantes do período que abriram páginas de cada jogo (quem visita dois jogos conta nos dois), e as cartas que entraram nas coleções dele.</p>`)
-      : kitCard("Jogos mais acessados", kitBarras(jogos.slice(0, 8).map((x) => ({ label: gameName(x.game), v: x.visitors, valor: pctK(x.visitors, totJogos), cor: gameColor(x.game) })))
+      : kitCard("Jogos mais acessados", kitBarras(jogos.slice(0, 8).map((x) => ({ label: gameName(x.game), v: x.visitors, valor: pctK(x.visitors, totJogos), cor: gameColor(x.game) })), 4)
         + `<p class="adm-kit-nota">Fatia de cada jogo nos visitantes de páginas de jogo (quem visita dois jogos conta nos dois).</p>`);
+    // O aparelho vem por PÁGINA vista (a admin_dashboard conta pageviews por
+    // `d`), não por visita: a frase diz páginas.
     const ledeP2 = devTot && langTot
-      ? `${pctK(dev.m || 0, devTot)} das visitas vêm do celular e ${pctK(pt, langTot)} do público navega em português.`
+      ? `${pctK(dev.m || 0, devTot)} das páginas são vistas no celular e ${pctK(pt, langTot)} do público navega em português.`
       : "Quem visita, de onde chega e o que coleciona.";
     const p2 = `<section class="adm-kit-page">
       ${topo(2)}
@@ -1498,7 +1590,7 @@
         <div class="adm-kit-grade3">
           ${kitCard("Aparelho", devTot ? `<p class="adm-kit-destaque"><strong>${esc(pctK(dev.m || 0, devTot))}</strong> no celular</p>${kitFatias([{ label: "Celular e tablet", v: dev.m || 0, cor: KIT_CORES.vermelho }, { label: "Computador", v: dev.d || 0, cor: KIT_CORES.escuro }])}` : `<p class="adm-kit-vazio">Sem dados no período.</p>`)}
           ${paises.length ? cardPaises : kitCard("Idioma do navegador", langTot ? `<p class="adm-kit-destaque"><strong>${esc(pctK(pt, langTot))}</strong> em português</p>${kitFatias(langTop.map((x) => ({ label: LANG_KIT[x.k], v: x.visitors || 0, cor: corLang[x.k] })).concat(langOutros ? [{ label: "Outros", v: langOutros, cor: KIT_CORES.claro }] : []))}` : `<p class="adm-kit-vazio">Sem dados no período.</p>`)}
-          ${kitCard("Como chegam", kitBarras(canais.slice(0, 5).map((x) => ({ label: CANAL[x.k] || x.k, v: x.n, valor: pctK(x.n, totCanais), cor: KIT_CORES.escuro }))))}
+          ${kitCard("Como chegam", kitBarras(canais.slice(0, 5).map((x) => ({ label: CANAL[x.k] || x.k, v: x.n, valor: pctK(x.n, totCanais), cor: x.k === "pago" ? KIT_CORES.vermelho : KIT_CORES.escuro }))))}
         </div>
         <div class="adm-kit-grade2">
           ${cardJogos}
@@ -1525,12 +1617,24 @@
     // ── Página 3: intenção de compra ────────────────────────────────────────
     const lojas = st.lojas || [];
     const cartas = (dm.top || []).slice(0, 10);
+    // O nome numa linha só (o set corta com reticências): com nome de set
+    // comprido a linha dobrava e a tabela passava da folha.
     const linhaCarta = (x, i) => {
       const nome = nameOf(x.game, x.card_id);
       const [titulo, ...resto] = nome ? nome.split(" · ") : [];
-      return `<tr><td class="num adm-kit-pos">${i + 1}</td><td>${gameChip(x.game)}</td><td>${nome ? `<strong>${esc(titulo)}</strong>${resto.length ? ` <small>${esc(resto.join(" · "))}</small>` : ""}` : `<span class="adm-mono">${esc(x.card_id)}</span>`}</td><td class="num">${esc(fmt(x.views))}</td><td class="num">${esc(fmt(x.cliques))}</td><td class="num">${esc(fmt(x.desejos))}</td></tr>`;
+      return `<tr><td class="num adm-kit-pos">${i + 1}</td><td>${gameChip(x.game)}</td><td>${nome ? `<span class="adm-kit-1l" title="${esc(nome)}"><strong>${esc(titulo)}</strong>${resto.length ? ` <small>${esc(resto.join(" · "))}</small>` : ""}</span>` : `<span class="adm-mono">${esc(x.card_id)}</span>`}</td><td class="num">${esc(fmt(x.views))}</td><td class="num">${esc(fmt(x.cliques))}</td><td class="num">${esc(fmt(x.desejos))}</td></tr>`;
     };
-    const buscas = (dm.buscas_top || []).slice(0, 14);
+    const buscas = buscasDoKit(dm, MIN_PESSOAS_CSV, 14);
+    // Sem termo que passe no corte de pessoas (tráfego baixo, ou o período
+    // antes de o Explorar medir a busca), o cartão mostra outra intenção de
+    // compra em vez de um "Sem dados" no papel: as cartas desejadas por jogo.
+    const desejosJogo = (dm.jogos || []).filter((x) => x.desejos > 0).sort((a, b) => b.desejos - a.desejos);
+    const cardBuscas = buscas.length
+      ? kitCard("O que mais se busca", `<ul class="adm-kit-buscas" data-kit-min="6">${buscas.map((x) => `<li>${esc(x.q)}<b>${esc(fmt(x.n))}</b></li>`).join("")}</ul><p class="adm-kit-nota">Termos digitados na busca do site, com o número de vezes no período. Só entram termos de ${MIN_PESSOAS_CSV} pessoas ou mais.</p>`)
+      : desejosJogo.length
+        ? kitCard("Desejadas por jogo", kitBarras(desejosJogo.slice(0, 7).map((x) => ({ label: gameName(x.game), v: x.desejos, valor: fmt(x.desejos), cor: gameColor(x.game) })), 4)
+          + `<p class="adm-kit-nota">Cartas marcadas na wishlist das contas, por jogo: demanda que ainda não virou compra.</p>`)
+        : kitCard("O que mais se busca", `<p class="adm-kit-vazio">Sem dados no período.</p>`);
     const p3 = `<section class="adm-kit-page">
       ${topo(3)}
       ${cab("03", "Intenção de compra", "Cada carta do Sleevu traz os links das lojas: o clique abre a busca daquela carta na loja. É tráfego de quem já sabe o que quer.")}
@@ -1542,11 +1646,11 @@
           ${kitNum(compacto(st.valor, true), "Valor das cartas", st.com_valor ? `nos cliques · média de ${brl(st.valor / st.com_valor)}` : "somado nos cliques")}
         </div>
         <div class="adm-kit-grade2">
-          ${kitCard("Cliques por loja", kitBarras(lojas.slice(0, 7).map((x) => ({ label: STORE[x.s] || x.s, sub: `${fmt(x.pessoas)} pessoas`, v: x.cliques, valor: fmt(x.cliques), cor: STORES_BR.indexOf(x.s) >= 0 ? KIT_CORES.vermelho : KIT_CORES.cinza })))
+          ${kitCard("Cliques por loja", kitBarras(lojas.slice(0, 7).map((x) => ({ label: STORE[x.s] || x.s, sub: `${fmt(x.pessoas)} pessoas`, v: x.cliques, valor: fmt(x.cliques), cor: STORES_BR.indexOf(x.s) >= 0 ? KIT_CORES.vermelho : KIT_CORES.cinza })), 4)
             + (lojas.length ? `<ul class="adm-kit-leg adm-kit-leg-linha"><li><span class="adm-kit-sw" style="background:${KIT_CORES.vermelho}"></span>Lojas brasileiras</li><li><span class="adm-kit-sw" style="background:${KIT_CORES.cinza}"></span>Internacionais</li></ul>` : ""))}
-          ${kitCard("O que mais se busca", buscas.length ? `<ul class="adm-kit-buscas">${buscas.map((x) => `<li>${esc(x.q)}<b>${esc(fmt(x.n))}</b></li>`).join("")}</ul><p class="adm-kit-nota">Buscas que acharam carta, com o número de vezes no período.</p>` : `<p class="adm-kit-vazio">Sem dados no período.</p>`)}
+          ${cardBuscas}
         </div>
-        ${kitCard("Cartas mais procuradas", cartas.length ? `<table class="adm-kit-tab"><thead><tr><th class="num">#</th><th>Jogo</th><th>Carta</th><th class="num">Visitas</th><th class="num">Cliques em loja</th><th class="num">Na wishlist</th></tr></thead><tbody>${cartas.map(linhaCarta).join("")}</tbody></table>
+        ${kitCard("Cartas mais procuradas", cartas.length ? `<table class="adm-kit-tab"><thead><tr><th class="num">#</th><th>Jogo</th><th>Carta</th><th class="num">Visitas</th><th class="num">Cliques em loja</th><th class="num">Na wishlist</th></tr></thead><tbody data-kit-min="5">${cartas.map(linhaCarta).join("")}</tbody></table>
           <p class="adm-kit-nota">Ordem pelo índice de demanda: visitas + 5 × cliques em loja + 10 × contas com a carta na wishlist.</p>` : `<p class="adm-kit-vazio">Sem dados no período.</p>`)}
       </div>
       ${rodape(3)}
@@ -1581,7 +1685,7 @@
           ${oferta("Portal privado da loja", "Um link só-leitura com o que o Sleevu mandou pra sua loja: cliques, pessoas, valor das cartas, jogos e as cartas mais procuradas. Atualiza sozinho e pode ser revogado.", "")}
           ${oferta("Relatórios de demanda", "Quais cartas, sets e buscas estão em alta em cada jogo, cruzando visitas, cliques em loja e wishlists — em planilha, sob medida.", "")}
         </div>
-        ${porJogo ? kitCard("Audiência por jogo, pra segmentar", `<table class="adm-kit-tab"><thead><tr><th>Jogo</th><th class="num">Visitantes</th><th class="num">Páginas vistas</th>${comCartas ? `<th class="num">Cartas cadastradas</th>` : ""}<th class="num">Cliques em loja</th><th class="num">Na wishlist</th></tr></thead><tbody>${porJogo}</tbody></table>`) : ""}
+        ${porJogo ? kitCard("Audiência por jogo, pra segmentar", `<table class="adm-kit-tab"><thead><tr><th>Jogo</th><th class="num">Visitantes</th><th class="num">Páginas vistas</th>${comCartas ? `<th class="num">Cartas cadastradas</th>` : ""}<th class="num">Cliques em loja</th><th class="num">Na wishlist</th></tr></thead><tbody data-kit-min="3">${porJogo}</tbody></table>`) : ""}
         <h2 class="adm-kit-h2">Como medimos</h2>
         <ul class="adm-kit-metodo">
           <li><strong>Medição própria, anônima e agregada.</strong> Os números vêm do próprio Sleevu, não de ferramenta de terceiros, e nenhum deles identifica uma pessoa.</li>
@@ -1591,7 +1695,7 @@
           ${JA ? `<li><strong>Carta cadastrada</strong> é carta nova numa coleção (a 2ª cópia não conta), no jogo da página em que a pessoa estava.</li>` : ""}
           ${paises.length ? `<li><strong>País</strong> vem da rede na hora da visita (Cloudflare): só a sigla é gravada, nunca o endereço IP.</li>` : ""}
           <li><strong>Retenção:</strong> D7 = voltou entre o 7º e o 13º dia depois da 1ª visita; D30 = entre o 30º e o 59º.</li>
-          <li><strong>Valor em R$:</strong> o preço de mercado da carta (TCGplayer e Cardmarket) convertido pelo câmbio do dia, ou o preço que a pessoa anotou.</li>
+          <li><strong>Valor em R$:</strong> o preço de mercado da carta (TCGplayer, Cardmarket e, no vintage, vendas reais) pelo câmbio do dia, ou o preço que a pessoa anotou.</li>
         </ul>
       </div>
       <div class="adm-kit-contato">
@@ -1604,6 +1708,7 @@
     return `<div class="adm-kit-barra">
         <div><strong>Kit para parceiros</strong><span>Prévia do PDF: A4, ${KIT_PAGINAS} páginas, com os números do período escolhido acima.</span></div>
         <button type="button" class="chip adm-primary" data-print>${ICON.print}<span>Imprimir / salvar PDF</span></button>
+        <p class="adm-kit-aviso" data-kit-aviso role="status" hidden></p>
       </div>
       <div class="adm-kit-prev"><article class="adm-kit" aria-label="Kit para parceiros">${p1}${p2}${p3}${p4}</article></div>`;
   }
@@ -1616,6 +1721,59 @@
     const larg = kit.parentElement ? kit.parentElement.clientWidth : KIT_LARGURA;
     const z = Math.min(1, larg / KIT_LARGURA);
     kit.style.zoom = z < 1 ? String(Math.floor(z * 1000) / 1000) : "";
+    encaixaKit();
+    // A fonte do site chegando depois muda a altura das linhas: mede de novo.
+    if (document.fonts && document.fonts.status === "loading") document.fonts.ready.then(encaixaKit);
+  }
+  // Encaixe na folha (2026-12-13). A página do kit é A4 de altura FIXA com
+  // overflow hidden, e o que passava sumia calado: com os dados de 13/12 as
+  // páginas 2, 3 e 4 passavam de 11 a 47 px — a nota da tabela por cima do
+  // rodapé, a metodologia cortada no meio da frase pela faixa de contato.
+  // Aqui, depois de desenhar, cada página que passa da folha perde o ÚLTIMO
+  // item das listas marcadas com data-kit-min (barras, linhas de tabela,
+  // termos de busca — todas em ordem decrescente, então sai o menor), uma
+  // linha por vez e nunca abaixo do mínimo. Lista que quebra em linhas (os
+  // termos de busca) só baixa de altura quando a última linha esvazia: tenta
+  // até 3 itens antes de desistir. Corte que não diminui a página (a lista do
+  // lado é que dita a altura da fileira) volta inteiro e congela aquela
+  // lista. Se ainda assim passar, a barra da prévia diz qual página e
+  // quanto — o PDF nunca mais sai cortado sem ninguém ver.
+  function encaixaKit() {
+    const kit = root.querySelector(".adm-kit");
+    if (!kit) return;
+    // Mede no tamanho do papel. Com o zoom da prévia no celular (0,44 em 390
+    // px) o arredondamento do texto muda: dava "passa 1 px" falso na capa e
+    // uma linha a menos nas tabelas (medido em 13/12). Tirar e devolver o zoom
+    // no mesmo trecho síncrono não pinta nada no meio.
+    const zoom = kit.style.zoom;
+    kit.style.zoom = "";
+    const estouradas = [];
+    kit.querySelectorAll(".adm-kit-page").forEach((pagina, i) => {
+      const corpo = pagina.querySelector(".adm-kit-corpo");
+      if (!corpo) return;
+      const passa = () => corpo.scrollHeight - corpo.clientHeight;
+      const listas = Array.from(pagina.querySelectorAll("[data-kit-min]"));
+      const folga = (l) => l.children.length - Number(l.dataset.kitMin);
+      for (let volta = 0; passa() > 0 && volta < 80; volta++) {
+        const lista = listas.filter((l) => folga(l) > 0).sort((a, b) => folga(b) - folga(a))[0];
+        if (!lista) break;
+        const antes = passa(), tirados = [];
+        while (tirados.length < 3 && folga(lista) > 0 && passa() >= antes) tirados.unshift(lista.removeChild(lista.lastElementChild));
+        if (passa() >= antes) {
+          tirados.forEach((item) => lista.appendChild(item));
+          lista.dataset.kitMin = String(lista.children.length);
+        }
+      }
+      const px = Math.ceil(passa());
+      if (px > 0) estouradas.push(`${i + 1} (${px} px)`);
+    });
+    kit.style.zoom = zoom;
+    const aviso = root.querySelector("[data-kit-aviso]");
+    if (!aviso) return;
+    aviso.hidden = !estouradas.length;
+    aviso.textContent = estouradas.length
+      ? `${estouradas.length === 1 ? "A página" : "As páginas"} ${estouradas.join(", ")} ${estouradas.length === 1 ? "passa" : "passam"} da folha A4 mesmo depois de cortar as listas: o PDF corta o fim. Mude o período ou encurte o texto antes de mandar.`
+      : "";
   }
   // @page do kit: A4 sem margem (o kit tem as próprias) — e, sem margem, o
   // navegador também não carimba título, URL e data no papel. Vai num <style>
@@ -1640,6 +1798,7 @@
       Promise.all(imgs.map((i) => (i.complete ? null : (i.decode ? i.decode().catch(() => null) : null)))),
       new Promise((res) => setTimeout(res, 2500))
     ]);
+    encaixaKit();
     const antes = document.title;
     document.title = `Sleevu - Kit para parceiros - ${new Date().toISOString().slice(0, 10)}`;
     window.addEventListener("afterprint", () => { document.title = antes; }, { once: true });
@@ -3033,7 +3192,7 @@ if (v === "b") { /* versão nova */ }</pre>
     audiencia: (x) => tabAudiencia(x.dash, x.pulso, x.geo), conteudo: (x) => tabConteudo(x.dash),
     produto: (x) => tabProduto(x.dash), qualidade: (x) => tabQualidade(x.dash, x.erros),
     crescimento: (x) => tabCrescimento(x.growth, x.notas),
-    parceiros: (x) => tabParceiros(x.dash, x.retention, x.stores, x.demand, x.growth, x.engagement, x.users, x.anuncios, x.pulso, x.geo, x.jogos),
+    parceiros: (x) => tabParceiros(x.dash, x.retention, x.stores, x.demand, x.growth, x.engagement, x.users, x.anuncios, x.pulso, x.geo, x.jogos, x.pago),
     canais: (x) => tabCanais(x.retention, x.growth, x.pago), retencao: (x) => tabRetencao(x.retention),
     funil: (x) => tabFunil(x.funnel, x.retention, x.engagement), lojas: (x) => tabLojas(x.stores), demanda: (x) => tabDemanda(x.demand),
     anuncios: (x) => tabVitrine(x.anuncios),

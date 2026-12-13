@@ -7164,6 +7164,9 @@ a.setting-open {
    isso o botão virava texto branco em fundo branco. */
 .adm-kit-barra .chip.adm-primary[data-print] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .adm-kit-barra .chip span { color: inherit; font-size: 14px; }
+/* Página que passou da folha mesmo depois do encaixe (encaixaKit no
+   admin.js): o aviso ocupa a linha inteira da barra, fora do papel. */
+.adm-kit-aviso { flex-basis: 100%; margin: 0; font-size: 13px; font-weight: 600; color: var(--danger); }
 .adm-kit-prev { overflow-x: auto; padding: 2px 0 12px; }
 .adm-kit {
   --text: #101218; --muted: #4a5261; --subtle: #6b7383; --line: #e3e6eb;
@@ -7212,12 +7215,20 @@ a.setting-open {
 .adm-kit-h2 { display: flex; align-items: center; gap: 12px; margin-bottom: -6px; font-size: 12px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
 .adm-kit-h2::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 .adm-kit-pitch { font-size: 14px; line-height: 1.6; color: var(--muted); }
-/* Até 3 fileiras de logo: o admin.js põe --kit-cols = jogos ÷ 3 (mínimo 7).
-   A página é A4 fixa; com 7 colunas fixas, 30 jogos davam 5 fileiras e
-   empurravam o gráfico de crescimento pra baixo do rodapé (2026-11-11). */
-.adm-kit-logos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--kit-cols, 7), minmax(0, 1fr)); gap: 6px; }
-.adm-kit-logos li { height: 34px; padding: 4px 6px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line); background: #fff; }
+/* Duas fileiras de 7, sempre (2026-12-13): 13 logos e o "+N jogos" na última
+   casa (o admin.js escolhe quais, logosDoKit). Antes a coluna estreitava pra
+   caber todos os jogos em 3 fileiras, e com 51 cada logo saía com 21 × 11 px
+   — ilegível no papel. Altura fixa: jogo novo não mexe mais na capa. */
+.adm-kit-logos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.adm-kit-logos li { height: 46px; padding: 7px 10px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line); background: #fff; }
 .adm-kit-logos img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.adm-kit-logos .adm-kit-logos-mais { flex-direction: column; gap: 0; background: var(--kit-fundo); border-color: var(--kit-fundo); line-height: 1.1; }
+.adm-kit-logos-mais strong { font-size: 18px; font-weight: 750; letter-spacing: -0.02em; }
+.adm-kit-logos-mais span { font-size: 11px; color: var(--subtle); }
+/* A fração do anúncio pago, colada na grade de números da capa (o gap do
+   corpo é 18px; ela é a legenda deles, não um bloco novo). */
+.adm-kit-nota-pago { margin-top: -8px; color: var(--muted); }
+.adm-kit-nota-pago strong { color: var(--text); }
 .adm-kit-fatos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .adm-kit-fatos div { padding: 12px 0 12px 16px; border-left: 1px solid var(--line); }
 .adm-kit-fatos div:first-child { padding-left: 0; border-left: 0; }
@@ -7270,6 +7281,9 @@ a.setting-open {
 .adm-kit-tab .adm-kit-pos { width: 20px; color: var(--subtle); }
 .adm-kit-tab strong { font-weight: 700; }
 .adm-kit-tab small { margin-left: 4px; font-size: 11px; color: var(--subtle); }
+/* Nome da carta numa linha: o set corta com reticências em vez de dobrar a
+   linha (com set de nome comprido a tabela passava da folha). */
+.adm-kit-1l { display: block; max-width: 330px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .adm-kit-tab .adm-game { padding: 1px 8px; font-size: 11px; }
 /* Página 4: ofertas, metodologia e a faixa de contato fechando o documento. */
 .adm-kit-ofertas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
