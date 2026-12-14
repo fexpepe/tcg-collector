@@ -669,3 +669,36 @@ test("deploy: purga da borda os arquivos-índice do catálogo, os mesmos do SW",
   const indiceDoSw = (/const INDICE_DO_CATALOGO = (.+);/.exec(sw) || [])[1] || "";
   for (const nome of ["manifest", "indexes-", "cmdk-names", "game-pages"]) assert.ok(indiceDoSw.includes(nome), `o SW e a purga cobrem ${nome}`);
 });
+
+for (const falha of ["open", "match", "put"]) {
+  test("falha em Cache Storage." + falha + " mantém rede, imagem e preload", async () => {
+    const sw = carrega({ hashed: true, build: "abc12345" });
+    const erro = async () => { throw Error("armazenamento indisponível"); };
+    const caches = sw.sandbox.caches;
+    const open = caches.open.bind(caches);
+    caches.open = falha === "open" ? erro : async (nome) => {
+      const cache = await open(nome);
+      cache[falha] = erro;
+      return cache;
+    };
+    if (falha === "match") caches.match = erro;
+    let pedidos = 0;
+    sw.estado.fetch = async () => { pedidos++; return new Response("rede"); };
+    const nav = evento("/collection", { preload: Promise.resolve(html("preload")) });
+    assert.equal(await texto(await sw.nav(nav)), "preload");
+    await Promise.all(nav.pendentes);
+    assert.equal(pedidos, 0);
+    const ev = evento("/data/indexes-sets.generated.json", { pedido: { mode: "cors" } });
+    const fn = (nome) => vm.runInContext(nome, sw.sandbox);
+    const req = new Request(ORIGEM + "/src/app.12345678.js");
+    const respostas = await Promise.all([
+      fn("cacheFirst")(new URL("https://images.pokemontcg.io/base1/4.png"), ev),
+      fn("assetCacheFirst")(req, ev),
+      fn("staleWhileRevalidate")(ev),
+      fn("networkFirst")(req, new URL(req.url), ev)
+    ]);
+    for (const r of respostas) assert.equal(await r.text(), "rede");
+    await Promise.all(ev.pendentes);
+    assert.equal(pedidos, 4);
+  });
+}

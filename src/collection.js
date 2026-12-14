@@ -76,6 +76,16 @@
   async function loadCollectionIndexes(games) {
     const byGame = {};
     await Promise.all((games || []).map(async (g) => {
+      if (window.SLEEVU?.manifest) {
+        const resumo = await shared.loadGameIndexSlice(g, "progresso");
+        const valido = (lista) => Array.isArray(lista) && lista.every((par) =>
+          Array.isArray(par) && typeof par[0] === "string" && Number.isInteger(par[1]) && par[1] >= 0);
+        if (valido(resumo?.sets) && valido(resumo.artists) && resumo.pokemonTotals) {
+          const grupo = ([name, total]) => ({ name, total });
+          byGame[g] = { sets: resumo.sets.map(grupo), artists: resumo.artists.map(grupo), pokemonTotals: resumo.pokemonTotals };
+          return;
+        }
+      }
       const [sets, artists, pokemonTotals] = await Promise.all([
         shared.loadGameIndexSlice(g, "sets"),
         shared.loadGameIndexSlice(g, "artists"),
@@ -85,14 +95,7 @@
         ? { sets: sets || [], artists: artists || [], pokemonTotals: pokemonTotals || {} }
         : null;
     }));
-    const merged = { sets: [], artists: [], pokemonTotals: {} };
-    Object.keys(byGame).forEach((g) => {
-      const idx = byGame[g]; if (!idx) return;
-      (idx.sets || []).forEach((s) => merged.sets.push(Object.assign({ game: g }, s)));
-      (idx.artists || []).forEach((a) => merged.artists.push(Object.assign({ game: g }, a)));
-      Object.assign(merged.pokemonTotals, idx.pokemonTotals);
-    });
-    window.TCG_INDEXES_MERGED = merged;
+    window.TCG_INDEXES_MERGED = mergeIndexes(byGame);
     return byGame;
   }
 
@@ -404,7 +407,7 @@
     // a cópia que tem em memória. Sem store (graded-ui não carregado), nada é
     // passado e o botão não aparece.
     graded: gradedStore ? {
-      add: (cardId, variant, company, grade) => gradedStore.add(cardId, variant, company, grade),
+      add: (cardId, variant, company, grade) => gradedStore.add(cardId, variant, company, grade, cardGameMap.get(cardId)),
       countOf: (cardId, variant) => gradedStore.countOf(cardId, variant),
       onChange: () => { renderCards(); renderDashboard(); }
     } : null,
@@ -482,7 +485,7 @@
     // redesenhado. Só a resposta da rede grava o ponto do dia e republica o
     // perfil: a cópia pode ter o preço de ontem.
     let primeira = true;      // botões e filtros ligam uma vez só
-    let confirmado = false;   // a rede já respondeu nesta abertura
+    let confirmado = false;   // só com a carga completa desta abertura
     let indicesPedidos = false;
     let abriuDaUrl = false;
     const recebe = (result, repetido) => {
@@ -510,7 +513,8 @@
         }
         primeira = false;
       }
-      if (!result.guardado) confirmado = true;
+      confirmado = !result.guardado && !result.parcial;
+      if (confirmado && result.viaApi) gradedStore?.confirmaJogos(result.cards);
       // Ponto do dia no histórico do Portfólio (mesmo motivo do Hub: quem vive
       // na Coleção não deixa mais buraco no gráfico). Sobre `cards` — a lista
       // INTEIRA, não o ownedCards() da tela: aquele já vem filtrado pelo chip
@@ -523,15 +527,8 @@
       // recordValueSnapshot (o furo que o `parcial` não vê: carta que veio
       // sem cotação).
       if (!result.parcial) {
-        shared.recordValueSnapshot(Object.fromEntries(shared.GAME_SLUGS.map((g) => {
-          const linhas = shared.collectionValueLines(cards, owned, prices, { gameFilter: g });
-          return [g, {
-            raw: linhas.total,
-            graded: shared.gradedTotalValue(gameOf, g),
-            priced: linhas.pricedCopies,
-            copies: linhas.totalCopies
-          }];
-        })));
+        const valores = window.TCGGuardada.valoresPorJogo(cards, owned, prices, gameOf);
+        shared.recordValueSnapshot(Object.fromEntries(valores.map(({ g, ...valor }) => [g, valor])));
       }
       if (result.viaApi) {
         // Cartas na tela JÁ; os denominadores de progresso (X/Y por set/artista)
@@ -553,7 +550,7 @@
         // Fallback (borda fora): o caminho de chunks já trouxe o índice inteiro.
         indexes = mergeIndexes(result.indexesByGame);
         render();
-        shared.publishProfile(cards, owned, prices);
+        if (confirmado) shared.publishProfile(cards, owned, prices);
       }
       // ?card=<id>: reabre o popup da carta. A Coleção ESTAMPAVA o param (todo
       // popup faz) e nunca o lia — então nem o próprio dono reabria a carta
@@ -563,6 +560,9 @@
       if (!abriuDaUrl) abriuDaUrl = preview.openFromUrl();
     };
     window.TCGGuardada.carrega(shared.collectionLoadIds(ownedByGame), "colecao", recebe, shared.loadFxRates())
+      .then((resultado) => {
+        if (!resultado || resultado.parcial) document.getElementById("collectionPartial").hidden = false;
+      })
       .catch((error) => {
         shared.mostraErroDeCatalogo(elements.groupsEmpty, error);
         elements.groupsEmpty.hidden = false;
@@ -2011,9 +2011,9 @@
     if (hasIndex) {
       if (activeTab === "sets") {
         // Carta bônus (shared.isBonusCard) fica fora do denominador do set.
-        (indexes.sets || []).forEach((g) => { if (matchGame(g.game)) map.set(g.name, (map.get(g.name) || 0) + g.cardIds.filter((id) => !shared.isBonusCard(id)).length); });
+        (indexes.sets || []).forEach((g) => { if (matchGame(g.game)) map.set(g.name, (map.get(g.name) || 0) + (g.total ?? g.cardIds.filter((id) => !shared.isBonusCard(id)).length)); });
       } else if (activeTab === "artists") {
-        (indexes.artists || []).forEach((g) => { if (matchGame(g.game)) map.set(g.name, (map.get(g.name) || 0) + g.cardIds.length); });
+        (indexes.artists || []).forEach((g) => { if (matchGame(g.game)) map.set(g.name, (map.get(g.name) || 0) + (g.total ?? g.cardIds.length)); });
       } else if (activeTab === "pokemon") {
         if (matchGame("pokemon")) Object.entries(indexes.pokemonTotals || {}).forEach(([name, n]) => map.set(name, n));
       }
@@ -2389,6 +2389,11 @@
   // Versão do item com a quantidade ("Foil ×2"), pro tipo da ficha.
   const versaoDoItem = (it) => `${escapeHtml(it.v)}${it.q > 1 ? ` ×${it.q}` : ""}`;
 
+  function atributosGraduada(it) {
+    if (!it.co) return "";
+    return ` data-graded-company="${escapeAttribute(it.co)}" data-graded-grade="${escapeAttribute(it.gr || "")}" data-graded-pristine="${it.pr ? 1 : 0}"`;
+  }
+
   function sharedTile(it) {
     // sizes: é a mesma .card-grid da página do set. Sem ele o <img> não ganha
     // srcset e fica preso na variante de 300 px — num celular DPR 3 o tile
@@ -2401,7 +2406,7 @@
       ? { variant: it.v, graded: { company: it.co, grade: it.gr, pristine: it.pr } }
       : { variant: it.v, tipo: versaoDoItem(it) });
     return `<article class="card-tile shared-tile${it.co ? " graded-tile graded-grid-tile" : ""}">
-      <div class="card-image"><button type="button" class="image-open" data-preview-card-id="${escapeAttribute(it.id)}" data-preview-variant="${escapeAttribute(it.v)}" aria-label="${escapeAttribute(t("card.zoom", { name: it.n }))}">${img}</button></div>
+      <div class="card-image"><button type="button" class="image-open" data-preview-card-id="${escapeAttribute(it.id)}" data-preview-variant="${escapeAttribute(it.v)}"${atributosGraduada(it)} aria-label="${escapeAttribute(t("card.zoom", { name: it.n }))}">${img}</button></div>
       <div class="tile-info">
         ${ficha}
         ${capsula.base(precoDoItem(it))}
@@ -2416,7 +2421,7 @@
     const carta = cartaDoItem(it);
     const variante = it.co ? shared.gradedBadgeHtml({ company: it.co, grade: it.gr, pristine: it.pr }) : versaoDoItem(it);
     return `<article class="card-tile shared-tile tile-compact${it.co ? " graded-tile graded-grid-tile" : ""}">
-      <button type="button" class="tile-name" data-preview-card-id="${escapeAttribute(it.id)}" data-preview-variant="${escapeAttribute(it.v)}" data-hover-thumb="${escapeAttribute(it.img || "")}">${shared.cardFlag(it.lang)}<span>${escapeHtml(capsula.nomeLimpo(carta, it.v).nome)}</span></button>
+      <button type="button" class="tile-name" data-preview-card-id="${escapeAttribute(it.id)}" data-preview-variant="${escapeAttribute(it.v)}"${atributosGraduada(it)} data-hover-thumb="${escapeAttribute(it.img || "")}">${shared.cardFlag(it.lang)}<span>${escapeHtml(capsula.nomeLimpo(carta, it.v).nome)}</span></button>
       <span class="tile-c-num">${escapeHtml(it.num || "")}</span>
       <span class="tile-c-set">${escapeHtml(it.s || "")}</span>
       <span class="tile-c-rar">${capsula.colunaRaridade(carta)}</span>
@@ -2671,7 +2676,9 @@
     // só existia com carta de Pokémon, e a fileira mudava de proporção entre as duas telas.
     const hasPokemon = col.items.length > 0;
     const hasSets = col.items.length > 0;
-    const gamesPresent = [...new Set(col.items.map((it) => it.g || "pokemon"))];
+    let abrirQuandoPronto;
+    const itensDoPerfil = col.items.concat(sale.items, gradedList);
+    const gamesPresent = [...new Set(itensDoPerfil.map((it) => it.g || "pokemon"))];
     const GROUPED = ["vitrine", "tags", "pokemon", "artists", "sets"]; // abas de grupos
     if (saleGroups.length) GROUPED.push("sale"); // Vendas em pastas: cards em pilha, como o Showcase
     const PROGRESS_MODES = ["pokemon", "artists", "sets"]; // grupos em linha de progresso
@@ -3031,9 +3038,18 @@
       const base = applyColFilters(col.items);
       if (m === "vitrine") return collFolders.map((f) => ({ id: f.id, name: f.name || t("folders.untitled"), stars: f.stars || 0, cover: f.cover, items: base.filter((it) => it.f === f.id && inG(it)) })).filter((gp) => gp.items.length);
       if (m === "tags") return tagDefs.map((tg) => ({ id: tg.id, name: tg.name || t("tags.untitled"), color: tg.color, items: base.filter((it) => (it.tg || []).indexOf(tg.id) >= 0 && inG(it)) })).filter((gp) => gp.items.length);
-      if (m === "pokemon") return [...new Set(base.map(speciesOf).filter(Boolean))].map((sp) => ({ id: sp, name: sp, items: base.filter((it) => speciesOf(it) === sp && inG(it)) })).filter((gp) => gp.items.length);
-      if (m === "artists") return [...new Set(base.map((it) => it.a).filter(Boolean))].sort().map((a) => ({ id: a, name: a, items: base.filter((it) => it.a === a && inG(it)) })).filter((gp) => gp.items.length);
-      if (m === "sets") return [...new Set(base.map((it) => it.s).filter(Boolean))].sort().map((s) => ({ id: s, name: s, items: base.filter((it) => it.s === s && inG(it)) })).filter((gp) => gp.items.length);
+      if (m === "pokemon" || m === "artists" || m === "sets") {
+        const grupos = new Map();
+        for (const it of base) {
+          const nome = m === "pokemon" ? speciesOf(it) : m === "artists" ? it.a : it.s;
+          if (!nome) continue;
+          if (!grupos.has(nome)) grupos.set(nome, { id: nome, name: nome, items: [] });
+          if (inG(it)) grupos.get(nome).items.push(it);
+        }
+        const nomes = [...grupos.keys()];
+        if (m !== "pokemon") nomes.sort();
+        return nomes.map((n) => grupos.get(n)).filter((gp) => gp.items.length);
+      }
       if (m === "sale") {
         const itens = applyColFilters(sale.items);
         return saleGroups.map((g) => ({ id: g.id, name: g.name || g.id, sale: true, items: itens.filter((it) => it.sg === g.id && inG(it)) })).filter((gp) => gp.items.length);
@@ -3049,7 +3065,7 @@
       // do perfil já baixou (chunks inteiros), a contagem real dele vale mais —
       // cobre payload antigo, publicado quando o total saía zerado da borda.
       // Carta bônus (shared.isBonusCard) fica fora do X/Y do set, dos dois lados.
-      const totalOf = (name, gp) => mode === "sets" ? ((gp && setCatalogCards(gp).filter((card) => !shared.isBonusCard(card)).length) || (setsMeta[name] && setsMeta[name].t) || 0)
+      const totalOf = (name, gp) => mode === "sets" ? ((gp && cartasDaEdicao(gp).filter((card) => !shared.isBonusCard(card)).length) || (setsMeta[name] && setsMeta[name].t) || 0)
         : mode === "pokemon" ? (speciesTotals[name] || 0) : (artistTotals[name] || 0);
       const artOf = (gp) => {
         const initial = `<span class="progress-row-initial">${escapeHtml((gp.name || "?").charAt(0).toUpperCase())}</span>`;
@@ -3072,12 +3088,14 @@
       const groups = groupsFor(mode).map((gp) => {
         const ownedN = new Set(gp.items.map((it) => it.id).filter((id) => mode !== "sets" || !shared.isBonusCard(id))).size;
         const total = Math.max(ownedN, totalOf(gp.name, gp));
-        return { gp, ownedN, total, pct: total ? (ownedN / total) * 100 : 0 };
+        return { gp, ownedN, total, pct: total ? (ownedN / total) * 100 : 0,
+          release: groupSort === "release" ? releaseOf(gp) : "",
+          dex: groupSort === "dex" ? dexOf(gp) : 0 };
       });
       const sortNow = (groupSort === "dex" && mode !== "pokemon") ? "name" : groupSort;
       if (sortNow === "progress") groups.sort((a, b) => b.pct - a.pct || a.gp.name.localeCompare(b.gp.name));
-      else if (sortNow === "release") groups.sort((a, b) => releaseOf(b.gp).localeCompare(releaseOf(a.gp)) || a.gp.name.localeCompare(b.gp.name));
-      else if (sortNow === "dex") groups.sort((a, b) => dexOf(a.gp) - dexOf(b.gp) || a.gp.name.localeCompare(b.gp.name));
+      else if (sortNow === "release") groups.sort((a, b) => b.release.localeCompare(a.release) || a.gp.name.localeCompare(b.gp.name));
+      else if (sortNow === "dex") groups.sort((a, b) => a.dex - b.dex || a.gp.name.localeCompare(b.gp.name));
       else groups.sort((a, b) => a.gp.name.localeCompare(b.gp.name));
       const chip = (v, k) => `<button type="button" class="chip" data-group-sort="${v}" aria-pressed="${sortNow === v}">${escapeHtml(t(k))}</button>`;
       // Visualização: o MESMO toggle das grades de cartas, sem o fichário.
@@ -3200,32 +3218,36 @@
     // Um campo do set (logo, data) lido do catálogo do perfil quando o payload
     // não o traz (perfis publicados antes de 2026-09-21). Mapa refeito quando
     // o catálogo cresce (ele chega no fim do renderPublicProfile).
-    let setFieldCache = { size: -1, map: new Map() };
-    function setFieldFromCatalog(setName, field) {
-      if (setFieldCache.size !== cardsById.size) {
-        const map = new Map();
-        cardsById.forEach((card) => { if (card.set && !map.has(card.set)) map.set(card.set, card); });
-        setFieldCache = { size: cardsById.size, map };
+    let catalogoPorSet;
+    function porSet() {
+      if (catalogoPorSet?.size !== cardsById.size) {
+        const campos = new Map(), cartas = new Map();
+        for (const card of cardsById.values()) {
+          if (card.set && !campos.has(card.set)) campos.set(card.set, card);
+          const nome = String(card.set).trim();
+          if (!cartas.has(nome)) cartas.set(nome, []);
+          cartas.get(nome).push(card);
+        }
+        catalogoPorSet = { size: cardsById.size, campos, cartas };
       }
-      const card = setFieldCache.map.get(setName) || setFieldCache.map.get(String(setName).trim());
+      return catalogoPorSet;
+    }
+    function setFieldFromCatalog(setName, field) {
+      const { campos } = porSet();
+      const card = campos.get(setName) || campos.get(String(setName).trim());
       return card ? (card[field] || "") : "";
     }
-    function setCatalogCards(gp) {
+    function cartasDaEdicao(gp) {
       const games = new Set(gp.items.map((it) => it.g || "pokemon"));
       // O nome do set não é chave única (edição EN e PT com o mesmo nome — ver
       // pickSetEdition): fica com as edições nos IDIOMAS em que o dono tem
       // carta, senão a grade dobraria o set.
       const langs = new Set(gp.items.map((it) => it.lang || ""));
-      const cards = [];
-      cardsById.forEach((card) => {
-        // trim: perfil publicado antes de 2026-11-28 guarda "Sintonia Mental " e
-        // "Destinos Brilhantes " (pt) com o espaço que a TCGdex mandava.
-        if (String(card.set).trim() !== String(gp.name).trim()) return;
-        if (!games.has(card.game || gameOf(card.id) || "pokemon")) return;
-        if (!langs.has(card.language || "")) return;
-        cards.push(card);
-      });
-      return cards.sort(shared.compareCardOrder);
+      const cartas = porSet().cartas.get(String(gp.name).trim()) || [];
+      return cartas.filter((card) => games.has(card.game || gameOf(card.id) || "pokemon") && langs.has(card.language || ""));
+    }
+    function setCatalogCards(gp) {
+      return cartasDaEdicao(gp).sort(shared.compareCardOrder);
     }
     // Tile de UMA carta do set (não de um item do payload): a carta tida lista
     // as variantes que o dono tem; a que falta só nome, número e (se o dono
@@ -3422,7 +3444,14 @@
       const ss = event.target.closest("[data-group-sort]");
       if (ss) { groupSort = ss.dataset.groupSort; renderContent(); return; }
       const card = event.target.closest("[data-preview-card-id]");
-      if (card) preview.open(card.dataset.previewCardId, card.dataset.previewVariant);
+      if (card) {
+        const d = card.dataset;
+        const abrir = () => preview.open(d.previewCardId, d.previewVariant, d.gradedCompany ? {
+          graded: { company: d.gradedCompany, grade: d.gradedGrade, pristine: d.gradedPristine === "1" }
+        } : undefined);
+        if (cardsById.has(d.previewCardId)) abrir();
+        else abrirQuandoPronto = () => { if (card.isConnected) abrir(); };
+      }
     });
     sv.addEventListener("change", (event) => {
       const tabSel = event.target.closest("[data-profile-tabs-select]");
@@ -3454,11 +3483,18 @@
     syncUrl(false);
 
     // Catálogo das cartas do perfil, p/ o preview abrir com o detalhe completo.
-    const idsByGame = {};
-    col.items.concat(sale.items).forEach((it) => { const g = it.g || "pokemon"; (idsByGame[g] = idsByGame[g] || []).push(it.id); });
+    const porJogo = new Map();
+    for (const it of itensDoPerfil) {
+      const g = it.g || "pokemon";
+      if (!porJogo.has(g)) porJogo.set(g, new Set());
+      porJogo.get(g).add(it.id);
+    }
+    const idsByGame = Object.fromEntries(Array.from(porJogo, ([g, ids]) => [g, [...ids]]));
     try {
       const catalog = await shared.loadOwnedAcrossGames(idsByGame);
       (catalog.cards || []).forEach((card) => { cardsById.set(card.id, card); cardGameMap.set(card.id, card.game); });
+      catalogoPorSet = null;
+      abrirQuandoPronto?.();
       renderInsights(); // agora dá pra montar a distribuição por tipo de carta
       // Aba Sets já na tela enquanto o catálogo baixava: agora os totais saem
       // do catálogo, e um set aberto passa a mostrar o set inteiro.

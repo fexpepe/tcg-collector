@@ -79,5 +79,10 @@ test("as páginas que dependem do conjunto inteiro continuam no caminho antigo",
   assert.ok(fonte("src/sales.js").includes("shared.loadOwnedAcrossGames("));
   assert.ok(fonte("src/collection.js").includes("shared.loadOwnedAcrossGames(idsByGame)"));
   assert.ok(fonte("src/scan.js").includes("shared.loadOwnedAcrossGames(porJogo)"));
-  assert.ok(fonte("src/portfolio.js").includes("shared.loadOwnedAcrossGames(porJogo)"));
+});
+
+test("as listas e fichários do Portfólio só precisam dos IDs faltantes", () => {
+  const portfolio = fonte("src/portfolio.js");
+  assert.ok(portfolio.includes("shared.loadOwnedFast(porJogo)"));
+  assert.ok(portfolio.includes("if (!id || cardsById.has(id)) return;"));
 });

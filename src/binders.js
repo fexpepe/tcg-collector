@@ -589,24 +589,13 @@
   // de cada carta entra no cardGameMap, e o "Tenho" e o preço manual de carta
   // que não é Pokémon passam a olhar a coleção certa.
   //
-  // O bolso não guarda o jogo da carta. Os ids do TCGCSV/Scryfall têm prefixo
-  // próprio; carta que você tem ou deseja, a store daquele jogo sabe; o resto
-  // (sem prefixo) só pode ser Pokémon ("base1-4") ou Lorcana ("1-1") — vai
-  // pros dois, e cada um ignora o id que não é dele.
-  const PREFIXO_JOGO = [
-    // Miracle Battle ANTES de op-/nrt-/hxh-: os ids de antes de virar o jogo
-    // mbc (2026-10-01) levam o prefixo da marca, e o primeiro que casa vence.
-    // Pelo mesmo motivo o nrt-ncg- (narutocg, 2027) vem antes do nrt- (naruto).
-    ["op-mb-", "mbc"], ["nrt-mb-", "mbc"], ["hxh-mb-", "mbc"], ["mb-", "mbc"], ["nrt-ncg-", "narutocg"],
-    ["mtg-", "magic"], ["ygo-", "ygo"], ["op-", "onepiece"], ["opcd-", "onepiece"], ["op2002-", "onepiece"],
-    ["fab-", "fab"], ["gcg-", "gundam"], ["gcd-", "gcd"], ["gw-", "gw"], ["ss-", "seiya"], ["sstc-", "seiyatc"], ["sscr-", "seiyacr"], ["fma-", "fma"], ["pcd-", "pcd"], ["pcda-", "pcda"], ["nb-", "narutoboruto"], ["ntc-", "narutotc"], ["swu-", "swu"], ["cpk-", "cyberpunk"], ["sor-", "sorcery"], ["dbfw-", "dbfw"], ["dbs-", "dbs"], ["dgm-", "digimon"], ["rb-", "riftbound"],
-    ["ua-", "unionarena"], ["nrt-", "naruto"], ["mhr-", "herorush"], ["ikr-", "ikorr"], ["hxh-", "hxh"], ["dbc-sb", "dbsb"], ["dbc-va", "dbva"], ["dbc-bw", "dbbw"], ["dbc-", "dbc"], ["wow-", "wow"], ["lotr-", "lotr"], ["dbz-", "dbz"], ["ws-", "weiss"], ["gzc-", "godzilla"], ["pal-", "palworld"], ["fftcg-", "fftcg"], ["ga-", "grandarchive"], ["holo-", "hololive"], ["shv-", "shadowverse"], ["vg-", "vanguard"], ["dm-", "duelmasters"], ["nmy-", "narutomythos"], ["nky-", "narutokayou"], ["hp-", "harrypotter"], ["cdm-", "cdm"]
-  ];
+  // Bolso antigo sem jogo: prefixo, posse ou desejo. Os IDs sem prefixo
+  // podem pertencer a Pokémon ou Lorcana.
   function jogosDoId(id) {
     const conhecido = cardGameMap.get(id);
     if (conhecido) return [conhecido];
-    const porPrefixo = PREFIXO_JOGO.find(([pre]) => id.indexOf(pre) === 0);
-    if (porPrefixo) return [porPrefixo[1]];
+    const porPrefixo = window.TCGGuardada?.jogoPorPrefixo?.(id);
+    if (porPrefixo) return [porPrefixo];
     const dono = shared.GAME_SLUGS.find((g) => (ownedByGame[g] && ownedByGame[g].has(id)) || (wishlistByGame[g] && wishlistByGame[g].hasCard(id)));
     if (dono) return [dono];
     return ["pokemon", "lorcana"];
@@ -618,7 +607,17 @@
     if (!ids.length) return;
     ids.forEach((id) => precoPedido.add(id));
     const porJogo = {};
-    ids.forEach((id) => jogosDoId(id).forEach((g) => { (porJogo[g] = porJogo[g] || []).push(id); }));
+    const conhecidos = new Map();
+    for (const slot of binder.slots || []) {
+      if (shared.GAME_SLUGS.includes(slot?.game)) conhecidos.set(slot.cardId, slot.game);
+    }
+    for (const id of ids) {
+      const jogos = conhecidos.has(id) ? [conhecidos.get(id)] : jogosDoId(id);
+      for (const g of jogos) {
+        (porJogo[g] = porJogo[g] || []).push(id);
+        if (jogos.length > 1) shared.marcaBuscaSemJogo(porJogo, g, id);
+      }
+    }
     // Cópia guardada (2026-11-28, src/colecao-guardada.js). Os bolsos já
     // desenham do aparelho (o bolso guarda nome e imagem); o que esperava a
     // rede eram os PREÇOS, e o Valor total / Já gasto / Falta abriam só com o
@@ -1635,7 +1634,7 @@
       const tpl = slotTemplateInfo(old); // preserva o Pokémon do slot de template
       const sources = cardImageSources(card);
       binder.slots[idx] = Object.assign({
-        cardId: card.id, variant: defaultVariant(card), name: card.name,
+        cardId: card.id, game: card.game, variant: defaultVariant(card), name: card.name,
         code: cardCode(card), image: sources.url, fallback: sources.fallback || "", label: ""
       }, tpl ? { tpl } : {});
       idx++;

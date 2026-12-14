@@ -24,7 +24,7 @@ export function makeLocalStorage(seed = {}) {
   };
 }
 
-export function loadShared(expose, { localStorage, location, history, antes } = {}) {
+export function loadShared(expose, { localStorage, location, history, antes, publicacao } = {}) {
   let src = readFileSync(join(here, "..", "..", "src", "shared.js"), "utf8");
   src = src.replace("window.TCGShared = {", `${expose || ""}\nwindow.TCGShared = {`);
 
@@ -74,6 +74,7 @@ export function loadShared(expose, { localStorage, location, history, antes } = 
   if (antes) antes(sandbox);
   vm.createContext(sandbox);
   vm.runInContext(src, sandbox);
+  if (publicacao) vm.runInContext(readFileSync(join(here, "..", "..", "src", "publicacao.js"), "utf8"), sandbox);
   return sandbox;
 }
 

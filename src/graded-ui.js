@@ -33,13 +33,28 @@
       countOf: (cardId, variant) => data.order.reduce((n, gid) => { const e = data.items[gid]; return n + (e && e.cardId === cardId && e.variant === variant ? 1 : 0); }, 0),
       list: () => data.order.filter((gid) => data.items[gid]).map((gid) => {
         const e = data.items[gid];
-        return { gid, cardId: e.cardId, variant: e.variant, company: e.company || "psa", grade: e.grade || "", pristine: !!e.pristine, cert: e.cert || "", value: Number(e.value) || 0 };
+        return { gid, game: e.game, cardId: e.cardId, variant: e.variant, company: e.company || "psa", grade: e.grade || "", pristine: !!e.pristine, cert: e.cert || "", value: Number(e.value) || 0 };
       }),
-      add(cardId, variant, company, grade) {
+      add(cardId, variant, company, grade, game) {
         const gid = newId();
         data.items[gid] = { cardId, variant, company: company || "psa", grade: grade || "10", pristine: false, cert: "", value: 0 };
+        if (window.TCGShared.GAME_SLUGS.includes(game)) data.items[gid].game = game;
         data.order.push(gid); save();
         return gid;
+      },
+      // Aprende apenas após uma resposta completa da borda. Grava junto
+      // com a próxima edição do usuário, sem criar uma edição só pela leitura.
+      confirmaJogos(cards) {
+        const jogos = new Map();
+        for (const { id, game } of cards) {
+          if (!jogos.has(id)) jogos.set(id, game);
+          else if (jogos.get(id) !== game) jogos.set(id, null);
+        }
+        for (const e of Object.values(data.items)) {
+          if (!e || window.TCGShared.GAME_SLUGS.includes(e.game)) continue;
+          const g = jogos.get(e.cardId);
+          if (window.TCGShared.GAME_SLUGS.includes(g)) e.game = g;
+        }
       },
       setCompany(gid, company) { const e = data.items[gid]; if (e) { e.company = company; save(); } },
       setPristine(gid, pristine) { const e = data.items[gid]; if (e) { e.pristine = !!pristine; save(); } },
@@ -245,7 +260,7 @@
       const pick = event.target.closest("[data-pick-card]");
       if (pick) {
         const id = pick.dataset.pickCard, v = pick.dataset.pickVariant;
-        graded.add(id, v, "psa", "10");
+        graded.add(id, v, "psa", "10", ctx.cardsById().get(id)?.game);
         // "Mover da coleção": tira UMA cópia solta (a de melhor condição, que é
         // a que se manda graduar) — sem isso o mesmo card conta em raw e em
         // graded ao mesmo tempo. Só desce enquanto houver cópia: quem já tirou

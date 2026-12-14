@@ -152,7 +152,9 @@ test("registro: jogo vintage próprio, com a seção de cada produto, e não lin
   }
   // o prefixo de id é do jogo, no filtro Vintage e no binder
   assert.match(shared, /narutotc: \["ntc-"\]/);
-  assert.ok(ler("src/binders.js").includes('["ntc-", "narutotc"]'));
+  assert.ok(ler("src/colecao-guardada.js").includes('["ntc-", "narutotc"]'));
+  assert.ok(ler("src/binders.js").includes("jogoPorPrefixo"));
+  assert.ok(ler("src/portfolio.js").includes("jogoPorPrefixo"));
   // o deploy monta o catálogo nos dois modos e guarda o cache do jogo
   const deploy = ler(".github/workflows/deploy.yml");
   assert.ok(deploy.includes("node scripts/sync-naruto-trading-cards.mjs --no-fetch"));

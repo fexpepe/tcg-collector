@@ -66,6 +66,16 @@
   }
   // </do-pedido>
 
+  // Uma edição traduzida pode usar a cotação da carta base.
+  function chavesDePreco(cartas) {
+    const ids = new Set();
+    for (const c of cartas) {
+      ids.add(c.id);
+      if (shared.basePricingId) ids.add(shared.basePricingId(c.id));
+    }
+    return ids;
+  }
+
   // carrega(idsByGame, nome, pinta, espera)
   //   nome   — qual cópia (a lista está no cabeçalho deste arquivo);
   //   pinta(resultado, repetido) — chamada uma vez com a cópia (se houver) e
@@ -77,21 +87,30 @@
   // tela); rejeita só quando não há nem rede nem cópia.
   async function carrega(idsByGame, nome, pinta, espera) {
     const pedido = idsByGame || {};
-    let chegou = false;
+    // Só a rede COMPLETA pode dispensar uma leitura que ainda está em curso.
+    // A rejeição ganha um handler já aqui, mesmo se o câmbio estiver lento.
+    const leitura = le(nome);
     const rede = shared.loadOwnedFast(pedido);
-    const fimDaRede = rede.then(() => { chegou = true; }, () => { chegou = true; });
-    const texto = await Promise.race([le(nome), fimDaRede.then(() => "")]);
+    let pronta = false;
+    const completa = rede.then((r) => {
+      pronta = !r.parcial;
+      return pronta ? "" : leitura;
+    }, () => leitura);
+    const texto = await Promise.race([leitura, completa]);
     let pintado = null;
-    if (texto && !chegou) {
+    if (texto && !pronta) {
       let copia = null;
       try { copia = JSON.parse(texto); } catch (e) { /* cópia torta: segue pela rede */ }
-      const cartas = copia ? doPedido(copia.cards, pedido) : [];
+      const cartas = Array.isArray(copia?.cards) ? doPedido(copia.cards, pedido) : [];
       if (cartas.length) {
-        const precos = copia.pricing || {};
+        const precos = {};
+        for (const id of chavesDePreco(cartas)) {
+          if (copia.pricing?.[id] != null) precos[id] = copia.pricing[id];
+        }
         // Mesmo efeito do loadOwnedFast: o cardValue procura o preço aqui.
         Object.assign(window.TCG_PRICING = window.TCG_PRICING || {}, precos);
         // `texto` só serve de comparação se a cópia foi pra tela INTEIRA.
-        pintado = { texto: cartas.length === copia.cards.length ? texto : "", precos };
+        pintado = { texto: cartas.length === copia.cards.length ? texto : "", precos, cartas };
         await espera;
         pinta({ cards: cartas, indexesByGame: {}, viaApi: true, parcial: true, guardado: true }, false);
       }
@@ -101,27 +120,70 @@
       if (pintado) return null;
       throw e;
     }
-    // A borda caiu, os chunks assumiram e vieram incompletos (rede ruim): a
-    // cópia que está na tela vale mais do que meia coleção.
-    if (pintado && !fresco.viaApi && fresco.parcial) return null;
+    const daRede = fresco.parcial && !fresco.viaApi ? doPedido(fresco.cards, pedido) : fresco.cards;
+    if (pintado && fresco.parcial) {
+      // Uma resposta parcial pode trazer cartas novas. Completa só as lacunas
+      // com a cópia filtrada, sem transformar o resultado em dado confirmado.
+      const recebidas = new Set(daRede.map((c) => c.game + ":" + c.id));
+      const faltam = pintado.cartas.filter((c) => !recebidas.has(c.game + ":" + c.id));
+      if (!fresco.viaApi) {
+        // O carregador de chunks substitui a tabela inteira.
+        Object.assign(window.TCG_PRICING = window.TCG_PRICING || {}, pintado.precos);
+        if (pintado.cartas.length - faltam.length === recebidas.size) return null;
+      }
+      fresco = { ...fresco, cards: daRede.concat(faltam) };
+    }
+    if (fresco.pricing) {
+      // A leitura pode ter terminado depois do POST. Prevalecem os preços
+      // novos, inclusive quando uma carta retornou sem cotação.
+      for (const id of chavesDePreco(daRede)) {
+        if (!(id in fresco.pricing)) delete window.TCG_PRICING[id];
+      }
+      Object.assign(window.TCG_PRICING, fresco.pricing);
+    }
     let repetido = false;
     // Só vira cópia a resposta da BORDA e com a tabela de preços dela: carta
     // guardada sem preço pintaria a coleção valendo zero na próxima abertura.
-    if (fresco.viaApi && fresco.cards.length && fresco.pricing) {
+    if (!fresco.parcial && fresco.viaApi && fresco.cards.length && fresco.pricing) {
       // Serializa ANTES de entregar: a página acrescenta campo na carta
       // (setTotal, por exemplo) e a cópia tem de ser o que a borda mandou.
       const novo = JSON.stringify({ cards: fresco.cards, pricing: fresco.pricing });
       repetido = !!pintado && pintado.texto === novo;
       if (!repetido) grava(nome, novo);
-      // Preço que saiu da tabela não sobrevive só porque estava na cópia.
-      if (pintado && !repetido) {
-        Object.keys(pintado.precos).forEach((id) => { if (!(id in fresco.pricing)) delete window.TCG_PRICING[id]; });
-      }
     }
     await espera;
     pinta(fresco, repetido);
     return fresco;
   }
 
-  window.TCGGuardada = { carrega };
+  // Um só agrupamento e uma única leitura da store de graduadas por retrato.
+  function valoresPorJogo(cards, owned, prices, gameOf) {
+    const jogos = new Map(shared.GAME_SLUGS.map((g) => [g, { cards: [], graded: 0 }]));
+    for (const c of cards) jogos.get(c.game)?.cards.push(c);
+    for (const slab of shared.gradedSlabsValued(gameOf)) {
+      const jogo = jogos.get(slab.game);
+      if (jogo) jogo.graded += slab.value || 0;
+    }
+    return Array.from(jogos, ([g, jogo]) => {
+      const linhas = shared.collectionValueLines(jogo.cards, owned, prices, { gameFilter: g });
+      return { g, raw: linhas.total, graded: jogo.graded, priced: linhas.pricedCopies, copies: linhas.totalCopies };
+    });
+  }
+
+  // Prefixos que identificam um único catálogo. Sem correspondência, manter
+  // a descoberta por jogo dos fichários e das listas de compra.
+  const PREFIXO_JOGO = [
+    // Miracle Battle ANTES de op-/nrt-/hxh-: os ids de antes de virar o jogo
+    // mbc (2026-10-01) levam o prefixo da marca, e o primeiro que casa vence.
+    // Pelo mesmo motivo o nrt-ncg- (narutocg, 2027) vem antes do nrt- (naruto).
+    ["op-mb-", "mbc"], ["nrt-mb-", "mbc"], ["hxh-mb-", "mbc"], ["mb-", "mbc"], ["nrt-ncg-", "narutocg"],
+    ["mtg-", "magic"], ["ygo-", "ygo"], ["op-", "onepiece"], ["opcd-", "onepiece"], ["op2002-", "onepiece"],
+    ["fab-", "fab"], ["gcg-", "gundam"], ["gcd-", "gcd"], ["gw-", "gw"], ["ss-", "seiya"], ["sstc-", "seiyatc"], ["sscr-", "seiyacr"], ["fma-", "fma"], ["pcd-", "pcd"], ["pcda-", "pcda"], ["nb-", "narutoboruto"], ["ntc-", "narutotc"], ["swu-", "swu"], ["cpk-", "cyberpunk"], ["sor-", "sorcery"], ["dbfw-", "dbfw"], ["dbs-", "dbs"], ["dgm-", "digimon"], ["rb-", "riftbound"],
+    ["ua-", "unionarena"], ["nrt-", "naruto"], ["mhr-", "herorush"], ["ikr-", "ikorr"], ["hxh-", "hxh"], ["dbc-sb", "dbsb"], ["dbc-va", "dbva"], ["dbc-bw", "dbbw"], ["dbc-", "dbc"], ["wow-", "wow"], ["lotr-", "lotr"], ["dbz-", "dbz"], ["ws-", "weiss"], ["gzc-", "godzilla"], ["pal-", "palworld"], ["fftcg-", "fftcg"], ["ga-", "grandarchive"], ["holo-", "hololive"], ["shv-", "shadowverse"], ["vg-", "vanguard"], ["dm-", "duelmasters"], ["nmy-", "narutomythos"], ["nky-", "narutokayou"], ["hp-", "harrypotter"], ["cdm-", "cdm"]
+  ];
+  function jogoPorPrefixo(id) {
+    return PREFIXO_JOGO.find(([pre]) => String(id).startsWith(pre))?.[1];
+  }
+
+  window.TCGGuardada = { carrega, valoresPorJogo, jogoPorPrefixo };
 })();

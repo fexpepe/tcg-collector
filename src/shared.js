@@ -1773,7 +1773,17 @@
     if (cmdkIndexPromise) return cmdkIndexPromise;
     cmdkIndexPromise = (async () => {
       const merged = { species: [], sets: [], artists: [] };
-      const porJogo = await Promise.all(DATA_GAMES.map(({ dataDir }) => fetchCmdkNames(dataDir)));
+      let todos;
+      if (window.SLEEVU?.manifest) {
+        try {
+          const r = await fetch("data/cmdk-names-all.generated.json");
+          if (r.ok) todos = await r.json();
+        } catch (e) { /* versão anterior ou offline: tenta os arquivos por jogo */ }
+      }
+      const porJogo = await Promise.all(DATA_GAMES.map(({ game, dataDir }) => {
+        const j = todos?.[game];
+        return Array.isArray(j?.sets) && Array.isArray(j.artists) && Array.isArray(j.species) ? j : fetchCmdkNames(dataDir);
+      }));
       // A ordem do Promise.all espelha a de DATA_GAMES, então o jogo de cada
       // resultado é o do mesmo índice — a lista sai na mesma ordem de antes.
       DATA_GAMES.forEach(({ game }, i) => {
@@ -2834,6 +2844,7 @@
       list: () => data.order.filter((k) => data.items[k]).map((k) => {
         const e = data.items[k];
         return {
+          ...(GAME_SLUGS.includes(e.game) ? { game: e.game } : {}),
           sid: k, cardId: e.cardId, variant: e.variant || "Normal", cond: e.cond || "NM",
           price: Number(e.price) || 0, paid: Number(e.paid) || 0, cur: e.cur || "BRL", date: e.date || "",
           // `fee` = taxa/frete que saiu do seu bolso na venda (mesma moeda do
@@ -2858,6 +2869,7 @@
           fee: Math.round((Number(rec.fee) || 0) * 100) / 100,
           cur: cur, date: rec.date || new Date().toISOString().slice(0, 10)
         };
+        if (GAME_SLUGS.includes(rec.game)) data.items[sid].game = rec.game;
         // Só grava o congelado quando o câmbio estava carregado — número errado
         // é pior que número ausente (quem lê cai no valor em moeda original).
         if (brl != null) data.items[sid].brl = Math.round(brl * 100) / 100;
@@ -3010,13 +3022,12 @@
   function moneyToCurrent(v, cur) { const r = convertMoney(v, cur || "BRL", getCurrency()); return r == null ? (Number(v) || 0) : r; }
 
   // Slabs graded valorados (moeda atual): valor manual (se >0) ou o automático
-  // (PSA 9/10 via PPT). `gameOf(cardId)` atribui o jogo (a store de graded é global
-  // e não guarda o jogo). Usado pelo total da Coleção e pelo Portfólio — uma fonte
+  // (PSA 9/10 via PPT). `gameOf(cardId)` resolve registros antigos sem jogo. Usado pelo total da Coleção e pelo Portfólio — uma fonte
   // só, pra os dois baterem.
   function gradedSlabsValued(gameOf) {
     return readGradedList().map((it) => ({
       cardId: it.cardId, variant: it.variant, company: it.company, grade: it.grade, pristine: it.pristine,
-      game: gameOf ? gameOf(it.cardId) : null,
+      game: it.game || (gameOf ? gameOf(it.cardId) : null),
       value: it.value > 0 ? it.value : (gradedValue({ id: it.cardId }, it.company, it.grade).value || 0)
     }));
   }
@@ -3038,9 +3049,6 @@
   // automático PSA virava zero e o `gameOf` sem carta jogava o slab no jogo
   // errado (caía no padrão) na composição do Portfólio.
   //
-  // A store de graded é GLOBAL e não guarda o jogo, então esses ids são pedidos
-  // a todos os jogos — id de outro jogo é no-op no loader (mesmo padrão que o
-  // portfolio.js já usa pros ids de lista sem jogo).
   function gradedCardIds() {
     return [...new Set(readGradedList().map((it) => it && it.cardId).filter(Boolean))];
   }
@@ -3050,12 +3058,30 @@
   // wishlist, no Portfólio). UMA função pras quatro páginas (Hub, Coleção,
   // Portfólio, Graded) não voltarem a divergir sobre o que entra na carga.
   function collectionLoadIds(ownedByGame, extraByGame) {
-    const graded = gradedCardIds();
-    return Object.fromEntries(GAME_SLUGS.map((g) => {
-      const owned = (ownedByGame && ownedByGame[g]) ? ownedByGame[g].knownCardIds() : [];
-      const extra = (extraByGame && extraByGame[g]) || [];
-      return [g, [...new Set(owned.concat(extra, graded))]];
-    }));
+    const graded = readGradedList();
+    const pedido = {};
+    for (const g of GAME_SLUGS) {
+      const ids = new Set(ownedByGame?.[g]?.knownCardIds() || []);
+      for (const id of extraByGame?.[g] || []) ids.add(id);
+      for (const it of graded) if (it.game === g) ids.add(it.cardId);
+      // Uma carta com posse no jogo continua obrigatória, mesmo que também
+      // exista um registro de graduação antigo sem jogo.
+      for (const it of graded) {
+        if (it.game || ids.has(it.cardId)) continue;
+        marcaBuscaSemJogo(pedido, g, it.cardId);
+        ids.add(it.cardId);
+      }
+      pedido[g] = [...ids];
+    }
+    return pedido;
+  }
+
+  // As tentativas de descobrir o jogo não são IDs faltando em cada catálogo.
+  // Só o pedido em memória leva essa informação, nunca o POST ou o backup.
+  const buscasSemJogo = new WeakMap();
+  function marcaBuscaSemJogo(pedido, game, id) {
+    if (!buscasSemJogo.has(pedido)) buscasSemJogo.set(pedido, new Set());
+    buscasSemJogo.get(pedido).add(game + ":" + id);
   }
 
   // ── Quanto vale a sua coleção ──────────────────────────────────────────────
@@ -6921,6 +6947,14 @@
       if (abrePagina && abrePagina(card.id, variant)) return true;
       const url = linkDaCarta(card);
       if (!url || url === location.href) return false;
+      // Desktop troca de documento. Leva só a graduação e a variante até
+      // a próxima tela desta aba, sem acrescentar nada ao link compartilhado.
+      try {
+        if (opts?.graded) sessionStorage.setItem("tcg-graded-preview", JSON.stringify({
+          id: card.id, graded: opts.graded, variant, ts: Date.now()
+        }));
+        else sessionStorage.removeItem("tcg-graded-preview");
+      } catch (e) { /* sem storage, navega normalmente */ }
       // Link que chegou com ?card= (openFromUrl): troca, pra o voltar não
       // cair de novo nele.
       if (opts && opts.semHistorico) location.replace(url); else location.assign(url);
@@ -6932,6 +6966,16 @@
         && irParaPaginaDaCarta(lookupCard(cardId), variant, opts)) return;
       activeCard = lookupCard(cardId);
       if (!activeCard) return;
+      if (opts?.pagina && !opts.nav && !opts.graded) {
+        try {
+          const anterior = JSON.parse(sessionStorage.getItem("tcg-graded-preview"));
+          sessionStorage.removeItem("tcg-graded-preview");
+          if (anterior?.id === cardId && Date.now() - anterior.ts < 60000) {
+            opts = { ...opts, graded: anterior.graded };
+            variant ||= anterior.variant;
+          }
+        } catch (e) { /* não veio de uma graduada */ }
+      }
       const veioDoNav = !!(opts && opts.nav);
       const mesmaLista = veioDoNav || !!(opts && opts.versao);
       const paginaAntes = modoPagina;
@@ -9754,14 +9798,20 @@
     // catálogo, import antigo) e condenariam essa pessoa a baixar o catálogo
     // inteiro pra sempre. Então segue com o que veio e só não grava histórico.
     //
-    // Os ids em SLAB são pedidos a TODOS os jogos de propósito (o registro do
-    // slab não guarda o jogo), então cada um conta como faltante em 12 dos 13
-    // jogos — descontar isso evita marcar parcial quem só tem graded.
-    const slabs = gradedCardIds().length;
-    const jogosPedidos = Object.keys(idsByGame || {}).filter((g) => (idsByGame[g] || []).length).length;
-    const esperados = Math.max(0, pedidos - slabs * Math.max(0, jogosPedidos - 1));
-    const parcial = esperados > 20 && cards.length < esperados * 0.98;
+    const parcial = faltamCartas(idsByGame, cards);
     return { cards, pricing, parcial };
+  }
+
+  // Conferir os IDs, inclusive numa coleção pequena. A descoberta de uma
+  // graduada antiga pede o mesmo ID a todos os jogos: basta encontrá-lo em um.
+  function faltamCartas(pedido, cards) {
+    const recebidas = new Set(cards.map((c) => c.game + ":" + c.id));
+    const buscas = buscasSemJogo.get(pedido);
+    const ids = buscas && new Set(cards.map((c) => c.id));
+    return Object.entries(pedido).some(([g, lista]) => (lista || []).some((id) => {
+      const chave = g + ":" + id;
+      return id && !recebidas.has(chave) && !(buscas?.has(chave) && ids.has(id));
+    }));
   }
 
   // Carga direcionada PREFERINDO a borda, com os chunks como rede de segurança.
@@ -9786,6 +9836,7 @@
     // O caminho de chunks também devolve `parcial` (ver loadAcrossGames): os
     // dois caminhos falham diferente, mas o contrato pro gravador é um só.
     const r = await loadOwnedAcrossGames(pedido);
+    r.parcial ||= faltamCartas(pedido, r.cards);
     return Object.assign({ viaApi: false }, r);
   }
   // Catálogo INTEIRO dos dois jogos (seletor do Binder).
@@ -10852,6 +10903,7 @@
     gradedTotalValue,
     gradedCardIds,
     collectionLoadIds,
+    marcaBuscaSemJogo,
     collectionValueLines,
     collectionNetWorth,
     valueSnapshot,
@@ -12286,65 +12338,34 @@
       return rows && rows[0] ? rows[0] : null;
     } catch (e) { return null; }
   }
-  // Publica/atualiza o payload curado (coleção + vendas). Exige login + handle.
-  async function pushPublicProfile(data) {
-    let s = getSession();
-    if (!s) return { error: "auth" };
-    if (Date.now() - (s.ts || 0) > 50 * 60 * 1000) s = (await refreshSession()) || s;
-    if (!s) return { error: "auth" };
-    const p = getProfile();
-    if (!p.handle) return { error: "no-handle" };
-    const body = JSON.stringify({
-      user_id: s.user.id, handle: p.handle, display_name: p.displayName || null,
-      show_values: !!p.showValues, data: data || {}, updated_at: new Date().toISOString()
-    });
-    const post = (tok) => fetch(`${SUPABASE_URL}/rest/v1/public_profiles?on_conflict=user_id`, {
-      method: "POST", body,
-      headers: Object.assign(authHeaders(tok), { Prefer: "resolution=merge-duplicates,return=minimal" })
-    });
-    try {
-      let r = await post(s.access_token);
-      if (r.status === 401) { const ns = await refreshSession(); if (ns) r = await post(ns.access_token); }
-      return r.ok ? { ok: true } : { error: "http", status: r.status };
-    } catch (e) { return { error: "net" }; }
-  }
-  // Remove o perfil público (quando o usuário volta a privado).
-  async function deletePublicProfile() {
-    let s = getSession();
-    if (!s) return;
-    if (Date.now() - (s.ts || 0) > 50 * 60 * 1000) s = (await refreshSession()) || s;
-    if (!s) return;
-    try {
-      await fetch(`${SUPABASE_URL}/rest/v1/public_profiles?user_id=eq.${s.user.id}`, {
-        method: "DELETE", headers: authHeaders(s.access_token)
+  // Envio e remoção compartilham a mesma confirmação e uma tentativa de
+  // renovar a sessão. Nunca reaproveita um payload após mudança de conta.
+  async function enviaPerfil(uid, perfil, data) {
+    const url = SUPABASE_URL + "/rest/v1/public_profiles?";
+    const envia = (s) => {
+      const p = getProfile();
+      if (s?.user.id !== uid || getSession()?.user.id !== uid || p.isPublic !== perfil.isPublic ||
+          p.handle !== perfil.handle || p.showValues !== perfil.showValues) return null;
+      const headers = authHeaders(s.access_token);
+      if (!p.isPublic) return fetch(url + "user_id=eq." + uid, { method: "DELETE", headers });
+      return fetch(url + "on_conflict=user_id", {
+        method: "POST",
+        headers: Object.assign(headers, { Prefer: "resolution=merge-duplicates,return=minimal" }),
+        body: JSON.stringify({
+          user_id: uid, handle: p.handle, display_name: p.displayName || null,
+          show_values: !!p.showValues, data, updated_at: new Date().toISOString()
+        })
       });
-    } catch (e) { /* ignora */ }
+    };
+    try {
+      let s = getSession();
+      if (Date.now() - (s.ts || 0) > 50 * 60 * 1000) s = (await refreshSession()) || s;
+      let r = await envia(s);
+      if (r?.status === 401) r = await envia(await refreshSession());
+      return !!r?.ok;
+    } catch (e) { return false; }
   }
 
-  // Lê a lista de vendas direto do localStorage (global), pra montar o payload
-  // público sem depender da store da página de Vendas. `groups` são as pastas
-  // de venda (2026-09-27) e `g` a pasta de cada item.
-  function readSalesData() {
-    try {
-      const data = JSON.parse(localStorage.getItem(SYNC_KEYS.sales) || "{}");
-      const map = data.sales || {};
-      const order = Array.isArray(data.order) ? data.order : Object.keys(map);
-      return {
-        groups: Array.isArray(data.groups) ? data.groups.filter((g) => g && g.id) : [],
-        items: order.filter((k) => map[k]).map((k) => {
-          const e = map[k];
-          return { cardId: e.cardId, variant: e.variant, price: Number(e.price) || 0, cond: e.cond || "NM", g: e.g };
-        })
-      };
-    } catch (e) { return { groups: [], items: [] }; }
-  }
-  // Lê as Coleções (pastas) do localStorage global, p/ a vitrine do perfil público.
-  function readFoldersData() {
-    try {
-      const d = JSON.parse(localStorage.getItem(SYNC_KEYS.folders) || "{}");
-      return { folders: Array.isArray(d.folders) ? d.folders : [], assign: (d.assign && typeof d.assign === "object") ? d.assign : {} };
-    } catch (e) { return { folders: [], assign: {} }; }
-  }
   // Tags (multi por carta) p/ a vitrine de tags do perfil público.
   // Tags do PERFIL PÚBLICO, no formato { tags, assign } que o payload e o viewer
   // esperam. Depois da migração (ver migrateTagsToLists) a fonte são as LISTAS —
@@ -12387,141 +12408,35 @@
       const d = JSON.parse(localStorage.getItem(SYNC_KEYS.graded) || "{}");
       const items = d.items || {};
       const order = Array.isArray(d.order) ? d.order : Object.keys(items);
-      return order.filter((g) => items[g]).map((g) => { const e = items[g]; return { cardId: e.cardId, variant: e.variant || "Normal", company: e.company || "psa", grade: e.grade || "", pristine: !!e.pristine, value: Number(e.value) || 0 }; });
+      return order.filter((g) => items[g]).map((g) => { const e = items[g]; return { game: GAME_SLUGS.includes(e.game) ? e.game : null, cardId: e.cardId, variant: e.variant || "Normal", company: e.company || "psa", grade: e.grade || "", pristine: !!e.pristine, value: Number(e.value) || 0 }; });
     } catch (e) { return []; }
   }
-  // Monta o payload CURADO do perfil público: coleção (valor de mercado só se
-  // showValues) + lista de vendas + as Coleções (vitrine). Auto-contido (embute
-  // detalhe da carta). `cards`=catálogo, `owned`=store da página, `prices`=preços.
   function buildPublicPayload(cards, owned, prices, showValues, currency) {
-    const cur = currency || "BRL";
-    const colItems = [];
-    const setsMeta = {};
-    // Total de cada set pelo ÍNDICE mesclado (name → cardIds), por jogo — o
-    // MESMO denominador que a aba Sets da Minha Coleção usa (totalsForTab).
-    // Antes saía de card.setTotal, que as linhas da borda (/api/collection)
-    // não trazem: o total ficava 0, o viewer caía em "total = possuídas" e a
-    // aba Sets do perfil mostrava 100% em todo set (2026-09-21).
-    const idx = window.TCG_INDEXES_MERGED || null;
-    const setIdx = {};
-    if (idx) (idx.sets || []).forEach((sx) => {
-      const g = sx.game || "pokemon";
-      setIdx[g] = setIdx[g] || {};
-      // Denominador do progresso: sem as cartas bônus (isBonusCard).
-      setIdx[g][sx.name] = (setIdx[g][sx.name] || 0) + (sx.cardIds ? sx.cardIds.filter((id) => !isBonusCard(id)).length : 0);
-    });
-    cardVariantPairs((cards || []).filter((c) => owned.has(c.id))).forEach(({ card, variant }) => {
-      const qty = owned.variantTotal(card.id, variant);
-      if (qty <= 0) return;
-      const src = cardImageSources(card);
-      let vbrl = 0;
-      if (showValues) {
-        // Valor POR CONDIÇÃO (igual ao total da Coleção), não tudo a NM. vbrl é o
-        // valor unitário médio em BRL, então vbrl*q = valor real do lote.
-        let valCur = 0;
-        owned.conditionBreakdown(card.id, variant).forEach(({ condition, quantity }) => {
-          valCur += (cardValue(card, variant, prices, condition).value || 0) * quantity;
-        });
-        const c = convertMoney(valCur, cur, "BRL");
-        const totalBRL = c == null ? valCur : c;
-        vbrl = qty > 0 ? Math.round((totalBRL / qty) * 100) / 100 : 0;
-      }
-      colItems.push({ id: card.id, n: card.name, s: card.set, num: card.number, lang: card.language, g: card.game, a: card.artist || "", r: card.rarity || "", pk: card.pokemonName || "", dx: card.dexId || 0, v: variant, q: qty, vbrl, img: src.url, fb: src.fallback || "" });
-      // Meta do set (uma vez por set): total oficial + símbolo, p/ a aba Sets do
-      // perfil público mostrar a barra de progresso igual à Coleção.
-      if (card.set && !setsMeta[card.set]) {
-        const g = card.game || "pokemon";
-        // lg = logo (a arte do modo grade da aba Sets); rd = data de lançamento
-        // (o "Ordenar por lançamento" das abas de progresso) — 2026-09-21.
-        setsMeta[card.set] = { t: (setIdx[g] && setIdx[g][card.set]) || card.setTotal || 0, sy: card.setSymbol || "", lg: card.setLogo || "", rd: card.setReleaseDate || "", g };
-      }
-    });
-    colItems.sort((a, b) => (b.vbrl * b.q) - (a.vbrl * a.q));
-    const byId = new Map((cards || []).map((c) => [c.id, c]));
-    // Pastas de venda: cada item leva o SLUG da pasta (sg), e a lista de
-    // pastas vai junto (id = slug, que é o que a URL do perfil carrega).
-    // Item sem pasta (ou de pasta apagada) cai na 1ª — a mesma regra da página
-    // de Vendas. Sem pasta nenhuma, sai sem sg e o perfil mostra a grade plana.
-    const sd = readSalesData();
-    const slugs = saleFolderSlugs(sd.groups);
-    const g0 = sd.groups.length ? sd.groups[0].id : null;
-    const saleItems = [];
-    sd.items.forEach((it) => {
-      const card = byId.get(it.cardId);
-      if (!card) return;
-      const src = cardImageSources(card);
-      saleItems.push({ id: card.id, n: card.name, s: card.set, num: card.number, lang: card.language, g: card.game, v: it.variant, q: 1, sp: it.price, cond: it.cond || "NM", cur, img: src.url, fb: src.fallback || "", sg: slugs.get(slugs.has(it.g) ? it.g : g0) });
-    });
-    const saleGroups = sd.groups.map((g) => ({ id: slugs.get(g.id), name: g.name || "" }))
-      .filter((g) => saleItems.some((it) => it.sg === g.id));
-    // Coleções (vitrine): marca cada carta com a sua coleção (f) e lista as
-    // coleções que têm cartas (nome/estrelas/capa), na ordem do dono.
-    const fdata = readFoldersData();
-    colItems.forEach((it) => { const fid = fdata.assign[it.id]; if (fid) it.f = fid; });
-    const used = new Set(colItems.map((it) => it.f).filter(Boolean));
-    const pubFolders = fdata.folders
-      .filter((f) => used.has(f.id))
-      .map((f) => ({ id: f.id, name: f.name || "", stars: f.stars || 0, cover: f.cover || null }));
-
-    // Tags: marca cada carta com suas tags (tg) e lista as tags usadas (id/nome/cor).
-    const tdata = readTagsData();
-    colItems.forEach((it) => { const ids = tdata.assign[it.id]; if (ids && ids.length) it.tg = ids.slice(); });
-    const usedTags = new Set(); colItems.forEach((it) => (it.tg || []).forEach((id) => usedTags.add(id)));
-    const pubTags = tdata.tags.filter((tg) => usedTags.has(tg.id)).map((tg) => ({ id: tg.id, name: tg.name || "", color: tg.color }));
-
-    // Graded (slabs): cada um com graduadora (co), nota (gr) e valor graded (gv, só se showValues).
-    const gradedItems = [];
-    readGradedList().forEach((it) => {
-      const card = byId.get(it.cardId);
-      if (!card) return;
-      const src = cardImageSources(card);
-      const gv = showValues ? (it.value > 0 ? it.value : (gradedValue(card, it.company, it.grade).value || 0)) : 0;
-      gradedItems.push({ id: card.id, n: card.name, s: card.set, num: card.number, lang: card.language, g: card.game, a: card.artist || "", v: it.variant, co: it.company, gr: it.grade, pr: it.pristine ? 1 : 0, gv, cur, img: src.url, fb: src.fallback || "" });
-    });
-
-    // Totais de espécie (Pokémon) e artista, tirados do índice mesclado — só pras
-    // espécies/artistas que o dono TEM (payload compacto). Denominador do progresso.
-    const speciesTotals = {}, artistTotals = {};
-    if (idx) {
-      const artIdx = {};
-      (idx.artists || []).forEach((a) => { artIdx[a.name] = (artIdx[a.name] || 0) + (a.cardIds ? a.cardIds.length : 0); });
-      const spSeen = new Set(), arSeen = new Set();
-      colItems.forEach((it) => { const sp = it.pk || speciesName(it.n); if (sp) spSeen.add(sp); if (it.a) arSeen.add(it.a); });
-      spSeen.forEach((sp) => { if (idx.pokemonTotals && idx.pokemonTotals[sp] != null) speciesTotals[sp] = idx.pokemonTotals[sp]; });
-      arSeen.forEach((ar) => { if (artIdx[ar] != null) artistTotals[ar] = artIdx[ar]; });
-    }
-    // Pokédex: só os totais (capturados/total), do cache que a página da
-    // Pokédex mantém — a lista de dexIds não sai daqui.
-    const dexProg = readDexProgress();
-    return { collection: { items: colItems }, sales: { items: saleItems, cur, scope: "sale", groups: saleGroups }, folders: pubFolders, tags: pubTags, graded: { items: gradedItems }, setsMeta, speciesTotals, artistTotals, showValues: !!showValues, dex: dexProg ? { c: dexProg.c, t: dexProg.t } : undefined };
+    return window.TCGPublicacao.buildPublicPayload(cards, owned, prices, showValues, currency, SYNC_KEYS, readGradedList, readTagsData);
   }
   // Publica/atualiza (ou apaga) o perfil público conforme is_public. Debounced e
   // só re-envia se o payload mudou. Chamado pelas páginas (coleção/vendas).
   let lastPublished = null;
   let publishT = null;
+  let filaPublicacao = Promise.resolve();
   // `agora` pula o debounce e devolve a promessa: o "Compartilhar" de uma pasta
   // de venda recém-criada espera o perfil sair, senão o link copiado abriria
   // a pasta antes de ela existir no perfil publicado.
   function publishProfile(cards, owned, prices, agora) {
     clearTimeout(publishT);
-    const run = async () => {
-      // Catálogo incompleto nesta sessão (chunk de set pulado por falha de
-      // rede): NÃO republica. buildPublicPayload filtra o catálogo carregado
-      // por posse — publicar agora reescreveria o perfil público sem as cartas
-      // do set que faltou. O próximo carregamento completo publica normalmente.
-      if (catalogoIncompleto) { console.warn("Sleevu: perfil não republicado (catálogo incompleto nesta sessão)"); return; }
+    const uid = getSession()?.user.id;
+    // Serializa alterações. Só uma resposta bem-sucedida dispensa a próxima
+    // tentativa idêntica. Voltar a privado independe da carga do catálogo.
+    const publica = async () => {
+      if (!uid || getSession()?.user.id !== uid) return;
       const p = getProfile();
-      if (!getSession() || !p.handle || p.handle.length < 3) return;
-      if (!p.isPublic) {
-        if (lastPublished !== "DELETED") { lastPublished = "DELETED"; await deletePublicProfile(); }
-        return;
-      }
-      const payload = buildPublicPayload(cards, owned, prices, p.showValues, getCurrency());
-      const json = JSON.stringify({ h: p.handle, n: p.displayName, sv: p.showValues, d: payload });
+      if (p.isPublic && (catalogoIncompleto || !p.handle || p.handle.length < 3 || !window.TCGPublicacao)) return;
+      const payload = p.isPublic ? buildPublicPayload(cards, owned, prices, p.showValues, getCurrency()) : null;
+      const json = JSON.stringify({ uid, h: p.handle, n: p.displayName, sv: p.showValues, d: payload });
       if (json === lastPublished) return;
-      lastPublished = json;
-      await pushPublicProfile(payload);
+      lastPublished = await enviaPerfil(uid, p, payload) ? json : null;
     };
+    const run = () => (filaPublicacao = filaPublicacao.then(publica, publica));
     if (agora) return run();
     publishT = setTimeout(run, 1500);
   }

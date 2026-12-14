@@ -6740,7 +6740,7 @@ a.setting-open {
 
 /* Painel admin 2.0 (2026-09-14): abas, período e gráficos SVG do admin.js.
    Cor de dado vem das variáveis do tema (accent pra "gente", --subtle pra
-   "robô") e da cor de marca de cada jogo; as classes .adm-bar-*/.adm-swatch-*
+   "robô") e da cor de marca de cada jogo; as classes .adm-bar-* e .adm-swatch-*
    existem pra barra e legenda pintarem sempre com a MESMA fonte de cor. */
 .admin-page .page-head { margin-bottom: 8px; }
 /* Barra do painel (2026-09-29): grupos e período na MESMA linha, colados no
@@ -7874,7 +7874,6 @@ a.progress-row:hover {
 /* Só o troféu, sem a palavra, onde ela viraria "T…": ficha estreita (o
    celular, ~150px) e carta graduada (o selo da graduadora já come o espaço).
    O title segue explicando no mouse. */
-}
 .cap-etqs:has(> .graded-badge) .cap-torneio > span { display: none; }
 /* (a ficha estreita está no fim da seção das etiquetas, depois do "+N": ela
    sobrescreve regras de lá, e com a mesma especificidade vence quem vem
