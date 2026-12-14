@@ -265,8 +265,8 @@ test("o site não depende do ads.js (adblock que o bloqueie não quebra nada)", 
   }
 });
 
-test("a CSP global (_headers) segue sem rede de anúncio: a de nonce é só das páginas com vitrine", () => {
-  // A CSP com nonce é por ROTA (functions/_vitrine-csp.js) — nunca um
+test("a CSP global (_headers) segue sem rede de anúncio: só páginas com vitrine liberam anúncios", () => {
+  // A CSP de anúncios é por ROTA (functions/_vitrine-csp.js) — nunca um
   // afrouxamento global do script-src, que valeria no login e na coleção.
   assert.doesNotMatch(ler("_headers"), /googlesyndication|doubleclick|adservice|fundingchoices|strict-dynamic/);
 });
@@ -294,7 +294,7 @@ test("nonce: 16 bytes aleatórios, novo a cada página", () => {
   assert.notEqual(a, b);
 });
 
-test("toda página com vitrine passa pela CSP de nonce na borda, e só elas", () => {
+test("só páginas com vitrine recebem a CSP de anúncios na borda", () => {
   const comVitrine = readdirSync(raiz).filter((f) => f.endsWith(".html") && [...ler(f).matchAll(/<script[^>]*src="([^"]+)"/g)].some((m) => m[1] === "src/ads.js"));
   assert.ok(comVitrine.length >= 9);
   for (const f of comVitrine) {

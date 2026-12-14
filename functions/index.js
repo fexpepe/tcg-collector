@@ -29,6 +29,7 @@
 //
 //   /?utm_content=<peça do mapa>  -> 302 pra página do tema, query junto
 //   /  (qualquer outra coisa)     -> a home de sempre (next())
+import { paginaComNonce } from "./_lib/csp-borda.js";
 import { redireciona, headDoGet } from "./_lib/borda.js";
 
 export const DESTINO_DA_PECA = {
@@ -51,7 +52,7 @@ export function destinoDoAnuncio(url) {
 
 export const onRequestGet = async ({ request, next }) => {
   const destino = destinoDoAnuncio(request.url);
-  return destino ? redireciona(request, destino, 302) : next();
+  return destino ? redireciona(request, destino, 302) : paginaComNonce({ request, next });
 };
 
 export const onRequestHead = headDoGet(onRequestGet);

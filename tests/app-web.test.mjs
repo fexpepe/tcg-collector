@@ -267,12 +267,14 @@ test("a página de destino põe o endereço bonito de volta; endereço de fora n
 test("pedido ao servidor sai pra origem; o resto passa reto", async () => {
   const { janela, reg } = carregaPonte({ href: "http://localhost/games/pokemon/base-set", pagina: "detail", base: "http://localhost/" });
   await janela.fetch("data/game-pages/pokemon.json");
+  await janela.fetch("/api/fx");
   await janela.fetch("/api/search?game=all&q=mew");
   await janela.fetch("https://dlnalopazitfdgnmdguu.supabase.co/rest/v1/events");
   await janela.fetch("src/erros.js");
   await janela.fetch(new Request("http://localhost/api/collection", { method: "POST", body: "{}" }));
   assert.deepEqual(reg.fetch, [
     "https://sleevu.app/data/game-pages/pokemon.json",
+    "https://sleevu.app/api/fx",
     "https://sleevu.app/api/search?game=all&q=mew",
     "https://dlnalopazitfdgnmdguu.supabase.co/rest/v1/events",
     "src/erros.js",

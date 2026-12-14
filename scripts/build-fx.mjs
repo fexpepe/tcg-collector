@@ -1,8 +1,8 @@
 // Câmbio do dia como RESERVA do app: data/fx.generated.json, { t, d, r: { USD,
 // EUR }, fonte } — quantos reais vale 1 dólar e 1 euro.
 //
-// POR QUE (2026-10-03, docs/PLANO-TECNICO.md S2): o navegador busca o câmbio
-// direto na AwesomeAPI, sem chave. Em 02/10 ela respondeu 429 QuotaExceeded,
+// POR QUE (2026-10-03, docs/PLANO-TECNICO.md S2): o site busca o câmbio
+// da AwesomeAPI por /api/fx. Em 02/10 ela respondeu 429 QuotaExceeded,
 // sem CORS — e quem não tinha câmbio guardado (todo visitante novo da
 // campanha) via a carta SEM a cotação de Cardmarket e TCGplayer: sem câmbio, o
 // convertMoney devolve null e a seção some. Se a cota sem chave contar por IP,
@@ -13,7 +13,7 @@
 //
 // Fontes, na ordem (a primeira que responder com número são vence):
 //   1. AwesomeAPI COM chave, se o secret AWESOMEAPI_KEY existir (a mesma
-//      cotação "bid" que o navegador usa; 100 mil pedidos/mês grátis);
+//      cotação "bid" que a borda usa; 100 mil pedidos/mês grátis);
 //   2. Banco Central (PTAX, olinda.bcb.gov.br): o último boletim dos últimos
 //      7 dias, compra — oficial, sem chave;
 //   3. Frankfurter (BCE, api.frankfurter.dev): referência diária, sem chave;
@@ -22,6 +22,7 @@
 // Nenhuma deu: não escreve nada e o build segue (o app volta ao de antes).
 //
 // Uso: node scripts/build-fx.mjs   (roda em todo deploy, ver deploy.yml)
+import { cotacaoSa, daAwesome } from "../functions/_lib/cambio.js";
 import { writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -29,15 +30,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const RAIZ = dirname(dirname(fileURLToPath(import.meta.url)));
 const SAIDA = join(RAIZ, "data", "fx.generated.json");
 
-// Faixa de sanidade: um número fora dela é API quebrada, não o câmbio.
-export function cotacaoSa(r) {
-  return !!r && r.USD >= 2 && r.USD <= 20 && r.EUR >= 2 && r.EUR <= 25;
-}
-
-export function daAwesome(json) {
-  const r = { USD: Number(json && json.USDBRL && json.USDBRL.bid), EUR: Number(json && json.EURBRL && json.EURBRL.bid) };
-  return cotacaoSa(r) ? r : null;
-}
+export { cotacaoSa, daAwesome };
 
 // PTAX: a lista de boletins do período; vale o mais recente (Fechamento ou
 // Intermediário), pela data-hora.

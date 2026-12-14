@@ -321,22 +321,17 @@
   // (O handshake do CDN de imagem mora mais abaixo, depois do IMG_MIRROR_HOSTS:
   // ele precisa saber quais hosts o espelho já cobre.)
 
-  // Hosts de DADO das páginas com dinheiro/coleção: o câmbio (awesomeapi, que o
-  // primeiro render espera) e o Supabase (a carga /api/collection e o pull do
-  // sync). Os dois eram descobertos só quando o shared.js já tinha carregado e
-  // pagavam DNS+TCP+TLS inteiros dentro do caminho crítico. Só nessas páginas —
-  // preconnect é aposta: em página que não usa, é conexão aberta à toa.
+  // O câmbio agora é da mesma origem. Só o Supabase ainda precisa
+  // de conexão antecipada nas páginas com dados da coleção.
   var PAGINAS_COM_DADO = /\/(collection|portfolio|dashboard|sales|graded|wishlist|binders|cards|detail|explore|my-decks|listas)(\.html)?$/i;
   // A tela do set também mora em /games/<jogo>/<set>[/<carta>] (2026-10-01).
   var TELA_DO_SET = /^\/games\/[a-z0-9-]+\/[a-z0-9-]+(\/[a-z0-9-]+)?\/?$/;
   if (PAGINAS_COM_DADO.test(location.pathname) || TELA_DO_SET.test(location.pathname) || /^\/users\//i.test(location.pathname)) {
-    ["https://economia.awesomeapi.com.br", "https://dlnalopazitfdgnmdguu.supabase.co"].forEach(function (host) {
-      var l = document.createElement("link");
-      l.rel = "preconnect";
-      l.href = host;
-      l.crossOrigin = "anonymous"; // fetch()/XHR: CORS, ao contrário do <img>
-      (document.head || document.documentElement).appendChild(l);
-    });
+    var conexao = document.createElement("link");
+    conexao.rel = "preconnect";
+    conexao.href = "https://dlnalopazitfdgnmdguu.supabase.co";
+    conexao.crossOrigin = "anonymous";
+    (document.head || document.documentElement).appendChild(conexao);
   }
 
   // Idioma de CARTA no <html>, ainda no <head>. Não é usado pra traduzir nada

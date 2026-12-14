@@ -1518,8 +1518,6 @@
     fetchFxRatesSemPrazo().then((tardias) => {
       fxAtualizando = false;
       if (!tardias) return;
-      fxRates = tardias;
-      fxCarimbo = Date.now();
       try { document.dispatchEvent(new CustomEvent("sleevu:fx-updated")); } catch (e) { /* sem DOM */ }
     }).catch(() => { fxAtualizando = false; });
   }
@@ -1536,7 +1534,7 @@
       return Promise.resolve(fxRates);
     }
     return fetchFxRatesBRL().then((rates) => {
-      if (rates) { fxRates = rates; fxCarimbo = Date.now(); return fxRates; }
+      if (rates) return rates;
       // Estourou o tempo (ou a API falhou) e a página vai renderizar sem
       // conversão. Tenta UMA vez fora do caminho crítico, sem prazo: quando
       // chega, grava o cache de 24h e avisa quem quiser redesenhar os valores.
@@ -1545,8 +1543,6 @@
         setTimeout(() => {
           fetchFxRatesSemPrazo().then((tardias) => {
             if (!tardias) return;
-            fxRates = tardias;
-            fxCarimbo = Date.now();
             try { document.dispatchEvent(new CustomEvent("sleevu:fx-updated")); } catch (e) { /* sem DOM */ }
           });
         }, 1500);
@@ -5667,36 +5663,29 @@
     }
   }
 
-  // Câmbio USD/EUR -> BRL (AwesomeAPI, sem chave), cache diário. { USD, EUR }.
-  // Retentativa de fundo (ver loadFxRates): mesma busca, sem prazo, e grava o
-  // cache de 24h — mesmo que ninguém escute o evento, a próxima página já abre
-  // com o câmbio na mão.
-  //
-  // RESERVA (2026-10-03, docs/PLANO-TECNICO.md S2): em 02/10 a AwesomeAPI
-  // respondeu 429 sem CORS, e o visitante novo (sem câmbio guardado) via a
-  // carta sem a cotação de Cardmarket e TCGplayer — sem câmbio a seção some.
-  // Quando a API falha, vale o data/fx.generated.json que o build grava
-  // (scripts/build-fx.mjs: Banco Central, BCE): mesma origem, sem cota, sem
-  // CORS. Sem o arquivo (dev local), segue sem câmbio como antes.
-  //
-  // O /admin só fica sabendo quando a RESERVA também falha, que é quando a
-  // pessoa fica de fato sem cotação (2026-11-14). Até então toda falha da API
-  // ia como `falha`, e a reserva cobria todas: 187 de 551 erros em 30 dias, um
-  // terço do "erros a cada mil páginas" (429 sem CORS vira "Failed to fetch";
-  // um robô de Chrome 145 no Mac sozinho fez 69 "HTTP 429").
+  // A borda consulta a AwesomeAPI e devolve {t, r} ou 204. A cópia do
+  // build (BCB/BCE) continua no SW e funciona até sem acesso à borda.
+  // Preserva o carimbo de cada fonte: abrir a página não torna a cotação
+  // de ontem uma cotação de hoje para o histórico do portfólio.
   const FX_KEY = "tcg-fx-brl-v1";
   function gravaFx(t, rates) {
+    if (fxRates && fxCarimbo > t) return fxRates;
+    fxCarimbo = t;
+    fxRates = rates;
     try { localStorage.setItem(FX_KEY, JSON.stringify({ t, r: rates })); } catch (e) { /* ignora */ }
     return rates;
   }
   async function fxComReserva(signal) {
     try {
-      const response = await fetch("https://economia.awesomeapi.com.br/last/USD-BRL,EUR-BRL", signal ? { signal } : undefined);
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      // O servidor estático de desenvolvimento não tem Pages Functions.
+      const local = window.SLEEVU?.manifest === false && !window.SLEEVU_APP;
+      const url = local ? "https://economia.awesomeapi.com.br/last/USD-BRL,EUR-BRL" : "/api/fx";
+      const response = await fetch(url, signal ? { signal } : undefined);
+      if (!response.ok || response.status === 204) throw new Error(`HTTP ${response.status}`);
       const json = await response.json();
-      const rates = { USD: Number(json.USDBRL && json.USDBRL.bid) || 0, EUR: Number(json.EURBRL && json.EURBRL.bid) || 0 };
-      if (!rates.USD && !rates.EUR) throw new Error("vazio");
-      return gravaFx(Date.now(), rates);
+      const r = local ? { USD: Number(json.USDBRL?.bid), EUR: Number(json.EURBRL?.bid) } : json.r;
+      if (!(r?.USD > 0 && r.EUR > 0)) throw new Error("câmbio incompleto");
+      return gravaFx(Number(json.t) || Date.now(), r);
     } catch (error) {
       try {
         const r = await fetch("data/fx.generated.json");
@@ -5714,7 +5703,11 @@
   async function fetchFxRatesBRL() {
     try {
       const cached = JSON.parse(localStorage.getItem(FX_KEY) || "null");
-      if (cached && Date.now() - cached.t < 86400000) return cached.r;
+      if (cached && cached.r && Date.now() - cached.t < FX_FRESCO_MS) {
+        fxCarimbo = cached.t;
+        fxRates = cached.r;
+        return fxRates;
+      }
     } catch (error) { /* ignora */ }
     // TIMEOUT obrigatório: as páginas de catálogo esperam este fetch junto com
     // o catálogo (Promise.all) antes do primeiro render. Sem limite, uma API

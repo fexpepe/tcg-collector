@@ -45,7 +45,7 @@ import { execFile } from "node:child_process";
 import { appendFileSync } from "node:fs";
 import {
   APARELHOS, PAGINAS_PRODUCAO, PAGINAS_LOCAIS, CAMINHOS_EARLY_HINTS, LIMITE_CLS,
-  classificaResposta, ehNosso, clsDasEntradas, blocosDoCurl, confereEarlyHints,
+  classificaResposta, ehNosso, ativosComHash, clsDasEntradas, blocosDoCurl, confereEarlyHints,
   jserrorsDoCorpo, consolida, montaRelatorio
 } from "./lib/varredura.mjs";
 
@@ -114,6 +114,7 @@ async function visita(pw, navegador, aparelho, pagina) {
   await contexto.addInitScript(observaLayout);
   const page = await contexto.newPage();
   const falhas = [], avisos = [], console_ = [];
+  const preloads = new Map();
   const url = BASE + pagina.caminho;
 
   page.on("pageerror", (e) => falhas.push(`js: ${String(e.message).split("\n")[0].slice(0, 200)}`));
@@ -123,6 +124,15 @@ async function visita(pw, navegador, aparelho, pagina) {
     if (m.type() === "error" && !/^Failed to load resource/.test(m.text())) console_.push(m.text().slice(0, 160));
   });
   page.on("response", (r) => {
+    // Se uma cópia antiga trouxer de volta o preload de um CSS aposentado,
+    // guarde a origem da dica. Só o caminho público, sem query nem cookies.
+    const link = r.headers().link;
+    if (link && r.request().resourceType() !== "document" && ehNosso(r.url(), BASE)) {
+      for (const arq of ativosComHash(link)) {
+        if (!preloads.has(arq)) preloads.set(arq, new Set());
+        preloads.get(arq).add(new URL(r.url()).pathname);
+      }
+    }
     const c = classificaResposta({ url: r.url(), status: r.status(), tipo: r.request().resourceType() }, BASE, { local: LOCAL });
     if (c) (c.nivel === "falha" ? falhas : avisos).push(c.motivo);
   });
@@ -180,9 +190,11 @@ async function visita(pw, navegador, aparelho, pagina) {
   await contexto.close();
 
   for (const j of new Set(anota.jserror)) avisos.push(`jserror que o site mandaria: ${j}`);
-  // Erro de console sem pageerror: o "Refused to apply style" do 103 velho, a
-  // CSP barrando a detecção de robô do Cloudflare (S11)… aviso, deduplicado.
-  for (const c of new Set(console_)) avisos.push(`console: ${c}`);
+  for (const c of new Set(console_)) {
+    const fontes = [...preloads].filter(([arq]) => c.includes(arq)).flatMap(([, urls]) => [...urls]);
+    const origem = fontes.length ? " (Link em " + fontes.join(", ") + ")" : "";
+    avisos.push(`console: ${c}${origem}`);
+  }
   return {
     chave: `${aparelho.nome}|${pagina.rotulo}`,
     titulo: `${pagina.rotulo.padEnd(11)} ${aparelho.rotulo.padEnd(12)} ${pagina.caminho}`,

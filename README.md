@@ -1544,12 +1544,14 @@ Dois eixos independentes:
   daquele idioma. **"ZH" é um chinês único**: cobre zh-cn (simplificado, o
   padrão) com o zh-tw (tradicional) fundido dentro.
 
-Moeda: BRL (padrão), USD e EUR, com câmbio do dia da AwesomeAPI. Quando ela
-nega (sem chave, ela tem cota — em 02/10/2026 respondeu 429 sem CORS e a carta
-do visitante novo ficava sem cotação), vale a reserva que o build grava em
-`data/fx.generated.json` (`scripts/build-fx.mjs`: Banco Central, BCE ou o
-arquivo que já está no ar; AwesomeAPI com chave se o secret `AWESOMEAPI_KEY`
-existir). A falha vai pro /admin como `falha` no rastreio de erros.
+As moedas disponíveis são BRL (padrão), USD e EUR. O site e o app consultam
+`/api/fx` na própria borda, que busca as duas taxas da AwesomeAPI e guarda o
+resultado por cinco minutos. Sem cotação válida, a rota retorna 204 e guarda
+essa resposta por um minuto para evitar repetir consultas durante um bloqueio.
+O cliente também pode usar `data/fx.generated.json` offline. O build gera essa
+reserva com a AwesomeAPI (se houver chave), o Banco Central, o BCE ou uma
+cópia recente de produção. A idade da cotação é preservada no histórico.
+O /admin recebe o erro quando a consulta e a reserva falham.
 
 ---
 
@@ -1821,9 +1823,11 @@ continua vendo só a casa e os parceiros.
   `'nonce-…' 'strict-dynamic'` (o que o AdSense suporta), a borda carimba o
   nonce em todo `<script>` e nos preloads de scripts, e a resposta sai sem
   ETag/`Last-Modified` e `no-cache` (304 juntaria nonce velho com cabeçalho
-  novo). O `_headers` global não mudou: login, conta, coleção e o resto seguem
-  com `script-src 'self'`. Página nova com `ads.js` precisa da Function — o
-  teste de vitrine cobra.
+  novo). O login, a conta e a coleção preservam a CSP do `_headers`. Na home,
+  no hub, em condição, ajuda e novidades, `functions/_lib/csp-borda.js`
+  acrescenta apenas um nonce por resposta para a detecção de robôs da
+  Cloudflare. A política para anúncios continua exclusiva das vitrines.
+  O teste de vitrine exige uma Function nas páginas com `ads.js`.
 - **Sem período pago sem anúncio** (2026-11-09). O "apoiador sem anúncio"
   (R$ 10+ = 30 dias sem nenhum espaço, migração `20260928c`) saiu: o Sleevu é
   grátis pra todos e se paga só com anúncio, então a vitrine monta igual pra
