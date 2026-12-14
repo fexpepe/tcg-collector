@@ -209,19 +209,25 @@ async function visita(pw, navegador, aparelho, pagina) {
 // 14/11/2026, o mesmo /hub dava 103 pro Chrome e pro curl e nada pro nome
 // solto, e a conferência passava sem conferir.
 const UA_NAVEGADOR = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36 sleevu-varredura";
-function curlCabecalhos(url) {
+function curlCabecalhos(url, comHtml) {
   return new Promise((resolve) => {
-    execFile("curl", ["-sS", "--http2", "-m", "30", "-D", "-", "-o", "/dev/null", "-H", `User-Agent: ${UA_NAVEGADOR}`, url],
+    const formato = comHtml ? ["--include", "--compressed"] : ["-D", "-", "-o", "/dev/null"];
+    execFile("curl", ["-sS", "--http2", "-m", "30", ...formato, "-H", `User-Agent: ${UA_NAVEGADOR}`, url],
       { timeout: 40000 }, (erro, saida) => resolve(erro ? { erro: String(erro.message).split("\n")[0] } : { saida }));
   });
 }
 
 async function conferenciaEarlyHints(caminho) {
-  const r = await curlCabecalhos(BASE + caminho);
+  const pokedex = caminho === "/pokedex";
+  const r = await curlCabecalhos(BASE + caminho, pokedex);
   const base = { chave: `103|${caminho}`, titulo: `${"103".padEnd(11)} ${"curl".padEnd(12)} ${caminho}`, falhas: [], avisos: [] };
   if (r.erro) return Object.assign(base, { avisos: [`não deu pra conferir o 103: ${r.erro}`] });
-  const c = confereEarlyHints(blocosDoCurl(r.saida));
-  if (c.estado === "velho") base.falhas.push(`103 manda arquivo de outra leva: ${c.velhos.join(", ")} (o 200 pede ${c.certos.join(", ") || "nenhum com hash"})`);
+  const inicio = pokedex ? r.saida.search(/<!doctype html|<html\b/i) : -1;
+  const cabecalhos = inicio < 0 ? r.saida : r.saida.slice(0, inicio);
+  const html = inicio < 0 ? "" : r.saida.slice(inicio);
+  const c = confereEarlyHints(blocosDoCurl(cabecalhos), pokedex ? html : undefined);
+  if (c.estado === "preload-invalido") base.falhas.push("Pokédex sem preload do CSS atual antes do boot ou com CSS no Link da borda");
+  else if (c.estado === "velho") base.falhas.push(`103 manda arquivo de outra leva: ${c.velhos.join(", ")} (o 200 pede ${c.certos.join(", ") || "nenhum com hash"})`);
   else if (c.estado === "sem-103") base.avisos.push("sem 103 (Early Hints desligado ou fora do cache da borda)");
   else if (c.estado === "sem-resposta") base.falhas.push("o curl não trouxe resposta final");
   return base;

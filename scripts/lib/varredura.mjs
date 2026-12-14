@@ -146,17 +146,39 @@ export function ativosComHash(link) {
   return achados;
 }
 
+// Quando o preload está no documento, confira a dica com o CSS que o
+// navegador de fato aplica. Um 103 antigo pode chegar na primeira visita
+// após a troca. Ele só é válido se pedir exatamente o arquivo da página.
+export function cssAntecipado(html) {
+  const head = html.split(/<\/head>/i)[0].replace(/<!--[\s\S]*?-->/g, "");
+  const links = head.match(/<link\b[^>]*>/gi) || [];
+  const css = (tag) => /\shref=["']\/?(styles\.[a-f0-9]{8}\.css)["']/i.exec(tag)?.[1];
+  const folha = links.find((l) => /\srel=["']stylesheet["']/i.test(l) && css(l));
+  const dica = links.find((l) => /\srel=["']preload["']/i.test(l) && /\sas=["']style["']/i.test(l) && css(l));
+  if (!folha || !dica || css(folha) !== css(dica)) return null;
+  const boot = head.search(/<script\b[^>]*\bsrc=/i);
+  if (boot >= 0 && head.indexOf(dica) > boot) return null;
+  return "/" + css(folha);
+}
+
 // O 103 bate com o 200? "velho" = algum arquivo com hash que o 103 manda
 // pré-carregar não é o que o 200 da mesma leva pede (o S4: o Cloudflare
 // repete o Link que viu numa leva anterior). Sem 103 nenhum = Early Hints
 // desligado, o que é escolha válida (opção b do S4), não falha.
-export function confereEarlyHints(blocos) {
+export function confereEarlyHints(blocos, htmlPokedex) {
   const finais = (blocos || []).filter((b) => b.status >= 200);
   const final = finais[finais.length - 1];
   const dicas = (blocos || []).filter((b) => b.status === 103);
   if (!final) return { estado: "sem-resposta", velhos: [] };
-  if (!dicas.length) return { estado: "sem-103", velhos: [] };
   const certos = ativosComHash(final.headers.link);
+  if (htmlPokedex !== undefined) {
+    const css = cssAntecipado(htmlPokedex);
+    if (!css || final.status !== 200 || [...certos].some((a) => a.endsWith(".css"))) {
+      return { estado: "preload-invalido", velhos: [] };
+    }
+    certos.add(css);
+  }
+  if (!dicas.length) return { estado: "sem-103", velhos: [] };
   const velhos = [];
   for (const d of dicas) for (const a of ativosComHash(d.headers.link)) if (!certos.has(a)) velhos.push(a);
   return { estado: velhos.length ? "velho" : "ok", velhos: [...new Set(velhos)], certos: [...certos] };

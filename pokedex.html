@@ -2,6 +2,9 @@
 <html lang="en">
   <head>
     <meta charset="utf-8">
+    <!-- O CSS acompanha o hash deste HTML e começa a baixar antes do boot.
+         O 103, que pode sobreviver a um deploy, antecipa só a fonte. -->
+    <link rel="preload" href="styles.css" as="style">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title data-i18n="title.pokedex">Pokédex - Sleevu</title>
     <meta name="description" content="Browse the Pokédex, mark the Pokémon you already have and track your progress, with filters by generation and type.">

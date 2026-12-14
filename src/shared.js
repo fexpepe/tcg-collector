@@ -1498,7 +1498,8 @@
   // Câmbio USD/EUR -> BRL em memória (lido do cache; atualizado por loadFxRates).
   // O carimbo (quando essa cotação foi buscada) anda junto: é ele que separa
   // "cotação de hoje" de "cotação de três dias atrás servida enquanto atualiza".
-  const FX_FRESCO_MS = 86400000;      // 24h: dentro disso, nem vale ir na rede
+  const FX_REVALIDA_MS = 5 * 60000;   // acompanha o cache de /api/fx
+  const FX_FRESCO_MS = 86400000;      // janela do histórico diário
   const FX_SWR_MS = 2 * 86400000;     // até 48h: serve na hora e atualiza atrás
   let fxCarimbo = 0;
   let fxRates = (function () {
@@ -1523,21 +1524,18 @@
   }
   let fxRetryFeito = false;
   function loadFxRates() {
-    // STALE-WHILE-REVALIDATE. A cotação já era usada vencida quando o fetch
-    // estourava o prazo — só que DEPOIS de segurar a tela por 2,5s. Aqui ela
-    // responde na hora e a atualização corre por trás: uma vez por dia, o
-    // primeiro render de valores deixa de esperar uma API de terceiro.
-    // Acima de 48h a cotação é velha demais pra servir sem conferir; volta o
-    // caminho de sempre (com prazo e retry).
+    // Mostra o valor em cache sem bloquear a grade e atualiza a conversão
+    // no fundo a partir de cinco minutos. O histórico continua com a régua
+    // de um dia. Acima de 48h a tela aguarda a consulta com prazo.
     if (fxRates && fxIdade() < FX_SWR_MS) {
-      if (fxIdade() >= FX_FRESCO_MS) atualizaFxPorTras();
+      if (fxIdade() >= FX_REVALIDA_MS) atualizaFxPorTras();
       return Promise.resolve(fxRates);
     }
     return fetchFxRatesBRL().then((rates) => {
       if (rates) return rates;
       // Estourou o tempo (ou a API falhou) e a página vai renderizar sem
       // conversão. Tenta UMA vez fora do caminho crítico, sem prazo: quando
-      // chega, grava o cache de 24h e avisa quem quiser redesenhar os valores.
+      // chega, grava o cache e avisa quem quiser redesenhar os valores.
       if (!fxRetryFeito) {
         fxRetryFeito = true;
         setTimeout(() => {
@@ -5663,7 +5661,7 @@
     }
   }
 
-  // A borda consulta a AwesomeAPI e devolve {t, r} ou 204. A cópia do
+  // A borda consulta as fontes ao vivo e devolve {t, r, fonte} ou 204. A cópia do
   // build (BCB/BCE) continua no SW e funciona até sem acesso à borda.
   // Preserva o carimbo de cada fonte: abrir a página não torna a cotação
   // de ontem uma cotação de hoje para o histórico do portfólio.
@@ -5675,7 +5673,14 @@
     try { localStorage.setItem(FX_KEY, JSON.stringify({ t, r: rates })); } catch (e) { /* ignora */ }
     return rates;
   }
-  async function fxComReserva(signal) {
+  // A atualização da grade e um preview aberto logo em seguida usam a
+  // mesma resposta. Uma falha libera nova tentativa, inclusive após timeout.
+  let pedidoFx;
+  function fxComReserva(signal) {
+    if (!pedidoFx) pedidoFx = consultaFx(signal).finally(() => { pedidoFx = null; });
+    return pedidoFx;
+  }
+  async function consultaFx(signal) {
     try {
       // O servidor estático de desenvolvimento não tem Pages Functions.
       const local = window.SLEEVU?.manifest === false && !window.SLEEVU_APP;
@@ -5703,17 +5708,14 @@
   async function fetchFxRatesBRL() {
     try {
       const cached = JSON.parse(localStorage.getItem(FX_KEY) || "null");
-      if (cached && cached.r && Date.now() - cached.t < FX_FRESCO_MS) {
+      if (cached && cached.r && cached.t >= fxCarimbo && Date.now() - cached.t < FX_REVALIDA_MS) {
         fxCarimbo = cached.t;
         fxRates = cached.r;
         return fxRates;
       }
     } catch (error) { /* ignora */ }
-    // TIMEOUT obrigatório: as páginas de catálogo esperam este fetch junto com
-    // o catálogo (Promise.all) antes do primeiro render. Sem limite, uma API
-    // de terceiro LENTA (não caída — o catch já cobre a caída) segurava a
-    // grade inteira, com as cartas já baixadas. Como o cache local vale 24h,
-    // isso acontecia uma vez por dia, logo na primeira abertura.
+    // Sem cache válido, o catálogo espera o fetch antes de desenhar a grade.
+    // Uma fonte lenta não pode segurar a tela por tempo indeterminado.
     // typeof: navegador sem AbortSignal (e o sandbox dos testes) segue sem prazo.
     return fxComReserva(typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(2500) : undefined);
   }

@@ -1,29 +1,50 @@
-// Câmbio para o site e o app. A URL é fixa. A consulta não leva cabeçalhos,
-// parâmetros nem credenciais do visitante para a AwesomeAPI.
-import { daAwesome } from "../_lib/cambio.js";
+// O site e o app consultam a mesma origem. Só os pares fixos saem daqui.
+// Nunca repasse parâmetros, cookies ou cabeçalhos do visitante às fontes.
+import { daAwesome, daCoinbase } from "../_lib/cambio.js";
 
-const FONTE = "https://economia.awesomeapi.com.br/last/USD-BRL,EUR-BRL";
+const AWESOME = "https://economia.awesomeapi.com.br/json/last/USD-BRL,EUR-BRL";
+const COINBASE = "https://api.coinbase.com/v2/exchange-rates?currency=USD";
 
-export async function onRequestGet({ request, waitUntil }) {
+// Mesmo com duas tentativas, deixe tempo para a reserva antes dos 2,5 s
+// da primeira tela. Não propague corpo de erro, URL ou credenciais.
+async function consulta(url, interpreta, headers) {
+  const controle = new AbortController();
+  const timer = setTimeout(() => controle.abort(), 950);
+  try {
+    const res = await fetch(url, { signal: controle.signal, headers, redirect: "error" });
+    if (!res.ok) return { falha: "http-" + res.status };
+    const taxas = interpreta(await res.json());
+    return taxas ? { taxas } : { falha: "invalida" };
+  } catch (e) {
+    return { falha: controle.signal.aborted ? "timeout" : e instanceof SyntaxError ? "json" : "rede" };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export async function onRequestGet({ request, env, waitUntil }) {
   const chave = new Request(new URL("/api/fx", request.url));
   const cache = globalThis.caches?.default;
   try {
     const anterior = await cache?.match(chave);
     if (anterior) return anterior;
-  } catch { /* cache indisponível, consulta a fonte */ }
+  } catch { /* cache indisponível, consulta as fontes */ }
 
-  let taxas;
-  try {
-    // Deixa tempo para a reserva antes do limite de 2,5 s da primeira tela.
-    const resposta = await fetch(FONTE, { signal: AbortSignal.timeout(1800) });
-    if (resposta.ok) taxas = daAwesome(await resposta.json());
-  } catch { /* a reserva fica no cliente, inclusive offline */ }
+  const credencial = env?.AWESOMEAPI_KEY ? { "x-api-key": env.AWESOMEAPI_KEY } : undefined;
+  const principal = await consulta(AWESOME, daAwesome, credencial);
+  // A segunda fonte só é consultada quando a primeira falha. Nunca misture
+  // moedas de momentos ou provedores diferentes.
+  const alternativa = principal.taxas ? null : await consulta(COINBASE, daCoinbase);
+  const taxas = principal.taxas || alternativa?.taxas;
+  const headers = { "Cache-Control": taxas ? "public, max-age=300" : "public, max-age=60" };
+  if (principal.falha) headers["X-FX-Awesome"] = principal.falha;
+  if (alternativa?.falha) headers["X-FX-Coinbase"] = alternativa.falha;
 
-  // Também compartilha a pausa após um 429. A ausência de cotação ao vivo
-  // (204) manda o cliente usar data/fx.generated.json, sem guardar zeros.
+  // O carimbo é o instante da consulta bem-sucedida. O cache não o renova.
+  // Se ambas falharem, 204 mantém o caminho offline do arquivo do build.
   const resultado = taxas
-    ? Response.json({ t: Date.now(), r: taxas }, { headers: { "Cache-Control": "public, max-age=300" } })
-    : new Response(null, { status: 204, headers: { "Cache-Control": "public, max-age=60" } });
+    ? Response.json({ t: Date.now(), r: taxas, fonte: principal.taxas ? "awesomeapi" : "coinbase" }, { headers })
+    : new Response(null, { status: 204, headers });
   if (cache && waitUntil) {
     try { waitUntil(cache.put(chave, resultado.clone()).catch(() => {})); } catch { /* cache opcional */ }
   }

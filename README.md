@@ -1545,9 +1545,19 @@ Dois eixos independentes:
   padrão) com o zh-tw (tradicional) fundido dentro.
 
 As moedas disponíveis são BRL (padrão), USD e EUR. O site e o app consultam
-`/api/fx` na própria borda, que busca as duas taxas da AwesomeAPI e guarda o
-resultado por cinco minutos. Sem cotação válida, a rota retorna 204 e guarda
-essa resposta por um minuto para evitar repetir consultas durante um bloqueio.
+`/api/fx`. A borda tenta primeiro a [AwesomeAPI](https://docs.awesomeapi.com.br/api-de-moedas)
+e usa a chave `AWESOMEAPI_KEY` se configurada na Function. Se faltar uma
+cotação válida, tenta a [Coinbase](https://docs.cdp.coinbase.com/coinbase-app/track-apis/exchange-rates)
+sem chave. A segunda fonte fornece reais e euros por dólar na mesma resposta.
+Dividir os reais pelos euros fornece o preço de um euro em reais.
+
+O campo `fonte` identifica o provedor. O campo `t` indica quando a borda
+obteve as taxas. Os resultados são armazenados por cinco minutos e o site
+atualiza a cotação em segundo plano ao abrir uma tela com cache mais antigo.
+Se nenhuma fonte responder com taxas válidas, a rota retorna 204 por um
+minuto. Os cabeçalhos `X-FX-Awesome` e `X-FX-Coinbase` identificam as falhas
+sem incluir credenciais ou o corpo da resposta do provedor.
+
 O cliente também pode usar `data/fx.generated.json` offline. O build gera essa
 reserva com a AwesomeAPI (se houver chave), o Banco Central, o BCE ou uma
 cópia recente de produção. A idade da cotação é preservada no histórico.
@@ -1582,6 +1592,11 @@ cada push de CSS. Uma guarda confere as peças essenciais e cai pro build comple
 se o cache expirou. O que roda **sempre**: lint, prerender, fatias de índice,
 metadados do manifest, chunks de preço, split de i18n/CSS, minificação (esbuild),
 hash do app shell e deploy.
+
+Na Pokédex, o [Early Hints da Cloudflare](https://developers.cloudflare.com/cache/advanced-configuration/early-hints/)
+antecipa a fonte. O CSS com hash entra no início do HTML, antes dos scripts,
+para acompanhar cada versão mesmo quando a borda guarda o 103 anterior.
+A varredura compara a dica recebida, o preload da página e a folha aplicada.
 
 Depois do deploy da `main`, o job `varredura` (mesmo workflow, job à parte)
 abre as telas principais **no ar** num Chromium de verdade, em desktop 1366 e
