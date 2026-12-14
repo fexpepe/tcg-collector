@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 import { dataDoGrupo, writeGameCatalog, readGlobalVar, preserveMissingCards } from "./lib/sync-common.mjs";
 import { desempataSetIds } from "./lib/setid-unico.mjs";
 import { nomeDoSet } from "./lib/nome-do-set.mjs";
-import { fotosDasIrmas, REGRAS_BANDAI } from "./lib/imagem-da-irma.mjs";
+import { fotosDasIrmas, REGRAS_DIGIMON } from "./lib/imagem-da-irma.mjs";
 
 // setIds FIXOS por groupId (vencem o desempate do scripts/lib/setid-unico.mjs).
 // 24824 = "Timeless Bonds Release Event Cards": o TCGplayer deu a ele a mesma
@@ -60,7 +60,7 @@ async function run() {
   const marcas = []; // onde começam as cartas de cada grupo (desempate de setId, depois do laço)
   const pricing = {};
   // Produtos de TODOS os grupos: a irmã com foto pode estar em outro set.
-  const irmas = fotosDasIrmas(REGRAS_BANDAI);
+  const irmas = fotosDasIrmas(REGRAS_DIGIMON);
 
   for (const g of groups) {
     await sleep(120);

@@ -50,7 +50,8 @@
 //     em mangá. A Release Event e a Pre-Release são a carta do set com um selo.
 //
 // Quem usa: Riftbound (regra pura), Yu-Gi-Oh e Weiß (`arte`), FFTCG (`arte`:
-// a Noir), Palworld (regra pura), One Piece, DBFW e Digimon (REGRAS_BANDAI).
+// a Noir), Palworld (regra pura), One Piece e DBFW (REGRAS_BANDAI), Digimon
+// (REGRAS_DIGIMON).
 // Ficaram de fora, medido no mesmo dia: Union Arena (as sem foto são as
 // paralelas "(SR*)", outra arte), Sorcery (sem número, e a promo tem arte
 // própria), Godzilla (o "+" do Promotion Pack é outra arte em 38 de 102
@@ -105,9 +106,19 @@ export const REGRAS_BANDAI = {
   carimbo: /\s*(?:Release Event Cards|Pre-Release Cards|:?\s*\d+\w* Anniversary Tournament Cards)\s*$/i
 };
 
+// Digimon: as regras da Bandai, mais o "(X Antibody)" como parte do nome
+// (ver `doNome` abaixo). Medido em 14/12/2026 nas 31 "(X Antibody)" de Release
+// Event e Pre-Release que TÊM foto: a regra acha a carta do set nas 31, e nos
+// 8 pares conferidos na imagem a arte é a mesma, só muda o selo.
+export const REGRAS_DIGIMON = { ...REGRAS_BANDAI, doNome: /^x antibody$/i };
+
 // Qualificadores que identificam a arte, ordenados, numa string comparável.
-export function qualificadoresDeArte(nome, { arte = null, soArteBase = false } = {}) {
-  const qs = qualificadores(nome);
+// `doNome`: parêntese que faz parte do NOME da carta, não da versão. No Digimon
+// "Mamemon (X Antibody)" é outro Digimon, não uma arte do Mamemon; com
+// `soArteBase` ele contava como arte e a Release Event dele ficava sem irmã
+// (BT27-065 e BT27-072, sem foto desde 11/12/2026).
+export function qualificadoresDeArte(nome, { arte = null, soArteBase = false, doNome = null } = {}) {
+  const qs = qualificadores(nome).filter((q) => !(doNome && doNome.test(q)));
   const deArte = soArteBase ? qs.filter((q) => !CODIGO.test(q)) : (arte ? qs.filter((q) => arte.test(q)) : []);
   return deArte.sort().join("|");
 }
