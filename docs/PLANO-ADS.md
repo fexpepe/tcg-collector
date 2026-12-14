@@ -499,7 +499,7 @@ qualquer página com espaço é bug, não custo.
       Mercado › Vitrine no /admin
 - [x] Afiliados TCGplayer e eBay nos chips + nota de comissão — **IDs vazios**
       até o cadastro nos programas (Impact e eBay Partner Network, é do
-      Fernando); com os IDs, é preencher o `AFILIADOS` no `shared.js`
+      Fernando); com os IDs, é preencher o `AFILIADOS` no `src/lojas.js`
 - [x] Testes (`tests/vitrine.test.mjs`) e guardas de CI (check.mjs guarda 9:
       `ads.js` proibido em página pessoal/conta/institucional)
 

@@ -1819,7 +1819,7 @@ continua vendo só a casa e os parceiros.
   3 linhas em `functions/` que chama o `functions/_vitrine-csp.js` (o
   `/detail` embrulha a resposta que já montava). Lá o `script-src` vira
   `'nonce-…' 'strict-dynamic'` (o que o AdSense suporta), a borda carimba o
-  nonce em todo `<script>` e no preload do i18n, e a resposta sai sem
+  nonce em todo `<script>` e nos preloads de scripts, e a resposta sai sem
   ETag/`Last-Modified` e `no-cache` (304 juntaria nonce velho com cabeçalho
   novo). O `_headers` global não mudou: login, conta, coleção e o resto seguem
   com `script-src 'self'`. Página nova com `ads.js` precisa da Function — o

@@ -386,6 +386,14 @@
     if ((rotaSet && rotaSet[1])
       || ((rotaSet || document.documentElement.getAttribute("data-detail") === "set") && new URLSearchParams(location.search).get("card"))) {
       document.documentElement.setAttribute("data-carta", "");
+      // Link direto de carta já vai abrir o detalhe. Antecipa as lojas
+      // enquanto o catálogo carrega, sem pedir o módulo nas outras rotas.
+      var lojas = document.createElement("link");
+      lojas.rel = "preload";
+      lojas.as = "script";
+      lojas.href = "src/lojas.js";
+      if (document.currentScript && document.currentScript.nonce) lojas.nonce = document.currentScript.nonce;
+      (document.head || document.documentElement).appendChild(lojas);
     }
   } catch (e) { /* URL estranha: o detail.js decide depois, como antes */ }
 

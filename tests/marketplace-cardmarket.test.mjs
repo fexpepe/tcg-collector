@@ -1,5 +1,5 @@
 // Testes da linha "Marketplace EU" do preview da carta: o Cardmarket
-// (cardmarketUrl/brMarketplaceLinks em src/shared.js). O que está travado aqui:
+// (cardmarketUrl/brMarketplaceLinks em src/lojas.js). O que está travado aqui:
 //   - com o id do produto (a cotação da TCGdex traz), o link é o redirecionamento
 //     que o Cardmarket oferece — /<jogo>/Products?idProduct=N, o mesmo formato
 //     do Scryfall — e cai direto na página da carta;
@@ -10,9 +10,9 @@
 // Roda com: node --test tests/
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { loadShared } from "./lib/shared-sandbox.mjs";
+import { loadLojas } from "./lib/shared-sandbox.mjs";
 
-const api = loadShared("window.__test = { cardmarketUrl, brMarketplaceLinks };").window.__test;
+const api = loadLojas("window.__test = { cardmarketUrl, brMarketplaceLinks };").window.__test;
 
 const BASE = "https://www.cardmarket.com/en/";
 // O texto que vai no searchString (decodificado), ou null se o link não é busca.
@@ -115,17 +115,21 @@ test("linha EU só onde o Cardmarket vende, e nunca no vintage", () => {
     `${BASE}WoW/Products/Search?searchString=Landro%20Longshot`);
 });
 
-// O caminho ao vivo: o popup abre com a busca e o fillMarketQuote troca o href
+// O caminho ao vivo: o popup abre com a busca e o fillLojas troca o href
 // pelo link direto quando a cotação da TCGdex chega com o idProduct.
 async function abrePopup({ pricing, conectado = true }) {
-  const sb = loadShared("window.__test = { fillMarketQuote };");
+  const sb = loadLojas("", "window.__test = { fillMarketQuote, fillLojas, fetchCardPricing };");
   const chipEl = { href: "busca" };
   const section = { isConnected: conectado, hidden: false, innerHTML: "", querySelector: () => null, insertAdjacentHTML() {} };
-  sb.document.querySelector = (sel) => (/data-market-quote/.test(sel) ? section : /data-mkt="cardmarket"/.test(sel) ? chipEl : null);
+  const lojas = { isConnected: conectado, insertAdjacentHTML() {}, querySelector: (sel) => sel === '[data-mkt="cardmarket"]' ? chipEl : null };
+  sb.document.querySelector = (sel) => (/data-market-quote/.test(sel) ? section : /cs-shops/.test(sel) ? lojas : null);
   sb.fetch = async (url) => (/api\.tcgdex\.net/.test(url)
     ? { ok: true, json: async () => ({ pricing }) }
     : { ok: false, json: async () => null });
-  await sb.window.__test.fillMarketQuote({ id: "sv01-001", name: "Pineco", number: "001", setTotal: 198, language: "en", game: "pokemon" });
+  const card = { id: "sv01-001", name: "Pineco", number: "001", setTotal: 198, language: "en", game: "pokemon" };
+  const { fillMarketQuote, fillLojas, fetchCardPricing } = sb.window.__test;
+  const pricingP = fetchCardPricing(card);
+  await Promise.all([fillMarketQuote(card, pricingP), fillLojas(card, "", 0, pricingP)]);
   return chipEl.href;
 }
 

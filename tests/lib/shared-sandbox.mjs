@@ -91,3 +91,17 @@ export function loadBackupImport(expose, opts) {
   vm.runInContext(mod, sandbox);
   return sandbox;
 }
+
+// Permite atrasar a chegada do módulo no mesmo sandbox que abriu a carta.
+export function instalarLojas(sandbox, expose = "") {
+  const mod = readFileSync(join(here, "..", "..", "src", "lojas.js"), "utf8");
+  const marcador = "  window.TCGLojas = {";
+  if (!mod.includes(marcador)) throw new Error("lojas.js sem o marcador dos testes");
+  vm.runInContext(mod.replace(marcador, expose + "\n" + marcador), sandbox);
+}
+
+export function loadLojas(expose, exposeShared) {
+  const sandbox = loadShared(exposeShared);
+  instalarLojas(sandbox, expose);
+  return sandbox;
+}

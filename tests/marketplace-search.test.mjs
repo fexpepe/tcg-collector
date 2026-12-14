@@ -1,5 +1,5 @@
 // Testes do texto de busca das lojas internacionais (usSearchText/usMarketplaces
-// em src/shared.js). O que está travado aqui: carta VINTAGE (flag `vintage` do
+// em src/lojas.js). O que está travado aqui: carta VINTAGE (flag `vintage` do
 // cards.js) leva o ANO do set no fim da busca — no eBay/PriceCharting os
 // anúncios dos Carddass têm o ano no título e "nome + código" sozinho não acha
 // nada. Carta atual (Pokémon, One Piece OPCG…) segue sem ano: o código já
@@ -7,9 +7,9 @@
 // Roda com: node --test tests/
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { loadShared } from "./lib/shared-sandbox.mjs";
+import { loadLojas } from "./lib/shared-sandbox.mjs";
 
-const api = loadShared("window.__test = { usSearchText, usMarketplaces, vintageSearchYear, brMarketplaces, brMarketplaceLinks };").window.__test;
+const api = loadLojas("window.__test = { usSearchText, usMarketplaces, vintageSearchYear, brMarketplaces, brMarketplaceLinks };").window.__test;
 
 const gon = { id: "hxh-hb-p1-c01", name: "Gon Freecss", number: "C01", setTotal: 42, setReleaseDate: "1999-12-01", vintage: true, game: "hxh" };
 

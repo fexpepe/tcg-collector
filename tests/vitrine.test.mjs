@@ -1,5 +1,5 @@
 // Vitrine — o espaço de anúncio das páginas de catálogo (src/ads.js) e os
-// afiliados dos links de loja (shared.js). docs/PLANO-ADS.md, fase 0.
+// afiliados dos links de loja (lojas.js). docs/PLANO-ADS.md, fase 0.
 //
 // O que se trava aqui:
 //   - a regra de posição: nunca na 1ª tela, só em começo de linha, nunca logo
@@ -19,7 +19,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import vm from "node:vm";
-import { loadShared } from "./lib/shared-sandbox.mjs";
+import { loadLojas } from "./lib/shared-sandbox.mjs";
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ler = (p) => readFileSync(join(raiz, p), "utf8");
@@ -204,8 +204,8 @@ test("escolha: o sorteio respeita o peso", () => {
   assert.equal(V.escolheCriativos(CRIATIVOS, CTX, 1, ["casa"], () => 0.5)[0].id, "apoie");
 });
 
-// ── Afiliados (shared.js) ────────────────────────────────────────────────────
-const api = loadShared("window.__test = { linkDeLoja, brMarketplaceLinks, AFILIADOS };").window.__test;
+// ── Afiliados (lojas.js) ────────────────────────────────────────────────────
+const api = loadLojas("window.__test = { linkDeLoja, brMarketplaceLinks, AFILIADOS };").window.__test;
 const carta = { id: "sv1-25", name: "Pikachu", number: "25", setTotal: 198, game: "pokemon" };
 const hrefs = (html) => {
   const o = {};
@@ -237,7 +237,7 @@ test("afiliado preenchido: deep link do Impact, campid do eBay, rel=sponsored e 
   // Loja BR nunca vira afiliado: continua só com o utm.
   assert.match(api.linkDeLoja("liga", "https://www.ligapokemon.com.br/?view=cards/search&card=x", af), /&utm_source=sleevu&utm_medium=referral$/);
 
-  // No bloco inteiro (mesmo objeto do closure do shared.js): rel e nota.
+  // No bloco inteiro (mesmo objeto do closure do lojas.js): rel e nota.
   Object.assign(api.AFILIADOS, af);
   try {
     const html = api.brMarketplaceLinks(carta);

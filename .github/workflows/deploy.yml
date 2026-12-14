@@ -1599,7 +1599,7 @@ jobs:
       - name: Minifica JS e CSS
         run: |
           npx --yes esbuild --minify --sourcemap --charset=utf8 --allow-overwrite --outdir=src src/*.js
-          npx --yes esbuild --minify --charset=utf8 --allow-overwrite --outfile=styles.css styles.css
+          npx --yes esbuild --minify --charset=utf8 --allow-overwrite --outdir=. --log-override:css-syntax-error=error styles.css styles-*.css
           npx --yes esbuild --minify --sourcemap --charset=utf8 --allow-overwrite --outfile=sw.js sw.js
 
       # Hash do conteúdo no nome do app shell (src/*.js, styles.css) e troca do
@@ -1608,6 +1608,9 @@ jobs:
       # scripts/. Falha o build se sobrar referência ao nome sem hash.
       - name: Versiona o app shell pelo hash (cache imutável)
         run: node scripts/hash-assets.mjs
+
+      - name: Confere o orçamento dos arquivos finais e mede cada página
+        run: node scripts/check-size.mjs --final .
 
       # Poda (2026-11-14): a main chegou a 18.903 arquivos com o Shadowverse,
       # e uns 750 deles subiam sem ninguém pedir. Sai da árvore do runner (o

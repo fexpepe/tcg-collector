@@ -178,6 +178,7 @@ const SHELL_ASSETS = [
   // Gráfico do histórico de preço (2026-11-12): sob demanda, na primeira carta
   // com série. Offline a tela da carta segue desenhando o gráfico.
   "src/grafico-preco.js",
+  "src/lojas.js",
   // Ordenar (2026-09-30): o menu e os critérios de toda grade de cartas.
   "src/ordenar.js",
   // Cápsula (2026-11-23): a ficha de toda grade de cartas (etiquetas, "Nome

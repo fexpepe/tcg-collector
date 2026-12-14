@@ -104,10 +104,7 @@ export function comVitrine(resposta, request) {
   const pais = String((request && request.cf && request.cf.country) || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 2);
   const transformada = new HTMLRewriter()
     .on("script", { element(el) { el.setAttribute("nonce", nonce); } })
-    // O preload do i18n em português (split-i18n.mjs) também é regido pelo
-    // script-src: sem o nonce, o navegador bloqueava a dica (e acusava violação
-    // de CSP) — a tradução ainda chegava pelo theme.js, só que sem o ganho do
-    // download adiantado.
+    // A política de scripts também vale para dicas de preload.
     .on('link[rel="preload"][as="script"], link[rel="modulepreload"]', { element(el) { el.setAttribute("nonce", nonce); } })
     .on("html", { element(el) { if (pais) el.setAttribute("data-pais", pais); } })
     .transform(resposta);
