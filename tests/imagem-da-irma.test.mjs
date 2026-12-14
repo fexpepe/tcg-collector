@@ -4,7 +4,7 @@
 // Roda com: node --test tests/
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { irmasComFoto, nomeBase, numeroBase, qualificadores, temLetraDeVariante, qualificadoresDeArte, setSemCarimbo, fotosDasIrmas, REGRAS_BANDAI } from "../scripts/lib/imagem-da-irma.mjs";
+import { irmasComFoto, nomeBase, numeroBase, qualificadores, temLetraDeVariante, qualificadoresDeArte, setSemCarimbo, fotosDasIrmas, REGRAS_BANDAI, REGRAS_DIGIMON } from "../scripts/lib/imagem-da-irma.mjs";
 
 const T1 = 24861, RAD = 24819, VEN = 24698, SFD = 24519, OGN = 24344, OPP = 24528;
 const p = (productId, groupId, name, number, imageCount) => ({ productId, groupId, name, number, imageCount });
@@ -126,6 +126,26 @@ test("Bandai: mesmo número em outro set ou com qualificador não é a mesma art
   assert.equal(irmasComFoto(produtos, REGRAS_BANDAI).size, 0, "deck inicial com arte nova, líder do Super Pre-Release, Manga Booster e alt-art: nenhum vale");
   assert.equal(qualificadoresDeArte("Saint Gunko (060) (Alternate Art)", REGRAS_BANDAI), "alternate art", "o (060) é código");
   assert.equal(qualificadoresDeArte("Carta (AP1*)", REGRAS_BANDAI), "ap1*", "com estrela é a paralela do Union Arena");
+});
+
+test("Digimon: o (X Antibody) é nome da carta, não versão de arte", () => {
+  const BT27 = g(24865, "Ignition of X"), RE = g(24866, "Ignition of X Release Event Cards"), OUTRO = g(1, "Cyber Eden");
+  const produtos = [
+    q(729894, BT27, "Mamemon (X Antibody)", "BT27-065 U", 1),
+    q(735394, RE, "Mamemon (X Antibody)", "BT27-065 U", 0),
+    // a alt-art continua sendo outra arte, com ou sem o X Antibody no nome
+    q(729900, BT27, "Mamemon (X Antibody) (Alternate Art)", "BT27-065 U", 1),
+    q(735400, RE, "Dracomon (X Antibody) (Alternate Art)", "BT27-021 R", 0),
+    q(728459, BT27, "Dracomon (X Antibody)", "BT27-021 R", 1),
+    // mesmo nome e número em outro set não vale
+    q(735500, OUTRO, "Mamemon (X Antibody)", "BT27-065 U", 0)
+  ];
+  assert.equal(irmasComFoto(produtos, REGRAS_BANDAI).size, 0, "sem a regra do Digimon a Release Event ficava sem irmã");
+  const irmas = irmasComFoto(produtos, REGRAS_DIGIMON);
+  assert.equal(irmas.get(735394), 729894, "pega a carta do set, não a alt-art");
+  assert.equal(irmas.has(735400), false, "alt-art sem par de alt-art fica como está");
+  assert.equal(irmas.has(735500), false);
+  assert.equal(qualificadoresDeArte("Mamemon (X Antibody) (Alternate Art)", REGRAS_DIGIMON), "alternate art");
 });
 
 test("fotosDasIrmas troca a imagem da carta, menos a que já tem foto no CDN", async () => {
