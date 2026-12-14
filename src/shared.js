@@ -8742,6 +8742,9 @@
   // window.TCG_PRICING continua pronto quando o catálogo fica pronto.
   // Ganho concreto: no Explorar o catálogo virou sob intenção, e o preço foi
   // junto — quem abre e sai não baixa mais nem um nem outro.
+  function faltaManifesto(sleevu) {
+    return sleevu && sleevu.exigeManifesto && !(window.TCG_MANIFEST && Array.isArray(window.TCG_MANIFEST.sets));
+  }
   let pricingPromise = null;
   function loadPricing() {
     if (!pricingPromise) {
@@ -8755,6 +8758,9 @@
         // vai enchendo com o que a tela realmente carrega. Sem a flag (dev, ou
         // produção antiga), o monólito de sempre.
         pricingPromise = Promise.resolve(sleevu.catalogReady).then(() => {
+          // Sem o catálogo principal, não segure o botão de nova tentativa
+          // baixando o monólito de preços de um jogo que usa preços por set.
+          if (faltaManifesto(sleevu)) return;
           if (sleevu.manifest && window.TCG_MANIFEST && window.TCG_MANIFEST.pc) {
             window.TCG_PRICING = window.TCG_PRICING || {};
             return;
@@ -8769,9 +8775,11 @@
   function awaitCatalog() {
     const ready = (window.SLEEVU && window.SLEEVU.catalogReady) || Promise.resolve();
     return Promise.all([ready, loadPricing()]).then((r) => {
-      // O teto do game.js soltou o catalogReady sem o manifest (conexão que
-      // pendurou): erro com saída na tela de quem chamou, não "nenhuma carta".
-      if (window.SLEEVU && window.SLEEVU.catalogoAtrasado && !window.TCG_MANIFEST && !window.TCG_CARDS) throw new Error("catálogo não chegou");
+      // Erro de rede também libera o catalogReady. Diferencie a falta
+      // do arquivo de um catálogo carregado com zero cartas.
+      if (faltaManifesto(window.SLEEVU) || (window.SLEEVU && window.SLEEVU.catalogoAtrasado && !window.TCG_MANIFEST && !window.TCG_CARDS)) {
+        throw new Error("catálogo não chegou");
+      }
       return r;
     });
   }
@@ -9319,17 +9327,23 @@
       ? ["manifest.generated.js", "indexes.generated.js"]
       : ["cards.js", "indexes.js"];
     if (game === "pokemon") files.push("set-id-map.js");
-    for (const f of files) await injectScript(dataDir + f);
-    // O monólito de preços DESTE jogo só entra se o manifest dele não anunciar
-    // chunks de preço (pc) — com a flag, o fetchSetChunks logo abaixo traz os
-    // preços por set, só dos sets que os ids pedem. É o que faz o Portfólio
-    // parar de baixar a tabela INTEIRA de cada jogo em que você tem carta.
-    if (!(manifestMode && window.TCG_MANIFEST && window.TCG_MANIFEST.pc)) {
-      await injectScript(dataDir + (manifestMode ? "pricing.generated.js" : "pricing.js"));
-    }
-    window.TCG_PRICING = window.TCG_PRICING || {};
     let r, pricing;
     try {
+      // O manifesto de outro jogo também pode falhar. Restaure a sessão
+      // mesmo nesse caso e deixe a coleção sinalizar o resultado parcial.
+      const carrega = window.SLEEVU && window.SLEEVU.carregaDado;
+      for (const f of files) {
+        const ok = carrega ? await new Promise((fim) => carrega(dataDir + f, fim)) : await injectScript(dataDir + f);
+        if (manifestMode && f === "manifest.generated.js" && !ok) {
+          catalogoIncompleto = true;
+          throw new Error("catálogo não chegou");
+        }
+      }
+      // Só catálogos sem preços por set pedem o monólito.
+      if (!(manifestMode && window.TCG_MANIFEST && window.TCG_MANIFEST.pc)) {
+        await injectScript(dataDir + (manifestMode ? "pricing.generated.js" : "pricing.js"));
+      }
+      window.TCG_PRICING = window.TCG_PRICING || {};
       r = await run();
       pricing = window.TCG_PRICING || null;
     } finally {
@@ -9662,6 +9676,7 @@
           await new Promise((res) => setTimeout(res, 1500));
           try { dados = await baixa(entry.file); }
           catch (e2) { falhas++; console.warn(`Sleevu: chunk pulado (${entry.file})`, e2); }
+          logClientError("Lote de cartas", entry.file.split(/[?#]/)[0], dados ? "recuperado" : "persistente");
         }
         if (dados) chunks.push(...dados);
         if (buscaPreco) {

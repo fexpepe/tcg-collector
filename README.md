@@ -1107,6 +1107,25 @@ gráfico quer dizer e o plano do app estão em
 [docs/PLANO-ANALYTICS-3.md](docs/PLANO-ANALYTICS-3.md). Área nova do site =
 uma linha no `AREAS` do `src/admin.js`.
 
+#### Registros de qualidade
+
+O cartão do Resumo e a linha diária usam registros por mil páginas. O
+total histórico de `admin_pulso` inclui eventos externos e recuperações.
+O quadro de Qualidade carrega depois do Resumo e usa a mesma consulta
+`admin_erros` da aba técnica. São dias corridos com filtros próprios.
+A lista de até 200 assinaturas pode cobrir só parte do total. O painel
+mostra quantos registros ficaram fora. Não é preciso migrar o banco.
+
+A origem é estimada pela mensagem e pela fonte. Abrir uma página no
+Instagram não transforma uma falha do site em erro do aplicativo. Uma
+folha de estilo local, um script ou uma fatia do catálogo têm uma nova
+tentativa em caso de erro. O site registra um único desfecho por recurso
+e resultado na página, respeitando os limites de envio. `recuperado`
+indica sucesso na segunda tentativa e `persistente` indica nova falha.
+Os lotes de cartas usam a segunda tentativa que já tinham. Recursos
+antigos sem resultado ficam em “Sem conclusão”. O detalhe por aparelho
+e os filtros ficam em Técnico → Qualidade.
+
 ### Kit para parceiros (PDF)
 
 O material que vai pra loja, anunciante e investidor sai do `/admin` › Visão

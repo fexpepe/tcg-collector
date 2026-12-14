@@ -177,7 +177,7 @@ test("despeja: manda com o contexto do aparelho, uma vez por erro, com .catch e 
 
 // ── theme.js: a fila ───────────────────────────────────────────────────────
 function rodaTheme() {
-  const ouvintes = {};
+  const ouvintes = {}, timers = [];
   const storage = { getItem: () => null, setItem() {}, removeItem() {} };
   const add = (alvo) => (tipo, fn, captura) => { ouvintes[`${alvo}:${tipo}`] = { fn, captura: !!captura }; };
   const attrs = new Map([["lang", "pt-BR"]]);
@@ -191,12 +191,12 @@ function rodaTheme() {
   };
   window.window = window;
   vm.runInNewContext(ler("src/theme.js"), {
-    window, document, localStorage: storage,
+    window, document, localStorage: storage, URL, setTimeout: (fn, ms) => timers.push({ fn, ms }),
     navigator: { userAgent: UA.chromeAndroid, languages: ["pt-BR"], language: "pt-BR" },
     location: { search: "", pathname: "/", hash: "", origin: "https://sleevu.app" },
     history: { state: null, replaceState() {} }
   });
-  return { window, ouvintes };
+  return { window, ouvintes, timers };
 }
 
 test("theme.js enfileira o que importa desde o 1º script, e avisa o shared.js", () => {
@@ -266,4 +266,39 @@ test("README das migrações registra a 20261112a como aplicada", () => {
   assert.ok(!pend.includes("`20261114a`"), "a 20261114a saiu de Pendentes");
   assert.ok(aplicadas.includes("`20261114a`"), "a 20261114a está em Já aplicadas (2026-11-14)");
   assert.ok(aplicadas.indexOf("`20261114a`") < aplicadas.indexOf("`20261112a`"), "a 14a vem antes da 12a (mais nova no topo)");
+});
+
+test("a folha mantém versão e parâmetros, com um registro após a nova tentativa", () => {
+  for (const tipo of ["load", "error"]) {
+    const { window, ouvintes, timers } = rodaTheme();
+    const eventos = {};
+    const link = {
+      tagName: "LINK", rel: "stylesheet", isConnected: true, href: "https://sleevu.app/styles.1234abcd.css?v=2",
+      addEventListener: (k, f) => { eventos[k] = f; }, removeEventListener: (k) => { delete eventos[k]; }
+    };
+    const captura = ouvintes["window:error"].fn;
+    captura({ target: link });
+    assert.equal(window.__sleevuErros.length, 0);
+    timers.find((t) => t.ms === 350).fn();
+    assert.equal(link.href, "https://sleevu.app/styles.1234abcd.css?v=2&sleevu_retry=1");
+    if (tipo === "error") captura({ target: link });
+    eventos[tipo]({ type: tipo });
+    assert.equal(timers.filter((t) => t.ms === 350).length, 1);
+    assert.deepEqual(j(window.__sleevuErros), [{
+      k: tipo === "load" ? "recuperado" : "persistente", m: "Folha de estilo", s: "https://sleevu.app/styles.1234abcd.css"
+    }]);
+  }
+});
+
+test("a captura não duplica o erro do script de catálogo com tentativa própria", () => {
+  const { window, ouvintes } = rodaTheme();
+  ouvintes["window:error"].fn({ target: { tagName: "SCRIPT", src: "https://sleevu.app/data/manifest.generated.js", __sleevuTentativa: true } });
+  assert.equal(window.__sleevuErros.length, 0);
+});
+
+test("deduplica por arquivo e desfecho sem mascarar outra folha com falha", () => {
+  const item = (s, k = "persistente") => ({ k, s, m: "Folha de estilo" });
+  const { E, enviados } = carregaErros({ fila: [item("a.css"), item("a.css"), item("b.css"), item("a.css", "recuperado")] });
+  E.despeja(ENVIO);
+  assert.deepEqual(enviados.map((e) => e.corpo.props.k), ["persistente", "persistente", "recuperado"]);
 });

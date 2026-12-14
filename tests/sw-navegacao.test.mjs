@@ -702,3 +702,32 @@ for (const falha of ["open", "match", "put"]) {
     assert.equal(pedidos, 4);
   });
 }
+
+test("a nova tentativa recupera a URL original para uso offline sem guardar HTML nem apagar a versão", async () => {
+  const sw = carrega({ hashed: true });
+  const arquivos = [
+    ["/styles.1234abcd.css", "text/css"],
+    ["/data/ygo/manifest.generated.js", "application/javascript"],
+    ["/data/indexes-sets.generated.json", "application/json"]
+  ];
+  for (const [path, tipo] of arquivos) {
+    const url = ORIGEM + path;
+    const tent = url + "?sleevu_retry=1";
+    for (const content of [tipo, "text/html"]) {
+      sw.estado.fetch = async (r, opt) => {
+        assert.equal(r.url, tent);
+        assert.equal(opt.cache, "reload");
+        return new Response(content, { headers: { "Content-Type": content } });
+      };
+      const tarefas = [];
+      let resposta;
+      sw.listeners.fetch({ request: new sw.sandbox.Request(tent),
+        respondWith(p) { resposta = p; }, waitUntil(p) { tarefas.push(p); } });
+      assert.equal(await (await resposta).text(), content);
+      await Promise.all(tarefas);
+      assert.equal(await (await sw.sandbox.caches.match(url)).text(), tipo);
+      assert.equal(await sw.sandbox.caches.match(tent), undefined);
+    }
+  }
+  assert.equal(await sw.sandbox.caches.match(ORIGEM + "/styles.css"), undefined);
+});

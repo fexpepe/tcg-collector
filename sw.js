@@ -348,6 +348,13 @@ self.addEventListener("fetch", (event) => {
       event.respondWith(cacheFirst(url, event));
       return;
     }
+    // Uma repetição bem-sucedida também precisa funcionar na próxima
+    // abertura offline. Somente a marca exata de recuperação é descartada.
+    if (url.search === "?sleevu_retry=1" && event.request.mode !== "navigate" &&
+        (/^\/data\/.*\.(?:js|json)$/.test(url.pathname) || /^\/styles[\w.-]*\.css$/.test(url.pathname))) {
+      event.respondWith(recuperaArquivo(event, url));
+      return;
+    }
     // Catálogo (data/): stale-while-revalidate. Ver a função pra o porquê.
     if (url.pathname.includes("/data/") && event.request.mode !== "navigate") {
       event.respondWith(staleWhileRevalidate(event));
@@ -484,6 +491,22 @@ async function cacheFirst(url, event) {
 // vivo até ela terminar); falha de rede é silenciosa — já respondemos.
 // src/<nome>.<8 hex>.js|css(.map) — o formato que o hash-assets.mjs produz.
 const HASHED_URL_RE = /\.[0-9a-f]{8}\.(?:js|css)(?:\.map)?$/;
+
+// Ignore a entrada que falhou, inclusive se veio do cache. Gravar na
+// chave original evita ter um segundo manifesto envelhecendo em paralelo.
+async function recuperaArquivo(event, url) {
+  const dados = url.pathname.startsWith("/data/");
+  const tipo = dados ? (/\.json$/.test(url.pathname) ? /json/i : /javascript/i) : /text\/css/i;
+  try {
+    const res = await fetch(event.request, { cache: "reload" });
+    if (res.ok && !res.redirected && tipo.test(res.headers.get("content-type") || "")) {
+      const nome = dados ? DATA_CACHE : SHELL_CACHE;
+      guarda(event, await abreCache(nome), url.origin + url.pathname, res);
+      if (dados) maybeTrim(DATA_CACHE, MAX_DATA);
+    }
+    return res;
+  } catch (e) { return Response.error(); }
+}
 
 async function assetCacheFirst(request, event) {
   const cached = await buscaCache(globalThis.caches, request);

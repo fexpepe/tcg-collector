@@ -15,6 +15,7 @@
 //
 // O que vai em props, além do m/s de sempre (que o error_summary antigo lê):
 //   k   tipo: js | promise | recurso | csp | terceiro | armazenamento
+//       recuperado e persistente trazem o resultado de uma nova tentativa
 //   f   até 3 quadros da pilha SEM o hash do arquivo — o mesmo bug numa linha
 //       só entre levas (com o hash, o painel abria uma linha por deploy)
 //   v   build da página (<meta name="sleevu-build">): "corrigido?" por leva
@@ -152,7 +153,10 @@
     while (fila.length) {
       const props = monta(fila.shift(), ctx);
       if (!props) continue;
-      const chave = `${props.k}|${props.m}`;
+      // Duas folhas podem falhar na mesma tela. Conte uma vez por
+      // arquivo e desfecho, mantendo os tetos de página e de sessão.
+      const recurso = props.k === "persistente" || props.k === "recuperado";
+      const chave = `${props.k}|${props.m}${recurso ? "|" + props.s : ""}`;
       if (vistos.has(chave) || vistos.size >= 8 || n >= TETO_SESSAO) continue;
       vistos.add(chave);
       n += 1;

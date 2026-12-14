@@ -569,7 +569,46 @@
     return `<div class="adm-mapa"><svg viewBox="0 0 ${Number(geo.w)} ${Number(geo.h)}" role="img" aria-label="${esc(o.aria)}">${formas}${pontos}</svg>${escala}</div>`;
   }
 
-  window.TCGAdminCharts = { squarify, treemap, segmentos, partes, nomePais, faixasMapa, mapaMundo, dailyBars, lines, columns, hbars, funnel, esc, fmt, pct, pageSlice, toCsv, monthly, niceMax, compacto, area,
+  // A RPC de Qualidade agrupa por tipo, mensagem e primeiro quadro.
+  // O navegador onde a página abriu não identifica o autor de um erro.
+  // Uma exceção do site dentro do Instagram continua sendo do site.
+  const GRUPOS_ERRO = {
+    site: "Código do site", app: "Apps externos", terceiro: "Outros terceiros",
+    recuperado: "Recuperados", persistente: "Persistentes", incerto: "Sem conclusão"
+  };
+  function grupoErro(a) {
+    if (a.k === "recuperado" || a.k === "persistente") return a.k;
+    if (/^iabjs:\/\//i.test(a.quadro || "") || /^iabjs:\/\//i.test(a.fonte || "")) return "app";
+    if (a.k === "csp" && /^script-src(?:-elem)? https:\/\/connect\.facebook\.net\/?$/i.test(a.msg)) {
+      return (a.apps || []).some((x) => x.iab === "instagram" || x.iab === "facebook") || a.quadro === "iabjs" ? "app" : "terceiro";
+    }
+    if (a.classe === "terceiro" || a.classe === "extensao") return "terceiro";
+    if (a.classe === "falha" || a.classe === "leva velha" ||
+        ((a.k === "js" || a.k === "promise") && /^(?:https:\/\/(?:www\.)?sleevu\.app\/|\/?src\/)/.test(a.quadro || a.fonte || ""))) return "site";
+    // Um recurso antigo sem informação da nova tentativa não comprova
+    // falha persistente. Não reclassifique todos os bloqueios de CSP.
+    return "incerto";
+  }
+
+  function diagnostico(er, aparelho) {
+    const campo = aparelho === "m" ? "celular" : aparelho === "d" ? "desktop" : "vezes";
+    const totais = er.totais || {};
+    const corte = aparelho === "todos" ? Object.values(totais) : [totais[aparelho] || {}];
+    const total = corte.reduce((n, t) => n + (Number(t.erros) || 0), 0);
+    const views = corte.reduce((n, t) => n + (Number(t.views) || 0), 0);
+    const grupos = Object.fromEntries(Object.keys(GRUPOS_ERRO).map((k) => [k, 0]));
+    const linhas = (er.assinaturas || []).filter((a) => a[campo] > 0).sort((a, b) => b[campo] - a[campo]);
+    let exibidos = 0;
+    for (const a of linhas) {
+      const n = Number(a[campo]);
+      grupos[grupoErro(a)] += n;
+      exibidos += n;
+    }
+    // A RPC limita a lista a 200 assinaturas. Não atribua o restante ao site.
+    return { grupos, linhas, total, views, fora: Math.max(0, total - exibidos) };
+  }
+
+  window.TCGAdminCharts = { grupoErro, diagnostico, squarify, treemap, segmentos, partes, nomePais, faixasMapa, mapaMundo, dailyBars, lines, columns, hbars, funnel, esc, fmt, pct, pageSlice, toCsv, monthly, niceMax, compacto, area,
     variacao, mediaMovel, movimentos, diaCurto, sparkline, serieTempo, mapaCalor, matriz, barrasEmpilhadas, marcosSvg };
 
   // ── Página ────────────────────────────────────────────────────────────────
@@ -756,7 +795,7 @@
   // metrica = a série do gráfico principal do Resumo; pct = barras
   // empilhadas em % (participação) em vez de número; areaFiltro = a área
   // escolhida em Todas as páginas.
-  const state = { tab: "geral", days: 30, cache: {}, inflight: {}, falha: {}, errors: undefined, pages: {}, names: {}, meta: {}, metaPendente: false, marca: null, aparelho: "todos",
+  const state = { tab: "geral", days: 30, cache: {}, inflight: {}, falha: {}, errors: undefined, pages: {}, names: {}, meta: {}, metaPendente: false, marca: null, aparelho: "todos", grupoErro: "todos",
     metrica: "visitantes", pct: false, areaFiltro: "todas" };
   // Hash antigo (#produto, #qualidade…) continua valendo: link salvo não quebra.
   const hashTab = (location.hash || "").replace(/^#/, "");
@@ -1133,6 +1172,9 @@
   // volume sozinho só repete quem teve mais tráfego.
   const APARELHOS = [["todos", "Todos"], ["m", "Celular"], ["d", "Desktop"]];
   const CLASSE = {
+    app: ["app externo", "componente do navegador embutido no aplicativo"],
+    recuperado: ["recuperado", "o recurso carregou após a falha inicial"],
+    persistente: ["persistente", "o recurso continuou indisponível após a nova tentativa"],
     investigar: ["investigar", "pode ser bug nosso: traduza a fonte (scripts/decodifica-erro.mjs) e reproduza no navegador da maioria"],
     rede: ["rede", "um pedido de rede que falhou (4G caindo, aba fechada, bloqueador)"],
     terceiro: ["terceiro", "script de outro domínio (AdSense, Turnstile, beacon) — o navegador esconde o detalhe"],
@@ -1147,6 +1189,26 @@
   const INFRA = ["leva velha", "recurso", "csp", "armazenamento", "falha"];
   const taxa = (t) => (t && t.views ? (1000 * (t.erros || 0)) / t.views : null);
   const fmtTaxa = (x) => (x == null ? "—" : x.toLocaleString("pt-BR", { maximumFractionDigits: 1 }));
+
+  function separacao(dados, filtro) {
+    const { grupos, total, fora, views } = dados;
+    const itens = Object.entries(GRUPOS_ERRO).map(([id, rotulo]) => {
+      const n = grupos[id];
+      return `<button type="button" class="admin-stat adm-grupo-erro" data-grupo-erro="${id}"${filtro ? ` aria-pressed="${filtro === id}"` : ""}>
+        <span class="admin-stat-label">${rotulo}</span><span class="admin-stat-val">${esc(fmt(n))}</span>
+        <span class="admin-stat-hint">${views ? esc(fmtTaxa(1000 * n / views)) + " por mil páginas" : "Sem páginas medidas"}</span></button>`;
+    });
+    return `<div class="admin-stats" role="group" aria-label="Origem e resultado">${itens.join("")}</div>
+      <p class="admin-note">${esc(fmt(total))} registros na janela móvel de Qualidade. ${fora ? `A lista de assinaturas deixou ${esc(fmt(fora))} fora dos grupos. ` : ""}Cada registro entra em um só grupo. Recursos com nova tentativa ficam em Recuperados ou Persistentes. Os antigos sem resultado ficam em Sem conclusão.</p>`;
+  }
+
+  // O Resumo compara dias de calendário com o período anterior. A janela
+  // móvel de Qualidade tem filtros próprios. Nunca subtraia uma da outra.
+  function diagnosticoResumo(er) {
+    if (!er) return `<p class="admin-note">Diagnóstico indisponível. <button type="button" class="chip" data-tab="qualidade">Abrir Qualidade</button></p>`;
+    return separacao(diagnostico(er, "todos")) +
+      `<p class="admin-note">Selecione um grupo para ver os registros. O total acima usa dias de calendário e filtros diferentes.</p>`;
+  }
 
   function tabQualidade(d, er) {
     const o = d.overview || {}, daily = d.daily || [];
@@ -1164,9 +1226,9 @@
     const tot = er.totais || {}, m = tot.m || {}, dk = tot.d || {};
     const gente = Object.keys(tot).reduce((s, k) => s + (Number(tot[k].erros) || 0), 0);
     const ap = state.aparelho;
-    const chave = ap === "m" ? "celular" : ap === "d" ? "desktop" : "vezes";
-    const lista = (er.assinaturas || []).filter((a) => ap === "todos" || a[chave] > 0)
-      .sort((a, b) => b[chave] - a[chave]);
+    const diag = diagnostico(er, ap);
+    const filtro = state.grupoErro;
+    const lista = diag.linhas.filter((a) => filtro === "todos" || grupoErro(a) === filtro);
     // Série: erros a cada mil visitas, por dia, celular × desktop.
     const porDia = new Map();
     (er.serie || []).forEach((x) => {
@@ -1177,15 +1239,18 @@
     });
     const serie = Array.from(porDia.values()).sort((a, b) => (a.day < b.day ? -1 : 1))
       .map((x) => Object.assign({ m: 0, d: 0 }, x));
-    const lado = (nome, t) => stat(`${nome}: erros a cada mil visitas`, fmtTaxa(taxa(t)),
-      `${fmt(t.erros || 0)} erros · ${pct(t.navegadores || 0, t.visitantes || 0)} dos visitantes viram algum`);
+    const lado = (nome, t) => stat(`${nome} · registros por mil páginas`, fmtTaxa(taxa(t)),
+      `${fmt(t.erros || 0)} registros · ${pct(t.navegadores || 0, t.visitantes || 0)} dos visitantes com registro`);
     const linha = (a) => {
-      const [rot, nota] = CLASSE[a.classe] || [a.classe, ""];
-      const tipo = a.classe === "investigar" ? "adm-classe adm-classe-investigar" : INFRA.indexOf(a.classe) >= 0 ? "adm-classe adm-classe-infra" : "adm-classe";
+      const grupo = grupoErro(a);
+      const classe = ["app", "recuperado", "persistente"].includes(grupo) ? grupo : a.classe;
+      const [rot, nota] = CLASSE[classe] || [classe, ""];
+      const tipo = classe === "investigar" || classe === "persistente" ? "adm-classe adm-classe-investigar" : INFRA.indexOf(classe) >= 0 ? "adm-classe adm-classe-infra" : "adm-classe";
       const marcas = [].concat((a.browsers || []).map((x) => `${x.b} (${fmt(x.n)})`), (a.apps || []).map((x) => `no app ${x.iab} (${fmt(x.n)})`));
       const levas = (a.levas || []).length;
       return `<tr>
-        <td><span class="${tipo}" title="${esc(nota)}">${esc(rot)}</span></td>
+        <td><span class="${tipo}" title="${esc(nota)}">${esc(rot)}</span>
+          <br><small>${esc(GRUPOS_ERRO[grupo])}</small></td>
         <td>${esc(a.msg)}${a.quadro ? `<br><small class="adm-mono">${esc(a.quadro)}</small>` : ""}${marcas.length ? `<br><small>${esc(marcas.join(" · "))}</small>` : ""}${levas ? `<br><small>${esc(`${levas} ${levas === 1 ? "leva" : "levas"}: ${(a.levas || []).join(", ")}`)}</small>` : ""}</td>
         <td class="num">${esc(fmt(a.vezes))}</td>
         <td class="num">${esc(fmt(a.celular))}</td>
@@ -1199,16 +1264,18 @@
       <div class="admin-stats">
         ${lado("Celular", m)}
         ${lado("Desktop", dk)}
-        ${stat("Erros de gente no período", fmt(gente), `${fmt(er.dias)} dias, sem robô${tot["?"] && tot["?"].erros ? ` · ${fmt(tot["?"].erros)} sem aparelho (medição desligada)` : ""}`)}
+        ${stat("Registros no período", fmt(gente), `${fmt(er.dias)} dias, sem robô${tot["?"] && tot["?"].erros ? ` · ${fmt(tot["?"].erros)} sem aparelho (medição desligada)` : ""}`)}
       </div>
-      ${section("Erros a cada mil visitas, por dia", lines(serie, [
+      ${section("Registros por mil páginas por dia", lines(serie, [
         { key: "m", label: "Celular (toque)", color: "var(--accent)" },
         { key: "d", label: "Desktop (ponteiro)", color: "#2563eb" }
-      ], Object.assign(CW(), { aria: "Erros a cada mil visitas por dia, celular e desktop" })), "Celular = tela de toque (inclui tablet), a mesma régua do pageview. Dia em UTC.")}
-      ${section(`Erros ${ap === "m" ? "no celular" : ap === "d" ? "no desktop" : "de gente"} (${fmt(er.dias)} dias)`, paged("erros",
+      ], Object.assign(CW(), { aria: "Registros por mil páginas por dia, celular e desktop" })), "Inclui todos os grupos, até eventos externos e recuperados. Celular inclui tablets. Dia em UTC.")}
+      ${section("Origem e resultado", separacao(diag, filtro) +
+        `<button type="button" class="chip adm-todos-erros" data-grupo-erro="todos" aria-pressed="${filtro === "todos"}">Todos os grupos</button>`)}
+      ${section(`${GRUPOS_ERRO[filtro] || "Todos os grupos"} · ${ap === "m" ? "celular" : ap === "d" ? "desktop" : "todos os aparelhos"} (${fmt(er.dias)} dias)`, paged("erros",
         [{ t: "Classe" }, { t: "Erro" }, { t: "Vezes", num: true }, { t: "Celular", num: true }, { t: "Desktop", num: true }, { t: "Navegadores", num: true }, { t: "Último · fonte" }],
         lista.map(linha), 15),
-        "Mesmo bug numa linha só, entre levas. \"investigar\" é o que pode ser nosso; rede, terceiro, extensão e ruído são contexto; leva velha, recurso, CSP, armazenamento e falha pedem ação de infra. A fonte (com o hash da leva) traduz pro código com o scripts/decodifica-erro.mjs — docs/PLANO-TECNICO.md, Fase 0.")}
+        "Uma linha reúne a mesma mensagem e fonte entre versões. Os filtros de aparelho e grupo se aplicam à tabela. A fonte com hash pode ser consultada com scripts/decodifica-erro.mjs.")}
       ${robos}`;
   }
 
@@ -2273,7 +2340,7 @@ if (v === "b") { /* versão nova */ }</pre>
   // olhar antes de alguém precisar procurar.
   const METRICAS = [
     ["visitantes", "Visitantes"], ["visitas", "Visitas"], ["pageviews", "Páginas vistas"], ["ativacoes", "Ativações"],
-    ["cartas", "Cartas cadastradas"], ["cliques_loja", "Cliques em loja"], ["contas", "Contas novas"], ["erros", "Erros de JS"]
+    ["cartas", "Cartas cadastradas"], ["cliques_loja", "Cliques em loja"], ["contas", "Contas novas"], ["erros", "Registros técnicos"]
   ];
   // Barras com o selo da variação do lado (o hbars não tem a régua). lista =
   // [{k, a, b}]; o rótulo e a cor saem de `nome(k)` e `cor(k)`.
@@ -2294,6 +2361,7 @@ if (v === "b") { /* versão nova */ }</pre>
     const sp = (k) => ({ serie: col(k), fantasma: colAnt(k) });
     const porMil = (x) => (x.pageviews ? (1000 * (x.erros || 0)) / x.pageviews : null);
     const o = d.overview || {};
+    const qualidade = state.cache[`erros:${state.days}`];
     const met = METRICAS.find((m) => m[0] === state.metrica) || METRICAS[0];
     const marcos = marcosDe(notas, pu);
     const cmp = `${n} dias anteriores`;
@@ -2318,8 +2386,12 @@ if (v === "b") { /* versão nova */ }</pre>
         ${J ? kpi("Interagiram", fmt(J.interagiram), J.interagiram, JB.interagiram, { nota: `${pct(J.interagiram, J.visitantes)} dos visitantes fizeram algo além de olhar` }) : ""}
         ${kpi("Cliques em loja", fmt(A.cliques_loja), A.cliques_loja, B.cliques_loja, sp("cliques_loja"))}
         ${kpi("Tempo por visita", dur(A.tempo_ms), A.tempo_ms, B.tempo_ms, { antes: `antes: ${dur(B.tempo_ms)}`, nota: "mediana, tempo com a aba à vista" })}
-        ${kpi("Erros a cada mil páginas", fmtTaxa(porMil(A)), porMil(A), porMil(B), Object.assign(sp("erros"), { ruim: true, antes: `antes: ${fmtTaxa(porMil(B))}` }))}
+        ${kpi("Registros por mil páginas", fmtTaxa(porMil(A)), porMil(A), porMil(B), {
+          serie: atual.map(porMil), fantasma: antes.map(porMil), ruim: true,
+          antes: `antes: ${fmtTaxa(porMil(B))}`, nota: "Inclui externos e recuperações. Hoje é parcial."
+        })}
       </div></div>
+      ${section("Qualidade · últimos " + fmt(n) + " dias", `<div data-diagnostico aria-live="polite">${qualidade ? diagnosticoResumo(qualidade) : "Separando registros por origem e resultado…"}</div>`)}
       ${section("O que mudou", oQueMudou(pu, jg), `Contra os ${cmp}, cortados na mesma hora do dia (às 10h, hoje tem 10h de dado e o último dia de antes também). Só entra o que tem volume pra conclusão; a ordem é pelo tamanho da mudança, não pela porcentagem.`)}
       <section class="admin-section">
         <div class="adm-sec-head"><h2>${esc(met[1])} por dia</h2>
@@ -2850,7 +2922,7 @@ if (v === "b") { /* versão nova */ }</pre>
       ["Volta no dia seguinte (D1)", (x) => tx(x.d1, x.el1), tx(soma("d1"), soma("el1")), "pela plataforma da 1ª visita, quem chegou nos últimos 120 dias"],
       ["Volta na 2ª semana (D7)", (x) => tx(x.d7, x.el7), tx(soma("d7"), soma("el7")), ""],
       ["Tempo por visita", (x) => dur(x.tempo_ms), "—", "mediana"],
-      ["Erros a cada mil páginas", porMil, fmtTaxa(soma("pageviews_nav") ? (1000 * soma("erros")) / soma("pageviews_nav") : null), ""]
+      ["Registros por mil páginas", porMil, fmtTaxa(soma("pageviews_nav") ? (1000 * soma("erros")) / soma("pageviews_nav") : null), ""]
     ];
     const ordem = ["web", "pwa", "android", "ios"];
     const dias = diasJanela(pl.days || state.days);
@@ -3206,6 +3278,11 @@ if (v === "b") { /* versão nova */ }</pre>
       if (g && TAB_GROUP[state.tab] !== g[0]) go(g[2][0][0]);
     } else if (t.dataset.tab) {
       if (t.dataset.tab !== state.tab) go(t.dataset.tab);
+    } else if (t.dataset.grupoErro) {
+      state.grupoErro = t.dataset.grupoErro;
+      state.pages.erros = 1;
+      if (state.tab === "geral") { state.aparelho = "todos"; go("qualidade"); }
+      else render(true);
     } else if (t.dataset.aparelho) {
       state.aparelho = t.dataset.aparelho;
       state.pages.erros = 1;
@@ -3408,6 +3485,15 @@ if (v === "b") { /* versão nova */ }</pre>
         return;
       }
       ajustaKit();
+      // A consulta de assinaturas é mais lenta. Deixe o painel navegável
+      // e compartilhe a consulta e o cache com a aba Qualidade.
+      if (tab === "geral" && data.pulso && !state.cache[`erros:${state.days}`]) {
+        need("erros").then((er) => {
+          if (my !== seq) return;
+          const zona = body.querySelector("[data-diagnostico]");
+          if (zona) zona.innerHTML = diagnosticoResumo(er);
+        });
+      }
       // Nomes das cartas chegam depois (catálogo estático): pinta com id e
       // repinta com nome, sem segurar a aba esperando o catálogo.
       resolveNames(cartasDaAba(tab, data), tab === "sets" ? 2000 : 400).then((novo) => {

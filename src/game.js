@@ -515,8 +515,8 @@
   // arquivo só era inserido no onload do anterior, o que virava uma cascata de
   // 4 round-trips (cards -> indexes -> set-id-map -> pricing) antes de a página
   // poder desenhar qualquer coisa.
-  // catalogReady resolve quando o último terminar. onerror conta como terminado:
-  // um dataset ausente não pode derrubar a página inteira.
+  // catalogReady resolve quando o último terminar, inclusive após a
+  // tentativa extra. Uma fatia opcional ausente ainda permite navegar.
   var resolveReady;
   var catalogReady = new Promise(function (res) { resolveReady = res; });
   var catalogoAtrasado = false; // o teto soltou o catalogReady com arquivo pendente (ver abaixo)
@@ -529,24 +529,50 @@
       if (f && files.indexOf(f) === -1) files.push(f);
     }
   }
-  // Fatia de índice: baixa como DADO e faz JSON.parse. O nome do arquivo diz a
-  // chave (indexes-sets.generated.json -> sets), e cada uma escreve num campo
-  // diferente de window.TCG_INDEXES, então a ordem entre elas não importa.
-  // Falha (404/JSON quebrado) não derruba a página: a chave fica vazia, mesmo
-  // efeito do onerror do <script>.
-  function loadJson(file, done) {
-    var key = file.replace(/^indexes-/, "").replace(/\.generated/, "").replace(/\.json$/, "");
-    if (key === "totals") key = "pokemonTotals";
-    fetch(cfg.dataDir + file)
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (data) {
-        if (data) {
-          window.TCG_INDEXES = window.TCG_INDEXES || {};
-          window.TCG_INDEXES[key] = data;
+  // O mesmo carregador atende o jogo da tela e as consultas a outros
+  // jogos da coleção. Só há segunda transferência se a primeira falhar.
+  // Cada arquivo baixa em paralelo e só libera o catalogReady uma vez.
+  function carregaDado(src, fim) {
+    var json = src.slice(-5) === ".json";
+    var manifesto = /\/manifest\.generated\.js$/.test(src);
+    var nome = manifesto ? "Manifesto do catálogo" : json ? "Índice do catálogo" : "Script do catálogo";
+    function tenta(repetiu) {
+      var url = src + (repetiu ? "?sleevu_retry=1" : "");
+      function conclui(ok) {
+        if (!ok && !repetiu) {
+          setTimeout(function () { tenta(true); }, 350);
+          return;
         }
-      })
-      .catch(function () { /* índice ausente: a página degrada, não quebra */ })
-      .then(done, done);
+        fim(ok);
+        if (repetiu && window.__sleevuErroPoe) {
+          window.__sleevuErroPoe({ k: ok ? "recuperado" : "persistente", m: nome, s: src.split(/[?#]/)[0] });
+        }
+      }
+      if (json) {
+        var key = src.split("/").pop().replace(/^indexes-/, "").replace(/\.generated/, "").replace(/\.json$/, "");
+        if (key === "totals") key = "pokemonTotals";
+        fetch(url)
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (data) {
+            if (!data || typeof data !== "object") return false;
+            window.TCG_INDEXES = window.TCG_INDEXES || {};
+            window.TCG_INDEXES[key] = data;
+            return true;
+          })
+          .then(conclui, function () { conclui(false); });
+        return;
+      }
+      var s = document.createElement("script");
+      s.__sleevuTentativa = true;
+      s.src = url;
+      s.async = false;
+      s.onload = function () {
+        conclui(!manifesto || !!(window.TCG_MANIFEST && Array.isArray(window.TCG_MANIFEST.sets)));
+      };
+      s.onerror = function () { conclui(false); };
+      (document.head || document.documentElement).appendChild(s);
+    }
+    tenta(false);
   }
 
   // Hub (sem dataDir) e páginas sem catálogo resolvem na hora.
@@ -563,17 +589,9 @@
     setTimeout(function () {
       if (pending > 0) { catalogoAtrasado = true; resolveReady(); }
     }, 30000);
-    var head = document.head || document.documentElement;
-    for (var j = 0; j < files.length; j++) {
-      var file = files[j];
-      if (file.slice(-5) === ".json") { loadJson(file, done); continue; }
-      var s = document.createElement("script");
-      s.src = cfg.dataDir + file;
-      s.async = false;
-      s.onload = done;
-      s.onerror = done;
-      head.appendChild(s);
-    }
+    files.forEach(function (file) {
+      carregaDado(cfg.dataDir + file, done);
+    });
   }
 
   window.SLEEVU = {
@@ -585,6 +603,8 @@
     imgMirrorGen: IMG_MIRROR_GEN,
     imgMirror450: IMG_MIRROR_450,
     catalogReady: catalogReady,
+    carregaDado: carregaDado,
+    exigeManifesto: MANIFEST && files.indexOf(FILE.cards) >= 0,
     get catalogoAtrasado() { return catalogoAtrasado; },
     // "set" no endereço /games/<jogo>/<set>[/<carta>], senão o ?type= (ver tipoDaTela).
     tipo: tipoDaTela(),
