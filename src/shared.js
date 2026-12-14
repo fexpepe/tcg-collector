@@ -1501,52 +1501,42 @@
   const FX_REVALIDA_MS = 5 * 60000;   // acompanha o cache de /api/fx
   const FX_FRESCO_MS = 86400000;      // janela do histórico diário
   const FX_SWR_MS = 2 * 86400000;     // até 48h: serve na hora e atualiza atrás
-  let fxCarimbo = 0;
-  let fxRates = (function () {
+  const FX_KEY = "tcg-fx-brl-v1";
+  // As mesmas faixas da borda (functions/_lib/cambio.js). Uma reserva
+  // parcial não pode zerar o euro nem ganhar um carimbo de agora.
+  function validaFx(dado) {
+    const t = Number(dado?.t), r = dado?.r;
+    if (!Number.isSafeInteger(t) || t <= 0 || t > Date.now() + FX_REVALIDA_MS) return null;
+    if (!(r?.USD >= 2 && r.USD <= 20 && r.EUR >= 2 && r.EUR <= 25)) return null;
+    return { t, r: { USD: Number(r.USD), EUR: Number(r.EUR) } };
+  }
+  let fxCarimbo = 0, fxRates = null;
+  function leFxSalvo() {
     try {
-      const cached = JSON.parse(localStorage.getItem("tcg-fx-brl-v1") || "null");
-      if (cached && cached.r) { fxCarimbo = Number(cached.t) || 0; return cached.r; }
-      return null;
-    } catch (error) { return null; }
-  })();
-  // "A cotação em uso é de hoje?" — usada pra decidir se o ponto do dia do
-  // histórico pode ser gravado (ver recordValueSnapshot).
+      const salvo = validaFx(JSON.parse(localStorage.getItem(FX_KEY)));
+      if (salvo && salvo.t > fxCarimbo) { fxCarimbo = salvo.t; fxRates = salvo.r; }
+    } catch (e) { /* sem armazenamento ou cache inválido */ }
+  }
+  leFxSalvo();
   function fxIdade() { return fxRates ? Date.now() - fxCarimbo : Infinity; }
   let fxAtualizando = false;
   function atualizaFxPorTras() {
     if (fxAtualizando) return;
     fxAtualizando = true;
-    fetchFxRatesSemPrazo().then((tardias) => {
-      fxAtualizando = false;
-      if (!tardias) return;
-      try { document.dispatchEvent(new CustomEvent("sleevu:fx-updated")); } catch (e) { /* sem DOM */ }
-    }).catch(() => { fxAtualizando = false; });
+    const anterior = fxCarimbo;
+    fetchFxRatesBRL().then(() => {
+      if (fxCarimbo > anterior) document.dispatchEvent(new CustomEvent("sleevu:fx-updated"));
+    }).catch(semErro).finally(() => { fxAtualizando = false; });
   }
-  let fxRetryFeito = false;
   function loadFxRates() {
     // Mostra o valor em cache sem bloquear a grade e atualiza a conversão
     // no fundo a partir de cinco minutos. O histórico continua com a régua
     // de um dia. Acima de 48h a tela aguarda a consulta com prazo.
-    if (fxRates && fxIdade() < FX_SWR_MS) {
+    if (fxIdade() < FX_SWR_MS) {
       if (fxIdade() >= FX_REVALIDA_MS) atualizaFxPorTras();
       return Promise.resolve(fxRates);
     }
-    return fetchFxRatesBRL().then((rates) => {
-      if (rates) return rates;
-      // Estourou o tempo (ou a API falhou) e a página vai renderizar sem
-      // conversão. Tenta UMA vez fora do caminho crítico, sem prazo: quando
-      // chega, grava o cache e avisa quem quiser redesenhar os valores.
-      if (!fxRetryFeito) {
-        fxRetryFeito = true;
-        setTimeout(() => {
-          fetchFxRatesSemPrazo().then((tardias) => {
-            if (!tardias) return;
-            try { document.dispatchEvent(new CustomEvent("sleevu:fx-updated")); } catch (e) { /* sem DOM */ }
-          });
-        }, 1500);
-      }
-      return fxRates;
-    }).catch(() => fxRates);
+    return fetchFxRatesBRL();
   }
   // Converte um valor entre BRL/USD/EUR. Sem as taxas (1ª visita) devolve null
   // quando a conversão exige câmbio (BRL->BRL sempre funciona).
@@ -5661,63 +5651,85 @@
     }
   }
 
-  // A borda consulta as fontes ao vivo e devolve {t, r, fonte} ou 204. A cópia do
-  // build (BCB/BCE) continua no SW e funciona até sem acesso à borda.
-  // Preserva o carimbo de cada fonte: abrir a página não torna a cotação
-  // de ontem uma cotação de hoje para o histórico do portfólio.
-  const FX_KEY = "tcg-fx-brl-v1";
-  function gravaFx(t, rates) {
-    if (fxRates && fxCarimbo > t) return fxRates;
-    fxCarimbo = t;
-    fxRates = rates;
-    try { localStorage.setItem(FX_KEY, JSON.stringify({ t, r: rates })); } catch (e) { /* ignora */ }
-    return rates;
-  }
-  // A atualização da grade e um preview aberto logo em seguida usam a
-  // mesma resposta. Uma falha libera nova tentativa, inclusive após timeout.
-  let pedidoFx;
-  function fxComReserva(signal) {
-    if (!pedidoFx) pedidoFx = consultaFx(signal).finally(() => { pedidoFx = null; });
-    return pedidoFx;
-  }
-  async function consultaFx(signal) {
+  // A ficha e a grade usam o mesmo pedido, inclusive quando a grade
+  // abriu do cache. O prazo também cobre a leitura do corpo da resposta.
+  async function baixaFx(url, ms, local) {
+    const controle = typeof AbortController === "function" ? new AbortController() : null;
+    let timer;
+    async function busca() {
+      const res = await fetch(url, controle ? { signal: controle.signal } : undefined);
+      if (!res.ok || res.status === 204) return { falha: `HTTP ${res.status}` };
+      const j = await res.json();
+      return validaFx(local ? { t: Date.now(), r: { USD: j?.USDBRL?.bid, EUR: j?.EURBRL?.bid } } : j)
+        || { falha: "dados inválidos" };
+    }
     try {
-      // O servidor estático de desenvolvimento não tem Pages Functions.
-      const local = window.SLEEVU?.manifest === false && !window.SLEEVU_APP;
-      const url = local ? "https://economia.awesomeapi.com.br/last/USD-BRL,EUR-BRL" : "/api/fx";
-      const response = await fetch(url, signal ? { signal } : undefined);
-      if (!response.ok || response.status === 204) throw new Error(`HTTP ${response.status}`);
-      const json = await response.json();
-      const r = local ? { USD: Number(json.USDBRL?.bid), EUR: Number(json.EURBRL?.bid) } : json.r;
-      if (!(r?.USD > 0 && r.EUR > 0)) throw new Error("câmbio incompleto");
-      return gravaFx(Number(json.t) || Date.now(), r);
-    } catch (error) {
-      try {
-        const r = await fetch("data/fx.generated.json");
-        const j = r.ok ? await r.json() : null;
-        if (j && j.r && Number(j.r.USD) > 0) return gravaFx(Number(j.t) || Date.now(), { USD: Number(j.r.USD), EUR: Number(j.r.EUR) || 0 });
-      } catch (e) { /* sem reserva: segue sem câmbio */ }
-      // "câmbio e reserva", não "câmbio:": o prefixo novo separa no banco o
-      // que a pessoa sentiu do histórico de antes (que a 20261114a tira).
-      logClientError(`câmbio e reserva falharam: ${error && error.name === "TimeoutError" ? "demorou" : (error && error.message) || "falhou"}`, "awesomeapi", "falha");
-      return null;
+      return await Promise.race([busca(), new Promise((resolve) => {
+        timer = setTimeout(() => {
+          resolve({ falha: "demorou" });
+          controle?.abort();
+        }, ms);
+      })]);
+    } catch (e) {
+      return { falha: e?.name === "SyntaxError" ? "JSON inválido" : "rede" };
+    } finally {
+      clearTimeout(timer);
     }
   }
-  function fetchFxRatesSemPrazo() { return fxComReserva(); }
 
-  async function fetchFxRatesBRL() {
-    try {
-      const cached = JSON.parse(localStorage.getItem(FX_KEY) || "null");
-      if (cached && cached.r && cached.t >= fxCarimbo && Date.now() - cached.t < FX_REVALIDA_MS) {
-        fxCarimbo = cached.t;
-        fxRates = cached.r;
-        return fxRates;
+  async function consultaFx() {
+    // Só o servidor estático de desenvolvimento consulta o provedor direto.
+    const local = window.SLEEVU?.manifest === false && !window.SLEEVU_APP;
+    const url = local ? "https://economia.awesomeapi.com.br/last/USD-BRL,EUR-BRL" : "/api/fx";
+    const vivo = await baixaFx(url, 2500, local);
+    if (vivo.r) return vivo;
+
+    // Mesmo na primeira visita, se a rede cair depois do HTML, a página
+    // traz os dois valores do build. Uma página antiga (SW) ou o app
+    // ainda consulta a reserva da raiz, com prazo próprio, inclusive offline.
+    const meta = document.querySelector('meta[name="sleevu-fx"]');
+    const [t, USD, EUR] = (meta?.content || "").split(",");
+    const pagina = validaFx({ t, r: { USD, EUR } });
+    if (pagina && Date.now() - pagina.t < FX_FRESCO_MS) return pagina;
+    const arquivo = await baixaFx("/data/fx.generated.json", 1200);
+    if (pagina && (!arquivo.r || pagina.t > arquivo.t)) return pagina;
+    return arquivo.r ? arquivo : { falha: `API ${vivo.falha}, reserva ${arquivo.falha}` };
+  }
+
+  let pedidoFx, fxAgendada = null, fxRetryFeito = false, fxReabreEm = 0;
+  function fetchFxRatesBRL() {
+    if (pedidoFx) return pedidoFx;
+    leFxSalvo();
+    if (fxIdade() < FX_REVALIDA_MS || fxAgendada || Date.now() < fxReabreEm) return Promise.resolve(fxRates);
+    pedidoFx = consultaFx().then((resultado) => {
+      leFxSalvo(); // outra aba pode ter atualizado enquanto a rede demorava
+      // A grade acabou de obter uma reserva com mais de cinco minutos.
+      // A ficha aberta em seguida não deve esperar o mesmo timeout de novo.
+      if (resultado.r) fxReabreEm = Date.now() + 5000;
+      if (resultado.r && resultado.t > fxCarimbo) {
+        fxCarimbo = resultado.t;
+        fxRates = resultado.r;
+        try { localStorage.setItem(FX_KEY, JSON.stringify(resultado)); } catch (e) { /* sem espaço */ }
       }
-    } catch (error) { /* ignora */ }
-    // Sem cache válido, o catálogo espera o fetch antes de desenhar a grade.
-    // Uma fonte lenta não pode segurar a tela por tempo indeterminado.
-    // typeof: navegador sem AbortSignal (e o sandbox dos testes) segue sem prazo.
-    return fxComReserva(typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(2500) : undefined);
+      // A ficha também recebe a última conversão válida. Uma atualização
+      // sem rede não deve apagar os preços nem gerar um alarme de perda.
+      if (!resultado.r && !fxRetryFeito) {
+        const anterior = fxCarimbo;
+        fxRetryFeito = true;
+        fxAgendada = new Promise((resolve) => setTimeout(resolve, 1500)).then(() => {
+          fxAgendada = null;
+          return fetchFxRatesBRL();
+        }).then((taxas) => {
+          if (!anterior && taxas) logClientError("Câmbio restaurado", "/api/fx", "recuperado");
+          if (fxCarimbo > anterior) document.dispatchEvent(new CustomEvent("sleevu:fx-updated"));
+          return taxas;
+        }).catch(semErro);
+      } else if (!resultado.r && !fxRates) {
+        logClientError(`Câmbio indisponível (${resultado.falha})`, "/api/fx", "persistente");
+      }
+      return fxRates;
+    }).finally(() => { pedidoFx = null; });
+    return pedidoFx;
   }
 
   // Estrutura o `pricing` da TCGdex em não-foil/foil com {min, med, max} por
@@ -6328,7 +6340,20 @@
   async function fillMarketQuote(card, pricingP) {
     const section = document.querySelector("#cardPreviewModal [data-market-quote]");
     if (!section) return;
-    const [pricing, fx] = await Promise.all([pricingP, fetchFxRatesBRL()]);
+    const [pricing, taxas] = await Promise.all([pricingP, fetchFxRatesBRL()]);
+    const fx = taxas || fxRates;
+    mostraCotacao(section, card, pricing, fx);
+    // A carta pode já estar aberta quando a repetição terminar. Reaproveite
+    // a cotação da carta e só atualize a seção que pediu a conversão.
+    const pendente = fxAgendada || pedidoFx;
+    if (!fx && pendente) {
+      pendente.then((novas) => {
+        if (novas) mostraCotacao(section, card, pricing, novas);
+      });
+    }
+  }
+
+  function mostraCotacao(section, card, pricing, fx) {
     if (!section.isConnected) return;
     const html = marketQuoteHtml(pricing, fx, card);
     if (html) {
