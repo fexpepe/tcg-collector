@@ -20,6 +20,18 @@ const CASCA = "<!doctype html><title>Detalhe</title>";
 
 const ARQUIVOS = {
   "/detail.html": CASCA,
+  "/data/game-pages/godzilla-card-game.json": {
+    s: {
+      booster: { n: "Raid Again", f: ["data/godzilla/sets/ebp02.json"] },
+      starter: { n: "King Ghidorah", f: ["data/godzilla/sets/esd05.json"] }
+    }
+  },
+  "/data/godzilla/sets/ebp02.json": [
+    { id: "gzc-1", name: "Godzilla", number: "EBP02-001", set: "Raid Again", language: "en" }
+  ],
+  "/data/godzilla/sets/esd05.json": [
+    { id: "gzc-2", name: "Godzilla", number: "EBP02-001", set: "King Ghidorah", language: "en" }
+  ],
   "/data/game-pages/pokemon.json": {
     s: {
       "sv03-5-151": { n: "151", f: ["data/sets/en/sv03.5.json", "data/sets/pt/sv03.5.json"] },
@@ -157,4 +169,12 @@ test("chave de protótipo não passa por set", () => {
   assert.deepEqual(setsPeloNome(sets, "__proto__"), []);
   assert.deepEqual(setsPeloId(sets, "__proto__", ""), []);
   assert.deepEqual(urlsDoJogo("__proto__", ""), []);
+});
+
+test("Godzilla: link antigo de carta usa o ID, link sem carta continua no booster", async () => {
+  const link = "type=set&game=godzilla&setId=EBP02";
+  assert.equal(await destino(link), "/games/godzilla-card-game/booster");
+  assert.match(await destino(link + "&card=gzc-1"), /^\/games\/godzilla-card-game\/booster\//);
+  assert.match(await destino(link + "&card=gzc-2"), /^\/games\/godzilla-card-game\/starter\//);
+  assert.equal(await destino(link + "&card=gzc-2"), await destino("type=set&game=godzilla&setId=ESD05&card=gzc-2"));
 });

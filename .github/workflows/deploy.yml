@@ -689,6 +689,10 @@ jobs:
         if: env.RODA_SYNC == 'true'
         run: node scripts/sync-godzilla.mjs || echo "sync-godzilla falhou; mantém o catalogo versionado"
 
+      - name: Catálogo do Godzilla Card Game (build rápido, sem rede)
+        if: env.RODA_SYNC != 'true'
+        run: node scripts/sync-godzilla.mjs --no-fetch
+
       - name: Snapshot de preços (histórico Godzilla Card Game)
         if: env.RODA_SYNC == 'true'
         run: node scripts/sync-price-history.mjs data/godzilla

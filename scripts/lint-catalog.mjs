@@ -125,7 +125,8 @@ for (const [game, dir] of Object.entries(GAMES)) {
   // é o teste tests/setid-unico.test.mjs (todo sync que tira o setId da
   // abreviação passa pelo desempate); isto é o retrato no dado.
   for (const [sig, nomes] of setIdsComVariosNomes(cards)) {
-    warnings.push(`${game}: setId "${sig}" com ${nomes.length} nomes de set (${nomes.slice(0, 3).map(([n, q]) => `${n}: ${q}`).join(" · ")}) — só um deles ganha cartão na tela de Sets`);
+    // No Godzilla cada grupo tem código fixo, inclusive os starters de reimpressões.
+    (game === "godzilla" ? errors : warnings).push(`${game}: setId "${sig}" com ${nomes.length} nomes de set (${nomes.slice(0, 3).map(([n, q]) => `${n}: ${q}`).join(" · ")}) — só um deles ganha cartão na tela de Sets`);
   }
   lidos[game] = cards;                        // reaproveitado pela trava de id
   const sample = regua.amostra;

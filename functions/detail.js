@@ -164,14 +164,23 @@ async function enderecoLimpo(env, request, params) {
   const urls = urlsDoJogo(pedido.game, pedido.setId);
   const lidos = await Promise.all(urls.map((url) => jsonDoSite(env, request, `/data/game-pages/${url}.json`)));
   const mapas = urls.map((url, i) => ({ url, sets: lidos[i] && lidos[i].s })).filter((m) => m.sets);
+  // Os nomes de arquivo do Godzilla são minúsculos, os códigos impressos não.
+  const codigo = pedido.game === "godzilla" ? pedido.setId.toLowerCase() : pedido.setId;
   const busca = [
     ...mapas.map((m) => ({ ...m, candidatos: setsPeloNome(m.sets, pedido.name) })),
-    ...mapas.map((m) => ({ ...m, candidatos: setsPeloId(m.sets, pedido.setId, pedido.region) }))
+    ...mapas.map((m) => ({ ...m, candidatos: setsPeloId(m.sets, codigo, pedido.region) }))
   ];
   const achou = busca.find((b) => b.candidatos.length);
   if (!achou) return null;
   const { url, sets, candidatos } = achou;
   if (!pedido.card) return candidatos.length === 1 ? `/games/${url}/${candidatos[0]}` : null;
+  // Links antigos do starter King Ghidorah trazem o código do Booster 2.
+  // Só o ID da carta desempata. Sem carta, EBP02 continua sendo o booster.
+  if (pedido.game === "godzilla" && codigo === "ebp02") {
+    for (const slug of setsPeloId(sets, "esd05", pedido.region)) {
+      if (!candidatos.includes(slug)) candidatos.push(slug);
+    }
+  }
   // Empate de edição: no máximo 4 sets lidos (o caso real é JA × chinesa).
   const achados = [];
   for (const slug of candidatos.slice(0, 4)) {
