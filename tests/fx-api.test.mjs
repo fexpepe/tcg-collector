@@ -115,10 +115,25 @@ test("429 na principal: usa uma cotação cruzada consistente sem repassar a cha
   assert.equal(busca.mock.callCount(), 2);
   const [a, b] = busca.mock.calls.map((c) => c.arguments);
   assert.deepEqual(a[1].headers, { "x-api-key": "chave-ficticia" });
-  assert.equal(a[1].redirect, "error");
+  assert.equal(a[1].redirect, "manual");
   assert.equal(b[0], "https://api.coinbase.com/v2/exchange-rates?currency=USD");
   assert.equal(b[1].headers, undefined);
+  assert.equal(b[1].redirect, "manual");
   assert.ok(!JSON.stringify(json).includes("chave-ficticia"));
+});
+
+test("o Pages rejeita redirecionamentos sem seguir o destino ou transmitir a chave", async (t) => {
+  const busca = t.mock.method(globalThis, "fetch", async (_, opts) => {
+    // Workers com a compatibilidade do site rejeitam "error" antes da rede.
+    if (opts.redirect !== "manual") throw new TypeError("redirect");
+    return Response.redirect("https://exemplo.invalid/destino", 302);
+  });
+  const res = await onRequestGet({ request, env: { AWESOMEAPI_KEY: "chave-ficticia" } });
+  assert.equal(res.status, 204);
+  assert.equal(res.headers.get("x-fx-awesome"), "http-302");
+  assert.equal(res.headers.get("x-fx-coinbase"), "http-302");
+  assert.deepEqual(busca.mock.calls.map(({ arguments: [url] }) => new URL(url).hostname),
+    ["economia.awesomeapi.com.br", "api.coinbase.com"]);
 });
 
 test("rede, JSON inválido e resposta parcial não misturam valores entre as fontes", async (t) => {

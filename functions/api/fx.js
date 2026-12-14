@@ -11,7 +11,9 @@ async function consulta(url, interpreta, headers) {
   const controle = new AbortController();
   const timer = setTimeout(() => controle.abort(), 950);
   try {
-    const res = await fetch(url, { signal: controle.signal, headers, redirect: "error" });
+    // O Pages aceita "manual" nas versões anteriores do runtime. O !ok
+    // abaixo recusa 3xx sem seguir o destino nem repassar a chave.
+    const res = await fetch(url, { signal: controle.signal, headers, redirect: "manual" });
     if (!res.ok) return { falha: "http-" + res.status };
     const taxas = interpreta(await res.json());
     return taxas ? { taxas } : { falha: "invalida" };
