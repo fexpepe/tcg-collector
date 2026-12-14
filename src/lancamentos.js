@@ -58,6 +58,12 @@
     });
     return meses;
   }
+  // O mapa vem do JSON do catálogo, inclusive de cópias offline anteriores
+  // à troca de URL dos logos no hash-assets.mjs. Use a mesma chave que o hub
+  // para evitar que o logo antecipe um CSS antigo pelo cabeçalho Link.
+  function logoDoCalendario(url) {
+    return /^assets\/games\/[\w-]+\.webp$/.test(url) ? url + "?v=2" : url;
+  }
   // </regras>
 
   let porAba = { breve: [], saiu: [] };
@@ -132,7 +138,7 @@
     // não saiu costuma não ter carta no catálogo, e a própria página de
     // detalhe trata isso (mensagem + busca) desde o P8.
     const href = shared.detailUrl("set", nome, "", s.g, { setId: s.id });
-    const logo = logos[s.g];
+    const logo = logoDoCalendario(logos[s.g]);
     // Sem o logo (jogo sem arquivo), o nome do jogo vai no texto de baixo; com
     // um jogo escolhido no filtro, nem logo nem nome (o select já diz qual é).
     const comLogo = logo && !jogo;

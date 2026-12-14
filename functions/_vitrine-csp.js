@@ -29,11 +29,8 @@
 // *.pages.dev nem no wrangler local) a borda injeta um <script> inline que
 // carrega /cdn-cgi/challenge-platform/scripts/jsd/main.js num iframe
 // escondido. A injeção acontece DEPOIS desta Function e o Cloudflare copia o
-// nonce do cabeçalho pra ela — então, nestas páginas, ela roda. No resto do
-// site (script-src 'self', sem nonce) segue bloqueada, como sempre foi. Visto
-// em produção no dia em que a fase 1 subiu (2026-09-28): é script do próprio
-// Cloudflare, same-origin, e não quebra nada; só não é "bloqueado igual antes",
-// como este comentário dizia.
+// nonce do cabeçalho pra ela. As páginas informativas de _lib/csp-borda.js
+// também recebem um nonce, mas conservam as restrições de scripts do _headers.
 //
 // CACHE: página com nonce por requisição NÃO pode ser revalidada com 304 — o
 // navegador juntaria o HTML guardado (nonce velho) com o cabeçalho novo (nonce
@@ -104,10 +101,7 @@ export function comVitrine(resposta, request) {
   const pais = String((request && request.cf && request.cf.country) || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 2);
   const transformada = new HTMLRewriter()
     .on("script", { element(el) { el.setAttribute("nonce", nonce); } })
-    // O preload do i18n em português (split-i18n.mjs) também é regido pelo
-    // script-src: sem o nonce, o navegador bloqueava a dica (e acusava violação
-    // de CSP) — a tradução ainda chegava pelo theme.js, só que sem o ganho do
-    // download adiantado.
+    // A política de scripts também vale para dicas de preload.
     .on('link[rel="preload"][as="script"], link[rel="modulepreload"]', { element(el) { el.setAttribute("nonce", nonce); } })
     .on("html", { element(el) { if (pais) el.setAttribute("data-pais", pais); } })
     .transform(resposta);

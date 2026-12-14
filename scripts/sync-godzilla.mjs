@@ -31,9 +31,9 @@
 // groupId antes da primeira publicação — a TCGCSV deixou a abreviação vazia
 // em dois dos oito grupos (o Booster Set 4 e o Sleeve & Card Set) e chama as
 // promos de "PR" (a carta imprime "EPR-005"). setId publicado não muda nunca
-// (URL, logo, régua do lint). Grupo novo sem pin (o Booster Set #5 e os
-// starters ESD03–05 de dezembro de 2026) cai no código que a maioria das
-// cartas dele imprime ("EBP05-001" -> EBP05), que é o mesmo que o pin daria;
+// (URL, logo, régua do lint). Nos starters com reimpressões manda o grupo:
+// a maioria do King Ghidorah imprime EBP02, que já identifica o Booster 2.
+// Grupo novo sem pin cai no código que a maioria das cartas dele imprime;
 // sem código dominante, na abreviação, e sem ela em "G<groupId>". O log avisa
 // pra pinar antes do deploy que publica.
 //
@@ -44,6 +44,7 @@
 //   node scripts/sync-godzilla.mjs
 import { fileURLToPath } from "node:url";
 import { dataDoGrupo, writeGameCatalog, readGlobalVar, preserveMissingCards, fetchJsonRetry, sleep } from "./lib/sync-common.mjs";
+import { desempataSetIds } from "./lib/setid-unico.mjs";
 import { nomeDoSet } from "./lib/nome-do-set.mjs";
 
 const ROOT = new URL("../", import.meta.url);
@@ -60,7 +61,11 @@ export const ABREV_FIXA = {
   24440: "EBP02",  // Booster Set 2: G: Monsters Raid Again (25/10/2025)
   24501: "EBP03",  // Booster Set 3: Resonance of Rivals (31/01/2026)
   24641: "EBP04",  // Booster Set 4: Endless Wars (23/05/2026; abreviação vazia)
-  24674: "ESC01"   // Ink-Brushed Monster Rampage (02/07/2026; o Sleeve & Card Set SCS01, cartas ESC01-xxx)
+  24674: "ESC01",  // Ink-Brushed Monster Rampage (02/07/2026; o Sleeve & Card Set SCS01, cartas ESC01-xxx)
+  24951: "ESD03",  // Battle Begins! Godzilla
+  24950: "ESD04",  // Battle Begins! Destoroyah
+  24952: "ESD05",  // Battle Begins! King Ghidorah
+  24962: "EBP05"   // Booster Set 5
 };
 
 const listOf = (j) => (j && Array.isArray(j.results)) ? j.results : [];
@@ -163,6 +168,15 @@ export function cardOf(p, g, setId, setTotal, by = new Map(), subtipos = new Set
 }
 
 async function run() {
+  if (process.argv.includes("--no-fetch")) {
+    // O build rápido restaura os chunks do cache do último sync. Refaça-os
+    // a partir da mesma versão de cards.js que vai ao ar.
+    const cards = await readGlobalVar(new URL("cards.js", OUT), "TCG_CARDS");
+    const indexes = await readGlobalVar(new URL("indexes.js", OUT), "TCG_INDEXES");
+    const pricing = await readGlobalVar(new URL("pricing.js", OUT), "TCG_PRICING");
+    if (!cards?.length || !indexes || !pricing) throw new Error("Snapshot do Godzilla incompleto");
+    return writeGameCatalog(OUT, { cards, indexes, pricing, webDir: "data/godzilla/" });
+  }
   console.log("Godzilla Card Game: buscando sets (TCGCSV cat. 88)…");
   const groups = await api("/groups");
   console.log(`  ${groups.length} grupos.`);
@@ -171,6 +185,7 @@ async function run() {
   for (const g of groups) { const a = String(g.abbreviation || "").trim(); if (a) abbrCount.set(a, (abbrCount.get(a) || 0) + 1); }
 
   const cards = [];
+  const marcas = [];
   const pricing = {}; // { id: { u, uf } } — USD market do TCGplayer
 
   for (const g of groups) {
@@ -201,6 +216,7 @@ async function run() {
 
     const setId = setIdOf(g, setCards.map((p) => ext(p, "Number")), abbrCount);
     if (!ABREV_FIXA[g.groupId]) console.warn(`  AVISO: grupo novo sem pin (${g.groupId} ${g.name}) -> setId "${setId}". Pinar em ABREV_FIXA antes de publicar.`);
+    marcas.push({ groupId: g.groupId, setId, de: cards.length });
     for (const p of setCards) {
       const { card, price } = cardOf(p, g, setId, setCards.length, priceBy.get(p.productId), subtiposDe.get(p.productId));
       cards.push(card);
@@ -209,6 +225,7 @@ async function run() {
     console.log(`  ${setId} ${g.name}: ${setCards.length} cartas`);
   }
 
+  desempataSetIds(cards, marcas, ABREV_FIXA);
   // União preservadora: carta que sumiu do espelho fica (do cards.js anterior).
   const prev = (await readGlobalVar(new URL("cards.js", OUT), "TCG_CARDS")) || [];
   const merged = cards.concat(preserveMissingCards(prev, cards));

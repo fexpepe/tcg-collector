@@ -1107,6 +1107,25 @@ gráfico quer dizer e o plano do app estão em
 [docs/PLANO-ANALYTICS-3.md](docs/PLANO-ANALYTICS-3.md). Área nova do site =
 uma linha no `AREAS` do `src/admin.js`.
 
+#### Registros de qualidade
+
+O cartão do Resumo e a linha diária usam registros por mil páginas. O
+total histórico de `admin_pulso` inclui eventos externos e recuperações.
+O quadro de Qualidade carrega depois do Resumo e usa a mesma consulta
+`admin_erros` da aba técnica. São dias corridos com filtros próprios.
+A lista de até 200 assinaturas pode cobrir só parte do total. O painel
+mostra quantos registros ficaram fora. Não é preciso migrar o banco.
+
+A origem é estimada pela mensagem e pela fonte. Abrir uma página no
+Instagram não transforma uma falha do site em erro do aplicativo. Uma
+folha de estilo local, um script ou uma fatia do catálogo têm uma nova
+tentativa em caso de erro. O site registra um único desfecho por recurso
+e resultado na página, respeitando os limites de envio. `recuperado`
+indica sucesso na segunda tentativa e `persistente` indica nova falha.
+Os lotes de cartas usam a segunda tentativa que já tinham. Recursos
+antigos sem resultado ficam em “Sem conclusão”. O detalhe por aparelho
+e os filtros ficam em Técnico → Qualidade.
+
 ### Kit para parceiros (PDF)
 
 O material que vai pra loja, anunciante e investidor sai do `/admin` › Visão
@@ -1544,12 +1563,24 @@ Dois eixos independentes:
   daquele idioma. **"ZH" é um chinês único**: cobre zh-cn (simplificado, o
   padrão) com o zh-tw (tradicional) fundido dentro.
 
-Moeda: BRL (padrão), USD e EUR, com câmbio do dia da AwesomeAPI. Quando ela
-nega (sem chave, ela tem cota — em 02/10/2026 respondeu 429 sem CORS e a carta
-do visitante novo ficava sem cotação), vale a reserva que o build grava em
-`data/fx.generated.json` (`scripts/build-fx.mjs`: Banco Central, BCE ou o
-arquivo que já está no ar; AwesomeAPI com chave se o secret `AWESOMEAPI_KEY`
-existir). A falha vai pro /admin como `falha` no rastreio de erros.
+As moedas disponíveis são BRL (padrão), USD e EUR. O site e o app consultam
+`/api/fx`. A borda tenta primeiro a [AwesomeAPI](https://docs.awesomeapi.com.br/api-de-moedas)
+e usa a chave `AWESOMEAPI_KEY` se configurada na Function. Se faltar uma
+cotação válida, tenta a [Coinbase](https://docs.cdp.coinbase.com/coinbase-app/track-apis/exchange-rates)
+sem chave. A segunda fonte fornece reais e euros por dólar na mesma resposta.
+Dividir os reais pelos euros fornece o preço de um euro em reais.
+
+O campo `fonte` identifica o provedor. O campo `t` indica quando a borda
+obteve as taxas. Os resultados são armazenados por cinco minutos e o site
+atualiza a cotação em segundo plano ao abrir uma tela com cache mais antigo.
+Se nenhuma fonte responder com taxas válidas, a rota retorna 204 por um
+minuto. Os cabeçalhos `X-FX-Awesome` e `X-FX-Coinbase` identificam as falhas
+sem incluir credenciais ou o corpo da resposta do provedor.
+
+O cliente também pode usar `data/fx.generated.json` offline. O build gera essa
+reserva com a AwesomeAPI (se houver chave), o Banco Central, o BCE ou uma
+cópia recente de produção. A idade da cotação é preservada no histórico.
+O /admin recebe o erro quando a consulta e a reserva falham.
 
 ---
 
@@ -1580,6 +1611,11 @@ cada push de CSS. Uma guarda confere as peças essenciais e cai pro build comple
 se o cache expirou. O que roda **sempre**: lint, prerender, fatias de índice,
 metadados do manifest, chunks de preço, split de i18n/CSS, minificação (esbuild),
 hash do app shell e deploy.
+
+Na Pokédex, o [Early Hints da Cloudflare](https://developers.cloudflare.com/cache/advanced-configuration/early-hints/)
+antecipa a fonte. O CSS com hash entra no início do HTML, antes dos scripts,
+para acompanhar cada versão mesmo quando a borda guarda o 103 anterior.
+A varredura compara a dica recebida, o preload da página e a folha aplicada.
 
 Depois do deploy da `main`, o job `varredura` (mesmo workflow, job à parte)
 abre as telas principais **no ar** num Chromium de verdade, em desktop 1366 e
@@ -1819,11 +1855,13 @@ continua vendo só a casa e os parceiros.
   3 linhas em `functions/` que chama o `functions/_vitrine-csp.js` (o
   `/detail` embrulha a resposta que já montava). Lá o `script-src` vira
   `'nonce-…' 'strict-dynamic'` (o que o AdSense suporta), a borda carimba o
-  nonce em todo `<script>` e no preload do i18n, e a resposta sai sem
+  nonce em todo `<script>` e nos preloads de scripts, e a resposta sai sem
   ETag/`Last-Modified` e `no-cache` (304 juntaria nonce velho com cabeçalho
-  novo). O `_headers` global não mudou: login, conta, coleção e o resto seguem
-  com `script-src 'self'`. Página nova com `ads.js` precisa da Function — o
-  teste de vitrine cobra.
+  novo). O login, a conta e a coleção preservam a CSP do `_headers`. Na home,
+  no hub, em condição, ajuda e novidades, `functions/_lib/csp-borda.js`
+  acrescenta apenas um nonce por resposta para a detecção de robôs da
+  Cloudflare. A política para anúncios continua exclusiva das vitrines.
+  O teste de vitrine exige uma Function nas páginas com `ads.js`.
 - **Sem período pago sem anúncio** (2026-11-09). O "apoiador sem anúncio"
   (R$ 10+ = 30 dias sem nenhum espaço, migração `20260928c`) saiu: o Sleevu é
   grátis pra todos e se paga só com anúncio, então a vitrine monta igual pra

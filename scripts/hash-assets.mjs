@@ -60,8 +60,29 @@ const padroes = assets.map((asset) => ({
   re: new RegExp(`(?<![\\w.-])((?:\\.?/)?)${escapeRe(asset.path)}(?!\\.map)\\b`, "g")
 }));
 
+// Até o deploy b6532580 (08/10) arquivos imutáveis recebiam o Link de
+// preload do CSS do dia. A correção no _headers vale nas respostas novas,
+// mas cópias antigas ainda pedem CSS aposentado por até um ano. Dê uma URL
+// nova só aos módulos que atravessaram a mudança sem trocar de conteúdo.
+// A lista é fechada: módulo novo já nasceu sem Link.
+const JS_ANTIGOS = new Set([
+  "backup", "binder-view", "centering-core", "centering-graders", "condicao",
+  "goldfish", "mercado", "primeiros-passos", "sleeves", "ui-editor"
+].map((nome) => "src/" + nome + ".js"));
+
+function hashDoArquivo(asset, texto) {
+  return sha8(JS_ANTIGOS.has(asset.path) ? "sem-link\n" + texto : texto);
+}
+
+// A fonte e os logos não passam pelo hash. A mesma chave de cache precisa
+// ir no HTML, CSS, cabeçalho 103, SW e páginas montadas pelas Functions.
+// app.js e admin.js concatenam a pasta do logo com o nome do arquivo.
+function imutaveisSemLink(texto) {
+  return texto.replace(/\b(?:assets\/(?:fonts\/outfit-latin(?:-ext)?\.woff2|brand\/sleevu-wordmark\.svg|(?:games|shops|partners)\/[\w.-]+\.(?:webp|svg|png))|game_[\w-]+\.webp)(?=["')>])/g, "$&?v=2");
+}
+
 function reescreve(texto, hashes) {
-  let saida = texto;
+  let saida = imutaveisSemLink(texto);
   for (const { asset, re } of padroes) {
     const hash = hashes.get(asset.path);
     if (!hash) continue;
@@ -74,7 +95,7 @@ function reescreve(texto, hashes) {
 let hashes = new Map();
 for (let rodada = 0; ; rodada++) {
   const proximo = new Map();
-  for (const asset of assets) proximo.set(asset.path, sha8(reescreve(original.get(asset.path), hashes)));
+  for (const asset of assets) proximo.set(asset.path, hashDoArquivo(asset, reescreve(original.get(asset.path), hashes)));
   const estavel = assets.every((a) => proximo.get(a.path) === hashes.get(a.path));
   hashes = proximo;
   if (estavel) break;
@@ -359,7 +380,7 @@ if (existsSync(headersPath)) {
       + `</assets/fonts/outfit-latin.woff2>; rel=preload; as=font; crossorigin`;
     const marca = "  Speculation-Rules: \"/speculation-rules.json\"\n";
     if (!depois.includes(marca)) morra("não achei o bloco /* pra pendurar o Link de Early Hints.");
-    depois = depois.replace(marca, `${marca}  Link: ${link}\n`);
+    depois = depois.replace(marca, `${marca}  Link: ${imutaveisSemLink(link)}\n`);
     // O `/*` vale pra TODA resposta, e a Cloudflare guarda os arquivos
     // imutáveis por semanas com o header do deploy em que foram cacheados: sem
     // o `! Link` nos blocos dos arquivos, cada JS/CSS/fonte/logo levava um

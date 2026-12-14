@@ -319,9 +319,9 @@ test("Coleção e Painel não gravam o ponto do dia nem republicam o perfil com 
   // O ponto do dia segue atrás do `parcial` (que a cópia sempre traz)...
   assert.ok(recebe.includes("if (!result.parcial) {"));
   // ...e o perfil público só sai depois de a rede responder.
-  assert.ok(recebe.includes("if (!result.guardado) confirmado = true;"));
+  assert.ok(recebe.includes("confirmado = !result.guardado && !result.parcial;"));
   assert.equal(recebe.split("shared.publishProfile(cards, owned, prices)").length - 1, 3);
-  assert.equal(recebe.split("if (confirmado) shared.publishProfile(cards, owned, prices)").length - 1, 2,
+  assert.equal(recebe.split("if (confirmado) shared.publishProfile(cards, owned, prices)").length - 1, 3,
     "na Coleção pela borda, publicar só com a rede confirmada");
   const painel = fonte("src/dashboard.js");
   const hidrata = painel.slice(painel.indexOf("const hidrata = (catalog, repetido) => {"), painel.indexOf('window.TCGGuardada.carrega('));
@@ -369,4 +369,46 @@ test("Desejos e Badges: a passada antiga não redesenha por cima da nova", () =>
   const badges = fonte("src/badges.js");
   const espera = badges.indexOf("await shared.enrichSetTotals(cards);");
   assert.ok(badges.indexOf("if (vez !== passada) return;") > espera && espera > 0);
+});
+
+for (const naHora of [true, false]) {
+  test("API parcial preserva a cópia, a remoção e as cotações novas, rede rápida=" + naHora, async () => {
+    const caches = await comCopia();
+    const pedido = { pokemon: ["a", "b", "nova"] }; // a carta m já saiu
+    const resposta = daBorda([carta("a", "pokemon"), carta("nova", "pokemon")], { a: { usd: 7 } });
+    const fila = Object.assign([{ ...resposta, parcial: true }], { naHora });
+    const pag = sobe(caches, fila);
+    const ultima = await pag.carrega(pedido, "colecao", () => {});
+    assert.deepEqual(ultima.cards.map((c) => c.id).sort(), ["a", "b", "nova"]);
+    assert.equal(ultima.parcial, true);
+    assert.deepEqual(pag.window.TCG_PRICING, { a: { usd: 7 }, b: { usd: 2 } });
+    await respiro();
+    assert.equal(caches.conta.gravacoes, 0);
+    fila.push(daBorda(ultima.cards, {}));
+    const completa = await pag.carrega(pedido, "colecao", () => {});
+    await respiro();
+    assert.equal(completa.parcial, false);
+    assert.deepEqual(pag.window.TCG_PRICING, {});
+    assert.equal(caches.conta.gravacoes, 1);
+  });
+}
+
+test("falha imediata, inclusive chunks vazios, ainda espera a cópia", async () => {
+  const caches = await comCopia();
+  for (const falha of [() => Promise.reject(Error("offline")), { cards: [], parcial: true, viaApi: false }]) {
+    const pag = sobe(caches, Object.assign([falha], { naHora: true }));
+    const pinturas = [];
+    const ret = await pag.carrega(PEDIDO, "colecao", (r) => pinturas.push(r.cards.length));
+    assert.equal(ret, null);
+    assert.deepEqual(pinturas, [3]);
+  }
+});
+
+test("sem cópia, mostra a carga parcial e não a guarda", async () => {
+  const caches = cachesDeMentira();
+  const pag = sobe(caches, [{ ...daBorda(cartas().slice(0, 1), {}), parcial: true }]);
+  const ret = await pag.carrega(PEDIDO, "colecao", (r) => assert.ok(r.parcial));
+  await respiro();
+  assert.equal(ret.cards.length, 1);
+  assert.equal(caches.conta.gravacoes, 0);
 });

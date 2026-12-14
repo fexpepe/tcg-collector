@@ -45,7 +45,7 @@ import { execFile } from "node:child_process";
 import { appendFileSync } from "node:fs";
 import {
   APARELHOS, PAGINAS_PRODUCAO, PAGINAS_LOCAIS, CAMINHOS_EARLY_HINTS, LIMITE_CLS,
-  classificaResposta, ehNosso, clsDasEntradas, blocosDoCurl, confereEarlyHints,
+  classificaResposta, ehNosso, ativosComHash, clsDasEntradas, blocosDoCurl, confereEarlyHints,
   jserrorsDoCorpo, consolida, montaRelatorio
 } from "./lib/varredura.mjs";
 
@@ -114,6 +114,7 @@ async function visita(pw, navegador, aparelho, pagina) {
   await contexto.addInitScript(observaLayout);
   const page = await contexto.newPage();
   const falhas = [], avisos = [], console_ = [];
+  const preloads = new Map();
   const url = BASE + pagina.caminho;
 
   page.on("pageerror", (e) => falhas.push(`js: ${String(e.message).split("\n")[0].slice(0, 200)}`));
@@ -123,6 +124,15 @@ async function visita(pw, navegador, aparelho, pagina) {
     if (m.type() === "error" && !/^Failed to load resource/.test(m.text())) console_.push(m.text().slice(0, 160));
   });
   page.on("response", (r) => {
+    // Se uma cópia antiga trouxer de volta o preload de um CSS aposentado,
+    // guarde a origem da dica. Só o caminho público, sem query nem cookies.
+    const link = r.headers().link;
+    if (link && r.request().resourceType() !== "document" && ehNosso(r.url(), BASE)) {
+      for (const arq of ativosComHash(link)) {
+        if (!preloads.has(arq)) preloads.set(arq, new Set());
+        preloads.get(arq).add(new URL(r.url()).pathname);
+      }
+    }
     const c = classificaResposta({ url: r.url(), status: r.status(), tipo: r.request().resourceType() }, BASE, { local: LOCAL });
     if (c) (c.nivel === "falha" ? falhas : avisos).push(c.motivo);
   });
@@ -180,9 +190,11 @@ async function visita(pw, navegador, aparelho, pagina) {
   await contexto.close();
 
   for (const j of new Set(anota.jserror)) avisos.push(`jserror que o site mandaria: ${j}`);
-  // Erro de console sem pageerror: o "Refused to apply style" do 103 velho, a
-  // CSP barrando a detecção de robô do Cloudflare (S11)… aviso, deduplicado.
-  for (const c of new Set(console_)) avisos.push(`console: ${c}`);
+  for (const c of new Set(console_)) {
+    const fontes = [...preloads].filter(([arq]) => c.includes(arq)).flatMap(([, urls]) => [...urls]);
+    const origem = fontes.length ? " (Link em " + fontes.join(", ") + ")" : "";
+    avisos.push(`console: ${c}${origem}`);
+  }
   return {
     chave: `${aparelho.nome}|${pagina.rotulo}`,
     titulo: `${pagina.rotulo.padEnd(11)} ${aparelho.rotulo.padEnd(12)} ${pagina.caminho}`,
@@ -197,19 +209,25 @@ async function visita(pw, navegador, aparelho, pagina) {
 // 14/11/2026, o mesmo /hub dava 103 pro Chrome e pro curl e nada pro nome
 // solto, e a conferência passava sem conferir.
 const UA_NAVEGADOR = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36 sleevu-varredura";
-function curlCabecalhos(url) {
+function curlCabecalhos(url, comHtml) {
   return new Promise((resolve) => {
-    execFile("curl", ["-sS", "--http2", "-m", "30", "-D", "-", "-o", "/dev/null", "-H", `User-Agent: ${UA_NAVEGADOR}`, url],
+    const formato = comHtml ? ["--include", "--compressed"] : ["-D", "-", "-o", "/dev/null"];
+    execFile("curl", ["-sS", "--http2", "-m", "30", ...formato, "-H", `User-Agent: ${UA_NAVEGADOR}`, url],
       { timeout: 40000 }, (erro, saida) => resolve(erro ? { erro: String(erro.message).split("\n")[0] } : { saida }));
   });
 }
 
 async function conferenciaEarlyHints(caminho) {
-  const r = await curlCabecalhos(BASE + caminho);
+  const pokedex = caminho === "/pokedex";
+  const r = await curlCabecalhos(BASE + caminho, pokedex);
   const base = { chave: `103|${caminho}`, titulo: `${"103".padEnd(11)} ${"curl".padEnd(12)} ${caminho}`, falhas: [], avisos: [] };
   if (r.erro) return Object.assign(base, { avisos: [`não deu pra conferir o 103: ${r.erro}`] });
-  const c = confereEarlyHints(blocosDoCurl(r.saida));
-  if (c.estado === "velho") base.falhas.push(`103 manda arquivo de outra leva: ${c.velhos.join(", ")} (o 200 pede ${c.certos.join(", ") || "nenhum com hash"})`);
+  const inicio = pokedex ? r.saida.search(/<!doctype html|<html\b/i) : -1;
+  const cabecalhos = inicio < 0 ? r.saida : r.saida.slice(0, inicio);
+  const html = inicio < 0 ? "" : r.saida.slice(inicio);
+  const c = confereEarlyHints(blocosDoCurl(cabecalhos), pokedex ? html : undefined);
+  if (c.estado === "preload-invalido") base.falhas.push("Pokédex sem preload do CSS atual antes do boot ou com CSS no Link da borda");
+  else if (c.estado === "velho") base.falhas.push(`103 manda arquivo de outra leva: ${c.velhos.join(", ")} (o 200 pede ${c.certos.join(", ") || "nenhum com hash"})`);
   else if (c.estado === "sem-103") base.avisos.push("sem 103 (Early Hints desligado ou fora do cache da borda)");
   else if (c.estado === "sem-resposta") base.falhas.push("o curl não trouxe resposta final");
   return base;

@@ -106,3 +106,9 @@ test("carta: Normal e Foil com preço vão pra u e uf", () => {
   assert.deepEqual(price, { u: 0.5, uf: 9 });
   assert.deepEqual(card.variants, ["Normal", "Foil"]);
 });
+
+test("o código do starter identifica o grupo mesmo quando a maioria é reimpressão", () => {
+  const numeros = ["EBP02-001", "EBP02-002", "ESD05-001"];
+  assert.equal(setIdOf({ groupId: 24952 }, numeros), "ESD05");
+  assert.equal(setIdOf({ groupId: 24440 }, numeros), "EBP02");
+});

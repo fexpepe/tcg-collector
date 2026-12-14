@@ -15,6 +15,7 @@
 // ou desatualizada (é o que o CI roda).
 import { readdir, readFile, stat, writeFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
+import { isBonusCardId } from "./lib/bonus-cards.mjs";
 import { writeSplitIndexes, INDEX_KEYS, indexSliceFile, indexSliceBody } from "./lib/sync-common.mjs";
 
 const { values } = parseArgs({ options: { check: { type: "boolean", default: false } } });
@@ -63,10 +64,23 @@ async function writeCmdkNames(dir, gen) {
   const species = (gen.pokedex && gen.pokedex.length)
     ? nomes(gen.pokedex)
     : Object.keys(gen.pokemonTotals || {});
-  const corpo = JSON.stringify({ species, sets: nomes(gen.sets), artists: nomes(gen.artists) });
+  const indice = { species, sets: nomes(gen.sets), artists: nomes(gen.artists) };
+  const corpo = JSON.stringify(indice);
   await writeFile(new URL("cmdk-names.generated.json", dir), corpo, "utf8");
-  return corpo.length;
+  return indice;
 }
+
+// Só denominadores. Os índices com IDs continuam disponíveis para abrir grupos
+// e listar cartas faltantes. Não juntar nomes repetidos de edições distintas.
+export function resumoProgresso(gen) {
+  return {
+    sets: (gen.sets || []).map(({ name, cardIds }) => [name, cardIds.filter((id) => !isBonusCardId(id)).length]),
+    artists: (gen.artists || []).map(({ name, cardIds }) => [name, cardIds.length]),
+    pokemonTotals: gen.pokemonTotals || {}
+  };
+}
+
+const todos = {};
 
 let missing = 0;
 for (const { name, dir } of await gameDirs()) {
@@ -96,10 +110,14 @@ for (const { name, dir } of await gameDirs()) {
   // cada família sai da SUA fonte.
   await writeSplitIndexes(dir, idx, { only: "dev" });
   await writeSplitIndexes(dir, gen, { only: "generated" });
-  const cmdk = await writeCmdkNames(dir, gen);
+  todos[name] = await writeCmdkNames(dir, gen);
+  const cmdk = JSON.stringify(todos[name]).length;
+  await writeFile(new URL("indexes-progresso.generated.json", dir), JSON.stringify(resumoProgresso(gen)));
   const sizes = INDEX_KEYS.map((k) => `${k}=${JSON.stringify(gen[k] ?? "").length >> 10}KB`).join(" ");
   console.log(`${name.padEnd(12)} ${sizes} cmdk=${cmdk >> 10}KB`);
 }
+
+if (!values.check) await writeFile(new URL("cmdk-names-all.generated.json", dataDir), JSON.stringify(todos));
 
 if (values.check) {
   if (missing) { console.error(`\n${missing} fatia(s) fora de sincronia. Rode: node scripts/split-indexes.mjs`); process.exit(1); }

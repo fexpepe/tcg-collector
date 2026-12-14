@@ -148,7 +148,7 @@ const SHELL_ASSETS = [
   // Fonte da marca (auto-hospedada): precisa estar no shell pra o app abrir
   // offline com a tipografia certa, sem "trocar de fonte" ao reconectar.
   "assets/fonts/outfit-latin.woff2", "assets/fonts/outfit-latin-ext.woff2",
-  "src/theme.js", "src/game.js", "src/login-boot.js", "src/i18n.js", "src/i18n-docs.js", "src/i18n-decks.js", "src/i18n-binders.js", "src/i18n-pastas.js", "src/i18n-vendas.js", "src/i18n-lore.js", "src/i18n-entidades.js", "src/i18n-perfil.js", "src/i18n-blog.js", "src/i18n-ferramentas.js", "src/i18n-centering.js", "src/i18n-vintage.js", "src/shared.js", "src/app.js", "src/collection.js", "src/detail.js", "src/explore.js", "src/dashboard.js", "src/primeiros-passos.js", "src/badges.js", "src/lancamentos.js", "src/goldfish.js",
+  "src/theme.js", "src/game.js", "src/login-boot.js", "src/i18n.js", "src/i18n-docs.js", "src/i18n-decks.js", "src/i18n-binders.js", "src/i18n-pastas.js", "src/i18n-vendas.js", "src/i18n-lore.js", "src/i18n-entidades.js", "src/i18n-perfil.js", "src/i18n-blog.js", "src/i18n-ferramentas.js", "src/i18n-centering.js", "src/i18n-vintage.js", "src/shared.js", "src/app.js", "src/collection.js", "src/publicacao.js", "src/detail.js", "src/explore.js", "src/dashboard.js", "src/primeiros-passos.js", "src/badges.js", "src/lancamentos.js", "src/goldfish.js",
   "src/home.js", "src/news.js", "src/wishlist.js", "src/portfolio.js", "src/binders.js",
   "src/backup.js", "src/graded-ui.js", "src/cards.js", "src/sales.js", "src/login.js", "src/hub.js", "src/vintage.js", "src/settings.js", "src/profile.js",
   // Mercado do jogo: a tela de Sets carrega (sets.html) e ele não estava aqui —
@@ -178,6 +178,7 @@ const SHELL_ASSETS = [
   // Gráfico do histórico de preço (2026-11-12): sob demanda, na primeira carta
   // com série. Offline a tela da carta segue desenhando o gráfico.
   "src/grafico-preco.js",
+  "src/lojas.js",
   // Ordenar (2026-09-30): o menu e os critérios de toda grade de cartas.
   "src/ordenar.js",
   // Cápsula (2026-11-23): a ficha de toda grade de cartas (etiquetas, "Nome
@@ -330,7 +331,7 @@ self.addEventListener("fetch", (event) => {
   }
 
   if (IMAGE_HOSTS.has(url.hostname)) {
-    event.respondWith(cacheFirst(url));
+    event.respondWith(cacheFirst(url, event));
     return;
   }
   if (url.origin === self.location.origin) {
@@ -344,7 +345,14 @@ self.addEventListener("fetch", (event) => {
     // Imagem espelhada aqui mesmo: mesmo tratamento das imagens de fora
     // (cache-first no IMAGE_CACHE), fora da fila do catálogo. Ver LOCAL_IMAGE_RE.
     if (LOCAL_IMAGE_RE.test(url.pathname) && event.request.mode !== "navigate") {
-      event.respondWith(cacheFirst(url));
+      event.respondWith(cacheFirst(url, event));
+      return;
+    }
+    // Uma repetição bem-sucedida também precisa funcionar na próxima
+    // abertura offline. Somente a marca exata de recuperação é descartada.
+    if (url.search === "?sleevu_retry=1" && event.request.mode !== "navigate" &&
+        (/^\/data\/.*\.(?:js|json)$/.test(url.pathname) || /^\/styles[\w.-]*\.css$/.test(url.pathname))) {
+      event.respondWith(recuperaArquivo(event, url));
       return;
     }
     // Catálogo (data/): stale-while-revalidate. Ver a função pra o porquê.
@@ -371,10 +379,10 @@ self.addEventListener("fetch", (event) => {
     // — a porta de entrada — pagava ~20 requisições condicionais por abertura.
     if (HASHED_URL_RE.test(url.pathname) || url.pathname.includes("/assets/fonts/")
       || (HASHED_ASSETS && url.pathname.includes("/assets/"))) {
-      event.respondWith(assetCacheFirst(event.request));
+      event.respondWith(assetCacheFirst(event.request, event));
       return;
     }
-    event.respondWith(networkFirst(event.request, url));
+    event.respondWith(networkFirst(event.request, url, event));
     return;
   }
   // Outras origens (ex.: JSON da PokéAPI): deixa o navegador tratar.
@@ -408,9 +416,26 @@ async function markOpaque(href) {
   try { await (await caches.open(OPAQUE_TS_CACHE)).put(href, new Response(String(Date.now()))); } catch (e) { /* ignora */ }
 }
 
-async function cacheFirst(url) {
-  const cache = await caches.open(IMAGE_CACHE);
-  const cached = await cache.match(url.href);
+// Em tempo de uso, Cache Storage indisponível equivale a uma falta de cache.
+// A instalação continua exigindo o shell completo.
+async function abreCache(nome) {
+  try { return await caches.open(nome); } catch { return null; }
+}
+async function buscaCache(cache, chave, opcoes) {
+  try { return await cache?.match(chave, opcoes); } catch { return undefined; }
+}
+function guarda(event, cache, chave, resposta, depois) {
+  if (!cache) return;
+  try {
+    const copia = resposta.clone();
+    const gravacao = cache.put(chave, event?.request?.mode === "navigate" ? semRedirect(copia) : copia).then(depois).catch(() => {});
+    event?.waitUntil(gravacao);
+  } catch { /* uma falha local não invalida a resposta da rede */ }
+}
+
+async function cacheFirst(url, event) {
+  const cache = await abreCache(IMAGE_CACHE);
+  const cached = await buscaCache(cache, url.href);
   // Host de URL mutável (TCGplayer): mesma regra de validade das opacas. Sem o
   // carimbo (entrada antiga, de antes desta regra) trata como vencida — é uma
   // requisição a mais UMA vez, e é justamente a que conserta a arte errada.
@@ -427,14 +452,8 @@ async function cacheFirst(url) {
     // cópia velha — a do espelho veio com immutable de um ano até 2026-10-08.
     const res = await fetch(url.href, { mode: "cors", credentials: "omit", cache: revalidar ? "no-cache" : "default" });
     if (res && res.ok) {
-      // sem await de proposito (nao segurar a resposta), mas COM catch: com o
-      // teto maior, QuotaExceededError deixa de ser hipotese — e uma rejeicao
-      // solta aqui derruba o handler inteiro e a imagem nao chega na tela.
-      cache.put(url.href, res.clone()).catch(() => {});
-      // Carimba a hora só nos hosts mutáveis — é o que dá a validade de 7 dias.
-      // Os demais (TCGdex, Scryfall, Lorcast) são imutáveis de verdade e seguem
-      // sem carimbo, então nunca voltam à rede.
-      if (imagemMutavel(url)) markOpaque(url.href);
+      // Só renova a validade se a nova imagem realmente foi gravada.
+      guarda(event, cache, url.href, res, imagemMutavel(url) ? () => markOpaque(url.href) : undefined);
       maybeTrimImages();
       return res;
     }
@@ -448,8 +467,7 @@ async function cacheFirst(url) {
   try {
     const res = await fetch(url.href, { mode: "no-cors", credentials: "omit" });
     if (res && res.type === "opaque") {
-      cache.put(url.href, res.clone()).catch(() => {});
-      markOpaque(url.href);
+      guarda(event, cache, url.href, res, () => markOpaque(url.href));
       maybeTrimImages();
       return res;
     }
@@ -474,14 +492,29 @@ async function cacheFirst(url) {
 // src/<nome>.<8 hex>.js|css(.map) — o formato que o hash-assets.mjs produz.
 const HASHED_URL_RE = /\.[0-9a-f]{8}\.(?:js|css)(?:\.map)?$/;
 
-async function assetCacheFirst(request) {
-  const cached = await caches.match(request);
+// Ignore a entrada que falhou, inclusive se veio do cache. Gravar na
+// chave original evita ter um segundo manifesto envelhecendo em paralelo.
+async function recuperaArquivo(event, url) {
+  const dados = url.pathname.startsWith("/data/");
+  const tipo = dados ? (/\.json$/.test(url.pathname) ? /json/i : /javascript/i) : /text\/css/i;
+  try {
+    const res = await fetch(event.request, { cache: "reload" });
+    if (res.ok && !res.redirected && tipo.test(res.headers.get("content-type") || "")) {
+      const nome = dados ? DATA_CACHE : SHELL_CACHE;
+      guarda(event, await abreCache(nome), url.origin + url.pathname, res);
+      if (dados) maybeTrim(DATA_CACHE, MAX_DATA);
+    }
+    return res;
+  } catch (e) { return Response.error(); }
+}
+
+async function assetCacheFirst(request, event) {
+  const cached = await buscaCache(globalThis.caches, request);
   if (cached) return cached;
   try {
     const response = await fetch(request);
     if (response && response.ok) {
-      const cache = await caches.open(SHELL_CACHE);
-      cache.put(request, response.clone()).catch(() => { /* cota cheia: só não guarda */ });
+      guarda(event, await abreCache(SHELL_CACHE), request, response);
     }
     return response;
   } catch (e) { return Response.error(); } // offline sem cópia: erro de rede, sem rejeição solta
@@ -683,16 +716,16 @@ function pediuDeNovo(request) {
 // local mostraria a anterior.
 async function navigationFast(event) {
   const request = event.request;
-  const cache = await caches.open(SHELL_CACHE);
+  const cache = await abreCache(SHELL_CACHE);
   const chave = chaveDeNavegacao(request.url);
   const reserva = reservaDaNavegacao(request.url);
-  const cached = (await cache.match(chave)) || (reserva ? await cache.match(reserva) : undefined);
+  const cached = (await buscaCache(cache, chave)) || (reserva ? await buscaCache(cache, reserva) : undefined);
   const rede = paginaDaRede(event)
     .then(({ response, build }) => {
       // Página de outra leva não entra neste cache (ver veioDoServidorAgora).
       if (response && response.ok && (build === null || build === BUILD_ID)) {
-        if (!ehPerfilPublico(request.url)) cache.put(chave, semRedirect(response.clone())).catch(() => { /* cota cheia: só não guarda */ });
-        marcaConfirmacao();
+        if (!ehPerfilPublico(request.url)) guarda(event, cache, chave, response);
+        event.waitUntil(marcaConfirmacao());
       }
       return response;
     }).catch(() => null);
@@ -716,7 +749,7 @@ async function navigationFast(event) {
   // de erro. 404 não entra aqui — página que deixou de existir é resposta.
   if (resposta && !(cached && resposta.status >= 500)) return resposta;
   const novo = enderecoNovo(request.url);
-  return semRedirect(cached) || (novo && semRedirect(await cache.match(novo))) || semRedirect(await caches.match(request, { ignoreSearch: true })) || Response.error();
+  return semRedirect(cached) || (novo && semRedirect(await buscaCache(cache, novo))) || semRedirect(await buscaCache(globalThis.caches, request, { ignoreSearch: true })) || Response.error();
 }
 
 // Arquivos-ÍNDICE do catálogo: o manifest, os mapas de /games (game-pages), as
@@ -726,8 +759,8 @@ const INDICE_DO_CATALOGO = /\/(manifest\.generated\.js|indexes-[^/]+\.json|cmdk-
 
 async function staleWhileRevalidate(event) {
   const request = event.request;
-  const cache = await caches.open(DATA_CACHE);
-  const cached = await cache.match(request);
+  const cache = await abreCache(DATA_CACHE);
+  const cached = await buscaCache(cache, request);
   // Sem cache:"no-cache" nos CHUNKS: agora que o _headers dá /data/* um
   // Cache-Control real (max-age=3600, swr=86400), forçar revalidação anulava
   // esse cache HTTP e cada chunk pagava uma requisição condicional em toda
@@ -741,7 +774,7 @@ async function staleWhileRevalidate(event) {
   const indice = INDICE_DO_CATALOGO.test(new URL(request.url).pathname);
   const rede = fetch(request, indice ? { cache: "no-cache" } : undefined).then((response) => {
     if (response && response.ok) {
-      cache.put(request, response.clone()).catch(() => { /* cota cheia: só não guarda */ });
+      guarda(event, cache, request, response);
       maybeTrim(DATA_CACHE, MAX_DATA);
     }
     return response;
@@ -753,7 +786,7 @@ async function staleWhileRevalidate(event) {
   return (await rede) || Response.error();
 }
 
-async function networkFirst(request, url) {
+async function networkFirst(request, url, event) {
   const cacheName = url.pathname.includes("/data/") ? DATA_CACHE : SHELL_CACHE;
   // Recursos do app (CSS/JS/dados) têm cache HTTP de 4h e URL sem versão; ao
   // navegar, o navegador serviria a cópia velha. cache:"no-cache" força revalidar
@@ -762,18 +795,17 @@ async function networkFirst(request, url) {
   try {
     const response = await fetch(request, init);
     if (response && response.ok) {
-      const cache = await caches.open(cacheName);
-      cache.put(request, response.clone()).catch(() => { /* cota cheia: só não guarda */ });
+      guarda(event, await abreCache(cacheName), request, response);
       maybeTrim(cacheName, cacheName === DATA_CACHE ? MAX_DATA : Infinity);
       return response;
     }
     // 404/5xx com cópia guardada deste arquivo: entrega a cópia (um deploy que
     // saiu pela metade ou o servidor soluçando não apagam o que já funcionava).
-    const guardada = response && response.status >= 400 && request.mode !== "navigate" ? await caches.match(request) : null;
+    const guardada = response && response.status >= 400 && request.mode !== "navigate" ? await buscaCache(globalThis.caches, request) : null;
     return guardada || response;
   } catch (error) {
     // Offline: navegações ignoram a query (detail.html?type=... → detail.html).
-    const cached = await caches.match(request, { ignoreSearch: request.mode === "navigate" });
+    const cached = await buscaCache(globalThis.caches, request, { ignoreSearch: request.mode === "navigate" });
     return (request.mode === "navigate" ? semRedirect(cached) : cached) || Response.error();
   }
 }

@@ -577,10 +577,7 @@
     // cobertura de preços, pra guarda de queda falsa do recordValueSnapshot.
     // A mesma conta por jogo alimenta o histórico E a composição do topo — duas
     // somas separadas divergiriam (a regra do patrimônio: uma fórmula só).
-    const valoresPorJogo = shared.GAME_SLUGS.map((g) => {
-      const linhas = shared.collectionValueLines(myCards, owned, prices, { gameFilter: g });
-      return { g, raw: linhas.total, graded: shared.gradedTotalValue(gameOf, g), priced: linhas.pricedCopies, copies: linhas.totalCopies };
-    });
+    const valoresPorJogo = window.TCGGuardada.valoresPorJogo(myCards, owned, prices, gameOf);
     if (!catalog.parcial) {
       shared.recordValueSnapshot(Object.fromEntries(valoresPorJogo.map((x) => [x.g, {
         raw: x.raw, graded: x.graded, priced: x.priced, copies: x.copies

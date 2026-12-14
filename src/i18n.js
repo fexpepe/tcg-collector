@@ -1327,6 +1327,7 @@ window.TCG_MESSAGES = window.TCG_MESSAGES || {};
       "sales.exportTainted": "Não consegui gerar a imagem (uma carta bloqueou a origem). Tente de novo.",
       "nav.graded": "Cartas Graded",
       "graded.autoHint": "Valor de mercado PSA (≈{n} vendas no eBay, 90 dias). Digite um valor pra fixar o seu.",
+      "collection.partial": "Algumas cartas ou cotações ainda não foram atualizadas. Recarregue a página para tentar de novo.",
       "graded.add": "Adicionar cartas",
       // Centering Tool (v2, 2026-10-01; mesmo nome nos três idiomas, pedido do
       // Fernando): só o nome fica no núcleo, porque o menu Mais, o HUB e a /tools
@@ -3020,6 +3021,7 @@ window.TCG_MESSAGES = window.TCG_MESSAGES || {};
       "sales.exportTainted": "Couldn't generate the image (a card blocked cross-origin). Try again.",
       "nav.graded": "Graded Cards",
       "graded.autoHint": "PSA market value (≈{n} eBay sales, 90 days). Type a value to lock in your own.",
+      "collection.partial": "Some cards or prices could not be updated. Reload the page to try again.",
       "graded.add": "Add cards",
       "ctr.title": "Centering Tool",
       "scan.open": "Scan a card with the camera",
@@ -4710,6 +4712,7 @@ window.TCG_MESSAGES = window.TCG_MESSAGES || {};
       "sales.exportTainted": "No pude generar la imagen (una carta bloqueó el origen). Inténtalo de nuevo.",
       "nav.graded": "Cartas Graded",
       "graded.autoHint": "Valor de mercado PSA (≈{n} ventas en eBay, 90 días). Escribe un valor para fijar el tuyo.",
+      "collection.partial": "No se pudieron actualizar algunas cartas o precios. Recarga la página para volver a intentarlo.",
       "graded.add": "Añadir cartas",
       "ctr.title": "Centering Tool",
       "scan.open": "Escanear carta con la cámara",

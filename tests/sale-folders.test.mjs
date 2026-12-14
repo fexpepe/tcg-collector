@@ -21,7 +21,7 @@ const SALES_KEY = "tcg-collector-collection-sales-v1";
 function sandboxCom(vendas, perfil) {
   const seed = { [SALES_KEY]: JSON.stringify(vendas) };
   if (perfil) seed["tcg-collector-profile-v1"] = JSON.stringify(perfil);
-  return loadShared("window.__test = { buildPublicPayload };", { localStorage: makeLocalStorage(seed) });
+  return loadShared("window.__test = { buildPublicPayload };", { publicacao: true, localStorage: makeLocalStorage(seed) });
 }
 
 // ---------------------------------------------------------------------------

@@ -3,6 +3,8 @@
   const { addOptions, unique, normalize, speciesName, debounce, t, tn } = shared;
   const gameLabelOf = (g) => shared.gameLabel(g);
 
+  const DROP_PCT = -5; // mesmo corte do robô de push (send-wishlist-push.mjs)
+  let revisaoAviso = 0;
   let cards = [];
   let cardsById = new Map();
   let gameFilter = "all"; // all | pokemon | lorcana
@@ -167,17 +169,24 @@
   // (que era o usado aqui, apesar do comentário dizer "semanais") só enxerga o
   // movimento de ontem. O corte também é o mesmo -5% do robô — com dois cortes
   // diferentes, a página e a notificação discordavam sobre o que é queda.
-  const DROP_PCT = -5; // mesmo corte do robô de push (send-wishlist-push.mjs)
+  function enderecoDoSet(card) {
+    return shared.detailUrl("set", card.set, "", card.game, {
+      setId: card.setId, region: shared.cardLanguageRegion(card.language)
+    });
+  }
   async function renderDropNotice() {
     const el = document.getElementById("wishDrops");
     if (!el) return;
+    const revisao = ++revisaoAviso;
+    const jogos = shared.GAME_SLUGS.filter((g) => wishlistByGame[g].knownCardIds().length);
+    if (!jogos.length) { el.hidden = true; el.innerHTML = ""; return; }
     try {
-      const perGame = await Promise.all(shared.GAME_SLUGS.map((g) => shared.loadPriceDeltas7d(g)));
-      const deltas = {};
-      perGame.forEach((d) => { if (d && d.c) Object.assign(deltas, d.c); });
+      const porJogo = new Map(await Promise.all(jogos.map(async (g) => [g, await shared.loadPriceDeltas7d(g)])));
+      if (revisao !== revisaoAviso) return;
       const drops = [];
       cards.forEach((card) => {
         if (!wishlist.hasCard(card.id)) return;
+        const deltas = porJogo.get(card.game)?.c || {};
         const pct = deltas[card.id] != null ? deltas[card.id] : deltas[shared.basePricingId(card.id)];
         if (pct != null && pct <= DROP_PCT) drops.push({ card, pct });
       });
@@ -185,10 +194,10 @@
       drops.sort((a, b) => a.pct - b.pct);
       const loc = shared.getLocale();
       const chips = drops.slice(0, 6).map(({ card, pct }) =>
-        `<a class="wish-drop-chip" href="${shared.escapeAttribute(shared.detailUrl("set", card.set))}">${shared.escapeHtml(card.name)} <span class="wish-drop-pct">▼ ${Math.abs(pct).toLocaleString(loc, { maximumFractionDigits: 1 })}%</span></a>`).join("");
+        `<a class="wish-drop-chip" href="${shared.escapeAttribute(enderecoDoSet(card))}">${shared.escapeHtml(card.name)} <span class="wish-drop-pct">▼ ${Math.abs(pct).toLocaleString(loc, { maximumFractionDigits: 1 })}%</span></a>`).join("");
       el.innerHTML = `<strong>${shared.escapeHtml(tn("wish.drops.title", drops.length))}</strong><span class="wish-drop-chips">${chips}</span>`;
       el.hidden = false;
-    } catch (e) { el.hidden = true; /* aviso é opcional */ }
+    } catch (e) { if (revisao === revisaoAviso) el.hidden = true; /* aviso é opcional */ }
   }
 
   // --- Preço-alvo: banner das atingidas + sino por tile ---
@@ -214,7 +223,7 @@
     hits.sort((a, b) => (a.now / a.targetNow) - (b.now / b.targetNow));
     const curSym = shared.getCurrency();
     const chips = hits.slice(0, 6).map(({ card, now }) =>
-      `<a class="wish-drop-chip" href="${shared.escapeAttribute(shared.detailUrl("set", card.set))}">${shared.escapeHtml(card.name)} <span class="wish-target-now">🎯 ${shared.escapeHtml(shared.formatMoney(curSym, now))}</span></a>`).join("");
+      `<a class="wish-drop-chip" href="${shared.escapeAttribute(enderecoDoSet(card))}">${shared.escapeHtml(card.name)} <span class="wish-target-now">🎯 ${shared.escapeHtml(shared.formatMoney(curSym, now))}</span></a>`).join("");
     el.innerHTML = `<strong>${shared.escapeHtml(tn("wish.target.hit", hits.length))}</strong><span class="wish-drop-chips">${chips}</span>`;
     el.hidden = false;
   }
@@ -461,6 +470,8 @@
   // grade inteira (evita o "piscar" das imagens). Se a lista esvaziar com os
   // filtros atuais, mostra o estado vazio adequado.
   function refresh() {
+    renderDropNotice();
+    renderTargetNotice();
     elements.grid.querySelectorAll(".card-tile").forEach((tile) => {
       if (wishlist.has(tile.dataset.tileCardId, tile.dataset.tileVariant)) {
         shared.refreshTileOwnership(tile, owned, wishlist);

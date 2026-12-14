@@ -172,3 +172,40 @@ test("kit: o tamanho do catálogo é o mesmo da home e do og-image", () => {
   // artes têm de dizer o mesmo.
   assert.equal(/<strong>(\d+) games<\/strong>/.exec(ogEn)[1], /<strong>(\d+) jogos<\/strong>/.exec(ogPt)[1], "jogos: og-image ≠ og-image-pt");
 });
+
+test("Qualidade separa o componente externo da falha do site no mesmo navegador", () => {
+  const apps = [{ iab: "instagram", n: 3 }];
+  const csp = { k: "csp", classe: "csp", msg: "script-src-elem https://connect.facebook.net", apps };
+  assert.equal(C.grupoErro(csp), "app");
+  assert.equal(C.grupoErro({ ...csp, msg: csp.msg + ".invalid" }), "incerto");
+  assert.equal(C.grupoErro({ ...csp, apps: [] }), "terceiro");
+  assert.equal(C.grupoErro({ k: "js", quadro: "iabjs://navigation_performance_logger_android:1:11722" }), "app");
+  assert.equal(C.grupoErro({ k: "js", quadro: "src/detail.js:1:22", apps }), "site");
+  assert.equal(C.grupoErro({ k: "recurso", quadro: "styles.css" }), "incerto");
+  assert.equal(C.grupoErro({ k: "terceiro", classe: "terceiro" }), "terceiro");
+});
+
+test("Qualidade usa a própria janela, preserva registros fora do limite e filtra aparelhos", () => {
+  const dados = {
+    totais: { m: { erros: 4, views: 10 }, d: { erros: 2, views: 14 }, "?": { erros: 1 } },
+    assinaturas: [
+      { k: "recuperado", classe: "investigar", vezes: 3, celular: 2, desktop: 1 },
+      { k: "persistente", classe: "investigar", vezes: 1, celular: 0, desktop: 1 },
+      { k: "js", quadro: "iabjs://teste", vezes: 2, celular: 2, desktop: 0 }
+    ]
+  };
+  const todos = C.diagnostico(dados, "todos");
+  assert.equal(todos.total, 7);
+  assert.equal(todos.fora, 1);
+  assert.equal(todos.views, 24);
+  assert.equal(todos.grupos.site, 0);
+  assert.equal(todos.grupos.persistente, 1);
+  const m = C.diagnostico(dados, "m");
+  assert.equal(m.linhas.length, 2);
+  assert.equal(m.grupos.recuperado, 2);
+  assert.equal(m.grupos.persistente, 0);
+  assert.equal(m.grupos.app, 2);
+  assert.equal(m.views, 10);
+  assert.equal(m.fora, 0);
+  assert.equal(C.diagnostico({}, "d").total, 0);
+});

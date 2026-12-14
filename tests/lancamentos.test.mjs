@@ -19,7 +19,7 @@ const ler = (f) => readFileSync(join(raiz, f), "utf8").replace(/\r\n/g, "\n");
 const js = ler("src/lancamentos.js");
 const ini = js.indexOf("// <regras>"), fim = js.indexOf("// </regras>");
 assert.ok(ini >= 0 && fim > ini, "bloco <regras> não encontrado");
-const { diasEntre, separa, agrupa } = new Function(`${js.slice(ini, fim)}\nreturn { diasEntre, separa, agrupa };`)();
+const { diasEntre, separa, agrupa, logoDoCalendario } = new Function(`${js.slice(ini, fim)}\nreturn { diasEntre, separa, agrupa, logoDoCalendario };`)();
 
 const set = (g, d, n) => ({ g, id: `${g}-${n}`, d, n });
 
@@ -68,4 +68,12 @@ test("o build publica o mapa de logos e a página não tem mais os chips de jogo
   assert.doesNotMatch(html, /id="relGames"/, "24 chips voltaram (quebravam em três linhas)");
   assert.match(html, /<select id="relGame"/);
   assert.match(html, /data-rel-tab="breve" aria-pressed="true"/, "a página abre em 'Em breve'");
+});
+
+test("logos do mapa anterior usam a URL do hub sem duplicar query nem mudar links externos", () => {
+  const logo = "assets/games/game_digimon-v2.webp";
+  assert.equal(logoDoCalendario(logo), logo + "?v=2");
+  for (const url of [undefined, "", logo + "?v=2", logo + "?id=3", "https://outro.site/" + logo]) {
+    assert.equal(logoDoCalendario(url), url);
+  }
 });

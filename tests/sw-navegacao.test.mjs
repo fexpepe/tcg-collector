@@ -669,3 +669,65 @@ test("deploy: purga da borda os arquivos-índice do catálogo, os mesmos do SW",
   const indiceDoSw = (/const INDICE_DO_CATALOGO = (.+);/.exec(sw) || [])[1] || "";
   for (const nome of ["manifest", "indexes-", "cmdk-names", "game-pages"]) assert.ok(indiceDoSw.includes(nome), `o SW e a purga cobrem ${nome}`);
 });
+
+for (const falha of ["open", "match", "put"]) {
+  test("falha em Cache Storage." + falha + " mantém rede, imagem e preload", async () => {
+    const sw = carrega({ hashed: true, build: "abc12345" });
+    const erro = async () => { throw Error("armazenamento indisponível"); };
+    const caches = sw.sandbox.caches;
+    const open = caches.open.bind(caches);
+    caches.open = falha === "open" ? erro : async (nome) => {
+      const cache = await open(nome);
+      cache[falha] = erro;
+      return cache;
+    };
+    if (falha === "match") caches.match = erro;
+    let pedidos = 0;
+    sw.estado.fetch = async () => { pedidos++; return new Response("rede"); };
+    const nav = evento("/collection", { preload: Promise.resolve(html("preload")) });
+    assert.equal(await texto(await sw.nav(nav)), "preload");
+    await Promise.all(nav.pendentes);
+    assert.equal(pedidos, 0);
+    const ev = evento("/data/indexes-sets.generated.json", { pedido: { mode: "cors" } });
+    const fn = (nome) => vm.runInContext(nome, sw.sandbox);
+    const req = new Request(ORIGEM + "/src/app.12345678.js");
+    const respostas = await Promise.all([
+      fn("cacheFirst")(new URL("https://images.pokemontcg.io/base1/4.png"), ev),
+      fn("assetCacheFirst")(req, ev),
+      fn("staleWhileRevalidate")(ev),
+      fn("networkFirst")(req, new URL(req.url), ev)
+    ]);
+    for (const r of respostas) assert.equal(await r.text(), "rede");
+    await Promise.all(ev.pendentes);
+    assert.equal(pedidos, 4);
+  });
+}
+
+test("a nova tentativa recupera a URL original para uso offline sem guardar HTML nem apagar a versão", async () => {
+  const sw = carrega({ hashed: true });
+  const arquivos = [
+    ["/styles.1234abcd.css", "text/css"],
+    ["/data/ygo/manifest.generated.js", "application/javascript"],
+    ["/data/indexes-sets.generated.json", "application/json"]
+  ];
+  for (const [path, tipo] of arquivos) {
+    const url = ORIGEM + path;
+    const tent = url + "?sleevu_retry=1";
+    for (const content of [tipo, "text/html"]) {
+      sw.estado.fetch = async (r, opt) => {
+        assert.equal(r.url, tent);
+        assert.equal(opt.cache, "reload");
+        return new Response(content, { headers: { "Content-Type": content } });
+      };
+      const tarefas = [];
+      let resposta;
+      sw.listeners.fetch({ request: new sw.sandbox.Request(tent),
+        respondWith(p) { resposta = p; }, waitUntil(p) { tarefas.push(p); } });
+      assert.equal(await (await resposta).text(), content);
+      await Promise.all(tarefas);
+      assert.equal(await (await sw.sandbox.caches.match(url)).text(), tipo);
+      assert.equal(await sw.sandbox.caches.match(tent), undefined);
+    }
+  }
+  assert.equal(await sw.sandbox.caches.match(ORIGEM + "/styles.css"), undefined);
+});

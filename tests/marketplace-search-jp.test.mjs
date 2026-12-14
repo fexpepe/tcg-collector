@@ -1,4 +1,4 @@
-// Testes da busca das lojas BR (brMarketplaces/paddedCardQuery em src/shared.js)
+// Testes da busca das lojas BR (brMarketplaces/paddedCardQuery em src/lojas.js e src/shared.js)
 // pra carta JAPONESA. O que está travado aqui: a Liga cataloga a versão JP com
 // o nome em INGLÊS e "JP" grudado no número, antes da barra —
 // "Snorlax (181JP/165)". Antes ia "カビゴン (181/165)": o kana não casava com
@@ -6,9 +6,9 @@
 // Roda com: node --test tests/
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { loadShared } from "./lib/shared-sandbox.mjs";
+import { loadLojas } from "./lib/shared-sandbox.mjs";
 
-const api = loadShared("window.__test = { brMarketplaces, paddedCardQuery, cardSearchQuery };").window.__test;
+const api = loadLojas("window.__test = { brMarketplaces, paddedCardQuery, cardSearchQuery };").window.__test;
 
 const snorlaxJp = { id: "SV2a-181-ja", name: "カビゴン", pokemonName: "Snorlax", number: "181", setTotal: 165, language: "ja", game: "pokemon" };
 const snorlaxEn = { id: "sv3pt5-143", name: "Snorlax", number: "143", setTotal: 165, language: "en", game: "pokemon" };

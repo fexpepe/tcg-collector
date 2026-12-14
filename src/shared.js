@@ -1498,7 +1498,8 @@
   // Câmbio USD/EUR -> BRL em memória (lido do cache; atualizado por loadFxRates).
   // O carimbo (quando essa cotação foi buscada) anda junto: é ele que separa
   // "cotação de hoje" de "cotação de três dias atrás servida enquanto atualiza".
-  const FX_FRESCO_MS = 86400000;      // 24h: dentro disso, nem vale ir na rede
+  const FX_REVALIDA_MS = 5 * 60000;   // acompanha o cache de /api/fx
+  const FX_FRESCO_MS = 86400000;      // janela do histórico diário
   const FX_SWR_MS = 2 * 86400000;     // até 48h: serve na hora e atualiza atrás
   let fxCarimbo = 0;
   let fxRates = (function () {
@@ -1518,35 +1519,28 @@
     fetchFxRatesSemPrazo().then((tardias) => {
       fxAtualizando = false;
       if (!tardias) return;
-      fxRates = tardias;
-      fxCarimbo = Date.now();
       try { document.dispatchEvent(new CustomEvent("sleevu:fx-updated")); } catch (e) { /* sem DOM */ }
     }).catch(() => { fxAtualizando = false; });
   }
   let fxRetryFeito = false;
   function loadFxRates() {
-    // STALE-WHILE-REVALIDATE. A cotação já era usada vencida quando o fetch
-    // estourava o prazo — só que DEPOIS de segurar a tela por 2,5s. Aqui ela
-    // responde na hora e a atualização corre por trás: uma vez por dia, o
-    // primeiro render de valores deixa de esperar uma API de terceiro.
-    // Acima de 48h a cotação é velha demais pra servir sem conferir; volta o
-    // caminho de sempre (com prazo e retry).
+    // Mostra o valor em cache sem bloquear a grade e atualiza a conversão
+    // no fundo a partir de cinco minutos. O histórico continua com a régua
+    // de um dia. Acima de 48h a tela aguarda a consulta com prazo.
     if (fxRates && fxIdade() < FX_SWR_MS) {
-      if (fxIdade() >= FX_FRESCO_MS) atualizaFxPorTras();
+      if (fxIdade() >= FX_REVALIDA_MS) atualizaFxPorTras();
       return Promise.resolve(fxRates);
     }
     return fetchFxRatesBRL().then((rates) => {
-      if (rates) { fxRates = rates; fxCarimbo = Date.now(); return fxRates; }
+      if (rates) return rates;
       // Estourou o tempo (ou a API falhou) e a página vai renderizar sem
       // conversão. Tenta UMA vez fora do caminho crítico, sem prazo: quando
-      // chega, grava o cache de 24h e avisa quem quiser redesenhar os valores.
+      // chega, grava o cache e avisa quem quiser redesenhar os valores.
       if (!fxRetryFeito) {
         fxRetryFeito = true;
         setTimeout(() => {
           fetchFxRatesSemPrazo().then((tardias) => {
             if (!tardias) return;
-            fxRates = tardias;
-            fxCarimbo = Date.now();
             try { document.dispatchEvent(new CustomEvent("sleevu:fx-updated")); } catch (e) { /* sem DOM */ }
           });
         }, 1500);
@@ -1773,7 +1767,17 @@
     if (cmdkIndexPromise) return cmdkIndexPromise;
     cmdkIndexPromise = (async () => {
       const merged = { species: [], sets: [], artists: [] };
-      const porJogo = await Promise.all(DATA_GAMES.map(({ dataDir }) => fetchCmdkNames(dataDir)));
+      let todos;
+      if (window.SLEEVU?.manifest) {
+        try {
+          const r = await fetch("data/cmdk-names-all.generated.json");
+          if (r.ok) todos = await r.json();
+        } catch (e) { /* versão anterior ou offline: tenta os arquivos por jogo */ }
+      }
+      const porJogo = await Promise.all(DATA_GAMES.map(({ game, dataDir }) => {
+        const j = todos?.[game];
+        return Array.isArray(j?.sets) && Array.isArray(j.artists) && Array.isArray(j.species) ? j : fetchCmdkNames(dataDir);
+      }));
       // A ordem do Promise.all espelha a de DATA_GAMES, então o jogo de cada
       // resultado é o do mesmo índice — a lista sai na mesma ordem de antes.
       DATA_GAMES.forEach(({ game }, i) => {
@@ -2834,6 +2838,7 @@
       list: () => data.order.filter((k) => data.items[k]).map((k) => {
         const e = data.items[k];
         return {
+          ...(GAME_SLUGS.includes(e.game) ? { game: e.game } : {}),
           sid: k, cardId: e.cardId, variant: e.variant || "Normal", cond: e.cond || "NM",
           price: Number(e.price) || 0, paid: Number(e.paid) || 0, cur: e.cur || "BRL", date: e.date || "",
           // `fee` = taxa/frete que saiu do seu bolso na venda (mesma moeda do
@@ -2858,6 +2863,7 @@
           fee: Math.round((Number(rec.fee) || 0) * 100) / 100,
           cur: cur, date: rec.date || new Date().toISOString().slice(0, 10)
         };
+        if (GAME_SLUGS.includes(rec.game)) data.items[sid].game = rec.game;
         // Só grava o congelado quando o câmbio estava carregado — número errado
         // é pior que número ausente (quem lê cai no valor em moeda original).
         if (brl != null) data.items[sid].brl = Math.round(brl * 100) / 100;
@@ -3010,13 +3016,12 @@
   function moneyToCurrent(v, cur) { const r = convertMoney(v, cur || "BRL", getCurrency()); return r == null ? (Number(v) || 0) : r; }
 
   // Slabs graded valorados (moeda atual): valor manual (se >0) ou o automático
-  // (PSA 9/10 via PPT). `gameOf(cardId)` atribui o jogo (a store de graded é global
-  // e não guarda o jogo). Usado pelo total da Coleção e pelo Portfólio — uma fonte
+  // (PSA 9/10 via PPT). `gameOf(cardId)` resolve registros antigos sem jogo. Usado pelo total da Coleção e pelo Portfólio — uma fonte
   // só, pra os dois baterem.
   function gradedSlabsValued(gameOf) {
     return readGradedList().map((it) => ({
       cardId: it.cardId, variant: it.variant, company: it.company, grade: it.grade, pristine: it.pristine,
-      game: gameOf ? gameOf(it.cardId) : null,
+      game: it.game || (gameOf ? gameOf(it.cardId) : null),
       value: it.value > 0 ? it.value : (gradedValue({ id: it.cardId }, it.company, it.grade).value || 0)
     }));
   }
@@ -3038,9 +3043,6 @@
   // automático PSA virava zero e o `gameOf` sem carta jogava o slab no jogo
   // errado (caía no padrão) na composição do Portfólio.
   //
-  // A store de graded é GLOBAL e não guarda o jogo, então esses ids são pedidos
-  // a todos os jogos — id de outro jogo é no-op no loader (mesmo padrão que o
-  // portfolio.js já usa pros ids de lista sem jogo).
   function gradedCardIds() {
     return [...new Set(readGradedList().map((it) => it && it.cardId).filter(Boolean))];
   }
@@ -3050,12 +3052,30 @@
   // wishlist, no Portfólio). UMA função pras quatro páginas (Hub, Coleção,
   // Portfólio, Graded) não voltarem a divergir sobre o que entra na carga.
   function collectionLoadIds(ownedByGame, extraByGame) {
-    const graded = gradedCardIds();
-    return Object.fromEntries(GAME_SLUGS.map((g) => {
-      const owned = (ownedByGame && ownedByGame[g]) ? ownedByGame[g].knownCardIds() : [];
-      const extra = (extraByGame && extraByGame[g]) || [];
-      return [g, [...new Set(owned.concat(extra, graded))]];
-    }));
+    const graded = readGradedList();
+    const pedido = {};
+    for (const g of GAME_SLUGS) {
+      const ids = new Set(ownedByGame?.[g]?.knownCardIds() || []);
+      for (const id of extraByGame?.[g] || []) ids.add(id);
+      for (const it of graded) if (it.game === g) ids.add(it.cardId);
+      // Uma carta com posse no jogo continua obrigatória, mesmo que também
+      // exista um registro de graduação antigo sem jogo.
+      for (const it of graded) {
+        if (it.game || ids.has(it.cardId)) continue;
+        marcaBuscaSemJogo(pedido, g, it.cardId);
+        ids.add(it.cardId);
+      }
+      pedido[g] = [...ids];
+    }
+    return pedido;
+  }
+
+  // As tentativas de descobrir o jogo não são IDs faltando em cada catálogo.
+  // Só o pedido em memória leva essa informação, nunca o POST ou o backup.
+  const buscasSemJogo = new WeakMap();
+  function marcaBuscaSemJogo(pedido, game, id) {
+    if (!buscasSemJogo.has(pedido)) buscasSemJogo.set(pedido, new Set());
+    buscasSemJogo.get(pedido).add(game + ":" + id);
   }
 
   // ── Quanto vale a sua coleção ──────────────────────────────────────────────
@@ -5641,36 +5661,36 @@
     }
   }
 
-  // Câmbio USD/EUR -> BRL (AwesomeAPI, sem chave), cache diário. { USD, EUR }.
-  // Retentativa de fundo (ver loadFxRates): mesma busca, sem prazo, e grava o
-  // cache de 24h — mesmo que ninguém escute o evento, a próxima página já abre
-  // com o câmbio na mão.
-  //
-  // RESERVA (2026-10-03, docs/PLANO-TECNICO.md S2): em 02/10 a AwesomeAPI
-  // respondeu 429 sem CORS, e o visitante novo (sem câmbio guardado) via a
-  // carta sem a cotação de Cardmarket e TCGplayer — sem câmbio a seção some.
-  // Quando a API falha, vale o data/fx.generated.json que o build grava
-  // (scripts/build-fx.mjs: Banco Central, BCE): mesma origem, sem cota, sem
-  // CORS. Sem o arquivo (dev local), segue sem câmbio como antes.
-  //
-  // O /admin só fica sabendo quando a RESERVA também falha, que é quando a
-  // pessoa fica de fato sem cotação (2026-11-14). Até então toda falha da API
-  // ia como `falha`, e a reserva cobria todas: 187 de 551 erros em 30 dias, um
-  // terço do "erros a cada mil páginas" (429 sem CORS vira "Failed to fetch";
-  // um robô de Chrome 145 no Mac sozinho fez 69 "HTTP 429").
+  // A borda consulta as fontes ao vivo e devolve {t, r, fonte} ou 204. A cópia do
+  // build (BCB/BCE) continua no SW e funciona até sem acesso à borda.
+  // Preserva o carimbo de cada fonte: abrir a página não torna a cotação
+  // de ontem uma cotação de hoje para o histórico do portfólio.
   const FX_KEY = "tcg-fx-brl-v1";
   function gravaFx(t, rates) {
+    if (fxRates && fxCarimbo > t) return fxRates;
+    fxCarimbo = t;
+    fxRates = rates;
     try { localStorage.setItem(FX_KEY, JSON.stringify({ t, r: rates })); } catch (e) { /* ignora */ }
     return rates;
   }
-  async function fxComReserva(signal) {
+  // A atualização da grade e um preview aberto logo em seguida usam a
+  // mesma resposta. Uma falha libera nova tentativa, inclusive após timeout.
+  let pedidoFx;
+  function fxComReserva(signal) {
+    if (!pedidoFx) pedidoFx = consultaFx(signal).finally(() => { pedidoFx = null; });
+    return pedidoFx;
+  }
+  async function consultaFx(signal) {
     try {
-      const response = await fetch("https://economia.awesomeapi.com.br/last/USD-BRL,EUR-BRL", signal ? { signal } : undefined);
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      // O servidor estático de desenvolvimento não tem Pages Functions.
+      const local = window.SLEEVU?.manifest === false && !window.SLEEVU_APP;
+      const url = local ? "https://economia.awesomeapi.com.br/last/USD-BRL,EUR-BRL" : "/api/fx";
+      const response = await fetch(url, signal ? { signal } : undefined);
+      if (!response.ok || response.status === 204) throw new Error(`HTTP ${response.status}`);
       const json = await response.json();
-      const rates = { USD: Number(json.USDBRL && json.USDBRL.bid) || 0, EUR: Number(json.EURBRL && json.EURBRL.bid) || 0 };
-      if (!rates.USD && !rates.EUR) throw new Error("vazio");
-      return gravaFx(Date.now(), rates);
+      const r = local ? { USD: Number(json.USDBRL?.bid), EUR: Number(json.EURBRL?.bid) } : json.r;
+      if (!(r?.USD > 0 && r.EUR > 0)) throw new Error("câmbio incompleto");
+      return gravaFx(Number(json.t) || Date.now(), r);
     } catch (error) {
       try {
         const r = await fetch("data/fx.generated.json");
@@ -5688,13 +5708,14 @@
   async function fetchFxRatesBRL() {
     try {
       const cached = JSON.parse(localStorage.getItem(FX_KEY) || "null");
-      if (cached && Date.now() - cached.t < 86400000) return cached.r;
+      if (cached && cached.r && cached.t >= fxCarimbo && Date.now() - cached.t < FX_REVALIDA_MS) {
+        fxCarimbo = cached.t;
+        fxRates = cached.r;
+        return fxRates;
+      }
     } catch (error) { /* ignora */ }
-    // TIMEOUT obrigatório: as páginas de catálogo esperam este fetch junto com
-    // o catálogo (Promise.all) antes do primeiro render. Sem limite, uma API
-    // de terceiro LENTA (não caída — o catch já cobre a caída) segurava a
-    // grade inteira, com as cartas já baixadas. Como o cache local vale 24h,
-    // isso acontecia uma vez por dia, logo na primeira abertura.
+    // Sem cache válido, o catálogo espera o fetch antes de desenhar a grade.
+    // Uma fonte lenta não pode segurar a tela por tempo indeterminado.
     // typeof: navegador sem AbortSignal (e o sandbox dos testes) segue sem prazo.
     return fxComReserva(typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(2500) : undefined);
   }
@@ -6304,18 +6325,9 @@
   }
 
   // Busca cotação + câmbio e preenche a seção no modal (some se não houver).
-  async function fillMarketQuote(card) {
+  async function fillMarketQuote(card, pricingP) {
     const section = document.querySelector("#cardPreviewModal [data-market-quote]");
     if (!section) return;
-    const pricingP = fetchCardPricing(card);
-    // O pricing da TCGdex traz o id do produto no Cardmarket: o chip da linha
-    // EU troca a busca pela página da carta assim que ele chega — sem esperar
-    // o câmbio, que pode levar 2,5 s. isConnected: o popup não trocou de carta.
-    pricingP.then((p) => {
-      const id = p && p.cardmarket && p.cardmarket.idProduct;
-      const a = id && section.isConnected && document.querySelector('#cardPreviewModal [data-mkt="cardmarket"]');
-      if (a) a.href = cardmarketUrl(card, id);
-    });
     const [pricing, fx] = await Promise.all([pricingP, fetchFxRatesBRL()]);
     if (!section.isConnected) return;
     const html = marketQuoteHtml(pricing, fx, card);
@@ -6921,6 +6933,14 @@
       if (abrePagina && abrePagina(card.id, variant)) return true;
       const url = linkDaCarta(card);
       if (!url || url === location.href) return false;
+      // Desktop troca de documento. Leva só a graduação e a variante até
+      // a próxima tela desta aba, sem acrescentar nada ao link compartilhado.
+      try {
+        if (opts?.graded) sessionStorage.setItem("tcg-graded-preview", JSON.stringify({
+          id: card.id, graded: opts.graded, variant, ts: Date.now()
+        }));
+        else sessionStorage.removeItem("tcg-graded-preview");
+      } catch (e) { /* sem storage, navega normalmente */ }
       // Link que chegou com ?card= (openFromUrl): troca, pra o voltar não
       // cair de novo nele.
       if (opts && opts.semHistorico) location.replace(url); else location.assign(url);
@@ -6932,6 +6952,16 @@
         && irParaPaginaDaCarta(lookupCard(cardId), variant, opts)) return;
       activeCard = lookupCard(cardId);
       if (!activeCard) return;
+      if (opts?.pagina && !opts.nav && !opts.graded) {
+        try {
+          const anterior = JSON.parse(sessionStorage.getItem("tcg-graded-preview"));
+          sessionStorage.removeItem("tcg-graded-preview");
+          if (anterior?.id === cardId && Date.now() - anterior.ts < 60000) {
+            opts = { ...opts, graded: anterior.graded };
+            variant ||= anterior.variant;
+          }
+        } catch (e) { /* não veio de uma graduada */ }
+      }
       const veioDoNav = !!(opts && opts.nav);
       const mesmaLista = veioDoNav || !!(opts && opts.versao);
       const paginaAntes = modoPagina;
@@ -7132,7 +7162,7 @@
                  lugar só (até aqui as notas apareciam duas vezes, na cotação e
                  aqui). Nasce hidden: carta sem nó graded não mostra nada. -->
             <section class="cs-sec graded-price" data-graded-price hidden></section>
-            ${prices ? `<section class="cs-sec cs-shops"><${Sub}>${escapeHtml(t("cs.shops"))}</${Sub}>${brMarketplaceLinks(activeCard, gradedSearchTag(activeGraded), valorEmReais(activeCard, activeVariant || defaultVariant(activeCard), prices))}</section>` : ""}
+            ${prices ? `<section class="cs-sec cs-shops"><${Sub}>${escapeHtml(t("cs.shops"))}</${Sub}></section>` : ""}
             <!-- FICHA da carta: raridade, artista, set, id. Aberta nos dois
                  tamanhos (é curta, e é texto que a página precisa ter). -->
             <details class="cs-sec preview-details" data-preview-details open>
@@ -7203,7 +7233,9 @@
       }
 
       // Cotação de mercado (TCGdex ao vivo + câmbio): carrega assíncrono.
-      fillMarketQuote(activeCard);
+      const pricingP = fetchCardPricing(activeCard);
+      fillMarketQuote(activeCard, pricingP);
+      if (prices) fillLojas(activeCard, gradedSearchTag(activeGraded), valorEmReais(activeCard, activeVariant || defaultVariant(activeCard), prices), pricingP);
       // Preço da Comunidade: independente do de mercado (container próprio), pra
       // carta sem cotação também mostrar o que a comunidade anotou.
       fillCommunityPrice(activeCard, activeVariant);
@@ -7446,264 +7478,6 @@
     return { open, close, openFromUrl };
   }
 
-  // Busca da carta nos marketplaces brasileiros (não têm API pública; o link
-  // abre a busca pra conferir o preço e digitar no campo manual). Cada um tem
-  // sua própria formatação de número (ver as helpers de query abaixo).
-  const enc = (s) => encodeURIComponent(s);
-  // ── Marketplaces por jogo ──────────────────────────────────────────────────
-  // A rede "Liga" tem UM SITE POR TCG (mesma plataforma de busca, domínio
-  // diferente): ligapokemon, ligamagic, ligayugioh… Mandar carta de Magic pra
-  // LigaPokémon (o que acontecia com todo jogo fora da lista antiga) não acha
-  // nada. Tabela declarativa pra não repetir esse bug ao entrar um jogo novo.
-  //
-  // Verificado em 24/07/2026 (todos responderam 200 e a busca casou o termo):
-  //   liga     — domínio da rede Liga; busca `?view=cards/search&card=`.
-  //              Dragon Ball é o único com SUBDOMÍNIO: ligadragonball serve um
-  //              seletor (Fusion World × Masters) — o nosso é `fusion.`.
-  //   myp      — mypcards.com/<caminho>. NÃO inclui Dragon Ball: /dragonball
-  //              responde 200 mas com metadados de outro jogo (Gundam/Lorcana),
-  //              então não é seção real. /fusionworld dá 404.
-  //   ligabra  — a busca é presa ao contexto Pokémon do site ("Sol Ring" -> 0
-  //              resultados), então fica SÓ no Pokémon.
-  //   tcgLine  — productLineName do TCGplayer (confirmado pelo "in <Linha>" da
-  //              página de resultado, não derivado do nome).
-  //   usText   — prefixo da busca no eBay/PriceCharting.
-  //   cm       — caminho do jogo no Cardmarket (cardmarket.com/en/<cm>/…),
-  //              conferido em 28/09/2026; sem ele, a carta não tem a linha EU.
-  //              O Fusion World mora dentro do DragonBallSuper de lá. Gundam
-  //              fica de fora até a seção abrir (o Cardmarket anunciou pra fim
-  //              de set/2026, sem endereço ainda) e Union Arena não é vendido.
-  //   cmq      — o Cardmarket põe o CÓDIGO da carta no nome do produto: a
-  //              busca vai por ele (ver cardmarketUrl).
-  //   cmv      — o Cardmarket vende também a carta VINTAGE do jogo (o Pokémon
-  //              antigo, o WoW TCG inteiro); sem ele a linha EU some da carta
-  //              vintage (ver brMarketplaceLinks).
-  // naruto/hxh/cdm: Carddass japonês, nenhuma loja BR lista e o TCGplayer não
-  // tem (cdm em 09/11/2026: o MYP recusa acesso automatizado, não conferido).
-  const MARKETS = {
-    pokemon:   { liga: ["LigaPokémon", "https://www.ligapokemon.com.br"], myp: "pokemon", ligabra: true, padded: true, tcgLine: "pokemon", usText: "pokemon", cm: "Pokemon", cmv: 1 },
-    lorcana:   { liga: ["LigaLorcana", "https://www.ligalorcana.com.br"], myp: "lorcana", tcgLine: "lorcana", usText: "lorcana", cm: "Lorcana" },
-    onepiece:  { liga: ["LigaOnePiece", "https://www.ligaonepiece.com.br"], myp: "onepiece", tcgLine: "one-piece-card-game", usText: "one piece", cm: "OnePiece", cmq: 1 },
-    magic:     { liga: ["LigaMagic", "https://www.ligamagic.com.br"], myp: "magic", tcgLine: "magic", usText: "mtg", cm: "Magic" },
-    ygo:       { liga: ["LigaYugioh", "https://www.ligayugioh.com.br"], myp: "yugioh", tcgLine: "yugioh", usText: "yugioh", cm: "YuGiOh" },
-    digimon:   { liga: ["LigaDigimon", "https://www.ligadigimon.com.br"], myp: "digimon", tcgLine: "digimon-card-game", usText: "digimon", cm: "Digimon", cmq: 1 },
-    fab:       { liga: ["LigaFAB", "https://www.ligafab.com.br"], myp: "fab", tcgLine: "flesh-and-blood-tcg", usText: "flesh and blood", cm: "FleshAndBlood" },
-    gundam:    { liga: ["LigaGundam", "https://www.ligagundam.com.br"], myp: "gundam", tcgLine: "gundam-card-game", usText: "gundam card game" },
-    // Star Wars: Unlimited (conferido em 30/09/2026): a LigaStarWars existe e a
-    // busca casa ("Luke Skywalker" -> as versões, Hyperspace inclusive); o MYP
-    // mora em /swunlimited (/starwars dá 404). Cardmarket fica de fora: a
-    // página respondeu com verificação anti-robô e não deu pra conferir o
-    // caminho — entra quando for conferido, como o do Gundam.
-    swu:       { liga: ["LigaStarWars", "https://www.ligastarwars.com.br"], myp: "swunlimited", tcgLine: "star-wars-unlimited", usText: "star wars unlimited" },
-    // Cyberpunk TCG (conferido em 30/09/2026): sem Liga (ligacyberpunk.com.br
-    // nem resolve); o MYP tem a seção /cyberpunk e a busca casa ("Adam
-    // Smasher" -> as versões Beta e Epic). Cardmarket: o caminho /Cyberpunk
-    // vem do anúncio do próprio Cardmarket (news.cardmarket.com, "Cyberpunk
-    // TCG Has Arrived!", vendido desde 09/09) — a página em si respondeu com
-    // verificação anti-robô.
-    cyberpunk: { myp: "cyberpunk", tcgLine: "cyberpunk-tcg", usText: "cyberpunk tcg", cm: "Cyberpunk" },
-    // Sorcery: Contested Realm (conferido em 01/10/2026): a LigaSorcery existe
-    // e a busca casa ("Sea Serpent"); o MYP mora em /sorcery e acha as versões
-    // (Alpha, Beta, deck pronto); o TCGplayer devolve "in Sorcery: Contested
-    // Realm". Cardmarket fica de fora: abriu o jogo em 29/09/2026 (anúncio do
-    // próprio Cardmarket), mas a página respondeu com verificação anti-robô e
-    // o caminho não foi conferido.
-    sorcery:   { liga: ["LigaSorcery", "https://www.ligasorcery.com.br"], myp: "sorcery", tcgLine: "sorcery-contested-realm", usText: "sorcery contested realm" },
-    // Dragon Ball Super Card Game Masters (14/11/2026): TCGplayer na linha
-    // "dragon-ball-super-ccg" (a busca filtrada abriu e devolveu cartas). A
-    // LigaDragonBall (www.) respondeu 403 ao acesso automatizado e o
-    // Cardmarket não foi conferido: entram quando forem conferidos à mão.
-    dbs:       { tcgLine: "dragon-ball-super-ccg", usText: "dragon ball super card game" },
-    dbfw:      { liga: ["LigaDragonBall", "https://fusion.ligadragonball.com.br"], tcgLine: "dragon-ball-super-fusion-world", usText: "dragon ball fusion world", cm: "DragonBallSuper", cmq: 1 },
-    riftbound: { liga: ["LigaRiftbound", "https://www.ligariftbound.com.br"], myp: "riftbound", tcgLine: "riftbound-league-of-legends-trading-card-game", usText: "riftbound", cm: "Riftbound" },
-    // Union Arena (conferido em 07/08/2026): SEM loja BR. ligaunionarena.com.br
-    // não existe (o DNS nem resolve) e mypcards.com/unionarena dá 404 — então
-    // nada de liga/myp aqui, só o mercado internacional.
-    unionarena: { tcgLine: "union-arena", usText: "union arena" },
-    naruto:    { usText: "naruto card game", noTcgplayer: true },
-    // NARUTO CARD GAME de 2027 (conferido em 11/11/2026): o TCGplayer tem a
-    // linha "naruto-card-game" (a busca filtrada devolve as três Chakra Card).
-    // Sem loja BR: liganaruto.com.br não resolve e o MYP recusa acesso
-    // automatizado; o Cardmarket idem (verificação anti-robô) — entram quando
-    // forem conferidos à mão.
-    narutocg:  { tcgLine: "naruto-card-game", usText: "naruto card game" },
-    hxh:       { usText: "hunter x hunter carddass", noTcgplayer: true },
-    dbc:       { usText: "dragon ball carddass", noTcgplayer: true },
-    dbsb:      { usText: "dragon ball carddass super battle", noTcgplayer: true },
-    dbva:      { usText: "dragon ball carddass visual adventure", noTcgplayer: true },
-    dbbw:      { usText: "dragon ball super barcode wars", noTcgplayer: true },
-    mbc:       { usText: "miracle battle carddass", noTcgplayer: true },
-    cdm:       { usText: "carddass masters", noTcgplayer: true },
-    gcd:       { usText: "gundam carddass", noTcgplayer: true },
-    gw:        { usText: "gundam war", noTcgplayer: true },
-    // Saint Seiya (conferido em 12/11/2026): sem loja BR (nem Liga nem MYP
-    // têm seção) e sem TCGplayer; só a busca do eBay e do PriceCharting.
-    seiya:     { usText: "saint seiya carddass", noTcgplayer: true },
-    seiyatc:   { usText: "saint seiya amada", noTcgplayer: true },
-    seiyacr:   { usText: "saint seiya crusade", noTcgplayer: true },
-    // Fullmetal Alchemist Carddass (conferido em 22/11/2026): o TCGplayer não
-    // tem o jogo, e não há loja BR; fica a busca do eBay, pelo nome da IP
-    // junto do nome da carta.
-    fma:       { usText: "fullmetal alchemist", noTcgplayer: true },
-    // Pokémon Carddass (16/11/2026): sem TCGplayer e sem loja BR, como os outros
-    // Carddass (a Liga e o eBay recusam acesso automatizado: não conferido daqui).
-    pcd:       { usText: "pokemon carddass", noTcgplayer: true },
-    pcda:      { usText: "pokemon carddass anime collection", noTcgplayer: true },
-    // Naruto Boruto Card Game (conferido em 13/11/2026): no TCGplayer é a linha
-    // "chrono-clash-system", que tem as Tournament Pack Cards. Sem loja BR.
-    narutoboruto: { tcgLine: "chrono-clash-system", usText: "naruto boruto card game" },
-    // Naruto Trading Cards (Amada/Ensky, 2004–2005): cartas de coleção japonesas,
-    // fora do TCGplayer. Sem loja BR (conferido em 13/11/2026).
-    narutotc: { usText: "naruto trading collection", noTcgplayer: true },
-    // World of Warcraft TCG (conferido em 30/09/2026): TCGplayer na linha
-    // "wow" (a busca devolve a carta "in WoW") e Cardmarket em /en/WoW. Sem
-    // loja BR: o MYP não tem seção do jogo e não existe Liga.
-    wow:       { tcgLine: "wow", usText: "world of warcraft tcg", cm: "WoW", cmv: 1 },
-    // LOTR TCG da Decipher (conferido em 30/09/2026): sem Liga e sem TCGplayer
-    // (a TCGCSV não tem a categoria); o MYP tem /lotr com os 19 sets e a busca
-    // casa o "Título, Subtítulo" (Tengwar com "(T)"). No eBay vai SÓ o nome
-    // (nameOnly): os anúncios escrevem o código "1R284", então o número puro
-    // + ano dos outros vintages zerava a busca.
-    lotr:      { myp: "lotr", usText: "lord of the rings tcg", noTcgplayer: true, nameOnly: true },
-    // DBZ CCG da Score (conferido em 01/11/2026): sem loja BR (o MYP não tem
-    // seção — /dbz, /dragonballz e /dragon-ball-z dão 404 — e a LigaDragonBall
-    // é só Fusion World e Masters), sem TCGplayer (a linha "Dragon Ball Z TCG"
-    // de lá é a da Panini) e sem Cardmarket. eBay só com o nome (nameOnly): o
-    // catálogo não tem o ano do set.
-    dbz:       { usText: "dragon ball z ccg", noTcgplayer: true, nameOnly: true },
-    // Harry Potter TCG (conferido em 30/09/2026): o MYP tem a seção /hp com os
-    // cinco sets; sem Liga, sem TCGplayer (a TCGCSV não tem a categoria) e sem
-    // Cardmarket. O PriceCharting tem os sets ("2001 Wizards Harry Potter").
-    harrypotter: { myp: "hp", usText: "harry potter tcg", noTcgplayer: true },
-    // Weiß Schwarz (conferido em 30/09/2026): MYP em /weissschwarz (cartas da
-    // edição inglesa), TCGplayer na linha "weiss-schwarz" e Cardmarket em
-    // /en/WeissSchwarz (pela busca: a página dá anti-robô). Sem Liga
-    // (ligaweiss.com.br nem resolve).
-    weiss:     { myp: "weissschwarz", tcgLine: "weiss-schwarz", usText: "weiss schwarz", cm: "WeissSchwarz" },
-    // Godzilla Card Game (conferido em 11/11/2026): TCGplayer na linha
-    // "godzilla-card-game" (a busca abre). Sem Liga (ligagodzilla.com.br nem
-    // resolve); MYP e Cardmarket recusam acesso automatizado e a busca na web
-    // não achou o jogo em nenhum dos dois — entram quando alguém conferir à mão.
-    godzilla:  { tcgLine: "godzilla-card-game", usText: "godzilla card game" },
-    // Palworld OFFICIAL CARD GAME (conferido em 11/11/2026): o TCGplayer tem a
-    // linha "palworld-official-card-game" (a busca filtrada respondeu). Sem
-    // loja BR confirmada: ligapalworld.com.br e o MYP recusam acesso
-    // automatizado (Cloudflare), e nenhuma busca pública mostra a Liga com o
-    // jogo; o Cardmarket idem (verificação anti-robô). Entram quando forem
-    // conferidos à mão, como no narutocg e no godzilla.
-    palworld:  { tcgLine: "palworld-official-card-game", usText: "palworld" },
-    // Final Fantasy TCG (conferido em 11/11/2026): TCGplayer na linha
-    // "final-fantasy-tcg". Sem loja BR: nenhuma Liga resolve (ligafinalfantasy,
-    // ligafftcg, ligaff) e o MYP não tem seção do jogo (a lista de seções da
-    // página 404 dele não traz). Cardmarket fica de fora: a página respondeu
-    // com verificação anti-robô e o caminho não foi conferido.
-    fftcg:     { tcgLine: "final-fantasy-tcg", usText: "final fantasy tcg" },
-    // Cardfight!! Vanguard (13/11/2026): TCGplayer na linha
-    // "cardfight-vanguard" (o prefixo do slug do produto na TCGCSV). Loja BR
-    // e Cardmarket ficam de fora: ligavanguard.com.br e a seção do MYP
-    // responderam 403 (anti-robô) e nada foi conferido à mão.
-    vanguard:  { tcgLine: "cardfight-vanguard", usText: "cardfight vanguard" },
-    // Duel Masters (13/11/2026): o TCGplayer não vende o jogo (não há
-    // categoria na TCGCSV) e nenhuma loja BR foi conferida. Fica a busca do
-    // eBay pelo nome. Preço desligado desde 14/11 (sync-duelmasters.mjs).
-    duelmasters: { usText: "duel masters", noTcgplayer: true },
-    // Naruto Mythos TCG e Naruto Kayou (conferido em 12/11/2026): o TCGplayer
-    // não tem nenhum dos dois (TCGCSV, 94 categorias). Sem loja BR conferida;
-    // o Mythos é europeu e deve estar no Cardmarket, que recusa acesso
-    // automatizado: entra quando alguém conferir o caminho à mão.
-    narutomythos: { usText: "naruto mythos tcg", noTcgplayer: true },
-    narutokayou: { usText: "naruto kayou", noTcgplayer: true },
-    // Marvel Hero Rush (conferido em 19/11/2026): o TCGplayer não tem o jogo
-    // (94 categorias da TCGCSV) e ele só é vendido na Ásia; sem loja BR. Fica
-    // a busca do eBay, onde os singles aparecem.
-    herorush: { usText: "marvel hero rush", noTcgplayer: true },
-    // Grand Archive TCG (13/11/2026): TCGplayer na linha "grand-archive" (o
-    // prefixo do endereço de produto de lá). Loja BR e Cardmarket NÃO foram
-    // conferidos: entram quando alguém conferir à mão.
-    grandarchive: { tcgLine: "grand-archive", usText: "grand archive tcg" },
-    // hololive OFFICIAL CARD GAME (13/11/2026): TCGplayer na linha
-    // "hololive-official-card-game" (o prefixo do endereço de produto de lá).
-    // Loja BR e Cardmarket NÃO foram conferidos.
-    hololive: { tcgLine: "hololive-official-card-game", usText: "hololive official card game" },
-    // Shadowverse: Evolve (13/11/2026): TCGplayer na linha "shadowverse-evolve"
-    // (o prefixo do endereço de produto de lá). Loja BR e Cardmarket NÃO foram
-    // conferidos.
-    shadowverse: { tcgLine: "shadowverse-evolve", usText: "shadowverse evolve" },
-    // Rush of Ikorr (conferido em 22/11/2026): TCGplayer na linha
-    // "rush-of-ikorr" (o productLineUrlName da API de linhas de lá). Sem loja
-    // BR (MYP e Liga não têm o jogo) e sem Cardmarket: só vendem nos EUA e no
-    // Canadá.
-    ikorr: { tcgLine: "rush-of-ikorr", usText: "rush of ikorr" }
-  };
-  function marketOf(game) { return MARKETS[game] || MARKETS.pokemon; }
-
-  function brMarketplaces(game) {
-    const m = marketOf(game);
-    const out = [];
-    // Só o Pokémon usa a query com número zerado à esquerda ("Nome (004/102)").
-    // Nos demais, token extra faz a busca da Liga/MYP voltar VAZIA — o nome puro
-    // já casa (no Lorcana ele inclusive traz a versão: "Hades - Looking for a Deal").
-    //
-    // Carta JAPONESA: as lojas BR catalogam pelo nome em INGLÊS (o `name` em
-    // kana/kanji não casa com nada, e a busca "カビゴン (181/165)" da Liga
-    // caía no Dragonair 181/165 do 151 em inglês — só o número sobrava). Vai o
-    // `pokemonName`. Na Liga o produto japonês ainda leva "JP" grudado no
-    // número, antes da barra: "Snorlax (181JP/165)" — é assim que ela separa a
-    // versão JP da inglesa de mesmo número.
-    const q = (card) => (m.padded ? ligaPokemonQuery(card) : brSearchName(card));
-    if (m.liga) out.push({ key: "liga", label: m.liga[0], url: (card) => `${m.liga[1]}/?view=cards/search&card=${enc(q(card))}` });
-    if (m.ligabra) out.push({ key: "ligabra", label: "LigaBRA", url: (card) => `https://ligabra.com/filter-products/${enc(cardSearchQuery(card))}` });
-    if (m.myp) out.push({ key: "myp", label: "MYP", url: (card) => `https://mypcards.com/${m.myp}?ProdutoSearch%5Bquery%5D=${enc(m.padded ? paddedCardQuery(card, false) : brSearchName(card))}` });
-    return out;
-  }
-
-  // Mercado internacional/EUA (eBay/TCGplayer/PriceCharting). A linha do
-  // TCGplayer e o texto de busca seguem o jogo da CARTA (ver brMarketplaceLinks).
-  function usMarketplaces(game, gradedTag) {
-    const m = marketOf(game);
-    const line = m.tcgLine || "pokemon";
-    const noTcgplayer = !!m.noTcgplayer; // TCGplayer não lista os Carddass JP
-    // Carta graduada: eBay e PriceCharting buscam com a graduadora+nota (ex.: "PSA
-    // 9") junto do nome — é onde o preço graded mora. O TCGplayer não lista graded,
-    // então segue com a busca normal (sem o tag).
-    const g = gradedTag ? " " + gradedTag : "";
-    return [
-      { key: "ebay", label: "eBay", url: (card) => `https://www.ebay.com/sch/i.html?_nkw=${enc(usSearchText(card, game) + g)}` },
-      // Vendas CONCLUÍDAS do eBay (LH_Sold): preço pedido é opinião, vendido é
-      // fato — é a checagem de realidade da cotação, e a única referência pros
-      // vintage/graded que nenhuma fonte de preço cobre.
-      { key: "ebaysold", label: t("price.ebaySold"), url: (card) => `https://www.ebay.com/sch/i.html?_nkw=${enc(usSearchText(card, game) + g)}&LH_Sold=1&LH_Complete=1` },
-      { key: "tcgplayer", label: "TCGplayer", url: (card) => `https://www.tcgplayer.com/search/${line}/product?productLineName=${line}&q=${enc(usSearchText(card, game))}` },
-      { key: "pricecharting", label: "PriceCharting", url: (card) => `https://www.pricecharting.com/search-products?type=prices&q=${enc(usSearchText(card, game) + g)}` }
-    ].filter((entry) => !(noTcgplayer && entry.key === "tcgplayer"));
-  }
-
-  // Mercado europeu (linha "Marketplace EU", 28/09/2026): o Cardmarket, direto
-  // na página da CARTA quando se sabe o id do produto — o Cardmarket redireciona
-  // /<jogo>/Products?idProduct=N pra ela (é o link que o próprio Scryfall usa).
-  // Quem sabe o id é a cotação ao vivo da TCGdex (Pokémon): o link nasce na
-  // busca e troca quando ela chega (ver fillMarketQuote).
-  //
-  // Sem id, a BUSCA do Cardmarket, no formato em que ele NOMEIA o produto, que
-  // é o que ela casa. One Piece, Digimon e Fusion World levam o código no nome
-  // ("Monkey.D.Luffy (OP01-024) (V.2)"): vai só o código (`cmq`), que acha a
-  // carta mesmo quando o nome do TCGplayer diverge ("BT1-001 R" perde a
-  // raridade). O Pokémon é "Nome (SET 018)": nome + número (o `padded`, que só
-  // ele tem) — a ajuda do Cardmarket documenta a busca "Charizard 4". Nos
-  // demais, só o nome, como o Scryfall faz no Magic. Sempre em INGLÊS (é como o
-  // Cardmarket cataloga) e sem o sufixo de tratamento do TCGplayer ("(Alternate
-  // Art)"), que lá não existe e zeraria a busca.
-  function cardmarketUrl(card, idProduct) {
-    const m = marketOf(card.game || currentGame());
-    const base = `https://www.cardmarket.com/en/${m.cm}/Products`;
-    if (idProduct) return `${base}?idProduct=${idProduct}`;
-    const code = m.cmq && /^[A-Z]+\d*-\d+/.exec(card.number);
-    const num = m.padded && /^\d+/.exec(card.number);
-    const nome = String(card.nameEn || (/^(ja|zh)/.test(card.language) && card.pokemonName) || card.name)
-      .replace(/\s*[([][^)\]]*[)\]]$/, "");
-    return `${base}/Search?searchString=${enc(code ? code[0] : num ? `${nome} ${num[0]}` : nome)}`;
-  }
-
   // Selo "PSA 9" (cor da graduadora) e o sufixo de busca pras lojas — usados só
   // quando o preview é aberto de uma carta GRADUADA.
   const GRADED_BADGE_COLORS = { psa: ["#c8102e", "#ffffff"], bgs: ["#15171d", "#e8c46a"], cgc: ["#0a3d91", "#ffffff"], sgc: ["#101216", "#ffffff"], tag: ["#0b0b0d", "#ffffff"] };
@@ -7715,32 +7489,6 @@
     if (!g || !g.company) return "";
     const [bg, fg] = GRADED_BADGE_COLORS[String(g.company).toLowerCase()] || GRADED_BADGE_COLORS.psa;
     return `<span class="graded-badge" style="--slab-bg:${bg};--slab-fg:${fg}">${escapeHtml(String(g.company).toUpperCase())} ${escapeHtml(gradedGradeText(g.grade, g.pristine))}</span>`;
-  }
-
-  // Ano da carta pra busca das lojas — SÓ nas linhas vintage (flag `vintage`
-  // do cards.js: Carddass/Hyper Battle/Miracle Battle/Naruto Bandai). Nesses,
-  // os anúncios do eBay/PriceCharting trazem o ano no título ("1999 Hunter x
-  // Hunter Carddass Gon…") e "nome + código" sozinho não casa nada; o ano é
-  // o filtro que faz a busca cair na carta. Fora do vintage fica vazio: no
-  // Pokémon/One Piece atual o código ("4/102", "OP01-001") já é discriminante
-  // e o ano só esconderia anúncios sem ele no título.
-  function vintageSearchYear(card) {
-    if (!card || card.vintage !== true) return "";
-    const year = String(card.setReleaseDate || "").slice(0, 4);
-    return /^\d{4}$/.test(year) ? year : "";
-  }
-
-  // Prefixo do jogo na busca do eBay/PriceCharting (sem ele, "Agumon" no eBay
-  // traz brinquedo e mangá). Vem da mesma tabela MARKETS. Vintage vai com o
-  // número PURO + ano ("hunter x hunter carddass Gon Freecss C01 1999"): o
-  // "/total" do cardCode é convenção nossa, Carddass não imprime "C01/42" e
-  // nenhum anúncio escreve assim — o ano, sim, está no título de todos.
-  function usSearchText(card, game) {
-    const m = marketOf(game);
-    if (m.nameOnly) return `${m.usText} ${card.name}`;
-    const year = vintageSearchYear(card);
-    const code = year ? String(card.number || "").trim() : cardCode(card);
-    return `${m.usText || "pokemon"} ${card.name} ${code} ${year}`.replace(/\s+/g, " ").trim();
   }
 
   // Separa número e total ("4/102" -> {4,102}; ou number "4" + setTotal "102").
@@ -8038,45 +7786,36 @@
     return terms.every((term) => haystack.includes(term));
   }
 
-  // Lojas BR levam utm_source=sleevu: é a Liga/MYP que precisa ENXERGAR o
-  // tráfego que mandamos, no analytics dela, pra uma conversa de parceria ter
-  // número dos dois lados. As duas buscas leem só os próprios parâmetros
-  // (`view`/`card`, `ProdutoSearch[query]`); os internacionais ficam sem —
-  // eBay e TCGplayer têm programa de afiliado próprio, com outro parâmetro.
-  const UTM_LOJAS_BR = ["liga", "ligabra", "myp"];
-  // AFILIADOS (docs/PLANO-ADS.md, seção 7 — decidido em 2026-09-27). Vazio =
-  // o link sai IGUAL ao de sempre: é o estado até o cadastro nos programas ser
-  // aprovado. O afiliado nunca muda a ordem nem quais lojas aparecem; muda só
-  // o href, ganha rel="sponsored" e acende a nota de comissão embaixo dos
-  // chips (a nota só existe quando algum link da carta é mesmo de afiliado).
-  //   tcgplayer  link de rastreio do Impact, SEM o destino:
-  //              "https://partner.tcgplayer.com/c/<conta>/<anúncio>/<campanha>"
-  //              — o deep link do Impact leva a busca no ?u= (URL-encoded).
-  //   ebay       campid do eBay Partner Network (10 dígitos). Vale pra busca e
-  //              pra "vendidos"; mkrid 711-53200-19255-0 é o programa dos EUA.
-  const AFILIADOS = { tcgplayer: "", ebay: "" };
-  function linkDeLoja(key, url, afiliados) {
-    const af = afiliados || AFILIADOS;
-    if (UTM_LOJAS_BR.indexOf(key) >= 0) return url + (url.indexOf("?") >= 0 ? "&" : "?") + "utm_source=sleevu&utm_medium=referral";
-    if (key === "tcgplayer" && /^https:\/\/[^?#]+\/c\/\d+\/\d+\/\d+$/.test(af.tcgplayer)) return `${af.tcgplayer}?u=${enc(url)}`;
-    if ((key === "ebay" || key === "ebaysold") && /^\d{10}$/.test(af.ebay)) return `${url}&mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=${af.ebay}&toolid=10001&mkevt=1`;
-    return url;
-  }
-  // Um grupo do bloco de lojas: o rótulo numa linha e os chips embaixo dele
-  // (empilhado desde 2026-09-22 — ver .market-links no styles.css).
-  function marketplaceRow(labelKey, list, card) {
-    if (!list.length) return "";
-    const links = list
-      .map(({ key, label, url }) => {
-        const bruto = url(card);
-        const href = linkDeLoja(key, bruto);
-        // Link que mudou fora do utm = afiliado: rel="sponsored" é o que o
-        // Google pede pra link com comissão (e o que sinaliza pra nota abaixo).
-        const afiliado = href !== bruto && UTM_LOJAS_BR.indexOf(key) < 0;
-        return `<a class="br-link br-link-${key}" data-mkt="${key}" href="${escapeAttribute(href)}" target="_blank" rel="${afiliado ? "sponsored noopener" : "noopener"}">${escapeHtml(label)}</a>`;
-      })
-      .join("");
-    return `<span class="br-links-label">${escapeHtml(t(labelKey))}</span><div class="br-links-chips">${links}</div>`;
+  // Só o detalhe usa a tabela de lojas. Compartilha o download entre cartas,
+  // sem atrasar o preview, a cotação ou a navegação para a próxima carta.
+  let lojasCarregando;
+  async function fillLojas(card, gradedTag, valorBRL, pricingP) {
+    const box = document.querySelector("#cardPreviewModal .cs-shops");
+    if (!box) return;
+    if (!window.TCGLojas) {
+      if (!lojasCarregando) lojasCarregando = injectScript("src/lojas.js").finally(() => { lojasCarregando = null; });
+      await lojasCarregando;
+      if (!box.isConnected) return;
+      if (!window.TCGLojas) {
+        const botao = document.createElement("button");
+        botao.type = "button";
+        botao.textContent = t("action.retry");
+        botao.onclick = () => {
+          botao.remove();
+          fillLojas(card, gradedTag, valorBRL, pricingP);
+        };
+        box.appendChild(botao);
+        return;
+      }
+    }
+    box.insertAdjacentHTML("beforeend", window.TCGLojas.brMarketplaceLinks(card, gradedTag, valorBRL));
+    // A mesma cotação pode chegar antes ou depois do módulo. Troca a busca
+    // pelo produto sem esperar o câmbio e só na carta que originou o pedido.
+    pricingP.then((p) => {
+      const id = p && p.cardmarket && p.cardmarket.idProduct;
+      const a = id && box.isConnected && box.querySelector('[data-mkt="cardmarket"]');
+      if (a) a.href = window.TCGLojas.cardmarketUrl(card, id);
+    });
   }
 
   // Valor da carta em R$ (inteiro) pro store_click — o "valor encaminhado"
@@ -8091,31 +7830,6 @@
       return brl > 0 ? Math.round(brl) : 0;
     } catch (e) { return 0; }
   }
-  function brMarketplaceLinks(card, gradedTag, valorBRL) {
-    // O jogo vem da PRÓPRIA carta (card.game), não da sessão: uma carta Pokémon
-    // mostra LigaPokémon mesmo numa sessão Lorcana, e vice-versa. Fallback pra
-    // sessão só pra cartas sem tag (catálogos antigos). gradedTag (ex.: "PSA 9")
-    // só vem quando a carta é graduada e entra na busca de eBay/PriceCharting.
-    const game = card.game || currentGame();
-    const linhas = marketplaceRow("price.checkBr", brMarketplaces(game), card)
-      + marketplaceRow("price.checkUs", usMarketplaces(game, gradedTag), card)
-      // Linha vintage (Carddass/OP 2002/Miracle Battle) não existe no Cardmarket:
-      // a busca voltaria vazia, então a linha EU nem aparece. É isVintageCard, e
-      // não a flag, porque a carta vinda da borda (Coleção/Explorar) chega sem
-      // ela — mas só nos jogos sem `cmv`: no Pokémon "vintage" é só a data de
-      // lançamento e o Base Set existe no Cardmarket; o WoW TCG é todo vintage
-      // e está lá.
-      + marketplaceRow("price.checkEu", marketOf(game).cm && (marketOf(game).cmv || !isVintageCard(card)) ? [{ key: "cardmarket", label: "Cardmarket", url: cardmarketUrl }] : [], card);
-    // Transparência do afiliado: a nota aparece SÓ se algum link desta carta
-    // for de afiliado — com os IDs vazios (ou numa carta sem TCGplayer/eBay)
-    // ela diria algo que não é verdade.
-    const nota = linhas.indexOf('rel="sponsored') >= 0 ? `<p class="market-source">${escapeHtml(t("price.affiliateNote"))}</p>` : "";
-    // Jogo, carta e "graduada" viajam no container pro store_click (ver
-    // initStoreClicks): o link em si só sabe a loja.
-    return `<div class="market-links" data-mkt-game="${escapeAttribute(game)}" data-mkt-card="${escapeAttribute(card.id || "")}"${gradedTag ? ' data-mkt-gr="1"' : ""}${valorBRL > 0 ? ` data-mkt-v="${Math.round(valorBRL)}"` : ""}>`
-      + linhas + nota + `</div>`;
-  }
-
   // Grade de preços BR por condição de uma variante (inputs editáveis).
   function variantPriceRow(card, variant, prices) {
     const entry = prices.entry(card.id, variant);
@@ -9028,6 +8742,9 @@
   // window.TCG_PRICING continua pronto quando o catálogo fica pronto.
   // Ganho concreto: no Explorar o catálogo virou sob intenção, e o preço foi
   // junto — quem abre e sai não baixa mais nem um nem outro.
+  function faltaManifesto(sleevu) {
+    return sleevu && sleevu.exigeManifesto && !(window.TCG_MANIFEST && Array.isArray(window.TCG_MANIFEST.sets));
+  }
   let pricingPromise = null;
   function loadPricing() {
     if (!pricingPromise) {
@@ -9041,6 +8758,9 @@
         // vai enchendo com o que a tela realmente carrega. Sem a flag (dev, ou
         // produção antiga), o monólito de sempre.
         pricingPromise = Promise.resolve(sleevu.catalogReady).then(() => {
+          // Sem o catálogo principal, não segure o botão de nova tentativa
+          // baixando o monólito de preços de um jogo que usa preços por set.
+          if (faltaManifesto(sleevu)) return;
           if (sleevu.manifest && window.TCG_MANIFEST && window.TCG_MANIFEST.pc) {
             window.TCG_PRICING = window.TCG_PRICING || {};
             return;
@@ -9055,9 +8775,11 @@
   function awaitCatalog() {
     const ready = (window.SLEEVU && window.SLEEVU.catalogReady) || Promise.resolve();
     return Promise.all([ready, loadPricing()]).then((r) => {
-      // O teto do game.js soltou o catalogReady sem o manifest (conexão que
-      // pendurou): erro com saída na tela de quem chamou, não "nenhuma carta".
-      if (window.SLEEVU && window.SLEEVU.catalogoAtrasado && !window.TCG_MANIFEST && !window.TCG_CARDS) throw new Error("catálogo não chegou");
+      // Erro de rede também libera o catalogReady. Diferencie a falta
+      // do arquivo de um catálogo carregado com zero cartas.
+      if (faltaManifesto(window.SLEEVU) || (window.SLEEVU && window.SLEEVU.catalogoAtrasado && !window.TCG_MANIFEST && !window.TCG_CARDS)) {
+        throw new Error("catálogo não chegou");
+      }
       return r;
     });
   }
@@ -9605,17 +9327,23 @@
       ? ["manifest.generated.js", "indexes.generated.js"]
       : ["cards.js", "indexes.js"];
     if (game === "pokemon") files.push("set-id-map.js");
-    for (const f of files) await injectScript(dataDir + f);
-    // O monólito de preços DESTE jogo só entra se o manifest dele não anunciar
-    // chunks de preço (pc) — com a flag, o fetchSetChunks logo abaixo traz os
-    // preços por set, só dos sets que os ids pedem. É o que faz o Portfólio
-    // parar de baixar a tabela INTEIRA de cada jogo em que você tem carta.
-    if (!(manifestMode && window.TCG_MANIFEST && window.TCG_MANIFEST.pc)) {
-      await injectScript(dataDir + (manifestMode ? "pricing.generated.js" : "pricing.js"));
-    }
-    window.TCG_PRICING = window.TCG_PRICING || {};
     let r, pricing;
     try {
+      // O manifesto de outro jogo também pode falhar. Restaure a sessão
+      // mesmo nesse caso e deixe a coleção sinalizar o resultado parcial.
+      const carrega = window.SLEEVU && window.SLEEVU.carregaDado;
+      for (const f of files) {
+        const ok = carrega ? await new Promise((fim) => carrega(dataDir + f, fim)) : await injectScript(dataDir + f);
+        if (manifestMode && f === "manifest.generated.js" && !ok) {
+          catalogoIncompleto = true;
+          throw new Error("catálogo não chegou");
+        }
+      }
+      // Só catálogos sem preços por set pedem o monólito.
+      if (!(manifestMode && window.TCG_MANIFEST && window.TCG_MANIFEST.pc)) {
+        await injectScript(dataDir + (manifestMode ? "pricing.generated.js" : "pricing.js"));
+      }
+      window.TCG_PRICING = window.TCG_PRICING || {};
       r = await run();
       pricing = window.TCG_PRICING || null;
     } finally {
@@ -9754,14 +9482,20 @@
     // catálogo, import antigo) e condenariam essa pessoa a baixar o catálogo
     // inteiro pra sempre. Então segue com o que veio e só não grava histórico.
     //
-    // Os ids em SLAB são pedidos a TODOS os jogos de propósito (o registro do
-    // slab não guarda o jogo), então cada um conta como faltante em 12 dos 13
-    // jogos — descontar isso evita marcar parcial quem só tem graded.
-    const slabs = gradedCardIds().length;
-    const jogosPedidos = Object.keys(idsByGame || {}).filter((g) => (idsByGame[g] || []).length).length;
-    const esperados = Math.max(0, pedidos - slabs * Math.max(0, jogosPedidos - 1));
-    const parcial = esperados > 20 && cards.length < esperados * 0.98;
+    const parcial = faltamCartas(idsByGame, cards);
     return { cards, pricing, parcial };
+  }
+
+  // Conferir os IDs, inclusive numa coleção pequena. A descoberta de uma
+  // graduada antiga pede o mesmo ID a todos os jogos: basta encontrá-lo em um.
+  function faltamCartas(pedido, cards) {
+    const recebidas = new Set(cards.map((c) => c.game + ":" + c.id));
+    const buscas = buscasSemJogo.get(pedido);
+    const ids = buscas && new Set(cards.map((c) => c.id));
+    return Object.entries(pedido).some(([g, lista]) => (lista || []).some((id) => {
+      const chave = g + ":" + id;
+      return id && !recebidas.has(chave) && !(buscas?.has(chave) && ids.has(id));
+    }));
   }
 
   // Carga direcionada PREFERINDO a borda, com os chunks como rede de segurança.
@@ -9786,6 +9520,7 @@
     // O caminho de chunks também devolve `parcial` (ver loadAcrossGames): os
     // dois caminhos falham diferente, mas o contrato pro gravador é um só.
     const r = await loadOwnedAcrossGames(pedido);
+    r.parcial ||= faltamCartas(pedido, r.cards);
     return Object.assign({ viaApi: false }, r);
   }
   // Catálogo INTEIRO dos dois jogos (seletor do Binder).
@@ -9941,6 +9676,7 @@
           await new Promise((res) => setTimeout(res, 1500));
           try { dados = await baixa(entry.file); }
           catch (e2) { falhas++; console.warn(`Sleevu: chunk pulado (${entry.file})`, e2); }
+          logClientError("Lote de cartas", entry.file.split(/[?#]/)[0], dados ? "recuperado" : "persistente");
         }
         if (dados) chunks.push(...dados);
         if (buscaPreco) {
@@ -10852,6 +10588,7 @@
     gradedTotalValue,
     gradedCardIds,
     collectionLoadIds,
+    marcaBuscaSemJogo,
     collectionValueLines,
     collectionNetWorth,
     valueSnapshot,
@@ -12286,65 +12023,34 @@
       return rows && rows[0] ? rows[0] : null;
     } catch (e) { return null; }
   }
-  // Publica/atualiza o payload curado (coleção + vendas). Exige login + handle.
-  async function pushPublicProfile(data) {
-    let s = getSession();
-    if (!s) return { error: "auth" };
-    if (Date.now() - (s.ts || 0) > 50 * 60 * 1000) s = (await refreshSession()) || s;
-    if (!s) return { error: "auth" };
-    const p = getProfile();
-    if (!p.handle) return { error: "no-handle" };
-    const body = JSON.stringify({
-      user_id: s.user.id, handle: p.handle, display_name: p.displayName || null,
-      show_values: !!p.showValues, data: data || {}, updated_at: new Date().toISOString()
-    });
-    const post = (tok) => fetch(`${SUPABASE_URL}/rest/v1/public_profiles?on_conflict=user_id`, {
-      method: "POST", body,
-      headers: Object.assign(authHeaders(tok), { Prefer: "resolution=merge-duplicates,return=minimal" })
-    });
-    try {
-      let r = await post(s.access_token);
-      if (r.status === 401) { const ns = await refreshSession(); if (ns) r = await post(ns.access_token); }
-      return r.ok ? { ok: true } : { error: "http", status: r.status };
-    } catch (e) { return { error: "net" }; }
-  }
-  // Remove o perfil público (quando o usuário volta a privado).
-  async function deletePublicProfile() {
-    let s = getSession();
-    if (!s) return;
-    if (Date.now() - (s.ts || 0) > 50 * 60 * 1000) s = (await refreshSession()) || s;
-    if (!s) return;
-    try {
-      await fetch(`${SUPABASE_URL}/rest/v1/public_profiles?user_id=eq.${s.user.id}`, {
-        method: "DELETE", headers: authHeaders(s.access_token)
+  // Envio e remoção compartilham a mesma confirmação e uma tentativa de
+  // renovar a sessão. Nunca reaproveita um payload após mudança de conta.
+  async function enviaPerfil(uid, perfil, data) {
+    const url = SUPABASE_URL + "/rest/v1/public_profiles?";
+    const envia = (s) => {
+      const p = getProfile();
+      if (s?.user.id !== uid || getSession()?.user.id !== uid || p.isPublic !== perfil.isPublic ||
+          p.handle !== perfil.handle || p.showValues !== perfil.showValues) return null;
+      const headers = authHeaders(s.access_token);
+      if (!p.isPublic) return fetch(url + "user_id=eq." + uid, { method: "DELETE", headers });
+      return fetch(url + "on_conflict=user_id", {
+        method: "POST",
+        headers: Object.assign(headers, { Prefer: "resolution=merge-duplicates,return=minimal" }),
+        body: JSON.stringify({
+          user_id: uid, handle: p.handle, display_name: p.displayName || null,
+          show_values: !!p.showValues, data, updated_at: new Date().toISOString()
+        })
       });
-    } catch (e) { /* ignora */ }
+    };
+    try {
+      let s = getSession();
+      if (Date.now() - (s.ts || 0) > 50 * 60 * 1000) s = (await refreshSession()) || s;
+      let r = await envia(s);
+      if (r?.status === 401) r = await envia(await refreshSession());
+      return !!r?.ok;
+    } catch (e) { return false; }
   }
 
-  // Lê a lista de vendas direto do localStorage (global), pra montar o payload
-  // público sem depender da store da página de Vendas. `groups` são as pastas
-  // de venda (2026-09-27) e `g` a pasta de cada item.
-  function readSalesData() {
-    try {
-      const data = JSON.parse(localStorage.getItem(SYNC_KEYS.sales) || "{}");
-      const map = data.sales || {};
-      const order = Array.isArray(data.order) ? data.order : Object.keys(map);
-      return {
-        groups: Array.isArray(data.groups) ? data.groups.filter((g) => g && g.id) : [],
-        items: order.filter((k) => map[k]).map((k) => {
-          const e = map[k];
-          return { cardId: e.cardId, variant: e.variant, price: Number(e.price) || 0, cond: e.cond || "NM", g: e.g };
-        })
-      };
-    } catch (e) { return { groups: [], items: [] }; }
-  }
-  // Lê as Coleções (pastas) do localStorage global, p/ a vitrine do perfil público.
-  function readFoldersData() {
-    try {
-      const d = JSON.parse(localStorage.getItem(SYNC_KEYS.folders) || "{}");
-      return { folders: Array.isArray(d.folders) ? d.folders : [], assign: (d.assign && typeof d.assign === "object") ? d.assign : {} };
-    } catch (e) { return { folders: [], assign: {} }; }
-  }
   // Tags (multi por carta) p/ a vitrine de tags do perfil público.
   // Tags do PERFIL PÚBLICO, no formato { tags, assign } que o payload e o viewer
   // esperam. Depois da migração (ver migrateTagsToLists) a fonte são as LISTAS —
@@ -12387,141 +12093,35 @@
       const d = JSON.parse(localStorage.getItem(SYNC_KEYS.graded) || "{}");
       const items = d.items || {};
       const order = Array.isArray(d.order) ? d.order : Object.keys(items);
-      return order.filter((g) => items[g]).map((g) => { const e = items[g]; return { cardId: e.cardId, variant: e.variant || "Normal", company: e.company || "psa", grade: e.grade || "", pristine: !!e.pristine, value: Number(e.value) || 0 }; });
+      return order.filter((g) => items[g]).map((g) => { const e = items[g]; return { game: GAME_SLUGS.includes(e.game) ? e.game : null, cardId: e.cardId, variant: e.variant || "Normal", company: e.company || "psa", grade: e.grade || "", pristine: !!e.pristine, value: Number(e.value) || 0 }; });
     } catch (e) { return []; }
   }
-  // Monta o payload CURADO do perfil público: coleção (valor de mercado só se
-  // showValues) + lista de vendas + as Coleções (vitrine). Auto-contido (embute
-  // detalhe da carta). `cards`=catálogo, `owned`=store da página, `prices`=preços.
   function buildPublicPayload(cards, owned, prices, showValues, currency) {
-    const cur = currency || "BRL";
-    const colItems = [];
-    const setsMeta = {};
-    // Total de cada set pelo ÍNDICE mesclado (name → cardIds), por jogo — o
-    // MESMO denominador que a aba Sets da Minha Coleção usa (totalsForTab).
-    // Antes saía de card.setTotal, que as linhas da borda (/api/collection)
-    // não trazem: o total ficava 0, o viewer caía em "total = possuídas" e a
-    // aba Sets do perfil mostrava 100% em todo set (2026-09-21).
-    const idx = window.TCG_INDEXES_MERGED || null;
-    const setIdx = {};
-    if (idx) (idx.sets || []).forEach((sx) => {
-      const g = sx.game || "pokemon";
-      setIdx[g] = setIdx[g] || {};
-      // Denominador do progresso: sem as cartas bônus (isBonusCard).
-      setIdx[g][sx.name] = (setIdx[g][sx.name] || 0) + (sx.cardIds ? sx.cardIds.filter((id) => !isBonusCard(id)).length : 0);
-    });
-    cardVariantPairs((cards || []).filter((c) => owned.has(c.id))).forEach(({ card, variant }) => {
-      const qty = owned.variantTotal(card.id, variant);
-      if (qty <= 0) return;
-      const src = cardImageSources(card);
-      let vbrl = 0;
-      if (showValues) {
-        // Valor POR CONDIÇÃO (igual ao total da Coleção), não tudo a NM. vbrl é o
-        // valor unitário médio em BRL, então vbrl*q = valor real do lote.
-        let valCur = 0;
-        owned.conditionBreakdown(card.id, variant).forEach(({ condition, quantity }) => {
-          valCur += (cardValue(card, variant, prices, condition).value || 0) * quantity;
-        });
-        const c = convertMoney(valCur, cur, "BRL");
-        const totalBRL = c == null ? valCur : c;
-        vbrl = qty > 0 ? Math.round((totalBRL / qty) * 100) / 100 : 0;
-      }
-      colItems.push({ id: card.id, n: card.name, s: card.set, num: card.number, lang: card.language, g: card.game, a: card.artist || "", r: card.rarity || "", pk: card.pokemonName || "", dx: card.dexId || 0, v: variant, q: qty, vbrl, img: src.url, fb: src.fallback || "" });
-      // Meta do set (uma vez por set): total oficial + símbolo, p/ a aba Sets do
-      // perfil público mostrar a barra de progresso igual à Coleção.
-      if (card.set && !setsMeta[card.set]) {
-        const g = card.game || "pokemon";
-        // lg = logo (a arte do modo grade da aba Sets); rd = data de lançamento
-        // (o "Ordenar por lançamento" das abas de progresso) — 2026-09-21.
-        setsMeta[card.set] = { t: (setIdx[g] && setIdx[g][card.set]) || card.setTotal || 0, sy: card.setSymbol || "", lg: card.setLogo || "", rd: card.setReleaseDate || "", g };
-      }
-    });
-    colItems.sort((a, b) => (b.vbrl * b.q) - (a.vbrl * a.q));
-    const byId = new Map((cards || []).map((c) => [c.id, c]));
-    // Pastas de venda: cada item leva o SLUG da pasta (sg), e a lista de
-    // pastas vai junto (id = slug, que é o que a URL do perfil carrega).
-    // Item sem pasta (ou de pasta apagada) cai na 1ª — a mesma regra da página
-    // de Vendas. Sem pasta nenhuma, sai sem sg e o perfil mostra a grade plana.
-    const sd = readSalesData();
-    const slugs = saleFolderSlugs(sd.groups);
-    const g0 = sd.groups.length ? sd.groups[0].id : null;
-    const saleItems = [];
-    sd.items.forEach((it) => {
-      const card = byId.get(it.cardId);
-      if (!card) return;
-      const src = cardImageSources(card);
-      saleItems.push({ id: card.id, n: card.name, s: card.set, num: card.number, lang: card.language, g: card.game, v: it.variant, q: 1, sp: it.price, cond: it.cond || "NM", cur, img: src.url, fb: src.fallback || "", sg: slugs.get(slugs.has(it.g) ? it.g : g0) });
-    });
-    const saleGroups = sd.groups.map((g) => ({ id: slugs.get(g.id), name: g.name || "" }))
-      .filter((g) => saleItems.some((it) => it.sg === g.id));
-    // Coleções (vitrine): marca cada carta com a sua coleção (f) e lista as
-    // coleções que têm cartas (nome/estrelas/capa), na ordem do dono.
-    const fdata = readFoldersData();
-    colItems.forEach((it) => { const fid = fdata.assign[it.id]; if (fid) it.f = fid; });
-    const used = new Set(colItems.map((it) => it.f).filter(Boolean));
-    const pubFolders = fdata.folders
-      .filter((f) => used.has(f.id))
-      .map((f) => ({ id: f.id, name: f.name || "", stars: f.stars || 0, cover: f.cover || null }));
-
-    // Tags: marca cada carta com suas tags (tg) e lista as tags usadas (id/nome/cor).
-    const tdata = readTagsData();
-    colItems.forEach((it) => { const ids = tdata.assign[it.id]; if (ids && ids.length) it.tg = ids.slice(); });
-    const usedTags = new Set(); colItems.forEach((it) => (it.tg || []).forEach((id) => usedTags.add(id)));
-    const pubTags = tdata.tags.filter((tg) => usedTags.has(tg.id)).map((tg) => ({ id: tg.id, name: tg.name || "", color: tg.color }));
-
-    // Graded (slabs): cada um com graduadora (co), nota (gr) e valor graded (gv, só se showValues).
-    const gradedItems = [];
-    readGradedList().forEach((it) => {
-      const card = byId.get(it.cardId);
-      if (!card) return;
-      const src = cardImageSources(card);
-      const gv = showValues ? (it.value > 0 ? it.value : (gradedValue(card, it.company, it.grade).value || 0)) : 0;
-      gradedItems.push({ id: card.id, n: card.name, s: card.set, num: card.number, lang: card.language, g: card.game, a: card.artist || "", v: it.variant, co: it.company, gr: it.grade, pr: it.pristine ? 1 : 0, gv, cur, img: src.url, fb: src.fallback || "" });
-    });
-
-    // Totais de espécie (Pokémon) e artista, tirados do índice mesclado — só pras
-    // espécies/artistas que o dono TEM (payload compacto). Denominador do progresso.
-    const speciesTotals = {}, artistTotals = {};
-    if (idx) {
-      const artIdx = {};
-      (idx.artists || []).forEach((a) => { artIdx[a.name] = (artIdx[a.name] || 0) + (a.cardIds ? a.cardIds.length : 0); });
-      const spSeen = new Set(), arSeen = new Set();
-      colItems.forEach((it) => { const sp = it.pk || speciesName(it.n); if (sp) spSeen.add(sp); if (it.a) arSeen.add(it.a); });
-      spSeen.forEach((sp) => { if (idx.pokemonTotals && idx.pokemonTotals[sp] != null) speciesTotals[sp] = idx.pokemonTotals[sp]; });
-      arSeen.forEach((ar) => { if (artIdx[ar] != null) artistTotals[ar] = artIdx[ar]; });
-    }
-    // Pokédex: só os totais (capturados/total), do cache que a página da
-    // Pokédex mantém — a lista de dexIds não sai daqui.
-    const dexProg = readDexProgress();
-    return { collection: { items: colItems }, sales: { items: saleItems, cur, scope: "sale", groups: saleGroups }, folders: pubFolders, tags: pubTags, graded: { items: gradedItems }, setsMeta, speciesTotals, artistTotals, showValues: !!showValues, dex: dexProg ? { c: dexProg.c, t: dexProg.t } : undefined };
+    return window.TCGPublicacao.buildPublicPayload(cards, owned, prices, showValues, currency, SYNC_KEYS, readGradedList, readTagsData);
   }
   // Publica/atualiza (ou apaga) o perfil público conforme is_public. Debounced e
   // só re-envia se o payload mudou. Chamado pelas páginas (coleção/vendas).
   let lastPublished = null;
   let publishT = null;
+  let filaPublicacao = Promise.resolve();
   // `agora` pula o debounce e devolve a promessa: o "Compartilhar" de uma pasta
   // de venda recém-criada espera o perfil sair, senão o link copiado abriria
   // a pasta antes de ela existir no perfil publicado.
   function publishProfile(cards, owned, prices, agora) {
     clearTimeout(publishT);
-    const run = async () => {
-      // Catálogo incompleto nesta sessão (chunk de set pulado por falha de
-      // rede): NÃO republica. buildPublicPayload filtra o catálogo carregado
-      // por posse — publicar agora reescreveria o perfil público sem as cartas
-      // do set que faltou. O próximo carregamento completo publica normalmente.
-      if (catalogoIncompleto) { console.warn("Sleevu: perfil não republicado (catálogo incompleto nesta sessão)"); return; }
+    const uid = getSession()?.user.id;
+    // Serializa alterações. Só uma resposta bem-sucedida dispensa a próxima
+    // tentativa idêntica. Voltar a privado independe da carga do catálogo.
+    const publica = async () => {
+      if (!uid || getSession()?.user.id !== uid) return;
       const p = getProfile();
-      if (!getSession() || !p.handle || p.handle.length < 3) return;
-      if (!p.isPublic) {
-        if (lastPublished !== "DELETED") { lastPublished = "DELETED"; await deletePublicProfile(); }
-        return;
-      }
-      const payload = buildPublicPayload(cards, owned, prices, p.showValues, getCurrency());
-      const json = JSON.stringify({ h: p.handle, n: p.displayName, sv: p.showValues, d: payload });
+      if (p.isPublic && (catalogoIncompleto || !p.handle || p.handle.length < 3 || !window.TCGPublicacao)) return;
+      const payload = p.isPublic ? buildPublicPayload(cards, owned, prices, p.showValues, getCurrency()) : null;
+      const json = JSON.stringify({ uid, h: p.handle, n: p.displayName, sv: p.showValues, d: payload });
       if (json === lastPublished) return;
-      lastPublished = json;
-      await pushPublicProfile(payload);
+      lastPublished = await enviaPerfil(uid, p, payload) ? json : null;
     };
+    const run = () => (filaPublicacao = filaPublicacao.then(publica, publica));
     if (agora) return run();
     publishT = setTimeout(run, 1500);
   }
@@ -13461,11 +13061,11 @@
   }
 
   // Internos que os módulos sob demanda precisam (src/backup-import.js,
-  // src/card-rescue.js, src/grafico-preco.js). NÃO é API pública: é o que
+  // src/card-rescue.js, src/grafico-preco.js, src/lojas.js). NÃO é API pública: é o que
   // aqueles arquivos usavam quando ainda viviam neste closure. Montado aqui,
   // antes do boot, porque SYNC_KEYS e afins são `const` declaradas acima (TDZ
   // se fosse no export).
-  window.TCGShared._nucleo = { SYNC_KEYS, currentGame, currentGameSlug, eixoTemporal, fetchCollectionApi, flushWrites, freezeWritesUntilReload, isUnsafeKey, mergeBinders, mergeCollection, mergeCosts, mergeDecks, mergeFolders, mergeGraded, mergeLists, mergeManual, mergePrices, mergeSales, mergeSold, mergeTags, mergeWishTargets, mergeWishlist, normalizeMeta, readObject };
+  window.TCGShared._nucleo = { SYNC_KEYS, ligaPokemonQuery, paddedCardQuery, brSearchName, cardSearchQuery, currentGame, currentGameSlug, eixoTemporal, fetchCollectionApi, flushWrites, freezeWritesUntilReload, isUnsafeKey, mergeBinders, mergeCollection, mergeCosts, mergeDecks, mergeFolders, mergeGraded, mergeLists, mergeManual, mergePrices, mergeSales, mergeSold, mergeTags, mergeWishTargets, mergeWishlist, normalizeMeta, readObject };
 
   // Link de carta com id APOSENTADO (?card=cel30-001, compartilhado ou salvo
   // nos dias em que o set tinha o id velho): reescreve pro id novo ANTES de

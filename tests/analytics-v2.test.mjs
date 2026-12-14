@@ -18,7 +18,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import vm from "node:vm";
-import { loadShared } from "./lib/shared-sandbox.mjs";
+import { loadLojas } from "./lib/shared-sandbox.mjs";
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), "..");
 // Na checkout Windows (core.autocrlf=true) o texto chega com CRLF; no CI, com
@@ -32,7 +32,7 @@ const scan = ler("src/scan.js");
 const admin = ler("src/admin.js");
 const sql = ler("supabase/migrations/20260923a_analytics_v2.sql");
 
-const api = loadShared("window.__test = { brMarketplaceLinks };").window.__test;
+const api = loadLojas("window.__test = { brMarketplaceLinks };").window.__test;
 
 test("links de loja: data-mkt no link e jogo/carta no container", () => {
   const card = { id: "sv1-25", name: "Pikachu", number: "25", setTotal: 198, game: "pokemon" };

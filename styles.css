@@ -6740,7 +6740,7 @@ a.setting-open {
 
 /* Painel admin 2.0 (2026-09-14): abas, período e gráficos SVG do admin.js.
    Cor de dado vem das variáveis do tema (accent pra "gente", --subtle pra
-   "robô") e da cor de marca de cada jogo; as classes .adm-bar-*/.adm-swatch-*
+   "robô") e da cor de marca de cada jogo; as classes .adm-bar-* e .adm-swatch-*
    existem pra barra e legenda pintarem sempre com a MESMA fonte de cor. */
 .admin-page .page-head { margin-bottom: 8px; }
 /* Barra do painel (2026-09-29): grupos e período na MESMA linha, colados no
@@ -6899,6 +6899,11 @@ a.setting-open {
    velha, recurso, CSP, armazenamento, falha), neutra no resto (rede,
    terceiro, extensão, ruído), que é contexto. */
 .adm-aparelho { margin-bottom: 16px; }
+.adm-grupo-erro { align-items: flex-start; text-align: left; color: var(--text); cursor: pointer; padding: 12px; font: inherit; white-space: normal; }
+.adm-grupo-erro:hover, .adm-grupo-erro[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--panel)); }
+.adm-grupo-erro[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--accent); }
+.adm-grupo-erro .admin-stat-hint { font-size: 12px; color: var(--muted); }
+.adm-todos-erros { min-height: 44px; margin-top: 12px; }
 .adm-classe { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; background: color-mix(in srgb, var(--subtle) 18%, transparent); color: var(--text); }
 .adm-classe-investigar { background: color-mix(in srgb, #dc2626 18%, transparent); color: #b91c1c; }
 .adm-classe-infra { background: color-mix(in srgb, var(--gold) 24%, transparent); }
@@ -7888,7 +7893,6 @@ a.progress-row:hover {
 /* Só o troféu, sem a palavra, onde ela viraria "T…": ficha estreita (o
    celular, ~150px) e carta graduada (o selo da graduadora já come o espaço).
    O title segue explicando no mouse. */
-}
 .cap-etqs:has(> .graded-badge) .cap-torneio > span { display: none; }
 /* (a ficha estreita está no fim da seção das etiquetas, depois do "+N": ela
    sobrescreve regras de lá, e com a mesma especificidade vence quem vem

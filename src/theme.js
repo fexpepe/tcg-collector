@@ -69,13 +69,44 @@
       fila.push(x);
       if (typeof window.__sleevuErroNovo === "function") window.__sleevuErroNovo();
     };
+    // A primeira falha não diz se a página ficou sem o arquivo. Preserve
+    // a posição na cascata, media, nonce e integridade no próprio link.
+    // A segunda URL continua apontando para a MESMA versão da folha.
+    function tentaFolha(link, url) {
+      var fonte = url.split(/[?#]/)[0];
+      var nova = new URL(url);
+      if (link.disabled || nova.searchParams.has("sleevu_retry")) return false;
+      nova.searchParams.set("sleevu_retry", "1");
+      link.__sleevuTentativa = true;
+      function fim(e) {
+        link.removeEventListener("load", fim);
+        link.removeEventListener("error", fim);
+        delete link.__sleevuTentativa;
+        if (link.href !== nova.href) return;
+        poe({ k: e.type === "load" ? "recuperado" : "persistente", m: "Folha de estilo", s: fonte });
+      }
+      setTimeout(function () {
+        if (!link.isConnected || link.href !== url || link.disabled) {
+          delete link.__sleevuTentativa;
+          return;
+        }
+        link.addEventListener("load", fim);
+        link.addEventListener("error", fim);
+        link.href = nova.href;
+      }, 350);
+      return true;
+    }
     window.addEventListener("error", function (e) {
       var alvo = e.target;
       if (alvo && alvo !== window && alvo.tagName) {
+        // Os dados do catálogo e a segunda tentativa do CSS têm um único
+        // registro no fim. A captura acontece antes do onerror do elemento.
+        if (alvo.__sleevuTentativa) return;
         var u = String(alvo.src || alvo.href || "");
         var conta = alvo.tagName === "SCRIPT" || (alvo.tagName === "LINK" && /(^|\s)stylesheet(\s|$)/i.test(String(alvo.rel || "")));
         if (conta && u.indexOf(location.origin + "/") === 0) {
-          poe({ k: "recurso", m: alvo.tagName.toLowerCase() + " não carregou", s: u });
+          if (alvo.tagName === "LINK" && alvo.isConnected && tentaFolha(alvo, u)) return;
+          poe({ k: "recurso", m: alvo.tagName.toLowerCase() + " não carregou", s: u.split(/[?#]/)[0] });
         }
         return;
       }

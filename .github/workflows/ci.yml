@@ -108,23 +108,23 @@ jobs:
           fi
           node scripts/check-logos.mjs --base "$BASE"
 
-      # Reparte o CSS por área como o deploy faz (styles.css vira só o NÚCLEO;
-      # o resto vai pra styles-<área>.css). Aqui é o ÚLTIMO bloco de propósito:
-      # reescreve styles.css, os HTML e o sw.js do workspace, e os checks acima
-      # leem os arquivos como estão no repositório.
-      - name: Reparte o CSS por área (como no deploy)
-        run: node scripts/split-css.mjs --write
-
-      - name: Minificação compila (esbuild barra JS quebrado)
+      # Por último, pois a produção reescreve o HTML, o service worker e
+      # os módulos. Medir antes dos hashes ignorava referências e sourcemaps.
+      - name: Prepara o app shell como no deploy
         run: |
-          npx --yes esbuild --minify --charset=utf8 --outdir=/tmp/ci-min src/*.js
-          npx --yes esbuild --minify --charset=utf8 --outfile=/tmp/ci-sw.js sw.js
-          npx --yes esbuild --minify --outfile=/tmp/ci-min/styles.min.css styles.css
+          sed -i 's|var MANIFEST = false|var MANIFEST = true|' src/game.js
+          sed -i 's|const HASHED_ASSETS = false|const HASHED_ASSETS = true|' sw.js
+          node scripts/split-i18n.mjs --write
+          node scripts/split-css.mjs --write
+          node scripts/bundle-boot.mjs
 
-      # O shared.js e o núcleo do CSS viajam em TODA página deste site sem
-      # bundler: se engordarem sem ninguém olhar, o "parece app" some aos
-      # poucos e nenhum teste acusa. Mede o que o usuário recebe (minificado +
-      # gzip) contra tetos versionados no próprio script. O CSS medido é o
-      # núcleo que sobrou do split, não o arquivo inteiro do repositório.
-      - name: Orçamento de peso do app shell
-        run: node scripts/check-size.mjs /tmp/ci-min
+      - name: Minifica JS, núcleo e folhas de área e barra erros de sintaxe CSS
+        run: |
+          npx --yes esbuild --minify --sourcemap --charset=utf8 --allow-overwrite --outdir=src src/*.js
+          npx --yes esbuild --minify --charset=utf8 --allow-overwrite --outdir=. --log-override:css-syntax-error=error styles.css styles-*.css
+          npx --yes esbuild --minify --sourcemap --charset=utf8 --allow-overwrite --outfile=sw.js sw.js
+
+      - name: Versiona os arquivos e confere o orçamento final por página
+        run: |
+          node scripts/hash-assets.mjs
+          node scripts/check-size.mjs --final .

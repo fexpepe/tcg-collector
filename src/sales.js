@@ -27,6 +27,10 @@
   const PRECO_ZERO = shared.moneyInput(0, 1, 1);
 
   let cards = [];
+  let cargaCompleta = false;
+  function publica(agora) {
+    if (cargaCompleta || !shared.getProfile().isPublic) return shared.publishProfile(cards, owned, prices, agora);
+  }
   let cardsById = new Map();
   let pronto = false;   // catálogo carregado (antes disso não há o que pintar)
   let openId = null;    // pasta aberta (null = galeria)
@@ -346,7 +350,7 @@
     if (!pronto) return;
     if (openId && sales.group(openId)) { pintaGrade(); pintaNumeros(); }
     else renderView();
-    shared.publishProfile(cards, owned, prices);
+    publica();
   }
 
   function renderView() {
@@ -543,7 +547,7 @@
     if (nome == null) return;
     const g = sales.createGroup(nome);
     vaiPara(g.id);
-    shared.publishProfile(cards, owned, prices);
+    publica();
     // Pasta nova e vazia: o próximo passo é sempre pôr cartas nela.
     openSalesPicker(g.id);
   }
@@ -558,7 +562,7 @@
     const n = sales.list(id).length;
     sales.deleteGroup(id);
     if (openId === id) vaiPara(null); else renderView();
-    shared.publishProfile(cards, owned, prices);
+    publica();
     shared.toastUndo(tn("sales.folders.deleted", n), restaura);
   }
 
@@ -1104,7 +1108,7 @@
     setLabel(t("collection.share.creating"));
     const live = shared.publicProfileUrl("sales", slugDe(gid));
     if (live) {
-      try { await shared.publishProfile(cards, owned, prices, true); } catch (e) { /* o link segue valendo; a pasta chega na próxima publicação */ }
+      try { await publica(true); } catch (e) { /* o link segue valendo; a pasta chega na próxima publicação */ }
       if (btn) btn.disabled = false;
       await copia(live, t("sales.folders.copied"));
       return;
@@ -1300,7 +1304,7 @@
       const noCard = event.target.closest("[data-vnd-folder]");
       const idDoCard = noCard && noCard.dataset.vndFolder;
       const mover = event.target.closest("[data-vnd-move]");
-      if (mover && idDoCard) { sales.moveGroup(idDoCard, Number(mover.dataset.vndMove)); renderView(); shared.publishProfile(cards, owned, prices); return; }
+      if (mover && idDoCard) { sales.moveGroup(idDoCard, Number(mover.dataset.vndMove)); renderView(); publica(); return; }
       const share = event.target.closest("[data-vnd-share]");
       if (share) { fechaMenus(); shareFolder(idDoCard || openId, idDoCard ? null : share); return; }
       if (event.target.closest("[data-vnd-delete]")) { fechaMenus(); apagaPasta(idDoCard || openId); return; }
@@ -1339,7 +1343,7 @@
       const tile = event.target.closest(".sale-tile");
       if (!tile || !openId) return;
       const id = tile.dataset.saleCard, v = tile.dataset.saleVariant, idx = Number(tile.dataset.saleIdx) || 0;
-      if (event.target.matches("[data-sale-cond]")) { sales.setCond(id, v, idx, event.target.value); pintaNumeros(); shared.publishProfile(cards, owned, prices); return; }
+      if (event.target.matches("[data-sale-cond]")) { sales.setCond(id, v, idx, event.target.value); pintaNumeros(); publica(); return; }
       if (!event.target.matches("[data-sale-price]")) return;
       sales.setPrice(id, v, idx, shared.parseMoney(String(event.target.value).trim()));
       mudou(); // o tile pode sumir (preço 0) e o resumo muda
@@ -1364,14 +1368,17 @@
   if (!openId && new URLSearchParams(location.search).get("id")) {
     try { history.replaceState(null, "", "sales"); } catch (e) { /* ignora */ }
   }
-  // Cartas VENDIDAS já saíram da coleção, mas o histórico precisa delas no
-  // catálogo — inclui os ids em todos os jogos (id de outro jogo é no-op no loader).
-  const soldIds = sold.list().map((x) => x.cardId);
+  // As vendidas e as graduadas podem já ter saído da coleção. Só registros
+  // antigos sem jogo precisam da busca ampla.
+  const vendidas = sold.list();
+  const extras = Object.fromEntries(shared.GAME_SLUGS.map((g) =>
+    [g, vendidas.filter((x) => !x.game || x.game === g).map((x) => x.cardId)]));
   Promise.all([
-    shared.loadOwnedAcrossGames(Object.fromEntries(shared.GAME_SLUGS.map((g) => [g, ownedByGame[g].knownCardIds().concat(soldIds)]))),
+    shared.loadOwnedAcrossGames(shared.collectionLoadIds(ownedByGame, extras)),
     shared.loadFxRates()
   ])
     .then(([catalog]) => {
+      cargaCompleta = !catalog.parcial;
       cards = catalog.cards;
       cards.forEach((card) => cardGameMap.set(card.id, card.game));
       cardsById = new Map(cards.map((card) => [card.id, card]));
@@ -1379,7 +1386,7 @@
         ownedByGame[g].migrateLegacy((cardId) => shared.defaultVariant(cardsById.get(cardId))));
       pronto = true;
       renderView();
-      shared.publishProfile(cards, owned, prices); // republica o perfil público (vendas atualizadas)
+      publica(); // republica o perfil público (vendas atualizadas)
       preview.openFromUrl(); // ?card=<id>: reabre o popup (ver collection.js)
     })
     .catch((error) => {

@@ -12,10 +12,10 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { loadShared } from "./lib/shared-sandbox.mjs";
+import { loadLojas } from "./lib/shared-sandbox.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const api = loadShared("window.__test = { brMarketplaces, ligaPokemonQuery, LIGA_CLASSIC_NUMBERS };").window.__test;
+const api = loadLojas("Object.assign(window.__test, { brMarketplaces, ligaPokemonQuery });", "window.__test = { LIGA_CLASSIC_NUMBERS };").window.__test;
 const lerJson = (p) => JSON.parse(readFileSync(join(here, "..", p), "utf8"));
 
 function links(card) {

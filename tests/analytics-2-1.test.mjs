@@ -19,7 +19,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import vm from "node:vm";
-import { loadShared, makeLocalStorage } from "./lib/shared-sandbox.mjs";
+import { loadLojas, loadShared, makeLocalStorage } from "./lib/shared-sandbox.mjs";
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), "..");
 // Na checkout Windows (core.autocrlf=true) o texto chega com CRLF; no CI, com
@@ -112,13 +112,13 @@ test("limpeza de eventos: 13 meses no mínimo e só depois do resumo", () => {
 });
 
 test("store_click leva o valor da carta em R$", () => {
-  const api = loadShared("window.__test = { brMarketplaceLinks };").window.__test;
+  const api = loadLojas("window.__test = { brMarketplaceLinks };").window.__test;
   const card = { id: "sv1-25", name: "Pikachu", number: "25", setTotal: 198, game: "pokemon" };
   assert.match(api.brMarketplaceLinks(card, "", 123.6), /data-mkt-v="124"/);
   assert.doesNotMatch(api.brMarketplaceLinks(card, "", 0), /data-mkt-v/);
   const m = /function initStoreClicks\(\) \{([\s\S]*?)\n  \}\n/.exec(shared);
   assert.match(m[1], /props\.v = Number\(box\.dataset\.mktV\)/);
-  assert.match(shared, /brMarketplaceLinks\(activeCard, gradedSearchTag\(activeGraded\), valorEmReais\(/, "o preview não passa o valor pro bloco de lojas");
+  assert.match(shared, /fillLojas\(activeCard, gradedSearchTag\(activeGraded\), valorEmReais\(/, "o preview não passa o valor pro bloco de lojas");
 });
 
 test("experimento: variante sorteada uma vez e mantida; nome inválido cai na 1ª", () => {

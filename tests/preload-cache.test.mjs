@@ -1,0 +1,42 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { mkdtempSync, mkdirSync, readdirSync, readFileSync, writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+test("o build renova só URLs antigas e usa a mesma fonte no CSS, 103, HTML e SW", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "sleevu-preload-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  for (const pasta of ["src", "functions"]) mkdirSync(join(dir, pasta));
+  const grava = (arq, texto) => writeFileSync(join(dir, arq), texto);
+  const le = (arq) => readFileSync(join(dir, arq), "utf8");
+  const fonte = "assets/fonts/outfit-latin.woff2";
+  const logo = "assets/games/game_fab.webp";
+  const js = 'const nome="fichário";';
+  const hash = createHash("sha256").update(js).digest("hex").slice(0, 8);
+  grava("_headers", readFileSync(new URL("../_headers", import.meta.url), "utf8").replace(/\r\n/g, "\n"));
+  grava("index.html", '<head><link href="' + fonte + '"><script src="src/binder-view.js"></script></head><img src="' + logo + '">');
+  grava("styles.css", "@font-face{src:url(" + fonte + ")}");
+  grava("src/app.js", 'const logo="game_fab.webp", carta="assets/cards/abc.webp", outro="assets/games/outro.webp?x=1";');
+  grava("src/binder-view.js", js);
+  grava("src/novo.js", js);
+  grava("functions/exemplo.js", 'export const logo="' + logo + '";');
+  grava("sw.js", 'const SHELL_CACHE="tcg-shell-v1"; const HASHED_ASSETS=true; const lista=["' + fonte + '","src/binder-view.js"];');
+  execFileSync(process.execPath, [fileURLToPath(new URL("../scripts/hash-assets.mjs", import.meta.url))], { cwd: dir });
+
+  const fontes = readdirSync(join(dir, "src"));
+  assert.ok(fontes.includes("novo." + hash + ".js"));
+  const fichario = fontes.find((n) => n.startsWith("binder-view."));
+  assert.notEqual(fichario, "binder-view." + hash + ".js");
+  assert.equal(le("src/" + fichario), js);
+  for (const f of ["sw.js", "index.html"]) assert.ok(le(f).includes("src/" + fichario));
+  const css = readdirSync(dir).find((n) => n.endsWith(".css"));
+  for (const f of [css, "sw.js", "index.html", "_headers"]) assert.ok(le(f).includes(fonte + "?v=2"), f);
+  assert.ok(le("_headers").includes("</" + css + ">; rel=preload"));
+  for (const f of ["index.html", "functions/exemplo.js"]) assert.ok(le(f).includes(logo + "?v=2"));
+  const app = le("src/" + fontes.find((n) => n.startsWith("app.")));
+  assert.equal(app, 'const logo="game_fab.webp?v=2", carta="assets/cards/abc.webp", outro="assets/games/outro.webp?x=1";');
+});

@@ -13,9 +13,8 @@
 // e comprimido (gzip -9 ≈ o que o Cloudflare serve; brotli seria ~15% menor
 // ainda, então o teto é conservador de propósito).
 //
-// Uso:  node scripts/check-size.mjs <dir-com-os-minificados>
-//       (o CI roda o split-css --write e minifica src/*.js + o núcleo do
-//       styles.css em /tmp/ci-min; ver ci.yml)
+// Uso:  node scripts/check-size.mjs --final .   (CI e deploy, após hash-assets)
+//       node scripts/check-size.mjs <dir-com-os-minificados>   (prévia local)
 //
 // Ao estourar: não suba o teto por reflexo. Primeiro pergunte se o código novo
 // precisa mesmo viver no shared.js — o padrão de injeção sob demanda existe
@@ -23,6 +22,7 @@
 import { readFileSync, existsSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { join } from "node:path";
+import { medirShell } from "./lib/peso-shell.mjs";
 
 // Tetos em BYTES do arquivo minificado+gzipado. Medidos em 2026-08-29 com
 // ~6% de folga: shared.js 70.924 e styles.css 39.970.
@@ -202,12 +202,22 @@ import { join } from "node:path";
 // cobria coleção, pastas e listas ainda passava 58 B. A main estava em
 // 86.354 (os filtros da #375 gastaram 115 B no mesmo dia) e fica em 86.633:
 // sobram 151 B. A saída de verdade segue sendo o MARKETS fora do núcleo.
+const final = process.argv[2] === "--final";
+const dir = final ? process.argv[3] || "." : process.argv[2] || "/tmp/ci-min";
+const shell = final ? medirShell(dir) : null;
 const TETOS = [
-  { arquivo: "shared.js", teto: 86784, nota: "núcleo JS de toda página" },
-  { arquivo: "styles.min.css", teto: 40960, nota: "núcleo do CSS, depois do split por área" },
+  { arquivo: shell?.shared || "shared.js", teto: 86784, nota: "núcleo JS de toda página" },
+  { arquivo: shell?.styles || "styles.min.css", teto: 40960, nota: "núcleo do CSS, depois do split por área" },
 ];
 
-const dir = process.argv[2] || "/tmp/ci-min";
+if (shell) {
+  console.log("Shell inicial em bytes gzip (JS + CSS, sem dados, imagens ou módulos sob demanda)");
+  console.log("Página                      Arquivos      CSS       PT       EN       ES");
+  for (const { pagina, css, pt, en, es } of shell.paginas) {
+    console.log(pagina.padEnd(27), [pt.arquivos, css, pt.bytes, en.bytes, es.bytes].map((n) => String(n).padStart(8)).join(" "));
+  }
+}
+
 let falhou = false;
 
 for (const { arquivo, teto, nota } of TETOS) {

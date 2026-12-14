@@ -1,5 +1,5 @@
 // Vitrine — o espaço de anúncio das páginas de catálogo (src/ads.js) e os
-// afiliados dos links de loja (shared.js). docs/PLANO-ADS.md, fase 0.
+// afiliados dos links de loja (lojas.js). docs/PLANO-ADS.md, fase 0.
 //
 // O que se trava aqui:
 //   - a regra de posição: nunca na 1ª tela, só em começo de linha, nunca logo
@@ -19,7 +19,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import vm from "node:vm";
-import { loadShared } from "./lib/shared-sandbox.mjs";
+import { loadLojas } from "./lib/shared-sandbox.mjs";
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ler = (p) => readFileSync(join(raiz, p), "utf8");
@@ -204,8 +204,8 @@ test("escolha: o sorteio respeita o peso", () => {
   assert.equal(V.escolheCriativos(CRIATIVOS, CTX, 1, ["casa"], () => 0.5)[0].id, "apoie");
 });
 
-// ── Afiliados (shared.js) ────────────────────────────────────────────────────
-const api = loadShared("window.__test = { linkDeLoja, brMarketplaceLinks, AFILIADOS };").window.__test;
+// ── Afiliados (lojas.js) ────────────────────────────────────────────────────
+const api = loadLojas("window.__test = { linkDeLoja, brMarketplaceLinks, AFILIADOS };").window.__test;
 const carta = { id: "sv1-25", name: "Pikachu", number: "25", setTotal: 198, game: "pokemon" };
 const hrefs = (html) => {
   const o = {};
@@ -237,7 +237,7 @@ test("afiliado preenchido: deep link do Impact, campid do eBay, rel=sponsored e 
   // Loja BR nunca vira afiliado: continua só com o utm.
   assert.match(api.linkDeLoja("liga", "https://www.ligapokemon.com.br/?view=cards/search&card=x", af), /&utm_source=sleevu&utm_medium=referral$/);
 
-  // No bloco inteiro (mesmo objeto do closure do shared.js): rel e nota.
+  // No bloco inteiro (mesmo objeto do closure do lojas.js): rel e nota.
   Object.assign(api.AFILIADOS, af);
   try {
     const html = api.brMarketplaceLinks(carta);
@@ -265,8 +265,8 @@ test("o site não depende do ads.js (adblock que o bloqueie não quebra nada)", 
   }
 });
 
-test("a CSP global (_headers) segue sem rede de anúncio: a de nonce é só das páginas com vitrine", () => {
-  // A CSP com nonce é por ROTA (functions/_vitrine-csp.js) — nunca um
+test("a CSP global (_headers) segue sem rede de anúncio: só páginas com vitrine liberam anúncios", () => {
+  // A CSP de anúncios é por ROTA (functions/_vitrine-csp.js) — nunca um
   // afrouxamento global do script-src, que valeria no login e na coleção.
   assert.doesNotMatch(ler("_headers"), /googlesyndication|doubleclick|adservice|fundingchoices|strict-dynamic/);
 });
@@ -294,7 +294,7 @@ test("nonce: 16 bytes aleatórios, novo a cada página", () => {
   assert.notEqual(a, b);
 });
 
-test("toda página com vitrine passa pela CSP de nonce na borda, e só elas", () => {
+test("só páginas com vitrine recebem a CSP de anúncios na borda", () => {
   const comVitrine = readdirSync(raiz).filter((f) => f.endsWith(".html") && [...ler(f).matchAll(/<script[^>]*src="([^"]+)"/g)].some((m) => m[1] === "src/ads.js"));
   assert.ok(comVitrine.length >= 9);
   for (const f of comVitrine) {

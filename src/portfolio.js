@@ -308,15 +308,16 @@
     const semJogo = [];
     const querido = (id, jogo) => {
       if (!id || cardsById.has(id)) return;           // já veio na carga inicial
+      if (!jogo || !porJogo[jogo]) jogo = window.TCGGuardada.jogoPorPrefixo(id);
       if (jogo && porJogo[jogo]) porJogo[jogo].push(id);
       else semJogo.push(id);
     };
     listStore.list().forEach((l) => (l.entries || []).forEach((e) => querido(e && e.id, l.game)));
-    lerBinders().forEach((b) => (b.slots || []).forEach((s) => querido(s && s.cardId, null)));
+    lerBinders().forEach((b) => (b.slots || []).forEach((s) => querido(s?.cardId, s?.game)));
     const orfaos = [...new Set(semJogo)].slice(0, TETO_IDS_SEM_JOGO);
     GAMES.forEach((g) => { porJogo[g] = [...new Set(porJogo[g].concat(orfaos))]; });
     if (!Object.values(porJogo).some((ids) => ids.length)) { renderGoals(); return Promise.resolve(); }
-    return shared.loadOwnedAcrossGames(porJogo)
+    return shared.loadOwnedFast(porJogo)
       .then((extra) => { indexaCartas(cards.concat(extra.cards || [])); renderGoals(); })
       .catch(() => { renderGoals(); }); // sem as extras a seção ainda mostra o que dá
   }
@@ -678,16 +679,25 @@
   // começo de cada render (e quando as cartas mudam), então nada envelhece.
   let memoLinhas = new Map();
   let memoSlabs = null;
+  let cartasPorJogo = null;
   let snapshotGravado = false; // ponto do dia: uma vez por carga, ver updateChart
   let cargaParcial = false;    // borda devolveu menos carta do que se pediu
-  function limpaMemo() { memoLinhas = new Map(); memoSlabs = null; }
+  function limpaMemo() { memoLinhas = new Map(); memoSlabs = null; cartasPorJogo = null; }
 
   // Cada linha é um lote carta×variante×condição da coleção, com valor unitário.
   // A conta vive no shared (collectionValueLines): é a MESMA da Coleção e do Hub.
   function collectionLines(gf) {
     const chave = gf || "all";
     if (!memoLinhas.has(chave)) {
-      memoLinhas.set(chave, shared.collectionValueLines(cards, owned, prices, { gameFilter: gf }));
+      let lista = cards;
+      if (GAMES.includes(chave)) {
+        if (!cartasPorJogo) {
+          cartasPorJogo = new Map(GAMES.map((g) => [g, []]));
+          for (const c of cards) cartasPorJogo.get(c.game)?.push(c);
+        }
+        lista = cartasPorJogo.get(chave);
+      }
+      memoLinhas.set(chave, shared.collectionValueLines(lista, owned, prices, { gameFilter: gf }));
     }
     return memoLinhas.get(chave);
   }
