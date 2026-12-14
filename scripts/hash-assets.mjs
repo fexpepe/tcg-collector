@@ -19,6 +19,7 @@
 // itera até o mapa de hashes parar de mudar (ponto fixo).
 //
 // Uso: node scripts/hash-assets.mjs
+import { cotacaoSa } from "../functions/_lib/cambio.js";
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync, unlinkSync, renameSync, readdirSync, statSync, existsSync } from "node:fs";
 import { join, extname, basename, relative, sep, dirname } from "node:path";
@@ -314,7 +315,22 @@ const buildId = sha8([
   ...assets.map((a) => hashes.get(a.path)),
   ...htmlDaRaiz.map((f) => sha8(readFileSync(join(ROOT, f), "utf8")))
 ].join("-"));
-const META_BUILD = `<meta name="sleevu-build" content="${buildId}">`;
+// A reserva viaja com a página, mesmo na primeira visita sem SW. Só os
+// três números validados entram no HTML. Uma cotação nova, sozinha, não
+// deve forçar recarga de abas abertas nem invalidar os arquivos do site.
+function metaCambio() {
+  const arquivo = join(ROOT, "data", "fx.generated.json");
+  if (!existsSync(arquivo)) return "";
+  try {
+    const { t, r } = JSON.parse(readFileSync(arquivo, "utf8"));
+    if (Number.isSafeInteger(t) && t > 0 && t <= Date.now() && cotacaoSa(r)) {
+      return `\n    <meta name="sleevu-fx" content="${t},${Number(r.USD)},${Number(r.EUR)}">`;
+    }
+  } catch { /* o deploy ainda pode usar /api/fx */ }
+  console.warn("hash-assets: reserva de câmbio inválida, omitida do HTML.");
+  return "";
+}
+const META_BUILD = `<meta name="sleevu-build" content="${buildId}">` + metaCambio();
 let carimbados = 0;
 for (const caminho of alvos) {
   if (extname(caminho) !== ".html") continue;

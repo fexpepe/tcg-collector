@@ -255,3 +255,24 @@ test("nenhum src/*.js cita o próprio caminho fora de comentário (o hash-assets
   }
   assert.deepEqual(problemas, [], `cita o próprio caminho fora de comentário: ${problemas.join(", ")}`);
 });
+
+test("a reserva no HTML leva só o carimbo e as taxas válidas, sem invalidar o shell a cada consulta", (t) => {
+  const agora = Date.now();
+  const monta = (cotacao) => {
+    const dir = montaRaiz(cotacao === undefined ? {} : { "data/fx.generated.json": cotacao });
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    const hash = roda("hash-assets.mjs", dir);
+    assert.equal(hash.ok, true, hash.saida);
+    const html = readFileSync(join(dir, "index.html"), "utf8");
+    return { html, build: html.match(/name="sleevu-build" content="([a-f0-9]+)"/)[1] };
+  };
+  const sem = monta();
+  assert.doesNotMatch(sem.html, /name="sleevu-fx"/);
+  const ok = monta(JSON.stringify({ t: agora, r: { USD: 5.4, EUR: 6.1234 }, fonte: "não publicar" }));
+  assert.ok(ok.html.includes(`<meta name="sleevu-fx" content="${agora},5.4,6.1234">`));
+  assert.doesNotMatch(ok.html, /não publicar/);
+  assert.equal(ok.build, sem.build);
+  for (const dado of ["{", JSON.stringify({ t: agora, r: { USD: 5 } }), JSON.stringify({ t: agora, r: { USD: 5, EUR: '6"><script>' } })]) {
+    assert.doesNotMatch(monta(dado).html, /name="sleevu-fx"/);
+  }
+});

@@ -1577,10 +1577,24 @@ Se nenhuma fonte responder com taxas válidas, a rota retorna 204 por um
 minuto. Os cabeçalhos `X-FX-Awesome` e `X-FX-Coinbase` identificam as falhas
 sem incluir credenciais ou o corpo da resposta do provedor.
 
-O cliente também pode usar `data/fx.generated.json` offline. O build gera essa
-reserva com a AwesomeAPI (se houver chave), o Banco Central, o BCE ou uma
-cópia recente de produção. A idade da cotação é preservada no histórico.
-O /admin recebe o erro quando a consulta e a reserva falham.
+O build gera a reserva `/data/fx.generated.json` com a AwesomeAPI (se
+houver chave), o Banco Central, o BCE ou uma cópia recente de produção.
+O HTML do site traz o carimbo e as duas taxas validadas na meta
+`sleevu-fx`. Isso cobre a primeira visita se a conexão cair depois que a
+página chegar. O câmbio ao vivo continua tendo prioridade. Se falhar,
+a página usa a reserva embutida de até 24 horas. Sem ela ou com uma
+página mais antiga, tenta o JSON da raiz, inclusive pelo cache offline.
+A consulta ao vivo tem prazo de 2,5 s e a do arquivo, de 1,2 s. As duas
+incluem a leitura do corpo. A cotação mais nova disponível é preservada
+com o carimbo original. A ficha aberta logo depois da grade reaproveita
+a resposta por cinco segundos mesmo se a reserva já tiver mais de cinco
+minutos.
+
+Se faltarem as duas fontes e a reserva da página, o cliente repete a
+consulta uma vez após 1,5 s, sem bloquear a grade. Se faltava câmbio,
+o Admin recebe o desfecho dessa tentativa como recuperado ou persistente.
+Uma falha de atualização com taxas válidas em cache mantém a conversão.
+Os registros históricos com a origem `awesomeapi` continuam visíveis.
 
 ---
 
