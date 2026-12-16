@@ -798,7 +798,9 @@
     ["usuarios", "Usuários", [["usuarios", "Perfil"], ["colecoes", "Maiores coleções"], ["segmentos", "Segmentos"]]],
     ["mercado", "Mercado", [["lojas", "Lojas"], ["portal", "Portal da loja"], ["anuncios", "Vitrine"]]],
     ["app", "App e plataformas", [["plataformas", "Web × app"], ["versoes", "Versões do app"], ["lojasapp", "Lojas de apps"]]],
-    ["tecnico", "Técnico", [["qualidade", "Qualidade"], ["medicao", "Medição"], ["marcos", "Marcos"]]]
+    // Robôs (2026-12-16, admin_robos/20261216b): quantos, de que tipo, de onde
+    // e o que abrem — saiu de dentro da Qualidade depois do raspador SG/CN.
+    ["tecnico", "Técnico", [["qualidade", "Qualidade"], ["robos", "Robôs"], ["medicao", "Medição"], ["marcos", "Marcos"]]]
   ];
   const TAB_GROUP = {}, TAB_NOME = {};
   GROUPS.forEach(([g, , tabs]) => tabs.forEach(([t, nome]) => { TAB_GROUP[t] = g; TAB_NOME[t] = nome; }));
@@ -817,7 +819,8 @@
     medicao: ["health", "engagement", "descartes", "geo"],
     areas: ["paginas"], paginas: ["paginas"], caminhos: ["paginas"],
     plataformas: ["plataformas"], versoes: ["plataformas"], lojasapp: ["plataformas"],
-    marcos: ["notas"]
+    marcos: ["notas"],
+    robos: ["dash", "robos"]
   };
   const RPC = {
     retention: "admin_retention", stores: "admin_stores", growth: "admin_growth", demand: "admin_demand", anuncios: "admin_vitrine",
@@ -825,7 +828,7 @@
     partners: "admin_partner_links", health: "admin_health", erros: "admin_erros",
     pulso: "admin_pulso", paginas: "admin_paginas", plataformas: "admin_plataformas", descartes: "admin_descartes",
     notas: "admin_notas", anunciosutm: "admin_anuncios", geo: "admin_geo", jogos: "admin_jogos",
-    blog: "admin_blog", pago: "admin_pago"
+    blog: "admin_blog", pago: "admin_pago", robos: "admin_robos"
   };
   // RPCs sem parâmetro: mandar { days } a elas faz o PostgREST procurar uma
   // assinatura que não existe (404) e o painel acharia que a migração falta.
@@ -847,6 +850,9 @@
     parceiros: ["users", "anuncios", "pulso", "geo", "jogos", "pago"], qualidade: ["erros"],
     geral: ["pulso", "notas", "geo", "jogos"], audiencia: ["pulso", "geo"], crescimento: ["notas"], campanhas: ["anunciosutm"],
     medicao: ["descartes", "geo"],
+    // Robôs (20261216b): sem ela, a aba mostra o aviso e o resumo antigo
+    // (Gente × robôs, robôs por dia), que vem do admin_dashboard.
+    robos: ["robos"],
     // Pago × orgânico (20261208a): sem ela, a seção mostra o aviso e a aba
     // Canais pinta o resto como sempre.
     canais: ["pago"]
@@ -1270,17 +1276,71 @@
       `<p class="admin-note">Selecione um grupo para ver os registros. O total acima usa dias de calendário e filtros diferentes.</p>`;
   }
 
-  function tabQualidade(d, er) {
+  // ── Técnico › Robôs (2026-12-16, admin_robos/20261216b) ──────────────────
+  // O motivo de cada página ter virado robô (recalculado na leitura: o guard
+  // não grava o motivo). A ordem é a da pilha do gráfico, de baixo pra cima.
+  const TIPO_ROBO = {
+    declarado: ["Se identificam", "#9aa3ae", "user-agent de buscador, monitor ou ferramenta, ou sem user-agent"],
+    webdriver: ["Automatizados", "#d97706", "navegador com navigator.webdriver ligado (Selenium, Playwright…)"],
+    raspador: ["Disfarçados de gente", "#dc2626", "navegador comum que só a regra própria pega — hoje, o raspador de Singapura/China de dez/2026"]
+  };
+  const NOTA_ROBOS = "Robô = user-agent de crawler/monitor, navegador sem user-agent, navigator.webdriver ligado ou o raspador de dez/2026 (Singapura/China, em chinês, no computador, sem site de origem e sem conta). Aqui só entra robô que executa o JS do site; o que só baixa o HTML (a maioria dos buscadores e das ferramentas de SEO) nunca manda evento — esse o Cloudflare vê, em Analytics › Tráfego e Security › Bots.";
+  function robosAntigo(d) {
     const o = d.overview || {}, daily = d.daily || [];
-    const robos = `
+    return `
       <div class="adm-grid-2">
         ${section("Gente × robôs", partes([
           { label: "Gente", value: o.pageviews, color: "var(--accent)" },
           { label: "Robôs", value: o.pageviews_bot, color: "#9aa3ae" }
-        ], { aria: "Proporção de pageviews de gente e de robôs" }), "Robô = user-agent de crawler/monitor, navegador sem user-agent ou navigator.webdriver ligado. Crawler que não executa JS nunca chega aqui — o Cloudflare (Security › Bots) é que vê esse.")}
+        ], { aria: "Proporção de pageviews de gente e de robôs" }), NOTA_ROBOS)}
         ${section("Páginas mais batidas por robô", hbars(((d.paths && d.paths.bots) || []).map((p) => ({ label: pageName(p.path), value: p.views, color: "#9aa3ae" }))))}
       </div>
       ${section("Robôs por dia", dailyBars(daily, Object.assign(CW(), { keyA: "bots", keyB: "__none", labelA: "Robôs", classA: "adm-bar-b", swatchA: "adm-swatch-b", aria: "Pageviews de robôs por dia" })))}`;
+  }
+  function tabRobos(d, rb) {
+    if (rb === undefined) return `<p class="adm-banner">Tipo, país e navegadores dos robôs precisam da migração <code>supabase/migrations/20261216b_admin_robos.sql</code> (depois da 20261216a) — aplique no SQL Editor. Até lá, o resumo de sempre:</p>${robosAntigo(d)}`;
+    if (!rb) return naoVeio("robos", "A quebra dos robôs") + robosAntigo(d);
+    const T = rb.total || {}, A = rb.anterior || {}, n = rb.days || state.days;
+    const tipos = Object.keys(TIPO_ROBO).map((k) => Object.assign({ tipo: k, pageviews: 0, navegadores: 0 }, (rb.tipos || []).find((x) => x.tipo === k)));
+    const serie = rb.serie || [];
+    const tudo = (Number(T.pageviews) || 0) + (Number(rb.gente) || 0);
+    const disf = tipos.find((x) => x.tipo === "raspador");
+    const paises = (rb.paises || []).map((x) => ({
+      label: x.co === "??" ? "Sem país" : `${x.co} · ${nomePais(x.co)}`, value: x.pageviews, color: "#9aa3ae",
+      sub: `${fmt(x.navegadores)} navegador${x.navegadores === 1 ? "" : "es"}`
+    }));
+    return `
+      <div class="admin-stats adm-kpis">
+        ${kpi("Páginas abertas por robô", fmt(T.pageviews), T.pageviews, A.pageviews, { ruim: true, antes: `antes: ${fmt(A.pageviews)}`, serie: serie.map((x) => x.declarado + x.webdriver + x.raspador), nota: `contra os ${n} dias anteriores` })}
+        ${kpi("Navegadores-robô", fmt(T.navegadores), T.navegadores, A.navegadores, { ruim: true, serie: serie.map((x) => x.navegadores), nota: "cada um conta uma vez no período" })}
+        ${cartao("Parte do que foi aberto", pct(T.pageviews, tudo), `${fmt(rb.gente)} páginas de gente no mesmo período`)}
+        ${cartao("Disfarçados de gente", fmt(disf.pageviews), `${fmt(disf.navegadores)} navegadores · ${pct(disf.pageviews, T.pageviews)} das páginas de robô`)}
+      </div>
+      ${section("Robôs por dia", barrasEmpilhadas(serie, Object.keys(TIPO_ROBO).map((k) => ({ key: k, label: TIPO_ROBO[k][0], color: TIPO_ROBO[k][1] })),
+        Object.assign(CW(), { aria: "Páginas abertas por robô por dia, por tipo" })), "Páginas vistas por dia, empilhadas pelo motivo de cada uma contar como robô. Dia sem barra = nenhum robô que execute JS.")}
+      <div class="adm-grid-2">
+        ${section("Que tipo de robô", partes(tipos.map((x) => ({ label: TIPO_ROBO[x.tipo][0], value: x.pageviews, color: TIPO_ROBO[x.tipo][1] })), { aria: "Páginas de robô por tipo" }),
+          tipos.map((x) => `${TIPO_ROBO[x.tipo][0]}: ${TIPO_ROBO[x.tipo][2]}`).join(". ") + ".")}
+        ${section("De onde vêm", hbars(paises), "País de onde o pedido chegou (o do Cloudflare). Data center conta como o país do servidor, não da pessoa por trás.")}
+      </div>
+      <div class="adm-grid-2">
+        ${section("O que mais abrem", hbars((rb.paginas || []).map((p) => ({ label: pageName(p.path), value: p.views, color: areaCor(areaDe(p.path)) }))), "A cor é a área do site.")}
+        ${section("Jogos mais abertos por robô", hbars((rb.jogos || []).map((g) => ({ label: gameName(g.game), value: g.views, color: gameColor(g.game) }))))}
+      </div>
+      <p class="admin-note">${esc(NOTA_ROBOS)}</p>`;
+  }
+
+  // No Resumo, uma linha e não um 13º cartão (a grade já tem 12 e o 13º
+  // sobrava sozinho numa linha — ver secaoMapa): os números de cima são só de
+  // gente, e esta linha diz quanto ficou de fora e leva pra aba.
+  function linhaRobos(o) {
+    const bot = Number(o.pageviews_bot) || 0, tudo = bot + (Number(o.pageviews) || 0);
+    if (!tudo) return "";
+    return `<p class="admin-note">Robôs no período: <b>${esc(fmt(bot))}</b> páginas abertas (${esc(pct(bot, tudo))} de tudo que foi aberto), fora dos números acima. <button type="button" class="chip adm-mini" data-tab="robos">Ver em Técnico › Robôs</button></p>`;
+  }
+
+  function tabQualidade(d, er) {
+    const robos = `<p class="admin-note">Gente × robôs, robôs por dia e de onde vêm ficam em <button type="button" class="chip adm-mini" data-tab="robos">Técnico › Robôs</button></p>`;
     if (!er) return qualidadeV1(d) + robos;
 
     const tot = er.totais || {}, m = tot.m || {}, dk = tot.d || {};
@@ -2550,6 +2610,7 @@ if (v === "b") { /* versão nova */ }</pre>
           antes: `antes: ${fmtTaxa(porMil(B))}`, nota: "Inclui externos e recuperações. Hoje é parcial."
         })}
       </div></div>
+      ${linhaRobos(o)}
       ${section("Qualidade · últimos " + fmt(n) + " dias", `<div data-diagnostico aria-live="polite">${qualidade ? diagnosticoResumo(qualidade) : "Separando registros por origem e resultado…"}</div>`)}
       ${section("O que mudou", oQueMudou(pu, jg), `Contra os ${cmp}, cortados na mesma hora do dia (às 10h, hoje tem 10h de dado e o último dia de antes também). Só entra o que tem volume pra conclusão; a ordem é pelo tamanho da mudança, não pela porcentagem.`)}
       <section class="admin-section">
@@ -3271,7 +3332,8 @@ if (v === "b") { /* versão nova */ }</pre>
     usuarios: (x) => tabUsuarios(x.users), colecoes: (x) => tabColecoes(x.users), segmentos: (x) => tabSegmentos(x.users),
     campanhas: (x) => tabCampanhas(x.campaigns, x.anunciosutm), tempo: (x) => tabTempo(x.engagement),
     experimentos: (x) => tabExperimentos(x.experiments), portal: (x) => tabPortal(x.partners, x.stores),
-    sets: (x) => tabSets(x.demand), medicao: (x) => tabMedicao(x.health, x.engagement, x.descartes, x.geo)
+    sets: (x) => tabSets(x.demand), medicao: (x) => tabMedicao(x.health, x.engagement, x.descartes, x.geo),
+    robos: (x) => tabRobos(x.dash, x.robos)
   };
 
   // ── Painel legado (enquanto a migração 20260914a não for aplicada) ───────
@@ -3372,7 +3434,8 @@ if (v === "b") { /* versão nova */ }</pre>
     pulso: "20261009a_admin_v3.sql", paginas: "20261009a_admin_v3.sql", plataformas: "20261009a_admin_v3.sql",
     descartes: "20261009a_admin_v3.sql", notas: "20261009a_admin_v3.sql", anunciosutm: "20261009a_admin_v3.sql",
     geo: "20261110a_admin_geo.sql", jogos: "20261111g_admin_jogos.sql", blog: "20261121a_admin_blog.sql",
-    pago: "20261208a_admin_pago.sql"
+    pago: "20261208a_admin_pago.sql",
+    robos: "20261216a_robo_raspador_sg_cn.sql e depois 20261216b_admin_robos.sql"
   };
   function pendente(keys) {
     if (keys.every((k) => k === "jogos")) return pedeJogos("Esta tela");

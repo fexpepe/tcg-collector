@@ -8,6 +8,56 @@ poucos.)
 
 ## Pendentes de aplicar
 
+- `20261216b` — /admin: aba **Técnico › Robôs** (`20261216b_admin_robos.sql`).
+  Aplicar **depois da `20261216a`** (usa a `_raspador_sg_cn` e a
+  `robos_raspador`). Só a função nova `admin_robos(days)`, só leitura: páginas
+  e navegadores-robô no período e no anterior, a parte do que foi aberto, o
+  tipo de cada página (se identificam / automatizados / disfarçados de gente,
+  recalculado na leitura), a série por dia, países, páginas e jogos. Sem
+  tabela nova; execute só pro authenticated, que passa pelo `_is_admin()`.
+  ADITIVA e sem ordem com o JS: sem ela, a aba mostra o aviso e o resumo
+  antigo (Gente × robôs, robôs por dia). Pode aplicar duas vezes.
+
+  Ensaiada no PGlite (2026-12-16) junto da 20261216a: devolve null pra quem
+  não é admin; a série tem todos os dias do período e soma o total; os três
+  tipos saem certos (o que a 20261216a marcou conta como disfarçado); o
+  período anterior e o de 30 dias pegam o que devem.
+
+  **Conferir depois de aplicar:** /admin › Técnico › Robôs (7 dias) mostra o
+  raspador como "Disfarçados de gente" em 13–16/12 e Singapura/China no topo
+  dos países.
+
+- `20261216a` — o **raspador de Singapura/China** de dez/2026 passa a contar
+  como robô (`20261216a_robo_raspador_sg_cn.sql`). De 13/12 em diante, um
+  navegador automático em data centers de SG/CN abriu dezenas de milhares de
+  páginas de carta (borda: ~1,1 mil req/dia em 11–12/12 → 32 mil em 15/12),
+  executando o nosso JS mas não o beacon do Cloudflare Web Analytics, com o
+  user-agent girando entre 8 versões de Chrome/Edge. No /admin apareceu como
+  ~1.000 visitas "Direto / app" por dia em `detail`, 98% de rejeição.
+  Regra nova `_raspador_sg_cn` (os cinco juntos: país da borda CN/SG,
+  navegador em chinês, computador, sem site de origem, sem conta), usada pelo
+  `events_guard` (cópia da 20261110a + essa regra; whitelist e país do
+  pageview intactos) e pela correção pra trás: navegador cujas páginas TODAS
+  batem e que não fez nenhuma ação de produto, desde 01/12, vai pra
+  `robos_raspador` (trancada) e os eventos dele viram `bot=true`; nada é
+  apagado. Refaz `metrics_daily` (até hoje) e `events_daily` (até ontem) dos
+  dias atingidos e devolve o antes × depois. Pode aplicar duas vezes (a 2ª
+  devolve o relatório vazio). Prévia e desfazer no cabeçalho do arquivo.
+
+  Ensaiado no PGlite (2026-12-16) com o guard da 20261110a e o
+  `events_rollup` reais: marca só os navegadores que batem nos cinco sinais
+  (o `page_time` deles junto), deixa de fora quem buscou, quem veio do
+  Google, quem está logado, o celular, Singapura em inglês, o Brasil em
+  chinês e o de antes de 01/12; reaplicar não muda nada; no guard novo, o
+  `props` em lista não quebra o insert e as regras antigas (sem user-agent,
+  Googlebot, webdriver, whitelist) seguem iguais.
+
+  **Conferir depois de aplicar:** a contagem por dia da `robos_raspador`
+  (consulta no fim do arquivo); na hora seguinte, os pageviews novos com
+  `props->>'co' in ('CN','SG')` chegam com `bot = true`; e no /admin ›
+  Audiência (7 dias) Singapura e China voltam pro tamanho de antes (22 e 2
+  visitantes por semana).
+
 - `20261208a` — /admin: o tráfego **pago** separado do orgânico, com a
   quebra por campanha e por anúncio (Aquisição › Canais;
   `20261208a_admin_pago.sql`). Só funções novas: `_pago(props)` (utm_medium

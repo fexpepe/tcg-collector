@@ -28,7 +28,12 @@ function nomesDaMigracao() {
   const define = arquivos.filter((f) => /create or replace function public\.events_guard\(\)/.test(ler(join("supabase", "migrations", f))));
   assert.ok(define.length, "nenhuma migração define o events_guard");
   const sql = ler(join("supabase", "migrations", define[define.length - 1]));
-  const bloco = /new\.name not in \(([\s\S]*?)\)\s*\n?\s*then return null/.exec(sql);
+  // A lista vai até o 1º ")": até 2026-12 a regex pedia um "then return null"
+  // logo depois, que o guard não tem desde a 20260914a (agora é "then perform
+  // _descarta") — ela só passava porque esticava até um "_is_admin()) then
+  // return null" de outra função mais abaixo no mesmo arquivo. A 20261216a
+  // não tem nada depois do guard e o acaso acabou.
+  const bloco = /new\.name not in \(([^)]*)\)/.exec(sql);
   assert.ok(bloco, `não achei a whitelist no SQL da migração ${define[define.length - 1]}`);
   return new Set([...bloco[1].matchAll(/'([a-z_]+)'/g)].map((m) => m[1]));
 }
