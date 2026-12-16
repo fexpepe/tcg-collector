@@ -125,5 +125,9 @@
  "pokemon/mega-starter-set-mega-gengar-ex": ["MBG-001-ja","MBG-012-ja","MBG-022-ja"],
  "pokemon/rapid-strike-master": ["S5R-001-ja","S5R-046-ja","S5R-091-ja"],
  "pokemon/time-gazer": ["S10D-001-ja","S10D-045-ja","S10D-088-ja"],
+ "riftbound/secret-garden": ["rb-710873","rb-710874","rb-710875"],
+ "riftbound/t1-2025-worlds-champion-bundles": ["rb-716010","rb-716021","rb-716036"],
+ "riftbound/worlds-bundle-2025": ["rb-670598","rb-672088","rb-722662"],
+ "riftbound/x-k-da-couture-collection": ["rb-732651","rb-732653","rb-732655"],
  "shadowverse-evolve/gloryfinder-events": ["shv-706428","shv-706439","shv-706449"]
 }
