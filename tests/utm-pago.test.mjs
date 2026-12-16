@@ -179,5 +179,9 @@ test("_pago: utm_medium de mídia paga ou clique do Google Ads; fbclid não", ()
 });
 
 test("a migração entra na lista de pendentes do README", () => {
-  assert.match(ler("supabase/migrations/README.md"), /## Pendentes de aplicar\n\n- `20261208a` — \/admin: o tráfego \*\*pago\*\*/);
+  // Na seção de pendentes, não necessariamente a 1ª: migração mais nova entra
+  // em cima dela (a 20261216a, em 2026-12-16).
+  const readme = ler("supabase/migrations/README.md");
+  const pend = readme.slice(readme.indexOf("## Pendentes de aplicar"), readme.indexOf("### Já aplicadas"));
+  assert.match(pend, /\n- `20261208a` — \/admin: o tráfego \*\*pago\*\*/);
 });

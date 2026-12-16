@@ -1277,7 +1277,7 @@
         ${section("Gente × robôs", partes([
           { label: "Gente", value: o.pageviews, color: "var(--accent)" },
           { label: "Robôs", value: o.pageviews_bot, color: "#9aa3ae" }
-        ], { aria: "Proporção de pageviews de gente e de robôs" }), "Robô = user-agent de crawler/monitor, navegador sem user-agent ou navigator.webdriver ligado. Crawler que não executa JS nunca chega aqui — o Cloudflare (Security › Bots) é que vê esse.")}
+        ], { aria: "Proporção de pageviews de gente e de robôs" }), "Robô = user-agent de crawler/monitor, navegador sem user-agent, navigator.webdriver ligado ou o raspador de dez/2026 (Singapura/China, em chinês, no computador, sem site de origem e sem conta). Crawler que não executa JS nunca chega aqui — o Cloudflare (Security › Bots) é que vê esse.")}
         ${section("Páginas mais batidas por robô", hbars(((d.paths && d.paths.bots) || []).map((p) => ({ label: pageName(p.path), value: p.views, color: "#9aa3ae" }))))}
       </div>
       ${section("Robôs por dia", dailyBars(daily, Object.assign(CW(), { keyA: "bots", keyB: "__none", labelA: "Robôs", classA: "adm-bar-b", swatchA: "adm-swatch-b", aria: "Pageviews de robôs por dia" })))}`;

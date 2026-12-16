@@ -8,6 +8,37 @@ poucos.)
 
 ## Pendentes de aplicar
 
+- `20261216a` — o **raspador de Singapura/China** de dez/2026 passa a contar
+  como robô (`20261216a_robo_raspador_sg_cn.sql`). De 13/12 em diante, um
+  navegador automático em data centers de SG/CN abriu dezenas de milhares de
+  páginas de carta (borda: ~1,1 mil req/dia em 11–12/12 → 32 mil em 15/12),
+  executando o nosso JS mas não o beacon do Cloudflare Web Analytics, com o
+  user-agent girando entre 8 versões de Chrome/Edge. No /admin apareceu como
+  ~1.000 visitas "Direto / app" por dia em `detail`, 98% de rejeição.
+  Regra nova `_raspador_sg_cn` (os cinco juntos: país da borda CN/SG,
+  navegador em chinês, computador, sem site de origem, sem conta), usada pelo
+  `events_guard` (cópia da 20261110a + essa regra; whitelist e país do
+  pageview intactos) e pela correção pra trás: navegador cujas páginas TODAS
+  batem e que não fez nenhuma ação de produto, desde 01/12, vai pra
+  `robos_raspador` (trancada) e os eventos dele viram `bot=true`; nada é
+  apagado. Refaz `metrics_daily` (até hoje) e `events_daily` (até ontem) dos
+  dias atingidos e devolve o antes × depois. Pode aplicar duas vezes (a 2ª
+  devolve o relatório vazio). Prévia e desfazer no cabeçalho do arquivo.
+
+  Ensaiado no PGlite (2026-12-16) com o guard da 20261110a e o
+  `events_rollup` reais: marca só os navegadores que batem nos cinco sinais
+  (o `page_time` deles junto), deixa de fora quem buscou, quem veio do
+  Google, quem está logado, o celular, Singapura em inglês, o Brasil em
+  chinês e o de antes de 01/12; reaplicar não muda nada; no guard novo, o
+  `props` em lista não quebra o insert e as regras antigas (sem user-agent,
+  Googlebot, webdriver, whitelist) seguem iguais.
+
+  **Conferir depois de aplicar:** a contagem por dia da `robos_raspador`
+  (consulta no fim do arquivo); na hora seguinte, os pageviews novos com
+  `props->>'co' in ('CN','SG')` chegam com `bot = true`; e no /admin ›
+  Audiência (7 dias) Singapura e China voltam pro tamanho de antes (22 e 2
+  visitantes por semana).
+
 - `20261208a` — /admin: o tráfego **pago** separado do orgânico, com a
   quebra por campanha e por anúncio (Aquisição › Canais;
   `20261208a_admin_pago.sql`). Só funções novas: `_pago(props)` (utm_medium
