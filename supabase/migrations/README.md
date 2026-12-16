@@ -8,6 +8,25 @@ poucos.)
 
 ## Pendentes de aplicar
 
+- `20261216b` — /admin: aba **Técnico › Robôs** (`20261216b_admin_robos.sql`).
+  Aplicar **depois da `20261216a`** (usa a `_raspador_sg_cn` e a
+  `robos_raspador`). Só a função nova `admin_robos(days)`, só leitura: páginas
+  e navegadores-robô no período e no anterior, a parte do que foi aberto, o
+  tipo de cada página (se identificam / automatizados / disfarçados de gente,
+  recalculado na leitura), a série por dia, países, páginas e jogos. Sem
+  tabela nova; execute só pro authenticated, que passa pelo `_is_admin()`.
+  ADITIVA e sem ordem com o JS: sem ela, a aba mostra o aviso e o resumo
+  antigo (Gente × robôs, robôs por dia). Pode aplicar duas vezes.
+
+  Ensaiada no PGlite (2026-12-16) junto da 20261216a: devolve null pra quem
+  não é admin; a série tem todos os dias do período e soma o total; os três
+  tipos saem certos (o que a 20261216a marcou conta como disfarçado); o
+  período anterior e o de 30 dias pegam o que devem.
+
+  **Conferir depois de aplicar:** /admin › Técnico › Robôs (7 dias) mostra o
+  raspador como "Disfarçados de gente" em 13–16/12 e Singapura/China no topo
+  dos países.
+
 - `20261216a` — o **raspador de Singapura/China** de dez/2026 passa a contar
   como robô (`20261216a_robo_raspador_sg_cn.sql`). De 13/12 em diante, um
   navegador automático em data centers de SG/CN abriu dezenas de milhares de
