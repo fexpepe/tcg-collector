@@ -1277,13 +1277,27 @@
   }
 
   // ── Técnico › Robôs (2026-12-16, admin_robos/20261216b) ──────────────────
-  // O motivo de cada página ter virado robô (recalculado na leitura: o guard
-  // não grava o motivo). A ordem é a da pilha do gráfico, de baixo pra cima.
+  // O motivo de cada página ter virado robô. Desde a 20261217a o guard grava
+  // o motivo (props.bt) e o user-agent manda: em 16/12 os "Automatizados"
+  // eram quase todos a busca do ChatGPT, que diz quem é no user-agent mas
+  // roda com o webdriver ligado, e a regra da leitura testava o webdriver
+  // primeiro. Antes da 20261217a, o motivo segue recalculado na leitura (ver
+  // notaMotivo). A ordem é a da pilha do gráfico, de baixo pra cima.
   const TIPO_ROBO = {
-    declarado: ["Se identificam", "#9aa3ae", "user-agent de buscador, monitor ou ferramenta, ou sem user-agent"],
-    webdriver: ["Automatizados", "#d97706", "navegador com navigator.webdriver ligado (Selenium, Playwright…)"],
+    declarado: ["Se identificam", "#9aa3ae", "user-agent de buscador, monitor ou ferramenta, ou sem user-agent, mesmo rodando automatizado (como a busca do ChatGPT)"],
+    webdriver: ["Automatizados", "#d97706", "navegador comum com navigator.webdriver ligado (Selenium, Playwright…), sem dizer no user-agent que é robô"],
     raspador: ["Disfarçados de gente", "#dc2626", "navegador comum que só a regra própria pega — hoje, o raspador de Singapura/China de dez/2026"]
   };
+  // Página de robô sem motivo gravado (de antes da 20261217a, ou o banco
+  // ainda sem ela): lá o webdriver foi testado antes do user-agent, então
+  // robô que se identifica e roda automatizado aparece em "Automatizados".
+  // Some sozinha quando o período só tiver dias novos.
+  function notaMotivo(rb) {
+    const sem = rb.sem_motivo;
+    if (sem === undefined) return " Até aplicar a migração 20261217a_robo_motivo.sql, robô que se identifica e roda automatizado (como a busca do ChatGPT) aparece em Automatizados.";
+    if (!(Number(sem) > 0)) return "";
+    return ` ${fmt(sem)} página${Number(sem) === 1 ? "" : "s"} do período ${Number(sem) === 1 ? "é" : "são"} de antes de o banco gravar o motivo: nelas, robô que se identifica e roda automatizado (como a busca do ChatGPT) aparece em Automatizados.`;
+  }
   const NOTA_ROBOS = "Robô = user-agent de crawler/monitor, navegador sem user-agent, navigator.webdriver ligado ou o raspador de dez/2026 (Singapura/China, em chinês, no computador, sem site de origem e sem conta). Aqui só entra robô que executa o JS do site; o que só baixa o HTML (a maioria dos buscadores e das ferramentas de SEO) nunca manda evento — esse o Cloudflare vê, em Analytics › Tráfego e Security › Bots.";
   function robosAntigo(d) {
     const o = d.overview || {}, daily = d.daily || [];
@@ -1320,7 +1334,7 @@
         Object.assign(CW(), { aria: "Páginas abertas por robô por dia, por tipo" })), "Páginas vistas por dia, empilhadas pelo motivo de cada uma contar como robô. Dia sem barra = nenhum robô que execute JS.")}
       <div class="adm-grid-2">
         ${section("Que tipo de robô", partes(tipos.map((x) => ({ label: TIPO_ROBO[x.tipo][0], value: x.pageviews, color: TIPO_ROBO[x.tipo][1] })), { aria: "Páginas de robô por tipo" }),
-          tipos.map((x) => `${TIPO_ROBO[x.tipo][0]}: ${TIPO_ROBO[x.tipo][2]}`).join(". ") + ".")}
+          tipos.map((x) => `${TIPO_ROBO[x.tipo][0]}: ${TIPO_ROBO[x.tipo][2]}`).join(". ") + "." + notaMotivo(rb))}
         ${section("De onde vêm", hbars(paises), "País de onde o pedido chegou (o do Cloudflare). Data center conta como o país do servidor, não da pessoa por trás.")}
       </div>
       <div class="adm-grid-2">
