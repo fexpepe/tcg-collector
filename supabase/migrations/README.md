@@ -37,6 +37,15 @@ poucos.)
   /admin › Técnico › Robôs a nota de "Que tipo de robô" diz quantas páginas
   do período ainda vêm de antes.
 
+  **Aplicada em 2026-12-17** pelo Fernando ("Subi o SQL") e conferida no
+  mesmo dia: `rpc/admin_robos` anônimo segue 401 (e um nome inventado, 404);
+  logado como admin, ela devolve o `sem_motivo`. Em ~1 min de observação,
+  todo pageview de robô novo chegou com motivo (o `sem_motivo` do dia parou
+  em 2.459 enquanto o total subia), e os novos foram para `declarado` e
+  `raspador`, nenhum para `webdriver`. A de 30 dias, a frio, passou do
+  tempo-limite uma vez (33 s) e respondeu em 23 s e 9 s nas seguintes; o
+  painel já tenta de novo sozinho no 57014.
+
 - `20261216b` — /admin: aba **Técnico › Robôs** (`20261216b_admin_robos.sql`).
   Aplicar **depois da `20261216a`** (usa a `_raspador_sg_cn` e a
   `robos_raspador`). Só a função nova `admin_robos(days)`, só leitura: páginas
