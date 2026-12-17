@@ -8,6 +8,44 @@ poucos.)
 
 ## Pendentes de aplicar
 
+- `20261217a` — robô: o **guard grava o motivo** de cada evento ter virado
+  robô (`20261217a_robo_motivo.sql`). Em 16/12 os ~34 mil "Automatizados" de
+  30 dias da aba Robôs eram quase todos o OAI-SearchBot (a busca do ChatGPT):
+  diz quem é no user-agent, mas abre as cartas com o webdriver ligado, e a
+  `admin_robos` testava o webdriver antes porque o user-agent nunca foi
+  gravado. O `events_guard` é a cópia da 20261216a com o teste de
+  user-agent e o de webdriver em duas variáveis (as mesmas expressões) e,
+  em todo evento de robô, `props.bt` = `declarado` (o user-agent manda) /
+  `webdriver` / `raspador`; o bt que o cliente mandar sai sempre, e gente
+  nunca leva bt. A `admin_robos` usa o `bt` quando existe, recalcula como
+  antes quando não, e devolve `sem_motivo` (o painel avisa enquanto houver).
+  Não é retroativa: o user-agent antigo não existe. Sem tabela nova e sem
+  update. ADITIVA e sem ordem com o JS. Pode aplicar duas vezes.
+
+  Ensaiada no PGlite (2026-12-17) por cima da 16a + 16b: roda duas vezes;
+  OAI-SearchBot e HeadlessChrome com webdriver saem `declarado`, Chrome comum
+  com webdriver `webdriver`, o raspador `raspador` (com webdriver, `webdriver`;
+  com user-agent de robô, `declarado`); sem user-agent e Googlebot seguem
+  robô `declarado`; props nulo ganha `{bt}`, props em lista segue lista; o
+  `bt` forjado sai da gente e é sobrescrito no robô; país, whitelist e as
+  regras de gente (Singapura em inglês, iPhone, logado) intactos. Na
+  `admin_robos`, o evento antigo segue a regra velha e entra no
+  `sem_motivo`, e a série soma o total.
+
+  **Conferir depois de aplicar:** a consulta do fim do cabeçalho do arquivo
+  (os robôs novos chegam com `bt`; nenhum evento de gente com `bt`), e no
+  /admin › Técnico › Robôs a nota de "Que tipo de robô" diz quantas páginas
+  do período ainda vêm de antes.
+
+  **Aplicada em 2026-12-17** pelo Fernando ("Subi o SQL") e conferida no
+  mesmo dia: `rpc/admin_robos` anônimo segue 401 (e um nome inventado, 404);
+  logado como admin, ela devolve o `sem_motivo`. Em ~1 min de observação,
+  todo pageview de robô novo chegou com motivo (o `sem_motivo` do dia parou
+  em 2.459 enquanto o total subia), e os novos foram para `declarado` e
+  `raspador`, nenhum para `webdriver`. A de 30 dias, a frio, passou do
+  tempo-limite uma vez (33 s) e respondeu em 23 s e 9 s nas seguintes; o
+  painel já tenta de novo sozinho no 57014.
+
 - `20261216b` — /admin: aba **Técnico › Robôs** (`20261216b_admin_robos.sql`).
   Aplicar **depois da `20261216a`** (usa a `_raspador_sg_cn` e a
   `robos_raspador`). Só a função nova `admin_robos(days)`, só leitura: páginas
@@ -26,6 +64,10 @@ poucos.)
   **Conferir depois de aplicar:** /admin › Técnico › Robôs (7 dias) mostra o
   raspador como "Disfarçados de gente" em 13–16/12 e Singapura/China no topo
   dos países.
+
+  **Aplicada em 2026-12-16** pelo Fernando ("subi o SQL") junto da 16a:
+  `rpc/admin_robos` anônimo responde 401 (`42501`), e a aba no ar (JS da PR
+  #501, main d6388486) mostrou os dados de 30 dias logado como admin.
 
 - `20261216a` — o **raspador de Singapura/China** de dez/2026 passa a contar
   como robô (`20261216a_robo_raspador_sg_cn.sql`). De 13/12 em diante, um
@@ -57,6 +99,11 @@ poucos.)
   `props->>'co' in ('CN','SG')` chegam com `bot = true`; e no /admin ›
   Audiência (7 dias) Singapura e China voltam pro tamanho de antes (22 e 2
   visitantes por semana).
+
+  **Aplicada em 2026-12-16** pelo Fernando ("subi o SQL"): `robos_raspador`
+  e `_raspador_sg_cn_candidatos` anônimos respondem 401; no /admin ›
+  Audiência (7 dias), Singapura caiu de 732 para 49 visitantes e a China de
+  488 para 70; na aba Robôs, o raspador aparece em 13–16/12.
 
 - `20261208a` — /admin: o tráfego **pago** separado do orgânico, com a
   quebra por campanha e por anúncio (Aquisição › Canais;
