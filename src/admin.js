@@ -1332,7 +1332,7 @@
     return `
       <div class="admin-stats adm-kpis">
         ${kpi("Páginas abertas por robô", fmt(T.pageviews), T.pageviews, A.pageviews, { ruim: true, antes: `antes: ${fmt(A.pageviews)}`, serie: serie.map((x) => x.declarado + x.webdriver + x.raspador), nota: `contra os ${n} dias anteriores` })}
-        ${kpi("Navegadores-robô", fmt(T.navegadores), T.navegadores, A.navegadores, { ruim: true, serie: serie.map((x) => x.navegadores), nota: "cada um conta uma vez no período" })}
+        ${kpi("Navegadores-robô", fmt(T.navegadores), T.navegadores, A.navegadores, { ruim: true, serie: serie.map((x) => x.navegadores), nota: "cada um conta uma vez por dia" })}
         ${cartao("Parte do que foi aberto", pct(T.pageviews, tudo), `${fmt(rb.gente)} páginas de gente no mesmo período`)}
         ${cartao("Disfarçados de gente", fmt(disf.pageviews), `${fmt(disf.navegadores)} navegadores · ${pct(disf.pageviews, T.pageviews)} das páginas de robô`)}
       </div>
