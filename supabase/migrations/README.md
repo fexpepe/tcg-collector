@@ -36,6 +36,16 @@ poucos.)
   (o guardado × a conta na hora: nenhuma linha), e no /admin › Técnico ›
   Robôs os 30 dias abrindo em poucos segundos com os mesmos números.
 
+  **Aplicada em 2026-12-18** pelo Fernando ("Apliquei o SQL") e conferida no
+  mesmo dia. Sem login, as RPCs e os ajudantes dão 401 e a tabela, 42501. Os
+  dias já fechados batem com o medido antes de aplicar (58.833 páginas nos 30
+  anteriores, 33.660 de `webdriver`), e a série soma o total.
+  `admin_robos(30)`: 10 a 17 s → 0,3 a 1,4 s; `admin_dashboard(30)`: 3,0 s a
+  quente e 12,2 s a frio → 1,3 a 3,0 s; a aba inteira, 32 s → 7 s. O banco
+  estava quente (a migração tinha acabado de ler o `events`): falta ver uma
+  abertura a frio. A `admin_dashboard(90)` ainda leva de 4 a 12 s, e o que
+  resta dela não é robô.
+
 - `20261217a` — robô: o **guard grava o motivo** de cada evento ter virado
   robô (`20261217a_robo_motivo.sql`). Em 16/12 os ~34 mil "Automatizados" de
   30 dias da aba Robôs eram quase todos o OAI-SearchBot (a busca do ChatGPT):
