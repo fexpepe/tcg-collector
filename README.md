@@ -1117,7 +1117,10 @@ A lista de até 200 assinaturas pode cobrir só parte do total. O painel
 mostra quantos registros ficaram fora. Não é preciso migrar o banco.
 
 A origem é estimada pela mensagem e pela fonte. Abrir uma página no
-Instagram não transforma uma falha do site em erro do aplicativo. Uma
+Instagram não transforma uma falha do site em erro do aplicativo. O
+`_AutofillCallbackHandler` do preenchimento automático do Instagram e do
+Facebook no iPhone conta como app externo pela mensagem, porque a pilha
+aponta para a própria página. Uma
 folha de estilo local, um script ou uma fatia do catálogo têm uma nova
 tentativa em caso de erro. O site registra um único desfecho por recurso
 e resultado na página, respeitando os limites de envio. `recuperado`
