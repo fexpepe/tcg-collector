@@ -636,6 +636,12 @@
   function grupoErro(a) {
     if (a.k === "recuperado" || a.k === "persistente") return a.k;
     if (/^iabjs:\/\//i.test(a.quadro || "") || /^iabjs:\/\//i.test(a.fonte || "")) return "app";
+    // O preenchimento automático que o Instagram e o Facebook injetam no
+    // iPhone chama um _AutofillCallbackHandler que o próprio app não definiu.
+    // A pilha aponta para a página (":1:25", "hub:1:25"), não para iabjs://,
+    // e caía em Sem conclusão como "investigar": ~135 em 30 dias, todos no
+    // app do Instagram (lido em 18/12/2026). Nenhum código nosso usa o nome.
+    if ((a.k === "js" || a.k === "promise") && /\b_AutofillCallbackHandler\b/.test(a.msg || "")) return "app";
     if (a.k === "csp" && /^script-src(?:-elem)? https:\/\/connect\.facebook\.net\/?$/i.test(a.msg)) {
       return (a.apps || []).some((x) => x.iab === "instagram" || x.iab === "facebook") || a.quadro === "iabjs" ? "app" : "terceiro";
     }

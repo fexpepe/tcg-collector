@@ -181,6 +181,12 @@ test("Qualidade separa o componente externo da falha do site no mesmo navegador"
   assert.equal(C.grupoErro({ ...csp, apps: [] }), "terceiro");
   assert.equal(C.grupoErro({ k: "js", quadro: "iabjs://navigation_performance_logger_android:1:11722" }), "app");
   assert.equal(C.grupoErro({ k: "js", quadro: "src/detail.js:1:22", apps }), "site");
+  // Autofill do app no iPhone: a pilha aponta para a própria página, e sem
+  // quadro a fonte com o domínio do site o mandaria para "Código do site".
+  const autofill = { k: "js", classe: "investigar", msg: "ReferenceError: Can't find variable: _AutofillCallbackHandler", apps };
+  assert.equal(C.grupoErro({ ...autofill, quadro: "hub:1:25" }), "app");
+  assert.equal(C.grupoErro({ ...autofill, quadro: "", fonte: "https://sleevu.app/:1:25" }), "app");
+  assert.equal(C.grupoErro({ ...autofill, msg: "ReferenceError: Can't find variable: AutofillCallbackHandlerX", quadro: "", fonte: "https://sleevu.app/:1:25" }), "site");
   assert.equal(C.grupoErro({ k: "recurso", quadro: "styles.css" }), "incerto");
   assert.equal(C.grupoErro({ k: "terceiro", classe: "terceiro" }), "terceiro");
 });
