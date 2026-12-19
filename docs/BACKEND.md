@@ -37,6 +37,7 @@ públicas por design — quem protege é a RLS.
 | `card_views_daily` | PK (game, card_id, day); a mesma view de carta, por dia (20260923a) | **nenhuma** (só RPC de admin) |
 | `metrics_daily` | PK `day`; retrato diário dos números do painel — visitantes, contas, valor catalogado… (20260923a/20260928a) | **nenhuma** (só RPC de admin) |
 | `events_daily` | resumo diário do `events` (quantos, pessoas, por jogo/página); o bruto fica 13 meses, o resumo fica pra sempre (20260928a) | **nenhuma** |
+| `robos_dia` | PK `day`; resumo diário dos robôs (páginas, navegadores, quebra por tipo/país/página/jogo em `dados`). Só dia fechado: hoje e o dia que faltar são lidos ao vivo pela `_robos_dias` (20261218a) | **nenhuma** (só RPC de admin) |
 | `consent_daily` | PK `day`; só quantos DESLIGARAM/religaram a medição no dia, sem identificador (20260928a) | **nenhuma** |
 | `campaign_costs` | custo anotado por campanha (utm_source/utm_campaign) no /admin (20260928a) | **nenhuma** (só RPC de admin) |
 | `partner_links` | links privados do portal da loja (`parceiro.html?t=…`), revogáveis (20260928a) | **nenhuma**; a loja lê pela RPC `partner_report` com o token |
