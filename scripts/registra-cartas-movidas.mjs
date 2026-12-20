@@ -7,6 +7,8 @@
 // E, desde 2026-11-10, os SETS que mudaram de endereço (o nome mudou na
 // fonte): data/sets-renomeados-auto.json, o registro automático do
 // scripts/lib/sets-renomeados.mjs. Sai da mesma comparação, no mesmo passo.
+// Desde 2026-12-19 entra também o endereço da tabela à mão
+// (scripts/data/sets-renomeados.json) cujo setId sumiu na fonte.
 //
 //   node scripts/registra-cartas-movidas.mjs                # disco × HEAD
 //   node scripts/registra-cartas-movidas.mjs --antes origin/main   # disco × outra ref
@@ -101,15 +103,22 @@ const jogos = [...new Set([...alvos].map(jogoDe))].filter((g) => JOGOS_URL.some(
 let merges = {};
 try { merges = JSON.parse(readFileSync(ROOT + "data/card-id-merges.json", "utf8")); } catch { /* sem de-para: nenhuma aposentadoria */ }
 const idDeHoje = (id) => resolveMergedId(id, merges);
+// Sem try: a tabela é versionada junto com este script. Se ela quebrar, o passo
+// falha no log em vez de deixar os endereços dela de fora calado.
+const tabela = JSON.parse(readFileSync(ROOT + "scripts/data/sets-renomeados.json", "utf8"));
 
 let novas = {};
 let setsNovos = {};
 for (const game of jogos) {
   const { antes, depois } = catalogos(game, alvos);
   if (!antes.length || !depois.length) continue;
-  const { movidas, erradas, sets } = enderecosARegistrar(game, antes, depois, idDeHoje);
+  const { movidas, erradas, sets } = enderecosARegistrar(game, antes, depois, idDeHoje, tabela);
   const s = Object.keys(sets).length;
-  if (s) console.log(`registra-cartas-movidas: ${game} — ${s} set(s) mudaram de endereço (ex.: /games/${Object.keys(sets)[0]})`);
+  if (s) {
+    // "set/<slug>" é a chave fixada do /set/ antigo, e não um endereço de /games.
+    const exemplo = Object.keys(sets)[0];
+    console.log(`registra-cartas-movidas: ${game} — ${s} endereço(s) de set com destino novo (ex.: ${exemplo.startsWith("set/") ? "/" : "/games/"}${exemplo})`);
+  }
   setsNovos = { ...setsNovos, ...sets };
   const n = Object.keys(movidas).length;
   if (n) {

@@ -29,7 +29,7 @@
 import { agrupaPorSet, paginasDoJogo, enderecosDasCartas } from "./paginas-de-set.mjs";
 import { jogoDaUrl } from "../../functions/_lib/jogos.js";
 import { preparaParecida } from "../../functions/_lib/slug-carta.js";
-import { setsSemPagina, registroDosSets } from "./sets-renomeados.mjs";
+import { setsSemPagina, registroDosSets, registroDaTabela } from "./sets-renomeados.mjs";
 
 const SET_DO = (endereco) => endereco.slice(0, endereco.lastIndexOf("/"));
 const CARTA_DO = (endereco) => endereco.slice(endereco.lastIndexOf("/") + 1);
@@ -62,7 +62,10 @@ const CARTA_DO = (endereco) => endereco.slice(endereco.lastIndexOf("/") + 1);
 //     set inteiro; registrar carta por carta incharia o mapa.
 // `idDeHoje(id)`: o id novo de carta aposentada (data/card-id-merges.json),
 // pro set importado que a fonte publicou com outro id e outro nome.
-export function enderecosARegistrar(game, antes, depois, idDeHoje) {
+// `tabela`: a tabela à mão (scripts/data/sets-renomeados.json), opcional. O
+// endereço dela cujo setId sumiu neste catálogo entra em `sets` também
+// (2026-12-19, registroDaTabela).
+export function enderecosARegistrar(game, antes, depois, idDeHoje, tabela) {
   const paginasHoje = paginasDoJogo(game, agrupaPorSet(depois));
   const paginasAntes = paginasDoJogo(game, agrupaPorSet(antes));
   const antigos = enderecosDasCartas(paginasAntes);
@@ -109,7 +112,10 @@ export function enderecosARegistrar(game, antes, depois, idDeHoje) {
     if (vivos.has(antigo)) continue;
     if (resolve(pagina, CARTA_DO(antigo)) !== id) erradas[antigo] = id;
   }
-  return { movidas, erradas, sets: registroDosSets(semPagina) };
+  // A página que estava no ar vence a tabela no mesmo endereço: era ela que
+  // respondia ali.
+  const sets = { ...registroDaTabela(tabela, paginasAntes, paginasHoje, idDeHoje), ...registroDosSets(semPagina) };
+  return { movidas, erradas, sets };
 }
 
 // Só as que mudaram de set (o nome de antes de 2026-11-04, que o teste usa).
