@@ -19,7 +19,8 @@ import { JOGOS_URL, urlDoSet } from "../functions/_lib/jogos.js";
 import { slugify } from "../functions/_lib/slug-carta.js";
 import { setDoDePara, setAposentado } from "../functions/_lib/borda.js";
 import { enderecosRenomeados } from "../scripts/lib/sets-renomeados.mjs";
-import { baseDoEnderecoDoSet } from "../scripts/lib/paginas-de-set.mjs";
+import { baseDoEnderecoDoSet, agrupaPorSet, paginasDoJogo } from "../scripts/lib/paginas-de-set.mjs";
+import { resolveMergedId } from "../scripts/lib/set-supersede.mjs";
 import { nomeDoSet, NOMES_DO_JOGO as NOMES_TCGCSV } from "../scripts/lib/nome-do-set.mjs";
 
 function catalogo(jogo) {
@@ -40,6 +41,8 @@ function catalogo(jogo) {
   return JSON.parse(s.slice(s.indexOf("["), s.lastIndexOf("]") + 1));
 }
 const tabela = JSON.parse(readFileSync(new URL("../scripts/data/sets-renomeados.json", import.meta.url), "utf8"));
+const automatico = JSON.parse(readFileSync(new URL("../data/sets-renomeados-auto.json", import.meta.url), "utf8"));
+const merges = JSON.parse(readFileSync(new URL("../data/card-id-merges.json", import.meta.url), "utf8"));
 
 // Vintage: nomes do jogo e das linhas, como apareceriam na frente do set.
 // `sets` limita aos setIds das linhas vintage quando o catálogo mistura
@@ -202,8 +205,18 @@ test("dentro de um jogo, dois sets não dividem o nome (é a chave do set e do e
   }
 });
 
+// O setId da tabela pode sumir na fonte, no sync diário e sem PR: o deploy então
+// registra pra onde as cartas foram (data/sets-renomeados-auto.json, 2026-12-19),
+// e o endereço segue valendo. Antes disso o CI ficava vermelho na PR seguinte,
+// que não tinha nada com isso (Riftbound, 16 a 18/12/2026). Falha quando nem a
+// tabela nem o registro resolvem: o set se espalhou sem maioria ou saiu do
+// catálogo, e aí o destino é decisão de gente ("" = vai pra página do jogo).
 test("sets-renomeados.json: todo endereço antigo leva a um set que existe naquele /games", () => {
   const porUrl = new Map(JOGOS_URL.map((j) => [j.url, j]));
+  // A mesma conta do prerender, só pro que a tabela sozinha não resolve.
+  const pelaBorda = (url, cartas) => enderecosRenomeados(paginasDoJogo(porUrl.get(url).game, agrupaPorSet(cartas)),
+    { games: { [url]: tabela.games[url] || {} }, set: tabela.set }, automatico, (id) => resolveMergedId(id, merges));
+  const SEM_DESTINO = "e o registro automático não sabe pra onde as cartas foram: aponte a tabela pro set de hoje, ou \"\" se ele se dividiu";
   const doUrl = (url) => {
     const jogo = porUrl.get(url);
     assert.ok(jogo, `${url}: não é endereço de jogo (functions/_lib/jogos.js)`);
@@ -220,7 +233,10 @@ test("sets-renomeados.json: todo endereço antigo leva a um set que existe naque
       total++;
       assert.match(antigo, /^[a-z0-9]+(-[a-z0-9]+)*$/, `${url}: "${antigo}" não é slug`);
       // "" = set aposentado (dividido em outros): vai pra página do jogo.
-      if (setId !== "") assert.ok(setIds.has(setId), `${url}/${antigo}: o set ${setId} não está em /games/${url}`);
+      if (setId !== "" && !setIds.has(setId)) {
+        const hoje = (pelaBorda(url, cartas).porUrl.get(url) || {})[antigo];
+        assert.ok(hoje, `${url}/${antigo}: o set ${setId} não está em /games/${url}, ${SEM_DESTINO}`);
+      }
       // Se um set de hoje tem esse nome, o endereço é dele e o de-para não vale.
       assert.ok(!slugsDeHoje.has(antigo), `${url}/${antigo}: é o slug de um set de hoje`);
     }
@@ -228,7 +244,9 @@ test("sets-renomeados.json: todo endereço antigo leva a um set que existe naque
   assert.ok(total >= 213, `de-para encolheu: ${total}`);
   for (const [antigo, destino] of Object.entries(tabela.set)) {
     const [url, setId] = destino.split("/");
-    assert.ok(doUrl(url).some((c) => c.setId === setId), `/set/${antigo}: o set ${setId} não está em /games/${url}`);
+    const cartas = doUrl(url);
+    if (cartas.some((c) => c.setId === setId)) continue;
+    assert.ok(pelaBorda(url, cartas).legado[antigo], `/set/${antigo}: o set ${setId} não está em /games/${url}, ${SEM_DESTINO}`);
   }
 });
 
