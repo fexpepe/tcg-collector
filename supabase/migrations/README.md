@@ -8,6 +8,44 @@ poucos.)
 
 ## Pendentes de aplicar
 
+- `20261218a` — /admin: robô sai de um **resumo por dia**, não do `events`
+  inteiro (`20261218a_robos_rapido.sql`). Em 17/12 a aba Robôs de 30 dias
+  levou 32 s pra abrir a frio, e uma chamada passou dos 30 s (57014): a
+  `admin_robos` relia ~204 mil pageviews a cada abertura, e a
+  `admin_dashboard` (o portão do painel, que toda aba espera) relia as ~135
+  mil páginas de robô só pra contar por dia. Tabela nova `robos_dia`
+  (trancada), uma linha por dia fechado, guardada pela `events_rollup` das
+  00:10; hoje e o dia que faltar são lidos ao vivo, pela mesma regra
+  (`_robos_do_dia`). A `admin_robos` soma os dias, com as mesmas chaves; a
+  `admin_dashboard` é a cópia da 20260914a com só as páginas de robô vindo do
+  resumo. Navegadores do período = soma dos de cada dia (em produção, 18/12,
+  os dois caminhos davam o mesmo número em 1, 7 e 30 dias). Depende da
+  `20261217a`. ADITIVA e sem ordem com o JS. Pode aplicar duas vezes. Lê o
+  `events` inteiro uma vez pra encher o passado: espere até um minuto.
+
+  Ensaiada no PGlite (2026-12-18) com 378 mil eventos em 150 dias (259 mil
+  páginas de robô): as duas RPCs respondem o mesmo de antes em 1, 7, 30, 90 e
+  365 dias (só muda a ordem de empate no corte de uma lista). Lido do banco em
+  30 dias: `admin_robos` 301 MB → 1,4 MB (1.203 → 18 ms), `admin_dashboard`
+  185 → 44 MB (702 → 176 ms). Com dia faltando ou com o resumo vazio, mesma
+  resposta; a correção retroativa seguida de `events_rollup` refaz o dia; se a
+  conta de robô falhar, o `events_daily` é gravado do mesmo jeito; não admin
+  recebe null e os ajudantes ficam sem execute.
+
+  **Conferir depois de aplicar:** a consulta do fim do cabeçalho do arquivo
+  (o guardado × a conta na hora: nenhuma linha), e no /admin › Técnico ›
+  Robôs os 30 dias abrindo em poucos segundos com os mesmos números.
+
+  **Aplicada em 2026-12-18** pelo Fernando ("Apliquei o SQL") e conferida no
+  mesmo dia. Sem login, as RPCs e os ajudantes dão 401 e a tabela, 42501. Os
+  dias já fechados batem com o medido antes de aplicar (58.833 páginas nos 30
+  anteriores, 33.660 de `webdriver`), e a série soma o total.
+  `admin_robos(30)`: 10 a 17 s → 0,3 a 1,4 s; `admin_dashboard(30)`: 3,0 s a
+  quente e 12,2 s a frio → 1,3 a 3,0 s; a aba inteira, 32 s → 7 s. O banco
+  estava quente (a migração tinha acabado de ler o `events`): falta ver uma
+  abertura a frio. A `admin_dashboard(90)` ainda leva de 4 a 12 s, e o que
+  resta dela não é robô.
+
 - `20261217a` — robô: o **guard grava o motivo** de cada evento ter virado
   robô (`20261217a_robo_motivo.sql`). Em 16/12 os ~34 mil "Automatizados" de
   30 dias da aba Robôs eram quase todos o OAI-SearchBot (a busca do ChatGPT):
