@@ -63,6 +63,17 @@
 // leva o endereço antigo pra página de hoje onde está a maioria dos ids
 // guardados (até 3, pra uma carta que troque de set depois não levar o
 // endereço do set inteiro com ela).
+//
+// ── A tabela à mão quando o setId some (2026-12-19) ─────────────────────────
+// O registro acima só via o endereço que estava NO AR. O da tabela à mão é mais
+// velho que ele, e aponta um setId: quando a fonte aposenta o setId, não sobra
+// quem o resolva. Em 16/12/2026 o TCGplayer juntou quatro grupos do Riftbound
+// em "Bundles" (RFTB): os quatro endereços de então ganharam o 301 sozinhos, e
+// o riftbound-worlds-bundle-2025, que a tabela levava pro RWB, virou 404 e
+// deixou o CI vermelho em toda PR por dois dias. Agora o mesmo passo registra
+// também o endereço da tabela cujo setId sumiu (registroDaTabela), com a mesma
+// régua da maioria. A chave fixada do /set/ (a parte `set` da tabela) entra
+// como "set/<slug>": nenhum jogo tem o endereço "set".
 import { agrupaPorSet, paginasDoJogo } from "./paginas-de-set.mjs";
 
 // Ids guardados por endereço: o primeiro, o do meio e o último, em ordem.
@@ -73,8 +84,14 @@ function amostraDeIds(ids) {
   return [ordem[0], ordem[ordem.length >> 1], ordem[ordem.length - 1]];
 }
 
-// Página de set que existia e hoje não tem mais aquele endereço, e pra onde as
-// cartas dela foram: Map "<url>/<slug antigo>" -> { destino, ids }.
+// id de carta -> a página de hoje onde ela está.
+function paginaDeCadaId(paginasHoje) {
+  const paginaDoId = new Map();
+  for (const p of paginasHoje || []) for (const id of p.slugsCartas.keys()) if (!paginaDoId.has(id)) paginaDoId.set(id, p);
+  return paginaDoId;
+}
+
+// Pra onde foram as cartas da página de antes `p`: { destino, ids }.
 //   destino: a página de hoje, no MESMO /games/<jogo> (o de-para da borda é
 //     por jogo), com mais da metade das cartas da antiga; null quando o set
 //     saiu do catálogo ou se espalhou sem maioria (redirecionar o set pra onde
@@ -82,29 +99,71 @@ function amostraDeIds(ids) {
 //   ids: as cartas da antiga que estão no destino, com o id de hoje.
 // `idDeHoje(id)` traduz o id aposentado (set importado que a fonte publicou
 // com outro id, data/card-id-merges.json): sem ele a carta parece ter sumido.
+function destinoDaPagina(p, paginaDoId, idDeHoje) {
+  const total = p.slugsCartas.size;
+  const porPagina = new Map();
+  for (const antigo of p.slugsCartas.keys()) {
+    const id = paginaDoId.has(antigo) ? antigo : String((idDeHoje && idDeHoje(antigo)) || "");
+    const pagina = id && paginaDoId.get(id);
+    if (!pagina || pagina.url !== p.url) continue;
+    if (!porPagina.has(pagina)) porPagina.set(pagina, []);
+    porPagina.get(pagina).push(id);
+  }
+  let destino = null, ids = [];
+  for (const [pagina, lista] of porPagina) if (lista.length > ids.length) { destino = pagina; ids = lista; }
+  return ids.length * 2 <= total ? { destino: null, ids: [] } : { destino, ids };
+}
+
+// Página de set que existia e hoje não tem mais aquele endereço, e pra onde as
+// cartas dela foram: Map "<url>/<slug antigo>" -> { destino, ids } (ver
+// destinoDaPagina).
 export function setsSemPagina(paginasAntes, paginasHoje, idDeHoje) {
   const vivos = new Set((paginasHoje || []).map((p) => `${p.url}/${p.slug}`));
-  const paginaDoId = new Map();
-  for (const p of paginasHoje || []) for (const id of p.slugsCartas.keys()) if (!paginaDoId.has(id)) paginaDoId.set(id, p);
+  const paginaDoId = paginaDeCadaId(paginasHoje);
   const semPagina = new Map();
   for (const p of paginasAntes || []) {
     const chave = `${p.url}/${p.slug}`;
     if (vivos.has(chave) || semPagina.has(chave)) continue;
-    const total = p.slugsCartas.size;
-    const porPagina = new Map();
-    for (const antigo of p.slugsCartas.keys()) {
-      const id = paginaDoId.has(antigo) ? antigo : String((idDeHoje && idDeHoje(antigo)) || "");
-      const pagina = id && paginaDoId.get(id);
-      if (!pagina || pagina.url !== p.url) continue;
-      if (!porPagina.has(pagina)) porPagina.set(pagina, []);
-      porPagina.get(pagina).push(id);
-    }
-    let destino = null, ids = [];
-    for (const [pagina, lista] of porPagina) if (lista.length > ids.length) { destino = pagina; ids = lista; }
-    if (ids.length * 2 <= total) { destino = null; ids = []; }
-    semPagina.set(chave, { destino, ids });
+    semPagina.set(chave, destinoDaPagina(p, paginaDoId, idDeHoje));
   }
   return semPagina;
+}
+
+// "<url>/<setId>" -> a página do set, a primeira na ordem do prerender: é a
+// régua com que a tabela à mão acha o endereço de hoje (enderecosRenomeados).
+function paginaDeCadaSetId(paginas) {
+  const mapa = new Map();
+  for (const p of paginas || []) {
+    for (const c of p.cards || []) {
+      const chave = `${p.url}/${c.setId}`;
+      if (c.setId && !mapa.has(chave)) mapa.set(chave, p);
+    }
+  }
+  return mapa;
+}
+
+// Os endereços da tabela à mão que perderam o setId de destino entre dois
+// catálogos de UM jogo, no formato do registro automático. Só o setId que
+// existia antes e sumiu agora: o que segue vivo a tabela resolve, e o "" (set
+// aposentado de propósito) não tem carta pra seguir. Sem maioria não entra, e o
+// teste da tabela (tests/nome-do-set.test.mjs) segue acusando: aí quem decide o
+// destino é gente.
+export function registroDaTabela(tabela, paginasAntes, paginasHoje, idDeHoje) {
+  const antes = paginaDeCadaSetId(paginasAntes);
+  const hoje = paginaDeCadaSetId(paginasHoje);
+  const paginaDoId = paginaDeCadaId(paginasHoje);
+  const novos = {};
+  const anota = (chave, alvo) => {
+    const p = hoje.has(alvo) ? null : antes.get(alvo);
+    if (!p) return;
+    const { destino, ids } = destinoDaPagina(p, paginaDoId, idDeHoje);
+    if (destino) novos[chave] = amostraDeIds(ids);
+  };
+  for (const [url, dePara] of Object.entries((tabela && tabela.games) || {})) {
+    for (const [antigo, setId] of Object.entries(dePara || {})) if (setId !== "") anota(`${url}/${antigo}`, `${url}/${setId}`);
+  }
+  for (const [antigo, alvo] of Object.entries((tabela && tabela.set) || {})) anota(`set/${antigo}`, String(alvo));
+  return novos;
 }
 
 // O que entra no registro automático entre dois catálogos de UM jogo:
@@ -127,7 +186,8 @@ export function textoDoRegistroDeSets(registro) {
 }
 
 // pages: as páginas de set do prerender ({ url, slug, cards }).
-// registro: o automático ({ "<url>/<slug antigo>": [ids] }), opcional.
+// registro: o automático ({ "<url>/<slug antigo>": [ids] }, e "set/<slug>" pra
+//   chave fixada do /set/), opcional.
 // idDeHoje(id): o id novo de carta aposentada (data/card-id-merges.json),
 //   opcional — o id guardado no registro pode ser aposentado depois, quando a
 //   fonte publica o set importado com outro id, e o 301 não pode cair junto.
@@ -146,6 +206,19 @@ export function enderecosRenomeados(pages, tabela, registro, idDeHoje) {
       if (c.id != null && !slugDoId.has(ki)) slugDoId.set(ki, p.slug);
     }
   }
+  // A página onde está a MAIORIA dos ids guardados no registro automático; id
+  // que saiu do catálogo não vota.
+  const paginaDosIds = (url, ids) => {
+    const votos = new Map();
+    for (const id of ids) {
+      const slug = slugDoId.get(`${url}\t${id}`) || slugDoId.get(`${url}\t${(idDeHoje && idDeHoje(id)) || ""}`);
+      if (slug) votos.set(slug, (votos.get(slug) || 0) + 1);
+    }
+    let hoje = null, n = 0;
+    for (const [slug, v] of votos) if (v > n) { hoje = slug; n = v; }
+    return hoje;
+  };
+  const registrado = (chave) => { const ids = (registro || {})[chave]; return Array.isArray(ids) ? ids : null; };
   const porUrl = new Map();
   const legado = {};
   const avisos = [];
@@ -158,28 +231,27 @@ export function enderecosRenomeados(pages, tabela, registro, idDeHoje) {
       // Set aposentado: "" no mapa do jogo, a borda manda pra página do jogo.
       if (setId === "") { r[antigo] = ""; continue; }
       const hoje = slugDoSetId.get(`${url}\t${setId}`);
-      if (!hoje) { avisos.push(`${url}/${antigo}: o set ${setId} não está mais em /games/${url}`); continue; }
+      if (!hoje) {
+        // O setId sumiu na fonte, mas o deploy registrou pra onde as cartas
+        // foram: quem resolve (ou avisa) é o laço do registro, logo abaixo.
+        if (!registrado(`${url}/${antigo}`)) avisos.push(`${url}/${antigo}: o set ${setId} não está mais em /games/${url}`);
+        continue;
+      }
       r[antigo] = hoje;
     }
     if (Object.keys(r).length) porUrl.set(url, r);
   }
   // O registro automático, depois da tabela: endereço que a tabela já resolve
-  // fica com ela (foi escrito por quem sabia o destino). Vale a página onde
-  // está a MAIORIA dos ids guardados; id que saiu do catálogo não vota.
+  // fica com ela (foi escrito por quem sabia o destino).
   for (const [chave, ids] of Object.entries(registro || {})) {
     const corte = chave.indexOf("/");
     const url = chave.slice(0, corte), antigo = chave.slice(corte + 1);
+    if (url === "set") continue; // chave fixada do /set/: no laço da tabela, abaixo
     if (corte < 1 || !antigo || antigo.includes("/") || !Array.isArray(ids)) { avisos.push(`${chave}: entrada torta no registro automático`); continue; }
     if (vivos.has(`${url}\t${antigo}`)) continue;
     const r = porUrl.get(url) || {};
     if (Object.prototype.hasOwnProperty.call(r, antigo)) continue;
-    const votos = new Map();
-    for (const id of ids) {
-      const slug = slugDoId.get(`${url}\t${id}`) || slugDoId.get(`${url}\t${(idDeHoje && idDeHoje(id)) || ""}`);
-      if (slug) votos.set(slug, (votos.get(slug) || 0) + 1);
-    }
-    let hoje = null, n = 0;
-    for (const [slug, v] of votos) if (v > n) { hoje = slug; n = v; }
+    const hoje = paginaDosIds(url, ids);
     if (!hoje) { avisos.push(`${url}/${antigo}: nenhuma carta do registro automático está mais em /games/${url}`); continue; }
     r[antigo] = hoje;
     porUrl.set(url, r);
@@ -187,7 +259,7 @@ export function enderecosRenomeados(pages, tabela, registro, idDeHoje) {
   for (const [antigo, destino] of Object.entries((tabela && tabela.set) || {})) {
     const corte = String(destino).indexOf("/");
     const url = String(destino).slice(0, corte), setId = String(destino).slice(corte + 1);
-    const hoje = slugDoSetId.get(`${url}\t${setId}`);
+    const hoje = slugDoSetId.get(`${url}\t${setId}`) || paginaDosIds(url, registrado(`set/${antigo}`) || []);
     if (!hoje) { avisos.push(`/set/${antigo}: o set ${setId} não está mais em /games/${url}`); continue; }
     legado[antigo] = `${url}/${hoje}`;
   }

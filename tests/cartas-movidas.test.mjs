@@ -9,7 +9,7 @@ import { readFileSync } from "node:fs";
 import { agrupaPorSet, paginasDoJogo, enderecosDasCartas } from "../scripts/lib/paginas-de-set.mjs";
 import { cartasQueMudaramDeSet, enderecosARegistrar, juntaNoRegistro, destinosDasMovidas } from "../scripts/lib/cartas-movidas.mjs";
 import { setsARegistrar, enderecosRenomeados, textoDoRegistroDeSets } from "../scripts/lib/sets-renomeados.mjs";
-import { jogoDaUrl } from "../functions/_lib/jogos.js";
+import { jogoDaUrl, JOGOS_URL } from "../functions/_lib/jogos.js";
 import { cartaParecida } from "../functions/_lib/slug-carta.js";
 
 const ler = (f) => readFileSync(new URL(`../${f}`, import.meta.url), "utf8").replace(/\r\n/g, "\n");
@@ -148,6 +148,57 @@ test("registro de sets no prerender: a tabela à mão e a página viva vencem; e
   assert.equal(avisos.length, 4);
 });
 
+// A tabela à mão aponta um setId, e o endereço dela é mais velho que a página que
+// estava no ar: só o registro da página não o segurava. É o caso do Riftbound em
+// 16/12/2026 (o RWB virou "Bundles" com outros três grupos), aqui com os nomes
+// do ensaio.
+const URL_DC = "naruto-data-carddass";
+const TABELA = { games: { [URL_DC]: { "nome-velhissimo": "nrt-dc-sx", "segue-vivo": "nrt-dc-s01", "dividido": "" } }, set: { "chave-fixada": `${URL_DC}/nrt-dc-sx` } };
+const COM_X = [...BASE, dc("x-1", "Um", "X-1", "Set X", "nrt-dc-sx"), dc("x-2", "Dois", "X-2", "Set X", "nrt-dc-sx"), dc("x-3", "Três", "X-3", "Set X", "nrt-dc-sx")];
+const levaX = (destinos) => COM_X.map((c) => (destinos[c.id] ? { ...c, set: destinos[c.id][0], setId: destinos[c.id][1] } : c));
+
+test("setId da tabela à mão que some na fonte: o endereço dela segue as cartas sem ninguém editar a tabela", () => {
+  const Y = ["Set Y", "nrt-dc-sy"];
+  const depois = levaX({ "x-1": Y, "x-2": Y, "x-3": Y });
+  const { sets } = enderecosARegistrar("naruto", COM_X, depois, null, TABELA);
+  const ids = ["x-1", "x-2", "x-3"];
+  assert.deepEqual(sets, { [`${URL_DC}/nome-velhissimo`]: ids, [`${URL_DC}/set-x`]: ids, "set/chave-fixada": ids });
+  // No prerender: o endereço velho, o que estava no ar e a chave do /set/ levam
+  // à mesma página, sem aviso; o que a tabela resolve sozinha segue com ela.
+  const paginas = paginasDoJogo("naruto", agrupaPorSet(depois));
+  const { porUrl, legado, avisos } = enderecosRenomeados(paginas, TABELA, sets);
+  assert.deepEqual(porUrl.get(URL_DC), { "nome-velhissimo": "set-y", "segue-vivo": "data-carddass-1", "dividido": "", "set-x": "set-y" });
+  assert.deepEqual(legado, { "chave-fixada": `${URL_DC}/set-y` });
+  assert.deepEqual(avisos, []);
+  // Sem o registro é o 404 de 16/12: a tabela sozinha só avisa.
+  const sem = enderecosRenomeados(paginas, TABELA, {});
+  assert.equal("nome-velhissimo" in sem.porUrl.get(URL_DC), false);
+  assert.deepEqual(sem.legado, {});
+  assert.equal(sem.avisos.length, 2);
+});
+
+test("nenhum jogo mora em /games/set: a chave fixada do /set/ não se confunde com endereço de jogo", () => {
+  assert.equal(JOGOS_URL.some((j) => j.url === "set"), false);
+});
+
+test("setId trocado com o nome do set igual: a página segue no ar, e o endereço da tabela vai pra ela", () => {
+  const X2 = ["Set X", "nrt-dc-sx2"];
+  const { sets } = enderecosARegistrar("naruto", COM_X, levaX({ "x-1": X2, "x-2": X2, "x-3": X2 }), null, TABELA);
+  assert.deepEqual(Object.keys(sets).sort(), [`${URL_DC}/nome-velhissimo`, "set/chave-fixada"]);
+});
+
+test("setId da tabela que se espalhou sem maioria, ou saiu do catálogo, não entra no registro", () => {
+  const espalhou = levaX({ "x-1": [DC1, "nrt-dc-s01"], "x-2": [DC2, "nrt-dc-s02"], "x-3": ["Set Y", "nrt-dc-sy"] });
+  for (const depois of [espalhou, BASE]) {
+    const { sets } = enderecosARegistrar("naruto", COM_X, depois, null, TABELA);
+    assert.deepEqual(sets, {}, "o destino aí é decisão de gente, e o teste da tabela segue acusando");
+    assert.equal(enderecosRenomeados(paginasDoJogo("naruto", agrupaPorSet(depois)), TABELA, sets).avisos.length, 2);
+  }
+  // setId vivo, ou que já não existia antes: nada a registrar.
+  assert.deepEqual(enderecosARegistrar("naruto", COM_X, COM_X, null, TABELA).sets, {});
+  assert.deepEqual(enderecosARegistrar("naruto", BASE, BASE, null, TABELA).sets, {});
+});
+
 test("o arquivo do registro de sets: uma entrada por linha, em ordem", () => {
   const texto = textoDoRegistroDeSets({ "b/y": ["2", "1"], "a/x": ["3"] });
   assert.equal(texto, '{\n "a/x": ["3"],\n "b/y": ["2","1"]\n}\n');
@@ -172,7 +223,8 @@ test("o registro de sets versionado traz os quatro sets de outubro e novembro", 
   for (const [chave, ids] of Object.entries(registro)) {
     const partes = chave.split("/");
     assert.equal(partes.length, 2, chave);
-    assert.ok(jogoDaUrl(partes[0]), `jogo desconhecido: ${chave}`);
+    // "set/<slug>": a chave fixada do /set/ antigo (a parte `set` da tabela à mão).
+    assert.ok(partes[0] === "set" || jogoDaUrl(partes[0]), `jogo desconhecido: ${chave}`);
     assert.match(partes[1], /^[a-z0-9]+(-[a-z0-9]+)*$/, chave);
     assert.ok(Array.isArray(ids) && ids.length >= 1 && ids.length <= 3 && ids.every((id) => typeof id === "string" && id), chave);
   }
@@ -304,5 +356,7 @@ test("o deploy registra entre o lint e o commit do snapshot, e não publica o re
   // O registro dos sets sai do mesmo passo e também só serve ao prerender.
   assert.ok(remove[1].split(/\s+/).includes("data/sets-renomeados-auto.json"));
   assert.match(ler("scripts/registra-cartas-movidas.mjs"), /data\/sets-renomeados-auto\.json/);
+  // E passa a tabela à mão, sem a qual o endereço dela não entra no registro.
+  assert.match(ler("scripts/registra-cartas-movidas.mjs"), /enderecosARegistrar\(game, antes, depois, idDeHoje, tabela\)/);
   assert.match(ler("scripts/prerender-catalog.mjs"), /sets-renomeados-auto\.json/);
 });

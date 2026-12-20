@@ -206,7 +206,14 @@ junto. Sem isso, o endereço antigo das cartas movidas dá 404.
   no mapa do jogo (campo `r`) e no `legado-sets.json`, e a borda responde 301
   no set, na variante `-en`, nas cartas e no link de compartilhar com o nome
   antigo. Foi assim com os 213 sets que perderam o prefixo em 2026-11-02 (197
-  vintage e 16 grupos do TCGplayer).
+  vintage e 16 grupos do TCGplayer). O `setId` que a tabela aponta pode sumir
+  na fonte depois: em 16/12/2026 o TCGplayer juntou quatro grupos do Riftbound
+  em "Bundles", e o `RWB` deixou de existir. Desde 2026-12-19 o deploy grava o
+  endereço da tabela no mesmo `data/sets-renomeados-auto.json` (a chave fixada
+  do `/set/` entra como `set/<slug>`) e o 301 segue a maioria das cartas, sem
+  editar a tabela. Sem maioria, ou se as cartas saíram do catálogo, o
+  `tests/nome-do-set.test.mjs` falha: aponte a tabela pro set de hoje, ou
+  ponha `""` se o set se dividiu (o endereço leva à página do jogo).
 - **Ordem das cartas no set** (2026-11-29): abrir o set com Ordenar → "Ordem
   do set". A régua é o `compareCardOrder` (`src/shared.js`): a série
   principal (número que começa com dígito) primeiro, depois as séries de
