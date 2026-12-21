@@ -129,7 +129,7 @@ test("diagnóstico: toque longo liga, fica só na memória, e o scan_done conta 
   assert.ok(sets.length >= 1);
   for (const s of sets) assert.doesNotMatch(s, /diagAtual|relatorio|canvas/);
   assert.match(scanSrc, /diagAtual = null; \/\/ as miniaturas do diagnóstico morrem com o scanner/);
-  const m = /logEvento\("scan_done",\s*\{([\s\S]{0,360}?)\}\)/.exec(scanSrc);
+  const m = /logEvento\("scan_done",\s*\{([\s\S]{0,560}?)\}\)/.exec(scanSrc);
   assert.ok(m && /\bluz: funil\.luz, luzOk: funil\.luzOk/.test(m[1]), "scan_done sem luz/luzOk");
   assert.match(scanSrc, /if \(captura && captura\.ruim\) \{[^\n]*\n\s*funil\.luz \+= 1;\s*if \(achados\.length\) funil\.luzOk \+= 1;/);
 });
