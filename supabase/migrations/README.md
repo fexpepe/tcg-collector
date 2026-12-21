@@ -8,6 +8,21 @@ poucos.)
 
 ## Pendentes de aplicar
 
+- `20261221a` — /admin: **índices** pro painel abrir com o banco frio
+  (`20261221a_painel_indices.sql`). Em 19/12, na 1ª abertura em mais de um
+  dia, a `admin_dashboard` levou 27,4 s (o limite é 30) e, recarregando, 1,9:
+  era tudo leitura de disco. As páginas de gente ficam espalhadas entre as dos
+  robôs (93% do `events`), e a `card_views` era lida inteira pra um top 20.
+  Cria três índices, um deles com as colunas do painel dentro
+  (`events_gente_idx`), e faz o vacuum do `events` passar a cada ~1% de linhas
+  novas. Nenhuma função é recriada. No ensaio (PGlite, 380 mil eventos) as
+  respostas de 5 RPCs em 1, 7, 30 e 90 dias saíram idênticas; leitura com o
+  cache vazio: `admin_dashboard(30)` 45 → 11 MB, `admin_pulso` 55 → 6,
+  `admin_jogos` 53 → 5, `admin_geo` 39 → 3,5, `admin_retention` 72 → 17.
+  Limite novo: evento de gente com `props` acima de ~2,7 KB que não comprima é
+  recusado (o maior do site tem ~1 KB). Aditiva, sem ordem com o JS.
+  **Aplicada em 2026-12-21**; conferida no mesmo dia: gente e robô do painel
+  batem com a `admin_robos` em 7, 30 e 90 dias. Falta medir com o banco frio.
 - `20261218a` — /admin: robô sai de um **resumo por dia**, não do `events`
   inteiro (`20261218a_robos_rapido.sql`). Em 17/12 a aba Robôs de 30 dias
   levou 32 s pra abrir a frio, e uma chamada passou dos 30 s (57014): a
