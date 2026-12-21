@@ -43,6 +43,7 @@ const invariantes = [
   // existe, e fazia o app parecer lento sem ser. Um refactor de CSS que leve
   // este bloco embora devolve o problema sem ninguém perceber (não quebra
   // nada, só deixa de responder).
+  [/\.tile-actions \.tile-btn::after\s*\{[^}]*inset:\s*min\(0px,\s*calc\(\(100% - 44px\) \/ 2\)\)/, "área de toque de 44px nos botões do cartão (.tile-btn::after)"],
   [/@media\s*\(pointer:\s*coarse\)\s*\{[\s\S]{0,900}?:active[^{]*\{[^}]*scale:/, "retorno visual do toque (:active com scale em ponteiro grosso)"],
   [/touch-action:\s*manipulation/, "touch-action: manipulation nos controles (sem ele volta o double-tap-zoom no +1)"]
 ];
