@@ -13,11 +13,12 @@ import vm from "node:vm";
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const FONTE = readFileSync(join(raiz, "src/shared.js"), "utf8");
+const TROCA = readFileSync(join(raiz, "src/troca-de-conta.js"), "utf8");
 export const PENDENCIA = "tcg-sync-pendente-v1";
 export const SESSAO = "tcg-supabase-session-v1";
 export const UID = "u-teste";
 
-export function montaApp({ seed = {}, hash = "", pullOk = true, linhas = [], pushOk = true, tokenStatus = 200, marcas401 = 0, cota = Infinity, store: storeDeFora = null, nuvem: nuvemDeFora = null } = {}) {
+export function montaApp({ seed = {}, hash = "", pullOk = true, linhas = [], pushOk = true, tokenStatus = 200, marcas401 = 0, cota = Infinity, store: storeDeFora = null, nuvem: nuvemDeFora = null, uid = UID } = {}) {
   const noop = () => {};
   const makeEl = (extra = {}) => new Proxy(
     Object.assign({ dataset: {}, style: {}, classList: { add: noop, remove: noop, toggle: noop, contains: () => false }, children: [], childNodes: [], options: [], attributes: [] }, extra),
@@ -46,17 +47,31 @@ export function montaApp({ seed = {}, hash = "", pullOk = true, linhas = [], pus
   // O que a página pendura embaixo do cabeçalho (as faixas de aviso).
   const faixas = [];
   const cabecalho = makeEl({ insertAdjacentElement: (_, el) => { faixas.push(el); el.remove = () => { faixas.splice(faixas.indexOf(el), 1); }; } });
+  // O "juntar as cartas?" (src/troca-de-conta.js) roda de verdade; `responde`
+  // aperta um dos dois botões. rede.semScript = o arquivo não baixou.
+  const perguntas = [];
+  const injeta = (el) => {
+    if (!/troca-de-conta/.test(el.src || "")) return el;
+    if (rede.semScript) { el.onerror(); return el; }
+    vm.runInContext(TROCA, sandbox, { filename: "troca-de-conta.js" });
+    el.onload();
+    return el;
+  };
+  const responde = (junta) => perguntas.shift().ouve.click({ target: { closest: () => ({ dataset: { junta: junta ? "1" : "0" } }) } });
   const store = storeDeFora || { ...seed };
   // Rede que o teste liga e desliga no meio do caminho: `cai` derruba tudo,
   // `aoPedir` roda a cada pedido (é onde o outro aparelho mexe na linha).
   const rede = { cai: false, pushOk, aoPedir: null, recusa: marcas401 };
   // `cota`: quantos caracteres cabem por chave de coleção (simula o iPhone no teto).
-  const ls = {
+  const ls = new Proxy({
     getItem: (k) => (k in store ? store[k] : null),
     setItem: (k, v) => { if (/-collection-v3$/.test(k) && String(v).length > cota) throw new Error("QuotaExceededError"); store[k] = String(v); },
     removeItem: (k) => { delete store[k]; },
     clear: () => { for (const k of Object.keys(store)) delete store[k]; }, get length() { return Object.keys(store).length; }, key: (i) => Object.keys(store)[i] ?? null
-  };
+  }, { // Object.keys(localStorage) lista as chaves guardadas, como no navegador
+    ownKeys: () => Object.keys(store),
+    getOwnPropertyDescriptor: (alvo, k) => (k in store ? { value: store[k], enumerable: true, configurable: true } : Reflect.getOwnPropertyDescriptor(alvo, k))
+  });
   const ouvintes = {};
   const ouve = (tipo, fn) => { (ouvintes[tipo] = ouvintes[tipo] || []).push(fn); };
   const pushes = [];
@@ -72,10 +87,10 @@ export function montaApp({ seed = {}, hash = "", pullOk = true, linhas = [], pus
     const u = String(url);
     if (rede.cai) throw new TypeError("Failed to fetch");
     if (rede.aoPedir) await rede.aoPedir(u, init);
-    if (u.includes("/auth/v1/user")) return resposta(true, { id: UID, email: "a@b.c" });
+    if (u.includes("/auth/v1/user")) return resposta(true, { id: uid, email: "a@b.c" });
     if (u.includes("/auth/v1/token")) {
       tokens.push(u);
-      return tokenStatus === 200 ? resposta(true, { access_token: "t2", refresh_token: "r2", user: { id: UID, email: "a@b.c" } }) : resposta(false, { error: "x" }, tokenStatus);
+      return tokenStatus === 200 ? resposta(true, { access_token: "t2", refresh_token: "r2", user: { id: uid, email: "a@b.c" } }) : resposta(false, { error: "x" }, tokenStatus);
     }
     if (u.includes("/rest/v1/collections") && (init.method || "GET") === "GET") {
       gets.push(u);
@@ -120,9 +135,9 @@ export function montaApp({ seed = {}, hash = "", pullOk = true, linhas = [], pus
   const sandbox = {
     document: {
       querySelector: (sel) => (sel === ".app-header" ? cabecalho : /page-nav/.test(sel) ? nav : /header-actions/.test(sel) ? acoes : null), querySelectorAll: () => [],
-      getElementById: () => null, createElement: () => makeEl(), createTextNode: () => makeEl(), createDocumentFragment: () => makeEl(),
+      getElementById: () => null, createElement: () => { const ouve = {}; return makeEl({ ouve, addEventListener: (tipo, fn) => { ouve[tipo] = fn; } }); }, createTextNode: () => makeEl(), createDocumentFragment: () => makeEl(),
       addEventListener: ouve, removeEventListener: noop, dispatchEvent: noop,
-      documentElement: html, body: makeEl(), head: makeEl(), title: "", cookie: "", referrer: "", visibilityState: "visible", readyState: "loading",
+      documentElement: html, body: makeEl({ appendChild: (el) => { if (el.id === "trocaContaModal") perguntas.push(el); return el; } }), head: makeEl({ appendChild: injeta }), title: "", cookie: "", referrer: "", visibilityState: "visible", readyState: "loading",
       scripts: [], currentScript: null
     },
     localStorage: ls, sessionStorage: { getItem: () => null, setItem: noop, removeItem: noop },
@@ -151,11 +166,11 @@ export function montaApp({ seed = {}, hash = "", pullOk = true, linhas = [], pus
   const espera = async () => { for (let i = 0; i < 60; i++) await new Promise((r) => setImmediate(r)); };
   const dispara = (tipo, evento = {}) => (ouvintes[tipo] || []).forEach((fn) => fn({ type: tipo, ...evento }));
   const pendencia = () => { const p = ls.getItem(PENDENCIA); return p ? JSON.parse(p) : null; };
-  return { rede, faixas, sandbox, t: sandbox.__t, ls, pushes, gets, tokens, nuvem, store, reloads, intervalos, espera, dispara, pendencia };
+  return { rede, faixas, perguntas, responde, sandbox, t: sandbox.__t, ls, pushes, gets, tokens, nuvem, store, reloads, intervalos, espera, dispara, pendencia };
 }
 
-export const comSessao = (extra = {}) => ({
-  [SESSAO]: JSON.stringify({ access_token: "t1", refresh_token: "r1", user: { id: UID, email: "a@b.c" }, ts: Date.now() }),
+export const comSessao = (extra = {}, uid = UID) => ({
+  [SESSAO]: JSON.stringify({ access_token: "t1", refresh_token: "r1", user: { id: uid, email: "a@b.c" }, ts: Date.now() }),
   "tcg-collector-profile-v1": JSON.stringify({ handle: "teste" }),
   ...extra
 });

@@ -6569,7 +6569,7 @@ html[data-login-app="ios"] .login-sep { display: none; }
 #handleOnboardModal .setting-handle { margin: 4px 0 6px; }
 #handleOnboardModal .setting-input { flex: 1; min-width: 0; }
 .onboard-actions { display: flex; gap: 10px; margin-top: 16px; }
-.onboard-actions button { flex: 1; justify-content: center; }
+.onboard-actions button { flex: 1; justify-content: center; min-height: 44px; }
 
 /* Página de Configurações */
 .settings { max-width: 720px; }

@@ -12341,6 +12341,21 @@
   function gravaVisto(uid, g) {
     try { localStorage.setItem(VISTO_KEY, JSON.stringify({ u: uid, g })); } catch (e) { /* sem armazenamento: o boot baixa as linhas */ }
   }
+  // DONO do aparelho: a última conta que sincronizou aqui. Entrando outra, a
+  // pergunta "juntar as cartas?" vem antes de qualquer conversa com a nuvem
+  // (src/troca-de-conta.js, sob demanda). Mesmo dono só passa por lá se houver
+  // cartas dele guardadas de quando outra conta ocupou o aparelho.
+  const donoDoAparelho = () => { try { return JSON.parse(localStorage.getItem(VISTO_KEY)).u; } catch (e) { return null; } };
+  const outraConta = (uid) => { const d = donoDoAparelho(); return !!d && d !== uid; };
+  const trocouDeConta = (uid) => outraConta(uid) || Object.keys(localStorage).some((k) => k.startsWith(`tcg-aparte-${uid}|`));
+  // O que estava aqui não foi conferido com a nuvem desta conta: deve tudo.
+  function assumeAparelho(uid) { gravaPendencia(uid, GAME_SLUGS); gravaVisto(uid, {}); }
+  async function resolveTroca(uid) {
+    const ok = (await injectScript("/src/troca-de-conta.js")) && window.TCGTroca && await window.TCGTroca(uid);
+    // Sem como perguntar, não mistura: sai da conta e a pessoa entra de novo.
+    if (!ok || trocouDeConta(uid)) { setSession(null); window.alert(t("ts.syncError")); return false; }
+    return true;
+  }
   // Jogos com linha na nuvem (o boot conta pelas marcas; o push confirmado soma).
   const naNuvem = new Set();
   function anotaSubida(uid, jogos, quando) {
@@ -12538,6 +12553,7 @@
   // Token do Supabase dura ~1h: renova antes, senão o sync morre calado.
   async function sessaoValida() {
     const s = getSession();
+    if (s && outraConta(s.user.id)) return null; // outra aba está perguntando de quem são as cartas
     return s && Date.now() - (s.ts || 0) > 50 * 60 * 1000 ? (await refreshSession()) || getSession() : s;
   }
   async function rodadaDeSync(keepalive) {
@@ -12851,7 +12867,7 @@
       // Bloqueia qualquer regravação pendente (stores em memória / flush no pagehide).
       dataWiped = true;
       pendingWrites.clear();
-      try { Object.keys(localStorage).filter((k) => /^tcg-/.test(k)).forEach((k) => localStorage.removeItem(k)); } catch (e) { /* ignora */ }
+      try { Object.keys(localStorage).filter((k) => (session ? /^tcg-(?!aparte-)/ : /^tcg-/).test(k)).forEach((k) => localStorage.removeItem(k)); } catch (e) { /* ignora */ }
       try { if (window.indexedDB) indexedDB.deleteDatabase("tcg-collector"); } catch (e) { /* fotos de binder */ }
       try { await caches.delete("tcg-colecao-v1"); } catch (e) { /* cópia das cartas da coleção (src/colecao-guardada.js) */ }
       try { setSession(null); } catch (e) { /* cookie de sessão não pode sobreviver à exclusão da conta */ }
@@ -12942,6 +12958,7 @@
       const fresh = await consumeAuthRedirect();
       if (fresh) {
         renderLoggedIn(fresh);
+        if (trocouDeConta(fresh.user.id) && !(await resolveTroca(fresh.user.id))) { window.location.reload(); return; }
         pageLoading(true); // sync inicial da conta (a página recarrega no fim)
         const remoteAll = await pullAllRemote(fresh.access_token, fresh.user.id);
         if (remoteAll) {
@@ -12985,6 +13002,8 @@
       if (Date.now() - (session.ts || 0) > 50 * 60 * 1000) session = await refreshSession() || session;
       if (!getSession()) { renderLoggedOut(); return; }
       renderLoggedIn(session);
+      // A página do login fechou sem resposta: pergunta aqui.
+      if (trocouDeConta(session.user.id)) { await resolveTroca(session.user.id); window.location.reload(); return; }
       if (session.user.lang !== currentLanguage) gravaIdiomaDoEmail(session);
       const uid = session.user.id;
       let changed = false;
@@ -13387,7 +13406,7 @@
   // aqueles arquivos usavam quando ainda viviam neste closure. Montado aqui,
   // antes do boot, porque SYNC_KEYS e afins são `const` declaradas acima (TDZ
   // se fosse no export).
-  window.TCGShared._nucleo = { SYNC_KEYS, ligaPokemonQuery, paddedCardQuery, brSearchName, cardSearchQuery, currentGame, currentGameSlug, eixoTemporal, fetchCollectionApi, flushWrites, freezeWritesUntilReload, isUnsafeKey, mergeBinders, mergeCollection, mergeCosts, mergeDecks, mergeFolders, mergeGraded, mergeLists, mergeManual, mergePrices, mergeSales, mergeSold, mergeTags, mergeWishTargets, mergeWishlist, normalizeMeta, readObject };
+  window.TCGShared._nucleo = { SYNC_KEYS, GAME_SLUGS, syncKeysFor, localSnapshot, writeSnapshot, mergeData, rehydrateCrossTab, donoDoAparelho, assumeAparelho, ligaPokemonQuery, paddedCardQuery, brSearchName, cardSearchQuery, currentGame, currentGameSlug, eixoTemporal, fetchCollectionApi, flushWrites, freezeWritesUntilReload, isUnsafeKey, mergeBinders, mergeCollection, mergeCosts, mergeDecks, mergeFolders, mergeGraded, mergeLists, mergeManual, mergePrices, mergeSales, mergeSold, mergeTags, mergeWishTargets, mergeWishlist, normalizeMeta, readObject };
 
   // Link de carta com id APOSENTADO (?card=cel30-001, compartilhado ou salvo
   // nos dias em que o set tinha o id velho): reescreve pro id novo ANTES de

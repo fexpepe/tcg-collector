@@ -557,3 +557,103 @@ test("token recusado no meio da página: renova e sobe na rodada seguinte", asyn
   await rodada(app);
   assert.deepEqual(cartasNaNuvem(app), ["base1-1", "base1-4"]);
 });
+
+// ── 1E: outra conta no mesmo aparelho ───────────────────────────────────────
+// A conta A usou o aparelho e saiu com uma carta que não chegou a subir.
+async function aparelhoDaContaA() {
+  const nuvemA = conta(linhaPokemon("base1-1"));
+  const a = await aparelho(nuvemA);
+  adiciona(a, "base1-2");
+  delete a.store["tcg-supabase-session-v1"];
+  return { store: a.store, nuvemA };
+}
+const entra = async (store, nuvem, uid) => {
+  const app = montaApp({ hash: LOGIN, store, nuvem, uid });
+  await app.espera();
+  return app;
+};
+
+test("outra conta entrando: nada desce nem sobe antes da resposta", async () => {
+  const { store } = await aparelhoDaContaA();
+  const b = await entra(store, conta(linhaPokemon("base1-9")), "u-b");
+  assert.equal(b.perguntas.length, 1);
+  assert.match(b.perguntas[0].innerHTML, /troca\.contaTitulo/);
+  assert.equal(b.pushes.length + b.gets.length, 0);
+  // fechou a página sem responder: a próxima pergunta de novo, e uma aba aberta não sobe nada
+  const depois = montaApp({ store, nuvem: b.nuvem, uid: "u-b" });
+  await depois.espera();
+  assert.equal(depois.perguntas.length, 1);
+  assert.equal(depois.pushes.length + depois.gets.length, 0);
+});
+
+test("manter separadas: cada conta fica com o que é seu, e a edição que não subiu volta com a dona", async () => {
+  const { store, nuvemA } = await aparelhoDaContaA();
+  const nuvemB = conta(linhaPokemon("base1-9"));
+  const b = await entra(store, nuvemB, "u-b");
+  b.responde(false);
+  await b.espera();
+  assert.deepEqual(cartasNoAparelho(b), ["base1-9"]);
+  assert.deepEqual(cartasNaNuvem(b), ["base1-9"]);
+  assert.notEqual(JSON.parse(store["tcg-collector-profile-v1"] || "{}").handle, "teste", "o @ da outra conta não fica");
+  delete store["tcg-supabase-session-v1"];
+  await passaTempo();
+  const a = await entra(store, nuvemA, UID);
+  a.responde(false);
+  await a.espera();
+  assert.deepEqual(cartasNoAparelho(a), ["base1-1", "base1-2"]);
+  assert.deepEqual(cartasNaNuvem(a), ["base1-1", "base1-2"], "a carta presa subiu pra conta certa");
+  assert.deepEqual(cartasNaNuvem(b), ["base1-9"]);
+});
+
+test("juntar: as cartas do aparelho entram na conta nova", async () => {
+  const { store, nuvemA } = await aparelhoDaContaA();
+  const b = await entra(store, conta(linhaPokemon("base1-9")), "u-b");
+  b.responde(true);
+  await b.espera();
+  assert.deepEqual(cartasNaNuvem(b), ["base1-1", "base1-2", "base1-9"]);
+  assert.deepEqual(cartasNaNuvem({ nuvem: nuvemA }), ["base1-1"]);
+});
+
+test("respondida só na página seguinte, com a sessão já aberta: vale igual", async () => {
+  const { store } = await aparelhoDaContaA();
+  const nuvemB = conta(linhaPokemon("base1-9"));
+  await entra(store, nuvemB, "u-b");
+  const pagina = montaApp({ store, nuvem: nuvemB, uid: "u-b" });
+  await pagina.espera();
+  pagina.responde(true);
+  await pagina.espera();
+  assert.equal(pagina.reloads.length, 1);
+  const depois = montaApp({ store, nuvem: nuvemB, uid: "u-b" });
+  await depois.espera();
+  assert.equal(depois.perguntas.length, 0, "pergunta uma vez só");
+  assert.deepEqual(cartasNaNuvem(depois), ["base1-1", "base1-2", "base1-9"]);
+});
+
+test("não pergunta: mesma conta de volta, primeira conta do aparelho, aparelho sem cartas", async () => {
+  const { store, nuvemA } = await aparelhoDaContaA();
+  const mesma = await entra(store, nuvemA, UID);
+  assert.equal(mesma.perguntas.length, 0);
+  assert.deepEqual(cartasNaNuvem(mesma), ["base1-1", "base1-2"]);
+
+  const semConta = montaApp({});
+  await semConta.espera();
+  adiciona(semConta, "base1-4");
+  const primeira = await entra(semConta.store, [], "u-b");
+  assert.equal(primeira.perguntas.length, 0);
+  assert.deepEqual(cartasNaNuvem(primeira), ["base1-4"]);
+
+  const vazio = await aparelho(conta({ game: "pokemon", data: { collection: {}, decks: { decks: [], updatedAt: 5 }, sold: { items: {}, order: [], updatedAt: 5 } } }));
+  const outra = await entra(vazio.store, conta(linhaPokemon("base1-9")), "u-b");
+  assert.equal(outra.perguntas.length, 0);
+  assert.deepEqual(cartasNaNuvem(outra), ["base1-9"]);
+});
+
+test("sem conseguir perguntar, não mistura: sai da conta e as cartas ficam", async () => {
+  const { store } = await aparelhoDaContaA();
+  const app = montaApp({ hash: LOGIN, store, nuvem: conta(linhaPokemon("base1-9")), uid: "u-b" });
+  app.rede.semScript = true;
+  await app.espera();
+  assert.equal(app.pushes.length, 0);
+  assert.ok(!store["tcg-supabase-session-v1"]);
+  assert.deepEqual(cartasNoAparelho(app), ["base1-1", "base1-2"]);
+});

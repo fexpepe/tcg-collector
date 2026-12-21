@@ -7,7 +7,7 @@ pela Fase 1.
 | Fase | Situação |
 |---|---|
 | 1A a 1D | Feitas (21/12/2026), testes em `tests/sync-nao-perde.test.mjs` |
-| 1E | Espera a decisão D1 |
+| 1E | Feita (21/12/2026), `src/troca-de-conta.js` |
 | 2 a 5 | Não começadas |
 
 ## 1. O que foi medido
@@ -83,7 +83,7 @@ Cada pacote é uma PR, com teste que falha antes e passa depois.
 - **1B. Não sobrescrever o outro aparelho** (2, 8). Conferir a versão da linha antes de enviar; se mudou, baixar, mesclar e enviar. No boot, reenviar quando o mesclado for diferente do que está na nuvem.
 - **1C. Duas abas e venda segura** (6, 9). Reler e mesclar antes de gravar; só tirar a carta depois que a venda gravou.
 - **1D. Aviso visível** de "alterações ainda não salvas na nuvem", com "tentar agora".
-- **1E. Troca de conta no mesmo aparelho** (7). Depende da decisão D1.
+- **1E. Troca de conta no mesmo aparelho** (7). Decidido: perguntar. "Manter separadas" guarda as cartas no aparelho até a outra conta voltar; "Juntar" mescla. Sem resposta, nada sobe nem desce.
 
 Como ficou:
 
@@ -131,7 +131,7 @@ Pronto quando: as oito buscas acima acham a carta. Acompanhar por 30 dias: leitu
 
 ## 4. Decisões do Fernando
 
-- **D1. Aparelho compartilhado.** Recomendo perguntar quando entrar uma conta diferente da última: "Juntar as cartas deste aparelho à sua conta?" A alternativa é limpar o aparelho ao sair.
+- **D1. Aparelho compartilhado.** **Decidida em 21/12/2026: perguntar.** Pergunta quando entrar uma conta diferente da última: "Juntar as cartas deste aparelho à sua conta?" A alternativa é limpar o aparelho ao sair.
 - **D2. Aviso de anúncios.** Se o AdSense ainda não aprovou o site, recomendo desligar o aviso até aprovar. Não conferi o estado atual da aprovação.
 - **D3. Cloudflare.** Autorizar o Smart Tiered Cache e os redirecionamentos. O token da purga é o Fernando quem cria.
 
