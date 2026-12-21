@@ -150,9 +150,11 @@ test("admin_robos: o tipo usa a MESMA regra do guard, e o painel conhece os trê
   for (const t of tiposSql) assert.match(f, new RegExp(`'${t}',\\s*coalesce\\(s\\.${t},\\s*0\\)`), `série sem a coluna ${t}`);
 });
 
-test("a aba Robôs está no Técnico, busca o dashboard e a admin_robos, e cai no resumo antigo sem a migração", () => {
+test("a aba Robôs está no Técnico, abre pela admin_robos, e cai no resumo antigo sem a migração", () => {
   assert.match(admin, /\["tecnico", "Técnico", \[\["qualidade", "Qualidade"\], \["robos", "Robôs"\]/);
-  assert.match(admin, /\n    robos: \["dash", "robos"\]\n/, "NEEDS da aba");
+  // O dashboard saiu da espera em 21/12 (27 s a frio): é só o plano B.
+  assert.match(admin, /\n    robos: \["robos"\]\n/, "NEEDS da aba");
+  assert.match(admin, /const RESERVA = \{ robos: "dash" \};/, "sem a admin_robos, o resumo antigo ainda tem de onde sair");
   assert.match(admin, /robos: "admin_robos"/, "RPC");
   const opcionais = /const OPCIONAIS = \{([\s\S]*?)\n  \};/.exec(admin)[1];
   assert.match(opcionais, /\n    robos: \["robos"\],?\n/, "a admin_robos é opcional: sem ela a aba não quebra");

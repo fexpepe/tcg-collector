@@ -826,8 +826,12 @@
     areas: ["paginas"], paginas: ["paginas"], caminhos: ["paginas"],
     plataformas: ["plataformas"], versoes: ["plataformas"], lojasapp: ["plataformas"],
     marcos: ["notas"],
-    robos: ["dash", "robos"]
+    robos: ["robos"]
   };
+  // Plano B da aba, buscado só quando a consulta dela não veio (2026-12-21).
+  // A de Robôs pedia o painel geral sempre, só pra este caso: em 19/12, com o
+  // banco frio, esperou 27 s por ele e 0,9 s pela dela.
+  const RESERVA = { robos: "dash" };
   const RPC = {
     retention: "admin_retention", stores: "admin_stores", growth: "admin_growth", demand: "admin_demand", anuncios: "admin_vitrine",
     users: "admin_users", campaigns: "admin_campaigns", engagement: "admin_engagement", experiments: "admin_experiments",
@@ -1306,6 +1310,7 @@
   }
   const NOTA_ROBOS = "Robô = user-agent de crawler/monitor, navegador sem user-agent, navigator.webdriver ligado ou o raspador de dez/2026 (Singapura/China, em chinês, no computador, sem site de origem e sem conta). Aqui só entra robô que executa o JS do site; o que só baixa o HTML (a maioria dos buscadores e das ferramentas de SEO) nunca manda evento — esse o Cloudflare vê, em Analytics › Tráfego e Security › Bots.";
   function robosAntigo(d) {
+    d = d || {};   // o plano B também pode não ter vindo
     const o = d.overview || {}, daily = d.daily || [];
     return `
       <div class="adm-grid-2">
@@ -3644,7 +3649,11 @@ if (v === "b") { /* versão nova */ }</pre>
       // 1ª pintura: a admin_dashboard decide se é admin e se o banco está no
       // 20260914a (senão cai no painel legado). Falha NÃO é "não é admin"
       // (2026-10-31): o barrado diz o motivo de verdade.
-      const d = await need("dash");
+      // Aba que não usa o painel geral abre pela consulta DELA (2026-12-21):
+      // toda admin_* devolve null pra quem não é admin, então a resposta dela
+      // já prova o acesso. Sem resposta, decide a admin_dashboard, como sempre.
+      const suas = NEEDS[state.tab] || ["dash"];
+      const d = (suas.indexOf("dash") < 0 && await need(suas[0])) || await need("dash");
       if (my !== seq) return;
       if (d === undefined) {
         const old = await shared.adminRpc("analytics_summary", 30);
@@ -3693,30 +3702,40 @@ if (v === "b") { /* versão nova */ }</pre>
     const keys = NEEDS[state.tab] || ["dash"];
     // A saúde da medição vem junto em toda aba: alarme (evento que parou de
     // chegar) aparece em cima de qualquer tela, não só em Técnico › Medição.
+    // Ela não segura a aba (2026-12-21): a frio leva quase 5 s, e o alarme
+    // entra em cima quando chega.
+    const pedeSaude = need("health");
     // O kit de parceiros espera também o wordmark (um SVG pequeno, em cache).
-    const [vals, saude] = await Promise.all([Promise.all(keys.map(need)), need("health"), state.tab === "parceiros" ? carregaMarca() : null]);
+    const [vals] = await Promise.all([Promise.all(keys.map(need)), state.tab === "parceiros" ? carregaMarca() : null]);
     if (my !== seq) return;           // trocou de aba/período no meio
+    const reserva = RESERVA[state.tab];
+    const planoB = reserva && !vals[0] ? await need(reserva) : null;
+    if (my !== seq) return;
     body.removeAttribute("aria-busy");
     body.classList.remove("is-recarregando");
     body.dataset.aba = state.tab;
     escondeDica();
     const data = {};
     keys.forEach((k, i) => { data[k] = vals[i]; });
+    if (reserva) data[reserva] = planoB;
     const opcionais = OPCIONAIS[state.tab] || [];
     const faltam = keys.filter((k) => data[k] === undefined && opcionais.indexOf(k) < 0);
     const falhou = keys.filter((k) => data[k] === null && opcionais.indexOf(k) < 0);
     if (faltam.length) body.innerHTML = pendente(faltam);
     else if (falhou.length) body.innerHTML = `<p class="empty-state">Não consegui carregar esta aba — ${esc(falhou.map((k) => `${k}: ${motivo(state.falha[k])}`).join("; "))}. ${deNovo}</p>`;
     else {
-      const alarmes = saude && Array.isArray(saude.alvos) ? saude.alvos.filter((a) => a.alerta) : [];
-      const aviso = alarmes.length && state.tab !== "medicao"
-        ? `<p class="adm-banner"><strong>${alarmes.length === 1 ? "Um evento parou" : `${alarmes.length} eventos pararam`} de chegar</strong> nas últimas 48h — normalmente é medição quebrada, não falta de uso. <button type="button" class="chip adm-mini" data-tab="medicao">Ver em Medição</button></p>`
-        : "";
+      let saude = state.cache[`health:${state.days}`];
+      const aviso = (tab) => {
+        const alarmes = saude && Array.isArray(saude.alvos) ? saude.alvos.filter((a) => a.alerta) : [];
+        return alarmes.length && tab !== "medicao"
+          ? `<p class="adm-banner"><strong>${alarmes.length === 1 ? "Um evento parou" : `${alarmes.length} eventos pararam`} de chegar</strong> nas últimas 48h — normalmente é medição quebrada, não falta de uso. <button type="button" class="chip adm-mini" data-tab="medicao">Ver em Medição</button></p>`
+          : "";
+      };
       const daEquipe = avisoEquipe
         ? `<p class="adm-banner adm-banner-info">Este navegador deixou de contar nas estatísticas — é o seu, e com o tráfego de hoje o dono navegando aparecia nos números. Pra voltar a contar (testar um evento em produção): Técnico › Medição › Este navegador.</p>`
         : "";
       avisoEquipe = false;
-      const pinta = (tab) => daEquipe + aviso + RENDER[tab](data);
+      const pinta = (tab) => daEquipe + aviso(tab) + RENDER[tab](data);
       const tab = state.tab;
       if (tab === "sets") state.metaPendente = true;
       // Aba que quebra ao desenhar (dado num formato que ela não espera) não
@@ -3727,6 +3746,11 @@ if (v === "b") { /* versão nova */ }</pre>
         return;
       }
       ajustaKit();
+      if (!saude) pedeSaude.then((s) => {
+        if (!s || my !== seq) return;
+        saude = s;                    // o próximo desenho da aba já sai com ele
+        body.insertAdjacentHTML("afterbegin", aviso(tab));
+      });
       // A consulta de assinaturas é mais lenta. Deixe o painel navegável
       // e compartilhe a consulta e o cache com a aba Qualidade.
       if (tab === "geral" && data.pulso && !state.cache[`erros:${state.days}`]) {

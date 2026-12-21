@@ -33,7 +33,7 @@ públicas por design — quem protege é a RLS.
 | `card_views` | PK (game, card_id); contador de visitas por carta | pública |
 | `deck_views` | PK `share_id` → `shares`; visitas por deck | pública |
 | `community_prices` | 1 ponto por usuário×carta×variante×condição×tipo×[graduadora+nota]×mês, em BRL | **nenhuma** (RLS sem policy; só RPC agrega) |
-| `events` | analytics first-party: `name`, `path`, `anon`, `game`, `props` + `uid`/`bot` (preenchidos pelo trigger, nunca pelo cliente) | **nenhuma** (só insert) |
+| `events` | analytics first-party: `name`, `path`, `anon`, `game`, `props` + `uid`/`bot` (preenchidos pelo trigger, nunca pelo cliente). O `props` de gente vai inteiro no índice `events_gente_idx` (20261221a): evento novo precisa caber em ~2,7 KB | **nenhuma** (só insert) |
 | `card_views_daily` | PK (game, card_id, day); a mesma view de carta, por dia (20260923a) | **nenhuma** (só RPC de admin) |
 | `metrics_daily` | PK `day`; retrato diário dos números do painel — visitantes, contas, valor catalogado… (20260923a/20260928a) | **nenhuma** (só RPC de admin) |
 | `events_daily` | resumo diário do `events` (quantos, pessoas, por jogo/página); o bruto fica 13 meses, o resumo fica pra sempre (20260928a) | **nenhuma** |
