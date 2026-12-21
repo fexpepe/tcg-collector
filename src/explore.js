@@ -284,7 +284,8 @@
   // Comparador do Ordenar (src/ordenar.js, o mesmo de toda grade). Aqui mora
   // o único "Mais relevantes": a nota de busca do termo digitado.
   function sortComparator() {
-    const q = term();
+    // Busca corrigida pela borda: a relevância é a do termo que valeu.
+    const q = (ultimaBase.q === term() && ultimaBase.ajuste) || term();
     return ordenar.compara(sort, {
       preco: (p) => shared.cardValue(p.card, p.variant, prices, shared.DEFAULT_CONDITION).value || 0,
       relevancia: (p) => shared.searchRelevance(p.card, q),
@@ -415,10 +416,11 @@
   function pintaAviso(base) {
     if (!elements.note) return;
     const cortado = !!(base && base.truncated && base.total > base.list.length);
-    elements.note.hidden = !cortado;
-    elements.note.textContent = cortado
-      ? t("explore.truncated", { shown: numero(base.list.length), total: numero(base.total) })
-      : "";
+    const avisos = [];
+    if (base && base.ajuste) avisos.push(t("explore.ajuste", { q: term(), a: base.ajuste }));
+    if (cortado) avisos.push(t("explore.truncated", { shown: numero(base.list.length), total: numero(base.total) }));
+    elements.note.hidden = !avisos.length;
+    elements.note.textContent = avisos.join(" ");
   }
 
   // "Nenhuma carta" diz ONDE não achou: com o jogo filtrado, "em nenhum jogo"
@@ -543,7 +545,7 @@
     // encontrado".
     let base;
     if (options && options.list) {
-      base = { q, game: gameFilter, list: options.list, total: options.total || options.list.length, truncated: !!options.truncated };
+      base = { q, game: gameFilter, list: options.list, total: options.total || options.list.length, truncated: !!options.truncated, ajuste: options.ajuste };
     } else if (!catalogPronto && ultimaBase.list && ultimaBase.q === q && ultimaBase.game === gameFilter) {
       base = ultimaBase;
     } else {
@@ -657,7 +659,7 @@
     const jogos = vintage ? VINTAGE_GAMES : [filtro === "all" ? "all" : filtro];
     // A cotação vai JUNTO com a busca (não em fila): a borda responde em
     // centenas de ms e, com o câmbio em cache, a espera extra é zero.
-    const [respostas] = await Promise.all([Promise.all(jogos.map((g) => shared.searchApiFull(g, q))), cambioPronto]);
+    const [respostas] = await Promise.all([Promise.all(jogos.map((g) => shared.searchApiFull(g, q, vintage))), cambioPronto]);
     if (seq !== apiSeq || catalogPronto) return; // o catálogo chegou no meio: o render dele já cobre
     // null = borda desligada/soluço (ou Function sem o modo completo): a tela
     // avisa e oferece tentar de novo (semBorda). Um jogo do vintage falhar
@@ -688,7 +690,7 @@
     });
     const total = vintage ? found.length : respostas[0].total;
     const truncated = respostas.some((r) => r.truncated);
-    render({ resetCount: true, list: found, total, truncated });
+    render({ resetCount: true, list: found, total, truncated, ajuste: respostas[0].ajuste });
     // ?card=<id> (link de carta aberto a partir de uma busca): reabre o popup
     // UMA vez, na primeira resposta — o caminho do catálogo faz o mesmo no
     // ensureCatalog, mas com a borda respondendo ele nunca roda, e o link
