@@ -304,7 +304,10 @@
       alert(t("binders.storageFull"));
     }
   }
-  save(); // persiste a migração para o novo formato unificado
+  // Persiste a migração pro formato unificado, só quando ela mudou algo:
+  // gravar em toda abertura punha a conta inteira na fila de envio.
+  if (localStorage.getItem(STORAGE_KEY) !== JSON.stringify(data)) save();
+  shared.acompanhaDisco(STORAGE_KEY, data);
   function list() { return data.binders; }
   function getBinder(id) { return list().find((b) => b.id === id); }
   // Acha o binder dono de um elemento de evento (delegação). Null-safe: devolve
@@ -2610,6 +2613,7 @@
   } else {
     if (shareBtn) shareBtn.hidden = !openId; // só faz sentido com um binder aberto
     render();
+    shared.aoMudarPorFora(render); // outra aba ou outro aparelho mexeu nos fichários
     // Com o câmbio carregado, re-renderiza para preencher os valores em moeda.
     shared.loadFxRates().then(() => render());
   }

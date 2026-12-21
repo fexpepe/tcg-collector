@@ -165,5 +165,8 @@ test("o detector do shared.js só baixa a migração quando há id Miracle Battl
   assert.match(src, /async function moveMiracleBattle\(subir\)/);
   assert.match(src, /injectScript\("\/src\/migra-mbc\.js"\)/);
   // Os três ganchos: login, abertura com sessão e "Forçar sincronização".
-  assert.equal((src.match(/moveMiracleBattle\((mesclado|aSubir)\)/g) || []).length, 3);
+  // Login e "Forçar" passam pelo mesclaESobe desde 2026-12-21.
+  assert.equal((src.match(/moveMiracleBattle\((mesclado|aSubir)\)/g) || []).length, 2);
+  assert.match(src.slice(src.indexOf("async function mesclaESobe")), /^[\s\S]{0,900}moveMiracleBattle\(mesclado\)/);
+  assert.equal((src.match(/await mesclaESobe\(/g) || []).length, 2);
 });

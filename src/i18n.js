@@ -449,7 +449,7 @@ window.TCG_MESSAGES = window.TCG_MESSAGES || {};
       "auth.exportCsv": "Exportar planilha (.csv)",
       "auth.import": "Importar backup",
       "auth.syncOk": "Sincronização em dia ✓",
-      "auth.syncFail": "Falha ao sincronizar ⚠ (veja o console)",
+      "auth.syncFail": "Falha ao sincronizar ⚠",
       "auth.syncIdle": "Ainda não sincronizado",
       "auth.deleteData": "Apagar conta e dados",
       "auth.deleteConfirmAccount": "Isto apaga PERMANENTEMENTE sua conta, a cópia na nuvem e os links que você compartilhou — e os dados deste navegador. Não dá para desfazer. Continuar?",
@@ -1714,6 +1714,8 @@ window.TCG_MESSAGES = window.TCG_MESSAGES || {};
       "ts.forceSync": "Forçar sincronização",
       "ts.syncNeedsLogin": "Entre na sua conta pra sincronizar com a nuvem.",
       "ts.syncError": "Não consegui falar com a nuvem agora. Tente de novo em instantes.",
+      "sync.pending": "Suas últimas alterações ainda não foram salvas na nuvem. Elas estão guardadas neste aparelho.",
+      "sync.retry": "Tentar agora",
       "ts.contact": "Ainda com problema? Fale com a gente:"
     },
     en: {
@@ -2152,7 +2154,7 @@ window.TCG_MESSAGES = window.TCG_MESSAGES || {};
       "auth.exportCsv": "Export spreadsheet (.csv)",
       "auth.import": "Import backup",
       "auth.syncOk": "Sync up to date ✓",
-      "auth.syncFail": "Sync failed ⚠ (see console)",
+      "auth.syncFail": "Sync failed ⚠",
       "auth.syncIdle": "Not synced yet",
       "auth.deleteData": "Delete account & data",
       "auth.deleteConfirmAccount": "This PERMANENTLY deletes your account, the cloud copy and the links you shared — plus this browser's data. It can't be undone. Continue?",
@@ -3405,6 +3407,8 @@ window.TCG_MESSAGES = window.TCG_MESSAGES || {};
       "ts.forceSync": "Force sync",
       "ts.syncNeedsLogin": "Sign in to sync with the cloud.",
       "ts.syncError": "Couldn't reach the cloud right now. Try again in a moment.",
+      "sync.pending": "Your latest changes aren't saved to the cloud yet. They're stored on this device.",
+      "sync.retry": "Try now",
       "ts.contact": "Still stuck? Reach out:"
     },
     es: {
@@ -3843,7 +3847,7 @@ window.TCG_MESSAGES = window.TCG_MESSAGES || {};
       "auth.exportCsv": "Exportar hoja de cálculo (.csv)",
       "auth.import": "Importar copia de seguridad",
       "auth.syncOk": "Sincronización al día ✓",
-      "auth.syncFail": "Error al sincronizar ⚠ (mira la consola)",
+      "auth.syncFail": "Error al sincronizar ⚠",
       "auth.syncIdle": "Aún sin sincronizar",
       "auth.deleteData": "Borrar cuenta y datos",
       "auth.deleteConfirmAccount": "Esto borra PERMANENTEMENTE tu cuenta, la copia en la nube y los enlaces que compartiste — y los datos de este navegador. No se puede deshacer. ¿Continuar?",
@@ -5096,6 +5100,8 @@ window.TCG_MESSAGES = window.TCG_MESSAGES || {};
       "ts.forceSync": "Forzar sincronización",
       "ts.syncNeedsLogin": "Entra en tu cuenta para sincronizar con la nube.",
       "ts.syncError": "No pude hablar con la nube ahora. Inténtalo de nuevo en unos instantes.",
+      "sync.pending": "Tus últimos cambios aún no se guardaron en la nube. Están guardados en este dispositivo.",
+      "sync.retry": "Intentar ahora",
       "ts.contact": "¿Sigues con problemas? Escríbenos:"
     }
   });

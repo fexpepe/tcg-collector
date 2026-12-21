@@ -13,6 +13,7 @@
     pendingWrites.forEach((getString, key) => {
       try { localStorage.setItem(key, getString()); } catch (error) { falhas.push(key); }
     });
+    if (pendingWrites.size) anotaPendencia();
     pendingWrites.clear();
     if (falhas.length) revertFailedWrites(falhas);
   }
@@ -30,10 +31,12 @@
   // continua sendo a comparação com o último JSON enviado, e uma varredura
   // completa periódica cobre qualquer escrita que não passe por aqui.
   const chavesSujas = new Set();
-  function marcaSuja(key) { chavesSujas.add(key); }
+  // Quem chama acabou de gravar no disco: a pendência sai no mesmo ato (a
+  // escrita adiada anota a dela no flushWrites, quando de fato grava).
+  function marcaSuja(key) { chavesSujas.add(key); anotaPendencia(); }
   function scheduleWrite(key, getString) {
     pendingWrites.set(key, getString);
-    marcaSuja(key);
+    chavesSujas.add(key);
     if (!writeScheduled) {
       writeScheduled = true;
       setTimeout(flushWrites, 250);
@@ -65,6 +68,34 @@
     crossTabStores.set(key, rehydrate);
     if (revert) crossTabReverts.set(key, revert);
   }
+  // Bloco inteiro em memória (vendas, custos, listas, decks, fichários…). Quem
+  // grava na hora tem sempre a memória igual ao disco: se ficaram diferentes,
+  // foi outra aba ou a nuvem, e o disco é que vale. Quem grava adiado passa o
+  // `mescla` do sync, pro clique que ainda não desceu não se perder. Troca NO
+  // LUGAR: a página segura referência ao bloco e ao item aberto (o deck, a
+  // pasta). Só no primeiro nível: dentro dele o id é da CARTA, e repete.
+  function acompanhaDisco(key, data, mescla) {
+    registerCrossTabStore(key, () => {
+      let novo = readObject(key);
+      if (!novo) return false;
+      if (mescla && pendingWrites.has(key)) novo = mescla(data, novo);
+      if (JSON.stringify(novo) === JSON.stringify(data)) return false;
+      trocaNoLugar(data, novo);
+      return true;
+    });
+  }
+  function trocaNoLugar(alvo, novo, dentro) {
+    const antes = Object.assign({}, alvo);
+    Object.keys(alvo).forEach((c) => { if (!(c in novo)) delete alvo[c]; });
+    Object.keys(novo).forEach((c) => {
+      const velhos = antes[c];
+      alvo[c] = dentro || !Array.isArray(novo[c]) || !Array.isArray(velhos) ? novo[c] : novo[c].map((it) => {
+        const velho = it && it.id && velhos.find((x) => x && x.id === it.id);
+        if (velho && velho !== it) trocaNoLugar(velho, it, true);
+        return velho || it;
+      });
+    });
+  }
   function revertFailedWrites(keys) {
     let revertido = false;
     keys.forEach((key) => {
@@ -84,6 +115,13 @@
     // Avisa a página pra ela se redesenhar (quem não escuta, ao menos não perde
     // o dado — que é o ponto principal deste bloco).
     if (mudou) document.dispatchEvent(new CustomEvent("sleevu:data-rehydrated", { detail: { key: key || null } }));
+  }
+  // Página que redesenha a lista inteira: não em cima de quem está digitando
+  // (o campo sumiria). O dado já está certo; a tela alcança na próxima ação.
+  function aoMudarPorFora(redesenha) {
+    document.addEventListener("sleevu:data-rehydrated", () => {
+      if (!/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName)) redesenha();
+    });
   }
   window.addEventListener("storage", (event) => {
     if (event.storageArea && event.storageArea !== localStorage) return;
@@ -421,6 +459,15 @@
         return new Set();
       }
     }
+
+    // Outra aba ou a nuvem gravou: a memória velha apagaria tudo no próximo
+    // toque. Com toque ainda por descer, junta os dois.
+    registerCrossTabStore(storageKey, () => {
+      const antes = JSON.stringify([...ids]);
+      const disco = load();
+      ids = pendingWrites.has(storageKey) ? new Set([...disco, ...ids]) : disco;
+      return JSON.stringify([...ids]) !== antes;
+    });
 
     function save() {
       scheduleWrite(storageKey, () => JSON.stringify(Array.from(ids)));
@@ -948,9 +995,23 @@
   // source: "manual", updatedAt: ISO }. Valores em R$. A fonte fica registrada
   // para o futuro preenchimento automático (worker LigaBRA/Liga) — que grava
   // nos mesmos campos e continua editável.
+  // Uma instância por jogo, como a coleção: duas vivas na mesma página, e a
+  // última a gravar apagava o preço anotado pela outra.
+  const priceStoreCache = new Map();
   function createPriceStore(game) {
+    const key = gameKey("prices-v1", game);
+    if (!priceStoreCache.has(key)) priceStoreCache.set(key, buildPriceStore(game));
+    return priceStoreCache.get(key);
+  }
+  function buildPriceStore(game) {
     const storageKey = gameKey("prices-v1", game);
     let prices = readObject(storageKey) || {};
+    // Outra aba (ou a nuvem) gravou: junta condição a condição, como o sync.
+    registerCrossTabStore(storageKey, () => {
+      const antes = JSON.stringify(prices);
+      prices = mergePrices(prices, readObject(storageKey) || {});
+      return JSON.stringify(prices) !== antes;
+    });
 
     function save() {
       scheduleWrite(storageKey, () => JSON.stringify(prices));
@@ -1165,6 +1226,7 @@
 
   function createListStore() {
     const data = readLists();
+    acompanhaDisco(LISTS_KEY, data, mergeLists);
 
     function save() {
       scheduleWrite(LISTS_KEY, () => JSON.stringify(data));
@@ -2459,9 +2521,47 @@
   // Padrão: tira um snapshot do localStorage ANTES de apagar, apaga na hora e dá
   // 6s pra voltar atrás. O undo restaura as chaves e RECARREGA a página (os stores
   // guardam estado em closure; recarregar é o jeito universal de re-hidratar).
+  // restore(true) carimba o que voltou como edição de AGORA (2026-12-21): se a
+  // exclusão já tinha subido, o carimbo velho perdia pra ela no outro aparelho
+  // e o item desfeito sumia de novo.
   function snapshotKeys(keys) {
     const snap = keys.map((k) => [k, localStorage.getItem(k)]);
-    return () => snap.forEach(([k, v]) => { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); });
+    return (recarimba) => {
+      const atual = {};
+      snap.forEach(([k]) => { atual[k] = readObject(k) || {}; });
+      snap.forEach(([k, v]) => { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); });
+      if (recarimba === true) snap.forEach(([k]) => carimbaVolta(k, atual[k]));
+      snap.forEach(([k]) => marcaSuja(k));
+    };
+  }
+  function carimbaVolta(key, atual) {
+    const agora = Date.now();
+    const volta = readObject(key) || {};
+    const grava = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+    if (/-collection-v3$/.test(key)) {
+      const metaKey = key.replace("collection-v3", "collection-meta-v1");
+      const meta = normalizeMeta(readObject(metaKey));
+      new Set(Object.keys(volta).concat(Object.keys(atual))).forEach((id) => {
+        if (JSON.stringify(volta[id]) === JSON.stringify(atual[id])) return;
+        delete meta.mod[id]; delete meta.del[id];
+        meta[volta[id] ? "mod" : "del"][id] = agora;
+      });
+      grava(metaKey, meta);
+      return;
+    }
+    const campo = ["decks", "lists", "binders"].find((c) => Array.isArray(volta[c]));
+    if (campo) {
+      const era = {};
+      (atual[campo] || []).forEach((it) => { era[it.id] = it.updatedAt; });
+      volta[campo].forEach((it) => { if (it.updatedAt !== era[it.id]) it.updatedAt = agora; delete era[it.id]; });
+      Object.keys(era).forEach((id) => { (volta.deleted = volta.deleted || {})[id] = agora; });
+    } else if ("updatedAt" in volta) {
+      volta.updatedAt = agora;
+      // Venda desfeita: carimbo próprio, pra vencer a exclusão que já subiu.
+      if (key === SOLD_KEY) Object.keys(volta.items).forEach((sid) => { if (!(atual.items || {})[sid]) volta.items[sid].r = agora; });
+    }
+    else return;
+    grava(key, volta);
   }
   let undoToastEl = null, undoToastTimer = 0;
   function toastUndo(message, restore) {
@@ -2475,7 +2575,7 @@
       undoToastEl = el;
       el.querySelector("button").addEventListener("click", () => {
         clearTimeout(undoToastTimer); el.remove(); undoToastEl = null;
-        try { restore(); } catch (e) { /* snapshot inválido: nada a fazer */ }
+        try { restore(true); } catch (e) { /* snapshot inválido: nada a fazer */ }
         window.location.reload();
       });
       undoToastTimer = setTimeout(() => { el.remove(); if (undoToastEl === el) undoToastEl = null; }, 6000);
@@ -2817,10 +2917,11 @@
     let data = { items: {}, order: [], updatedAt: 0 };
     try { const raw = JSON.parse(localStorage.getItem(SOLD_KEY) || "null"); if (raw && raw.items) data = raw; } catch (e) { /* começa vazio */ }
     if (!Array.isArray(data.order)) data.order = [];
+    acompanhaDisco(SOLD_KEY, data);
     // Quota estourada aqui é grave: quem chama (sales.js) REMOVE a cópia da
-    // coleção depois de add() retornar, então engolir o erro apagava a carta
-    // sem deixar o registro da venda no lugar dela.
-    const save = () => { data.updatedAt = Date.now(); try { localStorage.setItem(SOLD_KEY, JSON.stringify(data)); marcaSuja(SOLD_KEY); } catch (e) { notifyStorageFull(); } };
+    // coleção depois do add(). Por isso o save diz se gravou, e o add() devolve
+    // null quando não: sem o registro da venda, a carta fica onde está.
+    const save = () => { data.updatedAt = Date.now(); try { localStorage.setItem(SOLD_KEY, JSON.stringify(data)); } catch (e) { notifyStorageFull(); return false; } marcaSuja(SOLD_KEY); return true; };
     const uid = () => "v_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
     return {
       any: () => data.order.some((k) => data.items[k]),
@@ -2860,7 +2961,7 @@
         if (paidBrl != null) data.items[sid].paidBrl = Math.round(paidBrl * 100) / 100;
         if (feeBrl != null) data.items[sid].feeBrl = Math.round(feeBrl * 100) / 100;
         data.order.unshift(sid);
-        save();
+        if (!save()) { delete data.items[sid]; data.order.shift(); return null; }
         // Preço da Comunidade, série VENDAS: é o sinal mais valioso do agregado
         // (preço que alguém realmente pagou, não pedida). Convertido pra BRL —
         // sem câmbio carregado a gente DESISTE em vez de mandar número errado.
@@ -2876,7 +2977,9 @@
         }
         return sid;
       },
-      remove(sid) { if (data.items[sid]) { delete data.items[sid]; data.order = data.order.filter((x) => x !== sid); save(); } }
+      // Deixa a lembrança da exclusão: sem ela, a união do mergeSold traria a
+      // venda de volta do outro aparelho.
+      remove(sid) { if (data.items[sid]) { delete data.items[sid]; (data.deleted = data.deleted || {})[sid] = Date.now(); data.order = data.order.filter((x) => x !== sid); save(); } }
     };
   }
   function readSoldList() { return createSoldStore().list(); }
@@ -2921,18 +3024,21 @@
   function buildCostsStore() {
     let data = { costs: {}, updatedAt: 0 };
     try { const raw = JSON.parse(localStorage.getItem(COSTS_KEY) || "null"); if (raw && raw.costs) data = raw; } catch (e) { /* começa vazio */ }
+    acompanhaDisco(COSTS_KEY, data);
     const save = () => { data.updatedAt = Date.now(); try { localStorage.setItem(COSTS_KEY, JSON.stringify(data)); marcaSuja(COSTS_KEY); } catch (e) { notifyStorageFull(); } };
     const keyOf = (cardId, variant) => `${cardId}|${variant}`;
     return {
-      get(cardId, variant) { const e = data.costs[keyOf(cardId, variant)]; return e ? { v: Number(e.v) || 0, cur: e.cur || "BRL" } : null; },
+      get(cardId, variant) { const e = data.costs[keyOf(cardId, variant)]; return e && e.v > 0 ? { v: Number(e.v) || 0, cur: e.cur || "BRL" } : null; },
       set(cardId, variant, value, cur) {
         const k = keyOf(cardId, variant), v = Number(value) || 0;
-        if (v > 0) data.costs[k] = { v: Math.round(v * 100) / 100, cur: cur || getCurrency() };
-        else delete data.costs[k]; // limpar o campo apaga o custo
+        if (v > 0) data.costs[k] = { v: Math.round(v * 100) / 100, cur: cur || getCurrency(), t: Date.now() };
+        // Limpar o campo apaga o custo: v:0 fica como lembrança da exclusão
+        // (igual ao preço-alvo), senão a união do sync traria o valor de volta.
+        else if (data.costs[k]) data.costs[k] = { v: 0, t: Date.now() };
         save();
       },
-      any: () => Object.keys(data.costs).length > 0,
-      entries: () => Object.entries(data.costs).map(([k, e]) => {
+      any: () => Object.values(data.costs).some((e) => e && e.v > 0),
+      entries: () => Object.entries(data.costs).filter(([, e]) => e && e.v > 0).map(([k, e]) => {
         const i = k.indexOf("|");
         return { cardId: k.slice(0, i), variant: k.slice(i + 1), v: Number(e.v) || 0, cur: e.cur || "BRL" };
       })
@@ -2957,6 +3063,7 @@
   function buildManualItemsStore() {
     let data = { order: [], items: {}, updatedAt: 0 };
     try { const raw = JSON.parse(localStorage.getItem(MANUAL_ITEMS_KEY) || "null"); if (raw && raw.items) data = raw; } catch (e) { /* começa vazio */ }
+    acompanhaDisco(MANUAL_ITEMS_KEY, data);
     // marcaSuja: sem ela o laço de push dorme sobre a escrita direta (mesmo
     // carimbo que o folder store da Coleção faz).
     const save = () => { data.updatedAt = Date.now(); try { localStorage.setItem(MANUAL_ITEMS_KEY, JSON.stringify(data)); marcaSuja(MANUAL_ITEMS_KEY); } catch (e) { notifyStorageFull(); } };
@@ -2988,12 +3095,13 @@
   function buildWishTargetsStore() {
     let data = { targets: {}, updatedAt: 0 };
     try { const raw = JSON.parse(localStorage.getItem(SYNC_KEYS.wishTargets) || "null"); if (raw && raw.targets) data = raw; } catch (e) { /* começa vazio */ }
+    acompanhaDisco(SYNC_KEYS.wishTargets, data, mergeWishTargets);
     const save = () => { data.updatedAt = Date.now(); scheduleWrite(SYNC_KEYS.wishTargets, () => JSON.stringify(data)); };
     return {
       get(cardId) { const e = data.targets[cardId]; return e && Number(e.v) > 0 ? { v: Number(e.v), cur: e.cur || "BRL" } : null; },
       set(cardId, value, cur) {
         const v = Number(value) || 0;
-        data.targets[cardId] = { v: v > 0 ? Math.round(v * 100) / 100 : 0, cur: cur || getCurrency() };
+        data.targets[cardId] = { v: v > 0 ? Math.round(v * 100) / 100 : 0, cur: cur || getCurrency(), t: Date.now() };
         save();
       },
       entries: () => Object.entries(data.targets)
@@ -10633,6 +10741,8 @@
     setSaleFeePct,
     moneyToCurrent,
     snapshotKeys,
+    acompanhaDisco,
+    aoMudarPorFora,
     toastUndo,
     initSubnavScrollHint, // abas da Coleção usam o mesmo desbotado da subnav
     // Materializa as escritas adiadas AGORA. Quem tira um snapshot pra desfazer
@@ -11052,6 +11162,11 @@
     return refreshInFlight.finally(() => { refreshInFlight = null; });
   }
   async function authSignOut() {
+    // O que falta subir vai ANTES de a sessão cair (2026-12-21): depois dela a
+    // edição ficava só neste aparelho até a pessoa entrar de novo nele. Com
+    // prazo: rede ruim não prende ninguém, e a pendência guarda o que sobrar.
+    // Duas vezes: a 1ª pode ser um envio que já estava no meio, sem a última edição.
+    await Promise.race([syncPush(false).then(() => syncPush(false)), new Promise((r) => setTimeout(r, 5000))]).catch(() => { /* fica devendo */ });
     const s = getSession();
     // Remove a assinatura de push ANTES de derrubar a sessão: senão a linha em
     // push_subs fica órfã (o robô segue notificando a wishlist da conta antiga
@@ -11108,9 +11223,10 @@
   function writeSnapshot(data, game) {
     if (!data) return true;
     const keys = game ? syncKeysFor(game) : SYNC_KEYS;
-    let gravou = true;
+    let gravou = true, naoCoube = "";
     Object.entries(keys).forEach(([k, key]) => {
-      if (data[k] == null) return;
+      // Carimbo novo com dado velho decidiria errado o próximo merge.
+      if (data[k] == null || k === naoCoube + "Meta") return;
       // Descarta escrita pendente STALE da mesma chave: as stores em memória
       // ainda têm o estado pré-merge, e o flush (timer/pagehide do reload)
       // regravaria o snapshot antigo por cima do mesclado — a perda propagaria
@@ -11118,11 +11234,12 @@
       pendingWrites.delete(key);
       // Escrita DIRETA (não passa pelo scheduleWrite): marca a chave à mão pro
       // laço de sync não dormir sobre um dado que acabou de mudar no disco.
-      marcaSuja(key);
+      // Sem pendência: quem chama decide o que fica devendo.
+      chavesSujas.add(key);
       // Cota cheia (iPhone perto do teto) lançava aqui pra fora do boot: a pílula
       // "Carregando" ficava na tela e o laço de sync nunca ligava. Agora avisa e
       // segue; o push que vem logo depois leva o mesclado pra nuvem do mesmo jeito.
-      try { localStorage.setItem(key, JSON.stringify(data[k])); } catch (e) { gravou = false; notifyStorageFull(); }
+      try { localStorage.setItem(key, JSON.stringify(data[k])); } catch (e) { gravou = false; naoCoube = k; notifyStorageFull(); }
     });
     return gravou;
   }
@@ -11266,14 +11383,17 @@
           const inA = claims(ea, c), inB = claims(eb, c);
           if (!inA && !inB) return;
           // Só um lado opina -> ele leva. Os dois -> carimbo mais novo; empate
-          // fica com `a` (o lado local), como o merge antigo fazia.
-          const win = !inA ? eb : (!inB ? ea : (tsOf(eb, c) > tsOf(ea, c) ? eb : ea));
+          // fica com o MAIOR valor. Ficava com o lado local, e dois aparelhos
+          // com preços antigos do mesmo dia nunca chegavam num acordo.
+          const ta = tsOf(ea, c), tb = tsOf(eb, c), valor = (e) => (e.prices && e.prices[c]) || 0;
+          const win = !inA ? eb : !inB ? ea : tb > ta || (tb === ta && valor(eb) > valor(ea)) ? eb : ea;
           const v = win.prices && win.prices[c];
           if (v > 0) prices[c] = v;
           const t = tsOf(win, c);
           if (t) at[c] = t;
         });
-        const newer = String(eb.updatedAt || "") > String(ea.updatedAt || "") ? eb : ea;
+        const ordem = (e) => String(e.updatedAt || "") + (e.source || "manual");
+        const newer = ordem(eb) > ordem(ea) ? eb : ea;
         (out[cardId] = out[cardId] || {})[variant] = {
           prices, at,
           source: newer.source || "manual",
@@ -11390,43 +11510,46 @@
     if (a && b) return ((Number(b.updatedAt) || 0) > (Number(a.updatedAt) || 0)) ? b : a;
     return a || b || undefined;
   }
-  // Vendas REALIZADAS ({ items:{sid:rec}, order, updatedAt }): é histórico
-  // financeiro — UNIÃO por sid (LWW do bloco descartava todos os registros do
-  // device perdedor). Em conflito do MESMO sid, vence o bloco mais novo.
+  // União de { chave: item }: na mesma chave vence o carimbo do ITEM (campo
+  // `c`); empate, ou dado antigo sem carimbo, fica com o bloco mais novo. Só o
+  // bloco decidindo (até 2026-12-21), anotar o custo de uma carta no PC trazia
+  // de volta o valor velho de outra, editada no celular.
+  const blocoMaisNovo = (a, b) => ((Number(b.updatedAt) || 0) > (Number(a.updatedAt) || 0) ? [a, b] : [b, a]);
+  function uneItens(velho, novo, c) {
+    const out = Object.assign({}, velho, novo);
+    Object.keys(velho || {}).forEach((k) => {
+      if (velho[k] && out[k] && (velho[k][c] || 0) > (out[k][c] || 0)) out[k] = velho[k];
+    });
+    return out;
+  }
+  // Vendas REALIZADAS ({ items:{sid:rec}, order, deleted, updatedAt }): é
+  // histórico financeiro — UNIÃO por sid, com lembrança do que foi apagado
+  // (`r` no item = desfeita depois, volta a valer).
   function mergeSold(a, b) {
     if (!a || !b) return a || b || undefined;
-    const newer = (Number(b.updatedAt) || 0) > (Number(a.updatedAt) || 0) ? b : a;
-    const older = newer === a ? b : a;
-    const items = Object.assign({}, older.items || {}, newer.items || {});
+    const [older, newer] = blocoMaisNovo(a, b);
+    const items = uneItens(older.items, newer.items, "r");
+    const deleted = {};
+    [a, b].forEach((l) => Object.keys(l.deleted || {}).forEach((sid) => { deleted[sid] = Math.max(deleted[sid] || 0, l.deleted[sid]); }));
+    Object.keys(deleted).forEach((sid) => { if (items[sid] && deleted[sid] > (items[sid].r || 0)) delete items[sid]; });
     const order = [];
     [].concat(newer.order || [], older.order || []).forEach((sid) => {
       if (items[sid] && !order.includes(sid)) order.push(sid);
     });
-    return { items, order, updatedAt: Math.max(Number(a.updatedAt) || 0, Number(b.updatedAt) || 0) };
+    const out = { items, order, updatedAt: Math.max(Number(a.updatedAt) || 0, Number(b.updatedAt) || 0) };
+    if (Object.keys(deleted).length) out.deleted = pruneTombstones(deleted);
+    return out;
   }
-  // Custos "Paguei" ({ costs:{cardId|variant:{v,cur}}, updatedAt }): união por
-  // chave; em conflito da mesma chave vence o bloco mais novo.
-  function mergeCosts(a, b) {
+  // Custos "Paguei" ({ costs:{cardId|variant:{v,cur,t}}, updatedAt }) e
+  // preço-alvo da wishlist ({ targets:{cardId:{v,cur,t}}, updatedAt }): união
+  // por chave. Remoção vira v:0 — tombstone barato que não ressuscita no merge.
+  function uneBloco(a, b, campo) {
     if (!a || !b) return a || b || undefined;
-    const newer = (Number(b.updatedAt) || 0) > (Number(a.updatedAt) || 0) ? b : a;
-    const older = newer === a ? b : a;
-    return {
-      costs: Object.assign({}, older.costs || {}, newer.costs || {}),
-      updatedAt: Math.max(Number(a.updatedAt) || 0, Number(b.updatedAt) || 0)
-    };
+    const [older, newer] = blocoMaisNovo(a, b);
+    return { [campo]: uneItens(older[campo], newer[campo], "t"), updatedAt: Math.max(Number(a.updatedAt) || 0, Number(b.updatedAt) || 0) };
   }
-  // Preço-alvo da wishlist ({ targets: { cardId: { v, cur } }, updatedAt }):
-  // união com o bloco mais novo por cima (igual costs). Remoção vira v:0 (fica
-  // como "sem alvo") — tombstone barato que não ressuscita no merge.
-  function mergeWishTargets(a, b) {
-    if (!a || !b) return a || b || undefined;
-    const newer = (Number(b.updatedAt) || 0) > (Number(a.updatedAt) || 0) ? b : a;
-    const older = newer === a ? b : a;
-    return {
-      targets: Object.assign({}, older.targets || {}, newer.targets || {}),
-      updatedAt: Math.max(Number(a.updatedAt) || 0, Number(b.updatedAt) || 0)
-    };
-  }
+  function mergeCosts(a, b) { return uneBloco(a, b, "costs"); }
+  function mergeWishTargets(a, b) { return uneBloco(a, b, "targets"); }
   // Graded ({ items, order, updatedAt }): mesmo LWW do bloco (cada slab é único).
   function mergeGraded(a, b) {
     if (a && b) return ((Number(b.updatedAt) || 0) > (Number(a.updatedAt) || 0)) ? b : a;
@@ -11589,16 +11712,14 @@
   // keepalive: com a aba oculta ele costuma completar, e se a página fechar
   // antes, a pendência (lePendencia) leva o jogo pro próximo boot.
   const comKeepalive = (keepalive, body) => !!keepalive && body.length < 21000;
-  async function pushRemote(token, uid, data, keepalive, game) {
+  async function pushRemote(token, uid, data, g) {
     try {
-      const g = game || currentGame();
-      const quando = new Date().toISOString();
+      const quando = novaVersao(uid, [g]);
       const body = JSON.stringify({ user_id: uid, game: g, data, updated_at: quando });
       const r = await fetch(`${SUPABASE_URL}/rest/v1/collections?on_conflict=user_id,game`, {
         method: "POST",
         headers: Object.assign(authHeaders(token), { Prefer: "resolution=merge-duplicates,return=minimal" }),
-        body,
-        keepalive: comKeepalive(keepalive, body)
+        body
       });
       recordSync("push", r.ok, r.ok ? "" : `HTTP ${r.status}`);
       if (r.ok) anotaSubida(uid, [g], quando);
@@ -11611,8 +11732,8 @@
   // inteiro — o sync que roda logo depois do login (a tela de "Entrando…") e o
   // "Forçar sincronização" —, que eram 12 POSTs em série. O push avulso do laço
   // de sync (uma carta mudou num jogo) segue no pushRemote acima.
-  async function pushAllRemote(token, uid, byGame, keepalive) {
-    const quando = new Date().toISOString();
+  async function pushAllRemote(token, uid, byGame) {
+    const quando = novaVersao(uid, Object.keys(byGame));
     const linhas = Object.keys(byGame).map((game) => ({
       user_id: uid, game, data: byGame[game], updated_at: quando
     }));
@@ -11622,11 +11743,7 @@
       const r = await fetch(`${SUPABASE_URL}/rest/v1/collections?on_conflict=user_id,game`, {
         method: "POST",
         headers: Object.assign(authHeaders(token), { Prefer: "resolution=merge-duplicates,return=minimal" }),
-        body,
-        // keepalive: o laço de sync também usa este caminho no pagehide/aba
-        // escondida, e sem isto o navegador mataria o POST ao fechar (só cabe
-        // corpo pequeno — ver comKeepalive).
-        keepalive: comKeepalive(keepalive, body)
+        body
       });
       if (r.ok) { recordSync("push", true); anotaSubida(uid, Object.keys(byGame), quando); return true; }
       // Rede de segurança: se o upsert em lote for recusado (uma versão do
@@ -11634,16 +11751,16 @@
       // cai no caminho antigo — um POST por jogo. Vale a redundância: falhar
       // aqui em silêncio seria a coleção parando de subir pra nuvem.
       recordSync("push", false, `HTTP ${r.status} (lote) — caindo pro envio por jogo`);
-      return await pushOneByOne(token, uid, byGame, keepalive);
+      return await pushOneByOne(token, uid, byGame);
     } catch (e) {
       recordSync("push", false, e && e.message);
-      return await pushOneByOne(token, uid, byGame, keepalive);
+      return await pushOneByOne(token, uid, byGame);
     }
   }
-  async function pushOneByOne(token, uid, byGame, keepalive) {
+  async function pushOneByOne(token, uid, byGame) {
     let ok = true;
     for (const game of Object.keys(byGame)) {
-      if (!(await pushRemote(token, uid, byGame[game], !!keepalive, game))) ok = false;
+      if (!(await pushRemote(token, uid, byGame[game], game))) ok = false;
     }
     return ok;
   }
@@ -12182,6 +12299,26 @@
       return p && p.u === uid && Array.isArray(p.g) ? p.g.filter((g) => GAME_SLUGS.includes(g)) : [];
     } catch (e) { return []; }
   }
+  // Anota o que as chaves sujas tocaram, no ATO da edição (2026-12-21). Antes a
+  // pendência só saía junto do push de saída: a carta posta enquanto o boot
+  // ainda lia a nuvem, ou com um envio no meio do caminho, era carimbada como
+  // já enviada e ficava só neste aparelho.
+  function anotaPendencia() {
+    try {
+      const s = getSession();
+      if (!s) return; // sem conta: o login mescla e sobe tudo
+      const devendo = lePendencia(s.user.id), novos = jogosDasChaves();
+      if (novos.some((g) => !devendo.includes(g))) gravaPendencia(s.user.id, devendo.concat(novos));
+    } catch (e) { /* loja que grava enquanto este arquivo ainda carrega: a próxima edição anota */ }
+  }
+  // Baixa do que subiu: só sai da pendência o jogo cujo disco ainda é o que foi
+  // enviado. O que esta aba ou outra gravou durante o envio continua devendo.
+  function quitaPendencia(uid, jsons, jogos) {
+    // `jogos` = os que foram enviados: entram na conta mesmo sem pendência, que
+    // um envio mais novo pode ter dado baixa antes de este aterrissar por cima.
+    const cache = new Map();
+    gravaPendencia(uid, lePendencia(uid).concat(jogos).filter((g) => jsons[g] !== JSON.stringify(localSnapshot(g, cache))));
+  }
   function gravaPendencia(uid, jogos) {
     try {
       if (jogos.length) localStorage.setItem(PENDENCIA_KEY, JSON.stringify({ u: uid, g: [...new Set(jogos)] }));
@@ -12208,8 +12345,15 @@
   const naNuvem = new Set();
   function anotaSubida(uid, jogos, quando) {
     const v = leVisto(uid);
-    jogos.forEach((g) => { naNuvem.add(g); v[g] = Date.parse(quando); });
+    // Nunca pra trás: envio velho que responde depois do novo.
+    jogos.forEach((g) => { naNuvem.add(g); v[g] = Math.max(v[g] || 0, Date.parse(quando)); });
     gravaVisto(uid, v);
+  }
+  // Versão do próximo envio: sempre maior que a vista, mesmo com o relógio
+  // deste aparelho atrasado em relação ao do outro.
+  function novaVersao(uid, jogos) {
+    const v = leVisto(uid);
+    return new Date(Math.max(Date.now(), ...jogos.map((g) => (v[g] || 0) + 1))).toISOString();
   }
   // Linha só pra jogo que TEM dado (2026-10-08). O login subia os 22 jogos e
   // uma edição numa chave global mantinha os 22 — cada linha com uma cópia
@@ -12242,21 +12386,124 @@
     });
     return [...out];
   }
-  // Lê a sessão na hora de cada push (pega o token renovado) e renova de forma
-  // preguiçosa antes de expirar (token do Supabase dura ~1h) — sem isso o sync
-  // morre silenciosamente depois de uma hora. Percorre TODOS os jogos (páginas
-  // unificadas editam qualquer jogo, não só o da sessão); só empurra o que mudou.
+  // O laço lê a sessão a cada push (pega o token renovado) e percorre TODOS os
+  // jogos (páginas unificadas editam qualquer jogo, não só o da sessão); só
+  // empurra o que mudou.
   // Rodadas do laço desde a última varredura COMPLETA (ver syncPush).
   let rodadasDesdeVarredura = 0;
   let pushPendente = false; // algum push não confirmou: reter na próxima rodada
+  let semEspaco = false;    // o mesclado não coube no aparelho: esta página não sobe mais nada
+  let nuvemLida = false;    // já se sabe quais jogos têm linha na nuvem
+  let enviando = null, enviandoDesde = 0;
+  let falhas = 0;           // rodadas seguidas sem conseguir falar com a nuvem
   const RODADAS_ATE_VARREDURA = 15; // 15 x 20 s = 5 min
+
+  // O mesmo dado, sem olhar a ordem de chaves e de listas: é o que decide se a
+  // nuvem precisa do mesclado. O histórico fica de fora porque cada aparelho
+  // calcula o dia dele: com ele, dois em dia se reenviariam a cada página.
+  function formaCanonica(v) {
+    if (Array.isArray(v)) return "[" + v.map(formaCanonica).sort().join() + "]";
+    if (v && typeof v === "object") return "{" + Object.keys(v).filter((k) => k !== "history2" && v[k] !== undefined).sort().map((k) => k + ":" + formaCanonica(v[k])).join() + "}";
+    return JSON.stringify(v);
+  }
+  const nuvemJaTem = (mesclado, remoto) => formaCanonica(mesclado) === formaCanonica(mergeData({}, remoto));
+
+  // Traz o que mudou na nuvem desde o que ESTE aparelho viu, mesclado
+  // (2026-12-21). O push troca a linha inteira do jogo: a página aberta desde
+  // ontem no PC subia o que ela lembrava e apagava da nuvem as cartas postas
+  // hoje no celular. Roda antes de cada envio e quando a aba volta pra tela.
+  // Devolve quantos jogos desceram, ou -1 se não deu pra conferir.
+  async function trazNovidades() {
+    const s = await sessaoValida(); // a aba pode voltar depois de horas
+    if (!s) return -1;
+    const uid = s.user.id;
+    const marcas = await marcasDaNuvem(s.access_token, uid);
+    if (marcas === 401) await refreshSession(); // a próxima rodada já vai com o novo
+    if (!marcas || marcas === 401) return -1;
+    nuvemLida = true;
+    Object.keys(marcas).forEach((g) => naNuvem.add(g));
+    const mudaram = Object.keys(marcas).filter((g) => marcas[g] !== leVisto(uid)[g]);
+    if (!mudaram.length) return 0;
+    const remoto = await pullAllRemote(s.access_token, uid, mudaram);
+    if (!remoto) return -1;
+    flushWrites(); // o clique que ainda está na memória entra na conta
+    const visto = leVisto(uid);
+    mudaram.forEach((g) => {
+      if (!remoto[g]) return;
+      const mesclado = mergeData(localSnapshot(g), remoto[g]);
+      if (!writeSnapshot(mesclado, g)) { semEspaco = true; return; }
+      visto[g] = marcas[g];
+      if (nuvemJaTem(mesclado, remoto[g])) lastPushedByGame[g] = JSON.stringify(localSnapshot(g));
+      else gravaPendencia(uid, lePendencia(uid).concat(g));
+    });
+    gravaVisto(uid, visto);
+    rehydrateCrossTab(null); // as lojas em memória passam a ter o que desceu
+    return semEspaco ? -1 : mudaram.length;
+  }
+
+  // Envio de SAÍDA: a página pode morrer antes de ler a resposta, então não dá
+  // pra conferir a nuvem e depois gravar. O próprio banco confere: só troca a
+  // linha se a versão ainda é a que este aparelho viu, e só cria a que não
+  // existe. Quem perder a vez fica devendo, e o próximo boot mescla e sobe.
+  async function pushDeSaida(s, byGame) {
+    const uid = s.user.id, visto = leVisto(uid);
+    const quando = novaVersao(uid, Object.keys(byGame)), iso = (ms) => new Date(ms).toISOString();
+    const url = `${SUPABASE_URL}/rest/v1/collections?select=game&`;
+    const oks = await Promise.all(Object.keys(byGame).map(async (g) => {
+      const v = visto[g];
+      if (!v && (!nuvemLida || naNuvem.has(g))) return false;
+      const linha = { data: byGame[g], updated_at: quando };
+      const body = JSON.stringify(v ? linha : Object.assign({ user_id: uid, game: g }, linha));
+      try {
+        const r = await fetch(url + (v ? `user_id=eq.${uid}&game=eq.${g}&updated_at=gte.${iso(v)}&updated_at=lt.${iso(v + 1)}` : "on_conflict=user_id,game"), {
+          method: v ? "PATCH" : "POST",
+          headers: Object.assign(authHeaders(s.access_token), { Prefer: (v ? "" : "resolution=ignore-duplicates,") + "return=representation" }),
+          body,
+          keepalive: comKeepalive(true, body)
+        });
+        const gravou = r.ok && ((await r.json()) || []).length > 0;
+        if (gravou) { recordSync("push", true); anotaSubida(uid, [g], quando); }
+        return gravou;
+      } catch (e) { return false; }
+    }));
+    return oks.every(Boolean);
+  }
+
+  // Faixa "ainda não salvo na nuvem" (2026-12-21). A falha só aparecia numa
+  // linha dentro do menu da conta: a pessoa marcava cartas no aparelho por
+  // semanas achando que estavam na conta. Sai na 2ª falha seguida (um soluço de
+  // rede se resolve sozinho em 20 s) e some quando sobe. Só com algo devendo:
+  // quem está offline sem ter mexido em nada não precisa de aviso.
+  let faixaSync = null;
+  function pintaFaixaSync() {
+    const s = getSession();
+    const mostra = s && (semEspaco || falhas > 1) && lePendencia(s.user.id).length > 0;
+    if (!mostra) { if (faixaSync) { faixaSync.remove(); faixaSync = null; } return; }
+    const header = document.querySelector(".app-header");
+    if (faixaSync || !header) return;
+    faixaSync = document.createElement("div");
+    faixaSync.className = "backup-banner";
+    faixaSync.setAttribute("role", "status");
+    faixaSync.innerHTML = `<span class="backup-banner-text">${escapeHtml(t("sync.pending"))}</span>
+      <button type="button" class="backup-banner-btn is-primary">${escapeHtml(t("sync.retry"))}</button>`;
+    const btn = faixaSync.querySelector("button");
+    btn.addEventListener("click", async () => {
+      if (semEspaco) { window.location.reload(); return; } // é o boot que sobe o que não coube aqui
+      btn.disabled = true;
+      await syncPush(false);
+      btn.disabled = false;
+      if (falhas) toastSimples(t("ts.syncError"));
+    });
+    header.insertAdjacentElement("afterend", faixaSync);
+  }
+
+  // Devolve true quando não ficou nada devendo.
   async function syncPush(keepalive) {
-    let s = getSession();
-    if (!s) return;
-    if (Date.now() - (s.ts || 0) > 50 * 60 * 1000) {
-      s = (await refreshSession()) || getSession();
-      if (!s) return;
-    }
+    if (semEspaco) return false;
+    // Um envio por vez. O prazo é pro pedido que nunca responde não calar o
+    // laço; a saída não espera (o envio dela é condicional).
+    if (!keepalive && enviando && Date.now() - enviandoDesde < 60000) return enviando;
+    if (!getSession()) return true;
     // NADA FOI EDITADO: não há o que empurrar. Sem esta saída, o laço refazia a
     // cada 20 segundos, pra sempre, o snapshot dos 13 jogos — dezenas de
     // JSON.parse do localStorage e 13 JSON.stringify — só pra concluir que o
@@ -12274,55 +12521,79 @@
     // O push de SAÍDA (pagehide / aba oculta, keepalive=true) varria tudo
     // sempre, duas vezes por navegação (os dois eventos disparam juntos): ~45 ms
     // no desktop com uma coleção grande, sem nada editado. Desde 2026-10-08 ele
-    // respeita o mesmo portão — o que sobrar fica na pendência (abaixo), que o
-    // próximo boot sobe.
+    // respeita o mesmo portão — o que sobrar fica na pendência, que o próximo
+    // boot sobe.
     const varreduraCompleta = !keepalive && ++rodadasDesdeVarredura >= RODADAS_ATE_VARREDURA;
     if (varreduraCompleta) rodadasDesdeVarredura = 0;
     // `pushPendente` mantém a rodada acordada enquanto houver push que não
     // confirmou (offline, 5xx). Sem ele, o retry de 20 segundos viraria um
     // retry de 5 minutos: a edição que falhou já teria limpado as chaves sujas.
-    else if (!chavesSujas.size && !pushPendente) return;
+    else if (!chavesSujas.size && !pushPendente) return true;
+    if (keepalive) return rodadaDeSync(true);
+    enviandoDesde = Date.now();
+    const esta = enviando = rodadaDeSync(false).catch(() => { falhas++; return false; })
+      .finally(() => { if (enviando === esta) enviando = null; pintaFaixaSync(); });
+    return esta;
+  }
+  // Token do Supabase dura ~1h: renova antes, senão o sync morre calado.
+  async function sessaoValida() {
+    const s = getSession();
+    return s && Date.now() - (s.ts || 0) > 50 * 60 * 1000 ? (await refreshSession()) || getSession() : s;
+  }
+  async function rodadaDeSync(keepalive) {
+    const s = await sessaoValida();
+    if (!s) return false;
+    const uid = s.user.id;
+    flushWrites(); // chave suja sem o dado no disco: a rodada a daria por enviada
     chavesSujas.clear();
-
-    const cacheLeitura = new Map(); // ver localSnapshot: as 12 chaves globais
-    pushPendente = false;
-    const aSubir = {}, jsonPorJogo = {};
-    for (const g of GAME_SLUGS) {
-      const snap = localSnapshot(g, cacheLeitura);
-      const json = JSON.stringify(snap);
-      if (json === lastPushedByGame[g]) continue;
-      aSubir[g] = snap;
-      jsonPorJogo[g] = json;
-    }
-    // Jogo sem dado e sem linha na nuvem não ganha linha (linhasQueSobem): fica
-    // como enviado e volta à conta quando o snapshot dele mudar de novo.
-    const sobem = linhasQueSobem(aSubir);
-    Object.keys(aSubir).forEach((g) => { if (!sobem[g]) { lastPushedByGame[g] = jsonPorJogo[g]; delete aSubir[g]; } });
-    const jogos = Object.keys(aSubir);
-    if (!jogos.length) return;
-    // Saindo da página: grava ANTES de enviar quais jogos ficam devendo. Se o
-    // push de saída não chegar (página fechada, corpo acima do teto do
-    // keepalive), o próximo boot sobe esses jogos depois do merge.
-    if (keepalive) gravaPendencia(s.user.id, lePendencia(s.user.id).concat(jogos));
-    // Só marca como enviado APÓS o push confirmar (r.ok) — marcar antes fazia
-    // um push falho (offline/5xx) nunca ser retentado até a PRÓXIMA edição.
-    const confirma = (ok) => {
-      if (ok) {
-        jogos.forEach((g) => { lastPushedByGame[g] = jsonPorJogo[g]; });
-        gravaPendencia(s.user.id, lePendencia(s.user.id).filter((g) => !jogos.includes(g)));
-      } else pushPendente = true; // tenta de novo na próxima rodada
+    pushPendente = true; // até confirmar
+    const jsons = {};
+    const oQueMudou = () => {
+      const cacheLeitura = new Map(); // ver localSnapshot: as 12 chaves globais
+      const mudou = {};
+      for (const g of GAME_SLUGS) {
+        const snap = localSnapshot(g, cacheLeitura);
+        jsons[g] = JSON.stringify(snap);
+        if (jsons[g] !== lastPushedByGame[g]) mudou[g] = snap;
+      }
+      // Jogo sem dado e sem linha na nuvem não ganha linha (linhasQueSobem): fica
+      // como enviado e volta à conta quando o snapshot dele mudar de novo. Só
+      // depois de saber quais linhas existem: sem rede, apagar a última carta
+      // de um jogo parecia "jogo sem dado" e a exclusão nunca subia.
+      if (!nuvemLida) return mudou;
+      const sobem = linhasQueSobem(mudou);
+      Object.keys(mudou).forEach((g) => { if (!sobem[g]) lastPushedByGame[g] = jsons[g]; });
+      return sobem;
     };
-    // UM POST pros vários jogos (o PostgREST faz upsert de um array, linha a
-    // linha). Qualquer edição numa chave GLOBAL (decks, listas, binders,
-    // graded…) muda o snapshot dos 13 jogos de uma vez: era um POST por jogo,
-    // 13 round-trips em série no celular por um "+1" de quantidade. Um jogo só
-    // continua indo pelo caminho simples.
-    if (jogos.length === 1) {
-      const g = jogos[0];
-      pushRemote(s.access_token, s.user.id, aSubir[g], keepalive, g).then(confirma);
-    } else {
-      pushAllRemote(s.access_token, s.user.id, aSubir, keepalive).then(confirma);
+    let aSubir = oQueMudou();
+    if (!keepalive && Object.keys(aSubir).length) {
+      const sabia = nuvemLida;
+      const vieram = await trazNovidades();
+      if (vieram < 0) { falhas++; return false; } // sem conferir a nuvem não sobe: segue devendo
+      if (vieram || !sabia) aSubir = oQueMudou();
     }
+    const jogos = Object.keys(aSubir);
+    const enviado = Object.assign({}, jsons);
+    if (jogos.length) {
+      if (keepalive) gravaPendencia(uid, lePendencia(uid).concat(jogos));
+      // UM POST pros vários jogos (o PostgREST faz upsert de um array, linha a
+      // linha). Qualquer edição numa chave GLOBAL (decks, listas, binders,
+      // graded…) muda o snapshot dos 13 jogos de uma vez: era um POST por jogo,
+      // 13 round-trips em série no celular por um "+1" de quantidade. Um jogo só
+      // continua indo pelo caminho simples.
+      const ok = keepalive ? await pushDeSaida(s, aSubir)
+        : jogos.length === 1 ? await pushRemote(s.access_token, uid, aSubir[jogos[0]], jogos[0])
+          : await pushAllRemote(s.access_token, uid, aSubir);
+      // Só marca como enviado APÓS o push confirmar (r.ok) — marcar antes fazia
+      // um push falho (offline/5xx) nunca ser retentado até a PRÓXIMA edição.
+      if (!ok) { if (!keepalive) falhas++; return false; }
+      jogos.forEach((g) => { lastPushedByGame[g] = enviado[g]; });
+    }
+    falhas = 0;
+    quitaPendencia(uid, enviado, jogos);
+    // Sobrou (edição no meio do envio, desta aba ou de outra): próxima rodada.
+    pushPendente = lePendencia(uid).length > 0;
+    return !pushPendente;
   }
   function startSyncLoop() {
     setInterval(() => syncPush(false), 20000);
@@ -12332,8 +12603,14 @@
     // sair de novo.
     let saindo = false;
     const sai = () => { if (!saindo) { saindo = true; syncPush(true); } };
-    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") sai(); else saindo = false; });
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") { sai(); return; }
+      saindo = false;
+      // Voltou pra tela: outro aparelho pode ter mexido enquanto isso. Se há
+      // envio no meio, ele já confere a nuvem.
+      if (!enviando && !semEspaco) trazNovidades();
+    });
     window.addEventListener("pagehide", sai);
+    window.addEventListener("online", () => syncPush(false)); // a rede voltou: não espera a rodada
     window.addEventListener("pageshow", () => { saindo = false; });
   }
 
@@ -12354,6 +12631,35 @@
     window.location.reload();
   }
 
+  // Mescla a conta inteira e sobe: o login e o "Forçar sincronização", que
+  // recarregam no fim. true = subiu.
+  async function mesclaESobe(s, remoteAll) {
+    const uid = s.user.id;
+    flushWrites();
+    const mesclado = {}, naoCoube = [];
+    Object.keys(remoteAll).forEach((g) => { if (GAME_SLUGS.includes(g)) naNuvem.add(g); });
+    for (const g of GAME_SLUGS) {
+      mesclado[g] = mergeData(localSnapshot(g), remoteAll[g] || {});
+      if (!writeSnapshot(mesclado[g], g)) naoCoube.push(g);
+    }
+    rehydrateCrossTab(null); // clique durante o envio não pode gravar a memória de antes
+    await moveMiracleBattle(mesclado);
+    const sobem = linhasQueSobem(mesclado); // sem linha pra jogo sem dado
+    const enviado = {};
+    GAME_SLUGS.forEach((g) => { enviado[g] = JSON.stringify(localSnapshot(g)); });
+    gravaPendencia(uid, Object.keys(sobem)); // antes do envio: a página pode fechar no meio
+    const ok = await pushAllRemote(s.access_token, uid, sobem);
+    if (ok) quitaPendencia(uid, enviado, Object.keys(sobem));
+    // Não coube no aparelho: não conta como visto, senão a próxima página
+    // subiria o local incompleto por cima da nuvem.
+    if (naoCoube.length) {
+      const v = leVisto(uid);
+      naoCoube.forEach((g) => { delete v[g]; });
+      gravaVisto(uid, v);
+    }
+    return ok;
+  }
+
   // Puxa a versão mais recente da nuvem e mescla (mesmo fluxo do boot). Precisa
   // estar logado. Recarrega no fim pra refletir.
   async function forceSync(btn) {
@@ -12366,16 +12672,7 @@
     if (!getSession()) { fail(t("ts.syncNeedsLogin")); return; }
     const remoteAll = await pullAllRemote(session.access_token, session.user.id);
     if (!remoteAll) { fail(t("ts.syncError")); return; }
-    const mesclado = {};
-    Object.keys(remoteAll).forEach((g) => { if (GAME_SLUGS.includes(g)) naNuvem.add(g); });
-    for (const g of GAME_SLUGS) {
-      const merged = mergeData(localSnapshot(g), remoteAll[g] || {});
-      writeSnapshot(merged, g);
-      mesclado[g] = merged;
-    }
-    await moveMiracleBattle(mesclado);
-    if (!(await pushAllRemote(session.access_token, session.user.id, linhasQueSobem(mesclado)))) { fail(t("ts.syncError")); return; }
-    gravaPendencia(session.user.id, []); // subiu tudo: nada mais devendo
+    if (!(await mesclaESobe(session, remoteAll))) { fail(t("ts.syncError")); return; }
     window.location.reload();
   }
 
@@ -12648,16 +12945,7 @@
         pageLoading(true); // sync inicial da conta (a página recarrega no fim)
         const remoteAll = await pullAllRemote(fresh.access_token, fresh.user.id);
         if (remoteAll) {
-          const mesclado = {};
-          Object.keys(remoteAll).forEach((g) => { if (GAME_SLUGS.includes(g)) naNuvem.add(g); });
-          for (const g of GAME_SLUGS) {
-            const merged = mergeData(localSnapshot(g), remoteAll[g] || {});
-            writeSnapshot(merged, g);
-            mesclado[g] = merged;
-          }
-          await moveMiracleBattle(mesclado);
-          const sobem = linhasQueSobem(mesclado); // sem linha pra jogo sem dado
-          if (!(await pushAllRemote(fresh.access_token, fresh.user.id, sobem))) gravaPendencia(fresh.user.id, Object.keys(sobem));
+          await mesclaESobe(fresh, remoteAll);
         } else {
           // Pull FALHOU (5xx, 429, rede trocando de Wi-Fi pra 4G): não sobe
           // nada. Sem o remoto na mão, o upsert trocaria cada linha da conta
@@ -12713,22 +13001,22 @@
       const visto = leVisto(uid);
       const mudaram = marcas ? Object.keys(marcas).filter((g) => marcas[g] !== visto[g]) : [];
       const remoteAll = !marcas ? null : mudaram.length ? await pullAllRemote(session.access_token, uid, mudaram) : {};
-      // Página que não pode ligar o laço de sync: o que for editado nela vira
-      // pendência na saída e sobe mesclado no próximo boot.
-      const soPendencia = () => {
-        pageLoading(false);
-        const marca = () => gravaPendencia(uid, lePendencia(uid).concat(jogosDasChaves()));
-        window.addEventListener("pagehide", marca);
-        document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") marca(); });
-      };
       if (!remoteAll) {
-        // Pull FALHOU: esta página não sobe nada (2026-10-08). Com o laço
-        // ligado e o `lastPushedByGame` vazio, o 1º push subia o snapshot local
-        // de todos os jogos SEM o merge, apagando da nuvem o que outro aparelho
-        // gravou desde o último pull deste (o upsert troca a linha inteira).
-        soPendencia();
+        // Pull FALHOU: nada sobe agora (2026-10-08) — sem o merge, o 1º push
+        // apagaria da nuvem o que outro aparelho gravou. O laço liga assim
+        // mesmo (2026-12-21): toda rodada confere a nuvem antes de subir, então
+        // quando a rede voltar o que ficou devendo sobe daqui, mesclado. Jogo
+        // que não deve nada entra como enviado, pra não subir os 22.
+        pageLoading(false);
+        flushWrites();
+        const devendo = lePendencia(uid), cache = new Map();
+        GAME_SLUGS.forEach((g) => { if (!devendo.includes(g)) lastPushedByGame[g] = JSON.stringify(localSnapshot(g, cache)); });
+        pushPendente = devendo.length > 0;
+        falhas = 1;
+        startSyncLoop();
         return;
       }
+      nuvemLida = true;
       // Jogo sem linha na nuvem vale {} — é o que o pullRemote por jogo
       // devolvia, e é o que mantém o `lastPushedByGame` carimbado pro laço.
       // Linha que NÃO mudou desde o que este aparelho viu também vale {}: o
@@ -12740,6 +13028,8 @@
       const vistoNovo = {};
       Object.keys(marcas).forEach((g) => { if (marcas[g] === visto[g]) vistoNovo[g] = marcas[g]; });
       const semGravar = []; // jogos cujo mesclado não coube no aparelho (cota cheia)
+      const emDia = new Set(); // a nuvem já tem o mesclado: não precisa receber de volta
+      flushWrites(); // o clique dos últimos 250 ms entra no merge, em vez de ser descartado
       const cacheBoot = new Map(); // ver localSnapshot: não reparseia as globais
       for (const g of GAME_SLUGS) {
         const remote = remoteAll[g] || {};
@@ -12767,42 +13057,47 @@
         // a certa — "a nuvem trouxe alguma coisa nova?".
         const base = JSON.stringify(mergeData(local, {}));
         const merged = mergeData(local, remote);
+        // Sobe o que a nuvem ainda não tem. Também quando ela não trouxe nada:
+        // se outro aparelho passou por cima, este devolve o que é dele.
+        if (nuvemJaTem(merged, remote)) emDia.add(g); else aSubir[g] = merged;
         if (JSON.stringify(merged) !== base) {
           // Não coube (cota cheia): a versão não conta como vista, e o próximo
           // boot baixa a linha e tenta de novo (ver semGravar lá embaixo).
-          if (!writeSnapshot(merged, g)) { delete vistoNovo[g]; semGravar.push(g); }
+          if (!writeSnapshot(merged, g)) { delete vistoNovo[g]; semGravar.push(g); aSubir[g] = merged; }
           // O writeSnapshot acabou de mudar chaves GLOBAIS no localStorage; o
           // cacheBoot ainda guarda a versão pré-merge. Sem limpar, o merge do
           // jogo seguinte parte do global velho e pode regravar (e re-subir)
           // um blob SEM o que este jogo acabou de puxar da nuvem.
           cacheBoot.clear();
-          aSubir[g] = merged; // sobe tudo de uma vez depois do laço
           changed = true;
         } else {
           // Snapshot CRU (não o normalizado): é o que o syncPush compara.
           lastPushedByGame[g] = localJson;
         }
       }
+      chavesSujas.clear(); // tudo o que havia está na pendência ou acabou de ser mesclado
+      if (changed) rehydrateCrossTab(null); // clique entre aqui e o reload não pode gravar a memória velha
       gravaVisto(uid, vistoNovo); // antes do push: o push confirmado sobrescreve com a versão dele
       // O que ficou DEVENDO de outra página (saída sem push confirmado, pull
       // falho, login que não leu a nuvem) sobe agora, já mesclado. Sem isto o
       // laço acima carimbava o local como enviado quando a nuvem não trazia
       // nada novo, e a edição ficava só neste aparelho.
-      lePendencia(uid).forEach((g) => { if (!aSubir[g]) aSubir[g] = localSnapshot(g, cacheBoot); });
+      lePendencia(uid).forEach((g) => { if (!aSubir[g] && !emDia.has(g)) aSubir[g] = localSnapshot(g, cacheBoot); });
       // Só com o pull que deu certo: o push abaixo regrava a linha inteira.
       if (await moveMiracleBattle(aSubir)) changed = true;
       // Jogo devendo que não tem dado nem linha (o login falho deixa os 22)
       // não ganha linha: sai da pendência sem subir.
       const sobem = linhasQueSobem(aSubir);
       const jogosASubir = Object.keys(sobem);
+      const enviado = {};
+      GAME_SLUGS.forEach((g) => { enviado[g] = JSON.stringify(localSnapshot(g)); });
       if (jogosASubir.length) {
-        const ok = await pushAllRemote(session.access_token, uid, sobem);
-        // Falhou: tudo o que ia subir passa a dever (inclusive o merge que
-        // trouxe novidade, que senão se perdia no reload logo abaixo) e o laço
-        // tenta de novo na próxima rodada.
-        gravaPendencia(uid, ok ? [] : jogosASubir);
-        if (!ok) { jogosASubir.forEach((g) => { delete lastPushedByGame[g]; }); pushPendente = true; }
-      } else if (lePendencia(uid).length) gravaPendencia(uid, []);
+        // Tudo o que vai subir passa a dever ANTES do envio (a página pode
+        // fechar no meio, e a versão já conta como vista) e só sai confirmado.
+        gravaPendencia(uid, lePendencia(uid).concat(jogosASubir));
+        if (await pushAllRemote(session.access_token, uid, sobem)) quitaPendencia(uid, enviado, jogosASubir);
+        else { jogosASubir.forEach((g) => { delete lastPushedByGame[g]; }); pushPendente = true; }
+      } else quitaPendencia(uid, enviado, []);
       // COTA CHEIA: o mesclado subiu (estava em memória), mas não coube no
       // aparelho. Recarregar entraria em laço — o boot mescla de novo e de novo
       // não grava — e o laço de sync subiria o local VELHO por cima da nuvem.
@@ -12812,7 +13107,9 @@
         const v = leVisto(uid);
         semGravar.forEach((g) => { delete v[g]; });
         gravaVisto(uid, v);
-        soPendencia();
+        semEspaco = true;
+        pageLoading(false);
+        pintaFaixaSync();
         return;
       }
       pageLoading(false);

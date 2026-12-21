@@ -90,6 +90,7 @@
   // deles: sem tombstone, um deck apagado no celular volta do PC no próximo
   // merge (a união por id não sabe distinguir "não existe" de "foi apagado").
   const data = readData();
+  shared.acompanhaDisco(STORAGE_KEY, data);
 
   function save() {
     try {
@@ -129,7 +130,13 @@
   // Pacote do deck (jogo + formato) — um lugar só, pra não esquecer o formato.
   function packOf(deck) { return rules.packFor(deck.game, deck.format); }
 
-  function touch(deck) { deck.updatedAt = Date.now(); save(); }
+  function touch(deck) {
+    // Apagado em outra aba ou aparelho com ele aberto aqui: continuar editando
+    // é querer o deck (a mesma regra do merge), então ele volta pra lista.
+    if (!data.decks.includes(deck)) data.decks.unshift(deck);
+    deck.updatedAt = Date.now();
+    save();
+  }
 
   // ---------------------------------------------------------------------------
   // Helpers de deck
@@ -2667,4 +2674,7 @@
   const deck = id ? getDeck(id) : null;
   if (deck) openEditor(deck);
   else { show("gallery"); renderGallery(); }
+  // Outra aba ou outro aparelho mexeu nos decks. Com um deck aberto não
+  // redesenha: o objeto dele já foi atualizado no lugar.
+  shared.aoMudarPorFora(() => { if (!el.gallery.hidden) renderGallery(); });
 })();
