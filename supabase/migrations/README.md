@@ -20,8 +20,9 @@ poucos.)
   cache vazio: `admin_dashboard(30)` 45 → 11 MB, `admin_pulso` 55 → 6,
   `admin_jogos` 53 → 5, `admin_geo` 39 → 3,5, `admin_retention` 72 → 17.
   Limite novo: evento de gente com `props` acima de ~2,7 KB que não comprima é
-  recusado (o maior do site tem ~1 KB). Aditiva, sem ordem com o JS. **A
-  aplicar.**
+  recusado (o maior do site tem ~1 KB). Aditiva, sem ordem com o JS.
+  **Aplicada em 2026-12-21**; conferida no mesmo dia: gente e robô do painel
+  batem com a `admin_robos` em 7, 30 e 90 dias. Falta medir com o banco frio.
 - `20261218a` — /admin: robô sai de um **resumo por dia**, não do `events`
   inteiro (`20261218a_robos_rapido.sql`). Em 17/12 a aba Robôs de 30 dias
   levou 32 s pra abrir a frio, e uma chamada passou dos 30 s (57014): a
