@@ -33,6 +33,11 @@ for (const f of ["chrome-command-line", "webview-command-line", "content-shell-c
   adb("push", `${saida}/${f}`, `/data/local/tmp/${f}`); sh(`chmod 644 /data/local/tmp/${f}`);
 }
 sh("am set-debug-app --persistent com.android.chrome");
+sh("settings put global hide_error_dialogs 1"); sh("settings put secure immersive_mode_confirmations confirmed");
+for (const p of [V.pkg, "com.android.chrome"]) sh(`pm grant ${p} android.permission.CAMERA`);
+// O emulador recém-ligado engasga (ANR do launcher): espera a carga baixar.
+for (let i = 0; i < 12; i++) { const c = parseFloat(sh("cat /proc/loadavg")); if (c < 4) break; await espera(5000); }
+rel.carga = sh("cat /proc/loadavg");
 sh("cmd overlay enable com.android.internal.systemui.navbar.threebutton");
 sh("pm grant com.android.chrome android.permission.POST_NOTIFICATIONS");
 rel.android = sh("getprop ro.build.version.release") + " / API " + sh("getprop ro.build.version.sdk");
@@ -88,7 +93,7 @@ const SONDA = `(() => { const L = window.__lab = { lcp: 0, app: 0, img1: 0, img6
   try { new PerformanceObserver((l) => { for (const e of l.getEntries()) L.lcp = e.startTime; }).observe({ type: 'largest-contentful-paint', buffered: true }); } catch (e) {}
   const v = () => { if (!L.app && document.documentElement && document.documentElement.hasAttribute('data-app')) L.app = performance.now(); };
   new MutationObserver(v).observe(document, { subtree: true, attributes: true, childList: true, attributeFilter: ['data-app'] });
-  addEventListener('load', (e) => { if (e.target && e.target.tagName === 'IMG' && e.target.closest('main')) { L.n++; if (L.n === 1) L.img1 = performance.now(); if (L.n === 6) L.img6 = performance.now(); } }, true);
+  document.addEventListener('load', (e) => { if (e.target && e.target.tagName === 'IMG' && e.target.closest('main')) { L.n++; if (L.n === 1) L.img1 = performance.now(); if (L.n === 6) L.img6 = performance.now(); } }, true);
   addEventListener('pageshow', (e) => { L.volta = { persistida: e.persisted, em: Date.now() }; }); })();`;
 
 const LE = `(() => { const L = window.__lab || {}; const n = performance.getEntriesByType('navigation')[0] || {}; const f = performance.getEntriesByName('first-contentful-paint')[0];
@@ -126,7 +131,7 @@ async function abre(rotulo) {
   sh(`am force-stop ${V.pkg}`); if (variante === "twa") sh("am force-stop com.android.chrome");
   await espera(1200);
   const t0 = Number(sh("date +%s%3N"));
-  const saidaStart = sh(`am start -W -n ${V.act}`);
+  let saidaStart = sh(`am start -W -n ${V.act}`); rel.start = saidaStart;
   const total = Number((saidaStart.match(/TotalTime: (\d+)/) || [])[1]) || null;
   const url = await conecta();
   let u = null; const lim = Date.now() + 25000;
@@ -144,9 +149,25 @@ async function rodada(nome) {
   await vai(nome, "Sets One Piece", "/games/onepiece");
 }
 
+// O scanner de hoje (OCR) lendo uma carta desenhada, pelo caminho "Usar foto".
+async function scanner() {
+  await vai("scanner", "Cartas One Piece", "/cards?game=onepiece");
+  const r = await js(`(async () => { const T0 = performance.now(); const seg = () => Math.round(performance.now() - T0);
+    const b = document.querySelector('.scan-btn'); if (!b) return 'sem botão'; b.click();
+    let inp = null; for (let i = 0; i < 80 && !inp; i++) { await new Promise((r) => setTimeout(r, 250)); inp = document.querySelector('input[type=file][accept*=image]'); } if (!inp) return 'sem input de foto em ' + seg();
+    const erros = []; const poe = window.__sleevuErroPoe; window.__sleevuErroPoe = (x) => { erros.push(x.m); if (poe) poe(x); };
+    const c = document.createElement('canvas'); c.width = 630; c.height = 880; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 630, 880); g.fillStyle = '#000'; g.font = 'bold 38px Arial'; g.fillText('Nami', 60, 110); g.font = 'bold 30px Arial'; g.fillText('OP01-016', 420, 815);
+    const bl = await new Promise((r) => c.toBlob(r, 'image/png')); const dt = new DataTransfer(); dt.items.add(new File([bl], 'c.png', { type: 'image/png' }));
+    const abriu = seg(); inp.files = dt.files; inp.dispatchEvent(new Event('change', { bubbles: true })); const T1 = performance.now(); let txt = '';
+    for (let i = 0; i < 280; i++) { await new Promise((r) => setTimeout(r, 250)); txt = [...document.querySelectorAll('[class*=scan]')].filter((e) => !e.childElementCount).map((e) => e.textContent.trim()).filter(Boolean).join(' | '); if (/OP01-016/.test(txt)) return { leu: true, abriuMs: abriu, leituraMs: Math.round(performance.now() - T1), erros }; }
+    return { leu: false, abriuMs: abriu, texto: txt.slice(0, 260), erros }; })()`, 110000).catch((e) => String(e));
+  rel.scanner = r; console.log("scanner", JSON.stringify(r)); salva(); foto("7-scanner");
+}
+
 // ── roteiro ──────────────────────────────────────────────────────────────────
 try {
   sh(`pm clear ${V.pkg}`); if (variante === "twa") sh("pm clear com.android.chrome");
+  if (variante === "twa") { sh(`am start -W -n ${V.act}`); await espera(12000); foto("0-chrome-novo"); }
   await abre("1ª vez, sem cache"); await espera(1500); foto("1-abertura");
   rel.recursos = await js(`(async () => { const g = navigator.gpu ? await Promise.race([navigator.gpu.requestAdapter().then((a) => a ? 'adaptador' : 'sem adaptador', (e) => 'erro ' + e.message), new Promise((r) => setTimeout(() => r('mudo'), 4000))]) : 'sem API';
     const c = document.createElement('canvas').getContext('webgl2'); const x = c && c.getExtension('WEBGL_debug_renderer_info');
@@ -169,7 +190,8 @@ try {
   console.log(JSON.stringify(rel.worker)); salva();
 
   await rodada("1ª visita"); foto("2-one-piece");
-  await abre("2ª vez, com cache"); await rodada("2ª visita");
+  for (const n of ["2ª", "3ª", "4ª"]) await abre(`${n} vez, com cache`);
+  await rodada("2ª visita"); await scanner();
   await vai("foto", "Carta", "/games/pokemon/black-bolt/zekrom-ex-172-86"); await espera(1500); foto("3-carta");
   await vai("foto", "Sets", "/games/pokemon"); await espera(1500); foto("4-sets");
   rel.memoria = sh(`dumpsys meminfo ${V.pkg} | grep -E 'TOTAL PSS|TOTAL:' | head -1`).trim();
@@ -184,7 +206,7 @@ try {
     r.texto = await js("(document.body.innerText || '').replace(/\\s+/g, ' ').slice(0, 220)").catch((e) => String(e)); salva();
   } catch (e) { rel.notas.push(`sem rede: ${e.message}`); foto("5-sem-rede-abertura"); }
 } catch (e) {
-  rel.notas.push(`PAROU: ${e.stack}`); console.error(e); foto("erro");
+  rel.notas.push(`PAROU: ${e.stack}`); rel.logcat = sh("logcat -d -t 400 | grep -iE 'sleevu|customtab|trusted|chrome|AndroidRuntime|ANR' | tail -60"); console.error(e); foto("erro");
 } finally {
   sh("svc wifi enable"); sh("svc data enable"); salva(); process.exit(0);
 }

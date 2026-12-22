@@ -4,10 +4,6 @@ name: App nativo (compila Android e iOS)
 # entregar o app no mesmo emulador. O app-nativo.yml de verdade é o da main.
 on:
   workflow_dispatch:
-    inputs:
-      api:
-        description: "API do Android"
-        default: "34"
 
 permissions:
   contents: read
@@ -20,6 +16,7 @@ jobs:
       fail-fast: false
       matrix:
         variante: [pacote, remoto, twa]
+        api: ["34", "37.2"]
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
@@ -42,9 +39,11 @@ jobs:
           rm -rf www/assets/cards
           echo "onmessage=async(e)=>{try{const r=await fetch(e.data.f);postMessage('ok fetch '+r.status+' '+(await r.arrayBuffer()).byteLength)}catch(x){postMessage('falhou: '+x.message)}};postMessage('nasceu');" > www/lab-worker.js
           echo "self.vazio=1;" > www/lab-vazio.js
-          if [ "${{ matrix.variante }}" = remoto ]; then
-            node -e 'const f=require("fs"),c=JSON.parse(f.readFileSync("capacitor.config.json"));c.server={url:"https://sleevu.app/hub"};f.writeFileSync("capacitor.config.json",JSON.stringify(c,null,2))'
-          fi
+          # O pacote como deveria ser: minificado, igual ao deploy do site.
+          npx --yes esbuild --minify --charset=utf8 --allow-overwrite --outdir=www/src www/src/*.js --log-level=error
+          npx --yes esbuild --minify --charset=utf8 --allow-overwrite --outfile=www/styles.css www/styles.css --log-level=error
+          du -sh www
+          V=${{ matrix.variante }} node -e 'const f=require("fs"),c=JSON.parse(f.readFileSync("capacitor.config.json"));c.server=process.env.V==="remoto"?{url:"https://sleevu.app/hub"}:{appStartPath:"/hub"};f.writeFileSync("capacitor.config.json",JSON.stringify(c,null,2))'
           npx cap sync android
           cd android && ./gradlew --no-daemon -q assembleDebug
           cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/lab.apk"
@@ -64,7 +63,7 @@ jobs:
       - name: Emulador
         uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
-          api-level: ${{ inputs.api }}
+          api-level: ${{ matrix.api }}
           target: google_apis
           arch: x86_64
           profile: pixel_6
@@ -76,6 +75,6 @@ jobs:
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
         with:
-          name: lab-${{ matrix.variante }}
+          name: lab-${{ matrix.variante }}-${{ matrix.api }}
           path: lab-out
           retention-days: 7
