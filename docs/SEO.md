@@ -270,19 +270,19 @@ Em ordem de impacto:
    Console" traz o site verificado e o sitemap. É o que põe o Sleevu no Bing,
    DuckDuckGo, Yahoo, Ecosia e na busca do ChatGPT e do Copilot. O IndexNow já
    avisa sozinho, mas o painel mostra o que foi aceito e os erros.
-3. **Cloudflare, zona sleevu.app**: Rules → Redirect Rules, 301 mantendo a
-   query. Enquanto o www responder 200, a pouca autoridade do site fica dividida
-   entre dois endereços. **Não use o modelo "Redirect from WWW to Root"**: ele
-   leva tudo, e o `/ponte` do www tem que continuar respondendo. É por ele que a
+3. **Cloudflare, zona sleevu.app** (FEITO em 22/12/2026): Rules → Redirect
+   Rules, 301 mantendo a query. Enquanto o www respondia 200, a pouca autoridade
+   do site ficava dividida entre dois endereços. **Não troque pelo modelo
+   "Redirect from WWW to Root"**: ele leva tudo, e o `/ponte` do www tem que continuar respondendo. É por ele que a
    coleção de quem usava o www sem conta chega ao sleevu.app
    (`functions/ponte.js` e `src/junta-www.js`, 2026-12-22).
    - Quando: `(http.host eq "www.sleevu.app" and http.request.uri.path ne "/ponte")`
    - Destino (dinâmico): `concat("https://sleevu.app", http.request.uri.path)`
-4. **Cloudflare, zona sleevu.com.br**: pra redirecionar, criar um registro
-   proxied na raiz e outro no www (`AAAA` apontando pra `100::`, o endereço de
-   mentira que a Cloudflare documenta pra domínio sem servidor) e uma Redirect
-   Rule pra `https://sleevu.app` com o caminho, 301. Se o domínio não vai ser
-   usado, dá pra apagar a zona.
+4. **Cloudflare, zona sleevu.com.br**: FEITO em 22/12/2026. A raiz
+   ganhou um registro proxied (`AAAA` apontando pra `100::`, o endereço de
+   mentira que a Cloudflare documenta pra domínio sem servidor), o `www` seguiu
+   como CNAME da raiz, e uma Redirect Rule leva os dois pra `https://sleevu.app`
+   com o caminho e a query, 301. Apagar o registro da raiz derruba os dois.
 5. **Cloudflare, robôs de IA**: o Fernando decidiu em 16/11/2026 **liberar o
    treino** (ver "Política de robôs e de uso", abaixo). No painel, em Security
    → Settings, filtro *Bot traffic* → **AI Crawler and Agent access policies**:
@@ -578,9 +578,10 @@ user agent do Googlebot (o Search Console só o Fernando vê):
 - **`robots.txt`**: o que está no ar é o do repositório, nos dois endereços.
   GPTBot, ClaudeBot, CCBot, Bytespider e Amazonbot recebem 200 (o item 5 de
   "Fora do repositório" foi feito).
-- **Segue pendente fora do repositório**: `www.sleevu.app` responde 200 com o
-  site inteiro (item 3) e o `sleevu.com.br` segue fora do ar, a raiz sem DNS
-  e o www com erro 530 (item 4). O deploy também avisa que não tem
+- **Pendente fora do repositório nessa data**: `www.sleevu.app` respondia 200
+  com o site inteiro (item 3) e o `sleevu.com.br` estava fora do ar, a raiz sem
+  DNS e o www com erro 530 (item 4); os dois foram resolvidos em 22/12/2026. O
+  deploy também avisa que não tem
   `CF_ZONE_ID` nem `CF_PURGE_TOKEN` e pula a purga dos índices do catálogo.
 - **Blog**: o post sai com `BlogPosting`, trilha, `og:image` e entra no
   `sitemap-blog.xml` e no feed. O `/llms.txt` não tinha uma linha do blog;
