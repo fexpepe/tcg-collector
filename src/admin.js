@@ -711,7 +711,7 @@
     about: "Sobre", privacy: "Privacidade", terms: "Termos", users: "Perfil público", card: "Carta (SEO)",
     set: "Set (SEO)", admin: "Admin",
     // v3: as que apareciam com a chave crua.
-    deck: "Deck público", pastas: "Pastas", blog: "Blog", parceiro: "Portal da loja", "blog-editor": "Editor do blog",
+    deck: "Deck público", pastas: "Pastas", blog: "Blog", parceiro: "Portal da loja", "blog-editor": "Editor do blog", "scanner-fotos": "Fotos do scanner",
     lore: "Lore", 404: "Página não encontrada"
   };
   const pageName = (p) => PAGE_NAME[p] || p;
@@ -733,7 +733,7 @@
     ["comunidade", "Comunidade e conteúdo", "#db2777", ["users", "troca", "blog", "novidades"]],
     ["tools", "Ferramentas", "#d97706", ["tools", "condition", "centering", "sleeves"]],
     ["conta", "Conta e login", "#0891b2", ["login", "account", "settings", "profile", "backup"]],
-    ["interno", "Interno", "#9aa3ae", ["admin", "parceiro", "blog-editor"]]
+    ["interno", "Interno", "#9aa3ae", ["admin", "parceiro", "blog-editor", "scanner-fotos"]]
   ];
   const AREA_INFO = { outros: ["Outras", "#7a4a2b"] };
   AREAS.forEach(([id, label, cor]) => { AREA_INFO[id] = [label, cor]; });

@@ -30,7 +30,7 @@
 //  - o blog (blog.html e a casca do post, blog-post.html): é a parte do site que
 //    segue indexada em pt-BR (ADR-6); a lista é de posts em português e a
 //    borda põe o idioma de cada post no <html> dele;
-//  - as ferramentas do dono (admin.html, blog-editor.html), que não têm i18n;
+//  - as ferramentas do dono (admin.html, blog-editor.html, scanner-fotos.html), que não têm i18n;
 //  - listas.html, que é só um desvio.
 import { readFileSync, writeFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -38,7 +38,7 @@ import { dirname, join } from "node:path";
 import vm from "node:vm";
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), "..");
-export const FORA = new Set(["admin.html", "blog-editor.html", "listas.html", "blog.html", "blog-post.html"]);
+export const FORA = new Set(["admin.html", "blog-editor.html", "scanner-fotos.html", "listas.html", "blog.html", "blog-post.html"]);
 
 export const paginasDaRaiz = () => readdirSync(raiz).filter((f) => f.endsWith(".html") && !FORA.has(f)).sort();
 

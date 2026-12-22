@@ -95,7 +95,7 @@ test("telas pessoais: noindex na página, rastreio liberado pro buscador e barra
     assert.match(readFileSync(join(raiz, `${p}.html`), "utf8"), /<meta name="robots" content="noindex[^"]*">/, `${p}.html sem noindex`);
   }
   // As ferramentas internas seguem barradas pra todo mundo.
-  for (const p of ["/admin", "/parceiro", "/blog-editor", "/blog-post"]) assert.ok(todos.regras.includes(`Disallow: ${p}`), p);
+  for (const p of ["/admin", "/parceiro", "/blog-editor", "/blog-post", "/scanner-fotos"]) assert.ok(todos.regras.includes(`Disallow: ${p}`), p);
 });
 
 test("o perfil público e a pasta de vendas publicada tiram o noindex da shell da /collection", () => {

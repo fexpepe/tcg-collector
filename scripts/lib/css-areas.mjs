@@ -121,6 +121,8 @@ export const AREAS = [
   // editor (a tela de escrever), que ninguém mais carrega.
   { nome: "blog",      prefixos: ["blog-"],                        paginas: ["blog.html", "blog-post.html", "blog-editor.html"] },
   { nome: "blogeditor", prefixos: ["bed-"],                        paginas: ["blog-editor.html"] },
+  // sfo- (2026-12-22): a tela de fotos do scanner, só do dono.
+  { nome: "scannerfotos", prefixos: ["sfo-"],                      paginas: ["scanner-fotos.html"] },
   // srt- (2026-09-30): o menu do Ordenar (src/ordenar.js). EXATAMENTE as
   // páginas que carregam o script — toda grade de cartas que ordena.
   // sets.html desde 2026-11-14: o Ordenar dos Sets usa o mesmo menu.
