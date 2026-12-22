@@ -1,6 +1,6 @@
 name: App nativo (compila Android e iOS)
 
-# LABORATÓRIO (só nesta branch, claude/lab-android-1222): compara três jeitos de
+# LABORATÓRIO (só nesta branch, claude/lab-android-1222): compara jeitos de
 # entregar o app no mesmo emulador. O app-nativo.yml de verdade é o da main.
 on:
   workflow_dispatch:
@@ -9,14 +9,8 @@ permissions:
   contents: read
 
 jobs:
-  lab:
+  apks:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        variante: [pacote, remoto, twa]
-        api: ["34", "37.2"]
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
@@ -28,38 +22,65 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-
-      - name: APK do Capacitor
-        if: matrix.variante != 'twa'
+      - name: APK da TWA
+        run: |
+          mkdir -p apks
+          chmod +x mobile/android/gradlew
+          for i in 1 2 3; do mobile/android/gradlew --no-daemon -q -p mobile/lab/twa assembleRelease && break; sleep 20; done
+          cp mobile/lab/twa/app/build/outputs/apk/release/app-release.apk apks/twa.apk
+      - name: APKs do Capacitor
         working-directory: mobile
         run: |
           npm ci
           npm run app:web
-          # Pacote de hoje sem os scans de carta (121 MB), que é como ele teria de ser.
           rm -rf www/assets/cards
-          echo "onmessage=async(e)=>{try{const r=await fetch(e.data.f);postMessage('ok fetch '+r.status+' '+(await r.arrayBuffer()).byteLength)}catch(x){postMessage('falhou: '+x.message)}};postMessage('nasceu');" > www/lab-worker.js
-          echo "self.vazio=1;" > www/lab-vazio.js
-          # O pacote como deveria ser: minificado, igual ao deploy do site.
           npx --yes esbuild --minify --charset=utf8 --allow-overwrite --outdir=www/src www/src/*.js --log-level=error
           npx --yes esbuild --minify --charset=utf8 --allow-overwrite --outfile=www/styles.css www/styles.css --log-level=error
-          du -sh www
-          V=${{ matrix.variante }} node -e 'const f=require("fs"),c=JSON.parse(f.readFileSync("capacitor.config.json"));c.server=process.env.V==="remoto"?{url:"https://sleevu.app/hub"}:{appStartPath:"/hub"};f.writeFileSync("capacitor.config.json",JSON.stringify(c,null,2))'
-          npx cap sync android
-          cd android && ./gradlew --no-daemon -q assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/lab.apk"
+          cp android/app/build.gradle /tmp/build.gradle; cp capacitor.config.json /tmp/cfg.json
+          M=android/app/src/main/java/app/sleevu/MainActivity.java
+          faz() { # nome, sufixo do pacote, server
+            cp /tmp/build.gradle android/app/build.gradle; cp /tmp/cfg.json capacitor.config.json
+            sed -i "s/applicationId \"app.sleevu\"/applicationId \"app.sleevu$2\"/" android/app/build.gradle
+            S="$3" node -e 'const f=require("fs"),c=JSON.parse(f.readFileSync("capacitor.config.json"));c.server=JSON.parse(process.env.S);f.writeFileSync("capacitor.config.json",JSON.stringify(c,null,2))'
+            npx cap sync android >/dev/null
+            (cd android && ./gradlew --no-daemon -q assembleDebug)
+            cp android/app/build/outputs/apk/debug/app-debug.apk ../apks/$1.apk
+          }
+          faz pacote "" '{"appStartPath":"/hub"}'
+          faz remoto .remoto '{"url":"https://sleevu.app/hub"}'
+          sed -i '/super.onCreate(savedInstanceState);/r lab/ajustes.java.txt' $M
+          faz ajustado .ajustado '{"url":"https://sleevu.app/hub"}'
+          ls -la ../apks
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: apks
+          path: apks
+          retention-days: 7
 
-      - name: APK da TWA
-        if: matrix.variante == 'twa'
-        run: |
-          chmod +x mobile/android/gradlew
-          mobile/android/gradlew --no-daemon -q -p mobile/lab/twa assembleRelease
-          cp mobile/lab/twa/app/build/outputs/apk/release/app-release.apk lab.apk
-
+  lab:
+    needs: apks
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        api: ["34", "37.2"]
+        copia: [a, b, c]
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v7
+        with:
+          name: apks
+          path: apks
       - name: KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-
       - name: Emulador
         uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
@@ -67,14 +88,14 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
-          ram-size: 4096M
+          cores: 4
+          ram-size: 6144M
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
-          script: adb install -r lab.apk && node mobile/lab/lab.mjs ${{ matrix.variante }} lab-out
-
+          script: for a in apks/*.apk; do adb install -r $a; done && node mobile/lab/compara.mjs lab-out
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
         with:
-          name: lab-${{ matrix.variante }}-${{ matrix.api }}
+          name: compara-${{ matrix.api }}-${{ matrix.copia }}
           path: lab-out
           retention-days: 7

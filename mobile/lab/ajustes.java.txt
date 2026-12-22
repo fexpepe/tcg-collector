@@ -1,0 +1,13 @@
+
+        try {
+            android.webkit.WebSettings cfg = bridge.getWebView().getSettings();
+            Class<?> f = Class.forName("androidx.webkit.WebViewFeature"), c = Class.forName("androidx.webkit.WebSettingsCompat");
+            for (String nome : new String[] { "BACK_FORWARD_CACHE", "SPECULATIVE_LOADING" }) {
+                boolean tem = (Boolean) f.getMethod("isFeatureSupported", String.class).invoke(null, nome);
+                android.util.Log.i("SLEEVULAB", nome + " " + tem);
+                if (!tem) continue;
+                if (nome.startsWith("BACK")) c.getMethod("setBackForwardCacheEnabled", android.webkit.WebSettings.class, boolean.class).invoke(null, cfg, true);
+                else c.getMethod("setSpeculativeLoadingStatus", android.webkit.WebSettings.class, int.class).invoke(null, cfg, 1);
+                android.util.Log.i("SLEEVULAB", nome + " ligado");
+            }
+        } catch (Throwable e) { android.util.Log.i("SLEEVULAB", "falhou " + e); }
