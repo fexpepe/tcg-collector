@@ -11,6 +11,7 @@ import { dirname, join } from "node:path";
 import vm from "node:vm";
 import { webcrypto, createHash } from "node:crypto";
 import { loadShared, makeLocalStorage } from "./lib/shared-sandbox.mjs";
+import { previaDaBranch, temPrevia } from "../mobile/bancada-site.mjs";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ler = (rel) => readFileSync(join(RAIZ, rel), "utf8").replace(/\r\n/g, "\n");
@@ -279,4 +280,21 @@ test("codemagic.yaml: build de loja só por tag vX.Y.Z", () => {
   assert.ok(eventos.length >= 2, "workflows sem gatilho");
   for (const e of eventos) assert.deepEqual(e, ["tag"]);
   assert.match(cm, /pattern: "v\*"/);
+});
+
+test("bancada: abre a prévia do commit mais novo que gerou deploy; PR só de mobile/ usa o sleevu.app", async () => {
+  assert.equal(previaDaBranch("claude/app-casca-1222"), "https://claude-app-casca-1222.tcg-collector.pages.dev");
+  assert.equal(previaDaBranch("claude/colecao-guardada-7f3a-x"), "https://claude-colecao-guardada-7f3a.tcg-collector.pages.dev", "28 caracteres, sem hífen na ponta");
+  const ok = { status: "completed", conclusion: "success" }, ruim = { status: "completed", conclusion: "failure" }, indo = { status: "in_progress" };
+  let dormiu = 0; const op = { dorme: async () => { dormiu++; } };
+  const em = (mapa) => async (sha) => mapa[sha] || [];
+  assert.equal(await temPrevia(["a"], em({ a: [ok] }), op), true);
+  assert.equal(dormiu, 0);
+  // Push só de mobile/ por cima de um que mexeu no site: vale o de baixo.
+  assert.equal(await temPrevia(["b", "a"], em({ a: [ok] }), op), true);
+  assert.equal(await temPrevia(["b", "a"], em({}), op), false);
+  let vez = 0;
+  assert.equal(await temPrevia(["a"], async () => (++vez > 3 ? [ok] : [indo]), op), true, "espera o deploy que está rodando");
+  await assert.rejects(temPrevia(["a"], em({ a: [ruim] }), op), /não passou/);
+  await assert.rejects(temPrevia(["a"], em({ a: [indo] }), op), /20 min/);
 });

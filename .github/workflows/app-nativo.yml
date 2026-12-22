@@ -83,6 +83,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PEDIDO: ${{ inputs.endereco }}
+          BASE: ${{ github.event.pull_request.base.sha }}
           SHA: ${{ github.event.pull_request.head.sha }}
         run: node mobile/bancada-site.mjs >> "$GITHUB_OUTPUT"
 

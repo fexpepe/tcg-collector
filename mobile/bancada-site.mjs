@@ -1,9 +1,12 @@
 // Diz qual site a bancada abre (saída no formato do GITHUB_OUTPUT):
 //   - endereço pedido à mão no workflow_dispatch;
-//   - PR: a prévia da branch no Cloudflare, depois que o deploy DESTE commit
-//     terminar (antes disso ela ainda é a do commit anterior);
+//   - PR que mexe no site: a prévia da branch no Cloudflare, depois que o deploy
+//     do commit mais novo terminar (antes disso ela ainda é a do anterior);
 //   - o resto: o sleevu.app.
-const { PEDIDO, SHA, GITHUB_HEAD_REF, GITHUB_REPOSITORY, GH_TOKEN } = process.env;
+import { pathToFileURL } from "node:url";
+
+const { PEDIDO, BASE, SHA, GITHUB_HEAD_REF, GITHUB_REPOSITORY, GH_TOKEN } = process.env;
+const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
 // A regra do Cloudflare Pages pro endereço da prévia: minúsculas, tudo que não é
 // letra ou número vira hífen, 28 caracteres, sem hífen nas pontas.
@@ -12,26 +15,38 @@ export function previaDaBranch(branch) {
   return `https://${apelido}.tcg-collector.pages.dev`;
 }
 
-async function deployDoCommit() {
-  const limite = Date.now() + 20 * 60 * 1000;
-  while (Date.now() < limite) {
-    const r = await fetch(`https://api.github.com/repos/${GITHUB_REPOSITORY}/commits/${SHA}/check-runs?check_name=build-deploy`, { headers: { authorization: `Bearer ${GH_TOKEN}`, accept: "application/vnd.github+json" } });
-    const runs = r.ok ? (await r.json()).check_runs : [];
-    if (runs.some((c) => c.conclusion === "success")) return;
-    if (runs.length && runs.every((c) => c.status === "completed")) throw new Error("o deploy da prévia não passou: sem site pra testar");
-    await new Promise((ok) => setTimeout(ok, 15000));
-  }
-  throw new Error("o deploy da prévia não terminou em 20 min");
+async function api(caminho) {
+  const r = await fetch(`https://api.github.com/repos/${GITHUB_REPOSITORY}/${caminho}`, { headers: { accept: "application/vnd.github+json", ...(GH_TOKEN && { authorization: `Bearer ${GH_TOKEN}` }) } });
+  if (!r.ok) throw new Error(`GitHub ${r.status} em ${caminho}`);
+  return r.json();
 }
 
-if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split(/[\\/]/).pop())) {
+// Nem todo commit gera deploy: o deploy.yml ignora push só de mobile/ ou de
+// documentação. Então vale o commit mais novo da PR que gerou um. `runsDe`
+// devolve os checks "build-deploy" de um commit.
+export async function temPrevia(commits, runsDe, { folga = 90000, teto = 20 * 60000, passo = 15000, dorme = espera } = {}) {
+  let gasto = 0;
+  const pausa = async () => { if (gasto >= teto) throw new Error("o deploy da prévia não terminou em 20 min"); gasto += passo; await dorme(passo); };
+  // O check do commit recém-subido pode demorar uns segundos pra aparecer.
+  while (commits.length && gasto < folga && !(await runsDe(commits[0])).length) await pausa();
+  for (const sha of commits) {
+    let runs = await runsDe(sha);
+    if (!runs.length) continue;
+    while (runs.some((r) => r.status !== "completed")) { await pausa(); runs = await runsDe(sha); }
+    if (runs.some((r) => r.conclusion === "success")) return true;
+    throw new Error(`o deploy da prévia não passou (${sha.slice(0, 8)}): sem site pra testar`);
+  }
+  return false;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   let endereco = "https://sleevu.app";
   if (PEDIDO) {
     if (!/^https:\/\/(sleevu\.app|[a-z0-9-]+\.tcg-collector\.pages\.dev)$/.test(PEDIDO)) throw new Error("endereço fora do Sleevu");
     endereco = PEDIDO;
   } else if (SHA) {
-    await deployDoCommit();
-    endereco = previaDaBranch(GITHUB_HEAD_REF);
+    const commits = (await api(`compare/${BASE}...${SHA}`)).commits.map((c) => c.sha).reverse();
+    if (await temPrevia(commits, async (sha) => (await api(`commits/${sha}/check-runs?check_name=build-deploy`)).check_runs)) endereco = previaDaBranch(GITHUB_HEAD_REF);
   }
   console.log(`endereco=${endereco}`);
 }
