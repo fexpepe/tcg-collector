@@ -1,6 +1,7 @@
 package app.sleevu;
 
 import android.app.Activity;
+import android.graphics.Bitmap;
 import android.net.Uri;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceError;
@@ -51,6 +52,16 @@ final class ClienteDoApp extends BridgeWebViewClient {
         view.postDelayed(() -> {
             if (endereco.equals(falhou)) solta(view);
         }, ESPERA_MAXIMA_MS);
+    }
+
+    // O super apaga os ouvintes da página anterior (botão voltar, volta do login).
+    // Os da página nova podem já estar registrados e ir junto: pede de novo, agora
+    // que a limpeza passou. Se o app-casca.js ainda não rodou, não há o que
+    // chamar, e ele registra quando rodar.
+    @Override
+    public void onPageStarted(WebView view, String url, Bitmap favicon) {
+        super.onPageStarted(view, url, favicon);
+        view.evaluateJavascript("window.SLEEVU_APP && SLEEVU_APP.religa && SLEEVU_APP.religa()", null);
     }
 
     @Override

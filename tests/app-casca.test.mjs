@@ -19,10 +19,10 @@ const espera = (ms = 20) => new Promise((r) => setTimeout(r, ms));
 
 // A página dentro do app: só o que a cola toca. `reg` guarda o que ela pediu.
 function abre({ nativo = true, href = "https://sleevu.app/hub", local = makeLocalStorage(), sessao = makeLocalStorage(), tema = "dark", topo = "24px", lancamento, sem = [], token = { ok: true, corpo: { access_token: "at", refresh_token: "rt", expires_in: 3600 } } } = {}) {
-  const reg = { ouvintes: {}, navegador: [], barras: [], share: [], gravou: [], token: [], foi: null, recarregou: 0, minimizou: 0, voltou: 0, click: null, pageshow: [], baixou: 0, tema: null };
+  const reg = { ouvintes: {}, lista: {}, navegador: [], barras: [], share: [], gravou: [], token: [], foi: null, recarregou: 0, minimizou: 0, voltou: 0, click: null, pageshow: [], baixou: 0, tema: null };
   const u = new URL(href);
   const plugins = {
-    App: { addListener: (n, fn) => { reg.ouvintes[n] = fn; }, minimizeApp: () => { reg.minimizou++; }, getLaunchUrl: async () => (lancamento ? { url: lancamento } : undefined) },
+    App: { addListener: (n, fn) => { (reg.lista[n] ||= []).push(fn); reg.ouvintes[n] = fn; }, removeAllListeners: () => { reg.lista = {}; reg.ouvintes = {}; }, minimizeApp: () => { reg.minimizou++; }, getLaunchUrl: async () => (lancamento ? { url: lancamento } : undefined) },
     Browser: { open: async (o) => { reg.navegador.push(o.url); }, close: async () => {} },
     SystemBars: { setStyle: async (o) => { reg.barras.push(o.style); } },
     Share: { share: async (o) => { if (reg.cancela) throw new Error("Share canceled"); reg.share.push(o); } },
@@ -129,17 +129,19 @@ test("site: login pedido pelo app volta pro app (link e Google), com o desafio; 
   assert.equal(pedidos[1].corpo.code_challenge_method, "s256");
 });
 
-test("botão voltar: volta no histórico, e na primeira tela minimiza; renasce na volta instantânea", () => {
+test("botão voltar: volta no histórico, e na primeira tela minimiza; o nativo religa depois de limpar", () => {
   const a = abre();
   a.reg.ouvintes.backButton({ canGoBack: true });
   a.reg.ouvintes.backButton({ canGoBack: false });
   assert.deepEqual([a.reg.voltou, a.reg.minimizou], [1, 1]);
-  // O Capacitor solta os ouvintes a cada página; no bfcache nenhum script roda.
-  a.reg.ouvintes = {};
-  a.reg.pageshow.forEach((fn) => fn({ persisted: false }));
-  assert.deepEqual(Object.keys(a.reg.ouvintes), []);
-  a.reg.pageshow.forEach((fn) => fn({ persisted: true }));
-  assert.deepEqual(Object.keys(a.reg.ouvintes).sort(), ["appUrlOpen", "backButton"]);
+  // O Capacitor apaga os ouvintes a cada página, às vezes já os da nova: o
+  // ClienteDoApp.java chama religa() depois. Um de cada, tenha limpado ou não.
+  a.reg.lista = {}; a.reg.ouvintes = {};
+  for (let i = 0; i < 2; i++) {
+    a.ctx.SLEEVU_APP.religa();
+    assert.deepEqual(Object.entries(a.reg.lista).map(([n, l]) => [n, l.length]).sort(), [["appUrlOpen", 1], ["backButton", 1]]);
+  }
+  assert.match(ler("mobile/android/app/src/main/java/app/sleevu/ClienteDoApp.java"), /super\.onPageStarted\(view, url, favicon\);\s*view\.evaluateJavascript\("window\.SLEEVU_APP && SLEEVU_APP\.religa && SLEEVU_APP\.religa\(\)", null\);/);
 });
 
 test("barras do sistema seguem o tema do site, e ficam claras no fundo escuro da casca (WebView antigo)", () => {

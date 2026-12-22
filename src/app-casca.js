@@ -88,19 +88,26 @@
   // ── Ouvintes do nativo ─────────────────────────────────────────────────────
   // "Voltar" do Android: tem pra onde voltar, volta (fecha a carta aberta, que é
   // uma entrada do histórico); não tem, minimiza, como qualquer app.
-  function ligaOuvintes() {
+  //
+  // A cada página o Capacitor apaga os ouvintes da anterior, e faz isso numa
+  // fila diferente da que registra os novos: com o aparelho ocupado, a limpeza
+  // chega DEPOIS e leva os desta página junto. O login voltava pro app e nada
+  // acontecia (4 em 90 na bancada, 2026-12-22, Android 14 e 17). Por isso quem
+  // manda registrar de novo é o próprio nativo, logo depois da limpeza
+  // (ClienteDoApp.java) — também na volta instantânea (bfcache), em que a página
+  // renasce sem rodar script nenhum. Tira os que houver antes: dois ouvintes de
+  // "voltar" voltariam duas telas.
+  function religa() {
     if (!tem("App", "addListener")) return;
+    if (tem("App", "removeAllListeners")) plugins.App.removeAllListeners();
     plugins.App.addListener("backButton", (e) => {
       if (e && e.canGoBack) history.back();
       else if (tem("App", "minimizeApp")) plugins.App.minimizeApp();
     });
     plugins.App.addListener("appUrlOpen", (e) => { trataVolta(e && e.url); });
   }
-  ligaOuvintes();
-  // A cada página o Capacitor solta os ouvintes da anterior. Numa volta
-  // instantânea (bfcache) a página renasce sem rodar script nenhum, com o
-  // nativo já sem ouvinte: sem isto o botão "voltar" parava de responder.
-  window.addEventListener("pageshow", (e) => { if (e.persisted) { ligaOuvintes(); pintaBarras(true); } });
+  religa();
+  window.addEventListener("pageshow", (e) => { if (e.persisted) pintaBarras(true); });
   // App fechado e aberto PELO link: a volta vem como o endereço de abertura.
   if (tem("App", "getLaunchUrl")) Promise.resolve(plugins.App.getLaunchUrl()).then((r) => trataVolta(r && r.url)).catch(() => { /* sem link */ });
 
@@ -198,5 +205,5 @@
     HTMLAnchorElement.prototype.click = function () { if (this.isConnected || !salva(this)) clica.call(this); };
   }
 
-  window.SLEEVU_APP = { plataforma, entrar, _trataVolta: trataVolta };
+  window.SLEEVU_APP = { plataforma, entrar, religa, _trataVolta: trataVolta };
 })();
