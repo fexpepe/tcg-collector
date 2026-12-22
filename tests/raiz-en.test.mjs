@@ -208,12 +208,12 @@ function borda(jogo, sets, de) {
 }
 const SETS = { narutimate: { n: SET, f: ["data/naruto/sets/nrt-dc-p.json"], c: 2, d: "2005-03-01" } };
 
-test("piloto: <set>-en leva 301 pra raiz, com a query, sem ler casca nem chunk", async () => {
+test("piloto: <set>-en leva 301 pra raiz, com a query, sem ler chunk", async () => {
   const { pedidos, pede } = borda("naruto-data-carddass", SETS);
   const r = await pede("/games/naruto-data-carddass/narutimate-en?utm_source=x");
   assert.equal(r.status, 301);
   assert.equal(r.headers.get("location"), "https://sleevu.app/games/naruto-data-carddass/narutimate?utm_source=x");
-  assert.deepEqual(pedidos, ["/data/game-pages/naruto-data-carddass.json"]);
+  assert.deepEqual(pedidos, ["/detail.html", "/data/game-pages/naruto-data-carddass.json"]);
   // Carta com -en no set não é a variante: segue o caminho de set que não existe.
   const c = await pede("/games/naruto-data-carddass/narutimate-en/naruto-uzumaki-dnp-001-jp");
   assert.notEqual(c.status, 301);

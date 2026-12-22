@@ -19,6 +19,7 @@
 import { buildCards, buildPrices, idsComBase, LOTE_IDS } from "./_search-sql.js";
 import { apelidosDaCarta } from "../_lib/apelidos-jp.js";
 import { eDeTorneio } from "../_lib/torneio.js";
+import { comPrazo, bancoLento } from "../_lib/prazo.js";
 
 const GAMES = new Set(["pokemon", "lorcana", "onepiece", "magic", "fab", "gundam", "swu", "cyberpunk", "sorcery",
   "dbfw", "dbs", "ygo", "digimon", "riftbound", "unionarena", "narutocg", "naruto", "hxh", "dbc", "dbsb", "dbva", "dbbw", "dbz", "wow", "lotr", "harrypotter", "weiss", "godzilla", "palworld", "fftcg", "grandarchive", "hololive", "shadowverse", "vanguard", "duelmasters", "narutomythos", "narutokayou", "herorush", "ikorr", "mbc", "cdm", "gcd", "gw", "seiya", "seiyatc", "seiyacr", "fma", "pcd", "pcda", "narutoboruto", "narutotc", "jump"]);
@@ -28,7 +29,11 @@ const GAMES = new Set(["pokemon", "lorcana", "onepiece", "magic", "fab", "gundam
 // cobrada). 1200 ids ≈ 14 lotes de 90 — bem dentro do orçamento de uma request.
 const MAX_IDS = 1200;
 
-export async function onRequestPost(context) {
+// Com limite de espera (functions/_lib/prazo.js): banco lento vira 503, e a
+// Coleção abre pelos chunks em vez de esperar sem fim.
+export const onRequestPost = (context) => comPrazo(context, responde(context), bancoLento);
+
+async function responde(context) {
   const { env, request } = context;
   const json = (corpo, status) => new Response(JSON.stringify(corpo), {
     status,
