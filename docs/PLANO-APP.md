@@ -1,7 +1,7 @@
 # App do Sleevu: análise e plano
 
-Escrito em 22/12/2026 sobre a `main` remota (909e7721). É proposta: nada do app
-nem do site mudou. As medições foram feitas em emulador Android de verdade no
+Escrito em 22/12/2026 sobre a `main` remota (909e7721). No mesmo dia o Fernando
+aceitou a D1 e a D2 (seção 10); as fases 0 e 1 estão na PR #524. As medições foram feitas em emulador Android de verdade no
 GitHub Actions, não em celular; o que só o aparelho prova está marcado.
 
 ## Resumo
@@ -238,16 +238,17 @@ equivalente ao do Google, como o "Entrar com Apple" (regra 4.8).
 
 ## 10. Decisões do Fernando
 
-1. **D1. Aceita trocar o pacote embutido pela casca que abre o site ao vivo?**
-   Recomendo sim. Muda a escolha de outubro, que era código embutido com Capgo.
-2. **D2. Aceita remover o Capgo e a trava do live update?** Recomendo sim: sem
-   live update não há o que travar. A trava foi pedido seu, por isso pergunto.
-3. **D3. O app sai sem anúncio e sem Pix/Ko-fi?** Recomendo sim na primeira
-   versão. O AdSense ainda não aprovou o site, e no app ele exige um SDK a mais.
-4. **D4. Scans sem licença:** publicar assim ou esconder essas imagens no app até
+1. **D1. Trocar o pacote embutido pela casca que abre o site ao vivo. Aceita em
+   22/12/2026.** Muda a escolha de outubro, que era código embutido com Capgo.
+2. **D2. Remover o Capgo e a trava do live update. Aceita em 22/12/2026.** Sem
+   live update não há o que travar.
+3. **D3. O app sai sem anúncio e sem Pix/Ko-fi? Em aberto.** Recomendo sim na
+   primeira versão, e a PR #524 já sai assim. O AdSense ainda não aprovou o site,
+   e no app ele exige um SDK a mais.
+4. **D4. Scans sem licença (em aberto):** publicar assim ou esconder essas imagens no app até
    ter permissão? Recomendo pedir a permissão agora e decidir antes da produção;
    os testes interno e fechado não precisam esperar.
-5. **D5. Doze testadores:** consegue reunir 12 pessoas com Android por 14 dias?
+5. **D5. Doze testadores (em aberto):** consegue reunir 12 pessoas com Android por 14 dias?
 
 ## 11. Como repetir as medições
 
