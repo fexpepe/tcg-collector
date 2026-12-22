@@ -254,10 +254,18 @@ export function buildSearch(game, consulta, limite, opts) {
   // chunks dos sets. Ler as colunas a mais não custa linha no D1 (a cobrança é
   // por linha lida, e a linha já é lida pela PK) — quem decide o que VAI na
   // resposta é o search.js.
+  //
+  // CROSS JOIN, e não JOIN (21/12/2026): no SQLite é a mesma junção, só que com
+  // a ORDEM travada: primeiro as cartas que casaram (m), depois a linha de cada
+  // uma pela PK. O D1 não tem estatística de tabela (sqlite_stat), e sem ela, na
+  // busca de UM jogo, o SQLite começava por `cards`: lia todas as cartas do jogo
+  // pra conferir quais estavam em m. Medido em produção, "charizard" no Pokémon
+  // lia 82.737 linhas e lê 3.328, com as mesmas 475 cartas; sem resultado,
+  // 78.941 contra 6. A global (all) já ia por m.
   const sql = `WITH m AS (${m})
 SELECT c.game AS game, c.id AS id, c.name, c.set_name, c.number, c.card_type, c.cost, c.rarity, c.color,
   c.set_id, c.artist, c.language, c.image, c.variants, c.released, m.x AS x, COUNT(*) OVER () AS t
-FROM m JOIN cards c ON ${join}${onde.length ? `\nWHERE ${onde.join(" AND ")}` : ""}
+FROM m CROSS JOIN cards c ON ${join}${onde.length ? `\nWHERE ${onde.join(" AND ")}` : ""}
 ORDER BY m.x DESC, c.released DESC, c.game, c.id
 LIMIT ${lim}`;
   return { sql, params };
