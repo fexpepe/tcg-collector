@@ -536,7 +536,7 @@ idiomas — e o realce dourado de 100% nos cards de set/artista.)
   das clear cards, o 忍者学校ルール), com proposta de um bloco "também saiu
   neste produto" na página do set; (c) teste de locação e cartas "SAMPLE"
   entram ou não; (d) apelido "minato" (DMP-012/013 e NFP-004 têm "？？？？？"
-  impresso); (e) 301 de www.sleevu.app pro domínio sem www.
+  impresso). O 301 de www.sleevu.app pro domínio sem www saiu em 22/12/2026.
 - **Worker de preços BR** (LigaBRA/LigaPokémon) como complemento do MYP. MYP e
   MYP só: as ligas não têm API pública e o CORS impede fazer do navegador.
 - **Raridade em zh**: a TCGdex traz a maioria das cartas chinesas sem raridade.

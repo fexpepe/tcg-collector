@@ -111,7 +111,7 @@ inteira no HTML.
 |---|---|
 | OBS-05 | **OK.** O "Sobre" dos jogos vintage (história, datas, fabricante, fontes, timeline) existe e vai no HTML com JSON-LD `Game`. Os dois pilotos têm. Reaproveitar, não duplicar. |
 | OBS-06 | **OK, com ressalva.** A interface (pt/en/es) é separada do idioma da edição física: o slug da carta leva `-jp` e o JSON-LD leva `inLanguage`. A interface não filtra cartas por idioma. Ressalva: no GCD, 977 das 1.477 cartas só têm nome em japonês, sem `nameEn`, e o endereço fica só com número (`/games/gundam-carddass/gcd-gd10/395-44-jp`). É dado, não código (ver 7). |
-| HIP-01 | **Confirmada em parte.** O `www.sleevu.app` responde **200** (com canonical para o apex). A regra 301 da Cloudflare segue pendente, desde 30/09, no docs/SEO.md: **BLOQUEADO, dono**. `tcg-collector.pages.dev` também responde 200 com canonical certo. Os apelidos de slug já respondem 301 em um salto. |
+| HIP-01 | **Confirmada em parte.** O `www.sleevu.app` respondia **200** (com canonical para o apex). **Resolvida em 22/12/2026**: regra 301 na Cloudflare, menos o `/ponte` (docs/SEO.md, "Fora do repositório"). `tcg-collector.pages.dev` também responde 200 com canonical certo. Os apelidos de slug já respondem 301 em um salto. |
 | HIP-02 | **Falsa.** `robots.txt` e `sitemap.xml` respondem 200. O índice tem 67 shards. |
 | HIP-03 | **BLOQUEADO.** Sem GSC, Bing ou dados de backlinks. O docs/SEO.md tem as medições manuais anteriores (relatórios de páginas de out. e nov.). |
 

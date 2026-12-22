@@ -30,7 +30,8 @@ testes que já a travam.
 | Inexistente | jogo, set ou carta que não existe | **404** de verdade, com noindex | não | `functions/games/[[path]].js` |
 | Falha da borda | erro ao decorar, ou ao ler o mapa do jogo, o Sobre ou o chunk de cartas (2026-12-04) | **503** + `Retry-After`, sem cache | — | `provisoria` e `jsonDoSiteOuFalha` (`functions/games/[[path]].js`, `functions/_lib/borda.js`) |
 | Endereço antigo | apelido de jogo, set renomeado, carta movida, linha que virou jogo, `.html` | **301/308** para o destino, em um salto | só o destino | `_redirects`, `data/cartas-movidas.json`, `data/sets-renomeados*.json`, `LINHAS_VIRARAM_JOGO`, `cartaParecida` |
-| Host alternativo | `www.sleevu.app`, `tcg-collector.pages.dev` | 200 com canonical para `https://sleevu.app` (o 301 do www está pendente, com o dono) | não | `docs/SEO.md` › "Fora do repositório" |
+| Host alternativo | `www.sleevu.app`, `sleevu.com.br`, `www.sleevu.com.br` | 301 para `https://sleevu.app` (desde 22/12/2026; só `www.sleevu.app/ponte` responde 200, com `noindex`) | não | `docs/SEO.md` › "Fora do repositório" |
+| Host técnico | `tcg-collector.pages.dev` | 200 com canonical para `https://sleevu.app` | não | `docs/SEO.md` › "Fora do repositório" |
 
 ## Regras que valem para todo tipo
 
