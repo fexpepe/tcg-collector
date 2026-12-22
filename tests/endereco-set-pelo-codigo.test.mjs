@@ -179,7 +179,8 @@ test("301 do endereço antigo: o set, a variante -en e as cartas abaixo dele", a
   assert.ok(carta);
   await vai(`/games/dragon-ball-carddass/30-db/${carta}`, `/games/dragon-ball-carddass/dbc-h30/${carta}`);
   await vai("/games/dragon-ball-carddass/30-db?utm_source=x", "/games/dragon-ball-carddass/dbc-h30?utm_source=x");
-  assert.deepEqual([...new Set(pedidos)], ["/data/game-pages/dragon-ball-carddass.json"], "o 301 lê só o mapa do jogo");
+  // Aqui a casca nem existe (404): o 301 não depende dela, e não lê chunk.
+  assert.deepEqual([...new Set(pedidos)], ["/detail.html", "/data/game-pages/dragon-ball-carddass.json"], "o 301 não lê chunk");
 });
 
 // O de-para vai pro setId. Com o set inteiro sob o nome japonês (o que o 4I faz

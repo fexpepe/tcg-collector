@@ -233,7 +233,7 @@ function bordaDoDataCarddass(mapa) {
   return { pedidos, pede };
 }
 
-test("carta que mudou de set: o endereço antigo leva 301 pro set de hoje, lendo só o mapa do jogo", async () => {
+test("carta que mudou de set: o endereço antigo leva 301 pro set de hoje, sem ler chunk", async () => {
   const registro = cartasQueMudaramDeSet("naruto", DC_ANTES, DC_DEPOIS);
   assert.deepEqual(registro, { "naruto-data-carddass/data-carddass-1/nine-tails-naruto-dn-051-jp": "nrt-dc-dn-051" });
   const movidas = destinosDasMovidas(registro, paginasDoJogo("naruto", agrupaPorSet(DC_DEPOIS)));
@@ -251,7 +251,8 @@ test("carta que mudou de set: o endereço antigo leva 301 pro set de hoje, lendo
   const r = await pede(`${ANTIGO}?utm_source=x`);
   assert.equal(r.status, 301);
   assert.equal(r.headers.get("location"), "https://sleevu.app/games/naruto-data-carddass/data-carddass-2/nine-tails-naruto-dn-051-jp?utm_source=x");
-  assert.deepEqual(pedidos, ["/data/game-pages/naruto-data-carddass.json"], "o 301 não lê chunk nem casca");
+  // A casca (19 KB) vem antes: é dela a chave do cache da borda (2026-12-21).
+  assert.deepEqual(pedidos, ["/detail.html", "/data/game-pages/naruto-data-carddass.json"], "o 301 não lê chunk");
 });
 
 // O custo que a busca nos outros sets traria: robô pedindo carta inventada.
@@ -293,7 +294,7 @@ test("set aposentado: o endereço do set (e o -en) leva 301 pra página do jogo,
   assert.equal(en.headers.get("location"), "https://sleevu.app/games/naruto-data-carddass");
   const carta = await pede(ANTIGO);
   assert.equal(carta.headers.get("location"), "https://sleevu.app/games/naruto-data-carddass/data-carddass-2/nine-tails-naruto-dn-051-jp");
-  assert.ok(pedidos.every((p) => p === "/data/game-pages/naruto-data-carddass.json"), `o 301 só lê o mapa: ${pedidos.join(", ")}`);
+  assert.ok(pedidos.every((p) => p === "/detail.html" || p === "/data/game-pages/naruto-data-carddass.json"), `o 301 não lê chunk: ${pedidos.join(", ")}`);
   // sem a marca, o set que sumiu segue 404
   const { pede: pedeSem } = bordaDoDataCarddass({ ...mapa, r: {} });
   assert.equal((await pedeSem("/games/naruto-data-carddass/data-carddass-1")).status, 404);

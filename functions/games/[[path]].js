@@ -392,11 +392,30 @@ async function telaDoSet(context, rota) {
 }
 async function telaDoSetDecorada(context, rota) {
   const { env, request } = context;
+  const busca = new URL(request.url).search;
+  const caminho = `/games/${rota.jogo.url}/${rota.set}${rota.carta ? `/${rota.carta}` : ""}`;
+  const casca = await buscaPagina(env, request, "/detail.html");
+  // Só a casca inteira (200) é decorada e vai pro cache da borda. A que falhou
+  // sai como veio, mas só depois do mapa: o 301 do endereço antigo não usa casca.
+  const inteira = casca.status === 200;
+  const cascaHtml = inteira ? await casca.text() : "";
+  const chave = new Request(`${ORIGEM}${caminho}?b=${encodeURIComponent(buildDaCasca(cascaHtml) || "dev")}`);
+  // Com ?setId= ou ?region= a tela baixa UMA edição do set, e o preload dos
+  // arquivos (cabecaDaRota) não vale. A chave do cache não leva a query, então
+  // essa resposta nem lê nem grava o cache: se a primeira visita do dia fosse
+  // uma dessas, a página sem preload ficaria guardada pra todo mundo (2026-11-22).
+  const estreita = /[?&](setId|region)=/.test(busca);
+  // O cache ANTES do mapa do jogo (21/12/2026): a página pronta também lia o
+  // mapa inteiro (135 KB o do Pokémon) só pra conferir o endereço. Só
+  // página que existe entra no cache, e a chave leva o build, que é o mesmo do
+  // mapa: endereço que mudou neste build nunca está guardado nela.
+  const guardada = !inteira || estreita ? null : await daBorda(chave);
+  if (guardada) return comVitrine(guardada, request);
+
   // Mapa que falhou lança (503 pelo telaDoSet); o que não existe (jogo sem
   // sets) segue null e o set dá 404, como sempre.
   const mapa = await jsonDoSiteOuFalha(env, request, `/data/game-pages/${rota.jogo.url}.json`);
   const sets = (mapa && mapa.s) || {};
-  const busca = new URL(request.url).search;
   const movida = rota.carta ? cartaQueMudouDeSet(mapa, rota.set, rota.carta) : null;
   if (movida) return redireciona(request, `/games/${movida}${busca}`, 301);
   if (!hasOwn(sets, rota.set)) {
@@ -432,21 +451,8 @@ async function telaDoSetDecorada(context, rota) {
     }
     return naoAchou(env, request);
   }
+  if (!inteira) return casca;
   const entrada = sets[rota.set];
-  const caminho = `/games/${rota.jogo.url}/${rota.set}${rota.carta ? `/${rota.carta}` : ""}`;
-  const casca = await buscaPagina(env, request, "/detail.html");
-  // Só a casca inteira (200) é decorada e vai pro cache da borda.
-  if (casca.status !== 200) return casca;
-  const cascaHtml = await casca.text();
-  const chave = new Request(`${ORIGEM}${caminho}?b=${encodeURIComponent(buildDaCasca(cascaHtml) || "dev")}`);
-  // Com ?setId= ou ?region= a tela baixa UMA edição do set, e o preload dos
-  // arquivos (cabecaDaRota) não vale. A chave do cache não leva a query, então
-  // essa resposta nem lê nem grava o cache: se a primeira visita do dia fosse
-  // uma dessas, a página sem preload ficaria guardada pra todo mundo (2026-11-22).
-  const estreita = /[?&](setId|region)=/.test(busca);
-  const guardada = estreita ? null : await daBorda(chave);
-  if (guardada) return comVitrine(guardada, request);
-
   const { cartas, arquivo } = await cartasDaPagina(env, request, entrada);
   const slugs = slugsDasCartas(cartas);
   const lang = idiomaDoJogo(rota.jogo);

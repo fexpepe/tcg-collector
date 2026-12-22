@@ -24,6 +24,7 @@
 import { buildSearch, buildPricesJson, idsComBase, LIMITE_COMPLETO } from "./_search-sql.js";
 import { buscaComJogo, perdoa } from "./_search-perdoa.js";
 import { eDeTorneio } from "../_lib/torneio.js";
+import { comPrazo, bancoLento } from "../_lib/prazo.js";
 
 // Jogos válidos (espelho do registro do game.js). Barra consulta arbitrária.
 // "all" = busca global (o Explorar): todos os jogos numa consulta só.
@@ -32,7 +33,11 @@ const GAMES = new Set(["all", "pokemon", "lorcana", "onepiece", "magic", "fab", 
 
 const Q_MAX = 200;
 
-export async function onRequestGet(context) {
+// Com limite de espera (functions/_lib/prazo.js): banco lento vira 503, e o
+// cliente segue pelo caminho estático em vez de esperar sem fim.
+export const onRequestGet = (context) => comPrazo(context, responde(context), bancoLento);
+
+async function responde(context) {
   const { env, request, waitUntil } = context;
   const url = new URL(request.url);
   const game = String(url.searchParams.get("game") || "");
