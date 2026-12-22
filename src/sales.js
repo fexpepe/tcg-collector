@@ -27,9 +27,20 @@
   const PRECO_ZERO = shared.moneyInput(0, 1, 1);
 
   let cards = [];
-  let cargaCompleta = false;
+  // O perfil público só é regravado com as cartas e os preços de AGORA: a cópia
+  // guardada e a resposta incompleta desenham a tela, mas não publicam. Quem
+  // muda algo antes disso não perde nada, a confirmação publica no fim.
+  let confirmado = false;
+  let avisaConferido;
+  const conferido = new Promise((ok) => { avisaConferido = ok; });
   function publica(agora) {
-    if (cargaCompleta || !shared.getProfile().isPublic) return shared.publishProfile(cards, owned, prices, agora);
+    if (confirmado || !shared.getProfile().isPublic) return shared.publishProfile(cards, owned, prices, agora);
+    // "Compartilhar" logo na abertura: espera a conferência (até 5 s), senão o
+    // link copiado abriria a pasta antes de ela existir no perfil.
+    if (agora) {
+      return Promise.race([conferido, new Promise((ok) => setTimeout(ok, 5000))])
+        .then(() => (confirmado ? shared.publishProfile(cards, owned, prices, true) : undefined));
+    }
   }
   let cardsById = new Map();
   let pronto = false;   // catálogo carregado (antes disso não há o que pintar)
@@ -205,7 +216,8 @@
         data.order.forEach((k) => {
           const e = data.sales[k];
           if (!e || e.g !== g) return;
-          const ref = (refFn && refFn(e.cardId, e.variant, e.cond)) || 0;
+          const ref = refFn ? refFn(e.cardId, e.variant, e.cond) : 0;
+          if (ref === null) return; // carta fora da tela: fica o preço que tinha
           e.price = ref > 0 ? Math.round(ref * f * 100) / 100 : 0;
           e.auto = true;
         });
@@ -267,9 +279,10 @@
   }
 
   // Referência de mercado de um item (por condição) — base do markup em lote.
+  // null = a carta ainda não chegou: sem ela não dá pra dizer que vale zero.
   function refValue(cardId, variant, cond) {
     const card = cardsById.get(cardId);
-    return card ? (shared.cardValue(card, variant, prices, cond).value || 0) : 0;
+    return card ? (shared.cardValue(card, variant, prices, cond).value || 0) : null;
   }
   const priceOf = (card, variant) => shared.cardValue(card, variant, prices, shared.DEFAULT_CONDITION).value || 0;
   const money = (v) => shared.formatMoney(shared.getCurrency(), v);
@@ -1372,29 +1385,93 @@
   if (!openId && new URLSearchParams(location.search).get("id")) {
     try { history.replaceState(null, "", "sales"); } catch (e) { /* ignora */ }
   }
-  // As vendidas e as graduadas podem já ter saído da coleção. Só registros
-  // antigos sem jogo precisam da busca ampla.
-  const vendidas = sold.list();
-  const extras = Object.fromEntries(shared.GAME_SLUGS.map((g) =>
-    [g, vendidas.filter((x) => !x.game || x.game === g).map((x) => x.cardId)]));
-  Promise.all([
-    shared.loadOwnedAcrossGames(shared.collectionLoadIds(ownedByGame, extras)),
-    shared.loadFxRates()
-  ])
-    .then(([catalog]) => {
-      cargaCompleta = !catalog.parcial;
-      cards = catalog.cards;
-      cards.forEach((card) => cardGameMap.set(card.id, card.game));
-      cardsById = new Map(cards.map((card) => [card.id, card]));
-      Object.keys(ownedByGame).forEach((g) =>
-        ownedByGame[g].migrateLegacy((cardId) => shared.defaultVariant(cardsById.get(cardId))));
-      pronto = true;
-      renderView();
+  // Caminho rápido (2026-12-22): pede à borda só as SUAS cartas, com a cópia
+  // guardada na frente, como Coleção e Painel. Antes esta tela baixava o arquivo
+  // inteiro de cada set onde você tem uma carta. Três coisas mudam com isso:
+  //  - a borda não manda o total do set: o código sai "063" até o
+  //    enrichSetTotals completar "063/197";
+  //  - o perfil público leva os totais de cada set: ele só é regravado depois
+  //    das fatias de índice (loadCollectionIndexes), senão a aba Sets de quem
+  //    visita mostraria tudo como 100%;
+  //  - carta que a borda não tem vai pelo caminho antigo, só ela (completa).
+  //
+  // As vendidas podem já ter saído da coleção. O jogo vem do prefixo do id ou
+  // do registro da venda; só venda antiga sem nenhum dos dois é procurada nos
+  // dois jogos cujo id não tem prefixo.
+  const daColecao = shared.collectionLoadIds(ownedByGame);
+  const extras = {};
+  let sairam = false; // há vendida que a cópia da Coleção não traz
+  sold.list().forEach((x) => {
+    const jogo = window.TCGGuardada.jogoPorPrefixo(x.cardId) || (ownedByGame[x.game] ? x.game : "");
+    (jogo ? [jogo] : ["pokemon", "lorcana"]).forEach((g) => {
+      (extras[g] = extras[g] || []).push(x.cardId);
+      if (!daColecao[g].includes(x.cardId)) sairam = true;
+    });
+  });
+  const pedido = sairam ? shared.collectionLoadIds(ownedByGame, extras) : daColecao;
+
+  let totais = Promise.resolve();
+  function usa(lista) {
+    cards = lista;
+    cards.forEach((card) => cardGameMap.set(card.id, card.game));
+    cardsById = new Map(cards.map((card) => [card.id, card]));
+    Object.keys(ownedByGame).forEach((g) =>
+      ownedByGame[g].migrateLegacy((cardId) => shared.defaultVariant(cardsById.get(cardId))));
+    const primeira = !pronto;
+    pronto = true;
+    if (primeira) renderView(); else repinta();
+    const destas = cards;
+    totais = shared.enrichSetTotals(destas)
+      .then((mudouTotal) => { if (mudouTotal && cards === destas) repinta(); })
+      .catch(() => { /* fica o número sozinho */ });
+  }
+  // Redesenho que não veio de uma ação da pessoa: não em cima de um preço que
+  // ela está digitando. A tela alcança na próxima mudança (ver mudou()).
+  function repinta() {
+    const foco = document.activeElement;
+    if (!(foco && view.contains(foco) && /^(INPUT|SELECT|TEXTAREA)$/.test(foco.tagName))) renderView();
+  }
+  // As que a borda não trouxe (carta mais nova que o banco da busca, id que saiu
+  // do catálogo) e as que só a cópia tinha. false = não deu pra conferir.
+  async function completa(result) {
+    const velhas = new Set(result.daCopia || []);
+    const tenho = new Set(result.cards.map((c) => c.id).filter((id) => !velhas.has(id)));
+    const faltam = {};
+    Object.keys(pedido).forEach((g) => {
+      const ids = pedido[g].filter((id) => id && !tenho.has(id));
+      if (ids.length) faltam[g] = ids;
+    });
+    if (!Object.keys(faltam).length) return true;
+    const achadas = await shared.loadOwnedAcrossGames(faltam);
+    if (achadas.parcial) return false;
+    // O arquivo do set traz as vizinhas: só entram as pedidas.
+    const novas = achadas.cards.filter((c) => faltam[c.game] && faltam[c.game].includes(c.id));
+    if (novas.length || velhas.size) usa(result.cards.filter((c) => tenho.has(c.id)).concat(novas));
+    return true;
+  }
+
+  let abriuDaUrl = false;
+  const recebe = (result, repetido) => {
+    if (!repetido) usa(result.cards);
+    // ?card=<id>: reabre o popup (ver collection.js). Uma vez só: a carta que
+    // a cópia não tinha abre na passada da rede.
+    if (!abriuDaUrl) abriuDaUrl = preview.openFromUrl();
+  };
+  window.TCGGuardada.carrega(pedido, sairam ? "vendas" : "colecao", recebe, shared.loadFxRates())
+    .then(async (result) => {
+      // null = sem rede, com a cópia na tela: nada confirmado, nada publicado.
+      if (!result || (result.parcial && !await completa(result))) return;
+      await Promise.all([
+        totais,
+        window.TCGPublicacao.loadCollectionIndexes(shared.GAME_SLUGS.filter((g) => ownedByGame[g].size > 0))
+      ]);
+      confirmado = true;
       publica(); // republica o perfil público (vendas atualizadas)
-      preview.openFromUrl(); // ?card=<id>: reabre o popup (ver collection.js)
     })
     .catch((error) => {
+      if (pronto) return; // as cartas já estão na tela
       view.innerHTML = `<p class="empty-state"></p>`;
       shared.mostraErroDeCatalogo(view.firstElementChild, error);
-    });
+    })
+    .then(avisaConferido);
 })();

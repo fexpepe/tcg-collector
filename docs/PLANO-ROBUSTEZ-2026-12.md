@@ -15,11 +15,12 @@ pela Fase 1.
 | 3A | Feita (21/12/2026), junto da 2B na PR #511 |
 | 3B e 3D | Feitas (21/12/2026), PR #513 |
 | 3C | Feita (21/12/2026), PR #514. O primeiro deploy na `main` é a prova final |
-| 3E | Feita (21/12/2026), PR #515. Falta aplicar a migração `20261222a` |
+| 3E | Feita (21/12/2026), PR #515. Migração `20261222a` aplicada em 22/12/2026 |
 | 3F | Não começada: mexe no Cloudflare, espera a decisão D3 |
 | 4A | Feita (22/12/2026), PR #516: `functions/ponte.js` e `src/junta-www.js` |
 | 4B e 4C | Feitas (22/12/2026), no Cloudflare e com o ok do Fernando. As regras estão em docs/SEO.md |
-| 5 | Não começada, espera o aceite |
+| 5A | Feita (22/12/2026): Vendas em `src/sales.js`, com os totais em `src/publicacao.js` |
+| 5B | Em andamento |
 
 ## 1. O que foi medido
 

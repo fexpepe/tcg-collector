@@ -30,7 +30,10 @@
 //
 // As cópias (uma por NOME; tela que divide o nome faz o mesmo pedido, senão
 // uma pinta só um pedaço da cópia da outra e a regrava a cada abertura):
-//   "colecao"  possuídas + as que estão em slab: Coleção, Painel e Badges;
+//   "colecao"  possuídas + as que estão em slab: Coleção, Painel, Badges e
+//              Vendas (2026-12-22);
+//   "vendas"   as de cima + as já vendidas que saíram da coleção: só Vendas, e
+//              só pra quem tem alguma;
 //   "desejos"  as de cima + as desejadas: Portfólio e Lista de Desejos;
 //   "explorar" as mais vistas do Explorar;
 //   "fichario" as cartas do último fichário aberto (só os preços dependem
@@ -131,7 +134,8 @@
         Object.assign(window.TCG_PRICING = window.TCG_PRICING || {}, pintado.precos);
         if (pintado.cartas.length - faltam.length === recebidas.size) return null;
       }
-      fresco = { ...fresco, cards: daRede.concat(faltam) };
+      // `daCopia`: quais são elas, pra quem precisa ir buscar (Vendas).
+      fresco = { ...fresco, cards: daRede.concat(faltam), daCopia: faltam.map((c) => c.id) };
     }
     if (fresco.pricing) {
       // A leitura pode ter terminado depois do POST. Prevalecem os preços

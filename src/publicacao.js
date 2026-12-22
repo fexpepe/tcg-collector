@@ -2,7 +2,7 @@
 // sessão e da fila de envio. Este módulo monta os dados exibidos ao visitante.
 (function () {
   const { isBonusCard, cardVariantPairs, cardImageSources, cardValue,
-    convertMoney, saleFolderSlugs, gradedValue, speciesName, readDexProgress } = window.TCGShared;
+    convertMoney, saleFolderSlugs, gradedValue, speciesName, readDexProgress, loadGameIndexSlice } = window.TCGShared;
   // Lê a lista de vendas direto do localStorage (global), pra montar o payload
   // público sem depender da store da página de Vendas. `groups` são as pastas
   // de venda (2026-09-27) e `g` a pasta de cada item.
@@ -132,5 +132,51 @@
     const dexProg = readDexProgress();
     return { collection: { items: colItems }, sales: { items: saleItems, cur, scope: "sale", groups: saleGroups }, folders: pubFolders, tags: pubTags, graded: { items: gradedItems }, setsMeta, speciesTotals, artistTotals, showValues: !!showValues, dex: dexProg ? { c: dexProg.c, t: dexProg.t } : undefined };
   }
-  window.TCGPublicacao = { buildPublicPayload };
+  // Monta o indexesByGame que a Coleção mescla (mesmo formato do caminho de
+  // chunks) a partir das fatias, e espelha o global TCG_INDEXES_MERGED que o
+  // buildPublicPayload lê pros denominadores do PERFIL público. Nunca rejeita:
+  // fatia que falhar cai em vazio (o total daquele grupo usa as cartas carregadas).
+  async function loadCollectionIndexes(games) {
+    const byGame = {};
+    await Promise.all((games || []).map(async (g) => {
+      if (window.SLEEVU?.manifest) {
+        const resumo = await loadGameIndexSlice(g, "progresso");
+        const valido = (lista) => Array.isArray(lista) && lista.every((par) =>
+          Array.isArray(par) && typeof par[0] === "string" && Number.isInteger(par[1]) && par[1] >= 0);
+        if (valido(resumo?.sets) && valido(resumo.artists) && resumo.pokemonTotals) {
+          const grupo = ([name, total]) => ({ name, total });
+          byGame[g] = { sets: resumo.sets.map(grupo), artists: resumo.artists.map(grupo), pokemonTotals: resumo.pokemonTotals };
+          return;
+        }
+      }
+      const [sets, artists, pokemonTotals] = await Promise.all([
+        loadGameIndexSlice(g, "sets"),
+        loadGameIndexSlice(g, "artists"),
+        g === "pokemon" ? loadGameIndexSlice(g, "pokemonTotals") : Promise.resolve(null)
+      ]);
+      byGame[g] = (sets || artists || pokemonTotals)
+        ? { sets: sets || [], artists: artists || [], pokemonTotals: pokemonTotals || {} }
+        : null;
+    }));
+    window.TCG_INDEXES_MERGED = mergeIndexes(byGame);
+    return byGame;
+  }
+
+  // Une os índices dos jogos (cada entrada marcada com .game) p/ os totais de
+  // progresso das abas de grupo respeitarem o filtro de jogo.
+  function mergeIndexes(byGame) {
+    const sets = [];
+    const artists = [];
+    let pokemonTotals = {};
+    Object.keys(byGame || {}).forEach((g) => {
+      const idx = byGame[g];
+      if (!idx) return;
+      (idx.sets || []).forEach((s) => sets.push(Object.assign({ game: g }, s)));
+      (idx.artists || []).forEach((a) => artists.push(Object.assign({ game: g }, a)));
+      if (idx.pokemonTotals) pokemonTotals = Object.assign(pokemonTotals, idx.pokemonTotals);
+    });
+    return { sets, artists, pokemonTotals };
+  }
+
+  window.TCGPublicacao = { buildPublicPayload, loadCollectionIndexes, mergeIndexes };
 })();
