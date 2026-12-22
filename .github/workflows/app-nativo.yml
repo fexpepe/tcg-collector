@@ -65,7 +65,7 @@ jobs:
       fail-fast: false
       matrix:
         api: ["34", "37.2"]
-        copia: [a, b, c]
+        copia: [a, b]
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:

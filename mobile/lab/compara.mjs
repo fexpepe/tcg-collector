@@ -14,7 +14,6 @@ import { execSync } from "node:child_process";
 const [saida = "lab-out"] = process.argv.slice(2);
 const TODAS = {
   pacote: { pkg: "app.sleevu", act: "app.sleevu/.MainActivity", base: "https://localhost", sock: "webview_devtools_remote" },
-  remoto: { pkg: "app.sleevu.remoto", act: "app.sleevu.remoto/app.sleevu.MainActivity", base: "https://sleevu.app", sock: "webview_devtools_remote" },
   ajustado: { pkg: "app.sleevu.ajustado", act: "app.sleevu.ajustado/app.sleevu.MainActivity", base: "https://sleevu.app", sock: "webview_devtools_remote" },
   twa: { pkg: "app.sleevu.twalab", act: "app.sleevu.twalab/com.google.androidbrowserhelper.trusted.LauncherActivity", base: "https://sleevu.app", sock: "chrome_devtools_remote" }
 };
