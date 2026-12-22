@@ -8133,6 +8133,24 @@ a.cap-set:hover { color: var(--text); text-decoration: underline; }
   justify-content: center;
 }
 
+/* Área de toque de 44px sem mudar o desenho (2026-12-21): o círculo tem 34px
+   (menos, com quatro na linha) e era só ele que respondia. O ::after estica o
+   que se toca, não o que se vê: 44 de altura sempre; pros lados, metade do vão
+   entre os botões, pra um não roubar o toque do outro, e o resto só onde não
+   há vizinho (as duas pontas, e o coração quando o − não está na linha). */
+@media (pointer: coarse), (max-width: 700px) {
+  .card-tile:not(.tile-compact) .tile-actions .tile-btn::after {
+    content: "";
+    position: absolute;
+    inset: min(0px, calc((100% - 44px) / 2)) -3px;
+  }
+  .card-tile:not(.tile-compact) .tile-actions .tile-list::after { left: -9px; }
+  .card-tile:not(.tile-compact) .tile-actions .tile-own::after { right: -9px; }
+}
+@media (min-width: 350px) and (max-width: 560px) {
+  .card-tile:not(.tile-compact, .is-list *) .tile-actions:not(:has(.tile-minus:not([hidden]))) .tile-want::after { left: -9px; }
+}
+
 .tile-btn:hover:not(:disabled) {
   border-color: var(--accent-dark);
   color: var(--text);
