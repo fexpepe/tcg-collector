@@ -60,6 +60,30 @@ export function seriesOf(code) {
   return SERIES.find((s) => s.match.test(String(code || ""))) || null;
 }
 
+// Data de lançamento por código de set (2026-12-22), do "発売日" das páginas de
+// produto do site oficial (miraclebattle.com/products/, fora do ar, lidas no
+// Wayback). As páginas de 2014 trazem só dia e mês com o dia da semana, que
+// confirma o ano. O AS01 saiu em "2013年12月中旬" (meados de dezembro): vai só o
+// mês. Sem data ficam os promos, que saíram ao longo dos anos, e os dois
+// brindes da revista 最強ジャンプ (JS01/JS02): o nome diz a edição, não o dia em
+// que ela chegou às bancas.
+export const DATAS = {
+  DBS01: "2009-12-19", DBS02: "2010-06-19", DBS04: "2012-11-23",
+  DB01: "2009-12-19", DB02: "2010-03-13", DB03: "2010-06-19", DB04: "2010-09-18", DB05: "2011-01-15", DB06: "2011-04-16",
+  DB07: "2011-08-06", DB08: "2011-11-26", DB09: "2012-02-18", DB10: "2012-05-19", DB11: "2012-08-25", DB12: "2012-11-23",
+  DB13: "2013-04-12", DB14: "2013-09-27", DB16: "2014-04-26", DB17: "2014-08-08",
+  OPS01: "2009-12-19", OPS02: "2010-06-19", OPS03: "2010-11-20", OPS04: "2011-09-17",
+  OP01: "2009-12-19", OP02: "2010-03-13", OP03: "2010-06-19", OP04: "2010-09-18", OP05: "2010-12-18", OP06: "2011-03-12",
+  OP07: "2011-06-18", OP08: "2011-09-17", OP09: "2011-12-29", OP10: "2012-03-24", OP11: "2012-06-23", OP12: "2012-09-22",
+  OP13: "2012-12-15", OP14: "2013-03-15", OP15: "2013-06-21", OP16: "2013-11-09", OP17: "2014-02-21", OP18: "2014-06-14",
+  OPC01: "2010-04-24",
+  TR01: "2011-03-12", TR02: "2011-06-18", TR03: "2011-10-15", TR04: "2012-01-21", TR05: "2012-04-21", TR06: "2012-08-25",
+  HHS01: "2012-03-24", HH01: "2012-03-24", HH02: "2012-06-23", HH03: "2012-10-26", HHEX01: "2013-02-22",
+  NRS01: "2012-04-21", NR01: "2012-04-21", NR02: "2012-07-21", NR03: "2012-10-19", NR04: "2013-02-15", NR05: "2013-06-28",
+  KB01: "2014-06-28",
+  DAS02: "2013-12-14", AS01: "2013-12", AS02: "2014-03-14", AS03: "2014-07-19"
+};
+
 async function fetchText(url) {
   for (let i = 0; i < 3; i++) {
     try {
@@ -227,7 +251,7 @@ export function buildCards(snap, { nomesEn = {}, imagemCurada = () => null } = {
         setId,
         number: c.num,
         setTotal: s.cards.length,
-        setReleaseDate: "",
+        setReleaseDate: DATAS[s.code] || "",
         rarity: raridadeMb(c.rarity),
         artist: "",
         language: "ja",

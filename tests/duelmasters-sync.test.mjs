@@ -5,9 +5,10 @@
 // Roda com: node --test tests/
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import {
   parseProdutos, codigoETitulo, setIdDe, parseLista, parseFicha, idDaCarta, chaveDoNumero, chavesNaLoja,
-  parseLoja, parseSetsDaLoja, codigoNaLoja, cardOf, imagemDaCarta, visitaHoje
+  parseLoja, parseSetsDaLoja, codigoNaLoja, cardOf, imagemDaCarta, visitaHoje, comData
 } from "../scripts/sync-duelmasters.mjs";
 import { dataDoRelease, escolhePaginas } from "../scripts/duelmasters-datas.mjs";
 
@@ -174,4 +175,22 @@ test("datas da wiki: só data completa, e as páginas do produto", () => {
   assert.equal(dataDoRelease(""), "");
   assert.deepEqual(escolhePaginas("DM-06", ["DM-06 Stomp-A-Trons of Invincible Wrath Gallery (TCG)", "DM-06", "DM-06 Stomp-A-Trons of Invincible Wrath", "DM-06 Invincible Soul Gallery (OCG)", "DM-06 Invincible Soul", "Cycle/DM-06 to DM-09"]),
     ["DM-06 Stomp-A-Trons of Invincible Wrath", "DM-06 Invincible Soul"]);
+});
+
+test("data que entrou na tabela depois chega na carta que já estava no ar, sem trocar a que ela tem", () => {
+  const sem = { id: "dm-x-1", setReleaseDate: "" }, com = { id: "dm-x-2", setReleaseDate: "2015-06-15" };
+  assert.deepEqual(comData(sem, "2002"), { id: "dm-x-1", setReleaseDate: "2002" });
+  assert.equal(comData(com, "2016-01-01"), com);
+  assert.equal(comData(sem, ""), sem);
+  assert.equal(comData(sem, undefined), sem);
+});
+
+test("tabela de datas: dia completo, ou só o ano nas promos por temporada", () => {
+  const datas = JSON.parse(readFileSync(new URL("../scripts/data/duelmasters-datas.json", import.meta.url), "utf8"));
+  for (const [valor, data] of Object.entries(datas)) {
+    if (/^promoy\d+$/.test(valor)) assert.equal(data, String(2001 + Number(valor.slice(6))), valor);
+    else assert.match(data, /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, valor);
+  }
+  // Cartas soltas de anos diferentes: sem fonte, sem data.
+  assert.ok(!("si" in datas));
 });

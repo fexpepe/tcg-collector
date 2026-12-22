@@ -8,7 +8,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { SERIES, seriesOf, setNameOf, buildCards } from "../scripts/sync-miracle-battle.mjs";
+import { SERIES, seriesOf, setNameOf, buildCards, DATAS } from "../scripts/sync-miracle-battle.mjs";
 
 const snap = JSON.parse(readFileSync(new URL("../data/vintage/miracle-battle.json", import.meta.url), "utf8"));
 
@@ -80,4 +80,21 @@ test("nome em inglês do Naruto vem do mapa, com o original no nameJp — só no
 test("imagem curada ganha do scan", () => {
   const cards = buildCards(snap, { imagemCurada: (id) => (id === "nrt-mb-nr-nr-15" ? "/assets/cards/mbc/x.webp" : null) });
   assert.equal(cards.find((c) => c.id === "nrt-mb-nr-nr-15").image, "/assets/cards/mbc/x.webp");
+});
+
+test("data: todo set tem, menos promos e brindes de revista; a numeração segue a data", () => {
+  const codigos = snap.sets.map((s) => s.code);
+  assert.deepEqual(codigos.filter((c) => !DATAS[c]).sort(), ["AS", "DB", "HH", "JS01", "JS02", "NR", "OP", "TR"]);
+  assert.deepEqual(Object.keys(DATAS).filter((c) => !codigos.includes(c)), []);
+  // Dentro de cada linha (OP01, OP02…) a data nunca anda pra trás.
+  const linhas = {};
+  for (const c of Object.keys(DATAS)) (linhas[c.replace(/\d+$/, "")] ||= []).push(c);
+  for (const cs of Object.values(linhas)) {
+    const datas = cs.sort().map((c) => DATAS[c]);
+    assert.deepEqual(datas, [...datas].sort(), cs.join(" "));
+  }
+  const cards = buildCards(snap);
+  assert.equal(cards.find((c) => c.setId === "op-mb-op01").setReleaseDate, "2009-12-19");
+  assert.equal(cards.find((c) => c.setId === "mb-as01").setReleaseDate, "2013-12");
+  assert.equal(cards.find((c) => c.setId === "mb-js01").setReleaseDate, "");
 });

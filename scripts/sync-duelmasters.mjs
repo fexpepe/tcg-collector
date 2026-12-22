@@ -270,6 +270,9 @@ export function visitaHoje(set, i, hoje) {
   return idade < 730 || i % 7 === new Date(hoje).getUTCDay();
 }
 
+// Preenche a data que falta; a que a carta já tem fica.
+export const comData = (c, data) => (c.setReleaseDate || !data ? c : { ...c, setReleaseDate: data });
+
 const dataDaPagina = (html) => {
   const m = /発売日\s*[::]?\s*(\d{4})年\s*(\d{1,2})月\s*(\d{1,2})日/.exec(limpa(html));
   return m ? `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}` : "";
@@ -410,7 +413,10 @@ async function run() {
   }
   // Sets não revisitados: as cartas do catálogo anterior, como estavam.
   const idsRevisitados = new Set(revisitados.map((s) => s.id));
-  for (const c of prev) if (!idsRevisitados.has(c.setId) && !idsVistos.has(c.id)) { cards.push(c); idsVistos.add(c.id); }
+  // A data que entrou na tabela depois chega neles também: sem isto, o set que
+  // subiu sem data ficava sem ela pra sempre (2026-12-22).
+  const dataDoSet = new Map(sets.map((s) => [s.id, datas[s.produto.valor] || ""]));
+  for (const c of prev) if (!idsRevisitados.has(c.setId) && !idsVistos.has(c.id)) { cards.push(comData(c, dataDoSet.get(c.setId))); idsVistos.add(c.id); }
 
   // 4) Preço: a página do set na loja, casada pelo número impresso.
   const pricing = {};
