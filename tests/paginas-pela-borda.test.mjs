@@ -14,8 +14,10 @@
 //    chega da borda);
 //  - Desejos: o enrichSetTotals redesenha, pro código sair "063/197";
 //  - Troca: a chamada da reserva (índice estático) segue no caminho antigo;
-//  - Vendas, perfil público, scanner e Portfólio-órfãos NÃO migram (ver o plano
-//    de 2026-11-22, pacote 2B).
+//  - Vendas migrou em 2026-12-22 (Fase 5A do plano de robustez): total do set
+//    pelo enrichSetTotals, perfil só com carga conferida e totais de índice, e
+//    os chunks só pra carta que a borda não trouxe;
+//  - perfil público e scanner NÃO migram (ver o plano de 2026-11-22, pacote 2B).
 // Roda com: node --test tests/
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -76,9 +78,53 @@ test("Troca: só a busca migrou; a reserva do índice estático segue no caminho
 });
 
 test("as páginas que dependem do conjunto inteiro continuam no caminho antigo", () => {
-  assert.ok(fonte("src/sales.js").includes("shared.loadOwnedAcrossGames("));
   assert.ok(fonte("src/collection.js").includes("shared.loadOwnedAcrossGames(idsByGame)"));
   assert.ok(fonte("src/scan.js").includes("shared.loadOwnedAcrossGames(porJogo)"));
+});
+
+test("Vendas: cartas pela borda com a cópia da Coleção; os chunks só pro que faltou", () => {
+  const vendas = fonte("src/sales.js");
+  assert.ok(vendas.includes('window.TCGGuardada.carrega(pedido, sairam ? "vendas" : "colecao", recebe, shared.loadFxRates())'));
+  // Dividir a cópia "colecao" exige o MESMO pedido da Coleção.
+  assert.ok(vendas.includes("const pedido = sairam ? shared.collectionLoadIds(ownedByGame, extras) : daColecao;"));
+  assert.equal(vendas.split("loadOwnedAcrossGames").length - 1, 1);
+  assert.ok(vendas.includes("shared.loadOwnedAcrossGames(faltam)"));
+  const html = readFileSync(join(raiz, "sales.html"), "utf8");
+  const ordem = ["src/shared.js", "src/colecao-guardada.js", "src/publicacao.js", "src/sales.js"].map((s) => html.indexOf(`src="${s}"`));
+  assert.ok(ordem[0] > 0 && ordem.every((n, i) => !i || n > ordem[i - 1]), "sales.html precisa dos quatro, nesta ordem");
+});
+
+test("Vendas: o perfil público só sai com a carga conferida e os totais dos sets", () => {
+  const vendas = fonte("src/sales.js");
+  const conferiu = vendas.indexOf("confirmado = true;");
+  assert.equal(vendas.split("confirmado = true;").length - 1, 1);
+  const totais = vendas.indexOf("window.TCGPublicacao.loadCollectionIndexes(");
+  assert.ok(totais > 0 && totais < conferiu, "sem os totais, a aba Sets de quem visita mostra tudo 100%");
+  assert.ok(vendas.includes("if (!result || (result.parcial && !await completa(result))) return;"));
+  assert.ok(vendas.includes("if (confirmado || !shared.getProfile().isPublic) return shared.publishProfile("));
+});
+
+test("Vendas: o markup em lote não zera o preço de carta que ainda não chegou", () => {
+  const vendas = fonte("src/sales.js");
+  assert.ok(vendas.includes("cond).value || 0) : null;"));
+  assert.ok(vendas.includes("if (ref === null) return;"));
+});
+
+test("os totais do perfil: resumo por jogo em produção, fatias de reserva, fatia que falha vira vazio", async () => {
+  const fatias = {
+    "pokemon:progresso": { sets: [["Base", 102]], artists: [["Arita", 30]], pokemonTotals: { Mew: 5 } },
+    "lorcana:progresso": { torto: 1 },
+    "lorcana:sets": [{ name: "Chapter", cardIds: ["1-1", "1-2"] }],
+    "lorcana:artists": null
+  };
+  const window = { SLEEVU: { manifest: true }, TCGShared: { loadGameIndexSlice: async (g, k) => fatias[`${g}:${k}`] ?? null } };
+  new Function("window", readFileSync(join(raiz, "src/publicacao.js"), "utf8"))(window);
+  const porJogo = await window.TCGPublicacao.loadCollectionIndexes(["pokemon", "lorcana", "magic"]);
+  assert.equal(porJogo.magic, null);
+  const m = window.TCG_INDEXES_MERGED;
+  assert.deepEqual(m.sets, [{ game: "pokemon", name: "Base", total: 102 }, { game: "lorcana", name: "Chapter", cardIds: ["1-1", "1-2"] }]);
+  assert.deepEqual(m.artists, [{ game: "pokemon", name: "Arita", total: 30 }]);
+  assert.deepEqual(m.pokemonTotals, { Mew: 5 });
 });
 
 test("as listas e fichários do Portfólio só precisam dos IDs faltantes", () => {

@@ -412,3 +412,11 @@ test("sem cópia, mostra a carga parcial e não a guarda", async () => {
   assert.equal(ret.cards.length, 1);
   assert.equal(caches.conta.gravacoes, 0);
 });
+
+test("resposta parcial: o que veio só da cópia sai marcado em daCopia, pra Vendas ir buscar", async () => {
+  const caches = await comCopia();
+  const pag = sobe(caches, [{ ...daBorda(cartas().slice(0, 1), {}), parcial: true }]);
+  const r = await pag.carrega(PEDIDO, "colecao", () => {});
+  assert.deepEqual(r.cards.map((c) => c.id), ["a", "b", "m"]);
+  assert.deepEqual(r.daCopia, ["b", "m"]);
+});

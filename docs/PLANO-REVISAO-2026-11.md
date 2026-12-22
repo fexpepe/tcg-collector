@@ -855,7 +855,8 @@ na seção 7 (Fase 4). D9 e D10 ficam como estão.
   totais de set como a Coleção faz (`loadCollectionIndexes`, com
   `shared.loadGameIndexSlice`), não republicar o perfil quando a resposta vier
   parcial, e parar de mandar os ids vendidos pra todos os jogos (o registro de
-  venda não guarda o jogo).
+  venda não guarda o jogo). *Feito em 22/12/2026, Fase 5A do
+  docs/PLANO-ROBUSTEZ-2026-12.md.*
 - **Perfil público e scanner pelo caminho rápido.** O perfil precisa do set
   inteiro pra desenhar as faltantes; o scanner usa o total do set pra casar o
   código.
