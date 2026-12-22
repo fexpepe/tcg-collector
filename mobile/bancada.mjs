@@ -25,7 +25,13 @@ const rede = (liga) => { for (const r of ["wifi", "data"]) sh(`svc ${r} ${liga ?
 const resultado = [];
 async function confere(nome, faz) {
   const t0 = Date.now(); let ok = false, detalhe;
-  try { detalhe = await faz(); ok = true; } catch (e) { detalhe = e.message; }
+  try { detalhe = await faz(); ok = true; } catch (e) {
+    // O que havia na tela e na página na hora da falha: sem isto só dava pra
+    // adivinhar, porque o próximo ponto já muda tudo.
+    detalhe = { erro: e.message, frente: naFrente() };
+    try { detalhe.pagina = await js("({ url: location.href, cola: !!window.SLEEVU_APP, visivel: document.visibilityState, online: navigator.onLine, volta: sessionStorage.getItem('sleevu-app-volta'), pkce: !!localStorage.getItem('sleevu-app-pkce') })"); } catch (x) { detalhe.pagina = x.message; }
+    try { foto(`falha-${resultado.length + 1}`); } catch (x) { /* sem tela */ }
+  }
   resultado.push({ nome, ok, detalhe, ms: Date.now() - t0 });
   console.log(`${ok ? "✔" : "✖"} ${nome} (${Date.now() - t0} ms)${detalhe === undefined ? "" : ` ${JSON.stringify(detalhe)}`}`);
 }
@@ -92,6 +98,8 @@ for (let i = 0; i < 12 && parseFloat(sh("cat /proc/loadavg")) > 4; i++) await es
 const webview = parseInt((sh("dumpsys webviewupdate | grep -i 'Current WebView package'").match(/, (\d+)\./) || [])[1], 10);
 console.log(`site ${SITE} | Android ${sh("getprop ro.build.version.release")} | WebView ${webview}`);
 
+sh("logcat -G 16M"); sh("logcat -c");
+
 // ── roteiro ─────────────────────────────────────────────────────────────────
 await confere("primeira abertura sem rede mostra o aviso, e a volta da rede abre o site", async () => {
   rede(false); await espera(3000);
@@ -104,6 +112,7 @@ await confere("primeira abertura sem rede mostra o aviso, e a volta da rede abre
 });
 
 await confere("o site sabe que está no app, e o app fala com o nativo", async () => {
+  await vai("/hub"); // não depende do ponto anterior ter passado
   await ate(() => js("!!window.SLEEVU_APP"), "a cola (src/app-casca.js) não carregou");
   const r = await js(`(async () => ({ iab: document.documentElement.getAttribute('data-iab'), share: typeof navigator.share, plugins: Object.keys(Capacitor.Plugins).sort(), info: await Capacitor.Plugins.App.getInfo(), aviso: !!document.querySelector('[data-aviso]') }))()`);
   exige(r.iab === "app", `data-iab = ${r.iab}`);
@@ -183,6 +192,8 @@ await confere("sem rede, o que já foi visto abre do aparelho", async () => {
   await ate(async () => (await caminho()) === "/hub" && await montou(), "a entrada não abriu do aparelho", 25000);
   exige(!(await js("!!document.getElementById('acao')")), "o aviso cobriu a página guardada");
   await vai("/games/pokemon"); foto("9-sem-rede-guardado");
+  // O shared.js espera a rede pra sincronizar a coleção (evento "online").
+  exige(await js("navigator.onLine === false"), "o site não percebe que está sem rede");
   rede(true);
 });
 
@@ -195,6 +206,6 @@ await confere("na primeira tela, o botão voltar minimiza", async () => {
 
 const falhas = resultado.filter((r) => !r.ok);
 writeFileSync(`${saida}/resultado.json`, JSON.stringify({ site: SITE, webview, resultado }, null, 1));
-if (falhas.length) writeFileSync(`${saida}/logcat.txt`, sh("logcat -d -t 1500 | grep -iE 'sleevu|Capacitor|AndroidRuntime|chromium'"));
+if (falhas.length) writeFileSync(`${saida}/logcat.txt`, sh("logcat -d -v time | grep -E 'Capacitor|AndroidRuntime|chromium|app\\.sleevu'").slice(-3e6));
 console.log(`\n${resultado.length - falhas.length}/${resultado.length} certos`);
 process.exit(falhas.length ? 1 : 0);

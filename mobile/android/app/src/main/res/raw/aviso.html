@@ -41,8 +41,22 @@
   var acao = document.getElementById("acao");
   acao.textContent = t[2];
   acao.href = d.tipo === "webview" ? "https://play.google.com/store/apps/details?id=com.google.android.webview" : d.destino;
-  // A rede voltou com o aviso na tela: tenta sozinho.
-  if (d.tipo !== "webview") window.addEventListener("online", function () { location.href = d.destino; });
+  // A rede voltou com o aviso na tela: abre sozinho. Não dá pra confiar só no
+  // evento "online": na bancada (2026-12-22) ele não bastou nem no Android 14 nem
+  // no 17, e o aviso ficava preso com a internet já de volta. Então pergunta ao
+  // site de tempos em tempos, e só sai daqui quando ele responde.
+  if (d.tipo !== "webview") {
+    var saiu = false, espera = 0;
+    var tenta = function () {
+      clearTimeout(espera);
+      if (saiu) return;
+      fetch(d.destino, { mode: "no-cors", cache: "no-store" }).then(function () {
+        if (!saiu) { saiu = true; location.href = d.destino; }
+      }, function () { clearTimeout(espera); espera = setTimeout(tenta, 3000); });
+    };
+    espera = setTimeout(tenta, 3000);
+    window.addEventListener("online", tenta);
+  }
 })();
 </script>
 </body>

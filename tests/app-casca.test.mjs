@@ -192,6 +192,31 @@ test("download gerado na página é salvo pela folha do sistema, na página ou s
   assert.equal(a.reg.baixou, 1);
 });
 
+test("aviso de sem internet: pergunta ao site até ele responder, e abre uma vez só", async () => {
+  const js = /<script>([\s\S]*)<\/script>/.exec(ler("mobile/android/app/src/main/res/raw/aviso.html"))[1];
+  const roda = (dados) => {
+    const r = { idas: [], pedidos: 0, rede: false, timer: null, online: null };
+    const el = () => ({});
+    const ids = { titulo: el(), texto: el(), acao: el() };
+    vm.runInNewContext(js.replace("/*DADOS*/null", JSON.stringify(dados)), {
+      navigator: { language: "pt-BR" }, document: { documentElement: {}, getElementById: (i) => ids[i] },
+      location: { set href(x) { r.idas.push(x); } }, window: { addEventListener: (n, fn) => { r.online = fn; } },
+      setTimeout: (fn) => { r.timer = fn; return 1; }, clearTimeout() { r.timer = null; },
+      fetch: async () => { r.pedidos++; if (!r.rede) throw new Error("rede"); }
+    });
+    return { r, ids };
+  };
+  const { r, ids } = roda({ tipo: "rede", destino: "https://sleevu.app/games/pokemon" });
+  assert.equal(ids.titulo.textContent, "Sem internet");
+  r.timer(); await espera(5);
+  assert.deepEqual(r.idas, [], "sem rede fica no aviso");
+  assert.equal(typeof r.timer, "function", "e marca a próxima tentativa");
+  r.rede = true; r.timer(); r.online(); await espera(5);
+  assert.deepEqual(r.idas, ["https://sleevu.app/games/pokemon"]);
+  const velho = roda({ tipo: "webview", destino: "x" });
+  assert.equal(velho.r.timer, null, "WebView velho não se resolve com rede");
+});
+
 // theme.js: carimba o app, puxa a cola e escolhe a tela de entrada.
 function tema({ href, nativo = true, cookie = "", sessao = makeLocalStorage() }) {
   const u = new URL(href); const r = { attrs: {}, scripts: [], foi: null };
@@ -266,7 +291,7 @@ test("Android: sessão fora do backup, sem acesso a arquivos do aparelho, e a qu
   assert.match(m, /android:allowBackup="false"/);
   assert.match(m, /android:dataExtractionRules="@xml\/sem_backup"/);
   assert.match(m, /android:scheme="app\.sleevu" android:host="login"/);
-  assert.deepEqual([...m.matchAll(/uses-permission android:name="([^"]+)"/g)].map((x) => x[1]), ["android.permission.INTERNET", "android.permission.CAMERA"]);
+  assert.deepEqual([...m.matchAll(/uses-permission android:name="([^"]+)"/g)].map((x) => x[1]), ["android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE", "android.permission.CAMERA"]);
   assert.doesNotMatch(ler("mobile/android/app/src/main/res/xml/file_paths.xml"), /<external-path/);
   const cliente = ler("mobile/android/app/src/main/java/app/sleevu/ClienteDoApp.java");
   assert.match(cliente, /onRenderProcessGone[\s\S]*recreate\(\);\s*return true;/);

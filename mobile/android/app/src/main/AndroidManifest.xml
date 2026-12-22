@@ -51,6 +51,9 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Sem pergunta à pessoa. Deixa o WebView saber se há rede: sem ela, o site
+         acha que está sempre conectado e não sincroniza quando a rede volta. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Scanner de cartas (src/scan.js): getUserMedia no WebView precisa da
          permissão de câmera declarada; o Capacitor pede ao usuário na hora.
          required="false": aparelho sem câmera instala e só fica sem o scanner. -->
