@@ -1,0 +1,15 @@
+plugins { id "com.android.application" }
+// Laboratório: a menor TWA possível. A dex é quase toda da biblioteca do Google.
+android {
+    namespace "app.sleevu.twalab"
+    compileSdk 36
+    defaultConfig {
+        applicationId "app.sleevu.twalab"
+        minSdk 24
+        targetSdk 36
+        versionCode 1
+        versionName "0.0.1"
+    }
+    buildTypes { release { minifyEnabled true; proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"); signingConfig signingConfigs.debug } }
+}
+dependencies { implementation "com.google.androidbrowserhelper:androidbrowserhelper:2.8.0" }
