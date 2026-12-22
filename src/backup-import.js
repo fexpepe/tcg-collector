@@ -18,7 +18,7 @@
 (function () {
   const S = window.TCGShared;
   if (!S || !S._nucleo) return;
-  const { CARD_CONDITIONS, DEFAULT_CONDITION, GAME_SLUGS, cardVariants, createCollectionStore, defaultVariant, escapeHtml, gameDataDir, gameLabel, getLocale, logEvento, marcaPasso, normalize, notifyStorageFull, setOrigemCadastro, snapshotKeys, t, tn } = S;
+  const { CARD_CONDITIONS, DEFAULT_CONDITION, GAME_SLUGS, cardVariants, createCollectionStore, defaultVariant, escapeHtml, gameDataDir, gameLabel, getLocale, logEvento, marcaPasso, marcaSuja, normalize, notifyStorageFull, setOrigemCadastro, snapshotKeys, t, tn } = S;
   const { SYNC_KEYS, currentGame, currentGameSlug, flushWrites, freezeWritesUntilReload, isUnsafeKey, mergeBinders, mergeCollection, mergeCosts, mergeDecks, mergeFolders, mergeGraded, mergeLists, mergeManual, mergePrices, mergeSales, mergeSold, mergeTags, mergeWishTargets, mergeWishlist, normalizeMeta, readObject } = S._nucleo;
 
   // --- Helpers PUROS de importação de CSV (Dex/TCGplayer/Collectr) ---
@@ -488,6 +488,7 @@
       const code = intacto ? "rolledback" : "partial";
       throw Object.assign(new Error(code), { code });
     }
+    keys.forEach(marcaSuja); // gravou direto: sem isto o importado ficava só neste aparelho
     freezeWritesUntilReload();
   }
   function lastImportSnapshot() {
@@ -546,6 +547,7 @@
       Object.keys(writes).forEach((k) => { if (writes[k] === undefined) localStorage.removeItem(k); else localStorage.setItem(k, writes[k]); });
       localStorage.removeItem(PRE_IMPORT_KEY);
     } catch (e) { restore(); notifyStorageFull(); return false; }
+    Object.keys(writes).forEach(marcaSuja);
     freezeWritesUntilReload();
     return true;
   }

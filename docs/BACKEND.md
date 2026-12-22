@@ -102,6 +102,13 @@ sessão — senão carta marcada no PC num jogo não chegava no celular. O merge
 last-write-wins por bloco, com tombstones. No primeiro login o local é
 **mesclado** com a nuvem, nunca sobrescrito.
 
+**Nenhum envio é às cegas** (2026-12-21): antes de subir, o cliente confere o
+`updated_at` da linha; se outro aparelho gravou, baixa, mescla e só então sobe.
+Ao fechar a página o envio é um PATCH condicional, que o banco ignora se a linha
+já é outra. O que ainda não subiu fica anotado em `tcg-sync-pendente-v1` desde o
+ato da edição e só sai dali quando o disco é igual ao que foi enviado. Detalhes
+em [PLANO-ROBUSTEZ-2026-12.md](PLANO-ROBUSTEZ-2026-12.md).
+
 Fotos de binder (IndexedDB) **não** sobem: o blob leva só metadados.
 
 ---

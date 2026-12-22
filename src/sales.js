@@ -67,6 +67,7 @@
     } catch (e) { /* corrompido: começa vazio */ }
     if (!Array.isArray(data.order)) data.order = [];
     if (!Array.isArray(data.groups)) data.groups = [];
+    shared.acompanhaDisco(KEY, data);
     const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); shared.marcaSuja(KEY); } catch (e) { shared.notifyStorageFull(); } };
     // Cada CÓPIA é um item próprio (cardId|variant|idx) com seu preço e condição —
     // assim dá pra vender 3 da mesma carta com condições diferentes (1 NM, 2 D).
@@ -853,7 +854,9 @@
       // Comunidade agrega por jogo — vender uma carta de Magic numa sessão
       // Pokémon mandaria o ponto pro jogo errado.
       const cardGame = (cardsById.get(cardId) || {}).game;
-      sold.add({ cardId, variant, cond, price: amount, paid: paidAmount, fee: feeAmount, cur: shared.getCurrency(), date, game: cardGame });
+      // Aparelho sem espaço: a venda não gravou (o aviso já apareceu). A carta
+      // fica à venda e na coleção, e o modal aberto pra tentar de novo.
+      if (!sold.add({ cardId, variant, cond, price: amount, paid: paidAmount, fee: feeAmount, cur: shared.getCurrency(), date, game: cardGame })) return;
       sales.remove(cardId, variant, idx);
       removeCopyFromCollection(cardId, variant, cond);
       close();
@@ -1364,6 +1367,7 @@
   // você tem de todos os jogos.
   bindEvents();
   openId = lerUrl();
+  shared.aoMudarPorFora(renderView); // outra aba ou outro aparelho mexeu nas vendas
   // ?id= de pasta que não existe (apagada, link velho): cai na galeria com a URL limpa.
   if (!openId && new URLSearchParams(location.search).get("id")) {
     try { history.replaceState(null, "", "sales"); } catch (e) { /* ignora */ }

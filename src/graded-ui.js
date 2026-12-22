@@ -26,6 +26,7 @@
       if (raw && raw.items && typeof raw.items === "object") data = raw;
     } catch (e) { /* corrompido: começa vazio */ }
     if (!Array.isArray(data.order)) data.order = [];
+    window.TCGShared.acompanhaDisco(KEY, data);
     const newId = () => "g" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     const save = () => { data.updatedAt = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(data)); window.TCGShared.marcaSuja(KEY); } catch (e) { window.TCGShared.notifyStorageFull(); } };
     return {

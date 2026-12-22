@@ -1500,4 +1500,11 @@
   } else {
     renderGallery();
   }
+  shared.aoMudarPorFora(() => {
+    if (current && !store.get(current.id)) { // apagada em outra aba ou aparelho
+      current = null;
+      history.replaceState(null, "", "pastas");
+      renderGallery();
+    } else if (!el.gallery.hidden) renderGallery();
+  });
 })();
