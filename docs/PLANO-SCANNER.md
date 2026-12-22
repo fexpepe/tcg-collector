@@ -110,8 +110,10 @@ guarda isso em `number` (e `setId`), então achar a carta é OCR + busca local.
    pela confiança do jogo. O primeiro vira o cartão flutuante (miniatura, nome,
    set · número, valor de mercado quando há, *+ Coleção*, toque abre o set);
    "+N opções" abre a folha com os candidatos em fileira pra tocar na certa.
-6. **Fallbacks**: sem câmera (webview, permissão negada) fica o botão de
-   galeria (`<input type=file capture=environment>`); código lido errado se
+6. **Fallbacks**: sem câmera (webview, permissão negada) a tela oferece, com
+   texto, tirar ou escolher uma foto, buscar pelo nome da carta (Explorar) e
+   tentar a câmera de novo; o motivo vai no `cam` do `scan_done` (2026-12-21);
+   código lido errado se
    corrige no campo da folha e busca de novo; nada achado → a folha abre
    sozinha com o código e um link pro Explorar.
 

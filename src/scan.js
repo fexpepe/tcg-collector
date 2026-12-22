@@ -1889,7 +1889,28 @@
 .scan-toast[hidden] { display: none; }
 .scan-toast span { display: inline-flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 999px; background: rgba(29,33,43,.86); border: 1px solid rgba(255,255,255,.1); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); font-size: 14px; font-weight: 700; }
 .scan-spin { width: 16px; height: 16px; border-radius: 999px; border: 2px solid rgba(255,255,255,.25); border-top-color: #00e5ff; animation: scanGira 1.1s linear infinite; }
-.scan-semcam { position: absolute; left: 24px; right: 24px; top: 40%; margin: 0; text-align: center; color: #cfd6e2; font-size: 14px; line-height: 1.5; }
+/* Sem câmera (2026-12-21): era um texto mandando "Toque em Usar foto", e o
+   botão é um ícone sem nome. Agora as saídas estão escritas no meio da tela: a
+   foto e a busca pelo nome. Os dois botões redondos da esquerda (galeria e
+   leitura automática) saem: um está aqui com texto, o outro não faz nada. */
+.scan-semcam { position: absolute; left: 0; right: 0; margin: 0 auto; box-sizing: border-box; width: min(100%, 420px); top: calc(var(--scan-top) + 60px); bottom: calc(var(--scan-bot) + 96px); padding: 0 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; text-align: center; }
+.scan-semcam[hidden] { display: none; }
+.scan-semcam > :first-child { margin-top: auto; }
+.scan-semcam > :last-child { margin-bottom: auto; }
+.scan-semcam h2 { margin-bottom: 0; font-size: 20px; color: #f3f5f7; }
+.scan-semcam p { margin: 0; color: #cfd6e2; font-size: 14px; line-height: 1.5; }
+.scan-semcam-foto { display: flex; align-items: center; justify-content: center; gap: 8px; flex: none; min-height: 48px; padding: 0 16px; border-radius: 9px; background: var(--accent, #dc2626); color: var(--on-accent, #fff); font-size: 15px; font-weight: 800; cursor: pointer; }
+.scan-semcam-foto svg { width: 20px; height: 20px; flex: none; }
+.scan-semcam-foto:focus-within { outline: 2px solid #fff; outline-offset: 2px; }
+.scan-semcam-foto input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.scan-semcam .scan-form { flex: none; }
+.scan-semcam .scan-form > * { margin: 0; }
+.scan-semcam .scan-field input { text-transform: none; font-weight: 700; }
+.scan-semcam-denovo { flex: none; align-self: center; min-height: 44px; padding: 0 14px; border: 0; background: none; color: #f3f5f7; font: inherit; font-size: 14px; font-weight: 700; text-decoration: underline; cursor: pointer; }
+.scan-semcam-denovo[hidden] { display: none; }
+.scan-modal.is-semcam .scan-bottom-esq { visibility: hidden; }
+/* Com o resultado na tela, as saídas sobem pra não ficar atrás dele. */
+.scan-modal.is-semcam:has(.scan-res:not([hidden])) .scan-semcam { bottom: calc(var(--scan-bot) + 210px); }
 .scan-res { position: absolute; left: 12px; right: 12px; bottom: calc(var(--scan-bot) + 110px); display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; background: rgba(29,33,43,.86); border: 1px solid rgba(255,255,255,.1); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 18px 45px rgba(0,0,0,.32); }
 .scan-res[hidden] { display: none; }
 .scan-res-open { flex: 1; min-width: 0; min-height: 0; display: flex; align-items: center; gap: 12px; padding: 0; border: 0; background: none; color: inherit; text-align: left; font: inherit; cursor: pointer; }
@@ -2150,6 +2171,15 @@
     return shared.localizedImg(src.url, { alt: "", fallback: src.fallback, loading: "lazy", thumb: true });
   }
 
+  // Por que o getUserMedia recusou, em poucas palavras fixas pro funil. "negada"
+  // é a única que a pessoa resolve (permissão); o resto é o aparelho.
+  function motivoSemCamera(e) {
+    const nome = (e && e.name) || "";
+    return /NotAllowed|PermissionDenied|Security/.test(nome) ? "negada"
+      : /NotFound|DevicesNotFound|Overconstrained/.test(nome) ? "ausente"
+        : /NotReadable|TrackStart|Abort/.test(nome) ? "ocupada" : "erro";
+  }
+
   // `opc.set` ({ game, setId, set, lang }): já abre travado nesse set — quem
   // chama de dentro de um set sabe qual é.
   function abrir(opc) {
@@ -2188,7 +2218,11 @@
     // leitura — quantas ficaram em dúvida (a foto não confirmou a carta),
     // quantas a foto corrigiu trocando o código por um vizinho, e em quantas
     // ela derrubou um resultado que a busca tinha dado.
-    const funil = { n: 0, lido: 0, achou: 0, t0: Date.now(), t1: 0, amb: 0, vis: 0, troca: 0, dig: 0, auto: 0, luz: 0, luzOk: 0, duv: 0, corr: 0, neg: 0, arte: 0 };
+    // `cam` (2026-12-21): "ok" ou por que a câmera não abriu (ver motivoSemCamera),
+    // com o app quando é navegador embutido ("negada:instagram"). Em 30 dias, 44
+    // pessoas abriram o scanner e saíram 7 leituras, sem como saber onde parou.
+    // `foto`: fotos escolhidas na galeria; `nome`: saiu pela busca por nome.
+    const funil = { cam: "", foto: 0, nome: 0, n: 0, lido: 0, achou: 0, t0: Date.now(), t1: 0, amb: 0, vis: 0, troca: 0, dig: 0, auto: 0, luz: 0, luzOk: 0, duv: 0, corr: 0, neg: 0, arte: 0 };
     let emDuvida = false; // o resultado na tela não foi confirmado pela foto
     let trocaConta = false; // a próxima troca de candidato ainda conta como erro desta leitura
     shared.logEvento("scan_open");
@@ -2207,7 +2241,16 @@
       <video class="scan-video" autoplay playsinline muted data-scan-video></video>
       <div class="scan-guia" data-scan-guia aria-hidden="true"><i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i><div class="scan-guia-int"></div></div>
       <button type="button" class="scan-diag-btn" data-scan-diag-abrir hidden>${escapeHtml(t("scan.diag.chip"))}</button>
-      <p class="scan-semcam" data-scan-semcam hidden></p>
+      <section class="scan-semcam" data-scan-semcam hidden>
+        <h2>${escapeHtml(t("scan.nocam.title"))}</h2>
+        <p data-scan-semcam-txt role="status"></p>
+        <label class="scan-semcam-foto">${ICO.image}<span>${escapeHtml(t("scan.nocam.photo"))}</span><input type="file" accept="image/*" data-scan-file></label>
+        <form class="scan-form" data-scan-nome>
+          <label class="scan-field"><input type="search" enterkeyhint="search" autocomplete="off" spellcheck="false" aria-label="${escapeAttribute(t("scan.nocam.name"))}" placeholder="${escapeAttribute(t("scan.nocam.name"))}"></label>
+          <button type="submit" class="lst-mini">${escapeHtml(t("scan.search"))}</button>
+        </form>
+        <button type="button" class="scan-semcam-denovo" data-scan-denovo hidden>${escapeHtml(t("scan.nocam.retry"))}</button>
+      </section>
       <div class="scan-top">
         <button type="button" class="scan-ico" data-scan-close aria-label="${escapeAttribute(t("export.close"))}" title="${escapeAttribute(t("export.close"))}">${ICO.x}</button>
         <select class="scan-jogo is-auto" data-scan-jogo aria-label="${escapeAttribute(t("scan.gameLabel"))}">
@@ -3079,7 +3122,8 @@
         ms: Math.max(0, Date.now() - funil.t0), t1: funil.t1 || 0,
         amb: funil.amb, vis: funil.vis, troca: funil.troca, dig: funil.dig, auto: funil.auto,
         luz: funil.luz, luzOk: funil.luzOk,
-        duv: funil.duv, corr: funil.corr, neg: funil.neg, arte: funil.arte
+        duv: funil.duv, corr: funil.corr, neg: funil.neg, arte: funil.arte,
+        cam: funil.cam, foto: funil.foto, nome: funil.nome
       });
       clearTimeout(tmAuto);
       clearTimeout(tmLimpar);
@@ -3099,17 +3143,27 @@
     };
     document.addEventListener("keydown", tecla);
 
-    function semCamera(msg) {
+    function semCamera(motivo) {
+      // "app" é o NOSSO aplicativo (theme.js): lá a permissão é do aparelho.
+      const embutido = document.documentElement.getAttribute("data-iab");
+      const deApp = !!embutido && embutido !== "app";
+      funil.cam = motivo + (deApp ? ":" + embutido : "");
       video.hidden = true;
       guia.hidden = true;
-      const p = $("[data-scan-semcam]");
-      p.textContent = msg;
-      p.hidden = false;
       btnLer.hidden = true;
-      dizer(t("scan.status.nocam"));
+      wrap.classList.add("is-semcam");
+      $("[data-scan-semcam-txt]").textContent = t(deApp ? "scan.nocam.app" : motivo === "negada" ? "scan.nocam.denied" : "scan.nocam.other");
+      $("[data-scan-denovo]").hidden = deApp || motivo === "semapi";
+      $("[data-scan-semcam]").hidden = false;
+      dizer("");
     }
     async function abrirCamera() {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { semCamera(t("scan.status.nocam")); return; }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { semCamera("semapi"); return; }
+      video.hidden = false;
+      guia.hidden = false;
+      btnLer.hidden = false;
+      wrap.classList.remove("is-semcam");
+      $("[data-scan-semcam]").hidden = true;
       try {
         // O que decide a nitidez do código é a resolução NATIVA do vídeo: em
         // retrato, a moldura ocupa ~40 % da altura do quadro, e a 1920×1440
@@ -3120,8 +3174,9 @@
           audio: false,
           video: { facingMode: { ideal: "environment" }, width: { ideal: 3840 }, height: { ideal: 2880 } }
         });
-      } catch (e) { semCamera(t("scan.status.nocam")); return; }
+      } catch (e) { if (wrap.isConnected) semCamera(motivoSemCamera(e)); return; }
       if (!wrap.isConnected) { stream.getTracks().forEach((tr) => tr.stop()); return; }
+      funil.cam = "ok";
       video.srcObject = stream;
       // Foco contínuo e lanterna onde a API deixa pedir (Android/Chrome); no
       // resto, ignora — o botão da lanterna só aparece se o aparelho tem uma.
@@ -3871,10 +3926,12 @@
       pintarAuto();
       if (!ocupado) pronto();
     });
-    $("[data-scan-file]").addEventListener("change", async (ev) => {
+    // Dois campos: o ícone da barra e o botão com texto da tela sem câmera.
+    wrap.querySelectorAll("[data-scan-file]").forEach((el) => el.addEventListener("change", async (ev) => {
       const file = ev.target.files && ev.target.files[0];
       ev.target.value = "";
       if (!file) return;
+      funil.foto += 1;
       let img;
       try { img = await bitmapDoArquivo(file); } catch (e) { dizer(t("scan.error")); return; }
       const w = img.width || img.naturalWidth, h = img.height || img.naturalHeight;
@@ -3882,7 +3939,17 @@
       // procura a carta num leque maior de tamanhos e posições.
       await ler(img, { sx: 0, sy: 0, sw: w, sh: h, galeria: true });
       if (img.close) img.close();
+    }));
+    // Pelo nome quem responde é o Explorar: todos os jogos, com foto e preço.
+    $("[data-scan-nome]").addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      const q = ev.target.querySelector("input").value.trim();
+      if (!q) return;
+      funil.nome = 1;
+      fechar();
+      window.location.href = `/explore?q=${encodeURIComponent(q)}`;
     });
+    $("[data-scan-denovo]").addEventListener("click", abrirCamera);
     inSomOn.addEventListener("change", () => { som.on = inSomOn.checked; salvarSom(); pintarSom(); if (som.on) contextoAudio(); });
     inBaixo.addEventListener("input", lerFaixas);
     inAlto.addEventListener("input", lerFaixas);
@@ -3998,7 +4065,7 @@
       // Sem câmera (só a galeria), o "Preparando o leitor…" ficava na tela pra
       // sempre: quem tira a dica de progresso é o pronto(), que só rodava
       // com câmera.
-      if (!ocupado) { if (stream) pronto(); else dizer(t("scan.status.nocam")); }
+      if (!ocupado) { if (stream) pronto(); else if (funil.cam) dizer(""); }
       if (!tmAuto) tickAuto();
     }).catch(() => dizer(t("scan.error")));
   }
@@ -4011,6 +4078,6 @@
     faixaDePreco, configSom, SONS, VIBRA,
     medirQuadro, passoAuto, dicaDoQuadro, varianteDe, AUTO,
     cinzaDe, nitidez, relatorio,
-    acharCarta, realcarLocal, planoDasPassadas
+    motivoSemCamera, acharCarta, realcarLocal, planoDasPassadas
   };
 })();
