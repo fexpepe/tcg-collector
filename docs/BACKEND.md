@@ -145,8 +145,10 @@ só um pedaço da cópia da outra e a regrava a cada abertura. Troca, Blog, Slee
 e o editor dos Fichários seguem só pela rede.
 
 O D1 é criado e carregado pelo próprio deploy (`build-d1.mjs` + `deploy-d1.mjs`)
-a partir do **mesmo** catálogo do site. Sem permissão de D1 no token, o passo
-explica o que falta e sai com sucesso.
+a partir do **mesmo** catálogo do site, em dois tempos: `--liga` antes de publicar
+(banco e binding) e `--carga` depois (só o que mudou), pra busca nunca mostrar
+carta que o site ainda não tem. Se a carga falha, o site continua no ar e o job
+`banco` do deploy fica vermelho, com o motivo; o deploy seguinte tenta de novo.
 
 **Carga incremental e orçamento de escrita.** No plano grátis o D1 dá 100 mil
 linhas *escritas* por dia (índice conta como linha). Uma carga total são ~6,8

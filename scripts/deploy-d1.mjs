@@ -1,6 +1,18 @@
 // Prepara a API na borda em TODO deploy do main — mas degrada pra "ainda não"
 // sem quebrar o build enquanto o token não tiver a permissão de D1.
 //
+// DUAS FASES (21/12/2026), porque o banco não pode andar na frente do site:
+//   --liga    antes de publicar: permissão, banco e binding (1 a 3 abaixo).
+//   --carga   depois de publicar: grava a diferença (4).
+// Numa fase só, tudo rodava antes: publicação que falhava deixava a busca
+// mostrando carta que o site ainda não tinha. Sem argumento, faz as duas.
+//
+// FALHA AVISA: a --carga sai com código 1 quando o banco ficou pra trás por
+// erro (sem permissão, sem resposta, gravação recusada). Até aqui isso só ia
+// pro log, com o deploy verde. O site já está no ar nessa hora: o deploy.yml
+// segura o código e quem fica vermelho é o job "banco". Orçamento do dia
+// gasto e outro deploy escrevendo não são falha: o próximo deploy continua.
+//
 // O que faz, em ordem:
 //   1. Testa a permissão (wrangler d1 list). Sem ela: imprime a instrução
 //      exata pro dono e SAI COM SUCESSO — o site continua saindo igual, a
@@ -59,6 +71,14 @@ const ORCAMENTO_LEITURA = Number(process.env.D1_ROWS_READ_BUDGET) || 20000000;
 // era o que cada push da tarde fazia depois que o cron da manhã gastou o dia.
 const MINIMO = 5000;
 const HOJE = new Date().toISOString().slice(0, 10);
+const LIGA = !process.argv.includes("--carga");
+const CARGA = !process.argv.includes("--liga");
+// Banco pra trás por erro: aparece no resumo do run e, na carga, no código de
+// saída (exitCode e não exit(): o finally do lock ainda precisa rodar).
+function falhou(motivo) {
+  console.log(`::warning title=Banco da busca::${String(motivo).replace(/\s+/g, " ").slice(0, 400)}`);
+  if (CARGA) process.exitCode = 1;
+}
 
 if (!TOKEN || !CONTA) {
   console.log("deploy-d1: sem credenciais da Cloudflare no ambiente — pulando (API fica desligada).");
@@ -88,7 +108,8 @@ try {
   console.log("  editar o token do deploy -> adicionar 'Account / D1 / Edit' -> salvar.");
   console.log("  (Se criar um token novo, atualizar o secret CLOUDFLARE_API_TOKEN no GitHub.)");
   console.log("  No próximo deploy este passo cria o banco, carrega o catálogo e liga tudo sozinho.");
-  process.exit(0);
+  falhou(`não consegui listar os bancos D1 (token sem permissão ou API fora): ${textoErro(e)}`);
+  process.exit();
 }
 
 // ── 2. Banco ────────────────────────────────────────────────────────────────
@@ -105,32 +126,35 @@ console.log(`deploy-d1: banco ${BANCO} = ${db.uuid}`);
 // REST direto (não wrangler.toml): mexer no arquivo de config mudaria o
 // comportamento do `wrangler pages deploy` inteiro; o PATCH só acrescenta o
 // binding e preserva o resto do deployment_config.
-const resposta = await fetch(`https://api.cloudflare.com/client/v4/accounts/${CONTA}/pages/projects/${PROJETO}`, {
-  method: "PATCH",
-  headers: { "Authorization": `Bearer ${TOKEN}`, "Content-Type": "application/json" },
-  body: JSON.stringify({
-    deployment_configs: {
-      production: { d1_databases: { DB: { id: db.uuid } } },
-      preview: { d1_databases: { DB: { id: db.uuid } } }
-    }
-  })
-});
-const corpo = await resposta.json().catch(() => ({}));
-if (!resposta.ok || corpo.success === false) {
-  // NÃO derruba o build (na primeira execução real derrubou — o site ficou um
-  // deploy sem sair por causa de config de binding). Binding e CARGA são
-  // independentes: a carga segue abaixo, e a API só fica escura até o binding
-  // existir. O 403 aqui com um token que cria banco e faz deploy indica que a
-  // permissão do endpoint de settings do projeto é outra — o caminho manual é
-  // um clique único e definitivo:
-  console.log(`deploy-d1: não consegui ligar o binding via API (HTTP ${resposta.status}: ${JSON.stringify(corpo.errors || {}).slice(0, 200)}).`);
-  console.log("  Ligue UMA VEZ no painel: dash.cloudflare.com -> Workers & Pages -> tcg-collector ->");
-  console.log("  Settings -> Bindings (ou Functions) -> Add -> D1 database ->");
-  console.log(`  variável: DB · banco: ${BANCO} — em Production E Preview -> Save.`);
-  console.log("  (Depois disso a /api/search liga no deploy seguinte; a carga de dados abaixo já vale.)");
-} else {
-  console.log("deploy-d1: binding DB ligado no projeto (production + preview).");
+if (LIGA) {
+  const resposta = await fetch(`https://api.cloudflare.com/client/v4/accounts/${CONTA}/pages/projects/${PROJETO}`, {
+    method: "PATCH",
+    headers: { "Authorization": `Bearer ${TOKEN}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      deployment_configs: {
+        production: { d1_databases: { DB: { id: db.uuid } } },
+        preview: { d1_databases: { DB: { id: db.uuid } } }
+      }
+    })
+  });
+  const corpo = await resposta.json().catch(() => ({}));
+  if (!resposta.ok || corpo.success === false) {
+    // NÃO derruba o build (na primeira execução real derrubou — o site ficou um
+    // deploy sem sair por causa de config de binding). Binding e CARGA são
+    // independentes: a carga segue abaixo, e a API só fica escura até o binding
+    // existir. O 403 aqui com um token que cria banco e faz deploy indica que a
+    // permissão do endpoint de settings do projeto é outra — o caminho manual é
+    // um clique único e definitivo:
+    console.log(`deploy-d1: não consegui ligar o binding via API (HTTP ${resposta.status}: ${JSON.stringify(corpo.errors || {}).slice(0, 200)}).`);
+    console.log("  Ligue UMA VEZ no painel: dash.cloudflare.com -> Workers & Pages -> tcg-collector ->");
+    console.log("  Settings -> Bindings (ou Functions) -> Add -> D1 database ->");
+    console.log(`  variável: DB · banco: ${BANCO} — em Production E Preview -> Save.`);
+    console.log("  (Depois disso a /api/search liga no deploy seguinte; a carga de dados abaixo já vale.)");
+  } else {
+    console.log("deploy-d1: binding DB ligado no projeto (production + preview).");
+  }
 }
+if (!CARGA) process.exit(0);
 
 // ── 4. Carga ────────────────────────────────────────────────────────────────
 // REGRA DE OURO (aprendida na prática, custou a cota do D1): na dúvida, NÃO
@@ -256,7 +280,7 @@ function cargaTotal(rotulo, h) {
     // A API sem dados responde 503 e o cliente cai no estático — um site novo
     // parado na esteira por causa disso seria trocar o certo pelo duvidoso.
     gasto = Math.max(gasto, ORCAMENTO);   // não insistir hoje: cota estourada é o motivo mais provável
-    console.log(`deploy-d1: CARGA TOTAL DE ${rotulo.toUpperCase()} FALHOU (a API degrada; o deploy do site continua): ${textoErro(e).slice(0, 300)}`);
+    falhou(`CARGA TOTAL DE ${rotulo.toUpperCase()} FALHOU (a API degrada; o site segue no ar): ${textoErro(e)}`);
     return false;
   } finally { registraGasto(); }
 }
@@ -375,8 +399,11 @@ async function executaDelta(rotulo, statements, custo, feitos, pendentes, incomp
     console.log(`deploy-d1: ${rotulo} ${incompleto ? "parcialmente gravado" : "atualizado"} (${escritas ?? "~" + custo} linhas escritas; ${gasto} de ${ORCAMENTO} hoje).`);
     return true;
   } catch (e) {
-    gasto = Math.max(gasto, ORCAMENTO);   // não insistir hoje
-    console.log(`deploy-d1: GRAVAÇÃO DE ${rotulo.toUpperCase()} FALHOU (a diferença é recalculada no próximo deploy; o site continua): ${textoErro(e).slice(0, 300)}`);
+    // Cota estourada: não insistir hoje. Outro erro (rede, D1 fora) conta só o
+    // que se tentou gravar, e o próximo deploy tenta de novo; até 21/12/2026
+    // qualquer soluço aqui parava o banco até o dia seguinte.
+    gasto = cotaEstourada(e) ? Math.max(gasto, ORCAMENTO) : gasto + custo;
+    falhou(`GRAVAÇÃO DE ${rotulo.toUpperCase()} FALHOU (a diferença é recalculada no próximo deploy; o site segue no ar): ${textoErro(e)}`);
     return false;
   } finally { registraGasto(); }
 }
@@ -385,11 +412,21 @@ async function executaDelta(rotulo, statements, custo, feitos, pendentes, incomp
 const catalogo = hashLocal("catálogo", "d1-cards.sql", /VALUES \('hash', '([0-9a-f]+)'\)/);
 const precos = hashLocal("preços", "d1-prices.sql", /VALUES \('hashPrices', '([0-9a-f]+)'\)/);
 
+if (!catalogo || !precos) falhou("o SQL do catálogo não veio do build-d1: carga incompleta");
+
+// Uma segunda chance depois de 30 s (a pausa do uptime.yml): soluço de rede
+// não vira e-mail.
 let meta;
-try { meta = lerMeta(); }
-catch (e) {
-  console.log(`deploy-d1: banco não respondeu — NÃO vou escrever nada neste deploy (o próximo tenta de novo). ${e.message}`);
-  process.exit(0);
+try {
+  try { meta = lerMeta(); }
+  catch (e) {
+    console.log(`deploy-d1: ${e.message} Tento de novo em 30 s.`);
+    await new Promise((r) => setTimeout(r, 30000));
+    meta = lerMeta();
+  }
+} catch (e) {
+  falhou(`banco não respondeu, e nada foi escrito (o próximo deploy tenta de novo): ${e.message}`);
+  process.exit();
 }
 gasto = contadorDe(meta, "gasto");
 leituras = contadorDe(meta, "leituras");
@@ -404,7 +441,7 @@ console.log(`deploy-d1: ${fazCartas ? "catálogo mudou" : "catálogo igual"} · 
 
 let lock = false;
 try { lock = pegaLock(); }
-catch (e) { console.log(`deploy-d1: não consegui pegar o lock — NÃO vou escrever (${textoErro(e).slice(0, 200)}).`); process.exit(0); }
+catch (e) { falhou(`não consegui pegar o lock, e nada foi escrito: ${textoErro(e)}`); process.exit(); }
 if (!lock) {
   console.log("deploy-d1: outro deploy está escrevendo no banco agora — este pula (o próximo push confere de novo).");
   process.exit(0);
@@ -424,7 +461,7 @@ try {
       await cargaIncremental(fazCartas && !totalCartas, fazPrecos && !totalPrecos,
         { catalogo: catalogo && catalogo.local, precos: precos && precos.local });
     } catch (e) {
-      console.log(`deploy-d1: carga incremental interrompida (o site continua; o próximo deploy retoma): ${textoErro(e).slice(0, 300)}`);
+      falhou(`carga incremental interrompida (o próximo deploy retoma): ${textoErro(e)}`);
     }
   }
   console.log(`deploy-d1: hoje ${gasto} linhas escritas (orçamento ${ORCAMENTO}) e ${leituras} lidas (orçamento ${ORCAMENTO_LEITURA}).`);

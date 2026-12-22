@@ -40,7 +40,7 @@ jobs:
       #     Então  Skip > All Super Bot Fight Mode Rules
       # Sem o secret configurado o job roda sem o cabeçalho — que é o estado normal
       # hoje, com o Bot Fight Mode desligado.
-      - name: Home + catálogo + Supabase respondem?
+      - name: Home + catálogo + busca + coleção + Supabase respondem?
         env:
           PROBE_TOKEN: ${{ secrets.UPTIME_PROBE_TOKEN }}
         run: |
@@ -62,5 +62,19 @@ jobs:
           }
           check "home"     "https://sleevu.app/" "${PROBE_HEADER[@]}"
           check "catalogo" "https://sleevu.app/data/manifest.generated.js" "${PROBE_HEADER[@]}"
+          # As duas APIs da borda (21/12/2026): sem elas o site segue pelo caminho
+          # de reserva, lento, e ninguém ficava sabendo. O corpo também conta:
+          # banco vazio responde 200 sem carta nenhuma. O &u= dribla o cache da
+          # borda, que esconderia o banco fora por até 20 min.
+          tem_carta() {
+            local label="$1"; shift
+            for tentativa in 1 2; do
+              if curl -fsS --max-time 20 "$@" | grep -q '"base1-4"'; then echo "ok: $label"; return 0; fi
+              [ "$tentativa" = 1 ] && { echo "FALHOU: $label — tenta de novo em 30s"; sleep 30; }
+            done
+            echo "FALHOU 2x: $label"; return 1
+          }
+          tem_carta "busca"   "https://sleevu.app/api/search?game=pokemon&q=charizard+base+4&u=$GITHUB_RUN_ID" "${PROBE_HEADER[@]}"
+          tem_carta "colecao" "https://sleevu.app/api/collection" -H "Content-Type: application/json" --data '{"pokemon":["base1-4"]}' "${PROBE_HEADER[@]}"
           check "supabase" "https://dlnalopazitfdgnmdguu.supabase.co/rest/v1/card_views?select=views&limit=1" \
             -H "apikey: sb_publishable_0Qlei5ZvRcEsr18QRdWfGg_N3aR1zyL"

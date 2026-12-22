@@ -78,6 +78,8 @@ jobs:
     # "republica" compara com a ponta da main.
     outputs:
       publicado: ${{ steps.publica.outputs.sha }}
+      # "failure" = o site saiu, mas o banco da busca ficou pra trás (job "banco").
+      banco: ${{ steps.banco.outcome }}
     env:
       CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       # Acervo do histórico de preços no R2 (scripts/sync-price-history.mjs):
@@ -1541,16 +1543,28 @@ jobs:
       # estourou, a busca da borda responde erro até 00:00 UTC (o e-mail "rows
       # read temporarily blocked"). O deploy-d1 soma o que leu em meta.leituras
       # e para no teto do dia (padrão 20M; no grátis, D1_ROWS_READ_BUDGET=1000000).
+      #
+      # EM DOIS TEMPOS (21/12/2026). Aqui só se gera o SQL, se liga o binding (o
+      # deployment tem de nascer com ele) e se GUARDA o que a carga lê; quem
+      # grava no banco é o "Atualiza o banco da busca", depois de publicar. Com
+      # tudo aqui, publicação que falhava (ou build completo que não publica
+      # porque a main andou) deixava a busca mostrando carta que o site não tem.
+      # A cópia vai INTEIRA (menos o cache das fontes): daqui até lá os passos
+      # minificam e podam a árvore, e o deploy-d1 trata chunk que não achou como
+      # carta que saiu do catálogo, ou seja, APAGA do banco.
       - name: Prepara a API na borda (D1)
         if: github.ref == 'refs/heads/main'
         run: |
+          set -o pipefail   # tar cortado no meio viraria chunk faltando
           node scripts/build-d1.mjs
-          node scripts/deploy-d1.mjs
+          node scripts/deploy-d1.mjs --liga
+          mkdir -p "$RUNNER_TEMP/d1/functions"
+          cp -r scripts out "$RUNNER_TEMP/d1/"
+          cp -r functions/api functions/_lib "$RUNNER_TEMP/d1/functions/"
+          tar -c --exclude=data/.cache data | tar -x -C "$RUNNER_TEMP/d1"
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          D1_ROWS_WRITTEN_BUDGET: ${{ vars.D1_ROWS_WRITTEN_BUDGET }}
-          D1_ROWS_READ_BUDGET: ${{ vars.D1_ROWS_READ_BUDGET }}
 
       # O game.js injeta o catálogo em runtime por jogo; em produção ele carrega
       # os arquivos .generated mesclados em vez dos crus. Basta flipar a flag.
@@ -1732,6 +1746,22 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
+      # O banco da busca alcança o site que acabou de sair (ver "Prepara a API na
+      # borda"). Roda da cópia guardada lá: aqui scripts/ e out/ já não existem.
+      # Falha não derruba este job, porque o site está no ar e o republica e a
+      # varredura dependem dele; quem fica vermelho é o job "banco".
+      - name: Atualiza o banco da busca (D1)
+        id: banco
+        if: github.ref == 'refs/heads/main' && env.CF_API_TOKEN != '' && env.PUBLICA != 'false'
+        continue-on-error: true
+        working-directory: ${{ runner.temp }}/d1
+        run: node scripts/deploy-d1.mjs --carga
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          D1_ROWS_WRITTEN_BUDGET: ${{ vars.D1_ROWS_WRITTEN_BUDGET }}
+          D1_ROWS_READ_BUDGET: ${{ vars.D1_ROWS_READ_BUDGET }}
+
       # Arquivos-ÍNDICE do catálogo frescos na borda (2026-10-09). A borda da
       # Cloudflare guarda /data/* por horas (a zona sobe o max-age do _headers
       # pra 4 h) e o deploy do Pages NÃO limpa essa cópia: conferido em
@@ -1836,6 +1866,23 @@ jobs:
           fi
           echo "Publicado: ${PUBLICADO:-nada}; ponta da main: $ponta. Disparando o build rápido."
           gh workflow run deploy.yml --repo "${{ github.repository }}" --ref main -f rapido=true
+
+  # O banco da busca não acompanhou o site (21/12/2026). Job à parte só pra
+  # ficar VERMELHO e mandar o e-mail do GitHub: até aqui a falha ficava no log
+  # do passo e o deploy saía verde. O site está no ar e a busca responde com o
+  # catálogo de antes; o próximo deploy recalcula a diferença e tenta de novo.
+  banco:
+    needs: build-deploy
+    if: needs.build-deploy.outputs.banco == 'failure'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      contents: none
+    steps:
+      - name: Avisa que o banco da busca ficou pra trás
+        run: |
+          echo "::error title=Banco da busca::O site foi publicado, mas o D1 não foi atualizado. O motivo está no passo 'Atualiza o banco da busca (D1)' do build-deploy. A busca segue com o catálogo anterior; o próximo deploy tenta de novo."
+          exit 1
 
   # Varredura pós-deploy (D8 do docs/PLANO-TECNICO.md): com a leva nova no ar,
   # abre as telas principais num Chromium de verdade, em desktop 1366 e
