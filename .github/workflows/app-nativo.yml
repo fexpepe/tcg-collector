@@ -9,74 +9,40 @@ permissions:
   contents: read
 
 jobs:
-  apks:
+  prova:
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
-        with:
-          node-version: 22
-      - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
-        with:
-          distribution: temurin
-          java-version: 21
-      - name: APK da TWA
-        run: |
-          mkdir -p apks
-          chmod +x mobile/android/gradlew
-          for i in 1 2 3; do mobile/android/gradlew --no-daemon -q -p mobile/lab/twa assembleRelease && break; sleep 20; done
-          cp mobile/lab/twa/app/build/outputs/apk/release/app-release.apk apks/twa.apk
-      - name: APKs do Capacitor
-        working-directory: mobile
-        run: |
-          npm ci
-          npm run app:web
-          rm -rf www/assets/cards
-          npx --yes esbuild --minify --charset=utf8 --allow-overwrite --outdir=www/src www/src/*.js --log-level=error
-          npx --yes esbuild --minify --charset=utf8 --allow-overwrite --outfile=www/styles.css www/styles.css --log-level=error
-          cp android/app/build.gradle /tmp/build.gradle; cp capacitor.config.json /tmp/cfg.json
-          M=android/app/src/main/java/app/sleevu/MainActivity.java
-          faz() { # nome, sufixo do pacote, server
-            cp /tmp/build.gradle android/app/build.gradle; cp /tmp/cfg.json capacitor.config.json
-            sed -i "s/applicationId \"app.sleevu\"/applicationId \"app.sleevu$2\"/" android/app/build.gradle
-            S="$3" node -e 'const f=require("fs"),c=JSON.parse(f.readFileSync("capacitor.config.json"));c.server=JSON.parse(process.env.S);f.writeFileSync("capacitor.config.json",JSON.stringify(c,null,2))'
-            npx cap sync android >/dev/null
-            (cd android && ./gradlew --no-daemon -q assembleDebug)
-            cp android/app/build/outputs/apk/debug/app-debug.apk ../apks/$1.apk
-          }
-          faz pacote "" '{"appStartPath":"/hub"}'
-          faz remoto .remoto '{"url":"https://sleevu.app/hub"}'
-          sed -i '/super.onCreate(savedInstanceState);/r lab/ajustes.java.txt' $M
-          faz ajustado .ajustado '{"url":"https://sleevu.app/hub"}'
-          ls -la ../apks
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with:
-          name: apks
-          path: apks
-          retention-days: 7
-
-  lab:
-    needs: apks
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         api: ["34", "37.2"]
-        copia: [a, b]
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
           persist-credentials: false
       - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
         with:
-          node-version: 22
-      - uses: actions/download-artifact@v7
+          node-version: 24
+      - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
         with:
-          name: apks
-          path: apks
+          distribution: temurin
+          java-version: 21
+      - name: Casca nova (Capacitor 9, site ao vivo)
+        run: |
+          mkdir -p nova/www && cd nova
+          echo '<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,viewport-fit=cover"><title>Sem rede</title><body style="background:#101218;color:#fff;font:18px sans-serif;display:grid;place-items:center;height:100vh"><p>Sem internet. Toque para tentar de novo.</p>' > www/offline.html
+          cp www/offline.html www/index.html
+          npm init -y >/dev/null && npm i --no-audit --no-fund @capacitor/core@9.2.0 @capacitor/android@9.2.0 @capacitor/cli@9.2.0 @capacitor/app@9 @capacitor/browser@9
+          echo '{"appId":"app.sleevu.nova","appName":"Sleevu Nova","webDir":"www","server":{"url":"https://sleevu.app/hub","errorPath":"offline.html"},"android":{"minWebViewVersion":111}}' > capacitor.config.json
+          npx cap add android
+          sed -i 's#</manifest>#<uses-permission android:name="android.permission.CAMERA"/></manifest>#' android/app/src/main/AndroidManifest.xml
+          M=android/app/src/main/java/app/sleevu/nova/MainActivity.java
+          printf 'package app.sleevu.nova;\nimport android.os.Bundle;\nimport com.getcapacitor.BridgeActivity;\npublic class MainActivity extends BridgeActivity {\n  @Override protected void onCreate(Bundle savedInstanceState) {\n    super.onCreate(savedInstanceState);\n' > $M
+          cat ../mobile/lab/ajustes.java.txt >> $M; printf '  }\n}\n' >> $M
+          cat android/variables.gradle
+          cd android && (./gradlew --no-daemon -q assembleDebug || (sleep 20; ./gradlew --no-daemon -q assembleDebug)) && (./gradlew --no-daemon -q bundleRelease assembleRelease || true)
+          find app/build/outputs -name '*.apk' -o -name '*.aab' | xargs ls -la
+          cp app/build/outputs/apk/debug/app-debug.apk ../../nova.apk
       - name: KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -91,11 +57,11 @@ jobs:
           cores: 4
           ram-size: 6144M
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
-          script: for a in apks/*.apk; do adb install -r $a; done && node mobile/lab/compara.mjs lab-out
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back emulated
+          script: adb install -r nova.apk && node mobile/lab/prova.mjs
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
         with:
-          name: compara-${{ matrix.api }}-${{ matrix.copia }}
+          name: prova-${{ matrix.api }}
           path: lab-out
           retention-days: 7
