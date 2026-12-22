@@ -201,10 +201,11 @@
   // O nosso app (Capacitor, mobile/) entra primeiro, como "app": no Android a
   // WebView dele cairia em "webview", e no iOS o WKWebView não se denuncia no
   // user-agent — o botão do Google apareceria e abriria o Safari, que loga o
-  // SITE e não o app. A ponte (mobile/web/app-nativo.js) roda antes daqui.
+  // SITE e não o app. O Capacitor põe o objeto dele antes de qualquer script.
   try {
     var ua = navigator.userAgent || "";
-    var iab = window.SLEEVU_APP && window.SLEEVU_APP.nativo ? "app"
+    var cap = window.Capacitor;
+    var iab = cap && cap.isNativePlatform && cap.isNativePlatform() ? "app"
       : /Instagram/.test(ua) ? "instagram"
         : /FBAN|FBAV|FB_IAB|FBIOS/.test(ua) ? "facebook"
           : /musical_ly|BytedanceWebview|TikTok/i.test(ua) ? "tiktok"
@@ -214,6 +215,21 @@
                   : /LinkedInApp/.test(ua) ? "linkedin"
                     : /; wv\)/.test(ua) ? "webview" : "";
     if (iab) document.documentElement.setAttribute("data-iab", iab);
+    // Dentro do app: a cola com o nativo (login, compartilhar, voltar), e a
+    // tela de entrada. A casca abre em /hub; quem tem conta cai no Painel, e a
+    // home de divulgação não faz sentido pra quem já instalou. Só na abertura:
+    // o sessionStorage do WebView morre com o app, então marca uma vez por uso
+    // e depois disso o Hub abre normal.
+    if (iab === "app") {
+      var cola = document.createElement("script");
+      cola.src = "/src/app-casca.js";
+      document.head.appendChild(cola);
+      var abrindo = !sessionStorage.getItem("sleevu-app-aberto");
+      sessionStorage.setItem("sleevu-app-aberto", "1");
+      var logado = /(?:^|; )sleevu_session=/.test(document.cookie);
+      var naHome = /^\/(index(\.html)?)?$/.test(location.pathname) && !location.hash;
+      if (naHome || (abrindo && logado && /^\/hub(\.html)?$/.test(location.pathname))) location.replace(logado ? "/dashboard" : "/hub");
+    }
   } catch (e) { /* sem user-agent: segue como navegador comum */ }
 
   // --- "Tentar de novo" da saída de emergência (.falha-boot) --------------

@@ -1,66 +1,69 @@
 package app.sleevu;
 
-import android.graphics.Color;
-import android.os.Build;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
-import android.view.Window;
-import android.webkit.RenderProcessGoneDetail;
+import android.os.Handler;
+import android.os.Looper;
 import android.webkit.WebView;
-import androidx.core.view.WindowCompat;
+import androidx.core.splashscreen.SplashScreen;
+import androidx.webkit.WebSettingsCompat;
+import androidx.webkit.WebViewFeature;
 import com.getcapacitor.BridgeActivity;
-import com.getcapacitor.WebViewListener;
 
+// A casca do Sleevu: abre o https://sleevu.app (capacitor.config.json) e cuida
+// do que a página não alcança. O resto (login, compartilhar, botão voltar) é do
+// src/app-casca.js, que mora no site e por isso se atualiza sem passar pela loja.
 public class MainActivity extends BridgeActivity {
+
+    // Teto da tela de abertura: rede muito lenta ou página que não pinta não
+    // pode deixar a pessoa olhando o ícone pra sempre.
+    private static final long ABERTURA_MAXIMA_MS = 6000;
+
+    private boolean pintou = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // A tela de abertura fica até a primeira página pintar. Sem segurar, o
+        // Android a tirava assim que a janela existia, e o que se via até o
+        // site chegar era uma tela vazia.
+        SplashScreen.installSplashScreen(this).setKeepOnScreenCondition(() -> !pintou);
+        new Handler(Looper.getMainLooper()).postDelayed(() -> pintou = true, ABERTURA_MAXIMA_MS);
         super.onCreate(savedInstanceState);
-        desenhaAtrasDasBarras();
-
-        // O processo que desenha a página (renderer do WebView) pode morrer:
-        // falta de memória (o scanner, com câmera e OCR, é o que mais pesa) ou
-        // o próprio Android recolhendo memória. Sem ninguém tratar, o
-        // Capacitor devolve "não tratei" e o Android ENCERRA o app inteiro —
-        // foi o "o app morreu e fechou" do teste no Galaxy S10 (2026-10-10).
-        // No Chrome a mesma queda derruba só a aba. Aqui o app recria a tela
-        // (WebView novo, de volta ao início) em vez de fechar.
-        bridge.addWebViewListener(
-            new WebViewListener() {
-                @Override
-                public boolean onRenderProcessGone(WebView webView, RenderProcessGoneDetail detail) {
-                    recreate();
-                    return true;
-                }
-            }
-        );
-    }
-
-    // Tela de ponta a ponta em TODO Android, não só no 15+ (2026-10-10).
-    //
-    // No Galaxy S10 (Android 12, WebView 140+) o app abria com a barra de
-    // status cinza e, embaixo dela, uma faixa preta da mesma altura antes do
-    // cabeçalho — e a tabbar subia o mesmo tanto acima dos botões do Android.
-    // O SystemBars do Capacitor 8, com WebView 140+ e viewport-fit=cover,
-    // entrega a altura das barras pra página (--safe-area-inset-*) contando
-    // que o WebView está POR BAIXO delas, que é o que o Android 15+ impõe. No
-    // 12 a janela ainda nascia encaixada entre as barras: o WebView já
-    // começava abaixo da de status e a página somava a altura dela de novo.
-    //
-    // Soltar a janela das barras (setDecorFitsSystemWindows false) e deixar as
-    // duas transparentes faz o Android antigo se comportar como o 15+: com
-    // WebView 140+ a página desenha atrás das barras e desconta a altura uma
-    // vez só; com WebView mais velho o SystemBars encolhe a tela e o que
-    // aparece atrás das barras é o fundo da janela (fundo_app, o escuro do
-    // site). Sem o véu de contraste do sistema: ele cobria os botões de
-    // navegação de cinza.
-    private void desenhaAtrasDasBarras() {
-        Window janela = getWindow();
-        WindowCompat.setDecorFitsSystemWindows(janela, false);
-        janela.setStatusBarColor(Color.TRANSPARENT);
-        janela.setNavigationBarColor(Color.TRANSPARENT);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            janela.setStatusBarContrastEnforced(false);
-            janela.setNavigationBarContrastEnforced(false);
+        // Aparelho sem WebView nenhum: o Capacitor já mostrou o aviso dele.
+        if (bridge == null) {
+            pintou = true;
+            return;
         }
+
+        WebView web = bridge.getWebView();
+        ClienteDoApp cliente = new ClienteDoApp(this, bridge, () -> pintou = true);
+        bridge.setWebViewClient(cliente);
+
+        // "Voltar" instantâneo: a página anterior fica congelada na memória, como
+        // no Chrome, em vez de recarregar (medido em 2026-12-22: 65 ms contra
+        // 492 ms). WebView antigo não tem, e lá o voltar recarrega.
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.BACK_FORWARD_CACHE)) {
+            WebSettingsCompat.setBackForwardCacheEnabled(web.getSettings(), true);
+        }
+
+        // Link que é arquivo (o calendário de lançamentos, .ics): o WebView não
+        // baixa nada sozinho e o toque não fazia coisa nenhuma. Entrega ao
+        // navegador do aparelho. Arquivo gerado na página (blob:) não passa
+        // aqui: é do src/app-casca.js.
+        web.setDownloadListener((url, agente, disposicao, tipo, tamanho) -> {
+            if (url == null || !url.startsWith("https://")) return;
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+            } catch (ActivityNotFoundException e) {
+                // Sem navegador no aparelho: não há a quem entregar.
+            }
+        });
+
+        // O CSS do site usa recursos que o WebView anterior à versão 111
+        // (minWebViewVersion) não entende: a tela sairia quebrada, sem dizer o
+        // porquê. O aviso manda atualizar.
+        if (!bridge.isMinimumWebViewInstalled()) cliente.mostraAviso(web, "webview", null);
     }
 }

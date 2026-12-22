@@ -647,6 +647,10 @@
     if (grade && escolhidos.length) montaGrade(grade, escolhidos.slice(0, nFaixas), cfg);
   }
 
+  // No app (Capacitor), nada: AdSense em WebView viola a política do Google sem o
+  // SDK dele, e o "apoie" da casa é pagamento fora da loja.
+  if (document.documentElement.getAttribute("data-iab") === "app") return;
+
   // Config por fetch (e não embutida): o JSON muda sem mexer em código e o
   // `"ativo": false` desliga tudo. Passa pelo service worker como dado
   // (stale-while-revalidate), então chega rápido a partir da 2ª página.

@@ -225,6 +225,11 @@ const SHELL_ASSETS = [
 const MAX_IMAGES = 4000;
 const MAX_DATA = 3000;
 
+// O app (Capacitor, mobile/) carrega mais um arquivo em toda página. Só ele o
+// usa, então só o precache dele o leva; o "SleevuApp" vem da casca
+// (appendUserAgent, mobile/capacitor.config.json).
+if (/\bSleevuApp\//.test(self.navigator.userAgent)) SHELL_ASSETS.push("src/app-casca.js");
+
 // Quantos arquivos do precache descem AO MESMO TEMPO no install. Eram todos
 // de uma vez (~150, ~0,9 MB em brotli num install do zero): o install de um
 // deploy novo disputava banda com os scripts da página aberta, que o

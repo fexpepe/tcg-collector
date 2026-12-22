@@ -2,7 +2,7 @@
 // (1) o job gera as quatro larguras na carta nova e ganha a 450 das que já
 // existem a partir da 1000 do bucket, sem bater nas fontes; (2) o status só
 // libera a 450 de um host quando TODA carta da geração servida a tem; (3) o
-// deploy e o app injetam a lista no game.js; (4) o cliente só põe a 450 no
+// deploy injeta a lista no game.js; (4) o cliente só põe a 450 no
 // srcset dos hosts liberados, e o `sizes` do celular deixa o 2x pegá-la.
 // Roda com: node --test tests/
 import { test } from "node:test";
@@ -10,7 +10,6 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { loadShared } from "./lib/shared-sandbox.mjs";
 import { ESPELHO, INTERMEDIARIA, LARGURAS, injetaEspelho, intermediariaDoHost, statusDoEspelho, webpDe } from "../scripts/lib/img-mirror.mjs";
-import { transformaGameJs } from "../scripts/lib/app-web.mjs";
 
 const ler = (f) => readFileSync(new URL(`../${f}`, import.meta.url), "utf8").replace(/\r\n/g, "\n");
 const sb = loadShared("window.__test = { mirrorImg, SIZES_CARD_TILE };");
@@ -62,15 +61,13 @@ test("job: carta nova sai com as quatro larguras; a 450 das antigas sai da 1000 
   assert.ok(job.includes("intermediariaDoHost({ fechou, ok, com450, antes, servida })"), "o status sai da regra testada acima");
 });
 
-test("deploy e app: o game.js leva a lista da 450, e falta do marcador para o build", () => {
+test("deploy: o game.js leva a lista da 450, e falta do marcador para o build", () => {
   const game = ler("src/game.js");
   assert.match(game, /imgMirror450: IMG_MIRROR_450/);
   const out = injetaEspelho(game, { hosts: ["cards.lorcast.io"], geracoes: { "cards.lorcast.io": 2 }, intermediaria: ["cards.lorcast.io"] });
   assert.match(out, /var IMG_MIRROR_450 = \["cards\.lorcast\.io"\]; \/\* SLEEVU_IMG_MIRROR_450 \*\//);
   assert.match(injetaEspelho(game, {}), /var IMG_MIRROR_450 = \[\]; \/\* SLEEVU_IMG_MIRROR_450 \*\//, "sem lista = vazia");
   assert.throws(() => injetaEspelho(game.replace(/var IMG_MIRROR_450[^\n]*/, ""), {}), /SLEEVU_IMG_MIRROR_450/);
-  const { texto } = transformaGameJs(game, { origem: "https://sleevu.app", hostsEspelho: ["wsrv.nl"], geracoesEspelho: {}, intermediariaEspelho: ["wsrv.nl"] });
-  assert.match(texto, /var IMG_MIRROR_450 = \["wsrv\.nl"\]; \/\* SLEEVU_IMG_MIRROR_450 \*\//);
   assert.ok(ler("scripts/apply-img-mirror.mjs").includes("intermediaria: []"), "o deploy sem espelho injeta a lista vazia");
 });
 

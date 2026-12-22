@@ -138,24 +138,23 @@ e pede o de-para do 301. Contrato 7 e "Set renomeado" (3.2) do CATALOGO.
   fora do DESIGN.md o hook não mostra: quem segura são os
   `tests/cores|raios|escala-tipo.test.mjs`.
 
-## App (mobile/) anda junto com o site
+## App (mobile/) abre o site ao vivo
 
-O app (Capacitor, [mobile/README.md](mobile/README.md)) roda o mesmo código do
-site, servido de dentro do aparelho, sem a borda da Cloudflare. Página nova
-entra no app sozinha. O que **não** entra sozinho:
+O app (Capacitor, [mobile/README.md](mobile/README.md)) é uma casca que abre o
+`sleevu.app`. O que se publica no site chega no app no mesmo deploy, sem loja.
+Por isso:
 
-- **Endereço novo servido pela borda** (Function nova, regra nova no
-  `_redirects`): precisa entrar no `destino()` da ponte
-  (`mobile/web/app-nativo.js`), com o caso no `tests/app-web.test.mjs`. Senão,
-  no app, o endereço abre a página de erro.
-- **Arquivo novo que só existe no servidor** fora de `/data/` e `/api/` (gerado
-  no deploy): precisa entrar no `SERVIDOR` da ponte.
-- **Link pra outra pessoa** (compartilhar): sai de `SLEEVU.origem`, nunca de
-  `location.origin`, que no app é o endereço do aparelho.
+- **O app instalado pode ser mais velho que o site.** Plugin nativo se confere
+  antes de usar (`tem(...)` no `src/app-casca.js`), com o comportamento de site
+  como reserva.
+- **O WebView não tem** `navigator.share`, download de arquivo, impressão, Web
+  Push nem login do Google. Os dois primeiros a cola resolve; o resto se esconde
+  com `html[data-iab="app"]`.
+- **Nada de pagamento nem anúncio no app** sem o Fernando pedir: link de Pix ou
+  Ko-fi e AdSense em WebView reprovam a revisão da loja.
 
-Mexeu em `mobile/`, na ponte ou no `scripts/app-web.mjs`: o
-`app-nativo.yml` compila Android e iOS na PR. Se a mudança aparece na tela,
-confira no ensaio do pacote no navegador (receita no `mobile/README.md`).
+Mexeu em `mobile/`, no `src/app-casca.js` ou no `theme.js`: o `app-nativo.yml`
+compila e roda a bancada Android na PR.
 
 **Tag `vX.Y.Z` dispara build de LOJA no Codemagic.** O Claude não cria nem
 sobe tag de versão sem o Fernando pedir aquela versão na conversa.

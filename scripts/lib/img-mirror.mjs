@@ -198,7 +198,7 @@ export function urlEspelho(u, hosts, w, geracoes) {
 // os hosts COMPLETOS no esquema atual e, de cada um, a geração completa (só
 // as acima de 1 — a 1 é o padrão do cliente) e se a largura intermediária
 // (450) existe pra todas as cartas dele. Usado pelo deploy
-// (apply-img-mirror.mjs) e pela montagem do app (app-web.mjs).
+// (apply-img-mirror.mjs).
 export function statusDoEspelho(j) {
   const hs = (j && j.hosts) || {};
   const hosts = ORDEM.filter((h) => hs[h] && hs[h].completo && hs[h].esquema === ESQUEMA_ESPELHO);

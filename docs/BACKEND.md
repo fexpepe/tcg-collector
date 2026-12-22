@@ -349,9 +349,8 @@ A análise inteira e o plano estão em `docs/PLANO-ANALYTICS-3.md`. O que muda
 no contrato:
 
 - **Onde se mede.** A trava "só produção" virou `emProducao()` no shared.js:
-  o `sleevu.app` **ou o app das lojas** (Capacitor). O app roda em
-  `capacitor://localhost` (iOS) e `https://localhost` (Android), e a trava
-  antiga, só por host, deixaria o app inteiro sem um evento. `localhost` de
+  o `sleevu.app` **ou o app das lojas** (Capacitor). Desde 22/12/2026 o app abre
+  o próprio `sleevu.app`, então os dois sinais coincidem. `localhost` de
   desenvolvimento segue sem medir.
 - **Pageview do app.** `props.pl` = `android` | `ios` (só no app nativo, pela
   ponte do Capacitor) e `props.av` = versão do binário das lojas (pela ponte,

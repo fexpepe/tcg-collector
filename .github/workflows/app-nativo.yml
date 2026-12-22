@@ -1,31 +1,40 @@
 name: App nativo (compila Android e iOS)
 
-# Portão de compilação do app (mobile/, Capacitor). Só COMPILA: não assina,
-# não publica em loja e não manda live update. Loja é o Codemagic
-# (codemagic.yaml, tag vX.Y.Z) e live update é só o app-live-update.yml, à mão.
+# Portão do app (mobile/, Capacitor): compila as duas plataformas e testa a casca
+# num Android DE VERDADE (a bancada, mobile/bancada.mjs). Não assina pra loja nem
+# publica: loja é o Codemagic (codemagic.yaml, tag vX.Y.Z).
 #
-# Existe porque o projeto nativo quebra por coisas que nenhum teste em Node vê
-# (Gradle, SPM, plugin que mudou de API) e porque ninguém aqui roda Xcode: o
-# runner macOS do GitHub é grátis em repositório público. Roda quando muda o
-# app ou o montador do pacote web; mudança só do site não passa por aqui.
+# A bancada existe porque o app quebra por coisas que nenhum teste em Node vê, e
+# em outubro de 2026 quem as achava era o Fernando, no celular dele. Ela abre o
+# app em dois Androids, navega, volta, liga a câmera, tira a rede e guarda as
+# telas no artefato. O emulador e o Mac são grátis em repositório público.
+#
+# Em PR ela abre a PRÉVIA daquela branch no Cloudflare, não o sleevu.app: a cola
+# do app (src/app-casca.js, theme.js) mora no site, e na produção estaria a
+# versão antiga dela.
 on:
   pull_request:
     paths:
       - "mobile/**"
-      - "scripts/app-web.mjs"
-      - "scripts/lib/app-web.mjs"
+      - "src/app-casca.js"
+      - "src/theme.js"
+      - "sw.js"
       - ".github/workflows/app-nativo.yml"
   push:
     branches: [main]
     paths:
       - "mobile/**"
-      - "scripts/app-web.mjs"
-      - "scripts/lib/app-web.mjs"
       - ".github/workflows/app-nativo.yml"
   workflow_dispatch:
+    inputs:
+      endereco:
+        description: "Site que a bancada abre (vazio = https://sleevu.app)"
+        required: false
+        default: ""
 
 permissions:
   contents: read
+  checks: read
 
 concurrency:
   group: app-nativo-${{ github.ref }}
@@ -34,57 +43,126 @@ concurrency:
 jobs:
   android:
     runs-on: ubuntu-latest
+    outputs:
+      endereco: ${{ steps.site.outputs.endereco }}
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
           persist-credentials: false
       - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
         with:
-          node-version: 22
+          node-version: 24
       - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
         with:
           distribution: temurin
           java-version: 21
 
-      - name: Pacote web + sync
+      - name: Dependências + sync
         working-directory: mobile
         run: |
           npm ci
-          npm run app:web
           npx cap sync android
 
-      - name: Compila (APK de debug)
+      # O de teste (assinatura fixa, instala por cima do anterior) e o de loja,
+      # que passa pelo R8: é nele que classe usada só por reflexão some.
+      - name: Compila (APK de teste e pacote de loja)
         working-directory: mobile/android
-        run: ./gradlew --no-daemon assembleDebug
+        run: |
+          ./gradlew --no-daemon assembleDebug bundleRelease
+          ls -la app/build/outputs/apk/debug/*.apk app/build/outputs/bundle/release/*.aab
 
-      # O APK de debug instala em qualquer Android (fontes desconhecidas) e
-      # fala com produção: é o jeito de testar o app antes de existir conta na
-      # Play. Some em 7 dias.
+      # Pra instalar no celular (fontes desconhecidas). Abre o sleevu.app.
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: sleevu-debug-apk
+          name: sleevu-teste-apk
           path: mobile/android/app/build/outputs/apk/debug/*.apk
-          retention-days: 7
+          retention-days: 14
 
-  ios:
-    runs-on: macos-26
+      - name: Site que a bancada vai abrir
+        id: site
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PEDIDO: ${{ inputs.endereco }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: node mobile/bancada-site.mjs >> "$GITHUB_OUTPUT"
+
+      # O mesmo app apontando pra prévia da PR.
+      - name: APK da bancada
+        working-directory: mobile
+        env:
+          ENDERECO: ${{ steps.site.outputs.endereco }}
+        run: |
+          node -e 'const f=require("fs"),p="capacitor.config.json",c=JSON.parse(f.readFileSync(p));c.server.url=process.env.ENDERECO+"/hub";f.writeFileSync(p,JSON.stringify(c))'
+          npx cap sync android >/dev/null
+          (cd android && ./gradlew --no-daemon -q assembleDebug)
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: bancada-apk
+          path: mobile/android/app/build/outputs/apk/debug/*.apk
+          retention-days: 1
+
+  bancada:
+    needs: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # 34 = WebView 113 (sem os recursos novos, o caso do celular antigo);
+        # 37.2 = WebView 149.
+        api: ["34", "37.2"]
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
           persist-credentials: false
       - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
         with:
-          node-version: 22
+          node-version: 24
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: bancada-apk
+          path: apk
+      - name: Libera o KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Bancada Android
+        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        env:
+          ENDERECO: ${{ needs.android.outputs.endereco }}
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          cores: 4
+          ram-size: 6144M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back emulated
+          script: adb install -r apk/app-debug.apk && node mobile/bancada.mjs bancada
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: bancada-android-${{ matrix.api }}
+          path: bancada
+          retention-days: 14
 
-      - name: Pacote web + sync
+  ios:
+    # Capacitor 9 pede Xcode 27. Simulador, sem assinatura: prova que o projeto
+    # e os pacotes do SPM resolvem e compilam.
+    runs-on: xcode-27
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version: 24
+      - name: Dependências + sync
         working-directory: mobile
         run: |
           npm ci
-          npm run app:web
           npx cap sync ios
-
-      # Capacitor 8 pede Xcode 26+. Simulador, sem assinatura: prova que o
-      # projeto e os pacotes do SPM resolvem e compilam.
       - name: Compila (simulador, sem assinatura)
         working-directory: mobile/ios/App
         run: |

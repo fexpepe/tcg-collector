@@ -1,0 +1,281 @@
+// O app (Capacitor, mobile/): uma casca que abre o sleevu.app, e a cola dela com
+// o site (src/app-casca.js). Aqui a lógica, num navegador de mentira; o que só um
+// Android prova (a casca abre, a câmera, o voltar, sem rede) é da bancada
+// (mobile/bancada.mjs, no app-nativo.yml).
+// Roda com: node --test tests/
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync, existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+import vm from "node:vm";
+import { webcrypto, createHash } from "node:crypto";
+import { loadShared, makeLocalStorage } from "./lib/shared-sandbox.mjs";
+
+const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
+const ler = (rel) => readFileSync(join(RAIZ, rel), "utf8").replace(/\r\n/g, "\n");
+const espera = (ms = 20) => new Promise((r) => setTimeout(r, ms));
+
+// A página dentro do app: só o que a cola toca. `reg` guarda o que ela pediu.
+function abre({ nativo = true, href = "https://sleevu.app/hub", local = makeLocalStorage(), sessao = makeLocalStorage(), tema = "dark", topo = "24px", lancamento, sem = [], token = { ok: true, corpo: { access_token: "at", refresh_token: "rt", expires_in: 3600 } } } = {}) {
+  const reg = { ouvintes: {}, navegador: [], barras: [], share: [], gravou: [], token: [], foi: null, recarregou: 0, minimizou: 0, voltou: 0, click: null, pageshow: [], baixou: 0, tema: null };
+  const u = new URL(href);
+  const plugins = {
+    App: { addListener: (n, fn) => { reg.ouvintes[n] = fn; }, minimizeApp: () => { reg.minimizou++; }, getLaunchUrl: async () => (lancamento ? { url: lancamento } : undefined) },
+    Browser: { open: async (o) => { reg.navegador.push(o.url); }, close: async () => {} },
+    SystemBars: { setStyle: async (o) => { reg.barras.push(o.style); } },
+    Share: { share: async (o) => { if (reg.cancela) throw new Error("Share canceled"); reg.share.push(o); } },
+    Filesystem: { writeFile: async (o) => { reg.gravou.push(o); return { uri: `file:///cache/${o.path}` }; } }
+  };
+  for (const n of sem) delete plugins[n];
+  class Ancora {
+    constructor(attrs = {}, naPagina = true) { this.attrs = attrs; this.isConnected = naPagina; }
+    get href() { return this.attrs.href || ""; }
+    hasAttribute(k) { return k in this.attrs; }
+    getAttribute(k) { return k in this.attrs ? this.attrs[k] : null; }
+    closest(s) { return s === "a[download]" && this.hasAttribute("download") ? this : null; }
+    click() { reg.baixou++; }
+  }
+  const html = { attrs: { "data-theme": tema }, getAttribute: (k) => html.attrs[k] ?? null, appendChild() {} };
+  const urls = new Map(); let n = 0;
+  class UrlFalsa extends URL {}
+  UrlFalsa.createObjectURL = (b) => { const x = `blob:https://sleevu.app/${++n}`; urls.set(x, b); return x; };
+  UrlFalsa.revokeObjectURL = (x) => { urls.delete(x); };
+  const ctx = {
+    console, URL: UrlFalsa, URLSearchParams, Blob, TextEncoder, Uint8Array, atob, btoa, crypto: webcrypto, setTimeout, HTMLAnchorElement: Ancora,
+    FileReader: class { readAsDataURL(b) { b.arrayBuffer().then((a) => { this.result = `data:${b.type};base64,${Buffer.from(a).toString("base64")}`; this.onload(); }); } },
+    MutationObserver: class { constructor(fn) { reg.tema = fn; } observe() {} },
+    navigator: {}, localStorage: local, sessionStorage: sessao,
+    location: { origin: u.origin, href: u.href, pathname: u.pathname, replace: (x) => { reg.foi = x; }, reload: () => { reg.recarregou++; } },
+    history: { back: () => { reg.voltou++; } },
+    getComputedStyle: () => ({ paddingTop: topo }),
+    document: { documentElement: html, createElement: () => ({ style: {}, remove() {} }), addEventListener: (t, fn) => { if (t === "click") reg.click = fn; } },
+    addEventListener: (t, fn) => { if (t === "pageshow") reg.pageshow.push(fn); },
+    fetch: async (url, o) => { reg.token.push({ url, corpo: JSON.parse(o.body), chave: o.headers.apikey }); if (token === "rede") throw new Error("rede"); return { ok: token.ok, json: async () => token.corpo }; }
+  };
+  ctx.window = ctx;
+  if (nativo !== undefined) ctx.Capacitor = { isNativePlatform: () => nativo, getPlatform: () => "android", Plugins: plugins };
+  vm.createContext(ctx);
+  vm.runInContext(ler("src/app-casca.js"), ctx);
+  return { ctx, reg, html, Ancora, urls, local, sessao };
+}
+const hashDe = (x) => new URLSearchParams(String(x).split("#")[1]);
+
+test("fora do app a cola não faz nada", () => {
+  const a = abre({ nativo: false });
+  assert.equal(a.ctx.SLEEVU_APP, undefined);
+  assert.equal(a.ctx.navigator.share, undefined);
+});
+
+test("login: abre o site no navegador com o desafio, e só o segredo guardado vira sessão", async () => {
+  const a = abre({ href: "https://sleevu.app/collection" });
+  assert.equal(await a.ctx.SLEEVU_APP.entrar(), true);
+  const url = new URL(a.reg.navegador[0]);
+  assert.equal(url.origin + url.pathname, "https://sleevu.app/login");
+  assert.equal(url.searchParams.get("m"), "s256");
+  assert.equal(url.searchParams.get("p"), "android");
+  const { v } = JSON.parse(a.local.getItem("sleevu-app-pkce"));
+  assert.equal(createHash("sha256").update(v).digest("base64url"), url.searchParams.get("app"), "o desafio é o S256 do segredo");
+  assert.ok(!a.reg.navegador[0].includes(v), "o segredo não sai do app");
+
+  await a.reg.ouvintes.appUrlOpen({ url: "app.sleevu://login?code=abc" });
+  await espera();
+  assert.deepEqual(a.reg.token[0].corpo, { auth_code: "abc", code_verifier: v });
+  assert.equal(a.reg.foi.split("#")[0], "/login");
+  assert.equal(hashDe(a.reg.foi).get("access_token"), "at");
+  assert.equal(a.local.getItem("sleevu-app-pkce"), null, "o segredo só serve uma vez");
+  // Aberto na própria página de login, só o #hash mudaria: tem que recarregar.
+  const b = abre({ href: "https://sleevu.app/login" });
+  await b.ctx.SLEEVU_APP.entrar();
+  await b.ctx.SLEEVU_APP._trataVolta("app.sleevu://login?code=abc");
+  assert.equal(b.reg.recarregou, 1);
+  assert.equal(a.reg.recarregou, 0);
+});
+
+test("login: sem segredo, vencido, recusado, sem rede ou com erro, volta pra página de login com aviso", async () => {
+  const pkce = (t) => { const l = makeLocalStorage(); l.setItem("sleevu-app-pkce", JSON.stringify({ v: "x".repeat(43), t })); return l; };
+  const motivo = async (op, volta = "app.sleevu://login?code=a") => { const a = abre(op); await a.ctx.SLEEVU_APP._trataVolta(volta); return { a, h: hashDe(a.reg.foi) }; };
+  for (const op of [{}, { local: pkce(Date.now() - 31 * 60000) }, { local: pkce(Date.now()), token: { ok: false } }, { local: pkce(Date.now()), token: "rede" }]) {
+    assert.equal((await motivo(op)).h.get("error"), "app_login");
+  }
+  const recusa = await motivo({ local: pkce(Date.now()) }, "app.sleevu://login#error=access_denied&error_description=venceu");
+  assert.equal(recusa.h.get("error_description"), "venceu");
+  assert.equal(recusa.a.reg.token.length, 0);
+  // A mesma volta duas vezes na mesma abertura (evento + getLaunchUrl): só a 1ª.
+  const sessao = makeLocalStorage();
+  const c = abre({ sessao, local: pkce(Date.now()) });
+  assert.equal(await c.ctx.SLEEVU_APP._trataVolta("app.sleevu://login?code=um"), true);
+  assert.equal(await abre({ sessao }).ctx.SLEEVU_APP._trataVolta("app.sleevu://login?code=um"), false);
+  assert.equal(await c.ctx.SLEEVU_APP._trataVolta("https://sleevu.app/login?code=x"), false, "outro endereço não é volta de login");
+  // App fechado e aberto pelo link: chega como endereço de abertura.
+  const d = abre({ lancamento: "app.sleevu://login?code=z", local: pkce(Date.now()) });
+  await espera();
+  assert.equal(hashDe(d.reg.foi).get("access_token"), "at");
+});
+
+test("site: login pedido pelo app volta pro app (link e Google), com o desafio; sem pedido, nada muda", async () => {
+  const sb = loadShared("window.__test = { sendMagicLink, oauthSignIn };");
+  const pedidos = [];
+  sb.fetch = async (url, o) => { pedidos.push({ url, corpo: JSON.parse(o.body) }); return { ok: true }; };
+  const c = "a".repeat(43);
+  const guardado = {}; sb.sessionStorage = { getItem: (k) => guardado[k] ?? null, setItem: (k, v) => { guardado[k] = v; }, removeItem: (k) => { delete guardado[k]; } };
+  await sb.window.__test.sendMagicLink("a@b.c");
+  assert.ok(!decodeURIComponent(pedidos[0].url).includes("app.sleevu"));
+  guardado["sleevu-login-app"] = JSON.stringify({ c, m: "s256", p: "android" });
+  await sb.window.__test.sendMagicLink("a@b.c");
+  assert.ok(decodeURIComponent(pedidos[1].url).includes("app.sleevu://login"));
+  assert.equal(pedidos[1].corpo.code_challenge, c);
+  assert.equal(pedidos[1].corpo.code_challenge_method, "s256");
+});
+
+test("botão voltar: volta no histórico, e na primeira tela minimiza; renasce na volta instantânea", () => {
+  const a = abre();
+  a.reg.ouvintes.backButton({ canGoBack: true });
+  a.reg.ouvintes.backButton({ canGoBack: false });
+  assert.deepEqual([a.reg.voltou, a.reg.minimizou], [1, 1]);
+  // O Capacitor solta os ouvintes a cada página; no bfcache nenhum script roda.
+  a.reg.ouvintes = {};
+  a.reg.pageshow.forEach((fn) => fn({ persisted: false }));
+  assert.deepEqual(Object.keys(a.reg.ouvintes), []);
+  a.reg.pageshow.forEach((fn) => fn({ persisted: true }));
+  assert.deepEqual(Object.keys(a.reg.ouvintes).sort(), ["appUrlOpen", "backButton"]);
+});
+
+test("barras do sistema seguem o tema do site, e ficam claras no fundo escuro da casca (WebView antigo)", () => {
+  const a = abre({ tema: "light" });
+  assert.deepEqual(a.reg.barras, ["LIGHT"]);
+  a.html.attrs["data-theme"] = "dark"; a.reg.tema();
+  assert.deepEqual(a.reg.barras, ["LIGHT", "DARK"]);
+  a.reg.tema();
+  assert.equal(a.reg.barras.length, 2, "sem mudança, não repete");
+  assert.deepEqual(abre({ tema: "light", topo: "0px" }).reg.barras, ["DARK"]);
+});
+
+test("compartilhar: link e arquivo pela folha do sistema; cancelar não vira download", async () => {
+  const a = abre();
+  await a.ctx.navigator.share({ title: "Zekrom", text: "t", url: "/games/pokemon" });
+  assert.deepEqual({ ...a.reg.share[0] }, { title: "Zekrom", text: "t", url: "https://sleevu.app/games/pokemon" });
+  const png = Object.assign(new Blob(["oi"], { type: "image/png" }), { name: "meu/binder?.png" });
+  assert.equal(a.ctx.navigator.canShare({ files: [png] }), true);
+  await a.ctx.navigator.share({ files: [png] });
+  assert.equal(a.reg.gravou[0].path, "exportados/meu_binder_.png");
+  assert.equal(a.reg.gravou[0].data, Buffer.from("oi").toString("base64"));
+  assert.equal(a.reg.gravou[0].directory, "CACHE");
+  assert.deepEqual([...a.reg.share[1].files], ["file:///cache/exportados/meu_binder_.png"]);
+  a.reg.cancela = true;
+  await a.ctx.navigator.share({ files: [png] }); // não rejeita
+  // App antigo, sem o plugin de arquivo: link sim, arquivo não.
+  const velho = abre({ sem: ["Filesystem"] });
+  assert.equal(velho.ctx.navigator.canShare({ files: [png] }), false);
+  assert.equal(velho.ctx.navigator.canShare({ url: "x" }), true);
+  assert.equal(abre({ sem: ["Share"] }).ctx.navigator.share, undefined, "sem o plugin, o site copia o link como antes");
+});
+
+test("download gerado na página é salvo pela folha do sistema, na página ou solto", async () => {
+  const a = abre();
+  const u = a.ctx.URL.createObjectURL(new Blob(["a;b"], { type: "text/csv" }));
+  const naPagina = new a.Ancora({ href: u, download: "colecao.csv" });
+  let barrou = 0;
+  a.reg.click({ target: naPagina, preventDefault: () => { barrou++; } });
+  a.ctx.URL.revokeObjectURL(u); // o site solta o endereço logo depois do clique
+  await espera();
+  assert.equal(barrou, 1);
+  assert.equal(a.reg.gravou[0].path, "exportados/colecao.csv");
+  // Link criado só pra clicar (medalha, portfólio): não está na página.
+  new a.Ancora({ href: "data:text/plain,ol%C3%A1", download: "x.txt" }, false).click();
+  await espera();
+  assert.equal(Buffer.from(a.reg.gravou[1].data, "base64").toString("utf8"), "olá");
+  assert.equal(a.reg.baixou, 0);
+  // Link comum segue comum.
+  new a.Ancora({ href: "https://sleevu.app/x.pdf", download: "x.pdf" }, false).click();
+  assert.equal(a.reg.baixou, 1);
+});
+
+// theme.js: carimba o app, puxa a cola e escolhe a tela de entrada.
+function tema({ href, nativo = true, cookie = "", sessao = makeLocalStorage() }) {
+  const u = new URL(href); const r = { attrs: {}, scripts: [], foi: null };
+  const ctx = {
+    navigator: { userAgent: "Mozilla/5.0 (Linux; Android 17; wv) SleevuApp/1", language: "pt-BR", languages: ["pt-BR"] }, URL, URLSearchParams, console, setTimeout: () => 0, clearTimeout() {},
+    location: { origin: u.origin, href: u.href, pathname: u.pathname, search: u.search, hash: u.hash, hostname: u.hostname, replace: (x) => { r.foi = x; } },
+    history: { replaceState() {} }, localStorage: makeLocalStorage(), sessionStorage: sessao, matchMedia: () => ({ matches: false, addEventListener() {} }),
+    MutationObserver: class { observe() {} disconnect() {} }, addEventListener() {},
+    document: { cookie, referrer: "", readyState: "loading", documentElement: { setAttribute: (k, v) => { r.attrs[k] = v; }, getAttribute: (k) => r.attrs[k] ?? null, hasAttribute: (k) => k in r.attrs, removeAttribute() {}, classList: { add() {}, toggle() {} }, style: { setProperty() {} }, dataset: {} },
+      createElement: () => ({ setAttribute() {} }), head: { appendChild: (e) => { r.scripts.push(e.src); } }, querySelector: () => null, querySelectorAll: () => [], getElementById: () => null, addEventListener() {} }
+  };
+  if (nativo) ctx.Capacitor = { isNativePlatform: () => true };
+  ctx.window = ctx; vm.createContext(ctx); vm.runInContext(ler("src/theme.js"), ctx);
+  return r;
+}
+
+test("tela de entrada: com conta abre no Painel, sem conta nos Jogos; a home de divulgação não aparece no app", () => {
+  const conta = "sleevu_session=abc";
+  const sessao = makeLocalStorage();
+  const r = tema({ href: "https://sleevu.app/hub", cookie: conta, sessao });
+  assert.equal(r.attrs["data-iab"], "app");
+  assert.ok(r.scripts.includes("/src/app-casca.js"));
+  assert.equal(r.foi, "/dashboard");
+  assert.equal(tema({ href: "https://sleevu.app/hub", cookie: conta, sessao }).foi, null, "na mesma abertura, o Hub tocado na barra abre o Hub");
+  assert.equal(tema({ href: "https://sleevu.app/hub" }).foi, null);
+  assert.equal(tema({ href: "https://sleevu.app/" }).foi, "/hub");
+  assert.equal(tema({ href: "https://sleevu.app/", cookie: conta }).foi, "/dashboard");
+  assert.equal(tema({ href: "https://sleevu.app/games/pokemon", cookie: conta }).foi, null, "link aberto fica onde está");
+  const site = tema({ href: "https://sleevu.app/", nativo: false });
+  assert.equal(site.foi, null);
+  assert.ok(!site.scripts.includes("/src/app-casca.js"));
+});
+
+test("no app: sem anúncio, sem link de pagamento e sem convite de instalar", () => {
+  const ads = ler("src/ads.js");
+  const guarda = ads.indexOf('getAttribute("data-iab") === "app") return;');
+  assert.ok(guarda > 0 && guarda < ads.indexOf('fetch("/data/ads.json")'), "nada de rede de anúncio");
+  assert.match(ler("styles.css"), /html\[data-iab="app"\] \.acc-apoio, html\[data-iab="app"\] \.auth-support \{ display: none; \}/);
+  const sb = loadShared("", { antes: (s) => { s.Capacitor = { isNativePlatform: () => true, getPlatform: () => "android" }; } });
+  assert.equal(sb.window.TCGShared.isStandalonePWA(), true);
+});
+
+test("a cola usa o mesmo Supabase do site, e o precache dela é só do app", () => {
+  const url = (s) => /SUPABASE_URL = "([^"]+)"/.exec(s)[1], chave = (s) => /SUPABASE_KEY = "([^"]+)"/.exec(s)[1];
+  const site = ler("src/shared.js"), cola = ler("src/app-casca.js");
+  assert.equal(url(cola), url(site));
+  assert.equal(chave(cola), chave(site));
+  const sw = ler("sw.js");
+  assert.match(sw, /if \(\/\\bSleevuApp\\\/\/\.test\(self\.navigator\.userAgent\)\) SHELL_ASSETS\.push\("src\/app-casca\.js"\);/);
+  assert.equal(sw.split("src/app-casca.js").length, 2, "quem usa o site não baixa a cola");
+  assert.match(JSON.parse(ler("mobile/capacitor.config.json")).appendUserAgent, /^SleevuApp\//);
+});
+
+test("a casca: abre o site ao vivo, sem Capgo, e o mesmo id nos três lugares", () => {
+  const cfg = JSON.parse(ler("mobile/capacitor.config.json"));
+  assert.equal(cfg.appId, "app.sleevu");
+  assert.equal(cfg.server.url, "https://sleevu.app/hub");
+  assert.equal(cfg.server.errorPath, undefined, "a tela de erro pronta cobre a página guardada no aparelho (ClienteDoApp.java)");
+  assert.match(ler("mobile/android/app/build.gradle"), /applicationId "app\.sleevu"/);
+  assert.match(ler("mobile/ios/App/App.xcodeproj/project.pbxproj"), /PRODUCT_BUNDLE_IDENTIFIER = app\.sleevu;/);
+  const deps = JSON.parse(ler("mobile/package.json"));
+  for (const [nome, versao] of Object.entries({ ...deps.dependencies, ...deps.devDependencies })) {
+    assert.match(versao, /^\d+\.\d+\.\d+$/, `${nome} sem versão fixa`);
+    assert.match(nome, /^@capacitor\//, `${nome}: a página enxerga todo plugin do app; plugin novo se discute`);
+  }
+  const automacao = [...readdirSync(join(RAIZ, ".github/workflows")).map((f) => `.github/workflows/${f}`), "codemagic.yaml", "mobile/package.json"];
+  for (const f of automacao) assert.doesNotMatch(ler(f), /capgo/i, `${f} ainda cita o Capgo`);
+});
+
+test("Android: sessão fora do backup, sem acesso a arquivos do aparelho, e a queda da página não fecha o app", () => {
+  const m = ler("mobile/android/app/src/main/AndroidManifest.xml");
+  assert.match(m, /android:allowBackup="false"/);
+  assert.match(m, /android:dataExtractionRules="@xml\/sem_backup"/);
+  assert.match(m, /android:scheme="app\.sleevu" android:host="login"/);
+  assert.deepEqual([...m.matchAll(/uses-permission android:name="([^"]+)"/g)].map((x) => x[1]), ["android.permission.INTERNET", "android.permission.CAMERA"]);
+  assert.doesNotMatch(ler("mobile/android/app/src/main/res/xml/file_paths.xml"), /<external-path/);
+  const cliente = ler("mobile/android/app/src/main/java/app/sleevu/ClienteDoApp.java");
+  assert.match(cliente, /onRenderProcessGone[\s\S]*recreate\(\);\s*return true;/);
+  assert.ok(existsSync(join(RAIZ, "mobile/android/app/src/main/res/raw/aviso.html")));
+});
+
+test("codemagic.yaml: build de loja só por tag vX.Y.Z", () => {
+  const cm = ler("codemagic.yaml");
+  const eventos = [...cm.matchAll(/events:\n((?:\s+- \w+\n)+)/g)].map((m) => m[1].trim().split(/\s*- /).filter(Boolean).map((s) => s.trim()));
+  assert.ok(eventos.length >= 2, "workflows sem gatilho");
+  for (const e of eventos) assert.deepEqual(e, ["tag"]);
+  assert.match(cm, /pattern: "v\*"/);
+});

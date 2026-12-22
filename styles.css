@@ -9057,6 +9057,10 @@ select.bed-input { padding: 0 10px; }
 @media (max-width: 700px) and (display-mode: standalone) {
   :root { --tabbar-lift: max(env(safe-area-inset-bottom, 0px), 24px); }
 }
+/* No app das lojas (WebView) o display-mode não diz "standalone": mesma regra. */
+@media (max-width: 700px) {
+  :root[data-iab="app"] { --tabbar-lift: max(env(safe-area-inset-bottom, 0px), 16px); }
+}
 /* Celular estreito (≤360px): as 6 abas ficam com menos de 50px cada e o
    rótulo mais comprido ("Portfólio", até 2026-11-19; hoje "Coleção") nascia
    cortado. A cápsula encosta um pouco mais nas bordas e o
@@ -9164,7 +9168,7 @@ main.acc-pagina { width: min(640px, var(--content-w)); }
 .acc-apoio span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .acc-apoio strong { font-size: 15px; }
 .acc-apoio small { font-size: 13px; line-height: 1.35; color: var(--muted); }
-html[data-iab="app"] .acc-apoio { display: none; }
+html[data-iab="app"] .acc-apoio, html[data-iab="app"] .auth-support { display: none; }
 .acc-sair {
   width: 100%; min-height: 48px; margin: 0 0 10px; border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent); border-radius: 0;
   background: transparent; color: var(--danger); font-size: 15px; font-weight: 800;
@@ -15532,6 +15536,8 @@ select,
 @media (display-mode: standalone) {
   html, body { overscroll-behavior-y: contain; }
 }
+/* Imprimir não existe no WebView do app: o botão não faria nada. */
+html[data-iab="app"] [data-binder-tab-btn="print"] { display: none; }
 
 /* Convite pra instalar o app (aparece uma vez, no toque, pra quem já tem
    coleção). Fica ACIMA da tabbar — cobrir a navegação com um convite é o

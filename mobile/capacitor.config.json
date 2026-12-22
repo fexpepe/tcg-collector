@@ -1,13 +1,13 @@
 {
   "appId": "app.sleevu",
   "appName": "Sleevu",
-  "webDir": "www",
-  "plugins": {
-    "CapacitorUpdater": {
-      "autoUpdate": "atBackground"
-    },
-    "SystemBars": {
-      "initialViewportFitValueHint": "cover"
-    }
+  "webDir": "web",
+  "appendUserAgent": "SleevuApp/1",
+  "backgroundColor": "#101218",
+  "server": {
+    "url": "https://sleevu.app/hub"
+  },
+  "android": {
+    "minWebViewVersion": 111
   }
 }

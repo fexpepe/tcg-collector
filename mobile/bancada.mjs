@@ -1,0 +1,200 @@
+// Bancada do app: instala a casca num emulador Android e confere, um por um, os
+// pontos em que ela já quebrou no celular. Cada `confere` que falha reprova a PR.
+//
+// uso: ENDERECO=https://sleevu.app node mobile/bancada.mjs <pasta de saída>
+// (o APK de teste já instalado; ver .github/workflows/app-nativo.yml)
+//
+// Fala com a página pelo DevTools do WebView (o APK de teste deixa) e com o
+// Android pelo adb. Supabase, medição e anúncio ficam bloqueados por DNS: a
+// bancada roda em toda PR e não pode virar visita no /admin.
+import { execFileSync } from "node:child_process";
+import { mkdirSync, writeFileSync } from "node:fs";
+
+const saida = process.argv[2] || "bancada";
+const SITE = process.env.ENDERECO || "https://sleevu.app";
+const PKG = "app.sleevu.teste", TELA = `${PKG}/app.sleevu.MainActivity`;
+mkdirSync(saida, { recursive: true });
+
+const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+const adb = (...a) => { try { return execFileSync("adb", a, { encoding: "utf8", timeout: 60000, maxBuffer: 64e6, stdio: ["ignore", "pipe", "pipe"] }).trim(); } catch (e) { return `ERRO ${String(e.stderr || e.message).slice(0, 200)}`; } };
+const sh = (c) => adb("shell", c);
+const foto = (nome) => writeFileSync(`${saida}/${nome}.png`, execFileSync("adb", ["exec-out", "screencap", "-p"], { maxBuffer: 64e6, timeout: 30000 }));
+const naFrente = () => (sh("dumpsys activity activities | grep -E 'topResumedActivity|mResumedActivity' | head -1").match(/ ([\w.]+)\/([\w.$]+)/) || []).slice(1).join("/");
+const rede = (liga) => { for (const r of ["wifi", "data"]) sh(`svc ${r} ${liga ? "enable" : "disable"}`); };
+
+const resultado = [];
+async function confere(nome, faz) {
+  const t0 = Date.now(); let ok = false, detalhe;
+  try { detalhe = await faz(); ok = true; } catch (e) { detalhe = e.message; }
+  resultado.push({ nome, ok, detalhe, ms: Date.now() - t0 });
+  console.log(`${ok ? "✔" : "✖"} ${nome} (${Date.now() - t0} ms)${detalhe === undefined ? "" : ` ${JSON.stringify(detalhe)}`}`);
+}
+const exige = (cond, porque) => { if (!cond) throw new Error(porque); };
+async function ate(faz, porque, ms = 15000) {
+  const limite = Date.now() + ms; let v;
+  while (Date.now() < limite) { try { v = await faz(); if (v) return v; } catch (e) { v = e.message; } await espera(200); }
+  throw new Error(`${porque} (${JSON.stringify(v)?.slice(0, 200)})`);
+}
+
+// ── DevTools do WebView ─────────────────────────────────────────────────────
+let ws = null, id = 0; const pendentes = new Map();
+function cdp(method, params = {}) {
+  return new Promise((ok, no) => {
+    const n = ++id; pendentes.set(n, { ok, no }); ws.send(JSON.stringify({ id: n, method, params }));
+    setTimeout(() => { if (pendentes.delete(n)) no(new Error(`tempo: ${method}`)); }, 20000);
+  });
+}
+async function conecta() {
+  await ate(async () => {
+    if (ws) { ws.close(); ws = null; }
+    const nome = sh("cat /proc/net/unix").split("\n").filter((l) => l.includes("webview_devtools_remote")).pop()?.split("@").pop().trim();
+    if (!nome) return false;
+    adb("forward", "tcp:9333", `localabstract:${nome}`);
+    const alvo = (await (await fetch("http://127.0.0.1:9333/json", { signal: AbortSignal.timeout(4000) })).json()).find((a) => a.type === "page");
+    if (!alvo) return false;
+    const novo = new WebSocket(alvo.webSocketDebuggerUrl.replace(/ws:\/\/[^/]+/, "ws://127.0.0.1:9333"));
+    await new Promise((ok, no) => { novo.onopen = ok; novo.onerror = () => no(new Error("ws")); });
+    novo.onmessage = (m) => { const d = JSON.parse(m.data), p = pendentes.get(d.id); if (!p) return; pendentes.delete(d.id); if (d.error) p.no(new Error(d.error.message)); else p.ok(d.result); };
+    ws = novo;
+    return true;
+  }, "não conectou na página do app", 45000);
+}
+async function js(expression) {
+  const r = await cdp("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true, userGesture: true });
+  if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
+  return r.result.value;
+}
+const caminho = () => js("location.pathname");
+const montou = () => js("document.readyState === 'complete' && document.documentElement.hasAttribute('data-app')");
+async function vai(url) {
+  await js(`window.__velha = 1; location.assign(${JSON.stringify(SITE + url)})`).catch(() => { /* a página foi embora */ });
+  await ate(async () => (await js("!window.__velha")) && await montou(), `${url} não montou`, 25000);
+}
+async function abre() {
+  sh(`am force-stop ${PKG}`); await espera(800);
+  const r = sh(`am start -W -n ${TELA}`);
+  exige(!/Error|does not exist/.test(r), r);
+  await conecta();
+}
+
+// ── preparo ─────────────────────────────────────────────────────────────────
+adb("root"); await espera(2500); adb("wait-for-device");
+const bloqueio = ["*.supabase.co", "*.cloudflareinsights.com", "*.googlesyndication.com"].map((h) => `MAP ${h} 0.0.0.0`).join(", ");
+writeFileSync(`${saida}/flags.txt`, `_ --host-resolver-rules="${bloqueio}"`);
+adb("push", `${saida}/flags.txt`, "/data/local/tmp/webview-command-line"); sh("chmod 644 /data/local/tmp/webview-command-line");
+writeFileSync(`${saida}/flags-chrome.txt`, `_ --disable-fre --no-first-run --host-resolver-rules="${bloqueio}"`);
+adb("push", `${saida}/flags-chrome.txt`, "/data/local/tmp/chrome-command-line"); sh("chmod 644 /data/local/tmp/chrome-command-line");
+sh("am set-debug-app --persistent com.android.chrome");
+sh("settings put global hide_error_dialogs 1");
+sh("cmd overlay enable com.android.internal.systemui.navbar.threebutton");
+// Emulador recém-ligado engasga: espera a carga baixar.
+for (let i = 0; i < 12 && parseFloat(sh("cat /proc/loadavg")) > 4; i++) await espera(5000);
+const webview = parseInt((sh("dumpsys webviewupdate | grep -i 'Current WebView package'").match(/, (\d+)\./) || [])[1], 10);
+console.log(`site ${SITE} | Android ${sh("getprop ro.build.version.release")} | WebView ${webview}`);
+
+// ── roteiro ─────────────────────────────────────────────────────────────────
+await confere("primeira abertura sem rede mostra o aviso, e a volta da rede abre o site", async () => {
+  rede(false); await espera(3000);
+  await abre();
+  await ate(() => js("!!document.getElementById('acao')"), "o aviso não apareceu", 20000);
+  exige(await js("document.getElementById('titulo').textContent.length > 5"), "aviso sem texto");
+  foto("1-sem-rede");
+  rede(true);
+  await ate(async () => (await caminho()) === "/hub" && await montou(), "não voltou sozinho quando a rede voltou", 40000);
+});
+
+await confere("o site sabe que está no app, e o app fala com o nativo", async () => {
+  await ate(() => js("!!window.SLEEVU_APP"), "a cola (src/app-casca.js) não carregou");
+  const r = await js(`(async () => ({ iab: document.documentElement.getAttribute('data-iab'), share: typeof navigator.share, plugins: Object.keys(Capacitor.Plugins).sort(), info: await Capacitor.Plugins.App.getInfo(), aviso: !!document.querySelector('[data-aviso]') }))()`);
+  exige(r.iab === "app", `data-iab = ${r.iab}`);
+  exige(r.share === "function", "sem compartilhar");
+  exige(r.info.id === PKG, `getInfo devolveu ${JSON.stringify(r.info)}`);
+  exige(!r.aviso, "o aviso de anúncio apareceu no app");
+  foto("2-jogos");
+  return r.plugins;
+});
+
+await confere("sets, set e carta abrem", async () => {
+  await vai("/games/pokemon"); await ate(() => js("document.querySelectorAll('main img').length > 6"), "sets sem imagem"); foto("3-sets");
+  await vai("/games/pokemon/black-bolt"); await ate(() => js("document.querySelectorAll('[data-tile-card-id]').length > 20"), "set sem cartas");
+  // Id com ponto (sv10.5b-172): quebrava no app de outubro.
+  await vai("/games/pokemon/black-bolt/zekrom-ex-172-86"); await ate(() => js("/Zekrom/.test(document.title)"), "a carta não abriu"); await espera(1200); foto("4-carta");
+});
+
+await confere("voltar: instantâneo onde o WebView deixa, e o botão do Android segue vivo depois", async () => {
+  await js("addEventListener('pageshow', (e) => { window.__volta = e.persisted; })");
+  await vai("/games/onepiece");
+  const t0 = Date.now(); sh("input keyevent 4");
+  await ate(async () => (await caminho()).endsWith("/zekrom-ex-172-86"), "o botão voltar não voltou");
+  const ms = Date.now() - t0, instantaneo = await js("window.__volta === true");
+  if (webview >= 130) exige(instantaneo, "a volta recarregou a página");
+  sh("input keyevent 4");
+  await ate(async () => (await caminho()) === "/games/pokemon/black-bolt", "o botão morreu depois da volta instantânea");
+  return { instantaneo, ms };
+});
+
+await confere("scanner abre com a câmera ligada", async () => {
+  sh(`pm grant ${PKG} android.permission.CAMERA`);
+  await vai("/cards?game=onepiece");
+  await ate(() => js("!!document.querySelector('.scan-btn')"), "sem botão da câmera");
+  await js("document.querySelector('.scan-btn').click()");
+  const v = await ate(() => js("(() => { const v = document.querySelector('video'); return v && v.videoWidth && !v.paused ? v.videoWidth + 'x' + v.videoHeight : ''; })()"), "a câmera não ligou", 25000);
+  await espera(800); foto("5-scanner");
+  return v;
+});
+
+await confere("arquivo gerado na página abre a folha de compartilhar do Android", async () => {
+  await vai("/hub");
+  await ate(() => js("!!window.SLEEVU_APP"), "sem a cola");
+  await js("(() => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['a;b'], { type: 'text/csv' })); a.download = 'colecao.csv'; a.click(); })()");
+  const frente = await ate(() => { const f = naFrente(); return /Chooser|Resolver|intentresolver/i.test(f) && f; }, "a folha não abriu");
+  await espera(1200); foto("6-compartilhar");
+  sh("input keyevent 4"); await ate(() => naFrente().startsWith(PKG), "não voltou pro app");
+  return frente;
+});
+
+await confere("link de fora abre no navegador, e o app fica onde estava", async () => {
+  await js("location.assign('https://example.com/')").catch(() => { /* segue */ });
+  await ate(() => /chrome|browser/i.test(naFrente()), "não saiu pro navegador");
+  sh(`am start -n ${TELA}`); await ate(() => naFrente().startsWith(PKG), "não voltou pro app");
+  exige((await caminho()) === "/hub", "o app saiu do site");
+});
+
+await confere("login: abre no navegador, e a volta pelo app.sleevu:// chega na página", async () => {
+  await vai("/login");
+  await ate(() => js("getComputedStyle(document.getElementById('loginApp')).display !== 'none'"), "sem o botão de entrar do app");
+  exige(await js("getComputedStyle(document.getElementById('loginForm')).display === 'none'"), "o formulário do site apareceu no app");
+  await ate(() => js("!!window.SLEEVU_APP"), "sem a cola");
+  await js("document.getElementById('loginApp').click()");
+  await ate(() => /chrome|browser/i.test(naFrente()), "o login não abriu no navegador", 20000);
+  await espera(2500); foto("7-login-navegador");
+  // Código inventado: o Supabase está bloqueado, então a troca falha — e o aviso
+  // da página de login prova que o caminho de volta inteiro funcionou.
+  sh("am start -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d 'app.sleevu://login?code=bancada'");
+  await ate(() => naFrente().startsWith(PKG), "o link não trouxe o app de volta");
+  await ate(async () => (await caminho()) === "/login" && await js("sessionStorage.getItem('sleevu-app-volta') === 'app.sleevu://login?code=bancada' && localStorage.getItem('sleevu-app-pkce') === null"), "a volta não chegou na página", 20000);
+  await espera(1500); foto("8-login-volta");
+});
+
+await confere("sem rede, o que já foi visto abre do aparelho", async () => {
+  await vai("/games/pokemon"); await espera(4000);
+  rede(false); await espera(3000);
+  await abre();
+  await ate(async () => (await caminho()) === "/hub" && await montou(), "a entrada não abriu do aparelho", 25000);
+  exige(!(await js("!!document.getElementById('acao')")), "o aviso cobriu a página guardada");
+  await vai("/games/pokemon"); foto("9-sem-rede-guardado");
+  rede(true);
+});
+
+await confere("na primeira tela, o botão voltar minimiza", async () => {
+  await espera(3000); await abre(); await ate(montou, "não montou", 25000);
+  await ate(() => js("!!window.SLEEVU_APP"), "sem a cola");
+  sh("input keyevent 4");
+  await ate(() => !naFrente().startsWith(PKG), "o app não saiu da frente");
+});
+
+const falhas = resultado.filter((r) => !r.ok);
+writeFileSync(`${saida}/resultado.json`, JSON.stringify({ site: SITE, webview, resultado }, null, 1));
+if (falhas.length) writeFileSync(`${saida}/logcat.txt`, sh("logcat -d -t 1500 | grep -iE 'sleevu|Capacitor|AndroidRuntime|chromium'"));
+console.log(`\n${resultado.length - falhas.length}/${resultado.length} certos`);
+process.exit(falhas.length ? 1 : 0);

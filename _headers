@@ -90,16 +90,6 @@
   Cache-Control: public, max-age=31536000, immutable
   ! Link
 
-# Motor do scanner (Tesseract) pro APP (2026-10-10): no app ele vem daqui, não
-# do pacote (src/scan.js, ORIGEM_MOTOR), e o worker baixa o dicionário
-# (eng.traineddata.gz) por fetch a partir de https://localhost /
-# capacitor://localhost — sem a licença o WebView barra a resposta. `*` pelo
-# mesmo motivo do /data/*: o _headers não responde por origem e o arquivo é
-# público. O worker e o motor em si vêm por importScripts, que não pede CORS.
-/assets/vendor/*
-  Access-Control-Allow-Origin: *
-  ! Link
-
 # Arquivos SOLTOS da raiz (2026-11-10): ícones, manifest, sw.js, robots e cia.
 # Ficaram de fora do `! Link` de 2026-10-08, que só cobriu /src, /styles,
 # /assets e /data, e seguiam levando o preload do CSS do bloco `/*`. O ícone
@@ -163,17 +153,8 @@
 # 648 no Magic, 200 no Pokémon EN. 1h fresco + 1 dia servindo stale enquanto
 # revalida é seguro: o sync é união preservadora (carta não some) e o app shell
 # (HTML/JS com hash) continua network-first, então só o dado atrasa até 1h.
-#
-# Access-Control-Allow-Origin (2026-10-09): o app (Capacitor, mobile/) roda
-# fora do sleevu.app — capacitor://localhost no iOS, https://localhost no
-# Android — e lê o catálogo daqui por fetch (fatias de índice, chunks, câmbio).
-# Sem a licença o WebView recebe o JSON e não entrega ao código. `*` e não a
-# origem do app porque o _headers não responde por origem, e o catálogo já é
-# público e servido sem custo por leitura (a API do D1, que cobra por linha,
-# libera só as origens do app: functions/_lib/cors-app.js).
 /data/*
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
-  Access-Control-Allow-Origin: *
   ! Link
 
 # Calendário de lançamentos (.ics). Content-Type explícito porque é ele que faz

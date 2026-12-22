@@ -1655,22 +1655,22 @@ logos que mudaram (`docs/LOGOS.md`), minificação compila), `healthcheck.yml`, 
 `push-wishlist.yml` (notificação de queda de preço, segunda 09:00 UTC),
 `cacar-logos-set.yml` (segunda 10:40 UTC: acha logo de set que falta e
 **propõe numa PR** a branch `bot/logos-de-set`, nunca publica; ver
-`docs/CATALOGO.md` 3.2) e `app-nativo.yml` (compila o app Android/iOS quando
-`mobile/` muda).
+`docs/CATALOGO.md` 3.2) e `app-nativo.yml` (compila o app Android/iOS e o testa
+num Android de verdade quando `mobile/` ou a cola do app muda).
 
 ---
 
 ## App (Android e iOS)
 
-O app nativo mora em [mobile/](mobile/) (Capacitor 8, id `app.sleevu`) e roda o
-**mesmo código** deste repositório: `npm run app:web` monta o pacote a partir das
-páginas, de `src/` e de `assets/`. O catálogo e as APIs continuam no
-`sleevu.app`, buscados pela rede. Build de loja é o Codemagic (`codemagic.yaml`,
-tag `vX.Y.Z`); correção de HTML/JS/CSS chega por live update (Capgo), só pelo
-`app-live-update.yml`, à mão. O site enxerga o app por `window.SLEEVU_APP`
-(links de compartilhar, medição) e libera CORS pra ele no `_headers` (`/data/*`)
-e em `functions/api/_middleware.js`. Tudo — inclusive o que ainda falta, como o
-login dentro do app — está em [mobile/README.md](mobile/README.md).
+O app nativo mora em [mobile/](mobile/) (Capacitor 9, id `app.sleevu`) e é uma
+**casca que abre o `sleevu.app`**. Tudo que se publica aqui chega no app no mesmo
+deploy: carta, preço, jogo e tela. Loja só quando muda algo nativo (Codemagic,
+`codemagic.yaml`, tag `vX.Y.Z`).
+
+O site sabe que está no app por `html[data-iab="app"]` (theme.js). A cola com o
+nativo (login, compartilhar, salvar arquivo, botão "voltar") é o
+`src/app-casca.js`, que também se atualiza com o site. Tudo está em
+[mobile/README.md](mobile/README.md).
 
 ---
 

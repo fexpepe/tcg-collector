@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Só o cache do app: é onde o arquivo exportado (CSV, PNG, backup) espera o
+     "Compartilhar" do Android. O modelo do Capacitor abre também o cartão de
+     memória inteiro, que o Sleevu não usa. -->
 <paths xmlns:android="http://schemas.android.com/apk/res/android">
-    <external-path name="my_images" path="." />
-    <cache-path name="my_cache_images" path="." />
+    <cache-path name="exportados" path="." />
 </paths>
