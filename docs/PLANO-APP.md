@@ -245,10 +245,11 @@ equivalente ao do Google, como o "Entrar com Apple" (regra 4.8).
 3. **D3. O app sai sem anúncio e sem Pix/Ko-fi? Em aberto.** Recomendo sim na
    primeira versão, e a PR #524 já sai assim. O AdSense ainda não aprovou o site,
    e no app ele exige um SDK a mais.
-4. **D4. Scans sem licença (em aberto):** publicar assim ou esconder essas imagens no app até
-   ter permissão? Recomendo pedir a permissão agora e decidir antes da produção;
-   os testes interno e fechado não precisam esperar.
-5. **D5. Doze testadores (em aberto):** consegue reunir 12 pessoas com Android por 14 dias?
+4. **D4. Scans sem licença: entram no app como estão. Decidida em 22/12/2026.**
+   Se der problema, as imagens saem depois. Como o app abre o site ao vivo, tirar
+   é um deploy do site, sem versão nova na loja.
+5. **D5. Doze testadores: o Fernando consegue reunir.** Respondida em 22/12/2026.
+   São 12 pessoas com Android, inscritas por 14 dias seguidos.
 
 ## 11. Como repetir as medições
 
