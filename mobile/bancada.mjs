@@ -22,8 +22,20 @@ const foto = (nome) => writeFileSync(`${saida}/${nome}.png`, execFileSync("adb",
 const naFrente = () => (sh("dumpsys activity activities | grep -E 'topResumedActivity|mResumedActivity' | head -1").match(/ ([\w.]+)\/([\w.$]+)/) || []).slice(1).join("/");
 const rede = (liga) => { for (const r of ["wifi", "data"]) sh(`svc ${r} ${liga ? "enable" : "disable"}`); };
 
+// O launcher do emulador às vezes trava, e o "não está respondendo" dele abre por
+// cima de tudo e engole a tecla voltar: três pontos reprovaram assim em
+// 2026-12-22 com o app certo. Aviso de OUTRO programa: fecha. Do nosso: é falha.
+const travados = () => [...new Set([...sh("dumpsys window windows").matchAll(/Application Not Responding: ([\w.]+)/g)].map((m) => m[1]))];
+async function fechaTravados() {
+  const outros = travados().filter((p) => p !== PKG);
+  for (const p of outros) { console.log(`(fechei o aviso de travamento de ${p})`); sh(`am force-stop ${p}`); }
+  if (outros.length) await espera(1500);
+  return outros.length > 0;
+}
+
 const resultado = [];
-async function confere(nome, faz) {
+async function confere(nome, faz, repetindo = false) {
+  await fechaTravados();
   const t0 = Date.now(); let ok = false, detalhe;
   try { detalhe = await faz(); ok = true; } catch (e) {
     // O que havia na tela e na página na hora da falha: sem isto só dava pra
@@ -31,7 +43,13 @@ async function confere(nome, faz) {
     detalhe = { erro: e.message, frente: naFrente() };
     try { detalhe.pagina = await js("({ url: location.href, cola: !!window.SLEEVU_APP, visivel: document.visibilityState, online: navigator.onLine, volta: sessionStorage.getItem('sleevu-app-volta'), pkce: !!localStorage.getItem('sleevu-app-pkce') })"); } catch (x) { detalhe.pagina = x.message; }
     try { foto(`falha-${resultado.length + 1}`); } catch (x) { /* sem tela */ }
+    // Só repete se havia aviso de outro programa na tela, e uma vez só.
+    if (!repetindo && await fechaTravados()) {
+      sh(`am start -n ${TELA}`); await espera(1500);
+      return confere(nome, faz, true);
+    }
   }
+  if (travados().includes(PKG)) { ok = false; detalhe = { erro: "o app travou (não está respondendo)", detalhe }; }
   resultado.push({ nome, ok, detalhe, ms: Date.now() - t0 });
   console.log(`${ok ? "✔" : "✖"} ${nome} (${Date.now() - t0} ms)${detalhe === undefined ? "" : ` ${JSON.stringify(detalhe)}`}`);
 }
@@ -131,6 +149,7 @@ await confere("sets, set e carta abrem", async () => {
 });
 
 await confere("voltar: instantâneo onde o WebView deixa, e o botão do Android segue vivo depois", async () => {
+  await vai("/games/pokemon/black-bolt"); await vai("/games/pokemon/black-bolt/zekrom-ex-172-86"); // histórico próprio
   await js("addEventListener('pageshow', (e) => { window.__volta = e.persisted; })");
   await vai("/games/onepiece");
   const t0 = Date.now(); sh("input keyevent 4");
