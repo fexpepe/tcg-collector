@@ -12,7 +12,12 @@ pela Fase 1.
 | 2B | Feita (21/12/2026), PR #511. Falta medir no D1 de produção depois do deploy |
 | 2C | Feita (21/12/2026), PR #512 |
 | 2D | Não será feita: o aviso de anúncios fica (decisão D2) |
-| 3 a 5 | Não começadas, esperam o aceite |
+| 3A | Feita (21/12/2026), junto da 2B na PR #511 |
+| 3B e 3D | Feitas (21/12/2026), PR #513 |
+| 3C | Feita (21/12/2026), PR #514. O primeiro deploy na `main` é a prova final |
+| 3E | Feita (21/12/2026), PR #515. Falta aplicar a migração `20261222a` |
+| 3F | Não começada: mexe no Cloudflare, espera a decisão D3 |
+| 4 e 5 | Não começadas, esperam o aceite |
 
 ## 1. O que foi medido
 
