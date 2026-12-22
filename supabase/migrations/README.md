@@ -23,6 +23,17 @@ poucos.)
   recusado (o maior do site tem ~1 KB). Aditiva, sem ordem com o JS.
   **Aplicada em 2026-12-21**; conferida no mesmo dia: gente e robô do painel
   batem com a `admin_robos` em 7, 30 e 90 dias. Falta medir com o banco frio.
+- `20261222a` — /admin: o **retrato diário** volta a sair todo dia
+  (`20261222a_retrato_diario.sql`). Em 21/12 a série de crescimento estava
+  parada em 16/12, sem aviso, e a foto da coleção de um dia perdido não volta.
+  A tarefa fazia ontem e hoje numa transação só, lia o save de todas as contas
+  7 vezes e relia todas as páginas já abertas. Agora são duas tarefas, duas
+  vezes por dia; a `metrics_snapshot` lê a coleção uma vez; e a
+  `metrics_fecha` (nova) fecha os dias que faltam, inclusive o que ficou só
+  com a foto das 00:05. O resultado mostra o que o pg_cron registrou.
+  Ensaiada no PGlite (2026-12-21): mesmos números em 13 dias comparados, e a
+  foto de hoje foi de 7,1 s pra 1,0 s com 120 saves. Aditiva, sem ordem com o
+  JS nem com a `20261221b/c`.
 - `20261218a` — /admin: robô sai de um **resumo por dia**, não do `events`
   inteiro (`20261218a_robos_rapido.sql`). Em 17/12 a aba Robôs de 30 dias
   levou 32 s pra abrir a frio, e uma chamada passou dos 30 s (57014): a
