@@ -874,8 +874,11 @@
   const state = { tab: "geral", days: 30, cache: {}, inflight: {}, falha: {}, errors: undefined, pages: {}, names: {}, meta: {}, metaPendente: false, marca: null, aparelho: "todos", grupoErro: "todos",
     metrica: "visitantes", pct: false, areaFiltro: "todas" };
   // Hash antigo (#produto, #qualidade…) continua valendo: link salvo não quebra.
-  const hashTab = (location.hash || "").replace(/^#/, "");
-  if (TAB_GROUP[hashTab]) state.tab = hashTab;
+  const abaDoEndereco = () => {
+    const t = (location.hash || "").replace(/^#/, "");
+    return Object.prototype.hasOwnProperty.call(TAB_GROUP, t) ? t : null;
+  };
+  state.tab = abaDoEndereco() || state.tab;
 
   const ICON = {
     prev: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>`,
@@ -3627,6 +3630,14 @@ if (v === "b") { /* versão nova */ }</pre>
       });
     }
   }
+  // O retrato diário parou de 16 a 21/12/2026 sem ninguém ver, e a foto da
+  // coleção de um dia perdido não volta. 48 h de folga: a tarefa tenta às
+  // 00h05 e às 12h05, e um tropeço só não é parada.
+  function retratoParado(saude, agora = Date.now()) {
+    const dia = saude && saude.metrics_ultimo;
+    if (!dia || agora - new Date(`${dia}T00:00:00-03:00`).getTime() < 48 * 3600e3) return "";
+    return `<p class="adm-banner"><strong>O retrato diário parou em ${esc(dataBR(dia))}.</strong> A curva de crescimento fica sem os dias seguintes. Abrir Visão geral › Crescimento refaz as visitas; se voltar a parar, o motivo está em <code>cron.job_run_details</code>, no Supabase.</p>`;
+  }
   function go(tab) {
     state.tab = tab;
     try { history.replaceState(null, "", `#${tab}`); } catch (err) { /* ignora */ }
@@ -3727,9 +3738,9 @@ if (v === "b") { /* versão nova */ }</pre>
       let saude = state.cache[`health:${state.days}`];
       const aviso = (tab) => {
         const alarmes = saude && Array.isArray(saude.alvos) ? saude.alvos.filter((a) => a.alerta) : [];
-        return alarmes.length && tab !== "medicao"
+        return (alarmes.length && tab !== "medicao"
           ? `<p class="adm-banner"><strong>${alarmes.length === 1 ? "Um evento parou" : `${alarmes.length} eventos pararam`} de chegar</strong> nas últimas 48h — normalmente é medição quebrada, não falta de uso. <button type="button" class="chip adm-mini" data-tab="medicao">Ver em Medição</button></p>`
-          : "";
+          : "") + retratoParado(saude);
       };
       const daEquipe = avisoEquipe
         ? `<p class="adm-banner adm-banner-info">Este navegador deixou de contar nas estatísticas — é o seu, e com o tráfego de hoje o dono navegando aparecia nos números. Pra voltar a contar (testar um evento em produção): Técnico › Medição › Este navegador.</p>`
@@ -3851,5 +3862,9 @@ if (v === "b") { /* versão nova */ }</pre>
   root.addEventListener("click", onClick);
   root.addEventListener("submit", onSubmit);
   root.addEventListener("change", onChange);
+  // Trocar o #aba no endereço (colar um link, voltar) com o painel já aberto
+  // não recarrega a página: sem isto a tela ficava na aba de antes. O go()
+  // usa replaceState, que não dispara este evento.
+  window.addEventListener("hashchange", () => { const t = abaDoEndereco(); if (t && t !== state.tab) go(t); });
   render();
 })();
