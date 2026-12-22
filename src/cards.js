@@ -31,6 +31,7 @@
     resultsHeader: document.getElementById("resultsHeader"),
     resultsTitle: document.querySelector("#resultsHeader h2"),
     resultCount: document.getElementById("resultCount"),
+    note: document.getElementById("cardsNote"),
     search: document.getElementById("searchInput"),
     setFilter: document.getElementById("setFilter"),
     languageFilter: document.getElementById("languageFilter"),
@@ -189,12 +190,13 @@
     const q = elements.search.value.trim();
     const game = (window.SLEEVU && window.SLEEVU.game) || "pokemon";
     const scope = shared.lineScope(game, shared.lineParamOf());
-    let achadas = null;
+    let achadas = null, ajuste = "";
     if (q.length >= 2) {
       const r = await shared.searchApiFull(game, q);
       if (r && !r.truncated) {
         Object.assign(window.TCG_PRICING = window.TCG_PRICING || {}, r.pricing);
         achadas = r.cards.filter((card) => scope.includes(card.setId));
+        ajuste = r.ajuste || "";
         shared.enrichSetTotals(achadas).then((mudou) => { if (mudou && parcialValida()) render(); });
       }
     } else if (elements.setFilter.value) {
@@ -212,7 +214,7 @@
     }
     achadas.forEach((card) => cardsById.set(card.id, card));
     priceMemo = new Map();
-    parcial = { chave, cards: achadas, daBorda: q.length >= 2 };
+    parcial = { chave, cards: achadas, daBorda: q.length >= 2, ajuste };
     hydrateFiltersDoManifest(achadas); // raridades do resultado: o filtro funciona sem o catálogo
     render({ resetCount: true });
   }
@@ -554,6 +556,10 @@
 
   function render(options) {
     const searching = isSearching();
+    // "charzard" respondido com "charizard": a tela diz (ver o Explorar).
+    const ajuste = searching && !catalogPronto && parcialValida() ? parcial.ajuste : "";
+    elements.note.hidden = !ajuste;
+    elements.note.textContent = ajuste ? t("explore.ajuste", { q: elements.search.value.trim(), a: ajuste }) : "";
     if (!searching) {
       registraBusca(""); // apagou o campo: o termo de antes não vale mais
       const showTop = topViewedPairs.length >= 4;

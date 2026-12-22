@@ -2004,6 +2004,7 @@
       const out = [];
       const nq = normalize(q);
       const inScope = (x) => !cmdkGame || x.game === cmdkGame;
+      const junta = (s) => normalize(s).replace(/[\s'’.-]/g, ""); // "hooh" acha Ho-Oh
       // Cartas resolvidas por código (assíncrono; ver maybeFetchCards).
       if (String(q).trim() === cardHitsQuery && cardHits.length) {
         cardHits.filter(inScope).forEach((h) => out.push({
@@ -2012,7 +2013,7 @@
         }));
       }
       if (nq && cmdkIndex) {
-        const match = (x) => inScope(x) && normalize(x.name).includes(nq);
+        const match = (x) => inScope(x) && (normalize(x.name).includes(nq) || junta(x.name).includes(junta(nq)));
         const rank = (x) => (normalize(x.name).startsWith(nq) ? 0 : 1);
         const top = (arr) => arr.filter(match).sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name)).slice(0, 5);
         // O jogo vai pelo detailUrl: anexado depois, o ?game= saía duas vezes
@@ -10397,15 +10398,17 @@
   // do chunk e com os preços — o que o Explorar precisa pra mostrar e ordenar
   // o resultado inteiro sem baixar os chunks dos sets. Antes ele pedia 60
   // cartas e dizia "60 resultados" pra uma busca que tem 370.
-  // Devolve { cards, pricing, total, truncated } ou null (borda fora ou
+  // `ajuste` = o que a borda buscou no lugar, quando o digitado não achou nada
+  // ("charzard" → "charizard"); `exata` desliga isso.
+  // Devolve { cards, pricing, total, truncated, ajuste } ou null (borda fora ou
   // resposta sem o modo completo) — quem chama cai no caminho estático.
   // Cada carta sai com `game` e `_x` (quantos termos casaram como palavra
   // inteira, o sinal de relevância da borda — ver searchRelevance).
-  async function searchApiFull(game, consulta) {
+  async function searchApiFull(game, consulta, exata) {
     if (Date.now() < searchApiPausaAte) return null;
     try {
       const r = await fetch("/api/search?game=" + encodeURIComponent(game)
-        + "&q=" + encodeURIComponent(consulta) + "&full=1");
+        + "&q=" + encodeURIComponent(consulta) + "&full=1" + (exata ? "&ex=1" : ""));
       if (!r.ok) {
         let off = 0;
         try { off = (await r.json()).off; } catch (e) { /* corpo não-JSON (ex.: 404 do dev) */ }
@@ -10425,7 +10428,7 @@
         return card;
       });
       const total = Math.max(Number(j.t) || 0, cards.length);
-      return { cards, pricing, total, truncated: total > cards.length };
+      return { cards, pricing, total, truncated: total > cards.length, ajuste: j.a };
     } catch (e) { return null; }
   }
 

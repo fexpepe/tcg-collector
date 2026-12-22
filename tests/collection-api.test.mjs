@@ -317,6 +317,21 @@ test("busca completa usa os índices (sem varredura de card_words nem de cards)"
   }
 });
 
+test("busca de um jogo parte das cartas que casaram, não do jogo inteiro", () => {
+  // Banco SEM estatística (nenhum ANALYZE), como o D1: com JOIN comum o SQLite
+  // abria `cards` só pelo jogo (`game=?`) e lia todas as cartas dele.
+  const db = comMuitasPalavras();
+  for (const [jogo, q] of [["ygo", "blue eyes"], ["pokemon", "charizard"], ["pokemon", "4/102"], ["pokemon", "nadaaqui"], ["all", "blue eyes"]]) {
+    for (const completo of [true, false]) {
+      const { sql, params } = buildSearch(jogo, q, 40, { completo });
+      const plano = db.prepare("EXPLAIN QUERY PLAN " + sql).all(...params).map((r) => r.detail);
+      const naCarta = plano.filter((d) => /\b(SEARCH|SCAN) c\b/.test(d));
+      assert.equal(naCarta.length, 1, plano.join(" | "));
+      assert.match(naCarta[0], /game=\? AND id=\?/, `${jogo} "${q}": ${plano.join(" | ")}`);
+    }
+  }
+});
+
 test("termosDaBusca: palavra-função cai, repetição cai, máx. 5", () => {
   assert.deepEqual(termosDaBusca("The One Ring"), ["one", "ring"]);
   assert.deepEqual(termosDaBusca("the"), ["the"]);

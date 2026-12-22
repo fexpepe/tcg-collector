@@ -19,7 +19,10 @@
 // o Explorar mostrar TODAS as cartas de "mew" (e ordenar todas por valor) sem
 // baixar os chunks dos sets de cada uma — antes eram 60 cartas, hidratadas
 // com o manifest + o índice inteiro de cada jogo (2,9 MB só o do Pokémon).
+// Nela, o que não acha nada ao pé da letra passa pela busca que perdoa, e `a`
+// na resposta é o texto buscado no lugar ("charzard" → a: "charizard").
 import { buildSearch, buildPricesJson, idsComBase, LIMITE_COMPLETO } from "./_search-sql.js";
+import { buscaComJogo, perdoa } from "./_search-perdoa.js";
 import { eDeTorneio } from "../_lib/torneio.js";
 
 // Jogos válidos (espelho do registro do game.js). Barra consulta arbitrária.
@@ -71,7 +74,11 @@ export async function onRequestGet(context) {
   if (!env.DB) return json({ off: 1 }, 503, 0);
   if (!GAMES.has(game)) return json({ erro: "game" }, 400, 0);
 
-  const query = buildSearch(game, q, limit, { completo: full });
+  // &ex=1: ao pé da letra, sem a busca que perdoa (_search-perdoa.js). É o
+  // filtro Vintage do Explorar, que pergunta a 24 jogos de uma vez e em quase
+  // todos a resposta certa É o vazio.
+  const perdoar = full && url.searchParams.get("ex") !== "1";
+  const query = (perdoar && buscaComJogo(game, q, limit)) || buildSearch(game, q, limit, { completo: full });
   if (!query) return json(full ? { t: 0, c: [], p: {} } : { t: 0, c: [] }, 200, 0);
 
   // Cache DE BORDA de verdade. Cada consulta lê as palavras de cada termo (até
@@ -88,7 +95,11 @@ export async function onRequestGet(context) {
 
   try {
     const r = await env.DB.prepare(query.sql).bind(...query.params).all();
-    const linhas = r.results || [];
+    let linhas = r.results || [], ajuste = "", perdoada = false;
+    if (!linhas.length && perdoar) {
+      const p = await perdoa(env.DB, game, q, limit);
+      if (p) { linhas = p.linhas; ajuste = p.ajuste; perdoada = true; }
+    }
     const total = linhas.length ? Number(linhas[0].t) || linhas.length : 0;
     let corpo;
     if (full) {
@@ -106,6 +117,7 @@ export async function onRequestGet(context) {
         g: linha.game, x: linha.x
       }));
       corpo = { t: total, c: cartas, p: await precosDe(env.DB, linhas) };
+      if (ajuste) corpo.a = ajuste; // o que foi buscado no lugar do digitado
     } else {
       // g (jogo) na resposta: na busca global é o que diz de qual catálogo
       // hidratar cada resultado; nas por jogo é redundância inofensiva.
@@ -124,7 +136,9 @@ export async function onRequestGet(context) {
     // navegador por 5 minutos DEPOIS de o banco já ter voltado ao normal. Vale
     // pro cache de borda pelo mesmo motivo — lá seria pior, valendo pra todo
     // mundo de uma vez.
-    const resposta = json(corpo, 200, linhas.length ? 300 : 0);
+    // A perdoada vale menos tempo: com o catálogo recarregando, "charizard"
+    // sumido por um minuto viraria outra palavra por vinte.
+    const resposta = json(corpo, 200, linhas.length ? (perdoada ? 60 : 300) : 0);
     if (linhas.length && waitUntil) {
       try { waitUntil(cache.put(chaveCache, resposta.clone())); } catch (e) { /* sem cache: só não guarda */ }
     }

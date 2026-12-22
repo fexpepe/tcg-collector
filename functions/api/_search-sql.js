@@ -179,7 +179,9 @@ export function termosDaBusca(consulta) {
 
 // `opts.completo` (o &full=1 do Explorar): aceita limite até LIMITE_COMPLETO.
 // Sem ele o teto segue 100 — decks, listas e scanner buscam por tecla digitada
-// e mostram poucas linhas.
+// e mostram poucas linhas. `jogos`, `idioma` e `raridade` são os filtros da
+// busca que perdoa (_search-perdoa.js): o primeiro restringe os operandos da
+// global; os outros dois peneiram as cartas que casaram, sem ler linha a mais.
 export function buildSearch(game, consulta, limite, opts) {
   const termos = termosDaBusca(consulta);
   if (!termos.length) return null;
@@ -209,7 +211,8 @@ export function buildSearch(game, consulta, limite, opts) {
   // UMA letra também: "charizard x" quer a palavra X (Mega Charizard X), e
   // "x%" seriam milhares de linhas (xatu, xerneas…) sem relação com a busca.
   const selJogo = global ? "game, id" : "id";
-  const ondeJogo = global ? "" : `game = ${pJogo} AND `;
+  const jogos = global && opts && opts.jogos ? opts.jogos.map(p).join(",") : "";
+  const ondeJogo = global ? (jogos ? `game IN (${jogos}) AND ` : "") : `game = ${pJogo} AND `;
   const operando = (t) => {
     if (/^\d+$/.test(t) || Array.from(t).length === 1) {
       const formas = /^\d+$/.test(t) ? formasNumericas(t) : [t];
@@ -235,6 +238,9 @@ export function buildSearch(game, consulta, limite, opts) {
     const formas = formasNumericas(n);
     return `(c.number IN (${formas.map(p).join(",")})${formas.map((f) => ` OR c.number LIKE ${p(`${f}/%`)}`).join("")})`;
   });
+  const onde = condFracao;
+  if (opts && opts.idioma) onde.push(`c.language LIKE ${p(`${opts.idioma}%`)}`);
+  for (const w of (opts && opts.raridade) || []) onde.push(`c.rarity LIKE ${p(`%${w}%`)}`);
   const join = global ? "c.game = m.game AND c.id = m.id" : `c.game = ${pJogo} AND c.id = m.id`;
   // ORDEM: relevância primeiro (termos casados como palavra inteira), depois o
   // lançamento mais novo, e (jogo, id) só pra ordem ser sempre a mesma. Antes
@@ -248,10 +254,18 @@ export function buildSearch(game, consulta, limite, opts) {
   // chunks dos sets. Ler as colunas a mais não custa linha no D1 (a cobrança é
   // por linha lida, e a linha já é lida pela PK) — quem decide o que VAI na
   // resposta é o search.js.
+  //
+  // CROSS JOIN, e não JOIN (21/12/2026): no SQLite é a mesma junção, só que com
+  // a ORDEM travada: primeiro as cartas que casaram (m), depois a linha de cada
+  // uma pela PK. O D1 não tem estatística de tabela (sqlite_stat), e sem ela, na
+  // busca de UM jogo, o SQLite começava por `cards`: lia todas as cartas do jogo
+  // pra conferir quais estavam em m. Medido em produção, "charizard" no Pokémon
+  // lia 82.737 linhas e lê 3.328, com as mesmas 475 cartas; sem resultado,
+  // 78.941 contra 6. A global (all) já ia por m.
   const sql = `WITH m AS (${m})
 SELECT c.game AS game, c.id AS id, c.name, c.set_name, c.number, c.card_type, c.cost, c.rarity, c.color,
   c.set_id, c.artist, c.language, c.image, c.variants, c.released, m.x AS x, COUNT(*) OVER () AS t
-FROM m JOIN cards c ON ${join}${condFracao.length ? `\nWHERE ${condFracao.join(" AND ")}` : ""}
+FROM m CROSS JOIN cards c ON ${join}${onde.length ? `\nWHERE ${onde.join(" AND ")}` : ""}
 ORDER BY m.x DESC, c.released DESC, c.game, c.id
 LIMIT ${lim}`;
   return { sql, params };
