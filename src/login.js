@@ -23,8 +23,9 @@
   }
   // ── Login pedido pelo APP (Capacitor, mobile/README.md) ─────────────────────
   // O app não faz login dentro dele: o Google recusa WebView embutido, e o link
-  // do e-mail abre no navegador, não no app. Então o app abre ESTA página no navegador do sistema (Custom Tab no Android, Safari no
-  // iOS) com ?app=<desafio PKCE>&m=<s256|plain>&p=<android|ios>. Aqui o pedido
+  // do e-mail abre no navegador, não no app. Então o app abre ESTA página no
+  // navegador do sistema (Custom Tab no Android, Safari no iOS) com
+  // ?app=<desafio PKCE>&m=<s256|plain>&p=<android|ios>. Aqui o pedido
   // fica no sessionStorage, onde o shared.js (voltaDoLogin) o lê pra mandar o
   // link mágico e o Google de volta pro app. Sem o parâmetro, vale o que já
   // estava guardado nesta aba (reload do bfcache, reset do Turnstile).

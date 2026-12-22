@@ -6,6 +6,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.webkit.CookieManager;
 import android.webkit.WebView;
 import androidx.core.splashscreen.SplashScreen;
 import androidx.webkit.WebSettingsCompat;
@@ -65,5 +66,14 @@ public class MainActivity extends BridgeActivity {
         // (minWebViewVersion) não entende: a tela sairia quebrada, sem dizer o
         // porquê. O aviso manda atualizar.
         if (!bridge.isMinimumWebViewInstalled()) cliente.mostraAviso(web, "webview", null);
+    }
+
+    // A sessão mora num cookie, e o WebView só grava cookie no disco de tempos em
+    // tempos. Quem entrava na conta e fechava o app logo em seguida podia abrir
+    // de novo deslogado: grava sempre que o app sai da frente.
+    @Override
+    public void onPause() {
+        super.onPause();
+        CookieManager.getInstance().flush();
     }
 }

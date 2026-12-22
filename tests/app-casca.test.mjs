@@ -270,6 +270,7 @@ test("Android: sessão fora do backup, sem acesso a arquivos do aparelho, e a qu
   const cliente = ler("mobile/android/app/src/main/java/app/sleevu/ClienteDoApp.java");
   assert.match(cliente, /onRenderProcessGone[\s\S]*recreate\(\);\s*return true;/);
   assert.ok(existsSync(join(RAIZ, "mobile/android/app/src/main/res/raw/aviso.html")));
+  assert.match(ler("mobile/android/app/src/main/java/app/sleevu/MainActivity.java"), /void onPause\(\) \{\s*super\.onPause\(\);\s*CookieManager\.getInstance\(\)\.flush\(\);/, "a sessão recém-criada vai pro disco");
 });
 
 test("codemagic.yaml: build de loja só por tag vX.Y.Z", () => {
