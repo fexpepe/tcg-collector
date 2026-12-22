@@ -1,0 +1,25 @@
+{
+  "name": "sleevu-app",
+  "private": true,
+  "description": "App do Sleevu (Android e iOS): casca nativa em Capacitor que abre o https://sleevu.app.",
+  "scripts": {
+    "sync": "cap sync",
+    "android": "cap sync android && cap open android",
+    "ios": "cap sync ios && cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.0",
+    "@capacitor/app": "9.0.3",
+    "@capacitor/browser": "9.0.3",
+    "@capacitor/core": "9.2.0",
+    "@capacitor/filesystem": "9.0.0",
+    "@capacitor/ios": "9.2.0",
+    "@capacitor/share": "9.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.0"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}
