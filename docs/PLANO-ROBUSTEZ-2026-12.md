@@ -8,7 +8,11 @@ pela Fase 1.
 |---|---|
 | 1A a 1D | Feitas (21/12/2026), testes em `tests/sync-nao-perde.test.mjs` |
 | 1E | Feita (21/12/2026), `src/troca-de-conta.js` |
-| 2 a 5 | Não começadas |
+| 2A | Feita (21/12/2026), PR #509 |
+| 2B | Feita (21/12/2026), PR #511. Falta medir no D1 de produção depois do deploy |
+| 2C | Feita (21/12/2026), PR #512 |
+| 2D | Não será feita: o aviso de anúncios fica (decisão D2) |
+| 3 a 5 | Não começadas, esperam o aceite |
 
 ## 1. O que foi medido
 
@@ -104,7 +108,7 @@ Pronto quando: os nove casos viram testes e passam, e um ensaio com dois navegad
 - **2A. Scanner** (10): botões com texto "Tirar ou escolher foto" e "Buscar pelo nome"; mensagem diferente pra permissão negada e pra navegador do Instagram; medir o motivo.
 - **2B. Busca que perdoa** (11): formas sem apóstrofo, hífen e espaço; nome do jogo e do idioma viram filtro; sem resultado, sugerir o nome mais próximo.
 - **2C. Toque** (12): alvo de 44 px sem mudar o desenho do cartão.
-- **2D. Aviso de anúncios** (13): depende da decisão D2.
+- **2D. Aviso de anúncios** (13): **não será feita**, o aviso fica como está (decisão D2).
 
 Pronto quando: as oito buscas acima acham a carta. Acompanhar por 30 dias: leituras por abertura do scanner, buscas sem resultado e ativações.
 
@@ -132,7 +136,7 @@ Pronto quando: as oito buscas acima acham a carta. Acompanhar por 30 dias: leitu
 ## 4. Decisões do Fernando
 
 - **D1. Aparelho compartilhado.** **Decidida em 21/12/2026: perguntar.** Pergunta quando entrar uma conta diferente da última: "Juntar as cartas deste aparelho à sua conta?" A alternativa é limpar o aparelho ao sair.
-- **D2. Aviso de anúncios.** Se o AdSense ainda não aprovou o site, recomendo desligar o aviso até aprovar. Não conferi o estado atual da aprovação.
+- **D2. Aviso de anúncios.** **Decidida em 21/12/2026: manter o aviso.** A recomendação era outra: se o AdSense ainda não aprovou o site, desligar o aviso até aprovar. Não conferi o estado atual da aprovação.
 - **D3. Cloudflare.** Autorizar o Smart Tiered Cache e os redirecionamentos. O token da purga é o Fernando quem cria.
 
 ## 5. O que não entra
