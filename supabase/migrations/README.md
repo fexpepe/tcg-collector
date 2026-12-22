@@ -32,7 +32,9 @@ poucos.)
   `metrics_fecha` (nova) fecha os dias que faltam, inclusive o que ficou só
   com a foto das 00:05. O resultado mostra o que o pg_cron registrou.
   Ensaiada no PGlite (2026-12-21): mesmos números em 13 dias comparados, e a
-  foto de hoje foi de 7,1 s pra 1,0 s com 120 saves. Aditiva, sem ordem com o
+  foto de hoje foi de 7,1 s pra 1,0 s com 120 saves. **Aplicada em 2026-12-22**:
+  a foto do dia saiu em 1,8 s e 11 dias foram fechados em 1,5 s; 15/12 e 17 a
+  20/12 ficam sem a foto da coleção (visitas e contas voltaram). Aditiva, sem ordem com o
   JS nem com a `20261221b/c`.
 - `20261218a` — /admin: robô sai de um **resumo por dia**, não do `events`
   inteiro (`20261218a_robos_rapido.sql`). Em 17/12 a aba Robôs de 30 dias
