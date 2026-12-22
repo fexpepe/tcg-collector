@@ -1,19 +1,30 @@
 // Somente Coleção e Vendas publicam o perfil. O núcleo continua cuidando da
 // sessão e da fila de envio. Este módulo monta os dados exibidos ao visitante.
+// O complemento do catálogo (logo do set, espécie) serve também às abas Sets e
+// Pokémon do próprio dono.
 (function () {
   const { isBonusCard, cardVariantPairs, cardImageSources, cardValue,
     convertMoney, saleFolderSlugs, gradedValue, speciesName, readDexProgress, loadGameIndexSlice, gameDataDir } = window.TCGShared;
-  // O que a linha da borda (/api/collection) não traz e o PERFIL mostra
-  // (2026-12-22): logo e símbolo do set, número da Pokédex e nome da espécie.
-  // Sem isto a aba Sets de quem visita saía só com a inicial do nome, e na aba
+  // O que a linha da borda (/api/collection) não traz e o PERFIL e as abas do
+  // dono mostram (2026-12-22): logo e símbolo do set, número da Pokédex e nome
+  // da espécie. Sem isto a aba Sets saía só com a inicial do nome, e na aba
   // Pokémon a carta japonesa ou chinesa virava um grupo só dela, sem número nem
   // total. Vem do manifesto de cada jogo e do índice da Pokédex, que cobre
   // todos os idiomas (pelo NOME, metade das japonesas ficaria de fora).
   const setsDoJogo = new Map(); // jogo -> Map("id|idioma" e "id" -> set do manifesto)
   let especies = null;          // id da carta -> { dexId, name }
   const ESPERA_MS = 4000;
-  async function carregaSets(g) {
-    if (setsDoJogo.has(g)) return;
+  // A aba aberta e a publicação do perfil pedem o mesmo arquivo quase juntas:
+  // a segunda espera o pedido da primeira. Pedido que falhou sai da lista, e a
+  // próxima tentativa vai à rede de novo.
+  const emVoo = new Map();
+  function umaVez(chave, baixa) {
+    if (!emVoo.has(chave)) emVoo.set(chave, baixa().finally(() => emVoo.delete(chave)));
+    return emVoo.get(chave);
+  }
+  const carregaSets = (g) => (setsDoJogo.has(g) ? Promise.resolve() : umaVez(g, () => baixaSets(g)));
+  const carregaEspecies = () => (especies ? Promise.resolve() : umaVez("#pokedex", baixaEspecies));
+  async function baixaSets(g) {
     try {
       const r = await fetch(gameDataDir(g) + "manifest.generated.js");
       const tx = r.ok ? await r.text() : "";
@@ -28,32 +39,64 @@
       setsDoJogo.set(g, mapa);
     } catch (e) { /* sem o manifesto o perfil sai sem o logo; tenta na próxima */ }
   }
-  async function carregaEspecies() {
-    if (especies) return;
-    const lista = await loadGameIndexSlice("pokemon", "pokedex");
-    if (!Array.isArray(lista)) return;
-    especies = new Map();
-    lista.forEach((sp) => (sp.cardIds || []).forEach((id) => especies.set(id, sp)));
+  // Direto, e não pelo loadGameIndexSlice: ele guarda a falha até recarregar a
+  // página, e a aba Pokémon ficaria sem número a visita inteira.
+  async function baixaEspecies() {
+    try {
+      const r = await fetch(gameDataDir("pokemon") + "indexes-pokedex.generated.json");
+      const lista = r.ok ? await r.json() : null;
+      if (!Array.isArray(lista)) return;
+      const mapa = new Map();
+      lista.forEach((sp) => (sp.cardIds || []).forEach((id) => mapa.set(id, sp)));
+      especies = mapa;
+    } catch (e) { /* sem o índice fica o nome impresso; tenta na próxima */ }
   }
+  const ehPokemon = (c) => (c.game || "pokemon") === "pokemon";
+  const jogosSemArte = (cards) => new Set(cards.filter((c) => c.setId && !c.setLogo && !c.setSymbol).map((c) => c.game || "pokemon"));
+  // A carta dos arquivos de set sempre traz pokemonName; a da borda, nunca.
+  const faltaEspecie = (cards) => cards.some((c) => ehPokemon(c) && !c.pokemonName);
   // Chamada pelo publishProfile ANTES de montar o payload, e só com o perfil
   // público: quem não publica não baixa nada. Nunca rejeita, e não segura a
   // publicação além de ESPERA_MS (o "Compartilhar" espera por ela).
   function completa(cards, owned) {
     if (!window.SLEEVU?.manifest) return Promise.resolve(); // catálogo de desenvolvimento já vem inteiro
     const minhas = (cards || []).filter((c) => owned.has(c.id));
-    const jogos = new Set(minhas.filter((c) => c.setId && !c.setLogo && !c.setSymbol).map((c) => c.game || "pokemon"));
-    const cargas = Array.from(jogos, carregaSets);
-    // A carta dos arquivos de set sempre traz pokemonName; a da borda, nunca.
-    if (minhas.some((c) => (c.game || "pokemon") === "pokemon" && !c.pokemonName)) cargas.push(carregaEspecies());
+    const cargas = Array.from(jogosSemArte(minhas), carregaSets);
+    if (faltaEspecie(minhas)) cargas.push(carregaEspecies());
     if (!cargas.length) return Promise.resolve();
     return Promise.race([
       Promise.all(cargas).catch(() => {}),
       new Promise((ok) => setTimeout(ok, ESPERA_MS))
     ]);
   }
+  // Aba Sets ou Pokémon da Coleção do dono: baixa SÓ o que aquela aba mostra, e
+  // só com ela aberta. A tela desenha antes, sem esperar; a resposta diz se
+  // chegou algo novo (true = redesenhar). Falhou: false, e a próxima vez que a
+  // aba desenhar tenta de novo. Nunca rejeita.
+  async function completaAba(aba, cards) {
+    if (!window.SLEEVU?.manifest) return false;
+    if (aba === "sets") {
+      const faltam = Array.from(jogosSemArte(cards)).filter((g) => !setsDoJogo.has(g));
+      await Promise.all(faltam.map(carregaSets));
+      return faltam.some((g) => setsDoJogo.has(g));
+    }
+    if (aba !== "pokemon" || especies || !faltaEspecie(cards)) return false;
+    await carregaEspecies();
+    return !!especies;
+  }
   function setDaCarta(card) {
     const mapa = setsDoJogo.get(card.game || "pokemon");
     return (mapa && (mapa.get(`${card.setId}|${card.language || ""}`) || mapa.get(card.setId))) || {};
+  }
+  // Consultas, e não campos gravados na carta: `cards` chega duas vezes (cópia
+  // guardada e rede), e assim o que já baixou vale para as duas passadas.
+  function arteDoSet(card) {
+    const s = setDaCarta(card);
+    return { logo: card.setLogo || s.logo || "", symbol: card.setSymbol || s.symbol || "" };
+  }
+  function especieDa(card) {
+    const sp = (ehPokemon(card) && especies?.get(card.id)) || {};
+    return { dexId: card.dexId || sp.dexId || 0, name: card.pokemonName || sp.name || "" };
   }
   // Lê a lista de vendas direto do localStorage (global), pra montar o payload
   // público sem depender da store da página de Vendas. `groups` são as pastas
@@ -115,16 +158,16 @@
         const totalBRL = c == null ? valCur : c;
         vbrl = qty > 0 ? Math.round((totalBRL / qty) * 100) / 100 : 0;
       }
-      const especie = ((card.game || "pokemon") === "pokemon" && especies?.get(card.id)) || {};
-      colItems.push({ id: card.id, n: card.name, s: card.set, num: card.number, lang: card.language, g: card.game, a: card.artist || "", r: card.rarity || "", pk: card.pokemonName || especie.name || "", dx: card.dexId || especie.dexId || 0, v: variant, q: qty, vbrl, img: src.url, fb: src.fallback || "" });
+      const especie = especieDa(card);
+      colItems.push({ id: card.id, n: card.name, s: card.set, num: card.number, lang: card.language, g: card.game, a: card.artist || "", r: card.rarity || "", pk: especie.name, dx: especie.dexId, v: variant, q: qty, vbrl, img: src.url, fb: src.fallback || "" });
       // Meta do set (uma vez por set): total oficial + símbolo, p/ a aba Sets do
       // perfil público mostrar a barra de progresso igual à Coleção.
       if (card.set && !setsMeta[card.set]) {
         const g = card.game || "pokemon";
         // lg = logo (a arte do modo grade da aba Sets); rd = data de lançamento
         // (o "Ordenar por lançamento" das abas de progresso) — 2026-09-21.
-        const doManifesto = setDaCarta(card);
-        setsMeta[card.set] = { t: (setIdx[g] && setIdx[g][card.set]) || card.setTotal || 0, sy: card.setSymbol || doManifesto.symbol || "", lg: card.setLogo || doManifesto.logo || "", rd: card.setReleaseDate || doManifesto.release || "", g };
+        const arte = arteDoSet(card);
+        setsMeta[card.set] = { t: (setIdx[g] && setIdx[g][card.set]) || card.setTotal || 0, sy: arte.symbol, lg: arte.logo, rd: card.setReleaseDate || setDaCarta(card).release || "", g };
       }
     });
     colItems.sort((a, b) => (b.vbrl * b.q) - (a.vbrl * a.q));
@@ -232,5 +275,5 @@
     return { sets, artists, pokemonTotals };
   }
 
-  window.TCGPublicacao = { completa, buildPublicPayload, loadCollectionIndexes, mergeIndexes };
+  window.TCGPublicacao = { completa, completaAba, arteDoSet, especieDa, buildPublicPayload, loadCollectionIndexes, mergeIndexes };
 })();

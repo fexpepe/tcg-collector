@@ -71,7 +71,9 @@
 
   // Totais de progresso (X/Y por set, artista e espécie): moram no publicacao.js
   // desde 2026-12-22, porque Vendas também republica o perfil e precisa deles.
-  const { loadCollectionIndexes, mergeIndexes } = window.TCGPublicacao;
+  // Logo do set, número e espécie também: a linha da borda não os traz, e quem
+  // completa é o completaAba (ver renderGroups).
+  const { loadCollectionIndexes, mergeIndexes, completaAba, arteDoSet, especieDa } = window.TCGPublicacao;
 
   let cards = [];
   let cardsById = new Map();
@@ -277,7 +279,7 @@
   // nova sobe). Mais novo primeiro.
   const GROUP_TABS = {
     pokemon: {
-      getKey: (card) => card.pokemonName || speciesName(card.name),
+      getKey: (card) => especieDa(card).name || speciesName(card.name),
       detailType: "pokemon",
       defaultSort: "dex",
       sorts: ["dex", "name", "progress", "release"]
@@ -1949,6 +1951,11 @@
     applyGroupsView();
     elements.groupList.innerHTML = groups.map((group) => groupRow(group, tab)).join("");
     elements.groupsEmpty.hidden = groups.length > 0;
+
+    // Depois de desenhar, pra tela não esperar o arquivo. Redesenha só se
+    // chegou algo novo e a pessoa continua na mesma aba.
+    const aba = activeTab;
+    completaAba(aba, ownedCards()).then((chegou) => { if (chegou && activeTab === aba) renderGroups(); });
   }
 
   // Classe do modo na lista (lista = sem classe) + estado dos botões do toggle.
@@ -1995,9 +2002,10 @@
       const key = tab.getKey(card) || "—";
       let group = map.get(key);
       if (!group) {
-        group = { name: key, totalCount: totals.get(key) || 0, ownedCount: 0, sample: card, release: "" };
+        group = { name: key, totalCount: totals.get(key) || 0, ownedCount: 0, sample: card, release: "", dexId: 0 };
         map.set(key, group);
       }
+      if (activeTab === "pokemon" && !group.dexId) group.dexId = especieDa(card).dexId;
       // Na aba Sets a bônus não soma no progresso (o grupo aparece mesmo assim).
       if (!(tab === GROUP_TABS.sets && shared.isBonusCard(card))) group.ownedCount++;
       // Lançamento do grupo = a data de set mais recente entre as suas cartas.
@@ -2013,7 +2021,7 @@
     if (sortMode === "progress") {
       groups.sort((a, b) => (b.ownedCount / b.totalCount) - (a.ownedCount / a.totalCount) || a.name.localeCompare(b.name));
     } else if (sortMode === "dex") {
-      groups.sort((a, b) => (a.sample.dexId || 9999) - (b.sample.dexId || 9999) || a.name.localeCompare(b.name));
+      groups.sort((a, b) => (a.dexId || 9999) - (b.dexId || 9999) || a.name.localeCompare(b.name));
     } else if (sortMode === "release") {
       groups.sort((a, b) => b.release.localeCompare(a.release) || a.name.localeCompare(b.name));
     } else {
@@ -2037,8 +2045,8 @@
   function groupRow(group, tab) {
     const pct = formatPct((group.ownedCount / group.totalCount) * 100);
     const art = groupArt(group, tab);
-    const dexTag = activeTab === "pokemon" && group.sample.dexId
-      ? `<span class="dex-tag">#${group.sample.dexId}</span>`
+    const dexTag = activeTab === "pokemon" && group.dexId
+      ? `<span class="dex-tag">#${group.dexId}</span>`
       : "";
     // Aba de sets: mesma regra da tela de Sets — japonês aparece traduzido. Só o
     // RÓTULO muda; group.name segue sendo a chave do link (detailUrl abaixo).
@@ -2072,15 +2080,18 @@
     // official-artwork, que e um PNG de 475px e 100-300 KB. A arte grande fica
     // onde ela e vista grande: o hero do detalhe. E a mesma escolha que a
     // Pokedex (app.js) e o showcase (groupCard, aqui embaixo) ja faziam — esta
-    // linha era a unica sobrando. Sem dexId, segue a arte, como antes.
+    // linha era a unica sobrando. Sem dexId, segue a arte, como antes. As medidas
+    // sao as do arquivo: na lista o CSS reduz ao tile, e na grade o quadro e
+    // maior (92px, igual ao perfil publico); com 48 fixo ele saia pela metade.
     if (activeTab === "pokemon") {
-      const art = (sample.dexId ? shared.spriteUrl(sample.dexId) : "") || sample.pokemonImage;
-      if (art) return `<img loading="lazy" width="48" height="48" src="${escapeAttribute(art)}" alt="">`;
+      const art = (group.dexId ? shared.spriteUrl(group.dexId) : "") || sample.pokemonImage;
+      if (art) return `<img loading="lazy" width="96" height="96" src="${escapeAttribute(art)}" alt="">`;
     }
-    if (activeTab === "sets" && (sample.setSymbol || sample.setLogo)) {
+    if (activeTab === "sets") {
       // Grade: o LOGO (largo, é a arte grande do cartão); lista: o símbolo.
-      const arte = groupsView === "grid" ? (sample.setLogo || sample.setSymbol) : (sample.setSymbol || sample.setLogo);
-      return shared.localizedImg(arte, { loading: "lazy" });
+      const { logo, symbol } = arteDoSet(sample);
+      const arte = groupsView === "grid" ? (logo || symbol) : (symbol || logo);
+      if (arte) return shared.localizedImg(arte, { loading: "lazy" });
     }
     return `<span class="progress-row-initial">${escapeHtml(group.name.charAt(0).toUpperCase())}</span>`;
   }
