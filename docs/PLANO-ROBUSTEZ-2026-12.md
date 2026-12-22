@@ -16,11 +16,12 @@ pela Fase 1.
 | 3B e 3D | Feitas (21/12/2026), PR #513 |
 | 3C | Feita (21/12/2026), PR #514. O primeiro deploy na `main` é a prova final |
 | 3E | Feita (21/12/2026), PR #515. Migração `20261222a` aplicada em 22/12/2026 |
-| 3F | Não começada: mexe no Cloudflare, espera a decisão D3 |
+| 3F | Smart Tiered Cache ligado em 22/12/2026. Faltam os dois secrets da purga (o Fernando cria) |
 | 4A | Feita (22/12/2026), PR #516: `functions/ponte.js` e `src/junta-www.js` |
 | 4B e 4C | Feitas (22/12/2026), no Cloudflare e com o ok do Fernando. As regras estão em docs/SEO.md |
 | 5A | Feita (22/12/2026): Vendas em `src/sales.js`, com os totais em `src/publicacao.js` |
-| 5B | Em andamento |
+| 5B | Feita (22/12/2026), PR #520. As datas de Miracle Battle aparecem no próximo build completo |
+| Depois da 5 | Logo do set, número da Pokédex e espécie de volta no perfil público (PR #521) e na Coleção do dono (PR #523), 22/12/2026 |
 
 ## 1. O que foi medido
 
@@ -127,7 +128,7 @@ Pronto quando: as oito buscas acima acham a carta. Acompanhar por 30 dias: leitu
 - **3C.** Banco da busca depois da publicação; falha avisa; uptime testa as duas APIs (16, 17, 18).
 - **3D.** Cache antes de ler o mapa do jogo (20).
 - **3E.** Retrato diário do Admin (21) e aba que não troca pelo endereço.
-- **3F. Cloudflare:** ligar o Smart Tiered Cache (grátis; menos imagem buscada na origem, mesma imagem) e criar os dois secrets da purga (19).
+- **3F. Cloudflare:** ligar o Smart Tiered Cache (grátis; menos imagem buscada na origem, mesma imagem) e criar os dois secrets da purga (19). Ligado em 22/12/2026 (`argo/tiered_caching` e `tiered_cache_smart_topology_enable` em `on`, na zona sleevu.app). Medida de antes, nas 23 h até a mudança: 249.626 de 265.493 pedidos de `img.sleevu.app` saíram como `miss` (94%). Para desfazer, os dois voltam a `off`; nenhum arquivo muda.
 
 ### Fase 4: um endereço só
 
@@ -149,7 +150,7 @@ Pronto quando: as oito buscas acima acham a carta. Acompanhar por 30 dias: leitu
 
 - **D1. Aparelho compartilhado.** **Decidida em 21/12/2026: perguntar.** Pergunta quando entrar uma conta diferente da última: "Juntar as cartas deste aparelho à sua conta?" A alternativa é limpar o aparelho ao sair.
 - **D2. Aviso de anúncios.** **Decidida em 21/12/2026: manter o aviso.** A recomendação era outra: se o AdSense ainda não aprovou o site, desligar o aviso até aprovar. Não conferi o estado atual da aprovação.
-- **D3. Cloudflare.** Autorizar o Smart Tiered Cache e os redirecionamentos. O token da purga é o Fernando quem cria.
+- **D3. Cloudflare.** **Decidida em 22/12/2026: ligar o Smart Tiered Cache e aplicar os redirecionamentos.** O token da purga é o Fernando quem cria.
 
 ## 5. O que não entra
 
