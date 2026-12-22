@@ -270,9 +270,14 @@ Em ordem de impacto:
    Console" traz o site verificado e o sitemap. É o que põe o Sleevu no Bing,
    DuckDuckGo, Yahoo, Ecosia e na busca do ChatGPT e do Copilot. O IndexNow já
    avisa sozinho, mas o painel mostra o que foi aceito e os erros.
-3. **Cloudflare, zona sleevu.app**: Rules → Redirect Rules → modelo "Redirect
-   from WWW to Root" (301, mantendo caminho e query). Enquanto o www responder
-   200, a pouca autoridade do site fica dividida entre dois endereços.
+3. **Cloudflare, zona sleevu.app**: Rules → Redirect Rules, 301 mantendo a
+   query. Enquanto o www responder 200, a pouca autoridade do site fica dividida
+   entre dois endereços. **Não use o modelo "Redirect from WWW to Root"**: ele
+   leva tudo, e o `/ponte` do www tem que continuar respondendo. É por ele que a
+   coleção de quem usava o www sem conta chega ao sleevu.app
+   (`functions/ponte.js` e `src/junta-www.js`, 2026-12-22).
+   - Quando: `(http.host eq "www.sleevu.app" and http.request.uri.path ne "/ponte")`
+   - Destino (dinâmico): `concat("https://sleevu.app", http.request.uri.path)`
 4. **Cloudflare, zona sleevu.com.br**: pra redirecionar, criar um registro
    proxied na raiz e outro no www (`AAAA` apontando pra `100::`, o endereço de
    mentira que a Cloudflare documenta pra domínio sem servidor) e uma Redirect

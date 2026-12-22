@@ -17,7 +17,9 @@ pela Fase 1.
 | 3C | Feita (21/12/2026), PR #514. O primeiro deploy na `main` é a prova final |
 | 3E | Feita (21/12/2026), PR #515. Falta aplicar a migração `20261222a` |
 | 3F | Não começada: mexe no Cloudflare, espera a decisão D3 |
-| 4 e 5 | Não começadas, esperam o aceite |
+| 4A | Feita (22/12/2026): `functions/ponte.js` e `src/junta-www.js` |
+| 4B e 4C | Regras prontas em docs/SEO.md. Entram no Cloudflare logo depois do deploy da 4A, com o ok do Fernando |
+| 5 | Não começada, espera o aceite |
 
 ## 1. O que foi medido
 
@@ -129,7 +131,9 @@ Pronto quando: as oito buscas acima acham a carta. Acompanhar por 30 dias: leitu
 ### Fase 4: um endereço só
 
 - **4A.** Levar a coleção sem conta do `www` pro endereço principal. Tem que vir antes do 4B, senão essas pessoas veem a coleção vazia.
-- **4B.** Redirecionar `www` por regra do Cloudflare. O `tcg-collector.pages.dev` fica como está: scripts do projeto leem dele.
+  - Como ficou: na primeira visita, o `sleevu.app` abre `www.sleevu.app/ponte` (`functions/ponte.js`) num iframe invisível, recebe o que está guardado lá e soma ao daqui (`src/junta-www.js`). Uma vez por navegador; nada é apagado no `www`. A entrada na conta já valia nos dois endereços (o cookie é do domínio inteiro).
+  - Dá pra aposentar a ponte quando quase ninguém mais chegar por ela: tirar os dois arquivos, a linha do `shared.js`, o `frame-src` do `_headers` e a exceção da regra do 4B.
+- **4B.** Redirecionar `www` por regra do Cloudflare, **menos `/ponte`** (a regra exata está em docs/SEO.md, "Fora do repositório"). O `tcg-collector.pages.dev` fica como está: scripts do projeto leem dele.
 - **4C.** `sleevu.com.br` e `www.sleevu.com.br` levam ao `sleevu.app`.
 
 ### Fase 5: telas pesadas e dados
