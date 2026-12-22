@@ -12261,6 +12261,7 @@
       if (!uid || getSession()?.user.id !== uid) return;
       const p = getProfile();
       if (p.isPublic && (catalogoIncompleto || !p.handle || p.handle.length < 3 || !window.TCGPublicacao)) return;
+      if (p.isPublic) await window.TCGPublicacao.completa(cards, owned);
       const payload = p.isPublic ? buildPublicPayload(cards, owned, prices, p.showValues, getCurrency()) : null;
       const json = JSON.stringify({ uid, h: p.handle, n: p.displayName, sv: p.showValues, d: payload });
       if (json === lastPublished) return;

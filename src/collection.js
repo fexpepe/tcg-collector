@@ -3033,7 +3033,8 @@
           // Payload antigo (sem lg): o logo sai do catálogo, quando ele baixou.
           const sm = setsMeta[gp.name] || {};
           const logo = sm.lg || setFieldFromCatalog(gp.name, "setLogo");
-          const arte = groupsView === "grid" ? (logo || sm.sy) : (sm.sy || logo);
+          const simbolo = sm.sy || setFieldFromCatalog(gp.name, "setSymbol");
+          const arte = groupsView === "grid" ? (logo || simbolo) : (simbolo || logo);
           return arte ? shared.localizedImg(arte, { loading: "lazy" }) : initial;
         }
         if (mode === "pokemon") { const it = gp.items.find((x) => x.dx); return it ? `<img loading="lazy" src="${escapeAttribute(shared.spriteUrl(it.dx))}" alt="">` : initial; }
@@ -3455,9 +3456,14 @@
       catalogoPorSet = null;
       abrirQuandoPronto?.();
       renderInsights(); // agora dá pra montar a distribuição por tipo de carta
+      // Perfil publicado antes de 2026-12-22 saiu sem o número da Pokédex.
+      let ganhouDex = false;
+      col.items.forEach((it) => {
+        if (!it.dx && (it.dx = Number((cardsById.get(it.id) || {}).dexId) || 0)) ganhouDex = true;
+      });
       // Aba Sets já na tela enquanto o catálogo baixava: agora os totais saem
       // do catálogo, e um set aberto passa a mostrar o set inteiro.
-      if (mode === "sets") renderContent();
+      if (mode === "sets" || (mode === "pokemon" && ganhouDex)) renderContent();
     } catch (e) { /* sem catálogo: só o preview não abre */ }
   }
 
