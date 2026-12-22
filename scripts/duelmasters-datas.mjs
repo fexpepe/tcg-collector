@@ -14,6 +14,18 @@
 // que o sync-duelmasters.mjs lê. Produto novo não passa por aqui: o sync pega a
 // data na página oficial.
 //
+// Postas à mão em 2026-12-22, porque a busca por código não as acha (o que já
+// está no arquivo este script não toca):
+//  - decks da CoroCoro (SpDeck1 a 13): a página de cada um na wiki, casada pelas
+//    duas primeiras cartas. Os decks 4 e 5 saíram na mesma revista;
+//  - DMRP-04 (duas edições), DMART極 e os decks de chiclete: a página da wiki;
+//  - DMPCD-02 e 03: a "Historical Timeline" da wiki. A página do 02 diz "January,
+//    2021", antes da própria pré-venda (setembro de 2021);
+//  - promos por temporada (プロモ限定カード N期): só o ANO em que a temporada
+//    começa, 2001 + N. A 1期 abre na CoroCoro de maio de 2002 e a 25期 na de
+//    abril de 2026; a temporada dura um ano, então não há dia de lançamento.
+// Sem fonte: "特別商品限定カード" (si), cartas soltas de anos diferentes.
+//
 //   node scripts/duelmasters-datas.mjs
 import { writeFile, readFile } from "node:fs/promises";
 import { existsSync } from "node:fs";

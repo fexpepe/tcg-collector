@@ -141,6 +141,8 @@ Pronto quando: as oito buscas acima acham a carta. Acompanhar por 30 dias: leitu
 
 - **5A.** Vendas pelo caminho rápido que Coleção e Painel já usam (pendência 5.1 da revisão de novembro).
 - **5B.** Data e raridade que tenham fonte, jogo a jogo, começando por DBS, Duel Masters e DBZ.
+  - Como ficou (22/12/2026): Duel Masters, 2.304 das 2.334 cartas sem data; DBZ CCG, 3.336 de 4.092 com data e 1.384 de 1.398 com raridade; Miracle Battle, 900 de 941 com data. A fonte de cada uma está no comentário da tabela, no sync do jogo.
+  - Sem fonte, ficou sem: as promos do DBS (os sets TPR e JPR, 1.524 cartas de 2017 a 2026 que o TCGplayer não data), os sets de promo do DBZ e do Miracle Battle, o Lost Episodes (as fontes discordam do ano), os dois brindes de revista do Miracle Battle, o `si` do Duel Masters e a raridade de 14 cartas do DBZ.
 - As imagens que faltam seguem no trabalho paralelo.
 
 ## 4. Decisões do Fernando

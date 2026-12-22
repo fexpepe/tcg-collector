@@ -32,10 +32,10 @@
 // "Revelation", nunca impressos — CATALOGO.md, contrato 3) e o 19Retro do kizmt
 // (fan-made).
 //
-// Sem data por set: com fonte só há o mês de 5 sets (Saiyan abr/2000, Cell
-// dez/2001, World Games out/2002, Baby fev/2004, Arrival jul/2005), e a data
-// pela metade punha o Arrival como "Último set" no topo da página, à frente do
-// Showdown e do Transformation. A ordem vem do setId (groupDbzSets no app.js).
+// Data e raridade (2026-12-22): ver DATAS e ESTRELAS logo abaixo dos sets. A
+// data entrou para quase todos de uma vez de propósito: com só alguns sets
+// datados, o Arrival aparecia como o último do jogo, à frente do Showdown e do
+// Transformation. A ordem das seções segue vindo do setId (groupDbzSets).
 // Sem preço (vintage) e sem variantes: Limited/Unlimited/Foil existem, mas
 // nenhuma das fontes diz quais cartas saíram em quais.
 //
@@ -132,6 +132,60 @@ for (const [saga, code] of Object.entries(PROMOS_DA_SAGA)) {
   const def = { code, name: `${pai.name} Promos`, serie: "gt", promo: true, pages: [] };
   SETS.splice(SETS.indexOf(pai) + 1, 0, def);
   SET_BY_CODE.set(code, def);
+}
+
+// Data de lançamento, na precisão que a fonte dá (2026-12-22). Dia e mês vêm
+// do dbzcardgame.com, o site oficial da Score, pelas cópias do Wayback:
+//   s1  "June 1st release" (capa de ago/2000)
+//   s2, s3  notícias 15/28 e 46/57 (12/10/2000 e 20/03/2001)
+//   s5  a InQuest 80 e o "Cell Saga Released" do site (dez/2001)
+//   g1  "GT Now Releases February 20th" (15/01/2004); outra fonte diz dia 27,
+//       então fica o mês
+//   g2  "Super 17 Hits the Streets!" (19/05/2004): a data é da notícia → mês
+//   g3  pré-lançamento em 06/08 e carta do set já na mão em 26/08/2004 → mês
+//   t1  "July 20th - The Day of Arrival" (08/07/2005)
+//   t2  release da Score com 23/11/2005 e, uma semana depois, o site dizendo
+//       que a data foi adiantada, sem dizer pra quando → mês
+//   t3  "Transformation is out!" (15/03/2006) → mês
+// Só o ano: é o do copyright impresso na carta (©2003 Score), igual em todas as
+// que foram conferidas de cada set. Sem data ficam o Lost Episodes (a carta diz
+// 2004, outras fontes dizem 2005) e os sets de promo, que juntam cartas de anos
+// diferentes (o do Trunks tem ©2000 e ©2001).
+export const DATAS = {
+  s1: "2000-06-01", s2: "2000-10-12", s3: "2001-03-20", s4: "2001", s5: "2001-12", s6: "2002", s7: "2002",
+  s8: "2003", s9: "2003", s10: "2003", s11: "2003",
+  lv: "2002", tf: "2002", cc: "2002", m7: "2003", m8: "2003", ca: "2003", bu: "2003", b2: "2003",
+  g1: "2004-02", g2: "2004-05", g3: "2004-08", gbc: "2004", gvi: "2004",
+  t1: "2005-07-20", t2: "2005-11", t3: "2006-03"
+};
+
+// Raridade dos sets cuja galeria não a separa (os do GT e os de 2005). Está
+// impressa na carta: as estrelas da esfera do dragão do canto (1 = Common,
+// 3 = Uncommon, 4 = Starter, 5 = Rare, 7 = Ultra Rare — a mesma régua das 11
+// sagas do DBZ, onde a galeria diz a raridade e dá pra comparar). Lida nos
+// 1.398 scans em 2026-12-22; a numeração vai em blocos por raridade, então a
+// tabela guarda [último número do bloco, raridade]. "" = a marca não resolve:
+//   g3 194 (Kabito Kai Sensei) imprime 1 estrela no meio dos raros, e a Score
+//     avisou de uma carta do set com a estrela errada ("1-Star or 5-Star?",
+//     26/08/2004);
+//   t1 243–254 são os níveis High Tech (1 estrela) e os Scouters (sem estrela).
+export const ESTRELAS = {
+  g1: [[9, "Starter"], [100, "Common"], [175, "Uncommon"], [245, "Rare"], [253, "Ultra Rare"], [301, "Starter"]],
+  g2: [[52, "Common"], [104, "Uncommon"], [150, "Rare"], [154, "Ultra Rare"]],
+  g3: [[91, "Common"], [166, "Uncommon"], [193, "Rare"], [194, ""], [236, "Rare"], [244, "Ultra Rare"], [292, "Starter"]],
+  g4: [[52, "Common"], [104, "Uncommon"], [150, "Rare"], [154, "Ultra Rare"]],
+  t1: [[96, "Common"], [180, "Uncommon"], [242, "Rare"]],
+  t2: [[46, "Common"], [85, "Uncommon"], [121, "Rare"]],
+  t3: [[46, "Common"], [85, "Uncommon"], [121, "Rare"]]
+};
+
+// A raridade da galeria, ou a das estrelas. No build, como o nome lido no scan:
+// vale a partir do snapshot, sem reimportar.
+export function raridadeDaCarta(setCode, c) {
+  if (c.rarity) return c.rarity;
+  if (!/^\d+$/.test(c.num)) return "";
+  const bloco = (ESTRELAS[setCode] || []).find(([ultimo]) => Number(c.num) <= ultimo);
+  return bloco ? bloco[1] : "";
 }
 
 // Set do kizmt de onde vem o nome que a galeria não tem (Kid Buu fora: ver o
@@ -406,8 +460,8 @@ async function build(snapshot) {
         setId: `${ID_PREFIX}${def.code}`,
         number: c.num,
         ...(total ? { setTotal: total } : {}),
-        setReleaseDate: "",
-        rarity: c.rarity || "",
+        setReleaseDate: DATAS[def.code] || "",
+        rarity: raridadeDaCarta(def.code, c),
         artist: "",
         language: "en",
         image,

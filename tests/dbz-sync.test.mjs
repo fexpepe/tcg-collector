@@ -7,7 +7,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { numeroENome, limpaNome, idDe, itensDaGaleria, cartasDasGalerias, mergeSnapshotCards, setTotalOf, imageUrl, nomeDaCarta, NOMES_LIDOS, SETS } from "../scripts/sync-dbz.mjs";
+import { numeroENome, limpaNome, idDe, itensDaGaleria, cartasDasGalerias, mergeSnapshotCards, setTotalOf, imageUrl, nomeDaCarta, NOMES_LIDOS, SETS, DATAS, ESTRELAS, raridadeDaCarta } from "../scripts/sync-dbz.mjs";
 
 // Uma imagem de galeria como o WordPress (Jetpack tiled gallery) escreve.
 const img = (titulo, arquivo) =>
@@ -143,4 +143,43 @@ test("sets: códigos únicos, galerias sem repetição e o snapshot versionado c
       assert.match(c.id, /^[a-z0-9][a-z0-9._-]{0,79}$/);
     }
   }
+});
+
+const snapshotDbz = () => JSON.parse(readFileSync(new URL("../data/vintage/dbz-retro.json", import.meta.url), "utf8"));
+
+test("raridade: a da galeria vence; a das estrelas vai por bloco de número", () => {
+  assert.equal(raridadeDaCarta("s1", { num: "1", rarity: "Common" }), "Common");
+  assert.equal(raridadeDaCarta("g1", { num: "9", rarity: "" }), "Starter");
+  assert.equal(raridadeDaCarta("g1", { num: "10", rarity: "" }), "Common");
+  assert.equal(raridadeDaCarta("g1", { num: "253", rarity: "" }), "Ultra Rare");
+  assert.equal(raridadeDaCarta("g1", { num: "254", rarity: "" }), "Starter");
+  assert.equal(raridadeDaCarta("g3", { num: "193", rarity: "" }), "Rare");
+  assert.equal(raridadeDaCarta("g3", { num: "194", rarity: "" }), "");   // estrela errada na impressão
+  assert.equal(raridadeDaCarta("g3", { num: "195", rarity: "" }), "Rare");
+  assert.equal(raridadeDaCarta("t1", { num: "243", rarity: "" }), "");   // High Tech
+  assert.equal(raridadeDaCarta("t1", { num: "F1", rarity: "" }), "");
+});
+
+test("raridade: só as 14 cartas sem marca clara ficam sem", () => {
+  const sem = snapshotDbz().sets.flatMap((s) => s.cards.filter((c) => !raridadeDaCarta(s.code, c)).map((c) => c.id));
+  assert.equal(sem.length, 14, sem.join(", "));
+  assert.ok(sem.every((id) => id === "dbz-g3-194" || id.startsWith("dbz-t1-")), sem.join(", "));
+  // O último bloco fecha no último número do set: carta nova não ganha
+  // raridade por engano, e bloco curto não deixa carta de fora.
+  for (const [code, blocos] of Object.entries(ESTRELAS)) {
+    const fins = blocos.map(([n]) => n);
+    assert.deepEqual(fins, [...fins].sort((a, b) => a - b), code);
+  }
+});
+
+test("data: todo set que não é promo tem, menos o Lost Episodes; a ordem segue as sagas", () => {
+  const sem = SETS.filter((s) => !DATAS[s.code]).map((s) => s.code);
+  assert.deepEqual(sem.filter((c) => !SETS.find((s) => s.code === c).promo), ["g4"]);
+  assert.ok(Object.keys(DATAS).every((c) => SETS.some((s) => s.code === c && !s.promo)));
+  for (const d of Object.values(DATAS)) assert.match(d, /^\d{4}(-\d{2}(-\d{2})?)?$/);
+  const ano = (c) => DATAS[c].slice(0, 4);
+  const sagas = ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10", "s11", "g1", "g2", "g3", "t1", "t2", "t3"];
+  assert.deepEqual(sagas.map(ano), sagas.map(ano).sort());
+  // O último set do jogo é o Transformation, não o Arrival.
+  assert.equal(Object.entries(DATAS).sort((a, b) => b[1].localeCompare(a[1]))[0][0], "t3");
 });
