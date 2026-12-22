@@ -13451,6 +13451,9 @@
   initStoreClicks();
   initPageTime();
   injectCfBeacon(); // Cloudflare Web Analytics (só em produção)
+  // O que ficou guardado no www.sleevu.app, de quando ele era um site à parte.
+  // Uma vez por navegador (a marca é do próprio arquivo).
+  if (location.hostname === "sleevu.app" && !localStorage.getItem("sleevu-www-v1")) setTimeout(injectScript, 2000, "/src/junta-www.js");
   initMobileMenu();
   initSiteFooter();
   initUiEditor();
