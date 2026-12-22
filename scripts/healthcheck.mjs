@@ -268,6 +268,27 @@ for (const [label, dir] of [["Pokémon", "/data/"], ["Lorcana", "/data/lorcana/"
 }
 
 log("\n[backend]");
+// As duas APIs da borda (21/12/2026). O uptime.yml só confere uma carta; aqui
+// o banco é comparado com o que se espera do catálogo: total da busca e o
+// preço junto da carta. `u` dribla o cache da borda.
+await checkJson("busca na borda (/api/search)", `/api/search?game=pokemon&q=charizard&full=1&u=${Date.now()}`, (j) => {
+  if (!j || !Array.isArray(j.c)) return "sem lista de cartas";
+  if (j.t < 200) return `${j.t} Charizards (mínimo 200)`;
+  return Object.keys((j.p && j.p.pokemon) || {}).length ? null : "sem preço nenhum";
+});
+await check("coleção na borda (/api/collection)", async () => {
+  const pedido = { pokemon: ["base1-4"], lorcana: ["1-1"] };
+  const res = await fetch(`${PROD}/api/collection`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...(PROBE_TOKEN ? { "x-sleevu-probe": PROBE_TOKEN } : {}) },
+    body: JSON.stringify(pedido),
+    signal: AbortSignal.timeout(30000)
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const j = await res.json();
+  if (!((j.c && j.c.pokemon) || []).some((c) => c.id === "base1-4")) throw new Error("sem o Charizard do Base Set");
+  if (!(j.p && j.p.pokemon && j.p.pokemon["base1-4"])) throw new Error("carta sem preço");
+});
 // card_views (leitura pública estável) — public_profiles não é mais legível por
 // anon depois do lockdown anti-scraping (migração 20260723b).
 await checkJson("Supabase REST (anon)", `${SUPABASE_URL}/rest/v1/card_views?select=views&limit=1`,
