@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en" data-sem-jogo>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title data-i18n="cia.title">Connect your AI - Sleevu</title>
+    <meta name="description" content="Link Claude, ChatGPT or another AI to your Sleevu account and let it organize your card collection into folders.">
+    <link rel="canonical" href="https://sleevu.app/connect-ai">
+    <meta property="og:site_name" content="Sleevu">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://sleevu.app/connect-ai">
+    <meta property="og:title" content="Connect your AI - Sleevu">
+    <meta property="og:description" content="Link Claude, ChatGPT or another AI to your Sleevu account and let it organize your card collection into folders.">
+    <meta property="og:image" content="https://sleevu.app/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Connect your AI - Sleevu">
+    <meta name="twitter:description" content="Link Claude, ChatGPT or another AI to your Sleevu account and let it organize your card collection into folders.">
+    <meta name="twitter:image" content="https://sleevu.app/og-image.png">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <!-- Duas tags com media: o primeiro paint ja acerta a barra do navegador
+         pelo tema do SISTEMA. Quando a pessoa ESCOLHE um tema, o applyTheme
+         (shared.js) troca por uma tag unica sem media, que vence as duas. -->
+    <meta name="theme-color" content="#e8ecf1" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#101218" media="(prefers-color-scheme: dark)">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Sleevu">
+    <script src="src/theme.js"></script>
+    <script src="src/game.js"></script>
+    <!-- A fonte só seria descoberta depois de baixar e parsear o styles.css
+         (o @font-face mora lá). O preload a coloca na fila junto com o CSS.
+         crossorigin é OBRIGATORIO mesmo sendo mesma origem: fonte é sempre
+         buscada em modo CORS, e sem o atributo o preload nao casa com a
+         requisicao do CSS e o arquivo desce DUAS vezes.
+         Só o latin: pt-BR e en cabem inteiros em U+0000-00FF; o latin-ext
+         (14 KB) fica sob demanda, como o unicode-range ja define. -->
+    <link rel="preload" href="assets/fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <!-- Saída de emergência: só aparece se o app não subir (ver .falha-boot no styles.css). -->
+    <div class="falha-boot" hidden>
+      <p data-i18n="boot.stuck"></p>
+      <a class="primary" href="" data-i18n="boot.retry"></a>
+      <a class="secondary" href="/" data-i18n="boot.home"></a>
+    </div>
+    <header class="app-header">
+      <div class="app-header-inner">
+        <a class="brand" href="/">Sleevu</a>
+        <nav class="page-nav" data-i18n-aria="aria.pages" aria-label="Pages" data-active-page="connect-ai"></nav>
+        <div class="header-actions">
+          <select id="languageSwitcher" class="lang-select"></select>
+        </div>
+      </div>
+    </header>
+
+    <!-- A tela do conector de IA (docs/CONECTOR-IA.md). O #ciaPedido é a tela de
+         permissão: só aparece quando uma IA manda a pessoa pra cá, e aí o que é
+         [data-cia-guia] sai. O que a IA pode e não pode fica nos dois casos. -->
+    <main>
+      <div class="page-head">
+        <h1 data-i18n="cia.heading">Connect your AI</h1>
+      </div>
+
+      <div class="legal cia-corpo">
+        <section class="cia-caixa" id="ciaPedido" hidden></section>
+
+        <section data-cia-guia>
+          <p class="cia-intro" data-i18n="cia.intro">Link Claude, ChatGPT or another AI to your account and ask it to organize your cards into folders.</p>
+          <div class="cia-caixa">
+            <p class="cia-rotulo" data-i18n="cia.address">Connector address</p>
+            <div class="cia-copia"><code id="ciaEndereco">https://sleevu.app/mcp</code><button type="button" class="primary" data-cia-copia="endereco" data-i18n="cia.copy">Copy</button></div>
+          </div>
+        </section>
+
+        <section data-cia-guia>
+          <h2 data-i18n="cia.how">How to connect</h2>
+          <ol>
+            <li data-i18n="cia.step1">In your AI, open the settings and look for connectors. Some call them MCP or apps.</li>
+            <li data-i18n="cia.step2">Add a custom connector and paste the address above.</li>
+            <li data-i18n="cia.step3">The AI opens this page. Check who is asking and press Allow.</li>
+          </ol>
+          <p data-i18n="cia.plans">Claude accepts connectors on every plan. On ChatGPT it depends on the plan. If you can't find the option, your AI doesn't accept connectors yet.</p>
+          <p class="cia-rotulo" data-i18n="cia.code">In Claude Code, run this command:</p>
+          <div class="cia-copia"><code id="ciaComando">claude mcp add --transport http sleevu https://sleevu.app/mcp</code><button type="button" class="secondary" data-cia-copia="comando" data-i18n="cia.copy">Copy</button></div>
+        </section>
+
+        <section data-cia-guia>
+          <h2 data-i18n="cia.try">Try asking</h2>
+          <ul>
+            <li data-i18n="cia.try1">“Put my Base Set cards in a folder.”</li>
+            <li data-i18n="cia.try2">“Which of my cards aren't in any folder yet?”</li>
+          </ul>
+        </section>
+
+        <div class="cia-pode">
+          <section>
+            <h2 data-i18n="cia.can">What the AI can do</h2>
+            <ul>
+              <li data-i18n="cia.can1">See your cards, with version, condition and quantity</li>
+              <li data-i18n="cia.can2">Create, rename and delete folders</li>
+              <li data-i18n="cia.can3">Add, remove and move cards between folders</li>
+              <li data-i18n="cia.can4">Search the card catalog</li>
+            </ul>
+          </section>
+          <section>
+            <h2 data-i18n="cia.cannot">What it can't do</h2>
+            <ul>
+              <li data-i18n="cia.cannot1">Change which cards you own, or how many</li>
+              <li data-i18n="cia.cannot2">See prices, sales, your wishlist or your email</li>
+              <li data-i18n="cia.cannot3">Touch your profile, your links or your account</li>
+              <li data-i18n="cia.cannot4">Get into anyone else's account</li>
+            </ul>
+          </section>
+        </div>
+        <p data-i18n="cia.data">The cards and folders the AI looks at are sent to the company behind it, under that company's privacy policy.</p>
+
+        <div id="ciaPainel" data-cia-guia></div>
+      </div>
+    </main>
+
+    <script defer src="src/i18n.js"></script>
+    <script defer src="src/i18n-conecta.js"></script>
+    <script defer src="src/shared.js" fetchpriority="high"></script>
+    <script defer src="src/connect-ai.js"></script>
+  </body>
+</html>

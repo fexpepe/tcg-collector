@@ -206,6 +206,18 @@
           </div>
         </section>
 
+        <!-- Conector de IA (docs/CONECTOR-IA.md): ligar, desligar e desfazer moram
+             na página própria, que é também a que a IA abre pra pedir acesso. -->
+        <section class="settings-group" aria-labelledby="settingsAi">
+          <h2 id="settingsAi" data-i18n="cia.settings">Connect your AI</h2>
+          <div class="setting-row">
+            <div class="setting-info">
+              <span data-i18n="cia.settingsDesc">Let Claude, ChatGPT or another AI organize your cards into folders. You can also disconnect it and undo changes there.</span>
+            </div>
+            <a class="secondary setting-abre" href="connect-ai" data-i18n="cia.settingsOpen">Open</a>
+          </div>
+        </section>
+
         <section class="settings-group" aria-labelledby="settingsNotif">
           <h2 id="settingsNotif" data-i18n="settings.notif">Notifications</h2>
           <div class="setting-row">
@@ -297,6 +309,7 @@
 
     <script defer src="src/i18n.js"></script>
     <script defer src="src/i18n-denuncia.js"></script>
+    <script defer src="src/i18n-conecta.js"></script>
     <script defer src="src/shared.js" fetchpriority="high"></script>
     <script defer src="src/denuncia.js"></script>
     <script defer src="src/settings.js"></script>

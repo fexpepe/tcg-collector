@@ -8,6 +8,18 @@ poucos.)
 
 ## Pendentes de aplicar
 
+- `20261223d` — **conector de IA** (`20261223d_conector_ia.sql`). A pessoa liga o
+  Claude, o ChatGPT ou outra IA à conta dela, e a IA lê a coleção e organiza as
+  Pastas ([docs/CONECTOR-IA.md](../../docs/CONECTOR-IA.md)). Três tabelas
+  trancadas (`ia_conexoes`, `ia_chaves`, só com o SHA-256, e `ia_mudancas`, o
+  desfazer) e as RPCs `ia_*`: as de tela pedem conta, as da borda pedem a chave
+  da pessoa. Em `collections`, só o bloco `lists` é gravado. Agenda a
+  `_ia_faxina` toda madrugada (00:45 de Brasília), que apaga o que passou do
+  prazo prometido na política. Nenhuma função que já existe é recriada. Sem
+  ordem com o JS: sem ela o conector responde "não disponível" e o resto do site
+  não muda. Pode aplicar duas vezes. Ensaiada no PGlite (2026-12-23): login,
+  gravação com conflito, desfazer, isolamento entre contas, limites, renovação,
+  faxina, conta apagada e o "Desfazer" do cabeçalho.
 - `20261223b` — papel `sleevu_copia`, o acesso **só-leitura** da cópia de
   segurança (`20261223b_papel_copia.sql`). O plano gratuito não faz cópia do
   banco; a rotina `copia-banco.yml` faz uma por dia, e entra com este papel em
