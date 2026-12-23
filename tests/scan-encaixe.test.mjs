@@ -207,7 +207,7 @@ test("a busca da leitura passa TODA tentativa pela foto, na ordem certa", () => 
   assert.match(scanSrc, /fallback: pokemon \? src\.fallback : ""/);
   assert.match(scanSrc, /function assinaturaDaCarta\(h, ate\) \{\s*const urls = urlsDaCarta\(h\.card, h\.game\);/);
   // Com o jogo impresso na carta, resultado de OUTRO jogo só entra confirmado.
-  assert.match(scanSrc, /const exigeFoto = \(k\) => k > 0 && deteccao\.confiante && !selJogo\.value;/);
+  assert.match(scanSrc, /const exigeFoto = \(k\) => k > 0 && deteccao\.confiante && !jogoFixo\(\);/);
   assert.match(scanSrc, /if \(r\.estado === "negado" \|\| exigeFoto\(k\)\) \{ negou = true; continue; \}/);
   // O que entra pela foto (vizinho, número solto, palavra do set) exige a
   // confirmação — nunca "em dúvida".

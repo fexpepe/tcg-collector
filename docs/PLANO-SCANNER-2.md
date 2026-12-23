@@ -1,8 +1,9 @@
 # Scanner 2: reconhecer a carta pela imagem (proposta)
 
 Escrito em 22/12/2026 sobre a `main` remota (4dac5a11). Era proposta; o Fernando
-mandou seguir e as Fases 1 e 2 saíram em 22 e 23/12. O scanner do site ainda é o
-antigo: a troca é a Fase 3. O histórico dele está em
+mandou seguir e as Fases 1, 2 e 3 saíram em 22 e 23/12. O motor novo está no site
+atrás do parâmetro `?scanimg=1`; sem ele, o scanner ainda é o antigo, até o teste no
+Galaxy S10. O histórico do antigo está em
 [PLANO-SCANNER.md](PLANO-SCANNER.md).
 
 ## Resumo
@@ -161,7 +162,7 @@ concentram em carta tapada, cortada, escura ou reverse-holo desbotada.
 
 | Download (uma vez) | Tamanho |
 |---|---|
-| Motor (ONNX Runtime Web, comprimido) | 2,4 MB |
+| Motor (ONNX Runtime Web, comprimido) | 3,8 MB |
 | Rede que reconhece, em 16 bits | 5,7 MB (mesmo acerto dos 11,3 MB em 32 bits) |
 | Rede que acha os cantos da carta, em 16 bits | 2,9 MB |
 | Índice compacto (32 bytes por carta) | 14 MB com todos os jogos; só um jogo, de 0,1 MB a 3,3 MB (Magic) |
@@ -171,7 +172,8 @@ concentram em carta tapada, cortada, escura ou reverse-holo desbotada.
 pontos de acerto, mas ele escolhendo 100 candidatas e o detalhado decidindo só
 entre elas dá o mesmo resultado do detalhado inteiro. Então o celular não precisa
 baixar os 26 MB do Magic: baixa o pedaço compacto do jogo e pede o detalhe de 100
-cartas (25 KB). Como pedir esse detalhe se decide na Fase 3.
+cartas (25 KB). O detalhe vem por trechos do próprio arquivo publicado (`Range`), uns
+15 pedidos pequenos por leitura.
 
 O scanner de hoje baixa ~3,5 MB. Os arquivos ficam no R2, um por jogo, sem pesar
 no teto de arquivos do Pages.
@@ -294,8 +296,59 @@ Unlimited se der, e de jogos ainda não fotografados.
 
 **No ar:** o job `scripts/scan-indice.mjs` calcula as impressões depois do espelho
 de imagens e publica em `img.sleevu.app/scan/` (ver
-[BACKEND.md](BACKEND.md)). Carta e jogo novos entram sozinhos. O site ainda não usa
-nada disso.
+[BACKEND.md](BACKEND.md)). Carta e jogo novos entram sozinhos.
+
+### Fase 3: como testar
+
+Abrir **sleevu.app/explore?scanimg=1** no celular e tocar na câmera ali mesmo: é ao
+abrir o scanner que a escolha fica guardada no aparelho, e daí vale em todas as
+páginas. `?scanimg=0`, do mesmo jeito, volta ao scanner antigo. Sem o parâmetro nada muda para ninguém: nem a
+tela, nem o download.
+
+1. Na primeira vez ele pergunta o jogo e baixa de 13 a 16 MB. Depois abre na hora.
+2. Para ver os tempos, segurar o botão de disparo (o redondo) por pouco mais de um
+   segundo: liga o diagnóstico, com nota, folga, passadas e milissegundos por etapa.
+3. O que decide é o `motor` do diagnóstico no Galaxy S10: até 1.500 ms.
+
+### Fase 3: resultado (23/12/2026)
+
+Mesmas 273 fotos, agora com o código do site rodando no Chromium (`src/scan-motor.js`,
+num worker) e os arquivos publicados. O scanner antigo acerta 25% nelas.
+
+| | Meta da Fase 2 | Jogo escolhido | Todos os jogos |
+|---|---|---|---|
+| Carta certa em 1º | 95% | **96,7%** | 94,1% |
+| Certa entre as 5 | 98% | 97,8% | 97,1% |
+| Errada sem aviso, uma foto só | até 1% | **0,4%** (1 foto) | **0,4%** (1 foto) |
+| Fotos em que responde com confiança | | 91,6% | 89,7% |
+| Tempo por leitura no computador, mediana / 9 em cada 10 | | 74 / 221 ms | 140 / 490 ms |
+
+Em foto normal, torta e de longe acerta 100% com o jogo escolhido; no escuro, 96%; com
+reflexo forte em cima da arte, 87%.
+
+- **O tempo no Galaxy S10 não foi medido.** A estimativa é de ~1 s por leitura, e
+  passar disso nas difíceis. Só o aparelho responde: é o que falta para ligar para
+  todos.
+- **O download passou um pouco do combinado em dois jogos.** O motor saiu maior do que
+  a proposta previa (3,8 MB, e não 2,4). O total fica em 13 a 14 MB na maioria dos
+  jogos, 14,7 no Pokémon (quatro idiomas) e 16 no Magic. Todos os jogos: 27 MB, e só
+  se a pessoa escolher.
+- **A leitura para cedo.** Uma foto boa se resolve com dois recortes; só a difícil passa
+  pelos 18 (mais perto, mais longe, a moldura inteira). Cada sentido (de pé e de ponta-cabeça)
+  é pontuado separado: juntos, uma foto ruim de um lado emprestava nota ao outro.
+- **Nota mínima.** Os três erros calados da primeira medição tinham nota de 0,39 a 0,50
+  com folga pequena. Abaixo de 0,45 agora só responde com folga de 0,15 ou mais.
+- **Versões da mesma arte.** A rede olha a carta em 160 pontos de largura e não lê
+  texto: entre a inglesa, a brasileira e a japonesa a ordem é quase sorteio. A carta
+  entra na lista marcada para conferir, com as versões à mão, e no empate passa na
+  frente o idioma do site ou o da última correção. Com o **set travado** a versão exata
+  saiu em 1º em 64 de 66 fotos.
+- **Reserva.** Se o motor não abre (navegador antigo, rede que caiu), se o jogo não tem
+  carta no índice (três dos vintage) ou se algo quebra no meio, a sessão segue no leitor
+  de código, com aviso.
+
+A foto continua sem sair do aparelho. Para a busca vão só os números das cartas
+parecidas.
 
 ### Android
 
@@ -315,7 +368,8 @@ WebView é o gargalo.
 2. **Download na primeira vez** em que a pessoa abre o scanner: de 11 a 14 MB com
    um jogo escolhido, ~25 MB procurando em todos (a proposta falava em 15 a 20).
    Recomendo começar pelo jogo escolhido e baixar o resto só no Wi-Fi ou se a
-   pessoa pedir. *Precisa do aceite antes da Fase 3.*
+   pessoa pedir. *Aceito em 23/12/2026, com um jogo escolhido; todos os jogos é uma
+   opção. Ficou em 13 a 16 MB (ver o resultado da Fase 3).*
 3. **Fotos reais:** *273 fotos de 54 cartas em 23/12/2026.* Faltam ~60 de cartas
    novas, para medir às cegas.
 
@@ -328,6 +382,10 @@ e `real_hoje.cjs` mede o scanner que está no ar nas mesmas fotos.
 **Rede e índice (Fase 2):** em `fase2/`, `treino3.py` treina, `emb3.py` calcula o
 índice, `crops.py` recorta as fotos pelos cantos, `sit.py`, `regra.py`, `duas.py` e
 `quadros.py` medem.
+
+**Motor do site (Fase 3):** em `fase3/`, `mede.cjs` abre o worker do site no Chromium
+com as fotos e os arquivos publicados, `julgajs.py` dá os números da tabela e `tela.cjs`
+percorre a tela com câmera falsa.
 
 Scripts, modelo do protótipo e resultados em `data/.cache/scan-lab-2026-12/`
 (fora do git, na checkout principal). As fotos reais são do conjunto de

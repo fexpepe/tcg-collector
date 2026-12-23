@@ -257,8 +257,9 @@ do parâmetro `url`.
 ### Índice do scanner (`img.sleevu.app/scan/`)
 
 A "impressão digital" de cada carta, com que o scanner 2 reconhece a foto pela
-imagem ([PLANO-SCANNER-2.md](PLANO-SCANNER-2.md)). Ainda não é usado pelo site:
-o motor novo entra na Fase 3.
+imagem ([PLANO-SCANNER-2.md](PLANO-SCANNER-2.md)). Quem lê é o
+`src/scan-motor.js`, um worker que só abre com o `?scanimg=1` (Fase 3); ele guarda os
+arquivos no cache `tcg-scan-v1` do aparelho e pede trechos do `.bin` com `Range`.
 
 - **Job:** `scripts/scan-indice.mjs` (`.github/workflows/scan-indice.yml`), que
   dispara sozinho quando o do espelho termina. Lê o mesmo pacote do catálogo,
@@ -340,7 +341,7 @@ coorte não volta pra ser medida depois. Daí mais cinco:
 | Evento | `props` | Responde |
 |---|---|---|
 | `scan_open` | — | denominador: quantos abriram o scanner |
-| `scan_done` | `n`, `lido`, `achou`, `add`, `ms`, `t1`, `amb`, `vis`, `troca`, `dig`, `auto` | o funil inteiro da sessão: tentou → leu o código → achou no catálogo → virou carta; e a precisão (2026-09-28, somada pela `20260928b`): leituras com mais de uma carta pro código (`amb`), as que a foto reordenou (`vis`), as em que a pessoa trocou o 1º resultado (`troca`) e as buscas digitadas (`dig`); e as leituras disparadas sozinhas, sem o toque (`auto`, ainda fora do painel) |
+| `scan_done` | `n`, `lido`, `achou`, `add`, `ms`, `t1`, `amb`, `vis`, `troca`, `dig`, `auto`, `img`, `imgMs` | o funil inteiro da sessão: tentou → leu o código → achou no catálogo → virou carta; e a precisão (2026-09-28, somada pela `20260928b`): leituras com mais de uma carta pro código (`amb`), as que a foto reordenou (`vis`), as em que a pessoa trocou o 1º resultado (`troca`) e as buscas digitadas (`dig`); as leituras disparadas sozinhas, sem o toque (`auto`, ainda fora do painel); e as do motor da imagem (`img`) com a soma do tempo delas em ms (`imgMs`), 2026-12-23, também fora do painel |
 | `card_added` | `via`, `n`, `ms` | ritmo de cadastro por caminho (`n/ms` = cartas por minuto) |
 | `collection_first` | — | ativação: a primeira carta da vida daquele navegador |
 | `login_gate` | `p` | atrito: quem bateu no portão de login, e em qual página |

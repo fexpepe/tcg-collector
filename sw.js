@@ -89,7 +89,11 @@ const META_CACHE = "tcg-meta-v1";
 // é a PÁGINA (src/colecao-guardada.js), não este SW: o nome está aqui só pra o
 // activate não apagar a cópia a cada deploy, que é quando ela mais serve.
 const COLECAO_CACHE = "tcg-colecao-v1";
-const CACHES = [SHELL_CACHE, IMAGE_CACHE, DATA_CACHE, OPAQUE_TS_CACHE, META_CACHE, COLECAO_CACHE];
+// Redes e índices do scanner (src/scan-motor.js, 2026-12-23): 12 a 16 MB que o worker
+// dele guarda e limpa. Mesma razão da linha de cima: sem o nome aqui, todo deploy
+// fazia quem escaneia baixar tudo de novo.
+const SCAN_CACHE = "tcg-scan-v1";
+const CACHES = [SHELL_CACHE, IMAGE_CACHE, DATA_CACHE, OPAQUE_TS_CACHE, META_CACHE, COLECAO_CACHE, SCAN_CACHE];
 
 const IMAGE_HOSTS = new Set([
   "img.sleevu.app",               // espelho das imagens de carta no R2 (scripts/mirror-r2.mjs); imutável por URL
@@ -337,6 +341,10 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  // Os arquivos do scanner têm cache próprio (SCAN_CACHE), e parte dos pedidos é de um
+  // TRECHO do arquivo (Range): o cache de imagens guardaria uma segunda cópia deles e
+  // responderia o trecho com o arquivo inteiro.
+  if ((url.hostname === "img.sleevu.app" && url.pathname.startsWith("/scan/")) || url.pathname.startsWith("/assets/vendor/onnxruntime-web-")) return;
   if (IMAGE_HOSTS.has(url.hostname)) {
     event.respondWith(cacheFirst(url, event));
     return;
