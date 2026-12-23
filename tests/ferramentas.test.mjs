@@ -224,6 +224,19 @@ test("o menu de topo FECHA com o Mais, depois da Coleção, do Portfólio e do B
   assert.ok(!ativos.includes("blog"), "o Blog acende o item dele, não o Mais");
 });
 
+// 2026-12-23, pedido do Fernando: a tela de lançamentos só tinha o link do
+// rodapé. O data-active-page dela era vazio, e com ele o Mais não acendia.
+test("os Lançamentos estão no Mais, acendem ele e têm cartão em /tools", () => {
+  const src = ler("src/shared.js");
+  const mais = src.match(/const moreMega = mega\(([\s\S]*?)\);\n/)[1];
+  assert.ok(mais.includes('link("lancamentos", "rel.heading", "lancamentos")'), "link no painel do Mais");
+  const ativos = JSON.parse(src.match(/const moreActive = (\[[^\]]*\])\.includes/)[1]);
+  assert.ok(ativos.includes("lancamentos"), "a página não acende o Mais");
+  assert.ok(ler("lancamentos.html").includes('data-active-page="lancamentos"'), "a página não se identifica pro menu");
+  // Celular: sem menu de topo, o caminho é Perfil → Ferramentas.
+  assert.ok(ler("tools.html").includes('<a class="primary fer-btn" href="lancamentos"'), "cartão em /tools");
+});
+
 // Endereços em inglês desde 2026-10-01 (/tools, /condition, /centering): o
 // AUTH_PAGES olha o data-active-page, que passou a ter esses nomes.
 test("o Guia de condição e o Centering Tool são públicos; o Sleeves segue exigindo login", () => {

@@ -20,6 +20,15 @@
 //    é a data mais rápido que o nome. Com um jogo escolhido no filtro, a
 //    coluna some — seria o mesmo logo em toda linha.
 //  - O filtro de jogo virou <select>: 24 chips quebravam em três linhas.
+//
+// Passe visual de 2026-12-23 (a tela entrou no menu "Mais"):
+//  - Cada DIA é um bolso, e os bolsos se encaixam lado a lado: quase todo dia
+//    de "Em breve" tem um set só, e a agenda de uma linha por dia deixava
+//    três quartos da largura vazios. Dia com três sets ou mais ocupa a linha.
+//  - O nome do jogo voltou pro texto, ao lado do logo: a 70 px de largura o
+//    logo do Flesh and Blood ou do Weiß Schwarz é um borrão.
+//  - Set que não saiu diz "24 cartas até agora": o número é o que a fonte já
+//    listou, e "24 cartas" parecia o tamanho do set.
 (function () {
   const shared = window.TCGShared;
   if (!shared) return;
@@ -139,13 +148,13 @@
     // detalhe trata isso (mensagem + busca) desde o P8.
     const href = shared.detailUrl("set", nome, "", s.g, { setId: s.id });
     const logo = logoDoCalendario(logos[s.g]);
-    // Sem o logo (jogo sem arquivo), o nome do jogo vai no texto de baixo; com
-    // um jogo escolhido no filtro, nem logo nem nome (o select já diz qual é).
+    // Com um jogo escolhido no filtro, nem logo nem nome: o select já diz.
     const comLogo = logo && !jogo;
-    const cartas = s.total ? tn("rel.cards", s.total, { n: s.total.toLocaleString(shared.getLocale()) }) : "";
-    const meta = [comLogo || jogo ? "" : shared.gameLabel(s.g), cartas].filter(Boolean).join(" · ");
+    const cartas = s.total ? tn(aba === "breve" ? "rel.soFar" : "rel.cards", s.total, { n: s.total.toLocaleString(shared.getLocale()) }) : "";
+    const meta = [jogo ? "" : shared.gameLabel(s.g), cartas].filter(Boolean).join(" · ");
+    // alt vazio: o nome do jogo está escrito logo ao lado.
     return `<li><a class="rel-row" href="${escapeAttribute(href)}">
-      ${comLogo ? `<span class="rel-logo"><img src="${escapeAttribute(logo)}" alt="${escapeAttribute(shared.gameLabel(s.g))}" loading="lazy" decoding="async"></span>` : ""}
+      ${comLogo ? `<span class="rel-logo"><img src="${escapeAttribute(logo)}" alt="" loading="lazy" decoding="async"></span>` : ""}
       <span class="rel-info">
         <strong class="rel-name">${escapeHtml(nome)}</strong>
         ${meta ? `<span class="rel-meta">${escapeHtml(meta)}</span>` : ""}
@@ -161,10 +170,13 @@
     if (!visiveis.length) { lista.innerHTML = vazio(); return; }
     const partes = [];
     agrupa(visiveis).forEach((m) => {
-      partes.push(`<h2 class="rel-month">${escapeHtml(mesDe(m.mes))}</h2>`);
+      const n = m.dias.reduce((soma, dia) => soma + dia.sets.length, 0);
+      partes.push(`<h2 class="rel-month">${escapeHtml(mesDe(m.mes))} <span class="rel-month-n">${escapeHtml(tn("hub.sets", n, { n }))}</span></h2>`);
       m.dias.forEach((dia) => {
         const sl = selo(dia.d);
-        partes.push(`<div class="rel-day${sl.cls}">
+        // Filhos DIRETOS da lista (sem embrulhar o mês): o src/ads.js mede e
+        // insere a faixa entre os filhos de #relList.
+        partes.push(`<div class="rel-day${sl.cls}${dia.sets.length > 2 ? " is-cheio" : ""}">
           <p class="rel-when">
             <span class="rel-dnum">${escapeHtml(data(dia.d, { day: "numeric" }))}</span>
             <span class="rel-dwk">${escapeHtml(data(dia.d, { weekday: "short" }).replace(/\.$/, ""))}</span>
