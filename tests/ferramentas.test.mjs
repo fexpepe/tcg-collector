@@ -207,7 +207,7 @@ test("o menu de topo FECHA com o Mais, depois da Coleção, do Portfólio e do B
   // painel da Coleção, e a página dele acende a Coleção.
   assert.ok(!/nav\.portfolio/.test(corpo), "o Portfólio saiu do menu de cima: mora no painel da Coleção");
   const colecao = src.match(/const collectionMega = mega\(([\s\S]*?)\);\n/)[1];
-  assert.ok(colecao.includes('link("portfolio", "nav.portfolio", "portfolio")'), "link do Portfólio no painel da Coleção");
+  assert.ok(colecao.includes('link("portfolio", "nav.portfolio")'), "link do Portfólio no painel da Coleção");
   assert.ok(JSON.parse(src.match(/const collectionActive = (\[[^\]]*\])\.includes/)[1]).includes("portfolio"), "o Portfólio acende a Coleção");
   // Celular: a barra de baixo troca o Portfólio pelo Blog, entre Decks e Coleção.
   const barra = src.match(/bar\.innerHTML =([\s\S]*?);\n/)[1];
@@ -229,7 +229,7 @@ test("o menu de topo FECHA com o Mais, depois da Coleção, do Portfólio e do B
 test("os Lançamentos estão no Mais, acendem ele e têm cartão em /tools", () => {
   const src = ler("src/shared.js");
   const mais = src.match(/const moreMega = mega\(([\s\S]*?)\);\n/)[1];
-  assert.ok(mais.includes('link("lancamentos", "rel.heading", "lancamentos")'), "link no painel do Mais");
+  assert.ok(mais.includes('link("lancamentos", "rel.heading")'), "link no painel do Mais");
   const ativos = JSON.parse(src.match(/const moreActive = (\[[^\]]*\])\.includes/)[1]);
   assert.ok(ativos.includes("lancamentos"), "a página não acende o Mais");
   assert.ok(ler("lancamentos.html").includes('data-active-page="lancamentos"'), "a página não se identifica pro menu");
@@ -242,7 +242,7 @@ test("os Lançamentos estão no Mais, acendem ele e têm cartão em /tools", () 
 test("o conector de IA está no Mais, acende ele, é público e tem cartão em /tools", () => {
   const src = ler("src/shared.js");
   const mais = src.match(/const moreMega = mega\(([\s\S]*?)\);\n/)[1];
-  assert.ok(mais.includes('link("connect-ai", "nav.connectAi", "connect-ai")'), "link no painel do Mais");
+  assert.ok(mais.includes('link("connect-ai", "nav.connectAi")'), "link no painel do Mais");
   const ativos = JSON.parse(src.match(/const moreActive = (\[[^\]]*\])\.includes/)[1]);
   assert.ok(ativos.includes("connect-ai"), "a página não acende o Mais");
   assert.ok(ler("connect-ai.html").includes('data-active-page="connect-ai"'), "a página não se identifica pro menu");

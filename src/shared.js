@@ -3372,7 +3372,9 @@
     // O selo "beta" que Decks e Portfólio levavam desde 2026-08-25 saiu: Decks
     // em 2026-10-08 (redesign da PR #163) e Portfólio em 2026-10-10 (Portfólio
     // 3.0, PR #179, já é a v1). Sem item em construção, o link perdeu o parâmetro.
-    const link = (href, key, page) => `<a href="${escapeAttribute(href)}"${page === active ? ' class="active"' : ""}>${escapeHtml(t(key))}</a>`;
+    // O nome da página (data-active-page) quase sempre é o próprio endereço; só
+    // passa o terceiro quem foge disso (2026-12-23, pra caber no check-size).
+    const link = (href, key, page = href) => `<a href="${escapeAttribute(href)}"${page === active ? ' class="active"' : ""}>${escapeHtml(t(key))}</a>`;
     // Site único (sleevu.app): tudo é relativo. Menu ÚNICO e idêntico em todas as
     // páginas (sem ramo hub-vs-jogo). O jogo é a sessão do site; os links de
     // Explorar carregam ?game= pra ENTRAR no jogo escolhido.
@@ -3405,9 +3407,9 @@
         </div>
       </div>`;
     const collectionMega = mega("dashboard", "nav.collection", collectionActive, "nav.hubItem", "nav.hubHint",
-      megaCol("nav.colCards", link("collection", "nav.collectionMine", "collection") + link("pastas", "nav.lists", "pastas") + link("wishlist", "nav.wishlist", "wishlist") + link("collection?tab=graded", "nav.graded", "graded")) +
-      megaCol("nav.colOrganize", link("binders", "nav.binders", "binders") + link("my-decks", "nav.myDecks", "mydecks")) +
-      megaCol("nav.colMore", link("portfolio", "nav.portfolio", "portfolio") + link("sales", "nav.sales", "sales") + link("troca", "trade.title", "troca") + link("badges", "dash.badges", "badges")));
+      megaCol("nav.colCards", link("collection", "nav.collectionMine") + link("pastas", "nav.lists") + link("wishlist", "nav.wishlist") + link("collection?tab=graded", "nav.graded", "graded")) +
+      megaCol("nav.colOrganize", link("binders", "nav.binders") + link("my-decks", "nav.myDecks", "mydecks")) +
+      megaCol("nav.colMore", link("portfolio", "nav.portfolio") + link("sales", "nav.sales") + link("troca", "trade.title") + link("badges", "dash.badges")));
     // Mais (2026-10-01, pedido do Fernando): o ÚLTIMO item do menu, logado ou
     // não. O clique leva à página Ferramentas; o painel lista as ferramentas.
     // O Centering Tool é página própria (/centering) desde a v2; o modal da
@@ -3418,9 +3420,9 @@
     // Configurações. Fica em Colecionar porque é isso que a IA faz: organizar
     // as cartas da pessoa. Público como a página: quem não entrou lê o que é.
     const moreMega = mega("tools", "nav.more", moreActive, "dash.tools", "nav.toolsHint",
-      megaCol("nav.colCollect", link("condition", "nav.condicao", "condition") + link("centering", "ctr.title", "centering") + link("sleeves", "nav.sleeves", "sleeves") + link("connect-ai", "nav.connectAi", "connect-ai")) +
-      megaCol("nav.colTrade", link("troca", "trade.title", "troca")) +
-      megaCol("nav.colFollow", link("lancamentos", "rel.heading", "lancamentos")));
+      megaCol("nav.colCollect", link("condition", "nav.condicao") + link("centering", "ctr.title") + link("sleeves", "nav.sleeves") + link("connect-ai", "nav.connectAi")) +
+      megaCol("nav.colTrade", link("troca", "trade.title")) +
+      megaCol("nav.colFollow", link("lancamentos", "rel.heading")));
     // Decks fica FORA da Coleção e aparece deslogado de propósito: a galeria da
     // comunidade é conteúdo público (e indexável) — é a porta de entrada de quem
     // ainda não tem conta. Criar/salvar deck é que exige login, dentro da página.
@@ -3437,9 +3439,9 @@
     nav.innerHTML = `
       ${link(apexUrl, "nav.home", "home")}
       ${exploreMega}
-      ${link("decks", "nav.decks", "decks")}
+      ${link("decks", "nav.decks")}
       ${loggedIn ? collectionMega : ""}
-      ${link("blog", "nav.blog", "blog")}
+      ${link("blog", "nav.blog")}
       ${moreMega}
     `;
 
