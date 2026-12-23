@@ -19,3 +19,7 @@ scripts/hooks/* text eol=lf
 # de CRLF (o cmd.exe lê .bat por posição de byte). -text guarda e devolve os
 # bytes como vieram, então cada um fica com a quebra que o upstream escolheu.
 .claude/skills/impeccable/** -text
+
+# Redes do scanner (scripts/scan-rede/): pesos em binário. O nome publicado leva o
+# hash do conteúdo, então um byte trocado pelo autocrlf viraria "rede nova".
+scripts/scan-rede/*.onnx binary
