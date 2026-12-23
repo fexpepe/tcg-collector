@@ -192,7 +192,7 @@ test("nenhuma tela do app formata com `undefined` nem com es-ES fixo", () => {
   // Todo src/*.js, menos o que é de propósito em português do Brasil: o painel
   // do admin, o editor do blog (de quem escreve) e o blog-render (que a borda
   // usa no idioma do POST, não no de quem lê; ver o relatório do 4D).
-  const FIXOS = new Set(["admin", "blog-editor", "blog-render"]);
+  const FIXOS = new Set(["admin", "blog-editor", "blog-render", "scanner-fotos"]);
   const TELAS = readdirSync(join(raiz, "src")).filter((f) => f.endsWith(".js") && f !== "shared.js" && !FIXOS.has(f.slice(0, -3))).map((f) => f.slice(0, -3));
   assert.ok(TELAS.length > 40, "a lista de telas não pode vir vazia");
   const semComentario = (js) => js.replace(/\/\/[^\n]*/g, "");

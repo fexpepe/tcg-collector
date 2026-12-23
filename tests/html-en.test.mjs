@@ -42,8 +42,8 @@ test("toda página da raiz está em inglês e em dia com o i18n (rode node scrip
 });
 
 test("o blog e as ferramentas do dono seguem em português", () => {
-  assert.deepEqual([...FORA].sort(), ["admin.html", "blog-editor.html", "blog-post.html", "blog.html", "listas.html"]);
-  for (const f of ["blog.html", "blog-post.html", "admin.html", "blog-editor.html"]) assert.match(ler(f), /<html lang="pt-BR"/, f);
+  assert.deepEqual([...FORA].sort(), ["admin.html", "blog-editor.html", "blog-post.html", "blog.html", "listas.html", "scanner-fotos.html"]);
+  for (const f of ["blog.html", "blog-post.html", "admin.html", "blog-editor.html", "scanner-fotos.html"]) assert.match(ler(f), /<html lang="pt-BR"/, f);
 });
 
 test("imagem de compartilhamento: inglês na raiz, português no blog", () => {

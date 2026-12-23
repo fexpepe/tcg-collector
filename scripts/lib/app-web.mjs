@@ -15,9 +15,9 @@ export const ORIGEM_PADRAO = "https://sleevu.app";
 // Páginas do repositório que NÃO vão pro app:
 //   mockup-*      rascunhos de layout (nem sobem pro site);
 //   games.html    índice estático gerado no deploy (no app, /games abre o HUB);
-//   admin.html, parceiro.html, blog-editor.html: painéis de quem administra —
+//   admin.html, parceiro.html, blog-editor.html, scanner-fotos.html: telas de quem administra —
 //                 são do navegador, e no app só aumentariam a superfície.
-const PAGINA_FORA = /^(?:mockup-.*|games|admin|parceiro|blog-editor)$/;
+const PAGINA_FORA = /^(?:mockup-.*|games|admin|parceiro|blog-editor|scanner-fotos)$/;
 export function paginaDoApp(nome) { return !PAGINA_FORA.test(nome); }
 
 // Arquivos soltos da raiz que as páginas usam (ícones e o manifest, que a

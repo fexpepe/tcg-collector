@@ -86,7 +86,7 @@ test("CSS do app: cada env(safe-area-inset-*) ganha a medida do Capacitor na fre
 });
 
 test("o que fica de fora do app", () => {
-  for (const p of ["admin", "parceiro", "blog-editor", "games", "mockup-home"]) assert.equal(paginaDoApp(p), false, p);
+  for (const p of ["admin", "parceiro", "blog-editor", "scanner-fotos", "games", "mockup-home"]) assert.equal(paginaDoApp(p), false, p);
   for (const p of ["index", "hub", "sets", "detail", "collection", "login", "404"]) assert.equal(paginaDoApp(p), true, p);
   assert.equal(assetDoApp("brand/Magic-The-Gathering-logo.png"), false);
   assert.equal(assetDoApp("brand/sleevu-wordmark.svg"), true);
