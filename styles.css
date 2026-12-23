@@ -13561,6 +13561,14 @@ select,
 }
 .setting-danger-btn:hover { background: color-mix(in srgb, var(--danger) 12%, transparent); border-color: var(--danger); color: var(--danger); }
 
+/* /delete-account (2026-12-23): a caixa com o botão. Reserva a altura porque o
+   conteúdo dela é do JS, e o resto do texto não pode pular. */
+.apg-caixa { min-height: 128px; box-sizing: border-box; margin: 18px 0; padding: 18px; background: var(--panel); border: 1px solid var(--line); }
+.legal .apg-caixa p { margin: 0 0 14px; color: var(--text); overflow-wrap: anywhere; }
+.apg-botao { min-height: 44px; }
+.apg-perigo { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 50%, transparent); }
+.apg-perigo:hover { background: color-mix(in srgb, var(--danger) 12%, transparent); border-color: var(--danger); color: var(--danger); }
+
 /* ============================================================================
    LANDING (index.html) — home nova (proposta de 2026-10-06). A anterior era
    uma pilha centralizada: wordmark gigante, texto, botões e as cartas só na

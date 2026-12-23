@@ -60,6 +60,9 @@ export const AREAS = [
   // outro fica, a ordem inverte e a pastilha muda de cor — por isso viajam juntos.
   // parceiro.html entrou em 2026-09-28 (portal da loja, Analytics 2.1): o
   // relatório usa os cartões, tabelas e gráficos do /admin (.admin-*, .adm-*).
+  // apg- (2026-12-23) é a caixa de /delete-account. Área própria porque a "conta",
+  // aqui embaixo, traz o CSS do /admin inteiro por causa de um botão.
+  { nome: "apagar",    prefixos: ["apg-"],                         paginas: ["delete-account.html"] },
   { nome: "conta",     prefixos: ["setting-", "profile-", "admin-", "adm-", "ach-", "sw-"], paginas: ["settings.html", "profile.html", "admin.html", "parceiro.html"] },
   { nome: "wishlist",  prefixos: ["wish-"],                        paginas: ["wishlist.html"] },
   // vnd- entrou em 2026-09-27 com as pastas de venda (galeria, cartão-herói e
