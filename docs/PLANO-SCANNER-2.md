@@ -1,7 +1,7 @@
 # Scanner 2: reconhecer a carta pela imagem (proposta)
 
 Escrito em 22/12/2026 sobre a `main` remota (4dac5a11). Era proposta; o Fernando
-aceitou e as Fases 1 e 2 saíram em 22 e 23/12. O scanner do site ainda é o
+mandou seguir e as Fases 1 e 2 saíram em 22 e 23/12. O scanner do site ainda é o
 antigo: a troca é a Fase 3. O histórico dele está em
 [PLANO-SCANNER.md](PLANO-SCANNER.md).
 
@@ -295,7 +295,7 @@ WebView é o gargalo.
 
 1. **Aceita trocar o motor** de "ler o código" para "reconhecer a imagem"?
    Recomendo sim.
-   *Aceito em 22/12/2026.*
+   *Ele mandou fazer as Fases 1 (22/12) e 2 (23/12/2026). A troca no site é a Fase 3.*
 2. **Download na primeira vez** em que a pessoa abre o scanner: de 11 a 14 MB com
    um jogo escolhido, ~25 MB procurando em todos (a proposta falava em 15 a 20).
    Recomendo começar pelo jogo escolhido e baixar o resto só no Wi-Fi ou se a
