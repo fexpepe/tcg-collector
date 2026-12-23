@@ -160,6 +160,9 @@
       return;
     }
     const { conexoes = [], mudancas = [] } = r.v;
+    // Quem já ligou uma IA volta aqui pra desligar ou desfazer: a lista sobe pra
+    // antes do passo a passo.
+    if (conexoes.length || mudancas.length) painel.parentNode.insertBefore(painel, caixa.nextSibling);
     painel.innerHTML = secao(t("cia.connected"), "", conexoes.length ? `<ul class="cia-lista">${conexoes.map(linhaDaConexao).join("")}</ul>` : vazio(t("cia.none")))
       + (conexoes.length || mudancas.length
         ? secao(t("cia.changes"), t("cia.changesHint"), mudancas.length ? `<ul class="cia-lista">${mudancas.map(linhaDaMudanca).join("")}</ul>` : vazio(t("cia.noChanges")))

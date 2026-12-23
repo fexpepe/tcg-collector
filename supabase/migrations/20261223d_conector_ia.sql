@@ -24,6 +24,8 @@
 --   ia_conexoes  uma linha por IA ligada (com o código de autorização, 5 min)
 --   ia_chaves    as chaves dela, só o SHA-256: acesso (1 h) e renovação (60 dias)
 --   ia_mudancas  o "desfazer": como a pasta era antes. 20 últimas, 30 dias
+--   _ia_faxina   toda madrugada, apaga o que passou do prazo (é o que a política
+--                de privacidade promete)
 --   Com conta:   ia_autoriza, ia_painel, ia_revoga, ia_desfaz
 --   Com a chave: ia_troca, ia_renova, ia_encerra, ia_confere, ia_colecao,
 --                ia_pastas, ia_grava_pastas, ia_mudancas_da_chave,
@@ -53,6 +55,7 @@
 --     -> 42501 permission denied
 --
 -- Desfazer (desliga todas as IAs; as pastas ficam como estão):
+--   select cron.unschedule('sleevu-ia-faxina');
 --   drop function if exists public.ia_autoriza(text, text, text, text, text),
 --     public.ia_painel(), public.ia_revoga(uuid), public.ia_desfaz(bigint),
 --     public.ia_troca(text, text, text, text), public.ia_renova(text, text),
@@ -65,7 +68,7 @@
 --     public._ia_lista_mudancas(uuid, uuid), public._ia_entradas(jsonb),
 --     public._ia_pastas(uuid), public._ia_num(jsonb), public._ia_quem(text),
 --     public._ia_ritmo(uuid, text, int), public._ia_par(uuid),
---     public._ia_hash(text);
+--     public._ia_hash(text), public._ia_faxina();
 --   drop table if exists public.ia_mudancas, public.ia_chaves, public.ia_conexoes;
 -- ============================================================================
 
@@ -343,7 +346,7 @@ declare
   r      jsonb;
 begin
   perform pg_advisory_xact_lock(hashtextextended('ia:' || p_uid::text, 0));
-  select * into h from ia_mudancas where id = p_id and user_id = p_uid
+  select * into h from ia_mudancas where id = p_id and user_id = p_uid and quando > now() - interval '30 days'
      and (p_conexao is null or conexao_id = p_conexao);
   if h.id is null or h.desfeita_em is not null then return jsonb_build_object('erro', 'sumiu'); end if;
   for k, era in select * from jsonb_each(h.antes) loop
@@ -413,13 +416,25 @@ returns jsonb language sql stable security definer set search_path = public as $
   select coalesce(jsonb_agg(jsonb_build_object('id', h.id, 'nome', h.nome, 'quando', h.quando,
            'resumo', h.resumo, 'desfeita', h.desfeita_em is not null) order by h.id desc), '[]'::jsonb)
     from ia_mudancas h where h.user_id = p_uid and (p_conexao is null or h.conexao_id = p_conexao)
+     and h.quando > now() - interval '30 days'
 $$;
+
+-- O que passou do prazo sai do banco mesmo que a pessoa nunca mais volte.
+create or replace function public._ia_faxina()
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  delete from ia_mudancas where quando < now() - interval '30 days';
+  delete from ia_chaves where expira < now();
+  delete from ia_conexoes where codigo_hash is not null and codigo_expira < now();
+  delete from ia_conexoes c where c.codigo_hash is null
+     and not exists (select 1 from ia_chaves k where k.conexao_id = c.id);
+end $$;
 
 revoke all on function public._ia_hash(text), public._ia_num(jsonb), public._ia_par(uuid),
   public._ia_quem(text), public._ia_ritmo(uuid, text, int), public._ia_pastas(uuid),
   public._ia_entradas(jsonb), public._ia_aplica(uuid, uuid, text, jsonb, jsonb),
   public._ia_volta(uuid, uuid, bigint), public._ia_repoe(uuid, jsonb),
-  public._ia_lista_mudancas(uuid, uuid) from public, anon, authenticated;
+  public._ia_lista_mudancas(uuid, uuid), public._ia_faxina() from public, anon, authenticated;
 
 -- ── 3) Com a conta aberta (a tela /connect-ai) ───────────────────────────────
 -- "Permitir": devolve o código que a IA troca pela chave. Vale 5 minutos, uma
@@ -603,6 +618,17 @@ grant execute on function public.ia_troca(text, text, text, text), public.ia_ren
   public.ia_pastas(text), public.ia_grava_pastas(text, jsonb, jsonb),
   public.ia_mudancas_da_chave(text), public.ia_desfaz_da_chave(text, bigint) to anon, authenticated;
 
+-- ── 5) A faxina, todo dia às 00:45 de Brasília ───────────────────────────────
+do $$
+begin
+  if exists (select 1 from pg_extension where extname = 'pg_cron') then
+    perform cron.unschedule(jobid) from cron.job where jobname = 'sleevu-ia-faxina';
+    perform cron.schedule('sleevu-ia-faxina', '45 3 * * *', 'select public._ia_faxina();');
+  else
+    raise warning 'pg_cron desligado: ninguém chama a _ia_faxina';
+  end if;
+end $$;
+
 notify pgrst, 'reload schema';
 
 -- ── Conferência: uma linha por peça, todas "ok" ──────────────────────────────
@@ -621,4 +647,6 @@ select 'função ' || p.proname,
             when has_function_privilege('anon', p.oid, 'execute') then 'ok' else 'FECHADA' end
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and (p.proname like 'ia\_%' or p.proname like '\_ia\_%')
+union all
+select 'faxina agendada', case when exists (select 1 from cron.job where jobname = 'sleevu-ia-faxina') then 'ok' else 'FALTA' end
  order by 1;

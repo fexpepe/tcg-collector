@@ -73,7 +73,7 @@
     "cia.undoOk": "Mudança desfeita. As pastas voltam ao que eram.",
     "cia.undoNewer": "Esta pasta foi editada depois. Desfazer apagaria a edição mais nova, então nada mudou.",
     "cia.settings": "Conectar sua IA",
-    "cia.settingsDesc": "Deixe o Claude, o ChatGPT ou outra IA organizar suas cartas em pastas. Aqui você também desconecta e desfaz mudanças.",
+    "cia.settingsDesc": "Deixe o Claude, o ChatGPT ou outra IA organizar suas cartas em pastas. Na mesma página você desconecta e desfaz mudanças.",
     "cia.settingsOpen": "Abrir"
   });
 
