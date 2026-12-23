@@ -23,6 +23,33 @@ poucos.)
   e admin, limites, conta apagada, aplicar duas vezes e o "Desfazer" do
   cabeçalho. **Aplique antes de mesclar o JS**: sem ela o botão Denunciar
   responde que não deu pra enviar, e o resto do site segue igual.
+- `20261221c` — limpeza das páginas antigas de robô, **passo 2: liga**
+  (`20261221c_robos_limpeza_liga.sql`). **APAGA DADO E NÃO TEM VOLTA**: só
+  depois da `20261221b` e de olhar a prévia dela. Agenda a `robos_limpa` pra
+  toda madrugada (00:30 de Brasília) e já roda a primeira leva, de até 20
+  dias; repetir `select * from public.robos_limpa(30, 20);` até voltar vazio
+  termina no mesmo dia. Apagar não encolhe o arquivo, só faz a `events` parar
+  de crescer: pra encolher, os dois `vacuum` do cabeçalho, um de cada vez.
+- `20261221b` — limpeza das páginas antigas de robô, **passo 1: prepara**
+  (`20261221b_robos_limpeza.sql`). Não apaga evento nenhum. Em 21/12 o banco
+  tinha 385 MB dos 500 do plano gratuito, 300 deles na `events`, e 93% das
+  páginas dela são de robô, já resumidas por dia na `robos_dia`. Tira o
+  índice `events_anon_ts_idx` (49 MB, repetido do `events_anon_idx` e fora de
+  qualquer migração), cria a `robos_limpa` sem ligar e mostra a prévia. E
+  conserta uma armadilha antes que ela exista: refazer o resumo de um dia
+  limpo contaria zero robô e gravaria por cima. Agora a `robos_dia` marca o
+  dia (`limpo_em`), e a `robos_rollup` e a `events_rollup` respeitam.
+  Sai só a página de robô, sem conta, com mais de 30 dias; fica a do
+  navegador com `jserror` sem marca de robô, porque a `admin_erros` depende
+  dela. **Não reaplicar a `20261218a` depois do passo 2**: ela traz as
+  rotinas sem a proteção.
+
+  Ensaiadas no PGlite (2026-12-21) com 378 mil eventos: 27 RPCs do painel em
+  1, 7, 30, 90 e 365 dias (107 respostas) iguais antes, depois do passo 1,
+  depois da limpeza e depois de refazer o resumo de todos os dias; só o
+  "Eventos guardados" da aba Medição cai. 125 mil páginas em 6 levas de menos
+  de 0,1 s. Com a rotina antiga, um dia limpo ia de 1.304 páginas de robô pra
+  2. Se o resumo não bate com o bruto, nada é apagado.
 - `20261221a` — /admin: **índices** pro painel abrir com o banco frio
   (`20261221a_painel_indices.sql`). Em 19/12, na 1ª abertura em mais de um
   dia, a `admin_dashboard` levou 27,4 s (o limite é 30) e, recarregando, 1,9:

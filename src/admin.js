@@ -2575,7 +2575,7 @@ if (v === "b") { /* versão nova */ }</pre>
           <li>Último resumo diário dos eventos: <strong>${esc(dataBR(h.rollup_ultimo))}</strong></li>
           <li>Evento bruto mais antigo guardado: <strong>${esc(dataBR(h.eventos_mais_antigo))}</strong></li>
         </ul>`,
-        "O evento bruto (com o id anônimo do navegador) fica 13 meses; depois sobra só o resumo por dia e a série de crescimento. A limpeza roda no dia 1 de cada mês pelo pg_cron. Efeito colateral: quem volta depois de 13+ meses sem visitar conta como visitante novo.")}
+        "O evento bruto (com o id anônimo do navegador) fica 13 meses; depois sobra só o resumo por dia e a série de crescimento. Já a página aberta por robô fica 30 dias, e a conta dela por dia continua em Técnico › Robôs. O pg_cron faz as duas limpezas: a de robô toda madrugada, a outra no dia 1 de cada mês. Efeito colateral: quem volta depois de 13+ meses sem visitar conta como visitante novo.")}
       ${secaoPais(geo)}
       ${secaoDescartes(ds)}
       ${secaoEquipe()}`;
