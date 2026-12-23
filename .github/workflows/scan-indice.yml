@@ -1,0 +1,94 @@
+name: Índice do scanner
+
+# Calcula a "impressão digital" de cada carta e publica no R2
+# (img.sleevu.app/scan/) os arquivos com que o scanner 2 reconhece a carta pela
+# imagem — ver scripts/scan-indice.mjs e docs/PLANO-SCANNER-2.md.
+#
+# Roda logo depois do espelho de imagens, que é de onde saem as miniaturas:
+# carta que entrou no catálogo hoje ganha imagem no espelho e, em seguida, a
+# impressão. Dia comum são segundos de conta; a primeira rodada, ou a primeira
+# com uma rede nova, calcula o catálogo inteiro e pode passar de uma hora. É
+# retomável: o que não couber no tempo sai na próxima.
+#
+# Workflow separado do espelho de propósito: uma falha aqui não pode deixar o
+# espelho vermelho, nem o contrário.
+on:
+  workflow_run:
+    workflows: ["Espelho de imagens (R2)"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      grupo:
+        description: "Só este grupo (ex.: gundam, pokemon-ja; vazio = todos)"
+        required: false
+        default: ""
+      minutes:
+        description: "Minutos de trabalho antes de parar e salvar"
+        required: false
+        default: "300"
+
+# Uma rodada por vez: duas escrevendo o mesmo índice se atropelariam.
+concurrency:
+  group: scan-indice
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+
+jobs:
+  indice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version: 22
+
+      # O mesmo pacote que o espelho usa (ver mirror-images.yml): o catálogo
+      # construído pelo último build completo da main.
+      - name: Restaura o pacote do catálogo (salvo pelo deploy)
+        uses: actions/cache/restore@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: ${{ runner.temp }}/catalogo-espelho.tar
+          key: catalogo-espelho-${{ github.run_id }}
+          restore-keys: catalogo-espelho-
+
+      - name: Abre o pacote do catálogo
+        run: |
+          if [ ! -s "$RUNNER_TEMP/catalogo-espelho.tar" ]; then
+            echo "::error::Sem o pacote do catálogo — rode o deploy da main em modo completo (schedule ou manual): é ele que salva o pacote."
+            exit 1
+          fi
+          tar -xf "$RUNNER_TEMP/catalogo-espelho.tar"
+
+      # Fora do repositório, como no espelho: o site não tem package.json. O
+      # "skip" é pro onnxruntime não baixar os binários de placa de vídeo (o
+      # runner não tem uma, e são centenas de MB).
+      - name: Instala o sharp e o onnxruntime fora do repositório
+        env:
+          ONNXRUNTIME_NODE_INSTALL: skip
+        run: |
+          mkdir -p "$RUNNER_TEMP/pacotes" && cd "$RUNNER_TEMP/pacotes"
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund sharp@0.33.5 onnxruntime-node@1.23.2
+
+      - name: Calcula e publica o índice
+        env:
+          SHARP_DIR: ${{ runner.temp }}/pacotes/node_modules/sharp
+          ORT_DIR: ${{ runner.temp }}/pacotes/node_modules/onnxruntime-node
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_BUCKET: sleevu-img
+          IN_GRUPO: ${{ inputs.grupo }}
+          IN_MINUTES: ${{ inputs.minutes }}
+        run: |
+          args=(--minutes "${IN_MINUTES:-300}")
+          [ -n "$IN_GRUPO" ] && args+=(--grupo "$IN_GRUPO")
+          node scripts/scan-indice.mjs "${args[@]}"
