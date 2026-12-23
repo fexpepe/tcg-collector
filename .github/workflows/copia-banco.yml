@@ -22,8 +22,6 @@ on:
       - ".github/workflows/copia-banco.yml"
       - "scripts/copia-banco/**"
       - "supabase/migrations/20261223b_papel_copia.sql"
-  push:
-    branches: ["claude/copia-banco-*"]
 
 concurrency:
   group: copia-banco-${{ github.event_name == 'pull_request' && github.ref || 'producao' }}
@@ -99,7 +97,7 @@ jobs:
         run: node scripts/copia-banco/sobe.mjs "$RUNNER_TEMP/copia.tar.gz.age"
 
   ensaio:
-    if: github.event_name == 'pull_request' || github.event_name == 'push'
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
