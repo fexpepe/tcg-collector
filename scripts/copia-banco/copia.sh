@@ -1,0 +1,129 @@
+#!/usr/bin/env bash
+# Cópia de segurança do banco: copia, RESTAURA num banco descartável pra provar
+# que abre, tranca com chave pública e deixa pronta pra subir.
+# Quem chama: .github/workflows/copia-banco.yml. Guia: docs/COPIA-BANCO.md
+#
+# O REPOSITÓRIO É PÚBLICO, E O LOG DO ACTIONS TAMBÉM. Regras deste arquivo:
+#   - nenhum erro do Postgres vai cru pro log: o texto dele cita a linha que
+#     falhou, e a linha é o dado de alguém. Só passa o "ERROR:", sem CONTEXT;
+#   - nenhuma contagem vai pro log: diria quantas contas o site tem. Ela viaja
+#     dentro da cópia trancada;
+#   - o dado aberto só existe em $TRABALHO, no disco da máquina que o GitHub
+#     joga fora, e é apagado no fim, dê certo ou errado.
+#
+# Entram: PGHOST PGPORT PGUSER PGPASSWORD PGDATABASE PGSSLMODE (a origem),
+# COPIA_AGE_PUBLICA (a chave que tranca) e COPIA_SAIDA (o arquivo a gerar).
+set -euo pipefail
+umask 077
+: "${PGHOST:?}" "${PGUSER:?}" "${PGPASSWORD:?}" "${COPIA_AGE_PUBLICA:?}" "${COPIA_SAIDA:?}"
+export PGPORT="${PGPORT:-5432}" PGDATABASE="${PGDATABASE:-postgres}" PGSSLMODE="${PGSSLMODE:-require}"
+export PGCONNECT_TIMEOUT=20
+AQUI="$(cd "$(dirname "$0")" && pwd)"
+
+# A imagem do próprio Supabase, da mesma versão grande da origem: traz o
+# pg_dump certo e as extensões que as tabelas usam. Presa pelo digest.
+IMAGEM_17="supabase/postgres@sha256:c282d393ae56fd165b7ada2ddbac55e582a601b86f3840aa2bbc112e43d3a570" # 17.6.1.178
+IMAGEM_15="supabase/postgres@sha256:69d8252ea850390f9def997098deb7e52429dd39d336d53833a5399e42bd1877" # 15.14.1.178
+IMAGEM="$IMAGEM_17"
+
+TRABALHO="$(mktemp -d)"
+ERRO="$TRABALHO/erro.txt"
+ALVO="copia-teste-$$"
+ETAPA="início"
+termina() {
+  local saida=$?
+  docker rm -f "$ALVO" >/dev/null 2>&1 || true
+  if [ "$saida" -ne 0 ]; then
+    echo "::error::Cópia do banco falhou na etapa: $ETAPA"
+    # Só a frase do erro, sem a linha que falhou e sem nada com cara de e-mail.
+    [ -s "$ERRO" ] && grep -iE '(error|fatal):' "$ERRO" | grep -viE 'context:|detail:|command was' \
+      | sed -E 's/[^ "]+@[^ "]+/<oculto>/g' | cut -c1-220 | head -5
+    rm -f "$COPIA_SAIDA"
+  fi
+  rm -rf "$TRABALHO"
+  exit "$saida"
+}
+trap termina EXIT
+
+# A senha entra pelo ambiente (`-e NOME`, sem valor): nunca na linha de comando.
+cliente() {
+  local programa="$1"; shift
+  docker run --rm -i --network host -e PGHOST -e PGPORT -e PGUSER -e PGPASSWORD -e PGDATABASE \
+    -e PGSSLMODE -e PGCONNECT_TIMEOUT --entrypoint "$programa" "$IMAGEM" "$@" 2>>"$ERRO"
+}
+
+ETAPA="baixar a imagem do Postgres"
+docker pull -q "$IMAGEM" >/dev/null
+
+ETAPA="entrar no banco"
+VERSAO="$(cliente psql -X -At -v ON_ERROR_STOP=1 -c "select current_setting('server_version_num')::int / 10000")"
+case "$VERSAO" in
+  17) ;;
+  15) IMAGEM="$IMAGEM_15"; docker pull -q "$IMAGEM" >/dev/null ;;
+  *) echo "::error::Postgres $VERSAO na origem: falta a imagem dessa versão em copia.sh"; exit 1 ;;
+esac
+echo "Origem: Postgres $VERSAO."
+
+ETAPA="contar as linhas da origem"
+cliente psql -X -At -v ON_ERROR_STOP=1 < "$AQUI/contagem.sql" > "$TRABALHO/origem.tsv"
+
+# Ficam de fora os DADOS (a estrutura vai): `events`, a medição bruta, que é o
+# grosso do banco e já tem resumo diário; e `rate_limits`, que guarda IP e
+# vale por minutos. As contas vêm depois do site: assim toda linha do site
+# tem a conta dela na cópia, mesmo com gente se cadastrando no meio.
+ETAPA="copiar o site"
+cliente pg_dump -Fc -Z0 -n public --exclude-table-data=public.events \
+  --exclude-table-data=public.rate_limits > "$TRABALHO/publico.dump"
+ETAPA="copiar as contas"
+cliente pg_dump -Fc -Z0 -t auth.users -t auth.identities > "$TRABALHO/contas.dump"
+
+BYTES=$(( $(stat -c %s "$TRABALHO/publico.dump") + $(stat -c %s "$TRABALHO/contas.dump") ))
+MB=$(( BYTES / 1048576 + 1 ))
+echo "Lido do banco: ~${MB} MB (~$(( MB * 30 )) MB por mês, da cota de 5 GB de saída do Supabase)."
+if [ "$MB" -gt 100 ]; then
+  echo "::warning::A cópia diária passou de 100 MB: em um mês leva mais da metade da cota de saída do Supabase. Ver docs/COPIA-BANCO.md."
+fi
+
+# Cópia que nunca foi aberta não é cópia. O banco de teste não tem rede.
+ETAPA="abrir o banco de teste"
+docker run -d --name "$ALVO" --network none -e POSTGRES_PASSWORD=teste "$IMAGEM" >/dev/null
+no_alvo() { docker exec -i -e PGHOST=127.0.0.1 -e PGUSER=supabase_admin -e PGPASSWORD=teste \
+  -e PGDATABASE=postgres -e PGSSLMODE=disable "$ALVO" "$@" 2>>"$ERRO"; }
+PRONTO=""
+for _ in $(seq 1 60); do
+  # Por TCP: durante a preparação a imagem só atende no socket.
+  if no_alvo psql -X -At -c "select 1 from auth.users limit 0" >/dev/null; then PRONTO=1; break; fi
+  sleep 2
+done
+[ -n "$PRONTO" ] || { echo "::error::O banco de teste não abriu em 2 minutos"; exit 1; }
+: > "$ERRO"
+
+ETAPA="restaurar no banco de teste"
+docker exec "$ALVO" mkdir -p /tmp/copia
+docker cp -q "$TRABALHO/publico.dump" "$ALVO:/tmp/copia/publico.dump"
+docker cp -q "$TRABALHO/contas.dump" "$ALVO:/tmp/copia/contas.dump"
+docker cp -q "$AQUI/restaura.sh" "$ALVO:/tmp/copia/restaura.sh"
+docker exec -u 0 "$ALVO" chmod -R a+rX /tmp/copia
+no_alvo bash /tmp/copia/restaura.sh /tmp/copia teste >/dev/null
+
+# A origem anda enquanto a cópia roda: folga de 2% (ou 20 linhas) pra menos.
+# As três tabelas sem as quais o site não existe não podem voltar vazias.
+ETAPA="conferir o que foi restaurado"
+no_alvo psql -X -At -v ON_ERROR_STOP=1 < "$AQUI/contagem.sql" > "$TRABALHO/contagem.tsv"
+awk -F'\t' '
+  NR == FNR { volta[$1] = $2; next }
+  { n++; folga = $2 * 0.02; if (folga < 20) folga = 20
+    if (!($1 in volta)) { print "::error::Tabela não voltou na restauração: " $1; ruim = 1 }
+    else if (volta[$1] < $2 - folga) { print "::error::Voltaram linhas de menos em: " $1; ruim = 1 } }
+  END {
+    split("auth.users public.collections public.profiles", essencial, " ")
+    for (i in essencial) if (volta[essencial[i]] + 0 == 0) { print "::error::Voltou vazia: " essencial[i]; ruim = 1 }
+    if (!ruim) print "Restauração conferida: " n " tabelas voltaram inteiras."
+    exit ruim
+  }' "$TRABALHO/contagem.tsv" "$TRABALHO/origem.tsv"
+
+ETAPA="trancar a cópia"
+cp "$AQUI/restaura.sh" "$TRABALHO/restaura.sh"
+tar -C "$TRABALHO" -cz publico.dump contas.dump contagem.tsv restaura.sh | age -r "$COPIA_AGE_PUBLICA" -o "$COPIA_SAIDA"
+[ "$(head -c 21 "$COPIA_SAIDA")" = "age-encryption.org/v1" ] || { echo "::error::O arquivo não saiu trancado"; exit 1; }
+echo "Cópia trancada: ~$(( $(stat -c %s "$COPIA_SAIDA") / 1048576 + 1 )) MB."
