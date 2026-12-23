@@ -242,12 +242,14 @@ if (!compactoEmDia(atual.todos, atual.jogos)) {
   const corpo = Buffer.concat([Buffer.from(new Uint32Array(c.linhas).buffer), c.bin]);
   const chave = `${RAIZ_REDE}todos.${hashDe(corpo)}.bin`;
   const antes = atual.todos;
-  if (!antes || antes.bin !== chave) {
-    await grava(chave, corpo, "application/octet-stream");
-    if (antes) trocas.push(...(antes.antes || []).filter((k) => k !== chave));
-    atual.todos = { n: c.linhas.length, bin: chave, bytes: corpo.length, bytesPorCarta: BYTES_COMPACTO, grupos: c.grupos, ...(antes ? { antes: [antes.bin] } : {}) };
-    console.log(`scan-indice: compacto de todos — ${c.linhas.length} impressões (${(corpo.length / 1e6).toFixed(1)} MB).`);
-  }
+  const trocou = !antes || antes.bin !== chave;
+  if (trocou) await grava(chave, corpo, "application/octet-stream");
+  if (antes && trocou) trocas.push(...(antes.antes || []).filter((k) => k !== chave));
+  // O arquivo pode sair igual e a referência aos ids não (um id que mudou de nome):
+  // o que está no atual.json é sempre refeito.
+  const anteriores = antes ? (trocou ? [antes.bin] : antes.antes) : null;
+  atual.todos = { n: c.linhas.length, bin: chave, bytes: corpo.length, bytesPorCarta: BYTES_COMPACTO, grupos: c.grupos, ...(anteriores ? { antes: anteriores } : {}) };
+  console.log(`scan-indice: compacto de todos — ${c.linhas.length} impressões (${(corpo.length / 1e6).toFixed(1)} MB)${trocou ? "" : ", mesmo arquivo"}.`);
 }
 atual.em = new Date().toISOString();
 if (completos || mesmaRede) await gravaJson(ATUAL, atual, "no-store");
