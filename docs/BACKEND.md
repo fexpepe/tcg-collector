@@ -265,8 +265,10 @@ o motor novo entra na Fase 3.
   pega a miniatura de 300 px que já está no bucket e passa pela rede de
   `scripts/scan-rede/` com o `onnxruntime-node`, instalado fora do repositório
   como o `sharp`. Só calcula carta nova ou com arte trocada; a assinatura de
-  cada imagem fica em `scan/<rede>/estado/<grupo>.json`. Carta sem imagem no
-  espelho fica de fora. Jogo novo entra sem mexer em nada.
+  cada imagem fica em `scan/<rede>/estado/<grupo>.json`. A imagem que mora no
+  próprio site (`assets/cards/`, `data/onepiece/vintage-images/`) não passa pelo
+  espelho: sai do repositório. Carta sem imagem, ou ainda sem cópia no espelho,
+  fica de fora, e o log conta quantas. Jogo novo entra sem mexer em nada.
 - **Arquivos:** `scan/atual.json` (sem cache) diz o que vale; o resto tem o hash
   no nome e é imutável. Por grupo (o jogo; no Pokémon, o jogo e o idioma), um
   `.bin` com uma linha de números de 1 byte por carta e um `.json` com os ids na

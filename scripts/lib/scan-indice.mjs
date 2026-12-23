@@ -42,8 +42,21 @@ export function assinaturaDe(base, tem) {
   return tem ? hashDe(`${base}|${tem[0]}|${tem[1] || ""}|${tem[3] || 1}|${tem[4] || ""}`, 12) : "";
 }
 
-// O que fazer com um grupo. `cartas`: [{ id, ass }], só as que TÊM imagem no
-// espelho. `estado`: id -> assinatura da rodada anterior. Carta com a mesma
+// Nem toda imagem está no espelho: as curadas pelo dono e as fotos de anúncio do
+// Naruto (/assets/cards/<jogo>/) e as do One Piece vintage (data/onepiece/
+// vintage-images/) são arquivos do próprio repositório. A primeira rodada
+// (23/12/2026) só olhava https e pulou 3.050 cartas sem avisar. Devolve o
+// caminho a partir da raiz, ou "" se a imagem não é um arquivo daqui.
+export function arquivoLocal(u) {
+  const p = String(u || "").replace(/[?#].*$/, "").replace(/^\//, "");
+  if (!/^(assets|data)\/[\w./-]+\.(webp|jpe?g|png)$/i.test(p) || p.split("/").includes("..")) return "";
+  return p;
+}
+// A assinatura delas é o conteúdo: trocar a foto mantendo o nome recalcula.
+export const assinaturaLocal = (caminho, corpo) => hashDe(`${caminho}|${hashDe(corpo, 64)}`, 12);
+
+// O que fazer com um grupo. `cartas`: [{ id, ass }], só as que TÊM imagem (no
+// espelho ou no repositório). `estado`: id -> assinatura da rodada anterior. Carta com a mesma
 // assinatura reaproveita a impressão; nova ou com arte trocada recalcula; a que
 // saiu do catálogo sai do índice.
 export function planoDoGrupo(cartas, estado) {
