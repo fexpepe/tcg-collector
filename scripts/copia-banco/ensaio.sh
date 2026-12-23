@@ -46,7 +46,7 @@ certo "tabela criada depois da migração já entra na cópia"
 
 echo "== A cópia"
 age-keygen -o "$D/chave.txt" 2>/dev/null
-export PGHOST=127.0.0.1 PGPORT=54322 PGUSER=sleevu_copia PGPASSWORD="$SENHA" PGSSLMODE=disable
+export COPIA_ENSAIO=1 PGHOST=127.0.0.1 PGPORT=54322 PGUSER=sleevu_copia PGPASSWORD="$SENHA" PGSSLMODE=disable
 export COPIA_AGE_PUBLICA="$(age-keygen -y "$D/chave.txt")" COPIA_SAIDA="$D/copia.age"
 bash "$AQUI/copia.sh" | tee "$D/log.txt"
 grep -qE "pessoa_?[0-9]|example\.com|$SENHA" "$D/log.txt" && falhou "o log mostrou dado de gente"

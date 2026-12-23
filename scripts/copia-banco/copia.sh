@@ -39,6 +39,8 @@ termina() {
     [ -s "$ERRO" ] && grep -iE '(error|fatal):' "$ERRO" | grep -viE 'context:|detail:|command was' \
       | sed -E 's/[^ "]+@[^ "]+/<oculto>/g' | cut -c1-220 | head -5
     rm -f "$COPIA_SAIDA"
+    # Só o ensaio liga isto, com gente inventada: o erro inteiro, pra depurar.
+    [ "${COPIA_ENSAIO:-}" = "1" ] && [ "$PGHOST" = "127.0.0.1" ] && { echo "--- erro inteiro (ensaio)"; head -c 4000 "$ERRO"; }
   fi
   rm -rf "$TRABALHO"
   exit "$saida"
