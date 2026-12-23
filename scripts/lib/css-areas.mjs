@@ -87,6 +87,9 @@ export const AREAS = [
   // edicao- (2026-11-12) é o seletor "Edição" do cartão Visão geral do set
   // (2nd Edition, Worldwide English…) — só o detail.js desenha.
   { nome: "detalhe",   prefixos: ["favorite-", "segmented-", "edicao-"], paginas: ["detail.html"] },
+  // den- (2026-12-23): denunciar e bloquear. EXATAMENTE as páginas que carregam
+  // o src/denuncia.js; a caixa em si é a .list-modal do núcleo.
+  { nome: "denuncia",  prefixos: ["den-"],                         paginas: ["collection.html", "decks.html", "binders.html", "settings.html"] },
   { nome: "404",       prefixos: ["notfound-"],                    paginas: ["404.html"] },
   { nome: "set",       prefixos: ["facet-", "mkt-"],               paginas: ["detail.html", "sets.html", "decks.html", "my-decks.html"] },
   // sx- (2026-10-08) é o redesenho da tela de Sets de cada jogo (/games/<jogo>,

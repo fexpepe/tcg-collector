@@ -2430,7 +2430,12 @@
   async function renderSharedCollection(id, profileNav) {
     const sv = prepareSharedView();
     if (!sv) return;
-    const share = typeof id === "string" ? await shared.fetchShare(id) : id;
+    // Link de quem a pessoa bloqueou: o aviso no lugar do conteúdo.
+    const alvoLink = typeof id === "string" ? { tipo: "link", alvo: id, nome: "" } : null;
+    const den = window.TCGDenuncia;
+    const pedido = alvoLink ? shared.fetchShare(id) : id;
+    if (alvoLink && den && await den.barra(sv, alvoLink)) return;
+    const share = await pedido;
     if (!share || share.kind !== "collection" || !share.data || !Array.isArray(share.data.items)) {
       sv.innerHTML = `<p class="empty-state">${escapeHtml(t("collection.shared.notFound"))}</p>`;
       return;
@@ -2490,6 +2495,7 @@
         ${profileNav && profileNav.label
           ? `<button type="button" class="secondary" data-profile-nav>${escapeHtml(profileNav.label)}</button>`
           : (isFolder || isTag || isPasta ? `<button type="button" class="primary" id="sharedSaveBtn">${escapeHtml(t(isPasta ? "pastas.shared.save" : isTag ? "tags.shared.save" : "folders.shared.save"))}</button>` : (profileNav ? "" : convite))}
+        ${alvoLink && den ? den.botao(alvoLink) : ""}
       </div>`;
     sv.innerHTML = `${(profileNav && profileNav.tabsHtml) || ""}${banner}${filterHtml}<div id="sharedBody"></div>`;
 
@@ -2612,7 +2618,11 @@
   async function renderPublicProfile(handle) {
     const sv = prepareSharedView({ search: true });
     if (!sv) return;
-    const prof = await shared.fetchPublicProfile(handle);
+    const alvoPerfil = { tipo: "perfil", alvo: handle, nome: "@" + String(handle).toLowerCase() };
+    const den = window.TCGDenuncia;
+    const pedido = shared.fetchPublicProfile(handle);
+    if (den && await den.barra(sv, alvoPerfil)) return;
+    const prof = await pedido;
     if (!prof || !prof.data) {
       sv.innerHTML = `<p class="empty-state">${escapeHtml(t("profile.notFound"))}</p>`;
       return;
@@ -2967,7 +2977,7 @@
       const gradedTotal = gradedList
         .filter((it) => gFilter === "all" || (it.g || "pokemon") === gFilter)
         .reduce((s, it) => { const v = shared.convertMoney(it.gv || 0, it.cur || "BRL", cur); return s + (v == null ? (it.gv || 0) : v); }, 0);
-      return sharedDashboardHtml(items, rawTotal + gradedTotal, { name, handle: prof.handle }, { hero: true, insights: insightsHtml(items) });
+      return sharedDashboardHtml(items, rawTotal + gradedTotal, { name, handle: prof.handle, acao: den ? den.botao(alvoPerfil) : "" }, { hero: true, insights: insightsHtml(items) });
     }
     // Abas do perfil, na ordem da fileira (só as que têm conteúdo).
     function tabList() {
@@ -3553,6 +3563,7 @@
             </div>
           </div>
           ${profileNav.label ? `<button type="button" class="secondary dash-profile-nav" data-profile-nav>${escapeHtml(profileNav.label)}</button>` : ""}
+          ${profileNav.acao || ""}
         </div>`
       : "";
     const o = opts || {};

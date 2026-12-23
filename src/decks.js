@@ -492,10 +492,15 @@
       // O câmbio vai junto (localStorage na volta, fetch só na 1ª visita): a
       // galeria mostra custo em BRL convertido, e sem taxa o número saía em
       // real com o símbolo da moeda escolhida.
-      const [novas] = await Promise.all([
+      const [lidas, , bloqueios] = await Promise.all([
         shared.listShares("deck", communityGame || null, 60),
-        shared.loadFxRates()
+        shared.loadFxRates(),
+        window.TCGDenuncia ? window.TCGDenuncia.sincroniza() : []
       ]);
+      // Deck de quem a pessoa bloqueou não entra na galeria (nem no destaque,
+      // que sai destas mesmas linhas).
+      const fora = new Set(bloqueios.flatMap((b) => b.s || []));
+      const novas = lidas.filter((r) => !fora.has(r.id));
       // Visitas dos decks listados, numa chamada só (tabela deck_views). Sem a
       // migration aplicada volta {} — e aí a popularidade simplesmente não existe:
       // o destaque cai pro primeiro da ordem e a opção "mais vistos" não aparece.
@@ -891,7 +896,10 @@
   }
   async function renderPublicDeckInner(box, id, logged) {
     box.innerHTML = skeletonHtml();
-    const row = await shared.fetchShare(id);
+    const den = window.TCGDenuncia;
+    const pedido = shared.fetchShare(id);
+    if (den && await den.barra(box, { tipo: "link", alvo: id, nome: "" })) return;
+    const row = await pedido;
     const deck = row && row.kind === "deck" ? sanitizeDeckPayload(row.data) : null;
     if (!deck) { box.innerHTML = `<section class="empty-state"><p>${esc(t("decks.sharedGone"))}</p></section>`; return; }
     // Conta a visita (1 por deck por sessão, só em produção): é o que alimenta
@@ -1118,7 +1126,7 @@
       <section class="dkc-v-banner" data-game-accent="${escA(deck.game)}">
         ${capaCard ? imgDecor(capaCard, { className: "dkc-v-banner-bg", alt: "" }) : ""}
         <div class="dkc-v-banner-in">
-          <a href="decks" class="dkc-v-back">${esc(t("decks.backCommunity"))}</a>
+          <div class="dkc-v-topo"><a href="decks" class="dkc-v-back">${esc(t("decks.backCommunity"))}</a>${den ? den.botao({ tipo: "link", alvo: id, nome: deck.author ? "@" + deck.author : "" }) : ""}</div>
           <div class="dkc-v-banner-grid">
             ${capaCard ? `<span class="dkc-v-banner-card" data-art="${escA(capaCard)}">${imgMini(capaCard, { alt: "" }, SZ_CAPA_BANNER, 184)}</span>` : ""}
             <div class="dkc-v-banner-txt">

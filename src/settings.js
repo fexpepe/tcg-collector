@@ -235,6 +235,9 @@
     sync();
     sensitive.addEventListener("click", () => { shared.setSensitive(!shared.sensitiveEnabled()); sync(); });
   }
+  // Pessoas bloqueadas (src/denuncia.js): a seção só aparece com conta.
+  if (window.TCGDenuncia) window.TCGDenuncia.lista(document.getElementById("settingsBlocked"));
+
   // Zona de perigo: mesmo fluxo (com confirmações) que morava no menu do usuário.
   const delBtn = document.getElementById("deleteAccountBtn");
   if (delBtn) delBtn.addEventListener("click", () => { if (shared.deleteAccountFlow) shared.deleteAccountFlow(); });

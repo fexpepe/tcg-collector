@@ -6878,6 +6878,15 @@ a.setting-open {
 .admin-table td.adm-tempo { white-space: nowrap; }
 /* Botões com ícone (CSV, imprimir). */
 .adm-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Denúncia aberta (2026-12-23): bloco, e não linha de tabela. Na tabela a 390px
+   os botões de decidir ficavam escondidos na rolagem lateral. */
+.adm-den { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px 24px; padding: 14px 0; border-top: 1px solid var(--line); }
+.adm-den > div:first-child { flex: 1 1 300px; min-width: 0; overflow-wrap: anywhere; }
+.adm-den p { margin: 6px 0 0; }
+.adm-den small { color: var(--muted); }
+.adm-den a { color: var(--accent-ink); }
+.adm-den-fala { padding-left: 10px; border-left: 2px solid var(--line); color: var(--muted); font-size: 14px; }
+.adm-den p + small { display: block; margin-top: 6px; }
 .adm-actions .chip, .adm-kit-head .chip { display: inline-flex; align-items: center; gap: 8px; }
 /* Coortes: a intensidade da cor é a fração que voltou (--p vem do JS, já
    dobrada: 50% de retorno já é cor cheia — retenção semanal passa pouco disso). */
@@ -16793,3 +16802,41 @@ a.lore-card:hover, a.lore-card:focus-visible { border-color: var(--accent); }
      o primeiro cartão, então o trilho sangra os 16px das laterais. */
   .lore-canvas { margin: 0 -16px; padding-left: 16px; padding-right: 16px; }
 }
+
+/* ── Denunciar e bloquear (src/denuncia.js, 2026-12-23) ─────────────────────
+   Folha própria (área "denuncia" do css-areas.mjs): só perfil/link público,
+   decks, binders e Configurações usam. A caixa é a .list-modal do núcleo. */
+.den-ic {
+  display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; margin: -8px -10px -8px 0;
+  border: 0; background: none; color: var(--muted); cursor: pointer;
+}
+.den-ic:hover { color: var(--text); }
+/* No deck aberto: na linha do "← Decks da comunidade", no canto. */
+.dkc-v-topo { display: flex; align-items: center; justify-content: space-between; }
+.dkc-v-topo .den-ic { color: rgba(243, 245, 247, 0.8); }
+.dkc-v-topo .den-ic:hover { color: #fff; }
+.den-caixa:focus { outline: none; }
+.den-motivos { margin: 0; padding: 0; border: 0; }
+.den-motivos legend, .den-detalhe > span { padding: 0; margin-bottom: 6px; color: var(--muted); font-size: 14px; }
+.den-op { display: flex; align-items: center; gap: 12px; min-height: 44px; border-bottom: 1px solid var(--line); color: var(--text); font-weight: 500; cursor: pointer; }
+.den-op input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+.den-detalhe { display: grid; margin-top: 16px; }
+/* 16px: abaixo disso o iPhone dá zoom ao focar. */
+.den-detalhe textarea {
+  width: 100%; padding: 10px 12px; border: 1px solid var(--line); background: var(--panel); color: var(--text);
+  font: inherit; font-size: 16px; resize: vertical;
+}
+.den-caixa .list-modal-foot > * { min-height: 44px; }
+.den-bloqueio { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
+.den-bloqueio p { margin: 8px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.den-bloq { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 44px; }
+.den-ok { margin: 0; line-height: 1.5; }
+.den-erro { margin: 12px 0 0; color: var(--danger); font-size: 14px; }
+.den-aviso h1 { margin: 0 0 8px; color: var(--text); font-size: 20px; overflow-wrap: anywhere; text-wrap: balance; }
+.den-aviso p { margin: 0 0 16px; }
+.den-linha { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 16px; border: 1px solid var(--line); background: var(--panel); }
+.den-linha + .den-linha { border-top: 0; }
+.den-linha > div { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.den-linha span { color: var(--muted); font-size: 13px; }
+.den-linha button { flex: none; min-height: 44px; }
+.den-vazio { margin: 0; color: var(--muted); font-size: 14px; }
