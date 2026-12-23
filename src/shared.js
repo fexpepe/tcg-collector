@@ -4036,12 +4036,13 @@
   // backend (unicidade do @ + leitura pública da coleção) entra na etapa 2.
   // updatedAt já carimbado pra futuro sync LWW.
   const PROFILE_KEY = "tcg-collector-profile-v1";
-  // isPublic nasce LIGADO (decisão de produto, 2026-08-02): quem cria conta já
-  // sai com perfil público; desligar fica nas Configurações. Seguro pras contas
-  // existentes: sem @ nada é publicado (publishProfile exige handle), e quem já
-  // salvou o perfil alguma vez tem isPublic explícito no localStorage/nuvem —
-  // o default só alcança perfil virgem.
-  const PROFILE_DEFAULTS = { displayName: "", handle: "", isPublic: true, showValues: false };
+  // isPublic nasce DESLIGADO (decisão do Fernando, 2026-12-23, que desfaz a de
+  // 2026-08-02): quem cria conta escolhe quem vê o perfil junto com o @, e a
+  // escolha começa em "Só eu" (src/escolha-do-arroba.js). Quem já salvou o
+  // perfil alguma vez tem isPublic explícito no localStorage e na nuvem e não
+  // muda: o padrão só alcança perfil virgem, e o virgem não publica nem apaga
+  // nada (ver o publishProfile).
+  const PROFILE_DEFAULTS = { displayName: "", handle: "", isPublic: false, showValues: false };
   function getProfile() {
     try { return Object.assign({}, PROFILE_DEFAULTS, JSON.parse(localStorage.getItem(PROFILE_KEY) || "{}")); }
     catch (e) { return Object.assign({}, PROFILE_DEFAULTS); }
@@ -12035,6 +12036,7 @@
     } catch (e) { return { error: "net" }; }
   }
   // Puxa o próprio perfil da nuvem e mescla no local (LWW por updated_at). Boot.
+  // true = a nuvem respondeu, com ou sem perfil.
   async function pullProfile() {
     const s = getSession();
     if (!s) return;
@@ -12043,13 +12045,14 @@
       if (!r.ok) return;
       const rows = await r.json();
       const remote = rows && rows[0];
-      if (!remote) return;
+      if (!remote) return true;
       const rt = Date.parse(remote.updated_at) || 0;
       if (rt > (getProfile().updatedAt || 0)) {
         setProfile({ handle: remote.handle || "", displayName: remote.display_name || "", isPublic: !!remote.is_public, showValues: !!remote.show_values });
         const merged = getProfile(); merged.updatedAt = rt; // mantém o ts remoto p/ LWW
         try { localStorage.setItem(PROFILE_KEY, JSON.stringify(merged)); } catch (e) { /* ignora */ }
       }
+      return true;
     } catch (e) { /* ignora */ }
   }
   // @ disponível? (rpc security definer; ignora o próprio @). true/false | null=erro.
@@ -12063,89 +12066,6 @@
       return await r.json();
     } catch (e) { return null; }
   }
-  // --- Onboarding do @ (primeiro login) ---
-  // Aparece na volta do login, POR CIMA da tela "Entrando…", quando o perfil
-  // ainda não tem @: cadastro novo, ou conta antiga que nunca escolheu um. O
-  // perfil já nasce público (PROFILE_DEFAULTS), mas sem @ nada é publicado —
-  // é aqui que a conta ganha o endereço público dela. "Agora não" segue sem @
-  // (na prática, perfil privado); a pergunta volta no próximo login.
-  // Resolve sempre (salvou, pulou ou Escape) — o boot do login espera por ela.
-  function promptHandleOnboarding() {
-    return new Promise((resolve) => {
-      let modal = document.getElementById("handleOnboardModal");
-      if (!modal) { modal = document.createElement("div"); modal.id = "handleOnboardModal"; modal.className = "ts-modal"; document.body.appendChild(modal); }
-      modal.innerHTML = `
-        <div class="ts-backdrop"></div>
-        <section class="ts-panel" role="dialog" aria-modal="true" aria-labelledby="obTitle">
-          <h2 id="obTitle">${escapeHtml(t("onboard.title"))}</h2>
-          <p class="ts-intro">${escapeHtml(t("onboard.intro"))}</p>
-          <span class="setting-handle"><span class="setting-handle-at" aria-hidden="true">@</span><input type="text" id="obHandle" class="setting-input" maxlength="24" autocomplete="off" spellcheck="false" aria-label="${escapeAttribute(t("settings.handle"))}"></span>
-          <span class="setting-field-status" id="obStatus" aria-live="polite"></span>
-          <p class="ts-hint">${escapeHtml(t("onboard.publicNote"))}</p>
-          <div class="onboard-actions">
-            <button type="button" data-ob-save disabled>${escapeHtml(t("onboard.save"))}</button>
-            <button type="button" class="secondary" data-ob-skip>${escapeHtml(t("onboard.skip"))}</button>
-          </div>
-        </section>`;
-      document.body.classList.add("preview-open");
-      const input = modal.querySelector("#obHandle");
-      const status = modal.querySelector("#obStatus");
-      const saveBtn = modal.querySelector("[data-ob-save]");
-      function setStatus(key, kind) {
-        status.textContent = key ? t(key) : "";
-        status.className = "setting-field-status" + (kind ? " is-" + kind : "");
-      }
-      const esc = (e) => { if (e.key === "Escape") close(); };
-      const close = () => {
-        document.removeEventListener("keydown", esc);
-        modal.remove();
-        document.body.classList.remove("preview-open");
-        resolve();
-      };
-      document.addEventListener("keydown", esc);
-
-      // Mesma dança do settings.js: normaliza no input, checa no servidor com
-      // debounce, e só habilita o salvar com o veredito do valor ATUAL.
-      let checkT = null;
-      let usable = false;
-      input.addEventListener("input", () => {
-        const norm = normalizeHandle(input.value);
-        if (input.value !== norm) input.value = norm;
-        usable = false; saveBtn.disabled = true;
-        clearTimeout(checkT);
-        if (!norm) { setStatus("", ""); return; }
-        if (norm.length < 3) { setStatus("settings.handleShort", "warn"); return; }
-        setStatus("settings.handleChecking", "");
-        checkT = setTimeout(async () => {
-          const avail = await handleAvailable(norm);
-          if (input.value !== norm) return; // já digitou outra coisa
-          if (avail === false) { setStatus("settings.handleTaken", "bad"); return; }
-          // null = erro de rede na checagem: deixa tentar — o 409 do push decide.
-          usable = true; saveBtn.disabled = false;
-          setStatus(avail === true ? "settings.handleAvailable" : "", avail === true ? "good" : "");
-        }, 500);
-      });
-      input.addEventListener("keydown", (e) => { if (e.key === "Enter" && !saveBtn.disabled) saveBtn.click(); });
-
-      saveBtn.addEventListener("click", async () => {
-        if (!usable) return;
-        const h = normalizeHandle(input.value);
-        if (h.length < 3) return;
-        saveBtn.disabled = true;
-        setProfile({ handle: h, isPublic: true });
-        const res = await pushProfile();
-        if (res && res.ok) { close(); return; }
-        // Falhou: desfaz o @ local — senão fica um @ NÃO reservado no aparelho,
-        // aparentando salvo (e o dono de verdade dele ficaria bloqueado aqui).
-        setProfile({ handle: "" });
-        if (res && res.error === "taken") { usable = false; setStatus("settings.handleTaken", "bad"); }
-        else { saveBtn.disabled = false; setStatus("onboard.error", "warn"); }
-      });
-      modal.querySelector("[data-ob-skip]").addEventListener("click", close);
-      input.focus();
-    });
-  }
-
   // Lê um perfil público pelo handle (anon). {handle,display_name,show_values,data}|null.
   // Via RPC get_public_profile (leitura PONTUAL — a tabela não é mais paginável
   // por anon, anti-scraping). Fallback pro SELECT direto enquanto a RPC não
@@ -12257,6 +12177,11 @@
     // tentativa idêntica. Voltar a privado independe da carga do catálogo.
     const publica = async () => {
       if (!uid || getSession()?.user.id !== uid) return;
+      // Nada guardado = este aparelho ainda não leu o perfil da conta, e NÃO que
+      // ela seja privada. Privado APAGA o perfil publicado, então espera saber
+      // (2026-12-23): é o caso de quem tem perfil público e entrou num aparelho
+      // novo com a leitura do perfil falhando.
+      if (!localStorage.getItem(PROFILE_KEY)) return;
       const p = getProfile();
       if (p.isPublic && (catalogoIncompleto || !p.handle || p.handle.length < 3 || !window.TCGPublicacao)) return;
       if (p.isPublic) await window.TCGPublicacao.completa(cards, owned);
@@ -12973,12 +12898,19 @@
           // da próxima página faz o merge e sobe quando a nuvem responder.
           gravaPendencia(fresh.user.id, GAME_SLUGS);
         }
-        await pullProfile();
+        const respondeu = await pullProfile();
         // Sem @ depois de puxar o perfil = primeiro login (ou conta antiga que
         // nunca escolheu um): pergunta AQUI, em cima da tela "Entrando…" — o
         // único ponto em que todo usuário passa, uma vez por login. O timeout
         // do login.js não atropela: com sessão gravada, ele deixa a tela quieta.
-        if (!getProfile().handle) await promptHandleOnboarding();
+        // Só com a nuvem respondendo: numa falha, quem já tem @ e perfil público
+        // cairia na pergunta, e o "Só eu" marcado de saída fecharia o perfil.
+        if (respondeu && !getProfile().handle) {
+          // O aparelho pode ter guardado o padrão antigo, de quando era público.
+          setProfile({ isPublic: false });
+          pageLoading(false); // em tela baixa o aviso caía em cima dos botões
+          if (await injectScript("/src/escolha-do-arroba.js") && window.TCGEscolheArroba) await window.TCGEscolheArroba();
+        }
         // O reload abaixo chega SEM o #access_token, então a página de login
         // não teria como saber que ainda é uma volta de login e mostraria o
         // formulário por um instante. A marca mantém a tela de "entrando" de

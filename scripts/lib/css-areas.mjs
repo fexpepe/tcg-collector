@@ -159,7 +159,7 @@ export const AREAS = [
 // Esta lista é o resultado do diff de estilo computado (scripts/diff-computed-style.mjs)
 // entre antes e depois: qualquer classe que apareça lá entra aqui.
 // As `setting-*` da lista são o campo de @handle do modal de onboarding, que o
-// shared.js (não o settings.js) desenha — ele abre na VOLTA DO LOGIN, em cima
+// src/escolha-do-arroba.js (não o settings.js) desenha — ele abre na VOLTA DO LOGIN, em cima
 // da tela "Entrando…", e o login.html não carrega a folha de conta. Ficavam sem
 // estilo nenhum: o "@" descolado do campo e o aviso de disponibilidade sem cor.
 // São ~500 bytes; ficam no núcleo em vez de arrastar os 8 KB da folha de conta
