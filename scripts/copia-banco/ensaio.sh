@@ -49,7 +49,7 @@ PERMISSOES="select * from (
     from pg_class c, aclexplode(c.relacl) a where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'p', 'v', 'S')
   union all select p.proname || ' ' || a.grantee::regrole::text || ' ' || a.privilege_type
     from pg_proc p, aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a where p.pronamespace = 'public'::regnamespace
-  union all select 'padrão ' || d.defaclobjtype || ' ' || a.grantee::regrole::text || ' ' || a.privilege_type
+  union all select 'padrão ' || d.defaclobjtype::text || ' ' || a.grantee::regrole::text || ' ' || a.privilege_type
     from pg_default_acl d, aclexplode(d.defaclacl) a where d.defaclnamespace = 'public'::regnamespace and d.defaclrole = 'postgres'::regrole
   ) t(x) order by x collate \"C\""
 P=psql pg -X -At -v ON_ERROR_STOP=1 -c "$PERMISSOES" > "$D/permissoes.txt"

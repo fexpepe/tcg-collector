@@ -85,6 +85,12 @@ test("o papel da cópia só recebe leitura, e a senha não está no repositório
   assert.match(sql, /revoke all on function copia\.contas\(\) from public, anon, authenticated/);
 });
 
+test("a restauração tira o padrão aberto do projeto novo antes de criar as tabelas", () => {
+  const r = le("scripts/copia-banco/restaura.sh");
+  const tira = r.indexOf("alter default privileges in schema public revoke all on tables from anon, authenticated");
+  assert.ok(tira > 0 && tira < r.indexOf('carrega -L "$LISTA"'));
+});
+
 test("a política de privacidade fala das cópias nos três idiomas, com o mesmo prazo", () => {
   const docs = le("src/i18n-docs.js");
   const guarda = docs.match(/"privacy\.s\.retention": .*/g);
