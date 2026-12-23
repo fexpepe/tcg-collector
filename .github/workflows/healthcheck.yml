@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  actions: read # lê a última cópia do banco que deu certo
 
 jobs:
   check:
@@ -26,3 +27,16 @@ jobs:
         env:
           UPTIME_PROBE_TOKEN: ${{ secrets.UPTIME_PROBE_TOKEN }}
         run: node scripts/healthcheck.mjs
+      # A rotina da cópia fica vermelha quando falha. Isto pega o outro caso: ela
+      # parar de RODAR (cron desligado, arquivo quebrado) e ninguém notar.
+      - name: A cópia do banco é recente
+        if: ${{ !cancelled() && vars.COPIA_DB_HOST != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ultima=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/copia-banco.yml/runs?branch=main&status=success&per_page=1" --jq '.workflow_runs[0].created_at // ""')
+          if [ -z "$ultima" ] || [ $(( $(date +%s) - $(date -d "$ultima" +%s) )) -gt 172800 ]; then
+            echo "::error::Nenhuma cópia do banco deu certo nos últimos 2 dias (última: ${ultima:-nunca}). Ver docs/COPIA-BANCO.md"
+            exit 1
+          fi
+          echo "Última cópia do banco: $ultima"

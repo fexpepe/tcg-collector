@@ -1,0 +1,108 @@
+name: Cópia de segurança do banco
+
+# O plano gratuito do Supabase não faz cópia do banco: sem isto, um comando
+# errado ou um projeto perdido levaria contas, coleções, decks e listas. Uma
+# cópia por dia, restaurada num banco descartável pra provar que abre, trancada
+# com chave pública (a que abre só o Fernando tem) e guardada num bucket
+# PRIVADO do R2. Guia, chaves e restauração: docs/COPIA-BANCO.md
+#
+# O repositório é público: a cópia NUNCA vira artifact nem cache do Actions, e
+# o log não mostra dado nem contagem.
+
+on:
+  schedule:
+    # 07:20 UTC = 04:20 de Brasília: depois das rotinas do banco (00:05 a
+    # 00:30) e longe do movimento. O GitHub atrasa cron de hora cheia.
+    - cron: "20 7 * * *"
+  workflow_dispatch:
+  # O ensaio roda na PR que mexe na rotina, com um Supabase de mentira e sem
+  # secret nenhum.
+  pull_request:
+    paths:
+      - ".github/workflows/copia-banco.yml"
+      - "scripts/copia-banco/**"
+      - "supabase/migrations/20261223b_papel_copia.sql"
+
+concurrency:
+  group: copia-banco-${{ github.event_name == 'pull_request' && github.ref || 'producao' }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+  AGE_VERSAO: v1.4.0
+  AGE_SHA256: 63d2f666efd5456eff86c956449ecb322f2b6eb6c5a5af4714ebb318650867cd
+
+jobs:
+  copia:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      # Nada ligado ainda = avisa e sai. Ligado pela metade = vermelho: secret
+      # apagado sem querer não pode virar meses de cópia que não existe.
+      - name: Confere a configuração
+        id: cfg
+        env:
+          HOST: ${{ vars.COPIA_DB_HOST }}
+          AGE: ${{ vars.COPIA_AGE_PUBLICA }}
+          SENHA: ${{ secrets.COPIA_DB_SENHA }}
+          R2_ID: ${{ secrets.R2_COPIA_ACCESS_KEY_ID }}
+          R2_SEGREDO: ${{ secrets.R2_COPIA_SECRET_ACCESS_KEY }}
+          CONTA: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          falta=""
+          [ -n "$HOST" ] || falta="$falta COPIA_DB_HOST"
+          [ -n "$AGE" ] || falta="$falta COPIA_AGE_PUBLICA"
+          [ -n "$SENHA" ] || falta="$falta COPIA_DB_SENHA"
+          [ -n "$R2_ID" ] || falta="$falta R2_COPIA_ACCESS_KEY_ID"
+          [ -n "$R2_SEGREDO" ] || falta="$falta R2_COPIA_SECRET_ACCESS_KEY"
+          if [ -z "$HOST$AGE$SENHA$R2_ID$R2_SEGREDO" ]; then
+            echo "::warning::A cópia do banco ainda não foi ligada: NÃO HÁ CÓPIA. Passos em docs/COPIA-BANCO.md"
+            echo "pronta=nao" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if [ -n "$falta" ] || [ -z "$CONTA" ]; then
+            echo "::error::Cópia do banco ligada pela metade. Falta:$falta"; exit 1
+          fi
+          case "$AGE" in age1*) ;; *) echo "::error::COPIA_AGE_PUBLICA não é uma chave pública do age (começa com age1)"; exit 1 ;; esac
+          echo "pronta=sim" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        if: steps.cfg.outputs.pronta == 'sim'
+
+      - name: Instala o age
+        if: steps.cfg.outputs.pronta == 'sim'
+        run: bash scripts/copia-banco/instala-age.sh
+
+      - name: Copia, restaura num banco de teste e tranca
+        if: steps.cfg.outputs.pronta == 'sim'
+        env:
+          PGHOST: ${{ vars.COPIA_DB_HOST }}
+          PGPORT: "5432"
+          PGUSER: sleevu_copia.dlnalopazitfdgnmdguu
+          PGPASSWORD: ${{ secrets.COPIA_DB_SENHA }}
+          COPIA_AGE_PUBLICA: ${{ vars.COPIA_AGE_PUBLICA }}
+          COPIA_SAIDA: ${{ runner.temp }}/copia.tar.gz.age
+        run: bash scripts/copia-banco/copia.sh
+
+      - name: Guarda no R2
+        if: steps.cfg.outputs.pronta == 'sim'
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_COPIA_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_COPIA_SECRET_ACCESS_KEY }}
+          R2_BUCKET: sleevu-copias
+        run: node scripts/copia-banco/sobe.mjs "$RUNNER_TEMP/copia.tar.gz.age"
+
+  ensaio:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+      - name: Instala o age
+        run: bash scripts/copia-banco/instala-age.sh
+      - name: Ensaia a cópia e a restauração
+        run: bash scripts/copia-banco/ensaio.sh

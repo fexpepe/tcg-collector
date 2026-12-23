@@ -8,6 +8,14 @@ poucos.)
 
 ## Pendentes de aplicar
 
+- `20261223b` — papel `sleevu_copia`, o acesso **só-leitura** da cópia de
+  segurança (`20261223b_papel_copia.sql`). O plano gratuito não faz cópia do
+  banco; a rotina `copia-banco.yml` faz uma por dia, e entra com este papel em
+  vez da senha do `postgres`. Lê o `public`, e as contas pela função
+  `copia.contas()`, sem sessões nem códigos de login; não grava.
+  A senha é sorteada e aparece uma vez, no resultado: vai pro secret `COPIA_DB_SENHA`. Pode aplicar de novo (troca
+  a senha). Ensaiada a cada PR num Supabase de mentira. Os outros passos pra
+  ligar a cópia estão em [docs/COPIA-BANCO.md](../../docs/COPIA-BANCO.md).
 - `20261223a` — **denunciar, bloquear e moderar**
   (`20261223a_denuncias_bloqueio.sql`). Exigência das lojas de app pra quem
   mostra conteúdo de usuário (perfil, deck, venda e link públicos). Quatro

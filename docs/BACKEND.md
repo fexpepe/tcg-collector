@@ -424,6 +424,11 @@ no contrato:
 
 ## Runbooks
 
+### Cópia de segurança do banco
+
+O plano gratuito não faz nenhuma. A rotina `copia-banco.yml` faz uma por dia,
+testada e trancada: ligar, abrir e restaurar em [COPIA-BANCO.md](COPIA-BANCO.md).
+
 ### Login com Google
 
 O botão só navega pro endpoint do Supabase; os tokens voltam no hash e o
