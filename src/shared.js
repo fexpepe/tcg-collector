@@ -3366,8 +3366,8 @@
     // /condition e /centering; os antigos têm 301 no _redirects.
     // O Blog acendia o "Mais" enquanto morou no painel dele; desde 2026-11-19
     // tem item próprio no topo e acende o seu.
-    // Os Lançamentos entraram em 2026-12-23 (ver o moreMega).
-    const moreActive = ["tools", "condition", "centering", "sleeves", "troca", "lancamentos"].includes(active);
+    // Os Lançamentos e o conector de IA entraram em 2026-12-23 (ver o moreMega).
+    const moreActive = ["tools", "condition", "centering", "sleeves", "troca", "lancamentos", "connect-ai"].includes(active);
 
     // O selo "beta" que Decks e Portfólio levavam desde 2026-08-25 saiu: Decks
     // em 2026-10-08 (redesign da PR #163) e Portfólio em 2026-10-10 (Portfólio
@@ -3414,8 +3414,11 @@
     // v1 saiu. O Blog morou aqui de 2026-10-01 a 2026-11-19 (ver abaixo).
     // Os Lançamentos (2026-12-23, pedido do Fernando) só tinham o link do
     // rodapé, que quase ninguém vê; ganharam a 3ª coluna, que estava vazia.
+    // O conector de IA (mesmo dia, pedido dele) só tinha a linha das
+    // Configurações. Fica em Colecionar porque é isso que a IA faz: organizar
+    // as cartas da pessoa. Público como a página: quem não entrou lê o que é.
     const moreMega = mega("tools", "nav.more", moreActive, "dash.tools", "nav.toolsHint",
-      megaCol("nav.colCollect", link("condition", "nav.condicao", "condition") + link("centering", "ctr.title", "centering") + link("sleeves", "nav.sleeves", "sleeves")) +
+      megaCol("nav.colCollect", link("condition", "nav.condicao", "condition") + link("centering", "ctr.title", "centering") + link("sleeves", "nav.sleeves", "sleeves") + link("connect-ai", "nav.connectAi", "connect-ai")) +
       megaCol("nav.colTrade", link("troca", "trade.title", "troca")) +
       megaCol("nav.colFollow", link("lancamentos", "rel.heading", "lancamentos")));
     // Decks fica FORA da Coleção e aparece deslogado de propósito: a galeria da

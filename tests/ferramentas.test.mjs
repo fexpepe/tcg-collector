@@ -237,6 +237,23 @@ test("os Lançamentos estão no Mais, acendem ele e têm cartão em /tools", () 
   assert.ok(ler("tools.html").includes('<a class="primary fer-btn" href="lancamentos"'), "cartão em /tools");
 });
 
+// 2026-12-23, pedido do Fernando: o conector de IA só tinha a linha das
+// Configurações.
+test("o conector de IA está no Mais, acende ele, é público e tem cartão em /tools", () => {
+  const src = ler("src/shared.js");
+  const mais = src.match(/const moreMega = mega\(([\s\S]*?)\);\n/)[1];
+  assert.ok(mais.includes('link("connect-ai", "nav.connectAi", "connect-ai")'), "link no painel do Mais");
+  const ativos = JSON.parse(src.match(/const moreActive = (\[[^\]]*\])\.includes/)[1]);
+  assert.ok(ativos.includes("connect-ai"), "a página não acende o Mais");
+  assert.ok(ler("connect-ai.html").includes('data-active-page="connect-ai"'), "a página não se identifica pro menu");
+  const auth = JSON.parse(src.match(/const AUTH_PAGES = (\[[^\]]*\]);/)[1]);
+  assert.ok(!auth.includes("connect-ai"), "o menu aparece deslogado: a página não pode exigir conta pra abrir");
+  const tools = ler("tools.html");
+  assert.ok(tools.includes('<a class="primary fer-btn" href="connect-ai"'), "cartão em /tools");
+  // A nota da página não pode dizer que tudo fica no navegador e parar aí.
+  assert.match(tools, /data-i18n="fer\.note">[^<]*AI you connect/);
+});
+
 // Endereços em inglês desde 2026-10-01 (/tools, /condition, /centering): o
 // AUTH_PAGES olha o data-active-page, que passou a ter esses nomes.
 test("o Guia de condição e o Centering Tool são públicos; o Sleeves segue exigindo login", () => {
