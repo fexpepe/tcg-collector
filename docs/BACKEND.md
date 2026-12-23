@@ -32,6 +32,7 @@ públicas por design — quem protege é a RLS.
 | `shares` | links publicados: `kind` ∈ {collection, binder, deck} | pública (colunas liberadas) |
 | `card_views` | PK (game, card_id); contador de visitas por carta | pública |
 | `denuncias` · `bloqueios` · `shares_fora` · `contas_suspensas` | denúncia, bloqueio e moderação (`20261223a`) | trancadas: só pelas RPCs |
+| `ia_conexoes` · `ia_chaves` · `ia_mudancas` | IAs ligadas pela pessoa, as chaves (só o SHA-256) e o desfazer (`20261223d`, [CONECTOR-IA.md](CONECTOR-IA.md)) | trancadas: só pelas RPCs |
 | `deck_views` | PK `share_id` → `shares`; visitas por deck | pública |
 | `community_prices` | 1 ponto por usuário×carta×variante×condição×tipo×[graduadora+nota]×mês, em BRL | **nenhuma** (RLS sem policy; só RPC agrega) |
 | `events` | analytics first-party: `name`, `path`, `anon`, `game`, `props` + `uid`/`bot` (preenchidos pelo trigger, nunca pelo cliente). O `props` de gente vai inteiro no índice `events_gente_idx` (20261221a): evento novo precisa caber em ~2,7 KB. A página aberta por robô sem conta sai depois de 30 dias (`robos_limpa`, 20261221b/c): o total por dia fica na `robos_dia` | **nenhuma** (só insert) |
@@ -86,6 +87,8 @@ porque revela o que a pessoa negociou, e ficaria atrás de um opt-in próprio.
 | `denunciar(tipo, alvo, motivo, detalhe)` | denúncia de perfil ou link público, com ou sem conta; 5/min por IP (`20261223a`) |
 | `bloquear` · `desbloquear` · `meus_bloqueios` · `link_bloqueado` | lista de bloqueados da conta; nunca devolve o uid nem diz de quem é um link anônimo |
 | `admin_denuncias` · `admin_denuncia_decide` · `admin_denuncia_desfaz` | moderação (/admin › Usuários › Denúncias): recusar, tirar o link, suspender a conta, desfazer |
+| `ia_autoriza` · `ia_painel` · `ia_revoga` · `ia_desfaz` | conector de IA, com a conta aberta: permitir, listar, desligar, desfazer (`20261223d`) |
+| `ia_troca` · `ia_renova` · `ia_encerra` · `ia_confere` · `ia_colecao` · `ia_pastas` · `ia_grava_pastas` · `ia_mudancas_da_chave` · `ia_desfaz_da_chave` | conector de IA, chamadas pela borda com a chave da pessoa; de `collections` só gravam o bloco `lists` |
 | `delete_account()` | apaga tudo da conta de `auth.uid()`: `community_prices`, `public_profiles`, `profiles`, `push_subs`, `shares`, `collections` e o usuário (`20261223c`). Tabela nova com dono: `references auth.users (id) on delete cascade`, senão o dado sobrevive à conta (`tests/apagar-conta.test.mjs` cobra). Pela web, `/delete-account` |
 
 Contadores **nunca** aceitam insert direto: escrever é privilégio da RPC
@@ -124,6 +127,7 @@ Fotos de binder (IndexedDB) **não** sobem: o blob leva só metadados.
 | `GET /api/search` | busca no jogo inteiro (ou `game=all`) respondida por D1, em poucos KB — no lugar de baixar o `search-index.json` inteiro (8 MB no Magic). Ordenada por relevância, com o total (`t`) antes do limite. `&full=1` (o Explorar) devolve a busca **completa** — até 10 mil cartas no formato do chunk, com os preços — ver "Busca completa" no README |
 | `POST /api/collection` | devolve as cartas e os preços **exatamente dos ids** que a pessoa tem, no lugar dos chunks inteiros dos sets |
 | `GET /users/<handle>` | serve a SPA com Open Graph, título e canonical dinâmicos do perfil. Handle inexistente devolve **404 de verdade**; se a consulta ao Supabase falhar, serve a shell com `noindex` (indisponibilidade temporária não pode apagar perfis reais do índice) |
+| `POST /mcp` | o conector de IA (MCP): só com a chave que a pessoa deu em `/connect-ai`. Com `/oauth/*` e `/.well-known/oauth-*`, está em [CONECTOR-IA.md](CONECTOR-IA.md) |
 
 Duas regras de projeto:
 
@@ -257,8 +261,9 @@ do parâmetro `url`.
 ### Índice do scanner (`img.sleevu.app/scan/`)
 
 A "impressão digital" de cada carta, com que o scanner 2 reconhece a foto pela
-imagem ([PLANO-SCANNER-2.md](PLANO-SCANNER-2.md)). Ainda não é usado pelo site:
-o motor novo entra na Fase 3.
+imagem ([PLANO-SCANNER-2.md](PLANO-SCANNER-2.md)). Quem lê é o
+`src/scan-motor.js`, um worker que só abre com o `?scanimg=1` (Fase 3); ele guarda os
+arquivos no cache `tcg-scan-v1` do aparelho e pede trechos do `.bin` com `Range`.
 
 - **Job:** `scripts/scan-indice.mjs` (`.github/workflows/scan-indice.yml`), que
   dispara sozinho quando o do espelho termina. Lê o mesmo pacote do catálogo,
@@ -340,7 +345,7 @@ coorte não volta pra ser medida depois. Daí mais cinco:
 | Evento | `props` | Responde |
 |---|---|---|
 | `scan_open` | — | denominador: quantos abriram o scanner |
-| `scan_done` | `n`, `lido`, `achou`, `add`, `ms`, `t1`, `amb`, `vis`, `troca`, `dig`, `auto` | o funil inteiro da sessão: tentou → leu o código → achou no catálogo → virou carta; e a precisão (2026-09-28, somada pela `20260928b`): leituras com mais de uma carta pro código (`amb`), as que a foto reordenou (`vis`), as em que a pessoa trocou o 1º resultado (`troca`) e as buscas digitadas (`dig`); e as leituras disparadas sozinhas, sem o toque (`auto`, ainda fora do painel) |
+| `scan_done` | `n`, `lido`, `achou`, `add`, `ms`, `t1`, `amb`, `vis`, `troca`, `dig`, `auto`, `img`, `imgMs` | o funil inteiro da sessão: tentou → leu o código → achou no catálogo → virou carta; e a precisão (2026-09-28, somada pela `20260928b`): leituras com mais de uma carta pro código (`amb`), as que a foto reordenou (`vis`), as em que a pessoa trocou o 1º resultado (`troca`) e as buscas digitadas (`dig`); as leituras disparadas sozinhas, sem o toque (`auto`, ainda fora do painel); e as do motor da imagem (`img`) com a soma do tempo delas em ms (`imgMs`), 2026-12-23, também fora do painel |
 | `card_added` | `via`, `n`, `ms` | ritmo de cadastro por caminho (`n/ms` = cartas por minuto) |
 | `collection_first` | — | ativação: a primeira carta da vida daquele navegador |
 | `login_gate` | `p` | atrito: quem bateu no portão de login, e em qual página |

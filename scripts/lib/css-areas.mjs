@@ -63,6 +63,8 @@ export const AREAS = [
   // apg- (2026-12-23) é a caixa de /delete-account. Área própria porque a "conta",
   // aqui embaixo, traz o CSS do /admin inteiro por causa de um botão.
   { nome: "apagar",    prefixos: ["apg-"],                         paginas: ["delete-account.html"] },
+  // cia- (2026-12-23) é a tela do conector de IA; só ela desenha.
+  { nome: "conecta",   prefixos: ["cia-"],                         paginas: ["connect-ai.html"] },
   // rel- (área própria desde 2026-12-23): o calendário de lançamentos. Só o
   // src/lancamentos.js e o lancamentos.html desenham.
   { nome: "lancamentos", prefixos: ["rel-"],                       paginas: ["lancamentos.html"] },

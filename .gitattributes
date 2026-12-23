@@ -23,3 +23,7 @@ scripts/hooks/* text eol=lf
 # Redes do scanner (scripts/scan-rede/): pesos em binário. O nome publicado leva o
 # hash do conteúdo, então um byte trocado pelo autocrlf viraria "rede nova".
 scripts/scan-rede/*.onnx binary
+
+# Motor do scanner: o worker confere o tamanho do WASM comprimido byte a byte
+# (VENDOR_BYTES em src/scan-motor.js).
+assets/vendor/onnxruntime-web-*/*.gz binary

@@ -1630,6 +1630,12 @@
       const pts = Object.keys(j.pontos || {}).sort((a, b) => j.pontos[b] - j.pontos[a]).map((g) => `${g}:${j.pontos[g]}`).join(" ");
       L.push(`jogo ${pts || "-"}${j.confiante ? " !" : ""} · busca ${(j.busca || []).join(",") || "*"}${j.trava ? ` · trava ${j.trava}` : ""}`);
     }
+    const im = dg.imagem;
+    if (im) {
+      L.push(`imagem ${im.jogo || "todos"} · ${im.estado} · nota ${n(im.nota, 2)} · folga ${n(im.folga, 3)} · ${n(im.passadas)} passadas${im.soCompacto ? " · so compacto" : ""}`);
+      L.push(`tempos quadro ${n(im.quadro)} · cantos ${n(im.ms.cantos)} · recorte ${n(im.ms.recorte)} · rede ${n(im.ms.rede)} · busca ${n(im.ms.busca)} · motor ${n(im.ms.total)} · cartas ${n(im.cartas)}`);
+      (im.achados || []).forEach((a) => L.push(`   ${n(a.nota, 2)}${a.mesma ? " =" : "  "} ${a.jogo}/${a.id}`));
+    }
     const b = dg.busca;
     if (b) L.push(`achou ${b.codigo || "-"} -> ${b.n}${b.cartas && b.cartas.length ? ` · ${b.cartas.join(" | ")}` : ""}`);
     const f = dg.foto;
@@ -1723,6 +1729,128 @@
     if (!linhas.length) return { texto: d.text || "", palavras: [] };
     return { texto: linhas.join("\n"), palavras };
   }
+
+  // ── Motor da IMAGEM (src/scan-motor.js, num worker) ─────────────────────────
+  // Fase 3 do docs/PLANO-SCANNER-2.md (2026-12-23): em vez de ler o código impresso,
+  // compara a foto com a arte de todas as cartas do jogo. Nas 273 fotos reais acerta
+  // 96 % onde o leitor de código acerta 25 %. Por enquanto só com ?scanimg=1 no
+  // endereço (=0 desliga; a escolha fica no aparelho): o leitor de código continua
+  // sendo o de todo mundo, e a reserva de quem não consegue rodar este.
+  const CHAVE_IMG = "tcg-scan-img-v1";
+  function imagemLigada() {
+    let on = false;
+    try {
+      const q = /[?&]scanimg=([01])\b/.exec(location.search);
+      if (q) localStorage.setItem(CHAVE_IMG, q[1]);
+      on = q ? q[1] === "1" : localStorage.getItem(CHAVE_IMG) === "1";
+    } catch (e) { /* sem storage: vale o que o endereço disse */ }
+    // O WASM vem comprimido e quem abre é o navegador; quem não sabe abrir também não
+    // tem o SIMD que ele exige.
+    return on && typeof Worker === "function" && typeof WebAssembly === "object" && typeof DecompressionStream === "function";
+  }
+  // Silêncio máximo do worker: baixando (cada pedaço que chega zera o relógio) e lendo.
+  const PRAZO_IMG = { prepara: 60000, le: 20000 };
+  let motorImg = null;
+  function motorDaImagem() {
+    if (motorImg) return motorImg;
+    const w = new Worker("/src/scan-motor.js");
+    const espera = new Map();
+    let n = 0;
+    const cai = (msg) => {
+      motorImg = null; // a próxima abertura tenta de novo, com um worker limpo
+      try { w.terminate(); } catch (e) { /* já caiu */ }
+      espera.forEach((p) => { clearTimeout(p.relogio); p.falha(new Error(msg)); });
+      espera.clear();
+    };
+    const armar = (p) => { clearTimeout(p.relogio); p.relogio = setTimeout(() => cai(`motor da imagem sem resposta (${p.op})`), PRAZO_IMG[p.op]); };
+    w.onmessage = (ev) => {
+      const m = ev.data || {}, p = espera.get(m.id);
+      if (!p) return;
+      if (m.prog) { armar(p); if (p.avisa) p.avisa(m.prog); return; }
+      clearTimeout(p.relogio);
+      espera.delete(m.id);
+      if (m.erro) p.falha(new Error(m.erro)); else p.certo(m.ok);
+    };
+    w.onerror = (ev) => cai((ev && ev.message) || "worker do motor da imagem");
+    motorImg = {
+      pede: (m, avisa, transfere) => new Promise((certo, falha) => {
+        m.id = ++n;
+        const p = { op: m.op, certo, falha, avisa, relogio: 0 };
+        espera.set(m.id, p);
+        armar(p);
+        w.postMessage(m, transfere || []);
+      })
+    };
+    return motorImg;
+  }
+  // Diferença de nota entre duas VERSÕES da mesma arte (reimpressão, outro idioma) que
+  // já decide a versão. Abaixo dela a 1ª só era a exata em 1 de cada 4 fotos: a carta
+  // entra na lista marcada pra conferir, com as versões à mão.
+  const FOLGA_VERSAO = 0.05;
+  // Largura da moldura no quadro que vai pro motor. A rede olha a carta em 160 px, e
+  // com 4 vezes isso o endireitar ainda tem de onde tirar média; mais que isso só
+  // custa memória.
+  const LARGURA_IMG = 640;
+  // A moldura de verdade (o `rec` do OCR tem a folga da MARGEM_GUIA em volta). Na foto
+  // da galeria não há moldura: supõe a carta ocupando uns 3/4 dela, e a rede dos
+  // cantos corrige.
+  function molduraDaImagem(rec) {
+    const cx = rec.sx + rec.sw / 2, cy = rec.sy + rec.sh / 2;
+    let w = rec.sw / (1 + 2 * MARGEM_GUIA), h = rec.sh / (1 + 2 * MARGEM_GUIA);
+    if (rec.galeria) { w = Math.max(rec.sw, rec.sh / 1.4) / 1.35; h = w * 1.4; }
+    return [cx - w / 2, cy - h / 2, w, h];
+  }
+  // O pedaço do quadro em volta da moldura, em RGBA, com a moldura nas coordenadas dele.
+  function quadroDaImagem(fonte, rec) {
+    const g = molduraDaImagem(rec), fw = fonte.videoWidth || fonte.width, fh = fonte.videoHeight || fonte.height;
+    const x0 = Math.max(0, Math.floor(g[0] - g[2] * 0.4)), y0 = Math.max(0, Math.floor(g[1] - g[3] * 0.4));
+    const x1 = Math.min(fw, Math.ceil(g[0] + g[2] * 1.4)), y1 = Math.min(fh, Math.ceil(g[1] + g[3] * 1.4));
+    const e = Math.min(1, LARGURA_IMG / g[2]);
+    const c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round((x1 - x0) * e));
+    c.height = Math.max(1, Math.round((y1 - y0) * e));
+    const ctx = c.getContext("2d", { willReadFrequently: true });
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(fonte, x0, y0, x1 - x0, y1 - y0, 0, 0, c.width, c.height);
+    const rgba = ctx.getImageData(0, 0, c.width, c.height).data.buffer;
+    const r = { rgba, w: c.width, h: c.height, guia: [(g[0] - x0) * e, (g[1] - y0) * e, g[2] * e, g[3] * e] };
+    c.width = c.height = 0;
+    return r;
+  }
+  // As cartas que o motor apontou ([{ jogo, id }]) com nome, set e preço, na ordem
+  // dele. A que o catálogo não tem (saiu depois do último índice) fica de fora.
+  async function cartasDoMotor(quais) {
+    const ids = {};
+    quais.forEach((q) => { (ids[q.jogo] = ids[q.jogo] || []).push(q.id); });
+    const cat = await shared.loadOwnedFast(ids);
+    const por = new Map((cat.cards || []).map((c) => [`${c.game}:${c.id}`, c]));
+    return quais.map((q) => ({ card: por.get(`${q.jogo}:${q.id}`), game: q.jogo, nota: q.nota, mesma: q.mesma })).filter((h) => h.card);
+  }
+  // EMPATE entre versões da mesma arte: a rede vê a carta em 160 px, não lê texto, e
+  // entre a inglesa, a brasileira e a japonesa a nota mais alta é acaso. Dentro da
+  // FOLGA_VERSAO passa na frente a do idioma `lang` (o do site, ou o da última que a
+  // pessoa corrigiu: quem abre um booster em português corrige uma vez só).
+  function idiomaNaFrente(achados, lang) {
+    if (!achados.length || !lang) return achados;
+    const de = (h) => (h.card.language || "en");
+    const i = achados.findIndex((h) => h.mesma && achados[0].nota - h.nota < FOLGA_VERSAO && de(h) === lang);
+    return i > 0 ? [achados[i]].concat(achados.filter((h, k) => k !== i)) : achados;
+  }
+  // Leitura do motor -> o que o entregar() espera. Certa: ela e as outras versões da
+  // mesma arte. Em dúvida: as mais parecidas, seja qual for a arte.
+  function resultadoDaImagem(r, cartas, lang) {
+    if (!cartas.length) return { codigo: "", achados: [], estado: "nada", imagem: true };
+    // A 1ª do motor pode ter ficado de fora (não está no catálogo, é de outro set que
+    // não o travado): a que sobrou só vale como certa se for a mesma arte.
+    const certo = r.estado === "certo" && !!cartas[0].mesma;
+    const claro = certo && (cartas.length < 2 || cartas[0].nota - cartas[1].nota >= FOLGA_VERSAO);
+    const achados = certo ? idiomaNaFrente(cartas, lang) : cartas;
+    return {
+      codigo: certo ? achados[0].card.number || "" : "", achados, sim: r.nota, forte: certo, negou: false, imagem: true,
+      estado: certo ? "certo" : "duvida", foto: { mudou: false, claro, melhor: r.nota, notas: achados.map((h) => h.nota) }
+    };
+  }
+  const quaisDaImagem = (r) => (r.estado === "certo" ? r.achados.filter((a) => a.mesma).slice(0, 8) : r.achados.slice(0, 6));
 
   // ── Recorte e preparo da imagem ─────────────────────────────────────────────
   // Reamostra pra largura fixa e sobe o contraste (faixa dinâmica esticada):
@@ -2025,6 +2153,7 @@
 .scan-set-op { min-height: 48px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; padding: 6px 12px; border: 1px solid #2d333f; border-radius: 10px; background: #1d212b; color: #f3f5f7; font: inherit; text-align: left; cursor: pointer; }
 .scan-set-op strong { max-width: 100%; font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .scan-set-op span { font-size: 12px; color: #9ba4b3; }
+.scan-jogos-dica { flex: none; margin: 0; padding: 0 4px; font-size: 13px; line-height: 1.45; color: #9ba4b3; }
 .scan-vazio { margin: 0; padding: 0 4px; font-size: 13px; color: #9ba4b3; line-height: 1.5; }
 .scan-vazio[hidden] { display: none; }
 .scan-vazio a { color: var(--accent-ink, #ef4444); font-weight: 700; }
@@ -2206,8 +2335,9 @@
     // `cam` (2026-12-21): "ok" ou por que a câmera não abriu (ver motivoSemCamera),
     // com o app quando é navegador embutido ("negada:instagram"). Em 30 dias, 44
     // pessoas abriram o scanner e saíram 7 leituras, sem como saber onde parou.
+    // `img`, `imgMs` (2026-12-23): leituras do motor da imagem e a soma do tempo delas.
     // `foto`: fotos escolhidas na galeria; `nome`: saiu pela busca por nome.
-    const funil = { cam: "", foto: 0, nome: 0, n: 0, lido: 0, achou: 0, t0: Date.now(), t1: 0, amb: 0, vis: 0, troca: 0, dig: 0, auto: 0, luz: 0, luzOk: 0, duv: 0, corr: 0, neg: 0, arte: 0 };
+    const funil = { cam: "", foto: 0, nome: 0, n: 0, lido: 0, achou: 0, t0: Date.now(), t1: 0, amb: 0, vis: 0, troca: 0, dig: 0, auto: 0, luz: 0, luzOk: 0, duv: 0, corr: 0, neg: 0, arte: 0, img: 0, imgMs: 0 };
     let emDuvida = false; // o resultado na tela não foi confirmado pela foto
     let trocaConta = false; // a próxima troca de candidato ainda conta como erro desta leitura
     shared.logEvento("scan_open");
@@ -2267,7 +2397,7 @@
         <div class="scan-cands" data-scan-cands></div>
         <p class="scan-vazio" data-scan-vazio hidden></p>
         <form class="scan-form" data-scan-form>
-          <label class="scan-field"><span>${escapeHtml(t("scan.codeLabel"))}</span><input type="text" data-scan-input autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="OP05-119 · 4/102"></label>
+          <label class="scan-field"><span data-scan-codigo-rotulo>${escapeHtml(t("scan.codeLabel"))}</span><input type="text" data-scan-input autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="OP05-119 · 4/102"></label>
           <button type="submit" class="lst-mini">${escapeHtml(t("scan.search"))}</button>
         </form>
         <div class="scan-sheet-acoes" data-scan-sheet-acoes hidden>
@@ -2282,7 +2412,7 @@
           <button type="button" class="lst-mini" data-scan-diag-copiar>${escapeHtml(t("scan.diag.copy"))}</button>
           <p class="scan-priv">${escapeHtml(t("scan.diag.private"))}</p>
         </details>
-        <p class="scan-priv">${escapeHtml(t("scan.privacy"))}</p>
+        <p class="scan-priv" data-scan-privacidade>${escapeHtml(t("scan.privacy"))}</p>
       </div>
       <div class="scan-sheet" data-scan-sets hidden>
         <div class="scan-sheet-handle"></div>
@@ -2291,6 +2421,12 @@
         <div class="scan-sets" data-scan-sets-lista></div>
         <p class="scan-vazio" data-scan-sets-vazio hidden>${escapeHtml(t("scan.sets.empty"))}</p>
         <p class="scan-priv">${escapeHtml(t("scan.sets.hint"))}</p>
+      </div>
+      <div class="scan-sheet" data-scan-jogos hidden>
+        <div class="scan-sheet-handle"></div>
+        <div class="scan-sheet-head"><strong>${escapeHtml(t("scan.img.pick"))}</strong></div>
+        <p class="scan-jogos-dica">${escapeHtml(t("scan.img.pickHint"))}</p>
+        <div class="scan-sets" data-scan-jogos-lista></div>
       </div>
       <div class="scan-sheet" data-scan-som-folha hidden>
         <div class="scan-sheet-handle"></div>
@@ -2347,6 +2483,7 @@
     const btnTorch = $("[data-scan-torch]");
     const btnLote = $("[data-scan-lote]");
     const selJogo = $("[data-scan-jogo]");
+    const jogoFixo = () => (selJogo.value === "*" ? "" : selJogo.value);
     const resCard = $("[data-scan-res]");
     const folha = $("[data-scan-sheet]");
     const fundo = $("[data-scan-backdrop]");
@@ -2369,7 +2506,7 @@
     let dicaQuadro = "", dicaFalha = "";
     const dizer = (msg) => { status.textContent = msg; dica.hidden = !msg; };
     let dicaArte = ""; // o set travado aprendendo as artes (progresso) ou pronto
-    const pronto = () => dizer(dicaQuadro || dicaArte || (jaLeu ? (dicaFalha || sugestao) : t(autoLigado ? "scan.status.readyAuto" : "scan.status.ready")));
+    const pronto = () => dizer(dicaDaImagem() || dicaQuadro || dicaArte || (jaLeu ? (dicaFalha || sugestao) : t(autoLigado ? "scan.status.readyAuto" : "scan.status.ready")));
     // Status de uma leitura em curso vai pro cartão "lendo" (miniatura da foto
     // + texto), que ocupa o lugar do resultado; o toast fica pra busca manual.
     let lendoTexto = null;
@@ -2436,6 +2573,8 @@
       trava = tr;
       sugestao = "";
       pintarTrava();
+      // Pela imagem o set já vem pronto do índice; só o leitor de código aprende as artes.
+      if (porImagem) { prepararImagem(); if (motorPronto && !ocupado) pronto(); return; }
       aprenderSet(tr);
       if (!ocupado) pronto();
     }
@@ -2449,6 +2588,7 @@
       dicaArte = "";
       clearTimeout(tmArte);
       pintarTrava();
+      if (porImagem) { prepararImagem(); if (!motorPronto) return; }
       if (!ocupado) pronto();
     }
     // APRENDER AS ARTES do set travado: a assinatura da miniatura de cada
@@ -2496,7 +2636,7 @@
     // "mais parecida" seria outra. Devolve o que o `entregar` espera, ou null.
     function pelaArteDoSet(tr, fotos) {
       const a = tr && tr.arte;
-      if (!a || !fotos.length || a.sigs.length < 2 || a.prontas < a.total * 0.9) return null;
+      if (!a || !a.sigs || !fotos.length || a.sigs.length < 2 || a.prontas < a.total * 0.9) return null;
       const sims = a.sigs.map((x) => {
         let m = -1;
         for (const f of fotos) { const v = semelhanca(f, x.sig); if (v > m) m = v; }
@@ -2519,7 +2659,7 @@
     const inSets = $("[data-scan-sets-input]");
     let setsNaTela = [];
     function pintarSets() {
-      setsNaTela = filtrarSets(indice ? indice.sets : [], inSets.value, selJogo.value, sessao);
+      setsNaTela = filtrarSets(indice ? indice.sets : [], inSets.value, jogoFixo(), sessao);
       $("[data-scan-sets-lista]").innerHTML = setsNaTela.map((st, i) => `<button type="button" class="scan-set-op" data-scan-set-op="${i}">
           <strong>${escapeHtml(st.name)}</strong>
           <span>${escapeHtml(shared.dotJoin(shared.gameLabel(st.game), st.lang && st.lang !== "en" ? st.lang.toUpperCase() : "", st.n ? String(st.n) : ""))}</span>
@@ -2527,9 +2667,7 @@
       $("[data-scan-sets-vazio]").hidden = setsNaTela.length > 0;
     }
     function abrirSets() {
-      folha.hidden = true;
-      folhaSom.hidden = true;
-      folhaLista.hidden = true;
+      fecharOutras(folhaSets);
       inSets.value = "";
       pintarSets();
       folhaSets.hidden = false;
@@ -2571,9 +2709,7 @@
       inAlto.setAttribute("aria-label", `${t("scan.soundHigh")} (${simbolo})`);
       $("[data-scan-som-nota]").textContent = t("scan.soundNote", { moeda: simbolo });
       $("[data-scan-som-titulo]").textContent = simbolo ? `${t("scan.sound")} · ${simbolo}` : t("scan.sound");
-      folha.hidden = true;
-      folhaLista.hidden = true;
-      folhaSets.hidden = true;
+      fecharOutras(folhaSom);
       folhaSom.hidden = false;
       atualizarFundo();
       contextoAudio(); // o toque que abriu o painel libera o áudio no Safari
@@ -2747,11 +2883,11 @@
       btnListaAdd.textContent = falta || !n ? t("scan.listAdd", { n: falta }) : t("scan.listAllAdded");
       desarmarLimpar();
     }
-    const atualizarFundo = () => { fundo.hidden = folha.hidden && folhaSom.hidden && folhaLista.hidden && folhaSets.hidden; };
+    const folhas = () => [folha, folhaSom, folhaLista, folhaSets, folhaJogos];
+    const atualizarFundo = () => { fundo.hidden = folhas().every((f) => f.hidden); };
+    const fecharOutras = (esta) => folhas().forEach((f) => { if (f !== esta) f.hidden = true; });
     function abrirLista() {
-      folha.hidden = true;
-      folhaSom.hidden = true;
-      folhaSets.hidden = true;
+      fecharOutras(folhaLista);
       pintarLista();
       $("[data-scan-lista-col]").hidden = !(lote > 0);
       folhaLista.hidden = false;
@@ -2869,8 +3005,7 @@
       tmAuto = 0;
       if (!wrap.isConnected) return;
       const pausado = !motorPronto || !stream || !video.videoWidth || ocupado || disparando
-        || !folha.hidden || !folhaSom.hidden || !folhaLista.hidden || !folhaSets.hidden || document.hidden
-        || Date.now() < calmaAte;
+        || !fundo.hidden || document.hidden || Date.now() < calmaAte;
       if (!pausado) {
         try {
           const rec = recorteDaGuia(video, wrap, guia);
@@ -2905,7 +3040,7 @@
     // Jogos permitidos na busca: o escolhido no seletor, ou o que a carta diz.
     function jogosDaBusca(codigos) {
       if (trava) return [trava.game];
-      if (selJogo.value) return [selJogo.value];
+      if (jogoFixo()) return [jogoFixo()];
       const d = detectarJogo(ultimoTexto, codigos, sessao, ultimasOrigens, indice);
       return d.restritos.length ? d.jogos.filter((g) => d.pontos[g] >= 2) : [];
     }
@@ -2915,13 +3050,173 @@
     indiceDeSets().then((m) => { indice = m; });
     selJogo.addEventListener("change", () => {
       selJogo.classList.toggle("is-auto", !selJogo.value);
+      if (porImagem) { guardarJogo(); prepararImagem(); return; }
       if (codigoAtual && !ocupado) buscarManual(codigoAtual);
     });
+
+    // ── Motor da imagem nesta sessão ─────────────────────────────────────────
+    // Ele procura dentro de UM jogo: acerta mais e baixa menos (o índice de todos são
+    // 15 MB a mais). Então aqui o jogo se escolhe antes, e o "Automático" sai da lista.
+    // Vale, nesta ordem: o set travado, o jogo da página, o último escaneado; sem
+    // nenhum, a folha de jogos abre sozinha.
+    const CHAVE_IMG_JOGO = "tcg-scan-jogo-v1";
+    let porImagem = imagemLigada();
+    let semIndice = "";      // jogo que ainda não tem carta no índice: lê pelo código
+    let imgJogo = null;      // o jogo pronto ou baixando ("" = todos)
+    let imgPronto = null;    // Promise: true quando dá pra ler por imagem
+    let porqueImagem = false; // o resultado na tela veio do motor da imagem
+    const folhaJogos = $("[data-scan-jogos]");
+    const jogoDaImagem = () => (trava ? trava.game : selJogo.value === "*" ? "" : selJogo.value || null);
+    function pintarOpcoesJogo() {
+      const vazia = selJogo.querySelector('option[value=""]'), todos = selJogo.querySelector('option[value="*"]');
+      vazia.textContent = t(porImagem ? "scan.img.choose" : "scan.gameAuto");
+      vazia.hidden = porImagem;
+      if (porImagem && !todos) selJogo.add(new Option(t("scan.img.all"), "*"));
+      if (!porImagem && todos) { if (selJogo.value === "*") selJogo.value = ""; todos.remove(); }
+      selJogo.classList.toggle("is-auto", !selJogo.value);
+      $("[data-scan-privacidade]").textContent = t(porImagem ? "scan.img.privacy" : "scan.privacy");
+    }
+    function guardarJogo() { try { localStorage.setItem(CHAVE_IMG_JOGO, selJogo.value); } catch (e) { /* vale nesta sessão */ } }
+    function jogoInicial() {
+      let ultimo = "";
+      try { ultimo = localStorage.getItem(CHAVE_IMG_JOGO) || ""; } catch (e) { /* sem storage */ }
+      // Nas páginas de todos os jogos a "sessão" não é um jogo, e aí vale o último.
+      return [sessao, ultimo].find((v) => v === "*" || shared.GAME_SLUGS.includes(v)) || "";
+    }
+    // Os jogos da coleção primeiro, do que tem mais cartas pro que tem menos.
+    function abrirJogos() {
+      const qtd = (g) => { try { return shared.createCollectionStore(g).totalQuantity(); } catch (e) { return 0; } };
+      const jogos = shared.GAME_SLUGS.map((g, i) => ({ g, i, n: qtd(g) })).sort((a, b) => b.n - a.n || a.i - b.i);
+      $("[data-scan-jogos-lista]").innerHTML = jogos.map((j) => `<button type="button" class="scan-set-op" data-scan-jogo-op="${escapeAttribute(j.g)}"><strong>${escapeHtml(shared.gameLabel(j.g))}</strong></button>`).join("")
+        + `<button type="button" class="scan-set-op" data-scan-jogo-op="*"><strong>${escapeHtml(t("scan.img.all"))}</strong><span>${escapeHtml(t("scan.img.allHint"))}</span></button>`;
+      fecharOutras(folhaJogos);
+      folhaJogos.hidden = false;
+      atualizarFundo();
+    }
+    // Fechar sem escolher larga a foto que esperava pelo jogo: ela não pode aparecer
+    // lida minutos depois, no meio de outra coisa.
+    function fecharJogos() { folhaJogos.hidden = true; fotoEsperando = null; atualizarFundo(); }
+    function escolherJogo(v) {
+      const foto = fotoEsperando;
+      fecharJogos();
+      selJogo.value = v;
+      selJogo.classList.toggle("is-auto", !selJogo.value);
+      guardarJogo();
+      prepararImagem();
+      if (foto) foto();
+    }
+    let fotoEsperando = null; // foto da galeria escolhida antes do jogo
+    // Idioma que ganha o empate entre versões (idiomaNaFrente).
+    const CHAVE_IMG_LANG = "tcg-scan-lang-v1";
+    let idiomaPref = "";
+    try { idiomaPref = localStorage.getItem(CHAVE_IMG_LANG) || ""; } catch (e) { /* sem storage */ }
+    idiomaPref = idiomaPref || (/^pt/i.test(shared.getLocale()) ? "pt" : "en");
+    function lembrarIdioma(card) {
+      idiomaPref = card.language || "en";
+      try { localStorage.setItem(CHAVE_IMG_LANG, idiomaPref); } catch (e) { /* vale nesta sessão */ }
+    }
+    // O leitor de código, que é o de quem não usa o motor da imagem e a reserva dele.
+    function ligarOcr() {
+      return obterWorker(progresso).then(() => { prontoPraLer(); }).catch(() => dizer(t("scan.error")));
+    }
+    function prontoPraLer() {
+      motorPronto = true;
+      // Sem câmera (só a galeria), o "Preparando o leitor…" ficava na tela pra
+      // sempre: quem tira a dica de progresso é o pronto(), que só rodava
+      // com câmera.
+      if (!ocupado) { if (stream) pronto(); else if (funil.cam) dizer(""); }
+      if (!tmAuto) tickAuto();
+    }
+    // Baixa e abre o que o jogo escolhido precisa. Devolve a Promise de "dá pra ler
+    // por imagem": false = jogo sem índice ou motor que não abriu, e a leitura segue
+    // pelo código.
+    function prepararImagem() {
+      const jogo = jogoDaImagem();
+      if (jogo === null) { motorPronto = false; dizer(t("scan.img.pick")); return Promise.resolve(false); }
+      if (imgPronto && imgJogo === jogo) return imgPronto;
+      imgJogo = jogo;
+      semIndice = "";
+      motorPronto = false;
+      if (!ocupado) dizer(t("scan.img.opening"));
+      // Vindo do aparelho termina num instante: o texto de download só aparece depois de
+      // 0,7 s, com o último número que chegou (a rede pode ter empacado antes disso).
+      let ultimo = null, mostrar = false;
+      const progImg = (p) => {
+        ultimo = p;
+        if (!mostrar || !p || imgJogo !== jogo || motorPronto || !comImagem() || !wrap.isConnected) return;
+        const pct = Math.floor((p.feito / p.total) * 100);
+        const msg = pct >= 100 ? t("scan.img.opening") : t("scan.img.loading", { pct, mb: Math.round(p.total / 1e6) });
+        if (ocupado) aviso(msg); else dizer(msg);
+      };
+      setTimeout(() => { mostrar = true; progImg(ultimo); }, 700);
+      let pedido;
+      try { pedido = motorDaImagem().pede({ op: "prepara", jogo }, progImg); } catch (e) { pedido = Promise.reject(e); }
+      const este = imgPronto = pedido.then((r) => {
+        if (imgPronto !== este || !wrap.isConnected) return false;
+        if (r.cartas) { prontoPraLer(); return true; }
+        semIndice = jogo;
+        return ligarOcr().then(() => false);
+      }, (e) => {
+        if (imgPronto !== este || !wrap.isConnected) return false;
+        return desistirDaImagem(e).then(() => false);
+      });
+      return este;
+    }
+    // O motor não abriu (aparelho sem suporte, rede que caiu) ou quebrou no meio: a
+    // sessão segue no leitor de código, e o rastreio de erros fica sabendo por quê.
+    function desistirDaImagem(e) {
+      porImagem = false;
+      imgPronto = null;
+      motorPronto = false;
+      if (window.__sleevuErroPoe) window.__sleevuErroPoe({ k: "promise", m: `scanner por imagem: ${(e && e.message) || e}` });
+      pintarOpcoesJogo();
+      if (!folhaJogos.hidden) fecharJogos();
+      if (trava) aprenderSet(trava); // o leitor de código confere pela arte do set
+      return ligarOcr().then(() => { if (wrap.isConnected && !ocupado && motorPronto) dizer(t("scan.img.fallback")); });
+    }
+    // Enquanto falta o jogo ou o motor não abriu, é isso que a dica diz: a câmera fica
+    // pronta antes, e o "ponha a carta na moldura" dela prometia uma leitura que não vinha.
+    const dicaDaImagem = () => (!porImagem || motorPronto ? "" : t(jogoDaImagem() === null ? "scan.img.pick" : "scan.img.opening"));
+    const comImagem = () => porImagem && !(semIndice && semIndice === jogoDaImagem());
+    // Uma leitura pela imagem. null = não deu (jogo sem índice, motor fora do ar): quem
+    // chamou segue pelo código.
+    async function lerPelaImagem(fonte, rec, auto, dg) {
+      if (!motorPronto) aviso(t("scan.img.opening"));
+      // Trocar de jogo com a leitura esperando o download aposenta aquela espera: vale a
+      // do jogo novo, não o leitor de código.
+      let espera, deu;
+      do { espera = prepararImagem(); deu = await espera; } while (!deu && porImagem && wrap.isConnected && imgPronto && espera !== imgPronto && jogoDaImagem() !== null);
+      if (!deu) return null;
+      aviso(t("scan.status.reading"));
+      const tr = trava, cartas = tr ? await tr.cartas : null;
+      let t1 = performance.now();
+      const q = quadroDaImagem(fonte, rec), quadro = performance.now() - t1;
+      let r;
+      try {
+        r = await motorDaImagem().pede({ op: "le", jogo: imgJogo, rgba: q.rgba, w: q.w, h: q.h, guia: q.guia, so: cartas ? cartas.map((c) => c.id) : null }, null, [q.rgba]);
+      } catch (e) {
+        await desistirDaImagem(e);
+        return null;
+      }
+      funil.img += 1;
+      funil.imgMs += r.ms.total;
+      // Sozinho, o laço não mostra palpite de quadro sem carta. No toque a pessoa pediu
+      // a leitura: vão as mais parecidas, marcadas como dúvida.
+      const nada = r.estado === "nada" && auto;
+      t1 = performance.now();
+      let doMotor = nada ? [] : await cartasDoMotor(quaisDaImagem(r));
+      // Set travado cuja lista não baixou: o motor procurou no jogo inteiro, e aqui sai
+      // o que é de outro set (a mesma arte em outro idioma, a reimpressão).
+      if (tr) doMotor = doMotor.filter((h) => chaveSet(h) === tr.chave);
+      const res = resultadoDaImagem(r, doMotor, idiomaPref);
+      if (dg) dg.imagem = Object.assign({}, r, { jogo: imgJogo, quadro, cartas: performance.now() - t1, achados: r.achados.slice(0, 6) });
+      return res;
+    }
 
     // ── Captura e diagnóstico ────────────────────────────────────────────────
     // O jogo que já se sabe antes de ler (trava, seletor, página): decide a
     // faixa onde o código mora — o topo no Gundam, o rodapé nos outros.
-    const jogoSabido = () => (trava ? trava.game : (selJogo.value || sessao));
+    const jogoSabido = () => (trava ? trava.game : (jogoFixo() || sessao));
     let poi = "";            // ponto de foco/luz pedido à câmera ("x,y" do quadro), pro relatório
     let disparando = false;  // a rajada do disparo está colhendo quadros
     let captura = null;      // a rajada da leitura em curso: { quadros, escolhido, ruim }
@@ -2982,7 +3277,8 @@
       // luz e o reflexo, na carta inteira a 48×66, como na dica ao vivo.
       const fw = Math.max(8, Math.min(480, Math.round(rec.sw)));
       const fh = Math.max(8, Math.round((rec.sh * RODAPE * fw) / rec.sw));
-      const fy = rec.sy + (jogoSabido() === "gundam" ? 0 : rec.sh * (1 - RODAPE));
+      // Pro motor da imagem o que importa é a arte: a faixa medida é a do meio.
+      const fy = rec.sy + (comImagem() ? rec.sh * 0.35 : jogoSabido() === "gundam" ? 0 : rec.sh * (1 - RODAPE));
       const faixa = document.createElement("canvas");
       faixa.width = fw;
       faixa.height = fh;
@@ -3109,7 +3405,7 @@
         amb: funil.amb, vis: funil.vis, troca: funil.troca, dig: funil.dig, auto: funil.auto,
         luz: funil.luz, luzOk: funil.luzOk,
         duv: funil.duv, corr: funil.corr, neg: funil.neg, arte: funil.arte,
-        cam: funil.cam, foto: funil.foto, nome: funil.nome
+        cam: funil.cam, foto: funil.foto, nome: funil.nome, img: funil.img, imgMs: funil.imgMs
       });
       clearTimeout(tmAuto);
       clearTimeout(tmLimpar);
@@ -3125,7 +3421,7 @@
     }
     const tecla = (ev) => {
       if (ev.key !== "Escape") return;
-      if (!folhaSets.hidden) fecharSets(); else if (!folhaLista.hidden) fecharLista(); else if (!folhaSom.hidden) fecharSom(); else if (!folha.hidden) fecharFolha(); else fechar();
+      if (!folhaJogos.hidden) fecharJogos(); else if (!folhaSets.hidden) fecharSets(); else if (!folhaLista.hidden) fecharLista(); else if (!folhaSom.hidden) fecharSom(); else if (!folha.hidden) fecharFolha(); else fechar();
     };
     document.addEventListener("keydown", tecla);
 
@@ -3295,7 +3591,11 @@
     }
     function pintarFolha() {
       const n = resultados.length;
-      $("[data-scan-sheet-title]").textContent = n > 1 ? t("scan.sheetMany", { n, q: codigoAtual }) : t("scan.sheetFix");
+      $("[data-scan-sheet-title]").textContent = n < 2 ? t("scan.sheetFix")
+        : !porqueImagem ? t("scan.sheetMany", { n, q: codigoAtual })
+          : t(resultados.every((h) => h.mesma) ? "scan.img.versions" : "scan.img.many", { n });
+      // Pela imagem ninguém leu código nenhum: o número é o da carta reconhecida.
+      $("[data-scan-codigo-rotulo]").textContent = t(porqueImagem ? "scan.img.code" : "scan.codeLabel");
       $("[data-scan-sheet-sub]").textContent = n > 1 ? t("scan.tapRight") : "";
       cands.innerHTML = resultados.map((h, i) => {
         const preco = valorDe(h.card);
@@ -3310,7 +3610,7 @@
       if (!n) {
         // Com o set travado, "não achei" é "não achei NESTE set" — e o
         // número sozinho basta pra buscar de novo.
-        const msg = !q ? t("scan.noCode") : trava ? t("scan.emptyLocked", { set: trava.nome }) : t("scan.empty");
+        const msg = !q ? t(porImagem ? "scan.img.none" : "scan.noCode") : trava ? t("scan.emptyLocked", { set: trava.nome }) : t("scan.empty");
         vazio.innerHTML = `${escapeHtml(msg)}${q
           ? ` <a href="explore?q=${encodeURIComponent(q)}">${escapeHtml(t("cmdk.explore", { q }))}</a>` : ""}`;
         vazio.hidden = false;
@@ -3343,9 +3643,7 @@
     // `semFoco`: aberta pelo botão do diagnóstico — é pra ler, não pra digitar.
     function abrirFolha(semFoco) {
       pintarFolha();
-      folhaSom.hidden = true;
-      folhaLista.hidden = true;
-      folhaSets.hidden = true;
+      fecharOutras(folha);
       folha.hidden = false;
       atualizarFundo();
       if (!resultados.length && !semFoco) { try { input.focus(); } catch (e) { /* teclado não abriu */ } }
@@ -3362,7 +3660,8 @@
       const codigo = r.codigo, achados = r.achados || [], foto = r.foto || null;
       const duvida = r.estado === "duvida";
       funil.n += 1;
-      if (codigo) funil.lido += 1;              // o OCR extraiu um código
+      porqueImagem = !!r.imagem;
+      if (codigo || (r.imagem && achados.length)) funil.lido += 1; // o OCR extraiu um código (ou a imagem apontou carta)
       if (achados.length) funil.achou += 1;     // e ele casou com o catálogo
       if (achados.length > 1) funil.amb += 1;   // com mais de uma carta
       if (foto && foto.mudou) funil.vis += 1;   // e a foto mudou qual vem primeiro
@@ -3399,7 +3698,7 @@
       // o laço pode ter pego a carta ainda chegando, e a folha no meio de um
       // booster interrompe por causa de um "4/3" lido do texto da carta. Vira
       // dica até a cena mudar.
-      if (auto && !(codigo && r.forte)) { dicaFalha = t("scan.hint.retry"); return; }
+      if (auto && !(codigo && r.forte)) { dicaFalha = t(r.imagem ? "scan.img.retry" : "scan.hint.retry"); return; }
       abrirFolha();
     }
     function adicionar(tipo, i, btn) {
@@ -3458,7 +3757,7 @@
       }
       // Restrito a um jogo detectado e nada achado: uma segunda chance sem o
       // filtro (a pista pode ter vindo de um reflexo ou de um texto errado).
-      if (jogos.length && !selJogo.value) {
+      if (jogos.length && !jogoFixo()) {
         for (const c of codigos) {
           const achados = await buscar(c, []);
           if (achados.length) return { codigo: c, achados };
@@ -3614,7 +3913,7 @@
       // carta com "© Disney" achava um Pokémon chinês de set com 204 cartas),
       // os jogos que o formato admite e, por fim, todos.
       const camadas = [];
-      if (selJogo.value) camadas.push([selJogo.value]);
+      if (jogoFixo()) camadas.push([jogoFixo()]);
       else {
         if (deteccao.confiante) camadas.push([deteccao.jogos[0]]);
         const restritos = deteccao.restritos.length ? deteccao.jogos.filter((g) => deteccao.pontos[g] >= 2) : [];
@@ -3630,7 +3929,7 @@
       // que ela diz de si: só entra se a foto confirmar — nem "sem foto pra
       // conferir" vale (era um Pokémon chinês sem miniatura entrando calado
       // no lugar de uma carta com "© Disney").
-      const exigeFoto = (k) => k > 0 && deteccao.confiante && !selJogo.value;
+      const exigeFoto = (k) => k > 0 && deteccao.confiante && !jogoFixo();
       for (let k = 0; k < camadas.length; k++) {
         const jogos = camadas[k];
         for (const c of lista) {
@@ -3648,7 +3947,7 @@
         if (k === 0 && jogos.length && !reserva) {
           aviso(t("scan.status.comparing"));
           let v = await repararPelaFoto(lista.slice(0, 1).concat(orfaos.slice(0, 2)).map((c) => c.codigo), jogos, false, fotos, ate, negou);
-          if (!v && deteccao.confiante && !selJogo.value) v = await pelaFotoDoNumero(lista, jogos[0], fotos, ate, negou);
+          if (!v && deteccao.confiante && !jogoFixo()) v = await pelaFotoDoNumero(lista, jogos[0], fotos, ate, negou);
           if (v) return v;
         }
         // Sem imagem pra conferir, vale a busca, como sempre valeu. E uma
@@ -3753,6 +4052,12 @@
         diagAtual = dg;
       }
       try {
+        if (comImagem()) {
+          const r = await lerPelaImagem(fonte, rec, auto, dg);
+          if (dg) dg.ms = performance.now() - t0;
+          if (!wrap.isConnected) return; // fechou no meio: não há a quem entregar, nem OCR a baixar
+          if (r) { entregar(r, auto); return; }
+        }
         aviso(t("scan.status.loading"));
         const worker = await obterWorker(progresso);
         // O índice de sets já vem descendo desde que o scanner abriu; aqui só
@@ -3876,6 +4181,7 @@
       try {
         const { achados } = await procurar([q]);
         codigoAtual = q;
+        porqueImagem = false; // daqui pra frente é a busca pelo código digitado
         resultados = achados;
         primario = 0;
         emDuvida = false;   // a pessoa digitou o código: não é mais leitura em dúvida
@@ -3916,6 +4222,7 @@
     // congelar() de um quadro só fica de reserva, se a rajada falhar.
     async function lerAgora(auto) {
       if (!stream || !video.videoWidth || ocupado || disparando) return;
+      if (porImagem && jogoDaImagem() === null) { abrirJogos(); return; }
       const rec = recorteDaGuia(video, wrap, guia);
       disparando = true;
       btnLer.disabled = true;
@@ -3973,8 +4280,12 @@
       const w = img.width || img.naturalWidth, h = img.height || img.naturalHeight;
       // `galeria`: a foto é livre (sem moldura), a conferência pela imagem
       // procura a carta num leque maior de tamanhos e posições.
-      await ler(img, { sx: 0, sy: 0, sw: w, sh: h, galeria: true });
-      if (img.close) img.close();
+      const le = async () => {
+        await ler(img, { sx: 0, sy: 0, sw: w, sh: h, galeria: true });
+        if (img.close) img.close();
+      };
+      if (porImagem && jogoDaImagem() === null) { fotoEsperando = le; abrirJogos(); return; }
+      await le();
     }));
     // Pelo nome quem responde é o Explorar: todos os jogos, com foto e preço.
     $("[data-scan-nome]").addEventListener("submit", (ev) => {
@@ -4000,7 +4311,7 @@
       const copiar = ev.target.closest("[data-scan-diag-copiar]");
       if (copiar) { copiarDiag(copiar); return; }
       if (ev.target.closest("[data-scan-backdrop]") || ev.target.closest(".scan-sheet-handle")) {
-        if (!folhaSets.hidden) fecharSets(); else if (!folhaLista.hidden) fecharLista(); else if (!folhaSom.hidden) fecharSom(); else fecharFolha();
+        if (!folhaJogos.hidden) fecharJogos(); else if (!folhaSets.hidden) fecharSets(); else if (!folhaLista.hidden) fecharLista(); else if (!folhaSom.hidden) fecharSom(); else fecharFolha();
         return;
       }
       const qtd = ev.target.closest("[data-scan-mais], [data-scan-menos]");
@@ -4026,6 +4337,7 @@
         emDuvida = false;
         primario = Math.max(0, resultados.findIndex((h) => h.card.id === it.card.id && h.game === it.game));
         codigoAtual = it.card.number || "";
+        porqueImagem = porImagem;
         trocaConta = false;
         folhaLista.hidden = true;
         abrirFolha();
@@ -4046,6 +4358,8 @@
         else indiceDeSets().then((m) => { indice = m; if (m.sets && m.sets.length) abrirSets(); else dizer(t("scan.lockHint")); });
         return;
       }
+      const opJogo = ev.target.closest("[data-scan-jogo-op]");
+      if (opJogo) { escolherJogo(opJogo.dataset.scanJogoOp); return; }
       const op = ev.target.closest("[data-scan-set-op]");
       if (op) {
         const st = setsNaTela[Number(op.dataset.scanSetOp)];
@@ -4069,6 +4383,7 @@
       if (cand) {
         const i = Number(cand.dataset.scanCand);
         if (i !== primario && trocaConta) { funil.troca += 1; trocaConta = false; }
+        if (i !== primario && porqueImagem && resultados[i] && resultados[i].mesma) lembrarIdioma(resultados[i].card);
         primario = i;
         emDuvida = false; // a pessoa escolheu a carta: a dúvida acabou
         // Escolher a certa corrige a lista: o item em conferência inteiro, ou
@@ -4090,20 +4405,20 @@
     pintarSom();
     pintarAuto();
     restaurarLista();
+    if (porImagem) selJogo.value = "";
+    pintarOpcoesJogo();
+    if (porImagem) { selJogo.value = jogoInicial(); selJogo.classList.toggle("is-auto", !selJogo.value); }
     abrirCamera();
     if (opc && opc.set && opc.set.game) travarEm(opc.set);
+    if (porImagem) {
+      if (jogoDaImagem() === null) { dizer(t("scan.img.pick")); abrirJogos(); } else prepararImagem();
+      return;
+    }
     // Aquece o motor enquanto a pessoa enquadra: na primeira vez é o download
     // dos ~3,5 MB, que assim acontece ANTES do toque no disparador.
     // A leitura automática começa quando o motor está pronto (antes disso o
     // laço só atrapalharia a dica de "Preparando o leitor").
-    obterWorker(progresso).then(() => {
-      motorPronto = true;
-      // Sem câmera (só a galeria), o "Preparando o leitor…" ficava na tela pra
-      // sempre: quem tira a dica de progresso é o pronto(), que só rodava
-      // com câmera.
-      if (!ocupado) { if (stream) pronto(); else if (funil.cam) dizer(""); }
-      if (!tmAuto) tickAuto();
-    }).catch(() => dizer(t("scan.error")));
+    ligarOcr();
   }
 
   window.TCGScan = {
@@ -4114,6 +4429,7 @@
     faixaDePreco, configSom, SONS, VIBRA,
     medirQuadro, passoAuto, dicaDoQuadro, varianteDe, AUTO,
     cinzaDe, nitidez, relatorio,
-    motivoSemCamera, acharCarta, realcarLocal, planoDasPassadas
+    motivoSemCamera, acharCarta, realcarLocal, planoDasPassadas,
+    molduraDaImagem, idiomaNaFrente, resultadoDaImagem, quaisDaImagem
   };
 })();
