@@ -75,6 +75,24 @@ equivalente (regra 4.8 da Apple).
 
 A sessão fica fora do backup do Android (`allowBackup="false"`).
 
+### Conta de revisão das lojas
+
+O Google e a Apple pedem um login que o revisor repita sozinho, sem código nem
+link de e-mail. Para isso a tela de entrar do app tem o link **"Acesso da equipe
+de revisão"** (`#loginRevisao`), que abre e-mail e senha ali mesmo. No site ele
+não aparece. As contas normais não têm senha, então o caminho só serve à conta de
+revisão.
+
+1. No Supabase, **Authentication → Users → Add user**: um e-mail que você
+   controle, uma senha forte e **Auto Confirm User** ligado.
+2. Entre uma vez pelo app com ela, escolha o `@` e marque algumas cartas, para o
+   revisor não cair em telas vazias.
+3. No Play Console, **Conteúdo do app → Detalhes de login**, cole o e-mail, a
+   senha e as instruções em inglês que estão na ficha da loja.
+
+A senha fica só no Supabase e no Play Console, nunca neste repositório. Trocar ou
+apagar a conta sem atualizar o Play Console pode reprovar a próxima versão.
+
 ## Testar
 
 **No celular:** baixe o artefato `sleevu-teste-apk` do workflow **App nativo**

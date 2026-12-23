@@ -114,6 +114,31 @@ test("login: sem segredo, vencido, recusado, sem rede ou com erro, volta pra pá
   assert.equal(hashDe(d.reg.foi).get("access_token"), "at");
 });
 
+// As lojas pedem um login que o revisor repita, sem código nem link de e-mail.
+test("revisão da loja: e-mail e senha entram dentro do app, com o anti-bot; no site o caminho não existe", async () => {
+  const a = abre({ href: "https://sleevu.app/login" });
+  assert.equal((await a.ctx.SLEEVU_APP.entrarComSenha("revisao@exemplo.test", "senha-de-teste", "ts-1")).ok, true);
+  const p = a.reg.token[0];
+  assert.match(p.url, /\/auth\/v1\/token\?grant_type=password$/);
+  assert.deepEqual(JSON.parse(JSON.stringify(p.corpo)), { email: "revisao@exemplo.test", password: "senha-de-teste", gotrue_meta_security: { captcha_token: "ts-1" } });
+  assert.equal(hashDe(a.reg.foi).get("access_token"), "at");
+  assert.equal(a.reg.recarregou, 1, "já estava no /login: só o # não recarrega");
+
+  for (const token of ["rede", { ok: false, corpo: { error_code: "invalid_credentials" } }]) {
+    const b = abre({ href: "https://sleevu.app/login", token });
+    assert.equal((await b.ctx.SLEEVU_APP.entrarComSenha("x@exemplo.test", "errada", "")).ok, false);
+    assert.equal(b.reg.foi, null, "recusado, fica na tela com o aviso");
+  }
+
+  // O botão mora no bloco que o CSS só mostra dentro do app, a senha nasce
+  // desligada (o link mágico do site não a exige) e o login.js só liga no app.
+  const html = ler("login.html");
+  const bloco = html.slice(html.indexOf('<div class="login-app">'), html.indexOf('class="login-app-web"'));
+  assert.match(bloco, /id="loginRevisao"/);
+  assert.match(html, /<label class="login-field login-senha" hidden>[\s\S]{0,200}id="loginSenha"[^>]*\bdisabled\b/);
+  assert.match(ler("src/login.js"), /if \(noApp && form && senhaInput && revisaoBtn\)/);
+});
+
 test("site: login pedido pelo app volta pro app (link e Google), com o desafio; sem pedido, nada muda", async () => {
   const sb = loadShared("window.__test = { sendMagicLink, oauthSignIn };");
   const pedidos = [];
