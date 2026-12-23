@@ -19,7 +19,10 @@ poucos.)
   ordem com o JS: sem ela o conector responde "não disponível" e o resto do site
   não muda. Pode aplicar duas vezes. Ensaiada no PGlite (2026-12-23): login,
   gravação com conflito, desfazer, isolamento entre contas, limites, renovação,
-  faxina, conta apagada e o "Desfazer" do cabeçalho.
+  faxina, conta apagada e o "Desfazer" do cabeçalho. **Aplicada em 2026-12-23**
+  pelo Fernando, antes de mesclar a #540; conferida no mesmo dia pela API:
+  `ia_confere` responde `{"erro": "chave"}`, tabelas e funções internas negam
+  acesso, e o site no ar recusa código e chave inventados.
 - `20261223b` — papel `sleevu_copia`, o acesso **só-leitura** da cópia de
   segurança (`20261223b_papel_copia.sql`). O plano gratuito não faz cópia do
   banco; a rotina `copia-banco.yml` faz uma por dia, e entra com este papel em
