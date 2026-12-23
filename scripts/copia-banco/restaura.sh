@@ -31,6 +31,10 @@ sql -c "do \$\$ begin
   if not exists (select 1 from pg_roles where rolname = 'sleevu_copia') then create role sleevu_copia nologin; end if;
 end \$\$;"
 
+# As extensões que a origem tinha. Sem parar no erro: algumas são da plataforma
+# e já vêm ligadas; se faltar uma que o site usa, a tabela dela reclama no 2.
+psql -X -q < "$PASTA/extensoes.sql" >/dev/null 2>&1 || true
+
 # 1) As contas primeiro: as tabelas do site apontam pra elas. Num Supabase novo
 #    o esquema `auth` é da plataforma e já existe: entra só o dado, e só nas
 #    colunas que a cópia tem (as outras ficam com o padrão delas). No banco de

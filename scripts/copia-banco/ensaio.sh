@@ -75,6 +75,7 @@ grep -v '^auth' "$D/aberta/contagem.tsv" | diff - "$D/novo.tsv" || falhou "o pro
 q() { pg -X -At -v ON_ERROR_STOP=1 -c "$1"; }
 [ "$(q "select count(*) from public.collections where n = 2 and data #>> '{c,1}' = E'linha\nnova'")" = 100 ] || falhou "o conteúdo das coleções mudou"
 [ "$(q "select count(*) from auth.users u join auth.identities i on i.user_id = u.id and i.email = u.email where u.recovery_token = ''")" = 50 ] || falhou "as contas não voltaram inteiras"
+[ "$(q "select to_regclass('public.perfil_parecido') is not null")" = t ] || falhou "o índice que usa extensão não voltou"
 [ "$(q "select count(*) from public.events")" = 0 ] || falhou "a medição bruta veio junto"
 [ "$(q "select count(*) from pg_policies where schemaname = 'public'")" = 1 ] || falhou "a política não voltou"
 [ "$(q "select relrowsecurity from pg_class where oid = 'public.shares'::regclass")" = t ] || falhou "a RLS não voltou"

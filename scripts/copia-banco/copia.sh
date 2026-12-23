@@ -28,7 +28,7 @@ AQUI="$(cd "$(dirname "$0")" && pwd)"
 # um `pg_attver` que o 17.11 pra trás não entende, e a restauração para. O
 # ensaio pegou isso em 23/12/2026. A etapa "comparar as versões" avisa antes.
 IMAGEM_17="supabase/postgres@sha256:407e2a430da86b95e9bd135dc2fab113265a6074d9c64b20e4f098829c98f626" # 17.12.0.012
-IMAGEM_15="supabase/postgres@sha256:69d8252ea850390f9def997098deb7e52429dd39d336d53833a5399e42bd1877" # 15.14.1.178
+IMAGEM_15="supabase/postgres@sha256:3c3e1d90ca4cfe2b76c24a22ba56b0841fd8260f0b3add49da665c375299d0fe" # 15.20.0.012
 IMAGEM="$IMAGEM_17"
 
 TRABALHO="$(mktemp -d)"
@@ -95,6 +95,11 @@ cliente psql -X -q -v ON_ERROR_STOP=1 -c "copy (select tabela, linha from copia.
 cliente psql -X -At -v ON_ERROR_STOP=1 -c "select pg_get_triggerdef(g.oid) || ';' from pg_trigger g
   join pg_class c on c.oid = g.tgrelid join pg_namespace n on n.oid = c.relnamespace
   where n.nspname = 'auth' and c.relname in ('users', 'identities') and not g.tgisinternal" > "$TRABALHO/gatilhos.sql"
+# As extensões ligadas, pra restauração ligar as mesmas: índice ou coluna que
+# usa uma delas não volta sem ela.
+cliente psql -X -At -v ON_ERROR_STOP=1 -c "select format('create schema if not exists %I; create extension if not exists %I with schema %I;',
+  n.nspname, e.extname, n.nspname) from pg_extension e join pg_namespace n on n.oid = e.extnamespace
+  where e.extname <> 'plpgsql' order by e.oid" > "$TRABALHO/extensoes.sql"
 
 BYTES=$(( $(stat -c %s "$TRABALHO/publico.dump") + $(stat -c %s "$TRABALHO/contas.tsv") ))
 MB=$(( BYTES / 1048576 + 1 ))
@@ -119,7 +124,7 @@ done
 
 ETAPA="restaurar no banco de teste"
 docker exec "$ALVO" mkdir -p /tmp/copia
-for f in publico.dump contas.tsv gatilhos.sql; do docker cp -q "$TRABALHO/$f" "$ALVO:/tmp/copia/$f"; done
+for f in publico.dump contas.tsv gatilhos.sql extensoes.sql; do docker cp -q "$TRABALHO/$f" "$ALVO:/tmp/copia/$f"; done
 docker cp -q "$AQUI/restaura.sh" "$ALVO:/tmp/copia/restaura.sh"
 docker exec -u 0 "$ALVO" chmod -R a+rX /tmp/copia
 no_alvo bash /tmp/copia/restaura.sh /tmp/copia teste >/dev/null
@@ -144,6 +149,6 @@ awk -F'\t' '
 
 ETAPA="trancar a cópia"
 cp "$AQUI/restaura.sh" "$TRABALHO/restaura.sh"
-tar -C "$TRABALHO" -cz publico.dump contas.tsv gatilhos.sql contagem.tsv restaura.sh | age -r "$COPIA_AGE_PUBLICA" -o "$COPIA_SAIDA"
+tar -C "$TRABALHO" -cz publico.dump contas.tsv gatilhos.sql extensoes.sql contagem.tsv restaura.sh | age -r "$COPIA_AGE_PUBLICA" -o "$COPIA_SAIDA"
 [ "$(head -c 21 "$COPIA_SAIDA")" = "age-encryption.org/v1" ] || { echo "::error::O arquivo não saiu trancado"; exit 1; }
 echo "Cópia trancada: ~$(( $(stat -c %s "$COPIA_SAIDA") / 1048576 + 1 )) MB."

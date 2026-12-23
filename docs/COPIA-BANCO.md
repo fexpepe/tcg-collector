@@ -22,7 +22,7 @@ healthcheck diário também reclama se a última cópia boa tiver mais de 2 dias
 | Linhas da `rate_limits` | Guarda IP e vale por minutos | Recomeça vazia |
 | Sessões de login | Dariam acesso às contas | As pessoas entram de novo |
 | Imagens do blog (Storage) | Não ficam no banco | Subir de novo pelo editor |
-| Agendamentos (`pg_cron`) e extensões | São do projeto, não do `public` | Ver "Projeto novo", passo 4 |
+| Agendamentos (`pg_cron`) | São do projeto, não do `public` | Ver "Projeto novo", passo 4 |
 
 ## Ligar (uma vez)
 
@@ -82,7 +82,8 @@ tar -xzf copia.tar.gz
 ```
 
 Saem o site (`publico.dump`), as contas (`contas.tsv` e `gatilhos.sql`), as
-linhas por tabela (`contagem.tsv`) e o `restaura.sh`. É dado de gente: apagar
+extensões (`extensoes.sql`), as linhas por tabela (`contagem.tsv`) e o
+`restaura.sh`. É dado de gente: apagar
 depois de usar.
 
 ## Restaurar
@@ -94,8 +95,8 @@ cópia tem até um dia, e o que as pessoas fizeram depois se perderia.
 **Projeto novo** (o antigo se perdeu):
 
 1. Criar o projeto no Supabase, no Postgres 17.12 ou mais novo (o log da cópia
-   mostra a versão da origem; mais antigo que ela não restaura), e ligar em
-   Database › Extensions as que o antigo usava (`pg_cron`, por exemplo).
+   mostra a versão da origem; mais antigo que ela não restaura). As extensões
+   que o antigo usava são ligadas pelo próprio `restaura.sh`.
 2. Num lugar com `psql` e `pg_restore` da mesma versão, com `PGHOST`, `PGPORT`,
    `PGUSER` (`postgres.<projeto novo>`) e `PGPASSWORD` do projeto novo:
    `bash restaura.sh . projeto-novo`. Ele se recusa a rodar em banco que já
