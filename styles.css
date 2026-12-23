@@ -6575,10 +6575,17 @@ html[data-login-app="ios"] .login-sep { display: none; }
 .gp-history { margin-top: 10px; }
 .gp-history .market-finish-label { display: block; margin-bottom: 6px; }
 
-/* Onboarding do @ (primeiro login, shared.js): reusa o modal ts-* e os campos
-   do settings. */
+/* Onboarding do @ (primeiro login, src/escolha-do-arroba.js): reusa o modal
+   ts-* e os campos do settings. */
 #handleOnboardModal .setting-handle { margin: 4px 0 6px; }
 #handleOnboardModal .setting-input { flex: 1; min-width: 0; }
+/* Quem vê o perfil (2026-12-23). Fica no núcleo: o login não carrega a folha
+   de conta. A linha inteira é o alvo do toque. */
+.onboard-quem { margin: 16px 0 12px; padding: 0; border: 0; }
+.onboard-quem legend { padding: 0; font-weight: 600; }
+.onboard-op { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 10px 0; border-bottom: 1px solid var(--line); color: var(--text); font-size: 15px; font-weight: 400; cursor: pointer; }
+.onboard-op input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+.onboard-op small { display: block; color: var(--muted); font-size: 13px; line-height: 1.4; }
 .onboard-actions { display: flex; gap: 10px; margin-top: 16px; }
 .onboard-actions button { flex: 1; justify-content: center; min-height: 44px; }
 
