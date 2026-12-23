@@ -1,0 +1,591 @@
+// Scanner pela IMAGEM: o motor (Fase 3 do docs/PLANO-SCANNER-2.md, 2026-12-23).
+// Roda num Web Worker criado pelo src/scan.js, só quando o scanner abre: as redes
+// ocupam o processador por centenas de ms, e na página isso travaria o vídeo da
+// câmera e o toque.
+//
+// O caminho de uma foto:
+//   1. a rede dos CANTOS acha as quatro pontas da carta em volta da moldura, e
+//      olha de novo mais de perto (duas passadas);
+//   2. a carta sai endireitada em 160×224, de pé e de ponta-cabeça;
+//   3. a rede da CARTA devolve 256 números (a "impressão") de cada recorte;
+//   4. as impressões do jogo, publicadas pelo scripts/scan-indice.mjs, dizem quais
+//      são as mais parecidas.
+// A foto não sai do aparelho: o que desce são as redes e o índice, e o que sobe é o
+// pedido dos números das cartas candidatas.
+//
+// O MESMO arquivo é o worker e a biblioteca das contas: fora de um worker (os
+// testes, em tests/scan-motor.test.mjs) ele só publica as funções.
+(function () {
+  "use strict";
+
+  const LARG = 160, ALT = 224, DIM = 256;
+  const MEDIA = [0.485, 0.456, 0.406], DESVIO = [0.229, 0.224, 0.225];
+  const CDN = "https://img.sleevu.app/";
+  const VENDOR = "/assets/vendor/onnxruntime-web-1.31.1/";
+  // Bytes do WASM comprimido, só pro total do progresso (a resposta confere sozinha:
+  // gzip truncado não abre).
+  const VENDOR_BYTES = 3799557;
+  const CACHE = "tcg-scan-v1";
+
+  // ── Regras medidas nas 273 fotos reais (2026-12-23) ────────────────────────
+  // FOLGA é a distância entre a 1ª carta e a 1ª de OUTRA arte. É ela que diz se dá
+  // pra confiar: a nota sozinha cai com sombra e reflexo mesmo quando a carta é a
+  // certa. Com folga de 0,05 pra cima o scanner responde 93 % das fotos e erra
+  // menos de 1 % delas; abaixo disso a carta sai "em dúvida", com as opções.
+  const FOLGA_CERTA = 0.05;
+  // Só com o índice compacto (sem rede pra buscar os números cheios) o corte sobe.
+  const FOLGA_COMPACTO = 0.062;
+  // Duas cartas com semelhança daqui pra cima são a MESMA arte (reimpressão, outro
+  // idioma): não contam como rivais, viram opções de versão.
+  const MESMA_ARTE = 0.8;
+  // Nota fraca pede folga de sobra. Os três erros sem aviso do banco eram fotos com
+  // reflexo ou tortas, de nota 0,39 a 0,50 e folga até 0,13; com este piso sobra um,
+  // e a carta que não está no índice deixa de sair como certeza.
+  const NOTA_CERTA = 0.45, FOLGA_ALTA = 0.15;
+  // Abaixo disto e sem folga não há carta no quadro. A certa mais fraca do banco
+  // tirou 0,35; mesa, mão e fundo ficam em volta de 0,43, sempre sem folga.
+  const NOTA_MINIMA = 0.42;
+  // Leitura em ETAPAS: a maioria das fotos se resolve com 2 passadas da rede, e só
+  // a duvidosa paga as outras. `[recortes, folga que encerra]`. Rodar sempre os 18
+  // recortes dava o mesmo acerto e custava 5 vezes mais tempo.
+  const ETAPAS = [[["q2"], 0.13], [["q1", "q2+", "q2-"], 0.08], [["g100", "g92", "g85", "g70", "g55"], 9]];
+  // Diferença entre os dois sentidos (de pé e de ponta-cabeça) que aposenta o pior.
+  const TROCA_SENTIDO = 0.05;
+  // Candidatas que o índice compacto manda pro detalhado, por sentido. Com 24 o
+  // acerto é o mesmo de 100, e a leitura faz uns 15 pedidos pequenos em vez de 60.
+  const CANDIDATAS = 24;
+  // Jogo cujo índice detalhado cabe nisto desce inteiro, e a leitura não precisa mais
+  // da rede. Maior que isto, desce o compacto (1/7 do tamanho) e só os números das
+  // candidatas são pedidos a cada leitura: o Magic inteiro seriam 26 MB.
+  const TETO_INTEIRO = 1300000;
+  // Pedidos de trecho: linhas vizinhas (até este vão) saem juntas, e o conjunto tem
+  // prazo — rede ruim não segura a leitura, que segue só com o compacto.
+  const VAO_TRECHO = 12, PRAZO_TRECHOS = 2500;
+
+  // ── Geometria ──────────────────────────────────────────────────────────────
+  // Quadriláteros são [x0,y0, x1,y1, x2,y2, x3,y3]: em cima à esquerda, em cima à
+  // direita, embaixo à direita, embaixo à esquerda, em px do quadro.
+  // Retângulo da moldura [x, y, w, h] ampliado (ou reduzido) por `e` em volta do centro.
+  function quadDaGuia(g, e) {
+    const cx = g[0] + g[2] / 2, cy = g[1] + g[3] / 2, w = (g[2] * e) / 2, h = (g[3] * e) / 2;
+    return [cx - w, cy - h, cx + w, cy - h, cx + w, cy + h, cx - w, cy + h];
+  }
+  function ampliaQuad(q, e) {
+    const cx = (q[0] + q[2] + q[4] + q[6]) / 4, cy = (q[1] + q[3] + q[5] + q[7]) / 4;
+    return q.map((v, i) => (i % 2 ? cy + (v - cy) * e : cx + (v - cx) * e));
+  }
+  const dist = (q, a, b) => Math.hypot(q[a * 2] - q[b * 2], q[a * 2 + 1] - q[b * 2 + 1]);
+  // Área de procura da 2ª olhada: um retângulo de pé em volta do que a 1ª achou, na
+  // proporção de uma carta (a 1ª pode ter cortado a altura) e com a folga `e`.
+  function voltaDoQuad(q, e) {
+    const cx = (q[0] + q[2] + q[4] + q[6]) / 4, cy = (q[1] + q[3] + q[5] + q[7]) / 4;
+    const w0 = (dist(q, 1, 0) + dist(q, 2, 3)) / 2, h = Math.max((dist(q, 3, 0) + dist(q, 2, 1)) / 2, w0 * 1.4), w = h / 1.4;
+    return quadDaGuia([cx - w / 2, cy - h / 2, w, h], e);
+  }
+  // Perspectiva que leva o quadrado unitário ao quadrilátero: [a b c d e f g h], com
+  // x = (a·u + b·v + c) / (g·u + h·v + 1). A forma fechada (Heckbert) evita resolver
+  // um sistema 8×8. Quadrilátero degenerado cai na afim.
+  function perspectiva(q) {
+    const [x0, y0, x1, y1, x2, y2, x3, y3] = q;
+    const dx1 = x1 - x2, dx2 = x3 - x2, sx = x0 - x1 + x2 - x3;
+    const dy1 = y1 - y2, dy2 = y3 - y2, sy = y0 - y1 + y2 - y3;
+    const den = dx1 * dy2 - dx2 * dy1;
+    const g = den ? (sx * dy2 - dx2 * sy) / den : 0, h = den ? (dx1 * sy - sx * dy1) / den : 0;
+    return [x1 - x0 + g * x1, x3 - x0 + h * x3, x0, y1 - y0 + g * y1, y3 - y0 + h * y3, y0, g, h];
+  }
+  function ponto(H, u, v) {
+    const w = H[6] * u + H[7] * v + 1;
+    return [(H[0] * u + H[1] * v + H[2]) / w, (H[3] * u + H[4] * v + H[5]) / w];
+  }
+  // A rede devolve os cantos de -1 a 1 dentro da área de procura.
+  function cantosDaRede(p, procura) {
+    const H = perspectiva(procura), q = [];
+    for (let i = 0; i < 4; i++) { const c = ponto(H, (p[i * 2] + 1) / 2, (p[i * 2 + 1] + 1) / 2); q.push(c[0], c[1]); }
+    return q;
+  }
+  // Recorta `q` do quadro (RGBA) endireitado em 160×224, já no formato da rede
+  // (planar, normalizado), na posição `i` do lote. Com `virado`, grava também a
+  // versão de ponta-cabeça em i+1: é a mesma conta lida de trás pra frente.
+  // Cada pixel é a média de k×k amostras: com uma só, a carta grande na foto perdia
+  // o traço fino e a impressão piorava.
+  function recorta(im, q, lote, i, virado) {
+    const H = perspectiva(q), d = im.data, W = im.w, n = LARG * ALT, mx = im.w - 1, my = im.h - 1;
+    const k = Math.max(1, Math.min(3, Math.round(((dist(q, 0, 1) + dist(q, 3, 2)) / 2) / LARG)));
+    const o = i * n * 3, o2 = o + n * 3, div = k * k * 255;
+    for (let y = 0, j = 0; y < ALT; y++) {
+      for (let x = 0; x < LARG; x++, j++) {
+        let r = 0, g = 0, b = 0;
+        for (let a = 0; a < k; a++) {
+          const v = (y + (a + 0.5) / k) / ALT;
+          for (let c = 0; c < k; c++) {
+            const u = (x + (c + 0.5) / k) / LARG, w = H[6] * u + H[7] * v + 1;
+            // Fora do quadro repete a borda (a carta pode encostar na beira da foto).
+            let px = (H[0] * u + H[1] * v + H[2]) / w - 0.5, py = (H[3] * u + H[4] * v + H[5]) / w - 0.5;
+            px = px > 0 ? (px < mx ? px : mx) : 0;
+            py = py > 0 ? (py < my ? py : my) : 0;
+            const ix = px | 0, iy = py | 0, fx = px - ix, fy = py - iy;
+            const p = (iy * W + ix) * 4, dx = ix < mx ? 4 : 0, dy = iy < my ? W * 4 : 0;
+            const w00 = (1 - fx) * (1 - fy), w10 = fx * (1 - fy), w01 = (1 - fx) * fy, w11 = fx * fy;
+            r += d[p] * w00 + d[p + dx] * w10 + d[p + dy] * w01 + d[p + dx + dy] * w11;
+            g += d[p + 1] * w00 + d[p + dx + 1] * w10 + d[p + dy + 1] * w01 + d[p + dx + dy + 1] * w11;
+            b += d[p + 2] * w00 + d[p + dx + 2] * w10 + d[p + dy + 2] * w01 + d[p + dx + dy + 2] * w11;
+          }
+        }
+        r = (r / div - MEDIA[0]) / DESVIO[0];
+        g = (g / div - MEDIA[1]) / DESVIO[1];
+        b = (b / div - MEDIA[2]) / DESVIO[2];
+        lote[o + j] = r; lote[o + n + j] = g; lote[o + 2 * n + j] = b;
+        if (virado) { const z = n - 1 - j; lote[o2 + z] = r; lote[o2 + n + z] = g; lote[o2 + 2 * n + z] = b; }
+      }
+    }
+  }
+
+  // ── Impressões ─────────────────────────────────────────────────────────────
+  // Fatia a saída da rede em vetores de comprimento 1.
+  function vetores(saida, n) {
+    const r = [];
+    for (let i = 0; i < n; i++) {
+      const v = Float32Array.from(saida.subarray(i * DIM, (i + 1) * DIM));
+      let s = 0;
+      for (let j = 0; j < DIM; j++) s += v[j] * v[j];
+      s = Math.sqrt(s) || 1;
+      for (let j = 0; j < DIM; j++) v[j] /= s;
+      r.push(v);
+    }
+    return r;
+  }
+  // Uma linha do índice detalhado (int8) contra um vetor da foto: o cosseno.
+  function nota8(v, bin, o) {
+    let s = 0, q = 0;
+    for (let j = 0; j < DIM; j++) { const b = bin[o + j]; s += v[j] * b; q += b * b; }
+    return q ? s / Math.sqrt(q) : 0;
+  }
+  // Semelhança entre duas linhas int8.
+  function semelhanca8(a, b) {
+    let ab = 0, aa = 0, bb = 0;
+    for (let j = 0; j < DIM; j++) { ab += a[j] * b[j]; aa += a[j] * a[j]; bb += b[j] * b[j]; }
+    return aa && bb ? ab / Math.sqrt(aa * bb) : 0;
+  }
+  // Índice INTEIRO: a nota das `n` cartas contra o vetor.
+  function notasInteiro(v, bin, n) {
+    const r = new Float32Array(n);
+    for (let i = 0, o = 0; i < n; i++, o += DIM) r[i] = nota8(v, bin, o);
+    return r;
+  }
+  // Índice COMPACTO: cada carta são 256 sinais (32 bytes). Uma tabela por byte já
+  // traz a soma dos 8 números da foto com cada combinação de sinais, e a nota da
+  // carta vira 32 consultas em vez de 256 contas.
+  function notasCompacto(v, bits, n) {
+    const T = new Float32Array(32 * 256);
+    for (let b = 0; b < 32; b++) {
+      for (let x = 0; x < 256; x++) {
+        let s = 0;
+        for (let k = 0; k < 8; k++) s += x & (128 >> k) ? v[b * 8 + k] : -v[b * 8 + k];
+        T[b * 256 + x] = s / 16;
+      }
+    }
+    const r = new Float32Array(n);
+    for (let i = 0, o = 0; i < n; i++) {
+      let s = 0;
+      for (let t = 0; t < 8192; t += 256) s += T[t + bits[o++]];
+      r[i] = s;
+    }
+    return r;
+  }
+  // As três melhores notas de cada carta entre os recortes já vistos, e a média
+  // delas. Um recorte sozinho pode acertar a carta errada por acaso; três, não.
+  function acumulador(n) {
+    const a = new Float32Array(n).fill(-9), b = new Float32Array(n).fill(-9), c = new Float32Array(n).fill(-9);
+    let vistos = 0;
+    return {
+      soma(notas) {
+        vistos++;
+        for (let i = 0; i < n; i++) {
+          const x = notas[i];
+          if (x > a[i]) { c[i] = b[i]; b[i] = a[i]; a[i] = x; }
+          else if (x > b[i]) { c[i] = b[i]; b[i] = x; }
+          else if (x > c[i]) c[i] = x;
+        }
+      },
+      nota: (i) => (vistos >= 3 ? (a[i] + b[i] + c[i]) / 3 : vistos === 2 ? (a[i] + b[i]) / 2 : a[i])
+    };
+  }
+  // Posições das `k` maiores notas, da maior pra menor. Só guarda o que entra no
+  // corte: ordenar 100 mil notas levaria mais tempo que calculá-las.
+  function maiores(n, nota, k) {
+    const v = [], p = [];
+    for (let i = 0; i < n; i++) {
+      const x = nota(i);
+      if (v.length === k && x <= v[k - 1]) continue;
+      let lo = 0, hi = v.length;
+      while (lo < hi) { const m = (lo + hi) >> 1; if (v[m] >= x) lo = m + 1; else hi = m; }
+      v.splice(lo, 0, x); p.splice(lo, 0, i);
+      if (v.length > k) { v.pop(); p.pop(); }
+    }
+    return p;
+  }
+  // Das candidatas já em ordem ([{ nota, linha }], linha = int8 ou null), a folga da
+  // 1ª e quais são a mesma arte que ela. Sem as linhas (só o compacto, sem rede) vale
+  // a distância pra 2ª, e nenhuma é dada como a mesma arte.
+  function folgaDe(cands) {
+    if (!cands.length) return { folga: 0, mesma: [] };
+    const um = cands[0], mesma = cands.map((c, i) => i === 0 || !!(um.linha && c.linha && semelhanca8(um.linha, c.linha) >= MESMA_ARTE));
+    const rival = cands.findIndex((c, i) => !mesma[i]);
+    return { folga: um.nota - (rival < 0 ? cands[cands.length - 1].nota : cands[rival].nota), mesma };
+  }
+  // O que dizer da leitura. `compacto`: faltou o detalhado de alguma candidata.
+  function veredito(nota, folga, compacto) {
+    if (folga >= (compacto ? FOLGA_COMPACTO : FOLGA_CERTA) && (nota >= NOTA_CERTA || folga >= FOLGA_ALTA)) return "certo";
+    return nota < NOTA_MINIMA ? "nada" : "duvida";
+  }
+
+  // ── Índice publicado ───────────────────────────────────────────────────────
+  // Grupos de um jogo: o próprio e os por idioma ("pokemon", "pokemon-ja"…).
+  function gruposDoJogo(atual, jogo) {
+    return Object.keys(atual.jogos).filter((g) => g === jogo || g.indexOf(jogo + "-") === 0);
+  }
+  const jogoDoGrupo = (g) => g.split("-")[0];
+  // Onde o pedaço de um grupo começa no arquivo compacto de todos: as posições (4
+  // bytes por carta) de todos os grupos vêm primeiro, depois os sinais (32 bytes).
+  function trechosDoCompacto(todos, grupo) {
+    let antes = 0;
+    for (const [g, n, ids] of todos.grupos) {
+      if (g === grupo) return { n, ids, pos: [antes * 4, (antes + n) * 4], bits: [todos.n * 4 + antes * 32, todos.n * 4 + (antes + n) * 32] };
+      antes += n;
+    }
+    return null;
+  }
+  // O que baixar pra um jogo, e quanto pesa: inteiro se couber, senão o compacto.
+  // `jogo` vazio = todos os jogos, sempre no compacto.
+  function planoDoJogo(atual, jogo) {
+    const grupos = jogo ? gruposDoJogo(atual, jogo) : Object.keys(atual.jogos);
+    const inteiro = !!jogo && grupos.reduce((s, g) => s + atual.jogos[g].bytes, 0) <= TETO_INTEIRO;
+    const partes = grupos.map((g) => {
+      const j = atual.jogos[g], c = trechosDoCompacto(atual.todos, g);
+      return inteiro || !c ? { grupo: g, inteiro: true, n: j.n, bytes: j.bytes } : { grupo: g, inteiro: false, n: c.n, bytes: c.n * 36 };
+    });
+    return { grupos: partes, cartas: partes.reduce((s, p) => s + p.n, 0), bytes: partes.reduce((s, p) => s + p.bytes, 0) };
+  }
+  // Linhas pedidas -> trechos [de, até) do arquivo detalhado, juntando as vizinhas.
+  function trechosDeLinhas(linhas) {
+    const l = Array.from(new Set(linhas)).sort((a, b) => a - b), r = [];
+    for (const x of l) {
+      const u = r[r.length - 1];
+      if (u && x - u[1] <= VAO_TRECHO) u[1] = x + 1; else r.push([x, x + 1]);
+    }
+    return r;
+  }
+
+  const API = {
+    LARG, ALT, DIM, ETAPAS, FOLGA_CERTA, FOLGA_COMPACTO, NOTA_CERTA, FOLGA_ALTA, NOTA_MINIMA,
+    quadDaGuia, ampliaQuad, voltaDoQuad, perspectiva, ponto, cantosDaRede, recorta,
+    vetores, nota8, semelhanca8, notasInteiro, notasCompacto, acumulador, maiores, folgaDe, veredito,
+    gruposDoJogo, jogoDoGrupo, trechosDoCompacto, planoDoJogo, trechosDeLinhas
+  };
+  const noWorker = typeof WorkerGlobalScope !== "undefined" && self instanceof WorkerGlobalScope;
+  if (!noWorker) { (typeof window !== "undefined" ? window : globalThis).TCGScanMotor = API; return; }
+
+  // ═══ Daqui pra baixo só o worker ═══════════════════════════════════════════
+
+  // Arquivos com o hash no nome nunca mudam: ficam no Cache Storage do scanner, e a
+  // segunda abertura não baixa nada. O sw.js não toca neles (uma cópia só) e não
+  // apaga este cache no deploy.
+  const abreCache = () => caches.open(CACHE).catch(() => null);
+  async function doCache(chave) {
+    try { const c = await abreCache(); const r = c && await c.match(chave); return r ? await r.arrayBuffer() : null; }
+    catch (e) { return null; }
+  }
+  async function proCache(chave, buf) {
+    try { const c = await abreCache(); if (c) await c.put(chave, new Response(buf)); }
+    catch (e) { /* sem espaço ou modo privado: baixa de novo na próxima vez */ }
+  }
+  // Lê o corpo avisando o progresso. `bytes`: o tamanho certo; diferente disso é
+  // resposta pela metade ou página de erro com status 200, e não pode ir pro cache.
+  async function corpo(r, bytes, avisa) {
+    if (!r.body || !avisa) { const b = await r.arrayBuffer(); if (avisa) avisa(b.byteLength); return confere(b, bytes); }
+    const leitor = r.body.getReader(), partes = [];
+    let n = 0;
+    for (;;) {
+      const { done, value } = await leitor.read();
+      if (done) break;
+      partes.push(value); n += value.length; avisa(value.length);
+    }
+    const out = new Uint8Array(n);
+    let o = 0;
+    for (const p of partes) { out.set(p, o); o += p.length; }
+    return confere(out.buffer, bytes);
+  }
+  function confere(b, bytes) {
+    if (bytes && b.byteLength !== bytes) throw new Error(`arquivo com ${b.byteLength} bytes; esperava ${bytes}`);
+    return b;
+  }
+  async function baixa(url, bytes, avisa) {
+    const g = await doCache(url);
+    if (g && (!bytes || g.byteLength === bytes)) { if (avisa) avisa(g.byteLength); return g; }
+    const r = await fetch(url);
+    if (!r.ok) throw new Error(`${r.status} em ${url}`);
+    const b = await corpo(r, bytes, avisa);
+    proCache(url, b);
+    return b;
+  }
+  // Um pedaço [de, até) de um arquivo. Só 206 serve: servidor que ignorasse o Range
+  // mandaria o arquivo inteiro, e o do Magic são 26 MB.
+  async function trecho(url, de, ate, avisa, sinal) {
+    const r = await fetch(url, { headers: { Range: `bytes=${de}-${ate - 1}` }, signal: sinal });
+    if (r.status !== 206) { if (r.body) r.body.cancel().catch(() => {}); throw new Error(`${r.status} no trecho de ${url}`); }
+    return corpo(r, ate - de, avisa);
+  }
+
+  // O resumo do dia. Sem rede vale o último visto: as redes e os índices dele estão
+  // no cache, e o scanner segue funcionando na loja sem sinal.
+  let atualP = null;
+  function atual() {
+    atualP = atualP || (async () => {
+      const url = CDN + "scan/atual.json";
+      try {
+        const r = await fetch(url, { cache: "no-store" });
+        if (!r.ok) throw new Error(`${r.status} em ${url}`);
+        const txt = await r.text(), a = JSON.parse(txt);
+        proCache(url, new TextEncoder().encode(txt));
+        return a;
+      } catch (e) {
+        const g = await doCache(url);
+        if (g) return JSON.parse(new TextDecoder().decode(g));
+        throw e;
+      }
+    })();
+    atualP.catch(() => { atualP = null; });
+    return atualP;
+  }
+
+  // As duas redes. `avisa(bytes)` a cada pedaço que chega.
+  let redesP = null;
+  function redes(a, avisa) {
+    redesP = redesP || (async () => {
+      const [mod, gz, rede, cantos] = await Promise.all([
+        import(VENDOR + "ort.wasm.bundle.min.mjs"),
+        baixa(VENDOR + "ort-wasm-simd-threaded.wasm.gz", VENDOR_BYTES, avisa),
+        baixa(CDN + a.rede.arquivo, a.rede.bytes, avisa),
+        baixa(CDN + a.cantos.arquivo, a.cantos.bytes, avisa)
+      ]);
+      const ort = mod.default && mod.default.InferenceSession ? mod.default : mod;
+      ort.env.wasm.numThreads = 1;
+      ort.env.wasm.wasmBinary = await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+      const opc = { executionProviders: ["wasm"], graphOptimizationLevel: "all" };
+      // Em fila: a 1ª liga o WASM, e as duas juntas disputariam o mesmo processador.
+      const c = await ort.InferenceSession.create(new Uint8Array(cantos), opc);
+      const r = await ort.InferenceSession.create(new Uint8Array(rede), opc);
+      return { ort, cantos: c, rede: r };
+    })();
+    redesP.catch(() => { redesP = null; });
+    return redesP;
+  }
+  async function roda(R, qual, lote, n) {
+    const s = R[qual], x = new R.ort.Tensor("float32", lote, [n, 3, ALT, LARG]);
+    const saida = await s.run({ [s.inputNames[0]]: x });
+    return saida[s.outputNames[0]].data;
+  }
+
+  // Um grupo carregado: { grupo, jogo, n, ids, bin } inteiro, ou { grupo, jogo, n,
+  // ids, pos, bits, linhas } compacto (`linhas`: posição -> números já pedidos).
+  const grupos = new Map();
+  const lista = async (arquivo) => JSON.parse(new TextDecoder().decode(await baixa(CDN + arquivo))).ids;
+  async function abreGrupo(a, parte, avisa) {
+    const g = parte.grupo, j = a.jogos[g];
+    // A chave é o arquivo detalhado, que troca de nome quando qualquer carta do grupo
+    // muda: o compacto de todos muda de nome por causa de OUTRO jogo, e por ele o
+    // Magic inteiro desceria de novo todo dia.
+    const chave = (parte.inteiro ? "i:" : "c:") + j.bin;
+    const tem = grupos.get(g);
+    if (tem && tem.chave === chave) { avisa(parte.bytes); return tem; }
+    const base = { chave, grupo: g, jogo: jogoDoGrupo(g), bytes: j.bytes, url: CDN + j.bin };
+    let r;
+    if (parte.inteiro) {
+      const [bin, ids] = await Promise.all([baixa(CDN + j.bin, j.bytes, avisa), lista(j.ids)]);
+      r = Object.assign(base, { n: j.n, ids, bin: new Int8Array(bin) });
+    } else {
+      const c = trechosDoCompacto(a.todos, g), url = CDN + a.todos.bin, guardado = CDN + "scan/compacto/" + j.bin.split("/").pop();
+      let b = await doCache(guardado);
+      if (b && b.byteLength === c.n * 36) avisa(b.byteLength);
+      else {
+        const [p, s] = await Promise.all([trecho(url, c.pos[0], c.pos[1], avisa), trecho(url, c.bits[0], c.bits[1], avisa)]);
+        const junto = new Uint8Array(c.n * 36);
+        junto.set(new Uint8Array(p), 0); junto.set(new Uint8Array(s), c.n * 4);
+        b = junto.buffer;
+        proCache(guardado, b);
+      }
+      const ids = await lista(c.ids);
+      r = Object.assign(base, { n: c.n, ids, pos: new Uint32Array(b, 0, c.n), bits: new Uint8Array(b, c.n * 4), linhas: new Map() });
+      // As posições do compacto valem pra lista de ids que ele cita. Se o detalhado já
+      // é de outra lista (rodada do índice pela metade), traduz pelo id.
+      if (c.ids !== j.ids) { const m = new Map((await lista(j.ids)).map((id, i) => [id, i])); r.traduz = (p) => m.get(ids[p]); }
+    }
+    grupos.set(g, r);
+    return r;
+  }
+  // Números cheios das linhas pedidas ([{ g, linha }], g compacto). O que não chegar
+  // no prazo fica de fora, e quem chama segue com a nota do compacto.
+  async function pedeLinhas(pedidos) {
+    const porGrupo = new Map();
+    for (const { g, linha } of pedidos) {
+      if (g.linhas.has(linha)) continue;
+      const l = g.traduz ? g.traduz(linha) : linha;
+      if (l === undefined) continue;
+      if (!porGrupo.has(g)) porGrupo.set(g, new Map());
+      porGrupo.get(g).set(l, linha);
+    }
+    if (!porGrupo.size) return;
+    const corta = new AbortController(), relogio = setTimeout(() => corta.abort(), PRAZO_TRECHOS);
+    const tarefas = [];
+    porGrupo.forEach((m, g) => trechosDeLinhas(Array.from(m.keys())).forEach(([de, ate]) => tarefas.push(
+      trecho(g.url, de * DIM, ate * DIM, null, corta.signal).then((b) => {
+        for (let l = de; l < ate; l++) {
+          // Vizinha que veio de carona também fica: a próxima carta costuma ser do mesmo set.
+          const linha = m.has(l) ? m.get(l) : g.traduz ? null : l;
+          if (linha !== null) g.linhas.set(linha, new Int8Array(b, (l - de) * DIM, DIM));
+        }
+      }).catch(() => {})
+    )));
+    await Promise.all(tarefas);
+    clearTimeout(relogio);
+  }
+
+  // Baixa e deixa pronto o que um jogo precisa ("" = todos).
+  async function prepara(m, avisa) {
+    const a = await atual(), plano = planoDoJogo(a, m.jogo);
+    if (!plano.cartas) return { cartas: 0 };
+    const total = VENDOR_BYTES + a.rede.bytes + a.cantos.bytes + plano.bytes;
+    let feito = 0;
+    const soma = (n) => { feito += n; avisa({ feito: Math.min(feito, total), total }); };
+    await Promise.all([redes(a, soma)].concat(plano.grupos.map((p) => abreGrupo(a, p, soma))));
+    limpa(a);
+    return { cartas: plano.cartas, bytes: total, em: a.em || "" };
+  }
+  // Tira do cache as redes e os índices que o resumo de hoje não cita mais.
+  let limpou = false;
+  async function limpa(a) {
+    if (limpou) return;
+    limpou = true;
+    try {
+      const vivos = new Set(["scan/atual.json", a.rede.arquivo, a.cantos.arquivo].map((x) => CDN + x));
+      Object.keys(a.jogos).forEach((g) => { const j = a.jogos[g]; vivos.add(CDN + j.bin); vivos.add(CDN + j.ids); vivos.add(CDN + "scan/compacto/" + j.bin.split("/").pop()); });
+      a.todos.grupos.forEach((x) => vivos.add(CDN + x[2]));
+      const c = await abreCache();
+      for (const r of (c ? await c.keys() : [])) {
+        const velho = r.url.indexOf(CDN) === 0 ? !vivos.has(r.url) : r.url.indexOf(VENDOR) < 0;
+        if (velho) await c.delete(r);
+      }
+    } catch (e) { /* fica pra próxima */ }
+  }
+
+  // Procura os vetores (por sentido) nos grupos. `ac`: acumuladores por grupo e
+  // sentido, que seguem de uma etapa pra outra. `so`: Map grupo -> linhas permitidas
+  // (set travado). Devolve as candidatas em ordem, com a nota final.
+  async function procura(gs, vivos, ac, vets, so) {
+    // Compacto: escolhe as candidatas. Inteiro: a nota já é a final.
+    let cands = [];
+    for (const g of gs) {
+      const linhasSo = so && so.get(g.grupo);
+      if (so && !linhasSo) continue;
+      if (linhasSo) { linhasSo.forEach((i) => cands.push({ g, i, linha: i, bruta: 0 })); continue; }
+      const melhores = new Map();
+      for (const s of vivos) {
+        const k = g.grupo + s, A = ac[k] || (ac[k] = acumulador(g.n));
+        for (const v of vets[s].novos) A.soma(g.bin ? notasInteiro(v, g.bin, g.n) : notasCompacto(v, g.bits, g.n));
+        for (const i of maiores(g.n, A.nota, CANDIDATAS)) melhores.set(i, Math.max(melhores.has(i) ? melhores.get(i) : -9, A.nota(i)));
+      }
+      melhores.forEach((bruta, i) => cands.push({ g, i, linha: g.bin ? i : g.pos[i], bruta }));
+    }
+    cands.sort((x, y) => y.bruta - x.bruta);
+    if (!so) cands = cands.slice(0, CANDIDATAS * vivos.length);
+    await pedeLinhas(cands.filter((c) => !c.g.bin).map((c) => ({ g: c.g, linha: c.linha })));
+    const porSentido = {};
+    let faltou = false;
+    vivos.forEach((s) => { porSentido[s] = -9; });
+    for (const c of cands) {
+      const bin = c.g.bin ? c.g.bin.subarray(c.i * DIM, (c.i + 1) * DIM) : c.g.linhas.get(c.linha);
+      c.num = bin || null;
+      c.nota = -9;
+      if (!bin) { faltou = true; c.nota = so ? -9 : c.bruta; continue; }
+      for (const s of vivos) {
+        const n = vets[s].todos.map((v) => nota8(v, bin, 0)).sort((x, y) => y - x).slice(0, 3);
+        const m = n.reduce((t, x) => t + x, 0) / n.length;
+        if (m > porSentido[s]) porSentido[s] = m;
+        if (m > c.nota) c.nota = m;
+      }
+    }
+    // As que ficaram sem os números cheios têm outra escala: com detalhado na mão, elas saem.
+    if (faltou && cands.some((c) => c.num)) cands = cands.filter((c) => c.num);
+    const soCompacto = faltou && !cands.some((c) => c.num);
+    cands.sort((x, y) => y.nota - x.nota);
+    return { cands: cands.slice(0, 30), porSentido, soCompacto };
+  }
+
+  // Uma leitura. `m`: { jogo, rgba, w, h, guia: [x,y,w,h], so: ids do set travado }.
+  async function le(m) {
+    const t0 = performance.now(), ms = {}, marca = (k, t) => { ms[k] = Math.round((ms[k] || 0) + performance.now() - t); };
+    const a = await atual(), R = await redes(a, () => {});
+    const plano = planoDoJogo(a, m.jogo);
+    const gs = await Promise.all(plano.grupos.map((p) => abreGrupo(a, p, () => {})));
+    const im = { data: new Uint8ClampedArray(m.rgba), w: m.w, h: m.h };
+    let so = null;
+    if (m.so) {
+      const quer = new Set(m.so);
+      so = new Map();
+      gs.forEach((g) => { const l = []; g.ids.forEach((id, i) => { if (quer.has(id)) l.push(i); }); if (l.length) so.set(g.grupo, l); });
+      if (!so.size) so = null;
+    }
+    // Cantos, em duas olhadas.
+    let t = performance.now();
+    const um = new Float32Array(3 * LARG * ALT);
+    const olha = async (area) => { recorta(im, area, um, 0, false); return cantosDaRede(await roda(R, "cantos", um, 1), area); };
+    const q1 = await olha(quadDaGuia(m.guia, 1.35)), q2 = await olha(voltaDoQuad(q1, 1.35));
+    marca("cantos", t);
+    const quads = {
+      q1, q2, "q2+": ampliaQuad(q2, 1.05), "q2-": ampliaQuad(q2, 0.95),
+      g100: quadDaGuia(m.guia, 1), g92: quadDaGuia(m.guia, 0.92), g85: quadDaGuia(m.guia, 0.85), g70: quadDaGuia(m.guia, 0.7), g55: quadDaGuia(m.guia, 0.55)
+    };
+    const ac = {}, vets = [{ todos: [], novos: [] }, { todos: [], novos: [] }];
+    let vivos = [0, 1], r = null, f = null, passadas = 0;
+    for (const [nomes, corte] of ETAPAS) {
+      t = performance.now();
+      const n = nomes.length * vivos.length, lote = new Float32Array(n * 3 * LARG * ALT);
+      nomes.forEach((nome, i) => {
+        if (vivos.length === 2) recorta(im, quads[nome], lote, i * 2, true);
+        // De ponta-cabeça é o mesmo recorte com os cantos trocados dois a dois.
+        else { const q = quads[nome]; recorta(im, vivos[0] ? [q[4], q[5], q[6], q[7], q[0], q[1], q[2], q[3]] : q, lote, i, false); }
+      });
+      marca("recorte", t); t = performance.now();
+      const vs = vetores(await roda(R, "rede", lote, n), n);
+      passadas += n;
+      marca("rede", t); t = performance.now();
+      vivos.forEach((s, k) => { vets[s].novos = vs.filter((v, i) => i % vivos.length === k); vets[s].todos = vets[s].todos.concat(vets[s].novos); });
+      r = await procura(gs, vivos, ac, vets, so);
+      f = folgaDe(r.cands.map((c) => ({ nota: c.nota, linha: c.num })));
+      marca("busca", t);
+      if (vivos.length === 2 && Math.abs(r.porSentido[0] - r.porSentido[1]) >= TROCA_SENTIDO) vivos = [r.porSentido[1] > r.porSentido[0] ? 1 : 0];
+      if (f.folga >= corte) break;
+    }
+    const nota = r.cands.length ? r.cands[0].nota : 0;
+    ms.total = Math.round(performance.now() - t0);
+    return {
+      estado: r.cands.length ? veredito(nota, f.folga, r.soCompacto) : "nada", nota, folga: f.folga, passadas, ms, soCompacto: r.soCompacto, quad: q2,
+      achados: r.cands.map((c, i) => ({ jogo: c.g.jogo, id: c.g.ids[c.linha], nota: c.nota, mesma: f.mesma[i] }))
+    };
+  }
+
+  // Uma mensagem de cada vez: duas leituras juntas só dividiriam o processador.
+  let fila = Promise.resolve();
+  self.onmessage = (ev) => {
+    const m = ev.data || {};
+    const faz = async () => {
+      try {
+        const r = m.op === "prepara" ? await prepara(m, (prog) => self.postMessage({ id: m.id, prog }))
+          : m.op === "plano" ? planoDoJogo(await atual(), m.jogo) : await le(m);
+        self.postMessage({ id: m.id, ok: r });
+      } catch (e) { self.postMessage({ id: m.id, erro: String((e && e.message) || e) }); }
+    };
+    // O plano (quanto pesa) responde na hora, sem esperar um download em curso.
+    if (m.op === "plano") faz(); else fila = fila.then(faz);
+  };
+})();
