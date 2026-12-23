@@ -47,7 +47,7 @@
 --   curl -s -X POST "https://dlnalopazitfdgnmdguu.supabase.co/rest/v1/rpc/ia_confere" \
 --     -H "apikey: sb_publishable_0Qlei5ZvRcEsr18QRdWfGg_N3aR1zyL" \
 --     -H "Content-Type: application/json" -d '{"p_chave":"x"}'
---     -> false
+--     -> {"erro": "chave"}
 --   curl -s "https://dlnalopazitfdgnmdguu.supabase.co/rest/v1/ia_chaves?select=hash" \
 --     -H "apikey: sb_publishable_0Qlei5ZvRcEsr18QRdWfGg_N3aR1zyL"
 --     -> 42501 permission denied
@@ -216,6 +216,7 @@ end $$;
 -- A gravação, numa transação só: ou entra tudo, ou nada.
 --   p_base      { "<id>": carimbo que a borda leu (0 = pasta nova) }
 --   p_mudancas  [{ id, acao: cria | muda | apaga, nome, cor, jogo, entradas }]
+--               no "muda", campo que não vem fica como está
 -- Alguém mexeu numa delas nesse meio-tempo: { erro: "mudou" }, e a borda lê de
 -- novo e refaz. Sem isso a IA regravaria a pasta velha por cima da edição.
 create or replace function public._ia_aplica(p_uid uuid, p_conexao uuid, p_nome text, p_base jsonb, p_mudancas jsonb)
@@ -251,7 +252,10 @@ begin
   select count(*) into quantas from _ia_pastas(p_uid);
 
   for m in select * from jsonb_array_elements(p_mudancas) loop
-    if coalesce(m->>'id', '') !~ '^ls_[a-z0-9_]{1,60}\Z' or antes ? (m->>'id') then return jsonb_build_object('erro', 'formato'); end if;
+    if coalesce(length(m->>'id'), 0) not between 1 and 120 or antes ? (m->>'id')
+       or (m->>'acao' = 'cria' and m->>'id' !~ '^ls_[a-z0-9_]{1,60}\Z') then
+      return jsonb_build_object('erro', 'formato');
+    end if;
     atual := null;
     select x.id, x.pasta, x.carimbo into atual from _ia_pastas(p_uid) x where x.id = m->>'id';
     if coalesce(atual.carimbo, 0) <> _ia_num(p_base->(m->>'id')) then return jsonb_build_object('erro', 'mudou'); end if;
@@ -269,9 +273,11 @@ begin
       if (m->>'acao' = 'cria') <> (atual.id is null) or m->>'acao' not in ('cria', 'muda') then
         return jsonb_build_object('erro', 'mudou');
       end if;
-      entr := _ia_entradas(m->'entradas');
-      if entr is null or coalesce(length(btrim(m->>'nome')), 0) not between 1 and 40
-         or coalesce(m->>'cor', '') !~ '^#[0-9a-fA-F]{6}\Z' then
+      entr := case when m ? 'entradas' then _ia_entradas(m->'entradas') end;
+      if (m ? 'entradas' and entr is null)
+         or (m ? 'nome' and coalesce(length(btrim(m->>'nome')), 0) not between 1 and 40)
+         or (m ? 'cor' and coalesce(m->>'cor', '') !~ '^#[0-9a-fA-F]{6}\Z')
+         or (atual.id is null and not (m ?& array['nome', 'cor', 'entradas'])) then
         return jsonb_build_object('erro', 'formato');
       end if;
       if atual.id is null then
@@ -283,7 +289,10 @@ begin
       else
         pasta := atual.pasta;   -- jogo, set, vínculo e o que mais houver ficam
       end if;
-      pasta := pasta || jsonb_build_object('name', btrim(m->>'nome'), 'color', m->>'cor', 'entries', entr, 'updatedAt', carimbo);
+      pasta := pasta || jsonb_build_object('updatedAt', carimbo)
+        || case when m ? 'nome' then jsonb_build_object('name', btrim(m->>'nome')) else '{}'::jsonb end
+        || case when m ? 'cor' then jsonb_build_object('color', m->>'cor') else '{}'::jsonb end
+        || case when m ? 'entradas' then jsonb_build_object('entries', entr) else '{}'::jsonb end;
     end if;
 
     listas := (select coalesce(jsonb_agg(l order by n), '[]'::jsonb)
@@ -296,7 +305,7 @@ begin
       'pasta', coalesce(pasta->>'name', atual.pasta->>'name'),
       'nomeAntes', atual.pasta->>'name',
       'antes', case when jsonb_typeof(atual.pasta->'entries') = 'array' then jsonb_array_length(atual.pasta->'entries') else 0 end,
-      'depois', case when pasta is null then 0 else jsonb_array_length(pasta->'entries') end);
+      'depois', case when jsonb_typeof(pasta->'entries') = 'array' then jsonb_array_length(pasta->'entries') else 0 end);
   end loop;
 
   -- A versão da linha anda sempre pra frente, em milissegundos inteiros: é por
@@ -517,12 +526,17 @@ returns void language sql security definer set search_path = public as $$
   delete from ia_conexoes where id = (select conexao_id from ia_chaves where hash = _ia_hash(p_chave))
 $$;
 
+-- Pro que a borda responde sem vir ao banco (a busca no catálogo, a lista de
+-- ferramentas): a chave vale? E conta no mesmo ritmo das leituras, senão a
+-- busca viraria uma API do catálogo sem limite.
 create or replace function public.ia_confere(p_chave text)
-returns boolean language plpgsql security definer set search_path = public as $$
+returns jsonb language plpgsql security definer set search_path = public as $$
 declare
   c ia_conexoes := _ia_quem(p_chave);
 begin
-  return c.id is not null;
+  if c.id is null then return jsonb_build_object('erro', 'chave'); end if;
+  if not _ia_ritmo(c.id, 'le', 120) then return jsonb_build_object('erro', 'ritmo'); end if;
+  return jsonb_build_object('ok', true);
 end $$;
 
 -- { jogos: { <jogo>: { <id>: { <versão>: { <condição>: n } } } } }
