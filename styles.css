@@ -10333,7 +10333,11 @@ html:not([lang^="en"]) .sx-sobre[data-idioma="en"] { visibility: hidden; }
    src/busca.js, na área "busca" (só esta página carrega a folha). No desktop
    largo a vitrine vira a coluna da direita, ao lado do painel; no celular,
    uma coluna só, com as mais vistas numa fileira que rola de lado. */
-.bsc-pagina { display: grid; gap: 32px; }
+/* A coluna tem teto (minmax 0): sem ele, nome comprido de set numa linha só
+   ("Charizard VSTAR vs Rayquaza VMAX Special Deck Set") alargava a página pra
+   504px num celular de 411, e o campo saía da tela. Visto no Galaxy S10 em
+   2026-12-23. */
+.bsc-pagina { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
 .bsc { display: grid; gap: 32px; max-width: 640px; min-width: 0; }
 .bsc[hidden], .bsc-bloco[hidden] { display: none; }
 .bsc-bloco { min-width: 0; }
