@@ -1,0 +1,5 @@
+{
+  "versao": "r1",
+  "rede": { "arquivo": "rede-r1.onnx", "largura": 160, "altura": 224, "dim": 256 },
+  "cantos": { "arquivo": "cantos-r1.onnx", "largura": 160, "altura": 224 }
+}

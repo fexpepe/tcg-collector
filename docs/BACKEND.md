@@ -254,6 +254,30 @@ do parâmetro `url`.
   `/artist/`) — são HTML estático sem a cadeia de fallback do app, então
   apontá-las pro espelho exige um tratamento de erro próprio. Fica pra depois.
 
+### Índice do scanner (`img.sleevu.app/scan/`)
+
+A "impressão digital" de cada carta, com que o scanner 2 reconhece a foto pela
+imagem ([PLANO-SCANNER-2.md](PLANO-SCANNER-2.md)). Ainda não é usado pelo site:
+o motor novo entra na Fase 3.
+
+- **Job:** `scripts/scan-indice.mjs` (`.github/workflows/scan-indice.yml`), que
+  dispara sozinho quando o do espelho termina. Lê o mesmo pacote do catálogo,
+  pega a miniatura de 300 px que já está no bucket e passa pela rede de
+  `scripts/scan-rede/` com o `onnxruntime-node`, instalado fora do repositório
+  como o `sharp`. Só calcula carta nova ou com arte trocada; a assinatura de
+  cada imagem fica em `scan/<rede>/estado/<grupo>.json`. Carta sem imagem no
+  espelho fica de fora. Jogo novo entra sem mexer em nada.
+- **Arquivos:** `scan/atual.json` (sem cache) diz o que vale; o resto tem o hash
+  no nome e é imutável. Por grupo (o jogo; no Pokémon, o jogo e o idioma), um
+  `.bin` com uma linha de números de 1 byte por carta e um `.json` com os ids na
+  mesma ordem. Mais o `todos.<hash>.bin`, compacto, com todos os jogos, e as
+  duas redes. Formato e contas em `scripts/lib/scan-indice.mjs`.
+- **Rede nova:** muda a `versao` do `rede.json` e o job calcula tudo de novo numa
+  pasta nova. O `atual.json` só passa pra ela quando todos os jogos fecharem;
+  até lá o site segue inteiro na anterior.
+- **Custo:** ~0,1 GB no bucket e uma leitura por carta na primeira rodada (as
+  operações cabem na franquia grátis do R2).
+
 ---
 
 ## 3. Preço

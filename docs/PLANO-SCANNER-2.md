@@ -1,8 +1,9 @@
 # Scanner 2: reconhecer a carta pela imagem (proposta)
 
-Escrito em 22/12/2026 sobre a `main` remota (4dac5a11). Nada no site mudou:
-isto é análise, medição e proposta, à espera do aceite do Fernando. O histórico
-do scanner atual está em [PLANO-SCANNER.md](PLANO-SCANNER.md).
+Escrito em 22/12/2026 sobre a `main` remota (4dac5a11). Era proposta; o Fernando
+mandou seguir e as Fases 1 e 2 saíram em 22 e 23/12. O scanner do site ainda é o
+antigo: a troca é a Fase 3. O histórico dele está em
+[PLANO-SCANNER.md](PLANO-SCANNER.md).
 
 ## Resumo
 
@@ -18,12 +19,12 @@ inverter: **a imagem acha a carta, e o texto só desempata a versão**.
 | Não achou nada | 75 (52%) | 0 |
 
 Foto simulada é otimista. Em **636 cartas de Pokémon fotografadas de verdade**,
-o protótipo acertou 89%. O número que vale para o Sleevu só sai com fotos reais
-dos outros jogos (Fase 1).
+o protótipo acertou 89%. O número que vale para o Sleevu é o das fotos reais
+dos outros jogos: está no resultado das Fases 1 e 2, abaixo.
 
-- **Escolher o jogo antes não é necessário.** Na foto simulada difícil,
-  procurar em todos os jogos deu 98,6% e com o jogo escolhido, 99,0%. O seletor
-  fica como opção.
+- **Escolher o jogo antes não é necessário, mas ajuda.** Nas 273 fotos reais do
+  Fernando, procurar em todos os jogos dá 92,7% e com o jogo escolhido, 95,2%. O
+  seletor fica como opção.
 - **Ler sem disparar é viável:** a rede leva de 50 a 70 ms com a CPU freada de
   4 a 6 vezes no Chromium. Falta medir em aparelho.
 - **Não exige app nativo:** roda no navegador, no PWA e no app Capacitor.
@@ -160,13 +161,19 @@ concentram em carta tapada, cortada, escura ou reverse-holo desbotada.
 
 | Download (uma vez) | Tamanho |
 |---|---|
-| Motor (ONNX Runtime Web, comprimido) | 2,9 MB |
-| Rede | 10,5 MB; perto da metade em 16 bits (a testar) |
-| Índice de um jogo | de 0,5 MB (Riftbound) a 5,4 MB (Pokémon EN); Yu-Gi-Oh 12 MB, Magic 26 MB |
-| Índice compacto de todos os jogos | ~7,5 MB, mesmo acerto de carta e 4 pontos a menos na versão |
+| Motor (ONNX Runtime Web, comprimido) | 2,4 MB |
+| Rede que reconhece, em 16 bits | 5,7 MB (mesmo acerto dos 11,3 MB em 32 bits) |
+| Rede que acha os cantos da carta, em 16 bits | 2,9 MB |
+| Índice compacto (32 bytes por carta) | 14 MB com todos os jogos; só um jogo, de 0,1 MB a 3,3 MB (Magic) |
+| Índice detalhado (256 bytes por carta) | 111 MB ao todo; Pokémon EN 5,6 MB, Yu-Gi-Oh 12 MB, Magic 26 MB |
 
-O modo automático baixa o compacto; escolher um jogo baixa o detalhado dele. O
-scanner de hoje baixa ~3,5 MB. Os arquivos ficam no R2, um por jogo, sem pesar
+**A busca em duas etapas** (medido em 23/12/2026): o compacto sozinho perde 6
+pontos de acerto, mas ele escolhendo 100 candidatas e o detalhado decidindo só
+entre elas dá o mesmo resultado do detalhado inteiro. Então o celular não precisa
+baixar os 26 MB do Magic: baixa o pedaço compacto do jogo e pede o detalhe de 100
+cartas (25 KB). Como pedir esse detalhe se decide na Fase 3.
+
+O scanner de hoje baixa ~3,5 MB. Os arquivos ficam no R2, um por jogo, sem pesar
 no teto de arquivos do Pages.
 
 Leitor de texto: o PP-OCR achou o número impresso em 79% de 288 fotos
@@ -211,6 +218,69 @@ que não foi baixado.
 Vintage entra na Fase 2 sem trabalho por jogo, porque a imagem não depende de
 código impresso. O acerto nele ainda não foi medido.
 
+### Fase 1: resultado (23/12/2026)
+
+O Fernando mandou 273 fotos de 54 cartas (Pokémon 11, Magic, One Piece, Lorcana
+e Gundam 10 cada, Dragon Ball Carddass 3). Nenhuma de Star Wars Unlimited. A
+mesma régua para os dois: vale a mesma carta em outro idioma ou reimpressão,
+conferida no olho, e não vale carta diferente com o mesmo nome.
+
+| 273 fotos reais, todos os jogos juntos | Carta certa | Versão exata |
+|---|---|---|
+| Scanner no ar | 25% | 19% |
+| Protótipo de 22/12 | 76% | 63% |
+| Protótipo ajustado no mesmo dia (SAMPLE, reflexo e toploader simulados) | 89% | 71% |
+
+O scanner no ar não respondeu nada em 196 das 273. O que mais derruba o
+protótipo é reflexo forte por cima da arte; carta normal, torta, longe ou no
+escuro fica acima de 90%.
+
+### Fase 2: resultado (23/12/2026)
+
+Treino final com 418 mil imagens de todos os jogos e idiomas (6 mil passos em
+cada uma de duas etapas, uma hora e meia de placa de vídeo). As 54 cartas
+fotografadas e as de arte igual ficaram de fora, então o número não tem cola.
+Uma segunda rede, nova, acha os quatro cantos da carta na foto.
+
+Mesmas 273 fotos, procurando entre 418 mil cartas:
+
+| | Meta | Jogo escolhido | Todos os jogos |
+|---|---|---|---|
+| Carta certa em 1º | 95% | **95,2%** | 92,7% |
+| Certa entre as 5 | 98% | 96,7% | 95,6% |
+| Errada sem aviso, uma foto só | até 1% | **0,8%** | **0,4%** |
+| Fotos em que responde com confiança | | 91% | 88% |
+
+**A meta fechou em parte.** Falta entre as 5 primeiras, e falta em 1º lugar
+quando procura em todos os jogos.
+
+- **O que ainda erra é reflexo forte bem em cima da arte:** 87% com o jogo
+  escolhido, contra 96 a 98% em foto normal, torta, de longe e no escuro.
+- **Uma carta pesa sozinha:** o Goku prism do Carddass (`dbc-h01-1`) erra nas
+  cinco fotos. A imagem do catálogo é um scan da trama brilhante, e na foto quase
+  só aparece o desenho. Sem ela: 97,0% em 1º e 98,5% entre as 5, com o jogo
+  escolhido. Prism vintage deve ser o ponto fraco.
+- **Olhando várias fotos da mesma carta**, que é o que a câmera ao vivo faz, e
+  ficando com a resposta mais confiante, 53 das 54 cartas saem certas, com ou sem
+  jogo escolhido.
+- **Versão exata: 78% com o jogo escolhido, 75% em todos.** As mesmas cartas em outro idioma ou reimpressas com a
+  mesma arte. É o assunto da Fase 5.
+
+**Confiança.** O que separa acerto de erro não é o quanto a foto parece com a
+carta, é a **folga** para a primeira carta de arte diferente. Com folga de 0,05 o
+erro sem aviso fica abaixo de 1%. Abaixo disso o scanner mostra as cinco opções
+ou espera o próximo quadro.
+
+**Ressalva.** Os ajustes de treino nasceram dos erros nestas mesmas fotos (sem
+usar as fotos no treino), e a diferença entre as últimas redes testadas é de
+poucas fotos. Para um número cego faltam ~60 fotos de cartas novas, com Star Wars
+Unlimited se der, e de jogos ainda não fotografados.
+
+**No ar:** o job `scripts/scan-indice.mjs` calcula as impressões depois do espelho
+de imagens e publica em `img.sleevu.app/scan/` (ver
+[BACKEND.md](BACKEND.md)). Carta e jogo novos entram sozinhos. O site ainda não usa
+nada disso.
+
 ### Android
 
 O app é uma casca em Capacitor que abre o `sleevu.app` ao vivo (PR #524). Como o
@@ -225,10 +295,13 @@ WebView é o gargalo.
 
 1. **Aceita trocar o motor** de "ler o código" para "reconhecer a imagem"?
    Recomendo sim.
-2. **Download de ~15 a 20 MB** na primeira vez em que a pessoa abre o scanner?
-   Recomendo sim, com aviso fora do Wi-Fi.
-3. **Fotos reais:** consegue fotografar 10 a 15 cartas de cada jogo que tiver?
-   É o que separa promessa de medida.
+   *Ele mandou fazer as Fases 1 (22/12) e 2 (23/12/2026). A troca no site é a Fase 3.*
+2. **Download na primeira vez** em que a pessoa abre o scanner: de 11 a 14 MB com
+   um jogo escolhido, ~25 MB procurando em todos (a proposta falava em 15 a 20).
+   Recomendo começar pelo jogo escolhido e baixar o resto só no Wi-Fi ou se a
+   pessoa pedir. *Precisa do aceite antes da Fase 3.*
+3. **Fotos reais:** *273 fotos de 54 cartas em 23/12/2026.* Faltam ~60 de cartas
+   novas, para medir às cegas.
 
 ## Como repetir as medições
 
@@ -236,8 +309,15 @@ WebView é o gargalo.
 laboratório: `cantos.cjs` acha a carta em cada foto, `real.py` mede o protótipo
 e `real_hoje.cjs` mede o scanner que está no ar nas mesmas fotos.
 
+**Rede e índice (Fase 2):** em `fase2/`, `treino3.py` treina, `emb3.py` calcula o
+índice, `crops.py` recorta as fotos pelos cantos, `sit.py`, `regra.py`, `duas.py` e
+`quadros.py` medem.
+
 Scripts, modelo do protótipo e resultados em `data/.cache/scan-lab-2026-12/`
 (fora do git, na checkout principal). As fotos reais são do conjunto de
 avaliação do [TCG-AR](https://github.com/ULiege-VIULab/tcg-ar) (repositório
-GPL-3), usadas só para medir: nada delas entrou no treino nem entra no site. A
-licença dos pesos de partida da rede precisa ser conferida antes da Fase 2.
+GPL-3), usadas só para medir: nada delas entrou no treino nem entra no site.
+
+**Licença dos pesos de partida:** Apache-2.0, conferida em 23/12/2026 no cartão
+das duas redes. Permite uso comercial. Origem, licença e como trocar de rede em
+[scripts/scan-rede/LEIA-ME.md](../scripts/scan-rede/LEIA-ME.md).
