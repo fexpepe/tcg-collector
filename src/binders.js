@@ -2657,7 +2657,10 @@
     const saveBtn = document.getElementById("binderSaveBtn");
     if (saveBtn) saveBtn.hidden = true;
     elements.list.innerHTML = `<p class="empty-state">${escapeHtml(t("binders.shared.loading"))}</p>`;
-    const share = await shared.fetchShare(id);
+    // Binder de quem a pessoa bloqueou: o aviso no lugar do fichário.
+    const pedido = shared.fetchShare(id);
+    if (window.TCGDenuncia && await window.TCGDenuncia.barra(elements.list, { tipo: "link", alvo: id, nome: "" })) return;
+    const share = await pedido;
     if (!share || share.kind !== "binder" || !share.data || !Array.isArray(share.data.slots)) {
       elements.list.innerHTML = `<p class="empty-state">${escapeHtml(t("binders.shared.notFound"))}</p>`;
       return;
@@ -2679,6 +2682,7 @@
           <p class="page-head-sub">${escapeHtml(t("binders.shared.banner", { n: filled }))}</p>
         </div>
         <a class="primary binder-shared-cta" href="binders">${escapeHtml(t("binders.shared.cta"))}</a>
+        ${window.TCGDenuncia ? window.TCGDenuncia.botao({ tipo: "link", alvo: shareId, nome: "" }) : ""}
       </div>
       ${usaFichario() ? `<div class="card-grid is-binder binder-fichario" data-binder-fichario></div>` : sharedSpreadsHtml(binder)}`;
     if (usaFichario()) {

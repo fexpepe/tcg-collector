@@ -275,6 +275,12 @@
           </div>
         </section>
 
+        <!-- Só com conta: o src/denuncia.js mostra e preenche. -->
+        <section class="settings-group" id="settingsBlocked" aria-labelledby="settingsBlockedH" hidden>
+          <h2 id="settingsBlockedH" data-i18n="den.lista">Blocked people</h2>
+          <div data-den-lista></div>
+        </section>
+
         <section class="settings-group settings-danger" aria-labelledby="settingsDanger">
           <h2 id="settingsDanger" data-i18n="settings.danger">Danger zone</h2>
 
@@ -290,7 +296,9 @@
     </main>
 
     <script defer src="src/i18n.js"></script>
+    <script defer src="src/i18n-denuncia.js"></script>
     <script defer src="src/shared.js" fetchpriority="high"></script>
+    <script defer src="src/denuncia.js"></script>
     <script defer src="src/settings.js"></script>
   </body>
 </html>

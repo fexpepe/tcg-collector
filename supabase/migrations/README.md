@@ -8,6 +8,21 @@ poucos.)
 
 ## Pendentes de aplicar
 
+- `20261223a` — **denunciar, bloquear e moderar**
+  (`20261223a_denuncias_bloqueio.sql`). Exigência das lojas de app pra quem
+  mostra conteúdo de usuário (perfil, deck, venda e link públicos). Quatro
+  tabelas trancadas: `denuncias`, `bloqueios`, `shares_fora` (links tirados do
+  ar) e `contas_suspensas`. RPCs: `denunciar` (vale sem conta, 5 por minuto por
+  IP), `bloquear`/`desbloquear`/`meus_bloqueios`/`link_bloqueado` (com conta) e
+  `admin_denuncias`/`admin_denuncia_decide`/`admin_denuncia_desfaz`. Tirar um
+  link ou suspender uma conta é uma policy RESTRITIVA em `shares` mais um
+  trigger, então vale pra qualquer leitura, sem apagar nada: dá pra desfazer.
+  Bloquear por um link anônimo não diz de quem ele é, e por isso o perfil da
+  pessoa continua aparecendo: são duas entradas na lista. Nenhuma função que já
+  existe é recriada. Ensaiada no PGlite (2026-12-23): uso por visitante, conta
+  e admin, limites, conta apagada, aplicar duas vezes e o "Desfazer" do
+  cabeçalho. **Aplique antes de mesclar o JS**: sem ela o botão Denunciar
+  responde que não deu pra enviar, e o resto do site segue igual.
 - `20261221c` — limpeza das páginas antigas de robô, **passo 2: liga**
   (`20261221c_robos_limpeza_liga.sql`). **APAGA DADO E NÃO TEM VOLTA**: só
   depois da `20261221b` e de olhar a prévia dela. Agenda a `robos_limpa` pra

@@ -4740,7 +4740,10 @@
         headers: authHeaders(),
         body: JSON.stringify({ p_card_ids: cardIds.slice(0, 300) })
       });
-      return r.ok ? await r.json() : [];
+      // Sem quem a pessoa bloqueou: a lista desta conta, em JSON cru, que o
+      // src/denuncia.js guarda.
+      const b = localStorage["tcg-bloqueios-" + getSession()?.user.id];
+      return (r.ok ? await r.json() : []).filter((v) => !b?.includes(`"h":"${v.handle}"`));
     } catch (e) { return []; }
   }
 

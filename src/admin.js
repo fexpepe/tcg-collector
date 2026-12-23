@@ -801,7 +801,9 @@
     // v6 (2026-11-21): o Blog entra aqui, post por post (admin_blog, 20261121a).
     ["conteudo", "Conteúdo", [["jogos", "Jogos"], ["conteudo", "Coleções"], ["demanda", "Demanda"], ["sets", "Sets"], ["blog", "Blog"]]],
     ["engajamento", "Engajamento", [["retencao", "Retenção"], ["funil", "Funil"], ["tempo", "Tempo de uso"], ["produto", "Produto"], ["experimentos", "Experimentos"]]],
-    ["usuarios", "Usuários", [["usuarios", "Perfil"], ["colecoes", "Maiores coleções"], ["segmentos", "Segmentos"]]],
+    // Denúncias (2026-12-23, admin_denuncias/20261223a): a fila do que a gente
+    // reporta em perfil, deck, venda e link público, e o que está fora do ar.
+    ["usuarios", "Usuários", [["usuarios", "Perfil"], ["colecoes", "Maiores coleções"], ["segmentos", "Segmentos"], ["denuncias", "Denúncias"]]],
     ["mercado", "Mercado", [["lojas", "Lojas"], ["portal", "Portal da loja"], ["anuncios", "Vitrine"]]],
     ["app", "App e plataformas", [["plataformas", "Web × app"], ["versoes", "Versões do app"], ["lojasapp", "Lojas de apps"]]],
     // Robôs (2026-12-16, admin_robos/20261216b): quantos, de que tipo, de onde
@@ -821,6 +823,7 @@
     canais: ["retention", "growth", "pago"], retencao: ["retention"], funil: ["funnel", "retention", "engagement"],
     lojas: ["stores"], demanda: ["demand"], anuncios: ["anuncios"],
     usuarios: ["users"], colecoes: ["users"], segmentos: ["users"], campanhas: ["campaigns", "anunciosutm"],
+    denuncias: ["denuncias"],
     tempo: ["engagement"], experimentos: ["experiments"], portal: ["partners", "stores"], sets: ["demand"],
     medicao: ["health", "engagement", "descartes", "geo"],
     areas: ["paginas"], paginas: ["paginas"], caminhos: ["paginas"],
@@ -838,11 +841,12 @@
     partners: "admin_partner_links", health: "admin_health", erros: "admin_erros",
     pulso: "admin_pulso", paginas: "admin_paginas", plataformas: "admin_plataformas", descartes: "admin_descartes",
     notas: "admin_notas", anunciosutm: "admin_anuncios", geo: "admin_geo", jogos: "admin_jogos",
-    blog: "admin_blog", pago: "admin_pago", robos: "admin_robos"
+    blog: "admin_blog", pago: "admin_pago", robos: "admin_robos",
+    denuncias: "admin_denuncias"
   };
   // RPCs sem parâmetro: mandar { days } a elas faz o PostgREST procurar uma
   // assinatura que não existe (404) e o painel acharia que a migração falta.
-  const SEM_DIAS = ["campaigns", "partners", "health", "notas", "anunciosutm"];
+  const SEM_DIAS = ["campaigns", "partners", "health", "notas", "anunciosutm", "denuncias"];
   // Corpo próprio: a admin_paginas leva o mapa página → área junto do período.
   const CORPO = { paginas: (days) => ({ days, p_areas: MAPA_AREAS }) };
   // Pedaço de aba que não segura a aba inteira quando a migração dele falta:
@@ -3292,6 +3296,47 @@ if (v === "b") { /* versão nova */ }</pre>
         lista.map((n) => `<tr><td>${esc(dataBR(n.dia))}</td><td><span class="adm-tipo" data-tipo="${esc(n.tipo)}">${esc(TIPO_MARCO[n.tipo] || n.tipo)}</span></td><td>${esc(n.texto)}</td><td><button type="button" class="chip adm-mini adm-icone" data-nota-del="${esc(n.id)}" aria-label="Apagar este marco">${ICON.lixo}</button></td></tr>`)))}`;
   }
 
+  // ── Usuários › Denúncias (20261223a) ─────────────────────────────────────
+  // Uma linha por ALVO, não por denúncia: decide-se a pessoa ou o link uma vez.
+  const MOTIVO_DEN = { golpe: "golpe ou venda falsa", ofensivo: "ofensa ou ameaça", sexual: "conteúdo sexual", menor: "risco para menor", falso: "se passa por outro", direitos: "sem permissão", spam: "spam", outro: "outro" };
+  const ACAO_DEN = { recusar: "recusada", tirar: "link fora do ar", suspender: "conta suspensa" };
+  // O endereço do que foi denunciado. O tipo do link vem na frente do rótulo.
+  function linkDenuncia(d) {
+    if (d.tipo === "perfil") return `/users/${encodeURIComponent(d.alvo)}`;
+    const pag = { deck: "decks", binder: "binders" }[String(d.rotulo || "").split(" · ")[0]] || "collection";
+    return `/${pag}?s=${encodeURIComponent(d.alvo)}`;
+  }
+  // O banco manda "tipo · jogo · título" nos links; aqui vira "Deck · Pokémon · título".
+  const TIPO_LINK = { deck: "Deck", binder: "Binder", collection: "Lista" };
+  function nomeDenuncia(rotulo, reserva) {
+    const [tipo, jogo, ...titulo] = String(rotulo || "").split(" · ");
+    if (!TIPO_LINK[tipo]) return rotulo || reserva;
+    return [TIPO_LINK[tipo], jogo && gameName(jogo), titulo.join(" · ")].filter(Boolean).join(" · ");
+  }
+  const horaBR = (x) => (x ? new Date(x).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "—");
+  function tabDenuncias(d) {
+    const ab = d.abertas || [], fe = d.fechadas || [], su = d.suspensas || [], fo = d.fora || [];
+    const alvoTxt = (x) => `<a href="${esc(linkDenuncia(x))}" target="_blank" rel="noopener">${esc(nomeDenuncia(x.rotulo, x.alvo))}</a>`;
+    const acao = (x, a, txt) => `<button type="button" class="chip adm-mini" data-den-acao="${a}" data-den-tipo="${esc(x.tipo)}" data-den-alvo="${esc(x.alvo)}" data-den-dono="${esc(x.dono || "")}">${txt}</button>`;
+    return `
+      ${section(`Abertas (${fmt(ab.length)})`, ab.length ? ab.map((x) => `<div class="adm-den">
+          <div>${x.grave ? `<strong class="adm-bad">Ver primeiro</strong> ` : ""}<strong>${alvoTxt(x)}</strong>${x.tipo === "link" && x.dono ? ` <small>de ${esc(x.dono)}</small>` : ""}
+            <p>${Object.entries(x.motivos || {}).sort((a, b) => b[1] - a[1]).map(([m, n]) => `${esc(MOTIVO_DEN[m] || m)}${n > 1 ? ` (${esc(fmt(n))})` : ""}`).join(", ")}</p>
+            ${(x.detalhes || []).map((t) => `<p class="adm-den-fala">${esc(t)}</p>`).join("")}
+            <small>${x.n === 1 ? "1 denúncia" : `${esc(fmt(x.n))} denúncias`}, ${esc(fmt(x.com_conta))} com conta. Última: ${esc(horaBR(x.ultima))}</small></div>
+          <div class="adm-actions">${x.tipo === "link" ? acao(x, "tirar", "Tirar o link") : ""}${acao(x, "suspender", "Suspender a conta")}${acao(x, "recusar", "Recusar")}</div>
+        </div>`).join("")
+        : `<p class="admin-empty">Nenhuma denúncia aberta.</p>`,
+        "Tirar o link derruba só aquele deck, coleção ou binder. Suspender derruba o perfil e todos os links da conta e impede de publicar; a coleção particular da pessoa continua funcionando. Recusar fecha sem mudar nada. Risco para menor e conteúdo sexual vêm primeiro. A página /deck/ do Google só sai no próximo build.")}
+      ${su.length ? section(`Contas suspensas (${fmt(su.length)})`, table([{ t: "Conta" }, { t: "Desde" }, { t: "" }],
+        su.map((x) => `<tr><td>${esc(x.rotulo || "sem @")}</td><td><small>${esc(horaBR(x.desde))}</small></td><td><button type="button" class="chip adm-mini" data-den-volta="conta" data-den-id="${esc(x.id)}">Liberar</button></td></tr>`)),
+        "Liberada, a conta volta a publicar; o perfil reaparece quando a pessoa abrir o site.") : ""}
+      ${fo.length ? section(`Links fora do ar (${fmt(fo.length)})`, table([{ t: "Link" }, { t: "Desde" }, { t: "" }],
+        fo.map((x) => `<tr><td>${esc(nomeDenuncia(x.rotulo, x.id))}</td><td><small>${esc(horaBR(x.desde))}</small></td><td><button type="button" class="chip adm-mini" data-den-volta="link" data-den-id="${esc(x.id)}">Devolver</button></td></tr>`))) : ""}
+      ${fe.length ? section("Decididas", paged("den-fechadas", [{ t: "O quê" }, { t: "Decisão" }, { t: "Denúncias", num: true }, { t: "Quando" }],
+        fe.map((x) => `<tr><td>${esc(nomeDenuncia(x.rotulo, x.alvo))}</td><td>${esc(ACAO_DEN[x.acao] || x.estado)}</td><td class="num">${esc(fmt(x.n))}</td><td><small>${esc(horaBR(x.quando))}</small></td></tr>`), 10)) : ""}`;
+  }
+
   // ── Aquisição › Campanhas: por anúncio (utm_content) ─────────────────────
   const CLIQUE = { gclid: "Google Ads (gclid)", gbraid: "Google Ads no iOS (gbraid)", wbraid: "Google Ads web→app (wbraid)", fbclid: "Meta: Instagram/Facebook (fbclid)" };
   function secaoAnuncios(an) {
@@ -3361,7 +3406,7 @@ if (v === "b") { /* versão nova */ }</pre>
     campanhas: (x) => tabCampanhas(x.campaigns, x.anunciosutm), tempo: (x) => tabTempo(x.engagement),
     experimentos: (x) => tabExperimentos(x.experiments), portal: (x) => tabPortal(x.partners, x.stores),
     sets: (x) => tabSets(x.demand), medicao: (x) => tabMedicao(x.health, x.engagement, x.descartes, x.geo),
-    robos: (x) => tabRobos(x.dash, x.robos)
+    robos: (x) => tabRobos(x.dash, x.robos), denuncias: (x) => tabDenuncias(x.denuncias)
   };
 
   // ── Painel legado (enquanto a migração 20260914a não for aplicada) ───────
@@ -3463,11 +3508,13 @@ if (v === "b") { /* versão nova */ }</pre>
     descartes: "20261009a_admin_v3.sql", notas: "20261009a_admin_v3.sql", anunciosutm: "20261009a_admin_v3.sql",
     geo: "20261110a_admin_geo.sql", jogos: "20261111g_admin_jogos.sql", blog: "20261121a_admin_blog.sql",
     pago: "20261208a_admin_pago.sql",
-    robos: "20261216a_robo_raspador_sg_cn.sql e depois 20261216b_admin_robos.sql"
+    robos: "20261216a_robo_raspador_sg_cn.sql e depois 20261216b_admin_robos.sql",
+    denuncias: "20261223a_denuncias_bloqueio.sql"
   };
   function pendente(keys) {
     if (keys.every((k) => k === "jogos")) return pedeJogos("Esta tela");
     if (keys.every((k) => k === "blog")) return pedeBlog("Esta tela");
+    if (keys.every((k) => k === "denuncias")) return `<p class="adm-banner">As denúncias ainda não existem no banco: aplique <code>supabase/migrations/${esc(MIGRACAO.denuncias)}</code> no SQL Editor. Até lá, o botão Denunciar do site avisa que não deu para enviar.</p>`;
     const arqs = Array.from(new Set(keys.map((k) => MIGRACAO[k])));
     const rpcs = keys.map(rpcDe);
     const v21 = keys.some((k) => MIGRACAO[k] === "20260928a_analytics_2_1.sql");
@@ -3552,6 +3599,15 @@ if (v === "b") { /* versão nova */ }</pre>
     } else if (t.dataset.notaDel) {
       if (!window.confirm("Apagar este marco?")) return;
       escreve("admin_nota_delete", { p_id: Number(t.dataset.notaDel) }, ["notas"]);
+    } else if (t.dataset.denAcao) {
+      const { denAcao, denTipo, denAlvo, denDono } = t.dataset;
+      const pergunta = { recusar: "Recusar? As denúncias abertas deste alvo se fecham e nada muda.", tirar: "Tirar este link do ar? Dá para devolver depois.",
+        suspender: `Suspender a conta${denDono ? ` ${denDono}` : ""}? O perfil e todos os links dela saem do ar. Dá para liberar depois.` }[denAcao];
+      if (!window.confirm(pergunta)) return;
+      escreve("admin_denuncia_decide", { p_tipo: denTipo, p_alvo: denAlvo, p_acao: denAcao }, ["denuncias"])
+        .then((ok) => { if (ok !== true) window.alert("Não gravou. A denúncia já foi decidida, a conta é de admin ou o banco não respondeu."); });
+    } else if (t.dataset.denVolta) {
+      escreve("admin_denuncia_desfaz", { p_que: t.dataset.denVolta, p_id: t.dataset.denId }, ["denuncias"]);
     } else if (t.dataset.lojaDel) {
       const [dia, loja, metrica] = t.dataset.lojaDel.split("|");
       if (!window.confirm("Apagar este número?")) return;
@@ -3742,11 +3798,18 @@ if (v === "b") { /* versão nova */ }</pre>
           ? `<p class="adm-banner"><strong>${alarmes.length === 1 ? "Um evento parou" : `${alarmes.length} eventos pararam`} de chegar</strong> nas últimas 48h — normalmente é medição quebrada, não falta de uso. <button type="button" class="chip adm-mini" data-tab="medicao">Ver em Medição</button></p>`
           : "") + retratoParado(saude);
       };
+      // Denúncia aberta também: as lojas de app pedem resposta, e ninguém abre
+      // Usuários › Denúncias por acaso.
+      const avisoDen = (den, tab) => {
+        const n = tab !== "denuncias" && den && den.abertas ? den.abertas.length : 0;
+        return n ? `<p class="adm-banner"><strong>${n === 1 ? "Há 1 denúncia aberta." : `Há ${esc(fmt(n))} denúncias abertas.`}</strong> <button type="button" class="chip adm-mini" data-tab="denuncias">Ver as denúncias</button></p>` : "";
+      };
+      let den = state.cache[`denuncias:${state.days}`];
       const daEquipe = avisoEquipe
         ? `<p class="adm-banner adm-banner-info">Este navegador deixou de contar nas estatísticas — é o seu, e com o tráfego de hoje o dono navegando aparecia nos números. Pra voltar a contar (testar um evento em produção): Técnico › Medição › Este navegador.</p>`
         : "";
       avisoEquipe = false;
-      const pinta = (tab) => daEquipe + aviso(tab) + RENDER[tab](data);
+      const pinta = (tab) => daEquipe + aviso(tab) + avisoDen(den, tab) + RENDER[tab](data);
       const tab = state.tab;
       if (tab === "sets") state.metaPendente = true;
       // Aba que quebra ao desenhar (dado num formato que ela não espera) não
@@ -3761,6 +3824,11 @@ if (v === "b") { /* versão nova */ }</pre>
         if (!s || my !== seq) return;
         saude = s;                    // o próximo desenho da aba já sai com ele
         body.insertAdjacentHTML("afterbegin", aviso(tab));
+      });
+      if (den === undefined && tab !== "denuncias") need("denuncias").then((x) => {
+        if (!x || my !== seq) return;
+        den = x;
+        body.insertAdjacentHTML("afterbegin", avisoDen(den, tab));
       });
       // A consulta de assinaturas é mais lenta. Deixe o painel navegável
       // e compartilhe a consulta e o cache com a aba Qualidade.

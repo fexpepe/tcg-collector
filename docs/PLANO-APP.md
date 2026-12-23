@@ -161,6 +161,7 @@ real, login completo, e uma mudança do site aparecendo sem instalar nada.
 ### Fase 2. Exigências da loja
 
 - Denunciar e bloquear usuário e conteúdo (perfil, deck e venda públicos).
+  Feito em 23/12/2026 (`src/denuncia.js`, migração `20261223a`).
 - Página web para pedir a exclusão da conta e o RPC `delete_account` versionado.
 - Aceite dos termos antes de publicar algo.
 - Ficha, segurança dos dados, classificação e público a partir de 13 anos. Não
