@@ -31,6 +31,7 @@ públicas por design — quem protege é a RLS.
 | `public_profiles` | payload **curado** do perfil público: coleção + vendas (+ preços se `show_values`) | pontual, via RPC |
 | `shares` | links publicados: `kind` ∈ {collection, binder, deck} | pública (colunas liberadas) |
 | `card_views` | PK (game, card_id); contador de visitas por carta | pública |
+| `denuncias` · `bloqueios` · `shares_fora` · `contas_suspensas` | denúncia, bloqueio e moderação (`20261223a`) | trancadas: só pelas RPCs |
 | `deck_views` | PK `share_id` → `shares`; visitas por deck | pública |
 | `community_prices` | 1 ponto por usuário×carta×variante×condição×tipo×[graduadora+nota]×mês, em BRL | **nenhuma** (RLS sem policy; só RPC agrega) |
 | `events` | analytics first-party: `name`, `path`, `anon`, `game`, `props` + `uid`/`bot` (preenchidos pelo trigger, nunca pelo cliente). O `props` de gente vai inteiro no índice `events_gente_idx` (20261221a): evento novo precisa caber em ~2,7 KB. A página aberta por robô sem conta sai depois de 30 dias (`robos_limpa`, 20261221b/c): o total por dia fica na `robos_dia` | **nenhuma** (só insert) |
@@ -82,6 +83,9 @@ porque revela o que a pessoa negociou, e ficaria atrás de um opt-in próprio.
 | `analytics_summary(days)` | painel antigo do `/admin` (criado no dashboard, não versionado); fallback enquanto a `admin_dashboard` não existir |
 | `admin_dashboard(days)` | painel 2.0 do `/admin` (migração `20260914a`): overview, série diária, páginas, jogos, cartas, decks, audiência, produto e retenção num jsonb só; null pra quem não é admin |
 | `error_summary(...)` | erros de JS agregados, no mesmo painel |
+| `denunciar(tipo, alvo, motivo, detalhe)` | denúncia de perfil ou link público, com ou sem conta; 5/min por IP (`20261223a`) |
+| `bloquear` · `desbloquear` · `meus_bloqueios` · `link_bloqueado` | lista de bloqueados da conta; nunca devolve o uid nem diz de quem é um link anônimo |
+| `admin_denuncias` · `admin_denuncia_decide` · `admin_denuncia_desfaz` | moderação (/admin › Usuários › Denúncias): recusar, tirar o link, suspender a conta, desfazer |
 | `delete_account()` | apaga shares + collections + o usuário, filtrando por `auth.uid()` |
 
 Contadores **nunca** aceitam insert direto: escrever é privilégio da RPC
