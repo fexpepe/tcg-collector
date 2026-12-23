@@ -631,10 +631,10 @@
   // shared.js monta os três com /detail?type=set&…, que a borda responde 301.
   // Aqui a tela sabe o endereço do próprio set, então o link sai direto
   // (2026-11-10: toda página de carta levava o robô a um redirecionamento pro
-  // set dela). Só a carta DESTE set, no endereço limpo e fora do app; a de
-  // outro set (tela de artista, Pokémon) segue pelo link antigo.
+  // set dela). Só a carta DESTE set, no endereço limpo; a de outro set (tela
+  // de artista, Pokémon) segue pelo link antigo.
   function linkDoSetNoEndereco(card) {
-    if (!card || window.SLEEVU_APP || detailType !== "set" || card.set !== detailName) return;
+    if (!card || detailType !== "set" || card.set !== detailName) return;
     if (!enderecoDoSet || location.pathname.indexOf("/games/") !== 0) return;
     document.querySelectorAll("#cardPreviewModal a.preview-set-link").forEach((a) => a.setAttribute("href", enderecoDoSet));
   }
@@ -2063,13 +2063,13 @@
     return itens;
   }
   // Endereço da outra edição: o /games/<jogo>/<set> do mapa do jogo (o mesmo
-  // que a borda serve); sem o mapa, no app (Capacitor) ou na versão "dentro da
-  // sua coleção", o /detail?type=set&…, que a página resolve igual.
+  // que a borda serve); sem o mapa ou na versão "dentro da sua coleção", o
+  // /detail?type=set&…, que a página resolve igual.
   async function enderecoDaEdicao(alvo) {
     const extra = { setId: alvo.setId };
     if (idComVariasEdicoes(alvo.setId)) extra.region = shared.cardLanguageRegion(pageCards[0].language);
     const reserva = `/${shared.detailUrl("set", alvo.name, collectionScope ? "collection" : "", paginaGame(), extra)}`;
-    if (collectionScope || window.SLEEVU_APP) return reserva;
+    if (collectionScope) return reserva;
     const urlDoSet = window.SLEEVU && window.SLEEVU.urlDoSet;
     const baseDoJogo = caminhoLimpo ? `/games/${caminhoLimpo[1]}` : ((urlDoSet && urlDoSet(paginaGame(), alvo.setId)) || "");
     if (!baseDoJogo) return reserva;

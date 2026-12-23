@@ -33,9 +33,8 @@ test("o índice da borda dá nome -> endereço, com o nome como texto do link", 
   assert.deepEqual(links, [["Base Set", "/games/pokemon/base-set"], ["Altaria &amp; Latios", "/games/pokemon/altaria-latios"]]);
 });
 
-test("tela de Sets: o tile sai com o endereço do índice, e o ambíguo e o app ficam no /detail", () => {
+test("tela de Sets: o tile sai com o endereço do índice, e o ambíguo fica no /detail", () => {
   assert.ok(app.includes('document.querySelectorAll(".jogo-indice a[href]").forEach((a) => enderecosDoIndice.set(a.textContent, a.getAttribute("href")));'));
-  assert.ok(app.includes("if (window.SLEEVU_APP) return \"\";"), "no app o endereço /games é 301 que só a borda resolve");
   const ini = app.indexOf("function setDetailUrl(item) {");
   const corpo = app.slice(ini, app.indexOf("\n  }\n", ini));
   assert.ok(corpo.indexOf("!ambiguousSetNames.has(item.name) && enderecoDoSet(item.name)") > 0, "nome com duas edições não tem endereço próprio por edição");
@@ -50,6 +49,5 @@ test("página da carta: o link do próprio set vira o endereço da tela", () => 
   const corpo = detail.slice(ini, detail.indexOf("\n  }\n", ini));
   assert.ok(ini > 0);
   assert.match(corpo, /card\.set !== detailName/, "carta de outro set (tela de artista, Pokémon) segue pelo link antigo");
-  assert.match(corpo, /window\.SLEEVU_APP/);
   assert.match(corpo, /a\.preview-set-link/);
 });

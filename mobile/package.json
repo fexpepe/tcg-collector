@@ -1,25 +1,25 @@
 {
   "name": "sleevu-app",
   "private": true,
-  "description": "App do Sleevu (Android e iOS) via Capacitor: empacota o código do site e busca o catálogo e as APIs em https://sleevu.app.",
+  "description": "App do Sleevu (Android e iOS): casca nativa em Capacitor que abre o https://sleevu.app.",
   "scripts": {
-    "app:web": "node ../scripts/app-web.mjs",
-    "sync": "npm run app:web && cap sync",
-    "android": "npm run sync && cap open android",
-    "ios": "npm run sync && cap open ios"
+    "sync": "cap sync",
+    "android": "cap sync android && cap open android",
+    "ios": "cap sync ios && cap open ios"
   },
   "dependencies": {
-    "@capacitor/android": "8.5.2",
-    "@capacitor/app": "8.1.1",
-    "@capacitor/browser": "8.0.4",
-    "@capacitor/core": "8.5.2",
-    "@capacitor/ios": "8.5.2",
-    "@capgo/capacitor-updater": "8.51.25"
+    "@capacitor/android": "9.2.0",
+    "@capacitor/app": "9.0.3",
+    "@capacitor/browser": "9.0.3",
+    "@capacitor/core": "9.2.0",
+    "@capacitor/filesystem": "9.0.0",
+    "@capacitor/ios": "9.2.0",
+    "@capacitor/share": "9.0.3"
   },
   "devDependencies": {
-    "@capacitor/cli": "8.5.2"
+    "@capacitor/cli": "9.2.0"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=24"
   }
 }

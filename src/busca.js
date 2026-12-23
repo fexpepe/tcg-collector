@@ -174,9 +174,9 @@
   const vistasEl = vitrine.querySelector("[data-bsc-vistas]");
   function linkDaCarta(card) {
     // O mesmo endereço do href da grade (linkDaCarta do shared.js, que não é
-    // exportado): a página pública da carta pelo id, e no app o /detail.
+    // exportado): a página pública da carta pelo id.
     const u = (window.SLEEVU || {}).urlDoSet;
-    const base = !window.SLEEVU_APP && card.set && u && u(card.game, card.setId);
+    const base = card.set && u && u(card.game, card.setId);
     return base ? `${base}/_id/${encodeURIComponent(card.id)}?setName=${encodeURIComponent(card.set)}`
       : `/${shared.detailUrl("set", card.set, "", card.game, { card: card.id, setId: card.setId })}`;
   }

@@ -1245,11 +1245,10 @@
   // Endereço próprio de cada set (/games/<jogo>/<set>), lido do índice que a
   // borda põe na tela do jogo (functions/games/, .jogo-indice): nome do set ->
   // endereço. É o mapa do build, já na página, sem pedido a mais. Sem índice
-  // (a casca crua do /sets, o app, a cópia de reserva offline) fica vazio, e o
+  // (a casca crua do /sets, a cópia de reserva offline) fica vazio, e o
   // link segue pelo /detail?type=set&… de sempre.
   let enderecosDoIndice = null;
   function enderecoDoSet(nome) {
-    if (window.SLEEVU_APP) return "";
     if (!enderecosDoIndice) {
       enderecosDoIndice = new Map();
       document.querySelectorAll(".jogo-indice a[href]").forEach((a) => enderecosDoIndice.set(a.textContent, a.getAttribute("href")));

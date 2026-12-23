@@ -213,11 +213,9 @@ código impresso. O acerto nele ainda não foi medido.
 
 ### Android
 
-O app já existe em Capacitor e usa o mesmo código do site. Preço e catálogo já
-chegam sozinhos. Mudança de tela ou de scanner chega pelo live update do Capgo,
-sem passar pela loja, com o disparo manual e a aprovação que você configurou.
-Como o motor novo é JavaScript, WASM e arquivos de dados, entra por esse
-caminho.
+O app é uma casca em Capacitor que abre o `sleevu.app` ao vivo (PR #524). Como o
+motor novo é JavaScript, WASM e arquivos de dados, ele chega no app no mesmo
+deploy do site, sem passar pela loja.
 
 Não recomendo reescrever em nativo por causa do scanner. A câmera nativa (foco
 macro) fica como melhoria posterior, se as fotos reais mostrarem que o foco do

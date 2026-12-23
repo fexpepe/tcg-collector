@@ -86,10 +86,9 @@ test("uma reserva antiga fica disponível sem virar cotação de hoje, mesmo off
 });
 
 test("a consulta direta é exclusiva do servidor estático de desenvolvimento", async () => {
-  for (const modo of ["site", "app", "dev"]) {
+  for (const modo of ["site", "dev"]) {
     const { sb, loadFxRates } = cliente();
     sb.SLEEVU = { manifest: modo === "site" };
-    if (modo === "app") sb.SLEEVU_APP = { origem: "https://sleevu.app" };
     const urls = [];
     sb.fetch = async (url) => {
       urls.push(url);

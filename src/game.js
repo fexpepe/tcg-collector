@@ -626,10 +626,7 @@
     vintageDoJogo: vintageDoJogo,
     vintageDoSet: vintageDoSet,
     // Origem dos links que saem daqui pra outra pessoa (compartilhar binder,
-    // deck, coleção, carta). No site é a própria; no app (Capacitor) a página
-    // roda em capacitor://localhost ou https://localhost, e o link copiado
-    // tem que ser o do sleevu.app — a ponte do app (mobile/web/app-nativo.js)
-    // diz qual em window.SLEEVU_APP.
-    origem: (window.SLEEVU_APP && window.SLEEVU_APP.origem) || location.origin
+    // deck, coleção, carta).
+    origem: location.origin
   };
 })();

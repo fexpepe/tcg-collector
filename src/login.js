@@ -22,10 +22,10 @@
     try { sessionStorage.removeItem("sleevu-entrando"); } catch (e) { /* ignora */ }
   }
   // ── Login pedido pelo APP (Capacitor, mobile/README.md) ─────────────────────
-  // O app não faz login dentro dele: o Turnstile não roda na origem do app
-  // (capacitor://localhost) e o Google recusa WebView embutido. Então o app
-  // abre ESTA página no navegador do sistema (Custom Tab no Android, Safari no
-  // iOS) com ?app=<desafio PKCE>&m=<s256|plain>&p=<android|ios>. Aqui o pedido
+  // O app não faz login dentro dele: o Google recusa WebView embutido, e o link
+  // do e-mail abre no navegador, não no app. Então o app abre ESTA página no
+  // navegador do sistema (Custom Tab no Android, Safari no iOS) com
+  // ?app=<desafio PKCE>&m=<s256|plain>&p=<android|ios>. Aqui o pedido
   // fica no sessionStorage, onde o shared.js (voltaDoLogin) o lê pra mandar o
   // link mágico e o Google de volta pro app. Sem o parâmetro, vale o que já
   // estava guardado nesta aba (reload do bfcache, reset do Turnstile).
@@ -40,9 +40,9 @@
     }
     try { const a = JSON.parse(sessionStorage.getItem("sleevu-login-app") || "null"); return a && a.c ? a : null; } catch (e) { return null; }
   })();
-  // E DENTRO do app: a página só tem o botão que abre o navegador (a ponte do
-  // app, mobile/web/app-nativo.js, cuida do resto e da volta).
-  const noApp = window.SLEEVU_APP && window.SLEEVU_APP.nativo ? window.SLEEVU_APP : null;
+  // E DENTRO do app: a página só tem o botão que abre o navegador (o
+  // src/app-casca.js cuida do resto e da volta).
+  const noApp = document.documentElement.getAttribute("data-iab") === "app";
 
   function returnTarget() {
     let ret = null;
@@ -81,7 +81,7 @@
     if (!fonte) return;
     mostraFormulario(); // deu errado: ninguém está entrando
     const motivo = fonte.get("error_description") || fonte.get("error_code") || fonte.get("error");
-    // "app_login" é da ponte do app: a volta chegou, mas a troca do código pela
+    // "app_login" é do src/app-casca.js: a volta chegou, mas a troca do código pela
     // sessão falhou (o segredo do PKCE sumiu, o código venceu). Não é o Google.
     const doApp = fonte.get("error") === "app_login";
     // Limpa a URL: um F5 não pode repetir a mensagem (nem deixar o erro colado
@@ -128,7 +128,7 @@
   }
 
   // Dentro do app: um botão que abre o login no navegador do sistema. A volta
-  // (app.sleevu://login?code=…) chega pela ponte, que troca o código por
+  // (app.sleevu://login?code=…) chega pelo src/app-casca.js, que troca o código por
   // sessão e traz o app de volta a esta página com o #access_token — daí em
   // diante é o mesmo caminho do link mágico no site.
   const appBtn = document.getElementById("loginApp");
@@ -136,7 +136,7 @@
     appBtn.addEventListener("click", async () => {
       appBtn.disabled = true;
       let abriu = false;
-      try { abriu = await noApp.entrar(); } catch (e) { /* cai no aviso de falha */ }
+      try { abriu = await window.SLEEVU_APP.entrar(); } catch (e) { /* cai no aviso de falha */ }
       appBtn.disabled = false;
       showMsg(t(abriu ? "login.app.waiting" : "login.app.failed"), abriu ? "ok" : "err");
     });

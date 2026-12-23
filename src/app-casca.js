@@ -1,0 +1,209 @@
+// A cola entre o site e o app (Capacitor, mobile/README.md). O app é uma casca
+// que abre ESTE site; aqui fica o que a página só consegue fazer pedindo ao
+// nativo: entrar na conta, compartilhar, salvar arquivo, o botão "voltar" do
+// Android e a cor das barras do sistema.
+//
+// Mora no site, e não dentro do app, de propósito: conserto aqui chega em todo
+// aparelho no próximo deploy, sem passar pela loja. A contrapartida é que o app
+// instalado pode ser mais velho que este arquivo, então todo plugin é conferido
+// antes de usar (plugin que falta = o comportamento de site).
+//
+// Quem carrega é o theme.js, só dentro do app (html[data-iab="app"]).
+(function () {
+  "use strict";
+  const cap = window.Capacitor;
+  if (!cap || typeof cap.isNativePlatform !== "function" || !cap.isNativePlatform()) return;
+  const plugins = cap.Plugins || {};
+  const tem = (nome, metodo) => !!(plugins[nome] && typeof plugins[nome][metodo] === "function");
+  const plataforma = typeof cap.getPlatform === "function" ? cap.getPlatform() : "android";
+
+  // ── Login ──────────────────────────────────────────────────────────────────
+  // O Google recusa login em WebView embutido, e o link mágico do e-mail abre no
+  // navegador, não aqui. Então o botão da página de login chama entrar(), que
+  // abre o login do SITE no navegador do sistema (Custom Tab no Android, Safari
+  // no iOS) com um desafio PKCE. Os dois caminhos voltam pra
+  // app.sleevu://login?code=… (shared.js, voltaDoLogin), e aqui o código vira
+  // sessão com o SEGREDO que só o app guarda: quem interceptar o link não entra.
+  // Com a sessão em mãos, /login#access_token=… e o caminho de sempre do site.
+  const SUPABASE_URL = "https://dlnalopazitfdgnmdguu.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_0Qlei5ZvRcEsr18QRdWfGg_N3aR1zyL";
+  const VOLTA = "app.sleevu://login";
+  const CHAVE_PKCE = "sleevu-app-pkce";
+  const VALIDADE_PKCE = 30 * 60 * 1000;
+  const base64url = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+
+  async function entrar() {
+    if (!tem("Browser", "open")) return false;
+    const segredo = base64url(crypto.getRandomValues(new Uint8Array(32)));
+    const desafio = base64url(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(segredo))));
+    // localStorage (e não sessionStorage): o Android pode fechar o app enquanto
+    // a pessoa está no navegador; a volta reabre o app do zero.
+    localStorage.setItem(CHAVE_PKCE, JSON.stringify({ v: segredo, t: Date.now() }));
+    await plugins.Browser.open({ url: `${location.origin}/login?app=${encodeURIComponent(desafio)}&m=s256&p=${plataforma === "ios" ? "ios" : "android"}` });
+    return true;
+  }
+
+  // Já na página de login, trocar só o #hash não recarrega nada: força.
+  function vaiProLogin(campos) {
+    const hash = `#${new URLSearchParams(campos)}`;
+    const aqui = /^\/login(\.html)?\/?$/.test(location.pathname);
+    location.replace(`/login${hash}`);
+    if (aqui) location.reload();
+  }
+
+  async function trataVolta(endereco) {
+    if (typeof endereco !== "string" || !endereco.startsWith(VOLTA)) return false;
+    // A mesma volta chega mais de uma vez: pelo evento e pelo getLaunchUrl de
+    // cada página da mesma abertura do app. Só a 1ª conta.
+    if (sessionStorage.getItem("sleevu-app-volta") === endereco) return false;
+    sessionStorage.setItem("sleevu-app-volta", endereco);
+    if (tem("Browser", "close")) Promise.resolve(plugins.Browser.close()).catch(() => { /* Android: a aba some sozinha */ });
+    const p = new URLSearchParams(endereco.slice(VOLTA.length).replace(/^[?#]/, "").replace("#", "&"));
+    let guardado = null;
+    try { guardado = JSON.parse(localStorage.getItem(CHAVE_PKCE) || "null"); } catch (e) { /* gravação pela metade */ }
+    localStorage.removeItem(CHAVE_PKCE);
+    // Recusa do Supabase (link vencido, consentimento negado): o login.js
+    // mostra o motivo, como no site.
+    if (p.get("error")) {
+      vaiProLogin({ error: p.get("error"), error_code: p.get("error_code") || "", error_description: p.get("error_description") || "" });
+      return true;
+    }
+    const falhou = (porque) => { vaiProLogin({ error: "app_login", error_description: porque }); return true; };
+    const codigo = p.get("code");
+    if (!codigo || !guardado || !guardado.v || !(Date.now() - guardado.t < VALIDADE_PKCE)) return falhou("sem código ou sem segredo");
+    let s = null;
+    try {
+      const r = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=pkce`, {
+        method: "POST",
+        headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({ auth_code: codigo, code_verifier: guardado.v })
+      });
+      if (r.ok) s = await r.json();
+    } catch (e) { return falhou("rede"); }
+    if (!s || !s.access_token) return falhou("troca recusada");
+    vaiProLogin({ access_token: s.access_token, refresh_token: s.refresh_token || "", expires_in: String(s.expires_in || ""), token_type: "bearer", type: "pkce" });
+    return true;
+  }
+
+  // ── Ouvintes do nativo ─────────────────────────────────────────────────────
+  // "Voltar" do Android: tem pra onde voltar, volta (fecha a carta aberta, que é
+  // uma entrada do histórico); não tem, minimiza, como qualquer app.
+  //
+  // A cada página o Capacitor apaga os ouvintes da anterior, e faz isso numa
+  // fila diferente da que registra os novos: com o aparelho ocupado, a limpeza
+  // chega DEPOIS e leva os desta página junto. O login voltava pro app e nada
+  // acontecia (4 em 90 na bancada, 2026-12-22, Android 14 e 17). Por isso quem
+  // manda registrar de novo é o próprio nativo, logo depois da limpeza
+  // (ClienteDoApp.java) — também na volta instantânea (bfcache), em que a página
+  // renasce sem rodar script nenhum. Tira os que houver antes: dois ouvintes de
+  // "voltar" voltariam duas telas.
+  function religa() {
+    if (!tem("App", "addListener")) return;
+    if (tem("App", "removeAllListeners")) plugins.App.removeAllListeners();
+    plugins.App.addListener("backButton", (e) => {
+      if (e && e.canGoBack) history.back();
+      else if (tem("App", "minimizeApp")) plugins.App.minimizeApp();
+    });
+    plugins.App.addListener("appUrlOpen", (e) => { trataVolta(e && e.url); });
+  }
+  religa();
+  window.addEventListener("pageshow", (e) => { if (e.persisted) pintaBarras(true); });
+  // App fechado e aberto PELO link: a volta vem como o endereço de abertura.
+  if (tem("App", "getLaunchUrl")) Promise.resolve(plugins.App.getLaunchUrl()).then((r) => trataVolta(r && r.url)).catch(() => { /* sem link */ });
+
+  // ── Barras do sistema ──────────────────────────────────────────────────────
+  // Hora, bateria e os botões do Android têm de contrastar com o tema DO SITE:
+  // o do celular pode ser outro. No SystemBars, "DARK" é fundo escuro com ícone
+  // claro. WebView anterior ao 140 não desenha a página atrás das barras (o
+  // env() dá zero) e ali o fundo é o da casca, escuro nos dois temas.
+  let estiloBarras = "";
+  function pintaBarras(forca) {
+    if (!tem("SystemBars", "setStyle")) return;
+    const medida = document.createElement("div");
+    medida.style.cssText = "position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top,0px)";
+    document.documentElement.appendChild(medida);
+    const paginaAtras = parseFloat(getComputedStyle(medida).paddingTop) > 0;
+    medida.remove();
+    const estilo = paginaAtras && document.documentElement.getAttribute("data-theme") === "light" ? "LIGHT" : "DARK";
+    if (estilo === estiloBarras && forca !== true) return;
+    estiloBarras = estilo;
+    Promise.resolve(plugins.SystemBars.setStyle({ style: estilo })).catch(() => { /* segue como está */ });
+  }
+  pintaBarras();
+  window.addEventListener("load", () => pintaBarras());
+  new MutationObserver(() => pintaBarras()).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+  // ── Compartilhar e salvar ──────────────────────────────────────────────────
+  // O WebView não tem navigator.share nem baixa arquivo: "Compartilhar" caía no
+  // copiar link, e exportar CSV, imagem ou backup não fazia nada. Os dois saem
+  // pela folha de compartilhar do sistema, que também salva no aparelho.
+  const emBase64 = (blob) => new Promise((ok, no) => {
+    const l = new FileReader();
+    l.onload = () => ok(String(l.result).split(",")[1] || "");
+    l.onerror = () => no(l.error);
+    l.readAsDataURL(blob);
+  });
+  const podeArquivo = () => tem("Filesystem", "writeFile") && tem("Share", "share");
+  async function compartilhaArquivos(arquivos, extra) {
+    const uris = [];
+    for (const { nome, blob } of arquivos) {
+      const limpo = String(nome || "sleevu").replace(/[\\/:*?"<>|\x00-\x1f]+/g, "_");
+      const r = await plugins.Filesystem.writeFile({ path: `exportados/${limpo}`, data: await emBase64(blob), directory: "CACHE", recursive: true });
+      uris.push(r.uri);
+    }
+    return plugins.Share.share({ ...extra, files: uris });
+  }
+  // Fechar a folha sem escolher não é erro: quem chama o navigator.share com
+  // arquivo trata a recusa como "não deu" e abre o download, e a folha voltava.
+  const semCancelar = (e) => { if (!/cancel/i.test(String(e && e.message || e))) throw e; };
+
+  if (tem("Share", "share")) {
+    const share = async (d) => {
+      const { title, text, url, files } = d || {};
+      const extra = {};
+      if (title) extra.title = title;
+      if (text) extra.text = text;
+      if (url) extra.url = new URL(url, location.href).href;
+      try {
+        if (files && files.length) await compartilhaArquivos([...files].map((f) => ({ nome: f.name, blob: f })), extra);
+        else await plugins.Share.share(extra);
+      } catch (e) { semCancelar(e); }
+    };
+    const canShare = (d) => !!d && (d.files && d.files.length ? podeArquivo() : !!(d.url || d.text || d.title));
+    Object.defineProperty(navigator, "share", { value: share, configurable: true });
+    Object.defineProperty(navigator, "canShare", { value: canShare, configurable: true });
+  }
+
+  // Download gerado na página: <a download href="blob:…">. O blob é guardado
+  // quando o endereço nasce, porque ler um blob: de volta por fetch esbarra na
+  // CSP do site (connect-src).
+  if (podeArquivo()) {
+    const blobs = new Map();
+    const cria = URL.createObjectURL.bind(URL), solta = URL.revokeObjectURL.bind(URL);
+    URL.createObjectURL = (o) => { const u = cria(o); if (o instanceof Blob) blobs.set(u, o); return u; };
+    URL.revokeObjectURL = (u) => { blobs.delete(u); solta(u); };
+    const blobDe = (href) => {
+      if (blobs.has(href)) return blobs.get(href);
+      const m = /^data:([^;,]*)(;base64)?,(.*)$/s.exec(href);
+      if (!m) return null;
+      const cru = m[2] ? atob(m[3]) : decodeURIComponent(m[3]);
+      return new Blob([m[2] ? Uint8Array.from(cru, (c) => c.charCodeAt(0)) : cru], { type: m[1] || "text/plain" });
+    };
+    const salva = (a) => {
+      const blob = a.hasAttribute("download") && blobDe(a.href);
+      if (!blob) return false;
+      compartilhaArquivos([{ nome: a.getAttribute("download"), blob }], {}).catch(semCancelar).catch((e) => console.error("app: não salvou o arquivo", e));
+      return true;
+    };
+    document.addEventListener("click", (e) => {
+      const a = e.target && e.target.closest && e.target.closest("a[download]");
+      if (a && salva(a)) e.preventDefault();
+    }, true);
+    // Link criado só pra clicar e jogar fora não está na página: o clique dele
+    // não passa pelo document.
+    const clica = HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click = function () { if (this.isConnected || !salva(this)) clica.call(this); };
+  }
+
+  window.SLEEVU_APP = { plataforma, entrar, religa, _trataVolta: trataVolta };
+})();

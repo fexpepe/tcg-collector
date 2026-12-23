@@ -13,9 +13,8 @@
 // Cada jogo grava dois jogos de arquivo: o CRU (cards.js, indexes.js,
 // pricing.js, indexes-<chave>.json), que é o que o modo dev local lê, e o
 // GERADO (manifest.generated.js e cia.), que é o que o deploy liga. Em
-// produção o game.js nasce com MANIFEST = true (sed do deploy.yml) e o app
-// também (transformaGameJs, scripts/lib/app-web.mjs, desde a 1ª versão em
-// 2026-10-09): os dois só pedem o lado gerado — ver o FILE e o fileFor do
+// produção o game.js nasce com MANIFEST = true (sed do deploy.yml) e só pede
+// o lado gerado — ver o FILE e o fileFor do
 // src/game.js e o loadGameCatalog do src/shared.js. O cru subia por inércia:
 // 8 arquivos por jogo, uns 340 no total.
 //

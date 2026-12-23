@@ -419,7 +419,7 @@
   });
   function isIOSDevice() { return /iphone|ipad|ipod/i.test(navigator.userAgent || ""); }
   function isStandalonePWA() {
-    return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+    return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true || appNativo();
   }
   // App das lojas (Capacitor, Android e iOS — docs/PLANO-ANALYTICS-3.md): a
   // ponte nativa existe desde o início da página, antes de qualquer script.
@@ -5788,7 +5788,7 @@
 
   async function consultaFx() {
     // Só o servidor estático de desenvolvimento consulta o provedor direto.
-    const local = window.SLEEVU?.manifest === false && !window.SLEEVU_APP;
+    const local = window.SLEEVU?.manifest === false;
     const url = local ? "https://economia.awesomeapi.com.br/last/USD-BRL,EUR-BRL" : "/api/fx";
     const vivo = await baixaFx(url, 2500, local);
     if (vivo.r) return vivo;
@@ -7589,8 +7589,7 @@
       // do set inteiro), então manda o id e a borda redireciona
       // (functions/games/, rota _id). Sem o endereço do set, o link do app.
       // ?setName= e não ?set=, que o robots.txt barra (sem prévia no X).
-      // Público mesmo no app: o link sai pro sleevu.app (ver linkDaCarta).
-      let url = linkDaCarta(activeCard, true);
+      let url = linkDaCarta(activeCard);
       if (url[0] === "/") url = window.SLEEVU.origem + url;
       if (navigator.share) {
         navigator.share({ title: label, text, url }).catch(() => {});
@@ -10046,15 +10045,11 @@
   // "abrir em nova aba", 2026-12-08), o clique no desktop e o compartilhar.
   // /games/<jogo>/_id/<id>?setName=: o nome da carta no endereço sai do set
   // inteiro, que a grade nem sempre tem, então vai o id e a borda responde 301
-  // pra página dela (functions/games/, rota _id). No APP (sem `publico`) vai
-  // pelo /detail?…&card=: o /_id/ só a borda resolve, e o id com ponto no fim
-  // do caminho (sv10.5b-172) o Capacitor serve como ARQUIVO — 404 antes da
-  // ponte rodar. O detail.js abre a carta e troca a barra pro endereço limpo.
-  function linkDaCarta(card, publico) {
+  // pra página dela (functions/games/, rota _id).
+  function linkDaCarta(card) {
     const u = (window.SLEEVU || {}).urlDoSet;
     const base = card.set && u && u(card.game || currentGame(), card.setId);
-    return !publico && window.SLEEVU_APP && card.set ? `/${detailUrl("set", card.set, "", card.game, { card: card.id, setId: card.setId })}`
-      : base ? `${base}/_id/${encodeURIComponent(card.id)}?setName=${encodeURIComponent(card.set)}` : cardShareUrl(card);
+    return base ? `${base}/_id/${encodeURIComponent(card.id)}?setName=${encodeURIComponent(card.set)}` : cardShareUrl(card);
   }
 
   function unique(values) {
