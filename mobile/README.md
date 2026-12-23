@@ -29,6 +29,7 @@ A tag vira a versão, e o contador do Codemagic vira o número do build.
 | `ios/` | Projeto do iPhone. Compila no CI, ainda sem a tela de "sem rede" |
 | `web/index.html` | Exigido pelo Capacitor; não aparece |
 | `bancada.mjs` | O teste em Android de verdade |
+| `loja/` | A ficha das lojas: textos, imagens e respostas dos formulários |
 | `../src/app-casca.js` | A cola, do lado do site |
 | `../src/theme.js` | Reconhece o app, carrega a cola e escolhe a tela de entrada |
 

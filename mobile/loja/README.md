@@ -1,0 +1,295 @@
+# Ficha das lojas
+
+Tudo o que o Play Console pede, pronto para colar. Feito em 23/12/2026, com as
+regras do Google lidas no mesmo dia (links no fim). Mudou o app? Confira as
+respostas daqui antes de mandar versão nova: declaração errada tira app do ar.
+
+O `tests/ficha-loja.test.mjs` cobra os limites de tamanho dos textos e das
+imagens.
+
+## Antes de enviar
+
+1. **[fexpepe/tcg-collector#530](https://github.com/fexpepe/tcg-collector/pull/530)
+   na `main` e a conta de revisão criada.** Sem ela o revisor não passa do login.
+2. **Página de apagar conta no ar** (fexpepe/tcg-collector#529). O endereço vai
+   no formulário de Segurança dos dados.
+3. **Marca "Sleevu" consultada no INPI.** Já existe "Sleevd" na Play.
+
+## Dados da ficha
+
+| Campo | Valor |
+|---|---|
+| Idioma padrão | Português (Brasil), com inglês e espanhol |
+| Tipo e preço | App, gratuito |
+| Categoria | Entretenimento |
+| E-mail de contato | hi@sleevu.app |
+| Site | https://sleevu.app |
+| Política de privacidade | https://sleevu.app/privacy |
+
+## Textos
+
+Limites do Google: nome 30, descrição curta 80, completa 4.000. No nome e na
+curta não entram emoji, preço, posição ("nº 1") nem palavra em maiúsculas.
+
+O scanner ficou fora do texto de propósito: entra quando o Scanner 2 estiver no
+ar e lendo bem em celular real.
+
+### Português (Brasil)
+
+```text pt nome
+Sleevu: coleção de cartas
+```
+
+```text pt curta
+Catalogue suas cartas, acompanhe o valor e veja o que falta em cada set
+```
+
+```text pt completa
+O Sleevu organiza a sua coleção de cartas, de vários jogos, num lugar só.
+
+São mais de 440 mil cartas de 51 jogos no catálogo, dos lançamentos de agora aos Carddass de 1988. Tem Pokémon, Magic: The Gathering, Yu-Gi-Oh!, One Piece, Lorcana, Digimon, Dragon Ball e muitos outros.
+
+SUA COLEÇÃO
+• Marque o que você tem, por versão e por estado da carta
+• Veja o progresso de cada set e o que ainda falta
+• Separe em fichários, pastas e listas
+• Registre cartas graduadas, com a empresa e a nota
+
+VALOR
+• Preço de mercado das cartas, com histórico
+• Valor da coleção em real, dólar ou euro
+• Quanto você pagou e quanto vale hoje
+
+DESEJOS, DECKS E VENDAS
+• Lista de desejos com o total que falta e preço-alvo por carta
+• Monte decks e compartilhe
+• Organize as cartas que você quer vender
+
+SEUS DADOS
+• Sincroniza entre celular e computador, com a mesma conta de sleevu.app
+• Importe de uma planilha CSV e exporte quando quiser
+• O que você já abriu continua disponível sem internet
+• Seu perfil só fica público se você escolher
+
+Não há plano pago nem limite de cartas. Dá para olhar o catálogo sem conta; ela serve para guardar a sua coleção.
+
+Os preços são referências de mercado e podem mudar. O Sleevu é um projeto independente, feito por fã, sem vínculo com as editoras dos jogos. Nomes, marcas e imagens das cartas pertencem aos seus donos.
+
+Dúvidas ou sugestões: hi@sleevu.app
+```
+
+### Inglês
+
+```text en nome
+Sleevu: Card Collection
+```
+
+```text en curta
+Catalog your cards, track their value and see what each set is missing
+```
+
+```text en completa
+Sleevu keeps your card collection, across many games, in one place.
+
+The catalog has over 440,000 cards from 51 games, from today's releases to the Carddass of 1988. It covers Pokémon, Magic: The Gathering, Yu-Gi-Oh!, One Piece, Lorcana, Digimon, Dragon Ball and many others.
+
+YOUR COLLECTION
+• Mark what you own, by version and card condition
+• See your progress in each set and what's still missing
+• Sort cards into binders, folders and lists
+• Record graded cards with the company and grade
+
+VALUE
+• Market prices for your cards, with history
+• Collection value in dollars, euros or reais
+• What you paid and what it's worth today
+
+WISHLIST, DECKS AND SALES
+• A wishlist with the total still to buy and a target price per card
+• Build decks and share them
+• Organize the cards you want to sell
+
+YOUR DATA
+• Syncs between phone and computer with the same sleevu.app account
+• Import from a CSV spreadsheet and export whenever you like
+• Anything you've already opened stays available offline
+• Your profile is public only if you choose
+
+There is no paid plan and no card limit. You can browse the catalog without an account; you need one to save your collection.
+
+Prices are market references and may change. Sleevu is an independent fan project, not affiliated with the card publishers. Card names, trademarks and images belong to their owners.
+
+Questions or suggestions: hi@sleevu.app
+```
+
+### Espanhol
+
+```text es nome
+Sleevu: colección de cartas
+```
+
+```text es curta
+Cataloga tus cartas, sigue su valor y mira qué falta en cada set
+```
+
+```text es completa
+Sleevu organiza tu colección de cartas, de varios juegos, en un solo lugar.
+
+El catálogo tiene más de 440 mil cartas de 51 juegos, desde los lanzamientos de hoy hasta los Carddass de 1988. Incluye Pokémon, Magic: The Gathering, Yu-Gi-Oh!, One Piece, Lorcana, Digimon, Dragon Ball y muchos otros.
+
+TU COLECCIÓN
+• Marca lo que tienes, por versión y por estado de la carta
+• Mira tu progreso en cada set y lo que aún falta
+• Ordena en carpetas, archivadores y listas
+• Registra cartas graduadas, con la empresa y la nota
+
+VALOR
+• Precio de mercado de las cartas, con historial
+• Valor de la colección en euros, dólares o reales
+• Cuánto pagaste y cuánto vale hoy
+
+DESEOS, MAZOS Y VENTAS
+• Lista de deseos con el total que falta y precio objetivo por carta
+• Arma mazos y compártelos
+• Organiza las cartas que quieres vender
+
+TUS DATOS
+• Sincroniza entre el celular y la computadora, con la misma cuenta de sleevu.app
+• Importa desde una planilla CSV y exporta cuando quieras
+• Lo que ya abriste sigue disponible sin conexión
+• Tu perfil solo es público si tú lo eliges
+
+No hay plan de pago ni límite de cartas. Puedes ver el catálogo sin cuenta; la necesitas para guardar tu colección.
+
+Los precios son referencias de mercado y pueden cambiar. Sleevu es un proyecto independiente, hecho por un fan, sin relación con las editoriales de los juegos. Los nombres, marcas e imágenes de las cartas pertenecen a sus dueños.
+
+Dudas o sugerencias: hi@sleevu.app
+```
+
+## Imagens
+
+Em [`imagens/`](imagens), por idioma: cinco telas de 1080 × 1920 na ordem do
+número do arquivo, e o recurso gráfico (`-destaque.png`) de 1024 × 500. O ícone
+(`icone-512.png`) é o mesmo para todos e sai do `mobile/assets/icon-only.png`.
+
+Para refazer as telas depois de mudar o visual do site:
+
+```bash
+node mobile/loja/imagens.mjs <pasta do playwright>
+```
+
+**Risco conhecido:** as telas mostram arte de cartas, como todo app do gênero, e a
+regra de metadados barra logo de marca sem permissão. Por isso não há tela com
+logo de jogo nem marca de terceiro no recurso gráfico. Se o Google reclamar da
+arte, a troca é pela tela do Painel e por telas de lista, sem imagem.
+
+## Conteúdo do app (formulários)
+
+### Detalhes de login
+
+"Todas as funções ou parte delas são restritas": **Sim**. Nome da instrução:
+`Reviewer account`. O e-mail e a senha são os da conta de revisão
+(`mobile/README.md`), digitados direto no Play Console.
+
+```text
+The catalog works without an account. To see the collection features:
+1. Tap the profile icon (top right), then "Sign in".
+2. Tap "App review access" at the bottom of the card. In Portuguese it reads "Acesso da equipe de revisão"; in Spanish, "Acceso del equipo de revisión".
+3. Enter the email and password provided here and tap "Sign in".
+No code, email link or Google account is needed. The account already has sample cards.
+```
+
+### Anúncios
+
+**Não.** O `src/ads.js` para no começo dentro do app, inclusive o espaço de
+divulgação própria. Se um dia entrar qualquer faixa, até do próprio Sleevu, a
+resposta vira Sim.
+
+### Classificação do conteúdo
+
+Categoria: a de utilitários e outros apps, não jogo. As respostas que não são
+"Não":
+
+- **As pessoas interagem ou trocam conteúdo?** Sim: perfil, decks e links
+  públicos. Não há chat nem mensagem.
+- **O conteúdo pode ser denunciado e pessoas bloqueadas?** Sim, dentro do app.
+
+Violência, sexo, drogas, apostas, compra digital, caixa de surpresa e localização
+compartilhada: Não.
+
+### Público-alvo
+
+Marque **13 a 15, 16 a 17 e 18 ou mais**. Os termos pedem 13 anos. Não marque
+faixa abaixo disso: traz a política de Famílias inteira. À pergunta se a ficha
+pode atrair crianças sem querer, responda com cuidado: arte de carta é desenho, e
+o Google pode discordar de um "Não".
+
+### Segurança dos dados
+
+O app abre o nosso site, então o que o site coleta conta como coleta do app.
+
+- **Coleta ou compartilha dados?** Sim.
+- **Tudo criptografado em trânsito?** Sim (HTTPS).
+- **Como a pessoa cria conta?** Link por e-mail e conta Google.
+- **Endereço para apagar a conta:** https://sleevu.app/delete-account
+- **Dá para pedir que os dados sejam apagados?** Sim.
+- **Compartilhado com terceiros:** nada. Supabase e Cloudflare processam por
+  nossa conta, e o perfil público é ação da própria pessoa.
+
+| Tipo de dado | Obrigatório? | Para quê | O que é |
+|---|---|---|---|
+| Endereço de e-mail | Opcional | Funções do app, gestão da conta | Só de quem cria conta |
+| Nome | Opcional | Funções do app | O nome do perfil |
+| IDs de usuário | Opcional | Funções do app, gestão da conta, análise | O `@` e o código da conta |
+| Histórico de compras | Opcional | Funções do app | Quanto pagou e o que vendeu, se a pessoa anotar |
+| Outro conteúdo gerado pelo usuário | Opcional | Funções do app | Coleção, listas, decks, vendas e denúncias |
+| Interações com o app | Opcional | Análise | Páginas e funções usadas; desliga em Configurações |
+| Histórico de pesquisa no app | Opcional | Análise | O termo buscado; desliga junto |
+| IDs do dispositivo ou outros | Opcional | Análise | Um código aleatório da instalação; desliga junto |
+| Registros de falhas | Obrigatório | Análise | A mensagem do erro, sem conta nem código |
+
+**Não coletamos** localização (o país da visita não é gravado no app), fotos (o
+scanner e a medição de centralização rodam no aparelho), contatos, telefone nem
+dados de pagamento.
+
+### Outras declarações
+
+App de notícias, de governo, financeiro e de saúde: Não. O valor da coleção é
+informação sobre cartas, não serviço financeiro. ID de publicidade: não usa.
+
+## A lei brasileira de idade (ECA Digital)
+
+**Em aberto, e pode pedir mudança no app.** A página do Google para o Brasil diz
+que apps voltados a crianças e adolescentes, ou com chance de serem usados por
+eles, precisam receber da loja a faixa de idade da pessoa. A API do Google (Play
+Age Signals) passa a informar isso de forma obrigatória no Brasil em janeiro de
+2027. O texto não diz o que fazer em cada faixa nem isenta app gratuito e sem
+compras, e deixa a interpretação com o desenvolvedor.
+
+O Sleevu aceita a partir de 13 anos e tem perfil público, então o mais seguro é
+contar que a regra vale. Ligar essa API pede um plugin nativo, ou seja, versão
+nova na loja. Melhor decidir antes de publicar para todos.
+
+## Teste fechado
+
+Doze pessoas inscritas por **14 dias seguidos**. Quem sai e volta recomeça a
+contagem. Ao pedir a produção, o Google pergunta como foi o teste, o que as
+pessoas usaram e o que mudou por causa delas: guarde os comentários.
+
+## Fontes
+
+- [Imagens](https://support.google.com/googleplay/android-developer/answer/9866151),
+  [textos](https://support.google.com/googleplay/android-developer/answer/9859152) e
+  [regra de metadados](https://support.google.com/googleplay/android-developer/answer/9898842)
+- [Detalhes de login](https://support.google.com/googleplay/android-developer/answer/15748846) e
+  [declarações](https://support.google.com/googleplay/android-developer/answer/9859455)
+- [Segurança dos dados](https://support.google.com/googleplay/android-developer/answer/10787469) e
+  [exclusão de conta](https://support.google.com/googleplay/android-developer/answer/13327111)
+- [Público-alvo](https://support.google.com/googleplay/android-developer/answer/9867159),
+  [conteúdo de usuário](https://support.google.com/googleplay/android-developer/answer/9876937) e
+  [teste fechado](https://support.google.com/googleplay/android-developer/answer/14151465)
+- [Brasil](https://support.google.com/googleplay/android-developer/answer/6223646) e
+  [proteções por região](https://developer.android.com/distribute/age-appropriate-experiences/regional-protections)
+
+As perguntas da classificação e os rótulos exatos do Play Console não aparecem
+nessas páginas: as respostas valem, o texto da tela pode variar.
