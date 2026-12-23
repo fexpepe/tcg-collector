@@ -6575,10 +6575,17 @@ html[data-login-app="ios"] .login-sep { display: none; }
 .gp-history { margin-top: 10px; }
 .gp-history .market-finish-label { display: block; margin-bottom: 6px; }
 
-/* Onboarding do @ (primeiro login, shared.js): reusa o modal ts-* e os campos
-   do settings. */
+/* Onboarding do @ (primeiro login, src/escolha-do-arroba.js): reusa o modal
+   ts-* e os campos do settings. */
 #handleOnboardModal .setting-handle { margin: 4px 0 6px; }
 #handleOnboardModal .setting-input { flex: 1; min-width: 0; }
+/* Quem vê o perfil (2026-12-23). Fica no núcleo: o login não carrega a folha
+   de conta. A linha inteira é o alvo do toque. */
+.onboard-quem { margin: 16px 0 12px; padding: 0; border: 0; }
+.onboard-quem legend { padding: 0; font-weight: 600; }
+.onboard-op { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 10px 0; border-bottom: 1px solid var(--line); color: var(--text); font-size: 15px; font-weight: 400; cursor: pointer; }
+.onboard-op input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+.onboard-op small { display: block; color: var(--muted); font-size: 13px; line-height: 1.4; }
 .onboard-actions { display: flex; gap: 10px; margin-top: 16px; }
 .onboard-actions button { flex: 1; justify-content: center; min-height: 44px; }
 
@@ -10333,7 +10340,11 @@ html:not([lang^="en"]) .sx-sobre[data-idioma="en"] { visibility: hidden; }
    src/busca.js, na área "busca" (só esta página carrega a folha). No desktop
    largo a vitrine vira a coluna da direita, ao lado do painel; no celular,
    uma coluna só, com as mais vistas numa fileira que rola de lado. */
-.bsc-pagina { display: grid; gap: 32px; }
+/* A coluna tem teto (minmax 0): sem ele, nome comprido de set numa linha só
+   ("Charizard VSTAR vs Rayquaza VMAX Special Deck Set") alargava a página pra
+   504px num celular de 411, e o campo saía da tela. Visto no Galaxy S10 em
+   2026-12-23. */
+.bsc-pagina { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
 .bsc { display: grid; gap: 32px; max-width: 640px; min-width: 0; }
 .bsc[hidden], .bsc-bloco[hidden] { display: none; }
 .bsc-bloco { min-width: 0; }
@@ -11245,8 +11256,11 @@ button.pf-alloc-row:hover .pf-alloc-name, a.pf-alloc-row:hover .pf-alloc-name { 
 }
 /* Três colunas explícitas em FILEIRAS: a primeira fileira é o Hub, ocupando
    a largura toda (é a página-mãe de tudo que está embaixo — o próprio item
-   "Coleção" leva pra ele); as três colunas vêm certinhas na segunda. */
-.nav-mega { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(160px, auto)); }
+   "Coleção" leva pra ele); as três colunas vêm certinhas na segunda.
+   O piso é o texto (min-content), não 160px: com o piso fixo a coluna travava
+   ali e "Próximos lançamentos" vazava pela borda do painel (2026-12-23). Os
+   160px seguem no min-width do .nav-mega-col. */
+.nav-mega { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(min-content, auto)); }
 .page-nav .nav-dropdown a.nav-mega-hub {
   grid-column: 1 / -1;
   display: flex; align-items: center; gap: 10px;
@@ -13565,6 +13579,8 @@ select,
   .settings-danger .setting-row { flex-direction: column; align-items: flex-start; }
   .setting-danger-btn { min-height: 44px; }
 }
+/* Link com cara de botão numa linha das Configurações (o conector de IA). */
+.setting-abre { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; font-weight: 700; text-decoration: none; }
 .setting-danger-btn:hover { background: color-mix(in srgb, var(--danger) 12%, transparent); border-color: var(--danger); color: var(--danger); }
 
 /* /delete-account (2026-12-23): a caixa com o botão. Reserva a altura porque o
@@ -13574,6 +13590,37 @@ select,
 .apg-botao { min-height: 44px; }
 .apg-perigo { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 50%, transparent); }
 .apg-perigo:hover { background: color-mix(in srgb, var(--danger) 12%, transparent); border-color: var(--danger); color: var(--danger); }
+
+/* /connect-ai (2026-12-23): o conector de IA. O texto é o do .legal; daqui são
+   a caixa do pedido e do endereço, e as listas de IAs ligadas e de mudanças. */
+.legal .cia-intro { font-size: 15px; }
+.cia-caixa { box-sizing: border-box; margin: 18px 0; padding: 18px; background: var(--panel); border: 1px solid var(--line); }
+.cia-caixa p, .cia-caixa dd { overflow-wrap: anywhere; }
+.legal .cia-pergunta { margin: 0 0 14px; font-size: 20px; font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
+.cia-ficha { margin: 0 0 14px; display: grid; gap: 10px; }
+.cia-ficha dt, .legal .cia-rotulo { font-size: 13px; color: var(--muted); }
+.legal .cia-rotulo { margin: 0 0 8px; }
+/* O endereço é a única coisa aqui que a IA não consegue falsificar. */
+.cia-ficha dd { margin: 2px 0 0; font-size: 17px; font-weight: 700; color: var(--text); }
+.legal .cia-aviso { display: flex; gap: 10px; color: var(--text); padding: 12px; border: 1px solid color-mix(in srgb, var(--warn) 55%, transparent); background: color-mix(in srgb, var(--warn) 10%, transparent); }
+.cia-aviso svg { flex: none; margin-top: 3px; color: var(--warn); }
+.legal .cia-erro { color: var(--danger); }
+.legal .cia-recado { margin: 0; color: var(--text); }
+.legal .cia-miudo { margin: 14px 0 0; font-size: 13px; }
+.cia-botoes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.cia-corpo button { min-height: 44px; }
+.cia-copia { display: flex; gap: 8px; align-items: stretch; }
+.cia-copia code { flex: 1; min-width: 0; display: flex; align-items: center; padding: 10px 12px; background: var(--panel-strong); border: 1px solid var(--line); color: var(--text); font-family: var(--font-mono); font-size: 14px; overflow-wrap: anywhere; }
+.cia-copia button { flex: none; }
+.cia-corpo ol { color: var(--muted); line-height: 1.7; margin: 0 0 10px; padding-left: 20px; }
+.cia-pode { display: grid; gap: 0 28px; }
+@media (min-width: 700px) { .cia-pode { grid-template-columns: 1fr 1fr; } }
+.legal .cia-lista { list-style: none; margin: 0 0 10px; padding: 0; max-width: none; border-top: 1px solid var(--line); }
+.cia-linha { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--line); line-height: 1.45; }
+.cia-texto { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.cia-texto strong { color: var(--text); font-size: 15px; }
+.cia-texto span, .cia-feito { font-size: 13px; color: var(--muted); }
+.cia-linha button, .cia-feito { flex: none; }
 
 /* ============================================================================
    LANDING (index.html) — home nova (proposta de 2026-10-06). A anterior era
@@ -15718,22 +15765,18 @@ html[data-iab="app"] [data-binder-tab-btn="print"] { display: none; }
 .market-seller-price { font-variant-numeric: tabular-nums; font-weight: 700; flex: none; }
 
 /* ── Calendário de lançamentos (lancamentos.html) ─────────────────────────
-   Prefixo rel- SEM área própria no split-css de propósito: são poucas linhas
-   de CSS, e criar uma área pra elas custaria um request a mais na página.
-   Redesenho de 2026-12-09 (o porquê está no topo do src/lancamentos.js):
-   "Assinar" secundário no topo, abas Em breve × Já saíram + select de jogo,
-   e agenda por DIA — a data uma vez à esquerda, os sets do dia ao lado, cada
-   um com o logo do jogo. O mês é um título de seção (Headline 17/700), não o
-   rótulo em caixa alta espaçada de antes (o DESIGN.md veta "eyebrow"). */
-.rel-head { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 14px 32px; }
-.rel-subscribe { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; max-width: 320px; margin: 0; }
-.rel-ics { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; font-weight: 700; text-decoration: none; }
-.rel-ics svg { width: 18px; height: 18px; flex: none; }
-.rel-subscribe-hint { color: var(--muted); font-size: 12px; line-height: 1.4; text-align: right; }
-.rel-controls { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin: 0 0 24px; }
+   Folha própria no split-css desde 2026-12-23 (área "lancamentos"): eram
+   "poucas linhas" no núcleo, viajando nas ~30 páginas que não as usam.
+   Redesenho de 2026-12-09 (o porquê está no topo do src/lancamentos.js): abas
+   Em breve × Já saíram + select de jogo, e a data uma vez por DIA. No passe de
+   2026-12-23 cada dia virou um bolso (14px, DESIGN.md) e os bolsos se
+   encaixam lado a lado. */
+.rel-head { margin-bottom: 18px; }
+.rel-head .page-head-sub { margin-top: 10px; }
+.rel-controls { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin: 0 0 26px; }
 .rel-tabs { display: flex; }
 .rel-tabs button {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px;
+  display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 18px;
   border: 1px solid var(--line); border-radius: 0; background: var(--panel); color: var(--text);
   font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
 }
@@ -15741,37 +15784,59 @@ html[data-iab="app"] [data-binder-tab-btn="print"] { display: none; }
 .rel-tabs button:hover { border-color: var(--text); position: relative; }
 .rel-tabs button[aria-pressed="true"] { position: relative; background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .rel-tab-n { font-variant-numeric: tabular-nums; opacity: .72; }
-.rel-filter { display: inline-flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.rel-acoes { display: flex; align-items: center; gap: 12px; }
+.rel-filter { display: inline-flex; align-items: center; gap: 10px; margin: 0; font-size: 13px; font-weight: 700; color: var(--muted); }
 .rel-filter select {
-  min-height: 44px; max-width: 280px; padding: 0 10px;
+  min-height: 46px; max-width: 280px; padding: 0 10px;
   border: 1px solid var(--line); border-radius: 0; background: var(--panel); color: var(--text);
   font: inherit; font-size: 14px; font-weight: 700;
 }
-.rel-list { display: flex; flex-direction: column; }
-.rel-month { margin: 32px 0 4px; font-size: 17px; font-weight: 700; line-height: 1.3; }
+.rel-ics { display: inline-flex; align-items: center; gap: 10px; min-height: 46px; padding: 4px 16px 4px 14px; font-size: 14px; font-weight: 700; line-height: 1.25; text-decoration: none; }
+.rel-ics svg { width: 20px; height: 20px; flex: none; }
+.rel-ics-txt { display: grid; }
+.rel-ics-txt small { font-size: 12px; font-weight: 400; color: var(--muted); }
+.rel-ics-curto { display: none; }
+/* flex com quebra, e não grade: a última linha de cada mês se estica até a
+   borda, e a lista nunca fica com o lado direito roído. Três bolsos por linha
+   a 1440px, dois a 1024 e um no celular, sem @media. */
+.rel-list { display: flex; flex-wrap: wrap; gap: 12px; }
+.rel-list > .empty-state { flex: 1 1 100%; }
+.rel-month { flex: 1 1 100%; margin: 20px 0 2px; font-size: 20px; font-weight: 800; line-height: 1.15; }
 .rel-month:first-child { margin-top: 0; }
-.rel-day { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
-.rel-when { display: flex; flex-wrap: wrap; align-items: baseline; align-content: flex-start; gap: 6px 8px; margin: 0; padding-top: 6px; }
+.rel-month-n { margin-left: 6px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.rel-day {
+  display: grid; grid-template-columns: 82px minmax(0, 1fr); flex: 1 1 360px; min-width: 0; box-sizing: border-box;
+  border: 1px solid var(--line); border-radius: 14px; background: var(--panel);
+}
+.rel-day.is-cheio { flex-basis: 100%; }
+.rel-when { display: flex; flex-wrap: wrap; align-items: baseline; align-content: flex-start; gap: 6px; margin: 0; padding: 18px 0 16px 16px; }
 .rel-dnum { font-size: 28px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
 .rel-dwk { font-size: 13px; font-weight: 700; color: var(--muted); }
-.rel-badge { flex-basis: 100%; max-width: max-content; padding: 3px 8px; border: 1px solid var(--line); font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; }
-.rel-day.is-soon .rel-badge { color: var(--accent-ink); border-color: var(--accent); }
-.rel-day.is-today .rel-badge { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-.rel-sets { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.rel-badge { flex-basis: 100%; font-size: 12px; font-weight: 600; line-height: 1.3; color: var(--muted); white-space: nowrap; }
+/* Perto (até 14 dias) e hoje são os únicos que ganham caixa: a contagem em
+   toda linha com borda fazia o "em 189 dias" pesar igual ao "amanhã". */
+.rel-day.is-soon .rel-badge, .rel-day.is-today .rel-badge { flex-basis: auto; padding: 3px 7px; border: 1px solid var(--accent); font-weight: 700; color: var(--accent-ink); }
+.rel-day.is-today { border-color: var(--accent); }
+.rel-day.is-today .rel-badge { background: var(--accent); color: var(--on-accent); }
+/* auto-fit: num dia de um ou dois sets eles dividem o bolso inteiro. No dia
+   cheio é auto-fill, pra sobra da última fileira não esticar. 330px deixa
+   "Flesh and Blood · 16 cartas até agora" numa linha só. */
+.rel-sets { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); align-content: start; gap: 2px; margin: 0; padding: 7px; list-style: none; }
+.is-cheio .rel-sets { grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); }
 .rel-row {
-  display: flex; align-items: center; gap: 14px; height: 100%; min-height: 64px; padding: 10px 14px;
-  border: 1px solid var(--line); background: var(--panel); color: inherit; text-decoration: none;
+  display: flex; align-items: center; gap: 14px; height: 100%; min-height: 64px; box-sizing: border-box; padding: 9px;
+  border-radius: 12px; color: inherit; text-decoration: none;
 }
-.rel-row:hover { border-color: var(--text); }
+.rel-row:hover { background: var(--panel-strong); }
 /* Caixa BRANCA, como a do Hub (.hub-logo-box): metade dos logos de jogo tem
    letra escura (Magic, One Piece, Union Arena) e some no tema escuro. */
 /* Limites em px, não em %: na linha de grade `auto` o max-height: 100% não
    segura, e logo quase quadrado (Star Wars Unlimited) vazava pela caixa. */
-.rel-logo { display: flex; align-items: center; justify-content: center; flex: none; width: 84px; height: 42px; background: #fff; }
-.rel-logo img { display: block; max-width: 68px; max-height: 32px; object-fit: contain; }
-.rel-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.rel-logo { display: flex; align-items: center; justify-content: center; flex: none; width: 88px; height: 46px; background: #fff; }
+.rel-logo img { display: block; max-width: 74px; max-height: 36px; object-fit: contain; }
+.rel-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .rel-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 15px; font-weight: 700; line-height: 1.3; }
-.rel-meta { color: var(--muted); font-size: 13px; }
+.rel-meta { color: var(--muted); font-size: 13px; line-height: 1.35; }
 .rel-ver-saiu {
   display: block; margin: 14px auto 0; min-height: 44px; padding: 0 18px;
   border: 1px solid var(--line); border-radius: 0; background: var(--panel); color: var(--text);
@@ -15780,27 +15845,30 @@ html[data-iab="app"] [data-binder-tab-btn="print"] { display: none; }
 .rel-ver-saiu:hover { border-color: var(--text); }
 @media (pointer: coarse) { .rel-filter select { font-size: 16px; } }
 
-@media (max-width: 600px) {
-  /* Celular: o "Assinar" desce pra baixo do título, abas na largura toda, e
-     a data do dia vira uma linha (número, dia da semana e a contagem na
-     ponta) em cima dos sets — numa coluna estreita o "em 12 dias" não cabe. */
-  .rel-head { flex-direction: column; align-items: stretch; }
-  .rel-subscribe { align-items: flex-start; max-width: none; }
-  .rel-subscribe-hint { text-align: left; }
-  .rel-controls { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-bottom: 16px; }
+@media (max-width: 700px) {
+  /* Celular: abas na largura toda e, embaixo, o jogo e o calendário numa
+     fileira só. O botão com a frase do .ics ocupava três linhas e a primeira
+     data só aparecia no meio da tela. A data do dia vira uma linha (número,
+     dia da semana e a contagem na ponta) em cima dos sets. */
+  .rel-head { margin-bottom: 14px; }
+  .rel-head .page-head-sub { margin-top: 8px; }
+  .rel-controls { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-bottom: 20px; }
   .rel-tabs button { flex: 1; justify-content: center; padding: 0 10px; }
-  .rel-filter { display: grid; grid-template-columns: auto minmax(0, 1fr); }
+  .rel-acoes { gap: 8px; }
+  .rel-filter { flex: 1; min-width: 0; }
+  .rel-filter span { display: none; }
   .rel-filter select { width: 100%; max-width: none; }
-  .rel-month { margin-top: 24px; }
-  .rel-day { display: block; padding: 12px 0; }
-  .rel-when { flex-wrap: nowrap; align-items: baseline; padding: 0 0 8px; }
+  .rel-ics-txt { display: none; }
+  .rel-ics-curto { display: inline; }
+  .rel-list { gap: 10px; }
+  .rel-day { display: block; flex-basis: 100%; }
+  .rel-when { flex-wrap: nowrap; align-items: center; padding: 12px 14px 4px; }
   .rel-dnum { font-size: 22px; }
   .rel-badge { flex-basis: auto; margin-left: auto; }
-  .rel-sets { grid-template-columns: minmax(0, 1fr); gap: 6px; }
-  .rel-row { min-height: 56px; gap: 12px; padding: 8px 12px; }
-  .rel-logo { width: 64px; height: 34px; }
-  .rel-logo img { max-width: 52px; max-height: 26px; }
-  .rel-name { font-size: 14px; }
+  .rel-sets { padding: 4px 5px 5px; }
+  .rel-row { min-height: 60px; gap: 12px; }
+  .rel-logo { width: 76px; height: 42px; }
+  .rel-logo img { max-width: 64px; max-height: 32px; }
 }
 
 /* ── Comparativo (comparar.html) ──────────────────────────────────────────

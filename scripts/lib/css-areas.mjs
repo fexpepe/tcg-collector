@@ -63,6 +63,11 @@ export const AREAS = [
   // apg- (2026-12-23) é a caixa de /delete-account. Área própria porque a "conta",
   // aqui embaixo, traz o CSS do /admin inteiro por causa de um botão.
   { nome: "apagar",    prefixos: ["apg-"],                         paginas: ["delete-account.html"] },
+  // cia- (2026-12-23) é a tela do conector de IA; só ela desenha.
+  { nome: "conecta",   prefixos: ["cia-"],                         paginas: ["connect-ai.html"] },
+  // rel- (área própria desde 2026-12-23): o calendário de lançamentos. Só o
+  // src/lancamentos.js e o lancamentos.html desenham.
+  { nome: "lancamentos", prefixos: ["rel-"],                       paginas: ["lancamentos.html"] },
   { nome: "conta",     prefixos: ["setting-", "profile-", "admin-", "adm-", "ach-", "sw-"], paginas: ["settings.html", "profile.html", "admin.html", "parceiro.html"] },
   { nome: "wishlist",  prefixos: ["wish-"],                        paginas: ["wishlist.html"] },
   // vnd- entrou em 2026-09-27 com as pastas de venda (galeria, cartão-herói e
@@ -159,7 +164,7 @@ export const AREAS = [
 // Esta lista é o resultado do diff de estilo computado (scripts/diff-computed-style.mjs)
 // entre antes e depois: qualquer classe que apareça lá entra aqui.
 // As `setting-*` da lista são o campo de @handle do modal de onboarding, que o
-// shared.js (não o settings.js) desenha — ele abre na VOLTA DO LOGIN, em cima
+// src/escolha-do-arroba.js (não o settings.js) desenha — ele abre na VOLTA DO LOGIN, em cima
 // da tela "Entrando…", e o login.html não carrega a folha de conta. Ficavam sem
 // estilo nenhum: o "@" descolado do campo e o aviso de disponibilidade sem cor.
 // São ~500 bytes; ficam no núcleo em vez de arrastar os 8 KB da folha de conta

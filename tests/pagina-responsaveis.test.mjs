@@ -19,7 +19,7 @@ test("a página existe nos três idiomas, com os mesmos blocos e links", () => {
     for (const k of blocos) assert.ok(w.TCG_MESSAGES[lg][k], `${lg}: ${k}`);
     assert.deepEqual(links(lg), links("pt"), lg);
     const tudo = blocos.map((k) => w.TCG_MESSAGES[lg][k]).join("");
-    for (const alvo of ["settings", "delete-account", "terms#regras", "privacy", "mailto:hi@sleevu.app"]) assert.ok(tudo.includes(`href="${alvo}`), `${lg}: ${alvo}`);
+    for (const alvo of ["settings", "connect-ai", "delete-account", "terms#regras", "privacy", "mailto:hi@sleevu.app"]) assert.ok(tudo.includes(`href="${alvo}`), `${lg}: ${alvo}`);
     // Os termos e a política levam até aqui: é por onde um responsável chega.
     assert.match(w.TCG_MESSAGES[lg]["terms.s.intro"], /href="parents"/, lg);
     assert.match(w.TCG_MESSAGES[lg]["privacy.s.minors"], /href="parents"/, lg);

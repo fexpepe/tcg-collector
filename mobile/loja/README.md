@@ -9,10 +9,10 @@ imagens.
 
 ## Antes de enviar
 
-1. **[fexpepe/tcg-collector#530](https://github.com/fexpepe/tcg-collector/pull/530)
-   na `main` e a conta de revisão criada.** Sem ela o revisor não passa do login.
-2. **Página de apagar conta no ar** (fexpepe/tcg-collector#529). O endereço vai
-   no formulário de Segurança dos dados.
+1. **Conta de revisão criada** (`mobile/README.md`). Sem ela o revisor não passa
+   do login. A entrada por senha já está no ar.
+2. **Página de apagar conta**: no ar em 23/12/2026. O endereço vai no formulário de
+   Segurança dos dados.
 3. **Marca "Sleevu" consultada no INPI.** Já existe "Sleevd" na Play.
 
 ## Dados da ficha
@@ -222,7 +222,8 @@ compartilhada: Não.
 Marque **13 a 15, 16 a 17 e 18 ou mais**. Os termos pedem 13 anos. Não marque
 faixa abaixo disso: traz a política de Famílias inteira. À pergunta se a ficha
 pode atrair crianças sem querer, responda com cuidado: arte de carta é desenho, e
-o Google pode discordar de um "Não".
+o Google pode discordar de um "Não". Marcar 13 a 17 pesa na lei brasileira de
+idade, mas é a resposta verdadeira (`docs/ECA-DIGITAL.md`).
 
 ### Segurança dos dados
 
@@ -259,16 +260,11 @@ informação sobre cartas, não serviço financeiro. ID de publicidade: não usa
 
 ## A lei brasileira de idade (ECA Digital)
 
-**Em aberto, e pode pedir mudança no app.** A página do Google para o Brasil diz
-que apps voltados a crianças e adolescentes, ou com chance de serem usados por
-eles, precisam receber da loja a faixa de idade da pessoa. A API do Google (Play
-Age Signals) passa a informar isso de forma obrigatória no Brasil em janeiro de
-2027. O texto não diz o que fazer em cada faixa nem isenta app gratuito e sem
-compras, e deixa a interpretação com o desenvolvedor.
-
-O Sleevu aceita a partir de 13 anos e tem perfil público, então o mais seguro é
-contar que a regra vale. Ligar essa API pede um plugin nativo, ou seja, versão
-nova na loja. Melhor decidir antes de publicar para todos.
+Estudada em 23/12/2026: [`docs/ECA-DIGITAL.md`](../../docs/ECA-DIGITAL.md). O mais
+seguro é contar que ela vale para o Sleevu. **Não segura o teste fechado**; antes
+de liberar para todos falta a leitura da idade informada pela loja, que pede versão
+nova do app. O perfil fechado por padrão (D6) e a página para responsáveis
+(`/parents`) já estão feitos.
 
 ## Teste fechado
 

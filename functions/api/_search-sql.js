@@ -296,6 +296,16 @@ export function buildCards(game, ids) {
   };
 }
 
+// O mesmo com a lista num parâmetro só (o motivo está em buildPricesJson): o
+// conector de IA lê o jogo inteiro da coleção de uma vez.
+export function buildCardsJson(game, ids) {
+  if (!ids || !ids.length) return null;
+  return {
+    sql: `SELECT ${COLUNAS_CARTA} FROM cards WHERE game = ?1 AND id IN (SELECT value FROM json_each(?2))`,
+    params: [game, JSON.stringify(ids)]
+  };
+}
+
 // Ids que o preço precisa: os pedidos MAIS os ids BASE — a mesma inclusão que
 // o split-pricing faz nos chunks. Sem os base, a carta -pt voltaria sem preço e
 // o total sairia menor que o da tela que usa chunk. A expansão acontece ANTES

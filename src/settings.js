@@ -66,7 +66,16 @@
       refreshProfile();
       scheduleSync();
     });
-    publicToggle.addEventListener("click", () => { shared.setProfile({ isPublic: !shared.getProfile().isPublic }); refreshProfile(); scheduleSync(); });
+    publicToggle.addEventListener("click", () => {
+      const p = shared.setProfile({ isPublic: !shared.getProfile().isPublic });
+      refreshProfile();
+      scheduleSync();
+      // Desligar tira a página do ar NA HORA (2026-12-23). Só a Coleção e as
+      // Vendas chamavam o publishProfile: quem desligava aqui e não voltava lá
+      // seguia com o perfil aberto pra qualquer um. Privado não monta conteúdo,
+      // por isso a lista vazia. Falhando a rede, a Coleção repete.
+      if (!p.isPublic) shared.publishProfile([], {}, null, true);
+    });
     showValuesToggle.addEventListener("click", () => { shared.setProfile({ showValues: !shared.getProfile().showValues }); refreshProfile(); scheduleSync(); });
     if (urlCopy) urlCopy.addEventListener("click", async () => {
       try {

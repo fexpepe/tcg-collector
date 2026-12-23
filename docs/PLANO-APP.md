@@ -170,7 +170,13 @@ real, login completo, e uma mudança do site aparecendo sem instalar nada.
   da comunidade em `/terms#regras`.
 - Ficha, segurança dos dados, classificação e público a partir de 13 anos. Não
   mirar criança: os casos de remoção de app desse tipo que achei vêm daí.
+  Feito em 23/12/2026 (`mobile/loja/README.md`), pronto para colar.
+- Entrada por senha para a equipe que revisa o app.
+  Feito em 23/12/2026. Falta o Fernando criar a conta de revisão.
 - Conferir o que a lei brasileira de idade pede do app a partir de janeiro/2027.
+  Estudado em 23/12/2026 (`docs/ECA-DIGITAL.md`): não segura o teste fechado.
+  Perfil fechado por padrão (D6) e página para responsáveis: feitos. Antes de
+  liberar para todos falta a leitura da idade informada pela loja.
 
 **Só avança se** a prévia de lançamento do Play Console não apontar bloqueio.
 
@@ -255,6 +261,9 @@ equivalente ao do Google, como o "Entrar com Apple" (regra 4.8).
    é um deploy do site, sem versão nova na loja.
 5. **D5. Doze testadores: o Fernando consegue reunir.** Respondida em 22/12/2026.
    São 12 pessoas com Android, inscritas por 14 dias seguidos.
+6. **D6. O perfil público nasce desligado. Aceita em 23/12/2026.** A lei
+   brasileira de idade pede o padrão mais fechado. Quem já tinha conta não
+   mudou. Detalhes em `docs/ECA-DIGITAL.md`.
 
 ## 11. Como repetir as medições
 

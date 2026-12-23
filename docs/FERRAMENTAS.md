@@ -134,6 +134,13 @@ Fases 1–5 feitas e conferidas antes da subida:
 helper morto (`group()`, o menu de clique com botão, sem uso desde o
 mega-menu) e montando Coleção e Mais com o mesmo `mega()`.
 
+**2026-12-23, Lançamentos no "Mais":** pedido do Fernando — a tela
+`/lancamentos` só era achada pelo rodapé. Entrou na 3ª coluna do painel
+(Acompanhar), que estava vazia, e ganhou cartão na `/tools`, que é onde o
+celular chega pelo Perfil (lá não existe menu de topo). O link do rodapé ficou,
+como o do Blog e o das Ferramentas. Nos atalhos do HUB não entrou: a grade tem
+quatro e fecha a fileira.
+
 ## 7. Endereços em inglês e o Centering Tool em página própria (2026-10-01, 3ª rodada)
 
 Pedido do Fernando junto com o Centering Tool v2: **todos os links das

@@ -8,7 +8,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import {
-  ALTURA, BYTES_COMPACTO, DESVIO, DIM, LARGURA, MEDIA, abreGrupo, assinaturaDe, compactoEmDia, grupoDe, montaCompacto,
+  ALTURA, BYTES_COMPACTO, DESVIO, DIM, LARGURA, MEDIA, abreGrupo, arquivoLocal, assinaturaDe, assinaturaLocal, compactoEmDia, grupoDe, montaCompacto,
   montaGrupo, paraBits, paraInt8, planoDoGrupo, poeNoLote, semelhanca
 } from "../scripts/lib/scan-indice.mjs";
 
@@ -41,6 +41,37 @@ test("assinatura: muda com a imagem, não com o dia da reconferência", () => {
   assert.notEqual(assinaturaDe("cards.scryfall.io/x.jpg", [81234, "1783943085", "2026-12-01", 3, "", 1]), a, "geração nova");
   assert.notEqual(assinaturaDe("cards.scryfall.io/y.jpg", tem), a, "outra carta");
   assert.equal(assinaturaDe("cards.scryfall.io/x.jpg", null), "");
+});
+
+// 23/12/2026: a primeira rodada só olhava imagem https e deixou 3.050 cartas de
+// fora (2.257 do Naruto), sem uma linha no log.
+test("imagem do próprio site: o arquivo do repositório entra no índice", () => {
+  assert.equal(arquivoLocal("/assets/cards/naruto/nrt-S-003.webp"), "assets/cards/naruto/nrt-S-003.webp");
+  assert.equal(arquivoLocal("data/onepiece/vintage-images/c35.webp"), "data/onepiece/vintage-images/c35.webp");
+  assert.equal(arquivoLocal("/assets/cards/gcd/a.webp?v=2"), "assets/cards/gcd/a.webp");
+  for (const u of ["", null, "https://x.y/a.webp", "//x.y/a.webp", "/assets/../../fora.png", "scripts/scan-rede/rede-r1.onnx", "/assets/cards/"]) {
+    assert.equal(arquivoLocal(u), "", String(u));
+  }
+  const a = assinaturaLocal("assets/cards/x.webp", Buffer.from("um"));
+  assert.match(a, /^[0-9a-f]{12}$/);
+  assert.equal(assinaturaLocal("assets/cards/x.webp", Buffer.from("um")), a);
+  assert.notEqual(assinaturaLocal("assets/cards/x.webp", Buffer.from("dois")), a, "foto trocada com o mesmo nome");
+});
+
+// Toda imagem local do catálogo de hoje tem que ser reconhecida E existir: um
+// caminho novo, fora das pastas conhecidas, sumiria do scanner em silêncio.
+test("imagem do próprio site: todas as do catálogo abrem daqui", () => {
+  const raiz = new URL("../", import.meta.url);
+  let locais = 0;
+  for (const jogo of ["naruto", "onepiece", "gcd", "mbc", "narutocg"]) {
+    const texto = readFileSync(new URL(`data/${jogo}/cards.js`, raiz), "utf8");
+    for (const [, u] of texto.matchAll(/"?image"?:\s*"((?!https:)[^"]+)"/g)) {
+      const p = arquivoLocal(u);
+      assert.ok(p && existsSync(new URL(p, raiz)), `${jogo}: ${u}`);
+      locais++;
+    }
+  }
+  assert.ok(locais > 100, `só ${locais} imagens locais: o formato do cards.js mudou?`);
 });
 
 test("plano: só calcula carta nova ou com arte trocada", () => {

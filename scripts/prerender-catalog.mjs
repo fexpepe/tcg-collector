@@ -175,7 +175,7 @@ const STATIC_URLS = [
   // 2026-10-27, quando deixou de exigir login (segue em /troca). O Sleeves
   // exige login e fica de fora, como as telas pessoais.
   "/tools", "/condition", "/centering", "/troca",
-  "/about", "/novidades", "/lancamentos", "/comparar", "/faq", "/help", "/privacy", "/terms", "/parents"
+  "/about", "/novidades", "/lancamentos", "/comparar", "/faq", "/help", "/connect-ai", "/privacy", "/terms", "/parents"
 ];
 
 function escapeHtml(s) {

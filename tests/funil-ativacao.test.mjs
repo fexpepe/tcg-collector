@@ -72,14 +72,14 @@ test("o scanner manda UM resumo, não um evento por leitura", () => {
   assert.equal(porLeitura, null, "entregar() está mandando evento por leitura; ele só deve CONTAR");
   // os contadores existem e são somados em entregar()
   assert.match(scan, /funil\.n \+= 1/);
-  assert.match(scan, /if \(codigo\) funil\.lido \+= 1/);
+  assert.match(scan, /if \(codigo \|\| \(r\.imagem && achados\.length\)\) funil\.lido \+= 1/);
   assert.match(scan, /if \(achados\.length\) funil\.achou \+= 1/);
 });
 
 test("o resumo do scanner carrega o funil inteiro em props", () => {
   const m = /logEvento\("scan_done",\s*\{([\s\S]{0,560}?)\}\)/.exec(scan);
   assert.ok(m, "não achei o payload do scan_done");
-  for (const campo of ["n", "lido", "achou", "add", "ms"]) {
+  for (const campo of ["n", "lido", "achou", "add", "ms", "img", "imgMs"]) {
     assert.match(m[1], new RegExp(`\\b${campo}:`), `o scan_done não manda "${campo}" — o passo some do funil`);
   }
 });

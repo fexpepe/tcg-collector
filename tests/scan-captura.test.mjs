@@ -109,7 +109,7 @@ test("o disparo lê o quadro mais nítido da rajada, e o congelar() de um quadro
   // Só UM quadro inteiro na memória: redesenha o mesmo canvas quando um mais nítido chega.
   assert.match(scanSrc, /if \(escolhido < 0 \|\| m\.nitidez > quadros\[escolhido\]\.nitidez\) \{\s*escolhido = k;\s*ctx\.drawImage\(video, 0, 0\);/);
   // O laço ao vivo pausa durante a rajada, e a rajada não começa duas vezes.
-  assert.match(scanSrc, /ocupado \|\| disparando\s*\|\| !folha\.hidden/);
+  assert.match(scanSrc, /ocupado \|\| disparando\s*\|\| !fundo\.hidden/);
   assert.match(scanSrc, /if \(!stream \|\| !video\.videoWidth \|\| ocupado \|\| disparando\) return;/);
 });
 
