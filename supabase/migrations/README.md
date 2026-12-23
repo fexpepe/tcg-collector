@@ -29,7 +29,10 @@ poucos.)
   duas vezes. Ensaiada no PGlite (2026-12-23) nos três casos possíveis (sem
   vínculo, vínculo que trava, vínculo certo): exclusão pela pessoa e pelo
   painel, outras contas intactas, aparelho atrasado que tenta regravar e o
-  "Desfazer" do cabeçalho.
+  "Desfazer" do cabeçalho. **Aplicada em 2026-12-23** pelo Claude no SQL Editor, a
+  pedido do Fernando: as 8 linhas "ok". Só a `community_prices` estava sem
+  vínculo e não havia sobra nenhuma, então nada foi apagado (as contagens das
+  seis tabelas deram iguais antes e depois).
 - `20261223a` — **denunciar, bloquear e moderar**
   (`20261223a_denuncias_bloqueio.sql`). Exigência das lojas de app pra quem
   mostra conteúdo de usuário (perfil, deck, venda e link públicos). Quatro
