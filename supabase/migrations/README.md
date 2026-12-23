@@ -21,8 +21,9 @@ poucos.)
   pessoa continua aparecendo: são duas entradas na lista. Nenhuma função que já
   existe é recriada. Ensaiada no PGlite (2026-12-23): uso por visitante, conta
   e admin, limites, conta apagada, aplicar duas vezes e o "Desfazer" do
-  cabeçalho. **Aplique antes de mesclar o JS**: sem ela o botão Denunciar
-  responde que não deu pra enviar, e o resto do site segue igual.
+  cabeçalho. **Aplicada em 2026-12-23**, antes de mesclar o JS (#526);
+  conferida no mesmo dia pela API: funções no lugar, tabelas trancadas e os
+  links públicos abrindo.
 - `20261221c` — limpeza das páginas antigas de robô, **passo 2: liga**
   (`20261221c_robos_limpeza_liga.sql`). **APAGA DADO E NÃO TEM VOLTA**: só
   depois da `20261221b` e de olhar a prévia dela. Agenda a `robos_limpa` pra

@@ -164,6 +164,8 @@ real, login completo, e uma mudança do site aparecendo sem instalar nada.
   Feito em 23/12/2026 (`src/denuncia.js`, migração `20261223a`).
 - Página web para pedir a exclusão da conta e o RPC `delete_account` versionado.
 - Aceite dos termos antes de publicar algo.
+  Feito em 23/12/2026: na tela de entrar (publicar exige conta), com as regras
+  da comunidade em `/terms#regras`.
 - Ficha, segurança dos dados, classificação e público a partir de 13 anos. Não
   mirar criança: os casos de remoção de app desse tipo que achei vêm daí.
 - Conferir o que a lei brasileira de idade pede do app a partir de janeiro/2027.
