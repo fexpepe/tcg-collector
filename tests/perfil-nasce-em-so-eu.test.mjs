@@ -75,3 +75,15 @@ test("a janela abre com 'Só eu' marcado e grava o que foi escolhido", () => {
   assert.match(js, /isPublic: modal\.querySelector\('\[name="obQuem"\]\[value="todos"\]'\)\.checked/);
   assert.doesNotMatch(js, /isPublic: true/);
 });
+
+test("desligar nas Configurações tira o perfil do ar na hora, sem passar pela Coleção", () => {
+  const js = readFileSync(new URL("../src/settings.js", import.meta.url), "utf8").replace(/\r\n/g, "\n");
+  const ouvinte = /publicToggle\.addEventListener\("click", (\(\) => \{[\s\S]*?\n    \})\);/.exec(js)[1];
+  for (const [antes, chamadas] of [[true, 1], [false, 0]]) {
+    let perfil = { isPublic: antes }, publicou = 0;
+    const shared = { getProfile: () => perfil, setProfile: (p) => (perfil = { ...perfil, ...p }), publishProfile: (cartas, _, __, agora) => { publicou++; assert.deepEqual([cartas.length, agora], [0, true]); } };
+    new Function("shared", "refreshProfile", "scheduleSync", `(${ouvinte})()`)(shared, () => {}, () => {});
+    assert.equal(perfil.isPublic, !antes);
+    assert.equal(publicou, chamadas);
+  }
+});
