@@ -8,7 +8,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import {
-  ALTURA, BYTES_COMPACTO, DESVIO, DIM, LARGURA, MEDIA, abreGrupo, assinaturaDe, grupoDe, montaCompacto,
+  ALTURA, BYTES_COMPACTO, DESVIO, DIM, LARGURA, MEDIA, abreGrupo, assinaturaDe, compactoEmDia, grupoDe, montaCompacto,
   montaGrupo, paraBits, paraInt8, planoDoGrupo, poeNoLote, semelhanca
 } from "../scripts/lib/scan-indice.mjs";
 
@@ -85,8 +85,8 @@ test("compacto: 32 bytes por carta, arte idêntica no mesmo grupo entra uma vez"
   assert.deepEqual([...paraBits(new Int8Array([1, -1, 0, 5, -2, -2, -2, 9]))], [0b10010001]);
   const a = paraInt8(impressao(1)), b = paraInt8(impressao(2));
   const um = montaGrupo(new Map([["1", a], ["2", b], ["3", a]])), dois = montaGrupo(new Map([["9", a]]));
-  const c = montaCompacto([["pokemon", um.ids, um.bin], ["magic", dois.ids, dois.bin]]);
-  assert.deepEqual(c.grupos, [["pokemon", 2], ["magic", 1]]);
+  const c = montaCompacto([["pokemon", "p.1.json", um.ids, um.bin], ["magic", "m.1.json", dois.ids, dois.bin]]);
+  assert.deepEqual(c.grupos, [["pokemon", 2, "p.1.json"], ["magic", 1, "m.1.json"]]);
   assert.deepEqual(c.linhas, [0, 1, 0]);
   assert.equal(c.bin.length, 3 * BYTES_COMPACTO);
   assert.ok(c.bin.subarray(0, 32).equals(Buffer.from(paraBits(a))));
@@ -118,6 +118,20 @@ test("a rede descrita no rede.json existe e cabe no download combinado", () => {
   }
   assert.equal(rede.rede.dim, DIM);
   assert.ok(total < 12e6, `os modelos somam ${total} bytes`);
+});
+
+// A linha do compacto é a POSIÇÃO da carta na lista do grupo. Rodada que cai entre
+// regravar o grupo e refazer o compacto deixaria cada posição numa carta vizinha,
+// e o scanner responderia a carta errada com toda a confiança.
+test("compacto: é refeito quando fala de outra versão do índice de um jogo", () => {
+  const jogos = { pokemon: { ids: "p.1.json" }, magic: { ids: "m.1.json" } };
+  const todos = { grupos: [["magic", 1, "m.1.json"], ["pokemon", 2, "p.1.json"]] };
+  assert.equal(compactoEmDia(todos, jogos), true);
+  assert.equal(compactoEmDia(todos, { ...jogos, magic: { ids: "m.2.json" } }), false, "o jogo mudou");
+  assert.equal(compactoEmDia(todos, { ...jogos, novo: { ids: "n.1.json" } }), false, "jogo novo");
+  assert.equal(compactoEmDia(todos, { pokemon: jogos.pokemon }), false, "jogo que saiu");
+  assert.equal(compactoEmDia(null, jogos), false);
+  assert.equal(compactoEmDia({ grupos: [["magic", 1], ["pokemon", 2]] }, jogos), false, "formato sem o arquivo");
 });
 
 // O job do índice é disparado pelo NOME do workflow do espelho. Renomear o

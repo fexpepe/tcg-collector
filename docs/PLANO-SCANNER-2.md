@@ -1,8 +1,9 @@
 # Scanner 2: reconhecer a carta pela imagem (proposta)
 
-Escrito em 22/12/2026 sobre a `main` remota (4dac5a11). Nada no site mudou:
-isto é análise, medição e proposta, à espera do aceite do Fernando. O histórico
-do scanner atual está em [PLANO-SCANNER.md](PLANO-SCANNER.md).
+Escrito em 22/12/2026 sobre a `main` remota (4dac5a11). Era proposta; o Fernando
+aceitou e as Fases 1 e 2 saíram em 22 e 23/12. O scanner do site ainda é o
+antigo: a troca é a Fase 3. O histórico dele está em
+[PLANO-SCANNER.md](PLANO-SCANNER.md).
 
 ## Resumo
 
@@ -160,13 +161,19 @@ concentram em carta tapada, cortada, escura ou reverse-holo desbotada.
 
 | Download (uma vez) | Tamanho |
 |---|---|
-| Motor (ONNX Runtime Web, comprimido) | 2,9 MB |
-| Rede | 10,5 MB; perto da metade em 16 bits (a testar) |
-| Índice de um jogo | de 0,5 MB (Riftbound) a 5,4 MB (Pokémon EN); Yu-Gi-Oh 12 MB, Magic 26 MB |
-| Índice compacto de todos os jogos | ~7,5 MB, mesmo acerto de carta e 4 pontos a menos na versão |
+| Motor (ONNX Runtime Web, comprimido) | 2,4 MB |
+| Rede que reconhece, em 16 bits | 5,7 MB (mesmo acerto dos 11,3 MB em 32 bits) |
+| Rede que acha os cantos da carta, em 16 bits | 2,9 MB |
+| Índice compacto (32 bytes por carta) | 14 MB com todos os jogos; só um jogo, de 0,1 MB a 3,3 MB (Magic) |
+| Índice detalhado (256 bytes por carta) | 111 MB ao todo; Pokémon EN 5,6 MB, Yu-Gi-Oh 12 MB, Magic 26 MB |
 
-O modo automático baixa o compacto; escolher um jogo baixa o detalhado dele. O
-scanner de hoje baixa ~3,5 MB. Os arquivos ficam no R2, um por jogo, sem pesar
+**A busca em duas etapas** (medido em 23/12/2026): o compacto sozinho perde 6
+pontos de acerto, mas ele escolhendo 100 candidatas e o detalhado decidindo só
+entre elas dá o mesmo resultado do detalhado inteiro. Então o celular não precisa
+baixar os 26 MB do Magic: baixa o pedaço compacto do jogo e pede o detalhe de 100
+cartas (25 KB). Como pedir esse detalhe se decide na Fase 3.
+
+O scanner de hoje baixa ~3,5 MB. Os arquivos ficam no R2, um por jogo, sem pesar
 no teto de arquivos do Pages.
 
 Leitor de texto: o PP-OCR achou o número impresso em 79% de 288 fotos
@@ -211,6 +218,23 @@ que não foi baixado.
 Vintage entra na Fase 2 sem trabalho por jogo, porque a imagem não depende de
 código impresso. O acerto nele ainda não foi medido.
 
+### Fase 1: resultado (23/12/2026)
+
+O Fernando mandou 273 fotos de 54 cartas (Pokémon 11, Magic, One Piece, Lorcana
+e Gundam 10 cada, Dragon Ball Carddass 3). Nenhuma de Star Wars Unlimited. A
+mesma régua para os dois: vale a mesma carta em outro idioma ou reimpressão,
+conferida no olho, e não vale carta diferente com o mesmo nome.
+
+| 273 fotos reais, todos os jogos juntos | Carta certa | Versão exata |
+|---|---|---|
+| Scanner no ar | 25% | 19% |
+| Protótipo de 22/12 | 76% | 63% |
+| Protótipo ajustado no mesmo dia (SAMPLE, reflexo e toploader simulados) | 89% | 71% |
+
+O scanner no ar não respondeu nada em 196 das 273. O que mais derruba o
+protótipo é reflexo forte por cima da arte; carta normal, torta, longe ou no
+escuro fica acima de 90%.
+
 ### Android
 
 O app é uma casca em Capacitor que abre o `sleevu.app` ao vivo (PR #524). Como o
@@ -239,5 +263,8 @@ e `real_hoje.cjs` mede o scanner que está no ar nas mesmas fotos.
 Scripts, modelo do protótipo e resultados em `data/.cache/scan-lab-2026-12/`
 (fora do git, na checkout principal). As fotos reais são do conjunto de
 avaliação do [TCG-AR](https://github.com/ULiege-VIULab/tcg-ar) (repositório
-GPL-3), usadas só para medir: nada delas entrou no treino nem entra no site. A
-licença dos pesos de partida da rede precisa ser conferida antes da Fase 2.
+GPL-3), usadas só para medir: nada delas entrou no treino nem entra no site.
+
+**Licença dos pesos de partida:** Apache-2.0, conferida em 23/12/2026 no cartão
+oficial ([timm/mobilenetv4_conv_small.e2400_r224_in1k](https://huggingface.co/timm/mobilenetv4_conv_small.e2400_r224_in1k)).
+Permite uso comercial.

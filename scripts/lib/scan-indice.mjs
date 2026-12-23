@@ -116,11 +116,17 @@ export const semelhanca = (a, b) => {
 
 // O compacto de todos os jogos. Cartas de arte idêntica no mesmo jogo (o mesmo
 // Pokémon em português e inglês, a reimpressão) ocupariam uma linha cada e
-// diriam a mesma coisa; quem tem os MESMOS bits entra uma vez só. `grupos`:
-// [[grupo, ids, bin]]. Sai { grupos: [[grupo, n]], linhas: [posição no grupo] }.
+// diriam a mesma coisa; quem tem os MESMOS bits entra uma vez só.
+//
+// Cada linha diz a POSIÇÃO da carta na lista de ids do grupo, e a posição só vale
+// pra uma versão da lista: carta nova entra no meio e empurra as outras. Por isso
+// cada grupo leva junto o nome do arquivo de ids a que se refere (o do hash), e é
+// ESSE que o site abre, não o que o atual.json diz ser o do dia. `grupos`:
+// [[grupo, arquivoDeIds, ids, bin]]. Sai { grupos: [[grupo, n, arquivoDeIds]],
+// linhas: [posição no grupo] }.
 export function montaCompacto(grupos) {
   const partes = [], linhas = [], resumo = [];
-  for (const [grupo, ids, bin] of grupos) {
+  for (const [grupo, arquivo, ids, bin] of grupos) {
     const vistos = new Set();
     let n = 0;
     for (let i = 0; i < ids.length; i++) {
@@ -132,7 +138,16 @@ export function montaCompacto(grupos) {
       linhas.push(i);
       n++;
     }
-    resumo.push([grupo, n]);
+    resumo.push([grupo, n, arquivo]);
   }
   return { grupos: resumo, linhas, bin: Buffer.concat(partes) };
+}
+// O compacto publicado ainda fala dos índices de hoje? Uma rodada que cai entre
+// gravar o grupo e refazer o compacto deixa os dois desencontrados; a seguinte
+// não teria carta nova pra calcular e não refaria nada sem esta conferência.
+export function compactoEmDia(todos, jogos) {
+  if (!todos || !Array.isArray(todos.grupos)) return false;
+  const de = new Map(todos.grupos.map(([g, , arquivo]) => [g, arquivo]));
+  const agora = Object.keys(jogos);
+  return de.size === agora.length && agora.every((g) => de.get(g) === jogos[g].ids);
 }

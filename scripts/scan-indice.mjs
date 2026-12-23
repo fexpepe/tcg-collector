@@ -31,7 +31,7 @@ import { pathToFileURL } from "node:url";
 import { RAIZ, lerCatalogo } from "./lib/d1-catalogo.mjs";
 import { chaveBase, chaveDe, hostDe } from "./lib/img-mirror.mjs";
 import { clienteR2 } from "./lib/r2.mjs";
-import { ALTURA, ATUAL, BYTES_COMPACTO, DIM, LARGURA, PASTA, abreGrupo, assinaturaDe, grupoDe, hashDe, montaCompacto, montaGrupo, paraInt8, planoDoGrupo, poeNoLote } from "./lib/scan-indice.mjs";
+import { ALTURA, ATUAL, BYTES_COMPACTO, DIM, LARGURA, PASTA, abreGrupo, assinaturaDe, compactoEmDia, grupoDe, hashDe, montaCompacto, montaGrupo, paraInt8, planoDoGrupo, poeNoLote } from "./lib/scan-indice.mjs";
 import { mapLimit } from "./lib/sync-common.mjs";
 
 const arg = (nome, padrao) => { const i = process.argv.indexOf(`--${nome}`); return i > -1 ? process.argv[i + 1] : padrao; };
@@ -152,7 +152,7 @@ async function pixels(chave) {
 
 // ── 5. Calcula e publica, grupo a grupo ─────────────────────────────────────
 const trocas = [];   // arquivos de duas versões atrás, pra apagar no fim
-let calculadas = 0, erros = 0, mudouAlgo = false;
+let calculadas = 0, erros = 0;
 const chaveIndice = () => (mesmaRede ? ATUAL : `${RAIZ_REDE}parcial.json`);
 
 async function trabalha({ grupo, cartas, estado, plano }) {
@@ -217,7 +217,6 @@ async function trabalha({ grupo, cartas, estado, plano }) {
   atual.em = new Date().toISOString();
   await gravaJson(chaveIndice(), atual, "no-store");
   await gravaJson(`${RAIZ_REDE}estado/${grupo}.json`, novoEstado, "no-store");
-  mudouAlgo = true;
   console.log(`scan-indice: ${grupo} — ${ids.length} cartas (${(bin.length / 1e6).toFixed(1)} MB)${completo ? "" : ", INCOMPLETO"}; ${Math.round((Date.now() - INICIO) / 1000)}s.`);
 }
 for (const p of planos) {
@@ -226,17 +225,17 @@ for (const p of planos) {
   await trabalha(p);
 }
 // Jogo que saiu do catálogo sai do índice (os arquivos ficam até a troca de rede).
-if (!SO_GRUPO) for (const g of Object.keys(atual.jogos)) if (!grupos.has(g)) { delete atual.jogos[g]; mudouAlgo = true; }
+if (!SO_GRUPO) for (const g of Object.keys(atual.jogos)) if (!grupos.has(g)) delete atual.jogos[g];
 
 // ── 6. O compacto de todos, e a troca ───────────────────────────────────────
 const completos = [...grupos.keys()].every((g) => atual.jogos[g] && atual.jogos[g].completo);
-if (mudouAlgo || !atual.todos) {
+if (!compactoEmDia(atual.todos, atual.jogos)) {
   const partes = [];
   for (const g of Object.keys(atual.jogos).sort()) {
     const j = atual.jogos[g];
     const [ids, bin] = await Promise.all([leJson(j.ids, null), r2.get(j.bin)]);
     if (!ids || !bin.ok) throw new Error(`índice de ${g} sumiu do bucket`);
-    partes.push([g, ids.ids, Buffer.from(await bin.arrayBuffer())]);
+    partes.push([g, j.ids, ids.ids, Buffer.from(await bin.arrayBuffer())]);
   }
   const c = montaCompacto(partes);
   // Dois blocos: as linhas (inteiros de 4 bytes: a posição no índice do grupo) e os bits.
