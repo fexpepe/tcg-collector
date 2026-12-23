@@ -77,3 +77,20 @@ test("logos do mapa anterior usam a URL do hub sem duplicar query nem mudar link
     assert.equal(logoDoCalendario(url), url);
   }
 });
+
+// Passe visual de 2026-12-23, quando a tela entrou no menu "Mais".
+test("set que não saiu diz 'até agora', e o nome do jogo está escrito", () => {
+  // O total de um set futuro é o que a fonte já listou, não o tamanho do set.
+  assert.match(js, /aba === "breve" \? "rel\.soFar" : "rel\.cards"/);
+  const i18n = ler("src/i18n.js");
+  for (const forma of ["one", "other"]) {
+    assert.equal(i18n.split(`"rel.soFar.${forma}"`).length - 1, 3, `rel.soFar.${forma} em pt, en e es`);
+  }
+  assert.match(js, /const meta = \[jogo \? "" : shared\.gameLabel\(s\.g\), cartas\]/);
+});
+
+test("os dias são filhos diretos de #relList (o ads.js insere a faixa entre eles)", () => {
+  assert.match(js, /<h2 class="rel-month">/);
+  assert.match(js, /<div class="rel-day/);
+  assert.doesNotMatch(js, /<section/, "embrulhar o mês mudaria a conta das faixas");
+});

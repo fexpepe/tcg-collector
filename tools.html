@@ -57,7 +57,7 @@
       <div class="page-head">
         <h1 data-i18n="dash.tools">Tools</h1>
       </div>
-      <p class="collection-subtitle" data-i18n="fer.subtitle">For people who collect and trade cards: check condition, measure centering, work out protection and make fair trades.</p>
+      <p class="collection-subtitle" data-i18n="fer.subtitle">For people who collect and trade cards: check condition, measure centering, work out protection, make fair trades and know when the next set comes out.</p>
 
       <!-- Conteúdo ESTÁTICO de propósito: é a página que o buscador lê. Cada
            cartão é uma ferramenta; o nome é o mesmo do HUB e do menu (i18n.js). -->
@@ -121,6 +121,21 @@
               <li data-i18n="fer.tag.market">Market prices</li>
             </ul>
             <a class="primary fer-btn" href="troca" data-i18n="fer.trade.cta">Analyze a trade</a>
+          </div>
+        </article>
+
+        <!-- Lançamentos (2026-12-23): no celular não existe o menu "Mais", e
+             quem chega aqui pelo Perfil só achava o calendário no rodapé. -->
+        <article class="fer-card fer-tool" id="lancamentos">
+          <span class="fer-tool-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg></span>
+          <div class="fer-tool-b">
+            <h2><a href="lancamentos" data-i18n="rel.heading">Upcoming releases</a></h2>
+            <p data-i18n="fer.rel.d">Release dates for the sets still to come and the ones just out, game by game, with a file that puts them all in your calendar.</p>
+            <ul class="fer-tags">
+              <li class="is-open" data-i18n="fer.tag.open">No account</li>
+              <li data-i18n="fer.tag.allGames">All games</li>
+            </ul>
+            <a class="primary fer-btn" href="lancamentos" data-i18n="fer.rel.cta">See the dates</a>
           </div>
         </article>
       </section>

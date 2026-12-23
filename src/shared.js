@@ -3366,7 +3366,8 @@
     // /condition e /centering; os antigos têm 301 no _redirects.
     // O Blog acendia o "Mais" enquanto morou no painel dele; desde 2026-11-19
     // tem item próprio no topo e acende o seu.
-    const moreActive = ["tools", "condition", "centering", "sleeves", "troca"].includes(active);
+    // Os Lançamentos entraram em 2026-12-23 (ver o moreMega).
+    const moreActive = ["tools", "condition", "centering", "sleeves", "troca", "lancamentos"].includes(active);
 
     // O selo "beta" que Decks e Portfólio levavam desde 2026-08-25 saiu: Decks
     // em 2026-10-08 (redesign da PR #163) e Portfólio em 2026-10-10 (Portfólio
@@ -3411,9 +3412,12 @@
     // não. O clique leva à página Ferramentas; o painel lista as ferramentas.
     // O Centering Tool é página própria (/centering) desde a v2; o modal da
     // v1 saiu. O Blog morou aqui de 2026-10-01 a 2026-11-19 (ver abaixo).
+    // Os Lançamentos (2026-12-23, pedido do Fernando) só tinham o link do
+    // rodapé, que quase ninguém vê; ganharam a 3ª coluna, que estava vazia.
     const moreMega = mega("tools", "nav.more", moreActive, "dash.tools", "nav.toolsHint",
       megaCol("nav.colCollect", link("condition", "nav.condicao", "condition") + link("centering", "ctr.title", "centering") + link("sleeves", "nav.sleeves", "sleeves")) +
-      megaCol("nav.colTrade", link("troca", "trade.title", "troca")));
+      megaCol("nav.colTrade", link("troca", "trade.title", "troca")) +
+      megaCol("nav.colFollow", link("lancamentos", "rel.heading", "lancamentos")));
     // Decks fica FORA da Coleção e aparece deslogado de propósito: a galeria da
     // comunidade é conteúdo público (e indexável) — é a porta de entrada de quem
     // ainda não tem conta. Criar/salvar deck é que exige login, dentro da página.
