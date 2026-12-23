@@ -1003,7 +1003,8 @@ avulsa — ver [docs/LISTAS.md](docs/LISTAS.md); `/listas` redireciona pra cá),
 (galeria pública da comunidade), `dashboard` (hub pessoal), `badges`, `backup`,
 `profile`, `settings`, `login`.
 
-Conteúdo/institucional: `about`, `help`, `faq`, `privacy`, `terms`, `novidades`
+Conteúdo/institucional: `about`, `help`, `faq`, `privacy`, `terms`, `delete-account`
+(exigida pelas lojas de app: não mudar o endereço), `novidades`
 (renderiza `data/changelog.json`), `admin` (só o dono).
 
 Blog: `blog` (lista) e `/blog/<endereço>` (post), montados na borda por

@@ -86,7 +86,7 @@ porque revela o que a pessoa negociou, e ficaria atrás de um opt-in próprio.
 | `denunciar(tipo, alvo, motivo, detalhe)` | denúncia de perfil ou link público, com ou sem conta; 5/min por IP (`20261223a`) |
 | `bloquear` · `desbloquear` · `meus_bloqueios` · `link_bloqueado` | lista de bloqueados da conta; nunca devolve o uid nem diz de quem é um link anônimo |
 | `admin_denuncias` · `admin_denuncia_decide` · `admin_denuncia_desfaz` | moderação (/admin › Usuários › Denúncias): recusar, tirar o link, suspender a conta, desfazer |
-| `delete_account()` | apaga shares + collections + o usuário, filtrando por `auth.uid()` |
+| `delete_account()` | apaga tudo da conta de `auth.uid()`: `community_prices`, `public_profiles`, `profiles`, `push_subs`, `shares`, `collections` e o usuário (`20261223c`). Tabela nova com dono: `references auth.users (id) on delete cascade`, senão o dado sobrevive à conta (`tests/apagar-conta.test.mjs` cobra). Pela web, `/delete-account` |
 
 Contadores **nunca** aceitam insert direto: escrever é privilégio da RPC
 (`security definer`), com throttle por IP no servidor e 1 view/sessão no cliente.

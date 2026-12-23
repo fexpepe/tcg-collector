@@ -163,6 +163,8 @@ real, login completo, e uma mudança do site aparecendo sem instalar nada.
 - Denunciar e bloquear usuário e conteúdo (perfil, deck e venda públicos).
   Feito em 23/12/2026 (`src/denuncia.js`, migração `20261223a`).
 - Página web para pedir a exclusão da conta e o RPC `delete_account` versionado.
+  Feito em 23/12/2026 (`/delete-account`, migração `20261223c`). O endereço vai
+  na ficha, em Segurança dos dados.
 - Aceite dos termos antes de publicar algo.
   Feito em 23/12/2026: na tela de entrar (publicar exige conta), com as regras
   da comunidade em `/terms#regras`.

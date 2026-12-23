@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en" data-sem-jogo>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title data-i18n="del.title">Delete your account - Sleevu</title>
+    <meta name="description" content="How to delete your Sleevu account and all its data, from the website or the app, and what is removed.">
+    <link rel="canonical" href="https://sleevu.app/delete-account">
+    <meta property="og:site_name" content="Sleevu">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://sleevu.app/delete-account">
+    <meta property="og:title" content="Delete your account - Sleevu">
+    <meta property="og:description" content="How to delete your Sleevu account and all its data, from the website or the app, and what is removed.">
+    <meta property="og:image" content="https://sleevu.app/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Delete your account - Sleevu">
+    <meta name="twitter:description" content="How to delete your Sleevu account and all its data, from the website or the app, and what is removed.">
+    <meta name="twitter:image" content="https://sleevu.app/og-image.png">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <!-- Duas tags com media: o primeiro paint ja acerta a barra do navegador
+         pelo tema do SISTEMA. Quando a pessoa ESCOLHE um tema, o applyTheme
+         (shared.js) troca por uma tag unica sem media, que vence as duas. -->
+    <meta name="theme-color" content="#e8ecf1" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#101218" media="(prefers-color-scheme: dark)">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Sleevu">
+    <script src="src/theme.js"></script>
+    <script src="src/game.js"></script>
+    <!-- A fonte só seria descoberta depois de baixar e parsear o styles.css
+         (o @font-face mora lá). O preload a coloca na fila junto com o CSS.
+         crossorigin é OBRIGATORIO mesmo sendo mesma origem: fonte é sempre
+         buscada em modo CORS, e sem o atributo o preload nao casa com a
+         requisicao do CSS e o arquivo desce DUAS vezes.
+         Só o latin: pt-BR e en cabem inteiros em U+0000-00FF; o latin-ext
+         (14 KB) fica sob demanda, como o unicode-range ja define. -->
+    <link rel="preload" href="assets/fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <!-- Saída de emergência: só aparece se o app não subir (ver .falha-boot no styles.css). -->
+    <div class="falha-boot" hidden>
+      <p data-i18n="boot.stuck"></p>
+      <a class="primary" href="" data-i18n="boot.retry"></a>
+      <a class="secondary" href="/" data-i18n="boot.home"></a>
+    </div>
+    <header class="app-header">
+      <div class="app-header-inner">
+        <a class="brand" href="/">Sleevu</a>
+        <nav class="page-nav" data-i18n-aria="aria.pages" aria-label="Pages" data-active-page="delete-account"></nav>
+        <div class="header-actions">
+          <select id="languageSwitcher" class="lang-select"></select>
+        </div>
+      </div>
+    </header>
+
+    <!-- Página que as lojas de app exigem: dá pra pedir a exclusão pela web, sem
+         ter o app instalado. O endereço vai na ficha (Segurança dos dados), então
+         não muda. O botão é montado pelo src/delete-account.js; sem JS, sobra o
+         caminho por e-mail, que é texto. -->
+    <main>
+      <div class="page-head">
+        <h1 data-i18n="del.heading">Delete your Sleevu account</h1>
+      </div>
+
+      <article class="legal">
+        <section data-i18n-html="del.s.intro"></section>
+        <section class="apg-caixa" id="apagarConta" role="status"></section>
+        <section data-i18n-html="del.s.other"></section>
+        <section data-i18n-html="del.s.what"></section>
+        <section data-i18n-html="del.s.keeps"></section>
+      </article>
+    </main>
+
+    <script defer src="src/i18n.js"></script>
+    <!-- Textos longos desta pagina (privacidade/termos/sobre/ajuda/faq): fora do
+         i18n.js pra as outras paginas nao carregarem 39 KB a toa. -->
+    <script defer src="src/i18n-docs.js"></script>
+    <script defer src="src/shared.js" fetchpriority="high"></script>
+    <script defer src="src/delete-account.js"></script>
+  </body>
+</html>

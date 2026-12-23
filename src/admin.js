@@ -708,7 +708,7 @@
     tools: "Ferramentas", condition: "Guia de condição", centering: "Centering Tool",
     ferramentas: "Ferramentas (antigo)", condicao: "Guia de condição (antigo)",
     comparar: "Comparar", lancamentos: "Lançamentos", novidades: "Novidades", faq: "FAQ", help: "Ajuda",
-    about: "Sobre", privacy: "Privacidade", terms: "Termos", users: "Perfil público", card: "Carta (SEO)",
+    about: "Sobre", privacy: "Privacidade", terms: "Termos", "delete-account": "Apagar conta", users: "Perfil público", card: "Carta (SEO)",
     set: "Set (SEO)", admin: "Admin",
     // v3: as que apareciam com a chave crua.
     deck: "Deck público", pastas: "Pastas", blog: "Blog", parceiro: "Portal da loja", "blog-editor": "Editor do blog", "scanner-fotos": "Fotos do scanner",
@@ -726,7 +726,7 @@
   // a tela de set E a de carta (/games/<jogo>/<set>[/<carta>] viram a mesma
   // chave no cliente) — as duas são Catálogo.
   const AREAS = [
-    ["entrada", "Entrada e institucional", "#64748b", ["home", "about", "faq", "help", "privacy", "terms", "404"]],
+    ["entrada", "Entrada e institucional", "#64748b", ["home", "about", "faq", "help", "privacy", "terms", "delete-account", "404"]],
     ["catalogo", "Catálogo", "#2563eb", ["cards", "sets", "detail", "search", "explore", "pokedex", "artists", "trainers", "lancamentos", "comparar", "lore", "card", "set"]],
     ["colecao", "Minha coleção", "#16a34a", ["hub", "dashboard", "collection", "wishlist", "portfolio", "binders", "pastas", "listas", "graded", "sales", "badges"]],
     ["decks", "Decks", "#7c3aed", ["decks", "my-decks", "deck"]],

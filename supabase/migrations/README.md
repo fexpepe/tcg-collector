@@ -16,6 +16,20 @@ poucos.)
   A senha é sorteada e aparece uma vez, no resultado: vai pro secret `COPIA_DB_SENHA`. Pode aplicar de novo (troca
   a senha). Ensaiada a cada PR num Supabase de mentira. Os outros passos pra
   ligar a cópia estão em [docs/COPIA-BANCO.md](../../docs/COPIA-BANCO.md).
+- `20261223c` — **apagar a conta apaga tudo** (`20261223c_apagar_conta.sql`).
+  A `delete_account` só existia em produção (o corpo veio do Fernando em
+  23/12/2026) e apagava links, coleções e o usuário. A `community_prices`
+  nasceu sem vínculo com `auth.users`, então os preços anotados ficavam no
+  banco com o id de uma conta que não existe mais, e a política promete que sai
+  tudo. Agora a função apaga tabela por tabela, e as seis tabelas com dono
+  ganham o vínculo que apaga junto (quem já tem fica como está): vale também
+  pra exclusão feita no painel do Supabase, que é como se atende um pedido por
+  e-mail. **APAGA DADO**: só as linhas de contas que já foram apagadas; o
+  cabeçalho traz o `select` pra contar antes. Sem ordem com o JS, pode aplicar
+  duas vezes. Ensaiada no PGlite (2026-12-23) nos três casos possíveis (sem
+  vínculo, vínculo que trava, vínculo certo): exclusão pela pessoa e pelo
+  painel, outras contas intactas, aparelho atrasado que tenta regravar e o
+  "Desfazer" do cabeçalho.
 - `20261223a` — **denunciar, bloquear e moderar**
   (`20261223a_denuncias_bloqueio.sql`). Exigência das lojas de app pra quem
   mostra conteúdo de usuário (perfil, deck, venda e link públicos). Quatro
