@@ -2869,7 +2869,8 @@
       tmAuto = 0;
       if (!wrap.isConnected) return;
       const pausado = !motorPronto || !stream || !video.videoWidth || ocupado || disparando
-        || !folha.hidden || !folhaSom.hidden || !folhaLista.hidden || !folhaSets.hidden || document.hidden;
+        || !folha.hidden || !folhaSom.hidden || !folhaLista.hidden || !folhaSets.hidden || document.hidden
+        || Date.now() < calmaAte;
       if (!pausado) {
         try {
           const rec = recorteDaGuia(video, wrap, guia);
@@ -3114,8 +3115,8 @@
       clearTimeout(tmLimpar);
       clearTimeout(tmDiagAviso);
       diagAtual = null; // as miniaturas do diagnóstico morrem com o scanner
-      if (stream) stream.getTracks().forEach((tr) => tr.stop());
-      stream = null;
+      desligarCamera();
+      document.removeEventListener("visibilitychange", aoMudarVista);
       wrap.remove();
       document.body.classList.remove("preview-open");
       if (temaAntes == null) metaScan.remove(); else metaScan.setAttribute("content", temaAntes);
@@ -3142,6 +3143,45 @@
       $("[data-scan-semcam]").hidden = false;
       dizer("");
     }
+    // A CÂMERA SÓ VIVE COM A TELA À VISTA (2026-12-23, medido no Galaxy S10).
+    // Ninguém desligava a câmera quando a pessoa saía do app: ela seguia em 4K
+    // por trás, gastando bateria, até o Android cortar sozinho (~1 min). Na
+    // volta o vídeo estava parado e nada o religava: o scanner parecia
+    // procurar, pra sempre. Agora sair desliga e voltar reabre.
+    // <camera-fora>
+    let voltaCamera = false; // saiu com a câmera ligada: reabre na volta
+    let abertaEm = 0;        // quando a câmera atual abriu
+    let calmaAte = 0;        // a leitura automática espera a imagem assentar
+    // No iPhone quem pausa e retoma a câmera é o sistema, e pedir de novo pode
+    // reabrir a pergunta de permissão: lá só se reabre se ela tiver morrido.
+    const sistemaPausa = /iP(hone|ad|od)/.test(navigator.userAgent)
+      || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    function desligarCamera() {
+      if (stream) stream.getTracks().forEach((tr) => tr.stop());
+      stream = null;
+      btnTorch.setAttribute("aria-pressed", "false"); // a lanterna apaga junto
+    }
+    function aoMudarVista() {
+      if (document.hidden) {
+        if (stream && !sistemaPausa) { voltaCamera = true; desligarCamera(); }
+      } else if (voltaCamera) {
+        voltaCamera = false;
+        abrirCamera();
+      }
+    }
+    // A câmera caiu sem ninguém pedir (outro app tomou, ou o aparelho cortou).
+    // Tenta de novo uma vez; se a que caiu mal tinha aberto, insistir viraria
+    // laço, e aí a tela diz o que houve e oferece o "tentar de novo".
+    function aoCairCamera(tr) {
+      if (!stream || !stream.getTracks().includes(tr)) return;
+      desligarCamera();
+      if (document.hidden) voltaCamera = true;
+      else if (Date.now() - abertaEm > 5000) abrirCamera();
+      else semCamera("ocupada");
+    }
+    // </camera-fora>
+    document.addEventListener("visibilitychange", aoMudarVista);
+
     async function abrirCamera() {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { semCamera("semapi"); return; }
       video.hidden = false;
@@ -3161,7 +3201,12 @@
         });
       } catch (e) { if (wrap.isConnected) semCamera(motivoSemCamera(e)); return; }
       if (!wrap.isConnected) { stream.getTracks().forEach((tr) => tr.stop()); return; }
+      aoMudarVista(); // saiu enquanto a câmera abria: desliga já, e reabre na volta
+      if (!stream) return;
       funil.cam = "ok";
+      const reabriu = !!video.srcObject;
+      abertaEm = Date.now();
+      stream.getTracks().forEach((tr) => tr.addEventListener("ended", () => aoCairCamera(tr)));
       video.srcObject = stream;
       // Foco contínuo e lanterna onde a API deixa pedir (Android/Chrome); no
       // resto, ignora — o botão da lanterna só aparece se o aparelho tem uma.
@@ -3173,7 +3218,13 @@
       } catch (e) { /* sem controle de foco/lanterna */ }
       await new Promise((r) => { if (video.readyState >= 1) r(); else video.onloadedmetadata = () => r(); });
       try { await video.play(); } catch (e) { /* autoplay já cuidou */ }
+      if (!stream) return; // saiu de novo antes de o vídeo tocar
+      // Câmera religada começa escura e clareia: pra leitura automática isso
+      // é "a carta mudou", e a que já estava lida contaria duas vezes. Com a
+      // pausa, a comparação é com o último quadro de antes de sair.
+      if (reabriu) calmaAte = Date.now() + 1000;
       focarNoCodigo();
+      if (ocupado) return; // lendo uma foto: quem libera o botão é o fim dela
       btnLer.disabled = false;
       pronto();
     }
