@@ -70,8 +70,8 @@ test("FOOTER_PAGES tem as três (o rodapé olha o último segmento do caminho)",
 test("menu Mais: o clique vai pra /tools e o Centering Tool é link, não modal", () => {
   const src = ler("src/shared.js");
   assert.match(src, /mega\("tools", "nav\.more"/);
-  assert.ok(src.includes('link("centering", "ctr.title", "centering")'), "item do Centering Tool no Mais");
-  assert.ok(src.includes('link("condition", "nav.condicao", "condition")'), "item do Guia de condição no Mais");
+  assert.ok(src.includes('link("centering", "ctr.title")'), "item do Centering Tool no Mais");
+  assert.ok(src.includes('link("condition", "nav.condicao")'), "item do Guia de condição no Mais");
   const m = src.match(/const moreActive = (\[[^\]]*\])\.includes/);
   const ativos = JSON.parse(m[1]);
   for (const p of PAGINAS) assert.ok(ativos.includes(p), `${p} não acende o Mais`);
