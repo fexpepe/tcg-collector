@@ -6415,7 +6415,9 @@ html[data-login-app="ios"] .login-sep { display: none; }
 .login-msg { margin: 16px 0 0; font-size: 14px; line-height: 1.5; }
 .login-msg.ok { color: var(--accent-ink); }
 .login-msg.err { color: #f87171; }
-.login-how { color: var(--subtle); font-size: 13px; line-height: 1.65; margin: 18px 0 0; }
+.login-how, .login-terms { color: var(--subtle); font-size: 13px; line-height: 1.65; margin: 18px 0 0; }
+/* Aceite dos termos: classe própria porque o .login-how some dentro do app. */
+.login-terms a { color: var(--accent-ink); }
 .login-foot { margin-top: 22px; font-size: 13px; color: var(--subtle); }
 .login-foot a { color: var(--accent-ink); text-decoration: none; }
 .login-foot a:hover { text-decoration: underline; }
@@ -6427,6 +6429,9 @@ html[data-login-app="ios"] .login-sep { display: none; }
 /* Páginas legais (privacidade): texto legível, largura confortável. */
 .legal { max-width: 70ch; }
 .legal section { margin-bottom: 8px; }
+/* Seção aberta por link (/terms#regras, a que vai na ficha das lojas): sem
+   isto o título ficava escondido atrás do cabeçalho fixo. */
+.legal section[id] { scroll-margin-top: calc(var(--header-h, 56px) + 12px); }
 .legal h2 { font-size: 18px; margin: 22px 0 8px; }
 .legal p { color: var(--muted); line-height: 1.7; margin: 0 0 10px; }
 .legal a { color: var(--accent-ink); }
