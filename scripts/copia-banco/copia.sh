@@ -37,6 +37,7 @@ ALVO="copia-teste-$$"
 ETAPA="início"
 termina() {
   local saida=$?
+  set +e # um grep sem resultado aqui não pode pular a limpeza lá embaixo
   docker rm -f "$ALVO" >/dev/null 2>&1 || true
   if [ "$saida" -ne 0 ]; then
     echo "::error::Cópia do banco falhou na etapa: $ETAPA"

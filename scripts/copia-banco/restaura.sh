@@ -71,10 +71,19 @@ end $$;
 SQL
 } | sql
 
-# 2) O site inteiro: tabelas, dados, funções, políticas e permissões. O esquema
-#    `public` e os padrões dele já existem no destino.
+# 2) O site inteiro: tabelas, dados, funções, políticas e permissões.
+#
+#    ANTES, tira o padrão do projeto novo, em que toda tabela criada no
+#    `public` nasce liberada pra visitante. A cópia só diz quem PODE, nunca
+#    quem não pode: sem isto, tabela fechada voltava ABERTA (o ensaio pegou em
+#    23/12/2026). O padrão da origem volta no fim, junto com as permissões.
+sql -c "alter default privileges in schema public revoke all on tables from anon, authenticated, service_role;
+  alter default privileges in schema public revoke all on sequences from anon, authenticated, service_role;
+  alter default privileges in schema public revoke all on functions from anon, authenticated, service_role;"
+# O esquema `public` já existe no destino. E os padrões do `supabase_admin`
+# são da plataforma: o `postgres` não mexe neles.
 pg_restore -l "$PASTA/publico.dump" \
-  | grep -vE ' (SCHEMA - public|COMMENT - SCHEMA public|ACL - SCHEMA public|DEFAULT ACL) ?' > "$LISTA"
+  | grep -vE ' (SCHEMA - public|COMMENT - SCHEMA public|ACL - SCHEMA public) ?| DEFAULT ACL .* supabase_admin$' > "$LISTA"
 carrega -L "$LISTA" "$PASTA/publico.dump"
 
 # 3) Os gatilhos das contas, agora que as funções existem.

@@ -44,6 +44,17 @@ pg -X -q -v ON_ERROR_STOP=1 -c "create table public.criada_depois as select 1 as
 como "select * from public.criada_depois" || falhou "tabela criada depois não nasce legível"
 certo "tabela criada depois da migração já entra na cópia"
 
+PERMISSOES="select * from (
+  select c.relname || ' ' || coalesce(a.grantee::regrole::text, '-') || ' ' || a.privilege_type
+    from pg_class c, aclexplode(c.relacl) a where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'p', 'v', 'S')
+  union all select p.proname || ' ' || a.grantee::regrole::text || ' ' || a.privilege_type
+    from pg_proc p, aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a where p.pronamespace = 'public'::regnamespace
+  union all select 'padrão ' || d.defaclobjtype || ' ' || a.grantee::regrole::text || ' ' || a.privilege_type
+    from pg_default_acl d, aclexplode(d.defaclacl) a where d.defaclnamespace = 'public'::regnamespace and d.defaclrole = 'postgres'::regrole
+  ) t(x) order by x collate \"C\""
+P=psql pg -X -At -v ON_ERROR_STOP=1 -c "$PERMISSOES" > "$D/permissoes.txt"
+[ "$(wc -l < "$D/permissoes.txt")" -gt 30 ] || falhou "a lista de permissões saiu curta demais"
+
 echo "== A cópia"
 age-keygen -o "$D/chave.txt" 2>/dev/null
 export COPIA_ENSAIO=1 PGHOST=127.0.0.1 PGPORT=54322 PGUSER=sleevu_copia PGPASSWORD="$SENHA" PGSSLMODE=disable
@@ -73,6 +84,10 @@ P=bash pg /d/aberta/restaura.sh /d/aberta projeto-novo
 pg -X -At -v ON_ERROR_STOP=1 < "$AQUI/contagem.sql" > "$D/novo.tsv"
 grep -v '^auth' "$D/aberta/contagem.tsv" | diff - "$D/novo.tsv" || falhou "o projeto novo não ficou igual à cópia"
 q() { pg -X -At -v ON_ERROR_STOP=1 -c "$1"; }
+# Quem pode o quê, objeto por objeto e no padrão pros próximos: tem de voltar
+# IGUAL. O dono do padrão é o `postgres`; o do `supabase_admin` é da plataforma.
+q "$PERMISSOES" > "$D/permissoes-novo.txt"
+diff "$D/permissoes.txt" "$D/permissoes-novo.txt" || falhou "as permissões não voltaram iguais"
 [ "$(q "select count(*) from public.collections where n = 2 and data #>> '{c,1}' = E'linha\nnova'")" = 100 ] || falhou "o conteúdo das coleções mudou"
 [ "$(q "select count(*) from auth.users u join auth.identities i on i.user_id = u.id and i.email = u.email where u.recovery_token = ''")" = 50 ] || falhou "as contas não voltaram inteiras"
 [ "$(q "select to_regclass('public.perfil_parecido') is not null")" = t ] || falhou "o índice que usa extensão não voltou"
