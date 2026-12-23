@@ -1042,7 +1042,7 @@ scripts/    sync de cada fonte + build (merge, split, prerender, hash, lint, D1)
 functions/  Cloudflare Pages Functions (API na borda).
 supabase/   migrações SQL versionadas + templates de e-mail.
 tests/      node:test (sem framework externo).
-docs/       BACKEND.md, DECKS.md, LISTAS.md, PORTFOLIO.md, COMMUNITY-PRICES.md e BLOG.md.
+docs/       BACKEND.md, COPIA-BANCO.md, DECKS.md, LISTAS.md, PORTFOLIO.md, COMMUNITY-PRICES.md e BLOG.md.
 ```
 
 Não há `package.json`: as ferramentas do build (esbuild, wrangler) são chamadas

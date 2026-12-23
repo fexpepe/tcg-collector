@@ -33,10 +33,13 @@ como "select count(*) from public.collections" || falhou "o papel não lê as co
 for c in "delete from public.collections" "update public.profiles set is_admin = true" "insert into public.vazia values (1)" \
          "set default_transaction_read_only = off; delete from public.collections" \
          "set transaction read write; truncate public.collections" "drop table public.vazia" \
-         "delete from auth.users" "select * from auth.refresh_tokens" "select * from auth.sessions"; do
+         "delete from auth.users" "select * from auth.users" "select * from auth.refresh_tokens" "select * from auth.sessions" \
+         "set role postgres" "create table public.x (i int)"; do
   if como "$c"; then falhou "o papel conseguiu: $c"; fi
 done
-certo "lê as coleções; não grava, não apaga e não vê sessões"
+como "select 1 / (count(*) = 100)::int from copia.contas()" || falhou "o papel não lê as contas"
+como "select 1 / (count(*) = 0)::int from copia.contas() where linha::text like '%codigo-de-login%'" || falhou "a cópia leva código de login"
+certo "lê coleções e contas; não grava, não apaga e não vê sessão nem código de login"
 pg -X -q -v ON_ERROR_STOP=1 -c "create table public.criada_depois as select 1 as x"
 como "select * from public.criada_depois" || falhou "tabela criada depois não nasce legível"
 certo "tabela criada depois da migração já entra na cópia"
@@ -68,9 +71,10 @@ sb stop --no-backup >/dev/null
 sb start -x "$SEM" >/dev/null
 P=bash pg /d/aberta/restaura.sh /d/aberta projeto-novo
 pg -X -At -v ON_ERROR_STOP=1 < "$AQUI/contagem.sql" > "$D/novo.tsv"
-diff "$D/aberta/contagem.tsv" "$D/novo.tsv" || falhou "o projeto novo não ficou igual à cópia"
+grep -v '^auth' "$D/aberta/contagem.tsv" | diff - "$D/novo.tsv" || falhou "o projeto novo não ficou igual à cópia"
 q() { pg -X -At -v ON_ERROR_STOP=1 -c "$1"; }
 [ "$(q "select count(*) from public.collections where n = 2 and data #>> '{c,1}' = E'linha\nnova'")" = 100 ] || falhou "o conteúdo das coleções mudou"
+[ "$(q "select count(*) from auth.users u join auth.identities i on i.user_id = u.id and i.email = u.email where u.recovery_token = ''")" = 50 ] || falhou "as contas não voltaram inteiras"
 [ "$(q "select count(*) from public.events")" = 0 ] || falhou "a medição bruta veio junto"
 [ "$(q "select count(*) from pg_policies where schemaname = 'public'")" = 1 ] || falhou "a política não voltou"
 [ "$(q "select relrowsecurity from pg_class where oid = 'public.shares'::regclass")" = t ] || falhou "a RLS não voltou"

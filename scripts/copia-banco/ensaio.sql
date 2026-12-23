@@ -8,6 +8,8 @@ from generate_series(1, 50) g;
 insert into auth.identities (provider_id, user_id, identity_data, provider)
 select id::text, id, jsonb_build_object('sub', id::text, 'email', email), 'email' from auth.users;
 
+update auth.users set recovery_token = 'codigo-de-login-pendente' where email = 'pessoa1@example.com';
+
 create table public.profiles (user_id uuid primary key references auth.users (id) on delete cascade,
   handle text not null check (handle ~ '^[a-z0-9_]{3,24}'), is_admin boolean not null default false);
 create unique index on public.profiles (lower(handle));

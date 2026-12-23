@@ -6,7 +6,6 @@ from (
   select format('%I.%I', n.nspname, c.relname) as nome
   from pg_class c join pg_namespace n on n.oid = c.relnamespace
   where c.relkind = 'r'
-    and ((n.nspname = 'public' and c.relname not in ('events', 'rate_limits'))
-      or (n.nspname = 'auth' and c.relname in ('users', 'identities')))
+    and n.nspname = 'public' and c.relname not in ('events', 'rate_limits')
 ) t
 order by 1;

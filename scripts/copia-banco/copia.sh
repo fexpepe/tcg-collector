@@ -66,6 +66,8 @@ echo "Origem: Postgres $VERSAO."
 
 ETAPA="contar as linhas da origem"
 cliente psql -X -At -v ON_ERROR_STOP=1 < "$AQUI/contagem.sql" > "$TRABALHO/origem.tsv"
+cliente psql -X -At -v ON_ERROR_STOP=1 \
+  -c "select 'auth.' || tabela || E'\t' || count(*) from copia.contas() group by tabela" >> "$TRABALHO/origem.tsv"
 
 # Ficam de fora os DADOS (a estrutura vai): `events`, a medição bruta, que é o
 # grosso do banco e já tem resumo diário; e `rate_limits`, que guarda IP e
@@ -75,9 +77,13 @@ ETAPA="copiar o site"
 cliente pg_dump -Fc -Z0 -n public --exclude-table-data=public.events \
   --exclude-table-data=public.rate_limits > "$TRABALHO/publico.dump"
 ETAPA="copiar as contas"
-cliente pg_dump -Fc -Z0 -t auth.users -t auth.identities > "$TRABALHO/contas.dump"
+cliente psql -X -q -v ON_ERROR_STOP=1 -c "copy (select tabela, linha from copia.contas()) to stdout" > "$TRABALHO/contas.tsv"
+# O gatilho mora na tabela de contas, que o pg_dump do `public` não leva.
+cliente psql -X -At -v ON_ERROR_STOP=1 -c "select pg_get_triggerdef(g.oid) || ';' from pg_trigger g
+  join pg_class c on c.oid = g.tgrelid join pg_namespace n on n.oid = c.relnamespace
+  where n.nspname = 'auth' and c.relname in ('users', 'identities') and not g.tgisinternal" > "$TRABALHO/gatilhos.sql"
 
-BYTES=$(( $(stat -c %s "$TRABALHO/publico.dump") + $(stat -c %s "$TRABALHO/contas.dump") ))
+BYTES=$(( $(stat -c %s "$TRABALHO/publico.dump") + $(stat -c %s "$TRABALHO/contas.tsv") ))
 MB=$(( BYTES / 1048576 + 1 ))
 echo "Lido do banco: ~${MB} MB (~$(( MB * 30 )) MB por mês, da cota de 5 GB de saída do Supabase)."
 if [ "$MB" -gt 100 ]; then
@@ -100,8 +106,7 @@ done
 
 ETAPA="restaurar no banco de teste"
 docker exec "$ALVO" mkdir -p /tmp/copia
-docker cp -q "$TRABALHO/publico.dump" "$ALVO:/tmp/copia/publico.dump"
-docker cp -q "$TRABALHO/contas.dump" "$ALVO:/tmp/copia/contas.dump"
+for f in publico.dump contas.tsv gatilhos.sql; do docker cp -q "$TRABALHO/$f" "$ALVO:/tmp/copia/$f"; done
 docker cp -q "$AQUI/restaura.sh" "$ALVO:/tmp/copia/restaura.sh"
 docker exec -u 0 "$ALVO" chmod -R a+rX /tmp/copia
 no_alvo bash /tmp/copia/restaura.sh /tmp/copia teste >/dev/null
@@ -110,6 +115,8 @@ no_alvo bash /tmp/copia/restaura.sh /tmp/copia teste >/dev/null
 # As três tabelas sem as quais o site não existe não podem voltar vazias.
 ETAPA="conferir o que foi restaurado"
 no_alvo psql -X -At -v ON_ERROR_STOP=1 < "$AQUI/contagem.sql" > "$TRABALHO/contagem.tsv"
+no_alvo psql -X -At -v ON_ERROR_STOP=1 -c "select E'auth.users\t' || count(*) from auth.users
+  union all select E'auth.identities\t' || count(*) from auth.identities" >> "$TRABALHO/contagem.tsv"
 awk -F'\t' '
   NR == FNR { volta[$1] = $2; next }
   { n++; folga = $2 * 0.02; if (folga < 20) folga = 20
@@ -124,6 +131,6 @@ awk -F'\t' '
 
 ETAPA="trancar a cópia"
 cp "$AQUI/restaura.sh" "$TRABALHO/restaura.sh"
-tar -C "$TRABALHO" -cz publico.dump contas.dump contagem.tsv restaura.sh | age -r "$COPIA_AGE_PUBLICA" -o "$COPIA_SAIDA"
+tar -C "$TRABALHO" -cz publico.dump contas.tsv gatilhos.sql contagem.tsv restaura.sh | age -r "$COPIA_AGE_PUBLICA" -o "$COPIA_SAIDA"
 [ "$(head -c 21 "$COPIA_SAIDA")" = "age-encryption.org/v1" ] || { echo "::error::O arquivo não saiu trancado"; exit 1; }
 echo "Cópia trancada: ~$(( $(stat -c %s "$COPIA_SAIDA") / 1048576 + 1 )) MB."
