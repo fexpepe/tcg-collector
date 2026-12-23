@@ -266,6 +266,22 @@ quando procura em todos os jogos.
 - **Versão exata: 78% com o jogo escolhido, 75% em todos.** As mesmas cartas em outro idioma ou reimpressas com a
   mesma arte. É o assunto da Fase 5.
 
+**Com o índice publicado (23/12/2026, à tarde).** A primeira rodada do job no
+GitHub levou 53 minutos, sem erro. As mesmas fotos, só com os arquivos de
+`img.sleevu.app/scan/` (426 mil cartas) e a busca em duas etapas da Fase 3:
+
+| | Meta | Jogo escolhido | Todos os jogos |
+|---|---|---|---|
+| Carta certa em 1º | 95% | **96,0%** | 94,5% |
+| Certa entre as 5 | 98% | **98,2%** | 97,1% |
+| Errada sem aviso, uma foto só | até 1% | **0,8%** | **0,8%** |
+
+Com o jogo escolhido a meta fecha, por pouco. A diferença é quase toda o Goku
+prism: o espelho guarda um scan diferente do que o laboratório baixou, e com ele
+o Goku acerta quatro das cinco fotos. As 54 cartas saem certas ficando com a foto
+mais confiante. Essa rodada deixou de fora 3.050 cartas com imagem no próprio
+site (2.257 do Naruto, 788 do One Piece vintage); a correção é do mesmo dia.
+
 **Confiança.** O que separa acerto de erro não é o quanto a foto parece com a
 carta, é a **folga** para a primeira carta de arte diferente. Com folga de 0,05 o
 erro sem aviso fica abaixo de 1%. Abaixo disso o scanner mostra as cinco opções

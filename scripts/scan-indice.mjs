@@ -2,7 +2,8 @@
 // publica o que o celular vai baixar (docs/PLANO-SCANNER-2.md, Fase 2).
 //
 // Como: lê o catálogo construído (o mesmo pacote do espelho de imagens), pega a
-// miniatura de 300 px que JÁ está no bucket (nada de bater nas fontes de novo),
+// miniatura de 300 px que JÁ está no bucket (nada de bater nas fontes de novo) —
+// ou o arquivo do repositório, pras que moram no próprio site (/assets/cards/) —,
 // passa pela rede (scripts/scan-rede/, onnxruntime) e grava um arquivo por jogo.
 // O formato e as contas estão em scripts/lib/scan-indice.mjs.
 //
@@ -13,7 +14,8 @@
 // catálogo inteiro, umas 430 mil cartas; se o tempo acabar no meio, publica o
 // que deu, marca o grupo como incompleto e continua na seguinte.
 //
-// Carta sem imagem no espelho fica de fora: não há com o que comparar a foto.
+// Carta sem imagem, ou com a imagem ainda fora do espelho, fica de fora: não há
+// com o que comparar a foto. O log conta quantas e por quê.
 //
 // Quem diz o que vale é o scan/atual.json (sem cache). Os outros arquivos têm o
 // hash no nome e são imutáveis. A versão anterior de cada arquivo fica no bucket
@@ -31,7 +33,7 @@ import { pathToFileURL } from "node:url";
 import { RAIZ, lerCatalogo } from "./lib/d1-catalogo.mjs";
 import { chaveBase, chaveDe, hostDe } from "./lib/img-mirror.mjs";
 import { clienteR2 } from "./lib/r2.mjs";
-import { ALTURA, ATUAL, BYTES_COMPACTO, DIM, LARGURA, PASTA, abreGrupo, assinaturaDe, compactoEmDia, grupoDe, hashDe, montaCompacto, montaGrupo, paraInt8, planoDoGrupo, poeNoLote } from "./lib/scan-indice.mjs";
+import { ALTURA, ATUAL, BYTES_COMPACTO, DIM, LARGURA, PASTA, abreGrupo, arquivoLocal, assinaturaDe, assinaturaLocal, compactoEmDia, grupoDe, hashDe, montaCompacto, montaGrupo, paraInt8, planoDoGrupo, poeNoLote } from "./lib/scan-indice.mjs";
 import { mapLimit } from "./lib/sync-common.mjs";
 
 const arg = (nome, padrao) => { const i = process.argv.indexOf(`--${nome}`); return i > -1 ? process.argv[i + 1] : padrao; };
@@ -72,18 +74,32 @@ async function indiceDoHost(host) {
 }
 
 // ── 2. As cartas de cada grupo, com a assinatura da imagem ──────────────────
-const grupos = new Map();   // grupo -> [{ id, ass, chave }]
-let semEspelho = 0;
+// `chave` = onde está no bucket; `arquivo` = caminho no repositório. Uma das duas.
+const grupos = new Map();   // grupo -> [{ id, ass, chave | arquivo }]
+let semEspelho = 0, semImagem = 0, doRepo = 0;
+const outras = [];   // endereço que não é nem do espelho nem arquivo daqui: tem que aparecer no log
+function noGrupo(game, linha, carta) {
+  const g = grupoDe(game, linha.language);
+  if (!grupos.has(g)) grupos.set(g, []);
+  grupos.get(g).push({ id: linha.id, ...carta });
+}
 for await (const { game, cards } of lerCatalogo()) {
   for (const c of cards) {
     const u = c.linha.image || c.reserva;
-    if (!u || !/^https:/.test(u)) continue;
+    if (!u) { semImagem++; continue; }
+    if (!/^https:/.test(u)) {
+      const arquivo = arquivoLocal(u);
+      let corpo = null;
+      if (arquivo) try { corpo = readFileSync(new URL(arquivo, RAIZ)); } catch { /* vai pra `outras` */ }
+      if (!corpo) { outras.push(`${game}/${c.linha.id}: ${u}`); continue; }
+      noGrupo(game, c.linha, { ass: assinaturaLocal(arquivo, corpo), arquivo });
+      doRepo++;
+      continue;
+    }
     const base = chaveBase(u);
     const tem = base && (await indiceDoHost(hostDe(u)))[base];
     if (!tem) { semEspelho++; continue; }
-    const g = grupoDe(game, c.linha.language);
-    if (!grupos.has(g)) grupos.set(g, []);
-    grupos.get(g).push({ id: c.linha.id, ass: assinaturaDe(base, tem), chave: chaveDe(u, 300, tem[3] || 1) });
+    noGrupo(game, c.linha, { ass: assinaturaDe(base, tem), chave: chaveDe(u, 300, tem[3] || 1) });
   }
 }
 if (!grupos.size) {
@@ -91,7 +107,8 @@ if (!grupos.size) {
   process.exit(1);
 }
 const totalCartas = [...grupos.values()].reduce((a, l) => a + l.length, 0);
-console.log(`scan-indice: ${totalCartas} cartas com imagem em ${grupos.size} grupos (${semEspelho} ainda fora do espelho), rede ${REDE.versao}.`);
+console.log(`scan-indice: ${totalCartas} cartas com imagem em ${grupos.size} grupos (${doRepo} do repositório; de fora: ${semEspelho} ainda sem cópia no espelho, ${semImagem} sem imagem), rede ${REDE.versao}.`);
+if (outras.length) console.log(`::warning::scan-indice: ${outras.length} carta(s) com imagem que não abre daqui, fora do índice — ${outras.slice(0, 5).join("; ")}`);
 
 // ── 3. O que já está publicado ──────────────────────────────────────────────
 // Rede nova = pasta nova e tudo de novo: impressões de redes diferentes não se
@@ -139,12 +156,16 @@ async function publicaModelo(m) {
 atual.rede = { versao: REDE.versao, ...(await publicaModelo(REDE.rede)) };
 atual.cantos = REDE.cantos ? await publicaModelo(REDE.cantos) : null;
 
-// A imagem do espelho, em pé, em 160×224 RGB. Carta deitada gira 90° no sentido
-// horário, como no treino; o scanner procura a foto nos dois sentidos.
-async function pixels(chave) {
+async function corpoDa({ chave, arquivo }) {
+  if (arquivo) return readFileSync(new URL(arquivo, RAIZ));
   const r = await r2.get(chave);
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
-  const img = sharp(Buffer.from(await r.arrayBuffer()));
+  return Buffer.from(await r.arrayBuffer());
+}
+// A imagem da carta, em pé, em 160×224 RGB. Carta deitada gira 90° no sentido
+// horário, como no treino; o scanner procura a foto nos dois sentidos.
+async function pixels(carta) {
+  const img = sharp(await corpoDa(carta));
   const { width, height } = await img.metadata();
   const pe = width > height ? img.rotate(90) : img;
   return pe.flatten({ background: "#fff" }).toColourspace("srgb").removeAlpha().resize(LARGURA, ALTURA, { fit: "fill" }).raw().toBuffer();
@@ -182,7 +203,7 @@ async function trabalha({ grupo, cartas, estado, plano }) {
     const prontas = [];
     tentadas += fatia.length;
     await mapLimit(fatia, DOWNLOADS, async (c) => {
-      try { prontas.push([c, await pixels(c.chave)]); }
+      try { prontas.push([c, await pixels(c)]); }
       catch (e) { if (++erros <= 5) console.log(`  ${grupo}: ${c.id} — ${String(e && e.message || e).slice(0, 120)}`); }
     });
     for (let j = 0; j < prontas.length; j += LOTE) {
