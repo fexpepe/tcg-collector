@@ -6395,6 +6395,12 @@ html[data-iab="app"] .login-form,
 html[data-iab="app"] .login-how,
 html[data-iab="app"] .login-iab { display: none; }
 html[data-iab="app"] .login-app { display: block; margin: 4px 0 0; }
+/* Revisão do app nas lojas (2026-12-23): o link discreto troca o botão pelo
+   formulário, com o campo de senha. */
+html[data-iab="app"] .login-revisao { display: block; min-height: 44px; margin-top: 10px; }
+html[data-iab="app"][data-login-revisao] .login-app { display: none; }
+html[data-iab="app"][data-login-revisao] .login-form { display: flex; }
+.login-senha[hidden] { display: none; }
 .login-app-texto { margin: 0 0 14px; color: var(--muted); font-size: 14px; line-height: 1.55; }
 .login-app-botao { width: 100%; min-height: 44px; }
 html[data-login-app] .login-app-web {

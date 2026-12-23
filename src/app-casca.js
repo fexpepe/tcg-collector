@@ -51,6 +51,8 @@
     if (aqui) location.reload();
   }
 
+  const entraCom = (s) => vaiProLogin({ access_token: s.access_token, refresh_token: s.refresh_token || "", expires_in: String(s.expires_in || ""), token_type: "bearer", type: "pkce" });
+
   async function trataVolta(endereco) {
     if (typeof endereco !== "string" || !endereco.startsWith(VOLTA)) return false;
     // A mesma volta chega mais de uma vez: pelo evento e pelo getLaunchUrl de
@@ -81,8 +83,26 @@
       if (r.ok) s = await r.json();
     } catch (e) { return falhou("rede"); }
     if (!s || !s.access_token) return falhou("troca recusada");
-    vaiProLogin({ access_token: s.access_token, refresh_token: s.refresh_token || "", expires_in: String(s.expires_in || ""), token_type: "bearer", type: "pkce" });
+    entraCom(s);
     return true;
+  }
+
+  // Conta de revisão das lojas (login.js, #loginRevisao): e-mail e senha, aqui
+  // dentro mesmo. O Supabase cobra o anti-bot também neste caminho.
+  async function entrarComSenha(email, senha, captcha) {
+    try {
+      const corpo = { email, password: senha };
+      if (captcha) corpo.gotrue_meta_security = { captcha_token: captcha };
+      const r = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+        method: "POST",
+        headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify(corpo)
+      });
+      const s = await r.json();
+      if (!r.ok || !s.access_token) return { ok: false, code: s.error_code || "" };
+      entraCom(s);
+      return { ok: true };
+    } catch (e) { return { ok: false, code: "rede" }; }
   }
 
   // ── Ouvintes do nativo ─────────────────────────────────────────────────────
@@ -205,5 +225,5 @@
     HTMLAnchorElement.prototype.click = function () { if (this.isConnected || !salva(this)) clica.call(this); };
   }
 
-  window.SLEEVU_APP = { plataforma, entrar, religa, _trataVolta: trataVolta };
+  window.SLEEVU_APP = { plataforma, entrar, entrarComSenha, religa, _trataVolta: trataVolta };
 })();

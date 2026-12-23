@@ -79,6 +79,10 @@
           <div class="login-app">
             <p class="login-app-texto" data-i18n="login.app.intro">For your security, sign-in opens in a browser window. Once you're in, you'll come back to the app automatically.</p>
             <button type="button" id="loginApp" class="primary login-app-botao" data-i18n="login.app.button">Sign in</button>
+            <!-- Quem revisa o app na loja precisa de um login que se repete, sem
+                 link de e-mail nem conta Google (2026-12-23). Abre o formulário
+                 aí embaixo com o campo de senha; só a conta de revisão tem uma. -->
+            <button type="button" id="loginRevisao" class="login-other login-revisao" data-i18n="login.rev.open">App review access</button>
           </div>
           <!-- E no navegador que o app abriu (html[data-login-app]): avisa pra
                onde o login vai voltar. -->
@@ -137,6 +141,12 @@
             <label class="login-field">
               <span data-i18n="login.emailLabel">Email</span>
               <input id="loginEmail" type="email" required autocomplete="email" inputmode="email" data-i18n-placeholder="login.emailPlaceholder" placeholder="you@email.com">
+            </label>
+            <!-- Só na revisão do app (#loginRevisao). Desligado, não atrapalha o
+                 formulário de sempre nem chama o gerenciador de senhas. -->
+            <label class="login-field login-senha" hidden>
+              <span data-i18n="login.rev.pass">Password</span>
+              <input id="loginSenha" type="password" autocomplete="current-password" disabled required>
             </label>
             <!-- Turnstile (Cloudflare): verificação anti-bot, quase sempre invisível.
                  O Supabase valida o token no siteverify (Attack Protection).

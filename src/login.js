@@ -212,6 +212,28 @@
     emailInput.value = conta.email;
   }
 
+  // Revisão do app nas lojas (2026-12-23). O Google e a Apple pedem um login que
+  // o revisor repita quando quiser, sem código nem link de e-mail; o nosso é só
+  // link mágico e conta Google. Dentro do app, #loginRevisao mostra este mesmo
+  // formulário com senha, que só a conta de revisão tem (criada à mão no painel
+  // do Supabase; ver mobile/README.md). No site o botão nem aparece.
+  const senhaInput = document.getElementById("loginSenha");
+  const revisaoBtn = document.getElementById("loginRevisao");
+  let revisao = false;
+  if (noApp && form && senhaInput && revisaoBtn) {
+    revisaoBtn.addEventListener("click", () => {
+      revisao = true;
+      document.documentElement.setAttribute("data-login-revisao", "");
+      senhaInput.closest(".login-field").hidden = false;
+      senhaInput.disabled = false;
+      if (msg) msg.hidden = true;
+      if (submit) submit.textContent = t("login.app.button");
+      // O anti-bot nasceu com o formulário escondido: começa de novo, à vista.
+      try { if (window.turnstile) window.turnstile.reset(); } catch (e) { /* sem widget */ }
+      emailInput.focus();
+    });
+  }
+
   if (form) {
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
@@ -226,6 +248,17 @@
       let captchaToken = "";
       tsFields.forEach((f) => { if (f.value) captchaToken = f.value; });
       if (tsFields.length && !captchaToken) { showMsg(t("login.captcha"), "err"); return; }
+      if (revisao) {
+        if (submit) submit.disabled = true;
+        const app = window.SLEEVU_APP;
+        const s = app && app.entrarComSenha ? await app.entrarComSenha(email, senhaInput.value, captchaToken) : { ok: false };
+        if (s.ok) return; // já está indo pra tela de "entrando"
+        if (submit) submit.disabled = false;
+        // O token do anti-bot vale uma tentativa só.
+        try { if (window.turnstile) window.turnstile.reset(); } catch (e) { /* sem widget */ }
+        showMsg(t(s.code === "captcha_failed" ? "login.captchaRejected" : s.code === "invalid_credentials" ? "login.rev.bad" : "login.app.failed"), "err");
+        return;
+      }
       if (submit) { submit.disabled = true; submit.textContent = t("login.sending"); }
       const r = await shared.sendMagicLink(email, captchaToken);
       if (submit) { submit.disabled = false; submit.textContent = t("login.submit"); }
