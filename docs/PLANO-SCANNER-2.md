@@ -1,0 +1,243 @@
+# Scanner 2: reconhecer a carta pela imagem (proposta)
+
+Escrito em 22/12/2026 sobre a `main` remota (4dac5a11). Nada no site mudou:
+isto é análise, medição e proposta, à espera do aceite do Fernando. O histórico
+do scanner atual está em [PLANO-SCANNER.md](PLANO-SCANNER.md).
+
+## Resumo
+
+O scanner atual lê o código miúdo impresso na carta. Se não lê, não acha. As
+refações melhoraram essa leitura, mas o limite é o método. A proposta é
+inverter: **a imagem acha a carta, e o texto só desempata a versão**.
+
+| Mesmas 144 fotos simuladas, 12 jogos modernos | Scanner de hoje (produção) | Protótipo |
+|---|---|---|
+| Achou a carta certa | 63 (44%) | 144 (100%) |
+| Achou a versão exata | 53 (37%) | 128 (89%) |
+| Mostrou outra carta | 6 | 0 |
+| Não achou nada | 75 (52%) | 0 |
+
+Foto simulada é otimista. Em **636 cartas de Pokémon fotografadas de verdade**,
+o protótipo acertou 89%. O número que vale para o Sleevu só sai com fotos reais
+dos outros jogos (Fase 1).
+
+- **Escolher o jogo antes não é necessário.** Na foto simulada difícil,
+  procurar em todos os jogos deu 98,6% e com o jogo escolhido, 99,0%. O seletor
+  fica como opção.
+- **Ler sem disparar é viável:** a rede leva de 50 a 70 ms com a CPU freada de
+  4 a 6 vezes no Chromium. Falta medir em aparelho.
+- **Não exige app nativo:** roda no navegador, no PWA e no app Capacitor.
+
+## 1. O scanner de hoje
+
+### Acerto por jogo
+
+Medido em sleevu.app, pela galeria, com a telemetria bloqueada para não entrar
+no `/admin`. São 12 cartas por jogo, cenário "foto" (borrão leve, reflexo em
+metade, contraste baixo).
+
+| Jogo | Hoje: carta certa | Hoje: nada | Protótipo: carta certa | Protótipo: versão exata |
+|---|---|---|---|---|
+| Lorcana | 10 | 1 | 12 | 12 |
+| Magic | 8 | 1 | 12 | 11 |
+| One Piece | 8 | 3 | 12 | 10 |
+| Dragon Ball Fusion World | 7 | 5 | 12 | 12 |
+| Digimon | 7 | 5 | 12 | 12 |
+| Riftbound | 7 | 5 | 12 | 11 |
+| Gundam | 5 | 7 | 12 | 12 |
+| Star Wars Unlimited | 5 | 7 | 12 | 12 |
+| Pokémon | 3 | 8 | 12 | 11 |
+| Flesh and Blood | 3 | 9 | 12 | 7 |
+| Union Arena | 0 | 12 | 12 | 8 |
+| Yu-Gi-Oh | 0 | 12 | 12 | 10 |
+
+Com a imagem limpa do catálogo, sem defeito de foto, o de hoje acha 82 de 144
+(57%). O problema não é só luz.
+
+### O que a revisão do código mostrou (`src/scan.js`, linhas da main)
+
+1. **Sem código lido, a leitura termina.** A linha 3803 devolve "nada" sem
+   comparar a imagem com o catálogo.
+2. **A imagem só procura com o set travado** (linha 3771). Nesse caso o celular
+   ainda baixa as miniaturas do set e calcula as assinaturas na hora (~9 s).
+3. **A assinatura é uma grade de cor de 16×22** (linha 1031). Serve para
+   conferir poucos candidatos, não para procurar em 240 mil cartas.
+4. **O acerto depende da velocidade do aparelho.** São oito passadas de OCR com
+   teto de 5 s (linhas 56 e 1606): o celular lento faz menos passadas e lê menos.
+5. **Cada jogo novo pede código próprio:** pistas de rodapé e formatos à mão
+   (linhas 443 e 512). O arquivo já tem 4.083 linhas.
+
+Dá para aproveitar a câmera, a rajada, as dicas de luz, a lista da sessão, a
+trava de set, os sons, o diagnóstico e a tela. Troca-se o motor.
+
+## 2. O que os concorrentes fazem
+
+| App | O que se sabe do método | Jogo e set | Captura |
+|---|---|---|---|
+| [DeckTradr](https://play.google.com/store/apps/details?id=com.decktradr.app) | A empresa diz: índice no aparelho acha candidatas, o servidor confere | Pilha com impressão fixa | Várias cartas, revisão no fim |
+| [CardFrame / Pokiframe](https://cardframescanner.com/) (mesmo app) | "IA", sem detalhe | Automático, com seletor no iOS | Pilha em movimento, ~1 s por carta |
+| [ManaBox](https://manabox.app/guides/scanner/faq) | Documentado: acha a borda e reconhece pela arte | Só Magic; trava sets | Contínuo |
+| [CollX](https://play.google.com/store/apps/details?id=app.collx.android) | "Busca visual", "deep learning" | Não informado | Não informado |
+| [Dragon Shield](https://play.google.com/store/apps/details?id=pt.tscg.mtgmanager) | "Reconhecimento de imagem avançado" | Um app por jogo | Não informado |
+
+**Nenhum app de consumidor pesquisado publica taxa de acerto com método.**
+"Comprovadamente certo", portanto, não dá para afirmar de nenhum dos quatro
+links. O DeckTradr tem avaliação de usuário dizendo que funciona em "75% das
+vezes".
+
+Os números que existem:
+
+- [SortSwift](https://www.sortswift.com/recognition-accuracy), para lojas:
+  98,6% a 99,7% de carta certa em Pokémon, Lorcana, Magic, One Piece, Yu-Gi-Oh
+  e Gundam; 95,1% em Star Wars Unlimited. É autodeclarado e **deixa de fora as
+  leituras de celular**.
+- [TCG-AR](https://arxiv.org/abs/2607.02090), artigo de 2026: a mesma técnica
+  desta proposta, com rede maior, acertou 85,1% em 636 fotos reais de Pokémon e
+  pôs a certa entre as cinco primeiras em 96,2%.
+
+O padrão de quem documenta: imagem primeiro, texto como desempate; reduzir o
+universo quando dá (jogo, set); e só adicionar sozinho com confiança alta.
+
+**API pronta** ([Ximilar](https://docs.ximilar.com/collectibles/recognition)):
+cobre os jogos principais por cerca de US$ 0,007 a leitura, ou US$ 70 por
+10 mil. Exigiria mandar a foto para fora. Não recomendo como motor; serve de
+régua na Fase 1.
+
+## 3. O protótipo
+
+Uma rede pequena (MobileNetV4, 2,8 milhões de parâmetros) transforma a foto em
+256 números, a "impressão digital" da carta. Cada carta do catálogo tem a sua,
+e achar a carta é procurar a mais parecida.
+
+- **Treino:** 8 minutos na RTX 5080 desta máquina, só com as imagens do
+  catálogo e fotos simuladas na hora.
+- **Índice:** 220 mil cartas de 12 jogos.
+- **Prova sem cola:** as cartas do teste ficaram fora do treino (irmãs de mesma
+  arte podem ter entrado). Por isso o teste que mais vale é o de jogo: Gundam,
+  Riftbound, Magic e Yu-Gi-Oh ficaram **inteiros** fora e acertaram de 96,7% a
+  100% na foto difícil. Carta ou jogo novo entra só calculando a impressão
+  digital, sem treinar de novo.
+
+| Fotos simuladas (1.440 por cenário), todos os jogos juntos | Carta certa | Versão exata | Exata entre as 5 primeiras |
+|---|---|---|---|
+| Limpa | 100% | 89,7% | 99,9% |
+| Foto | 100% | 88,5% | 99,8% |
+| Difícil (pouca luz, reflexo, torta, borrada) | 98,6% | 83,5% | 98,4% |
+
+| 636 fotos reais de Pokémon, buscando em todos os jogos | Resultado |
+|---|---|
+| Carta certa | 89,0% |
+| Versão exata | 81,4% |
+| Quando responde só com confiança alta (jogo escolhido) | responde 89,5% das vezes e acerta 99,5% |
+
+As fotos reais são da webcam do TCG-AR: cartas em francês contra catálogo em
+inglês, ~144 px de largura, algumas tapadas ou cortadas. O celular dá mais
+pixels, mas ali os cantos da carta vieram marcados à mão. Os erros se
+concentram em carta tapada, cortada, escura ou reverse-holo desbotada.
+
+### Limites conhecidos
+
+- **"Carta certa" aceita outra impressão da mesma carta.** A versão exata é a
+  parte difícil: reimpressões têm a mesma arte. Juntar o texto lido com uma
+  regra simples subiu de 88,5% para 91,0%, mas piorou o One Piece (de 21 para
+  17 em 24). A regra precisa ser melhor que essa.
+- **A foto simulada parte do mesmo scan do índice.** Por isso dá 100%; na rua
+  será menos.
+- **Marca SAMPLE:** as referências da Bandai têm a marca, a carta real não.
+  Apagando a faixa do meio da foto, o acerto cai para 95% no One Piece e 78% no
+  Gundam. O teste é pessimista (apaga também a arte); o treino final deve
+  apagar essa faixa de propósito.
+- **Sem foto real de nenhum jogo além de Pokémon.**
+
+## 4. Como fica por dentro
+
+1. A câmera entrega o quadro e a rede calcula a impressão digital, sem toque.
+2. A busca roda **no aparelho**. A foto continua sem sair dele.
+3. Dois ou três quadros concordam com confiança alta: a carta entra na lista.
+   Confiança baixa: mostra as cinco mais parecidas para tocar na certa.
+4. Várias versões da mesma arte: o leitor de texto lê número e set só para
+   escolher entre elas. Se não decidir, marca "Conferir".
+
+| Download (uma vez) | Tamanho |
+|---|---|
+| Motor (ONNX Runtime Web, comprimido) | 2,9 MB |
+| Rede | 10,5 MB; perto da metade em 16 bits (a testar) |
+| Índice de um jogo | de 0,5 MB (Riftbound) a 5,4 MB (Pokémon EN); Yu-Gi-Oh 12 MB, Magic 26 MB |
+| Índice compacto de todos os jogos | ~7,5 MB, mesmo acerto de carta e 4 pontos a menos na versão |
+
+O modo automático baixa o compacto; escolher um jogo baixa o detalhado dele. O
+scanner de hoje baixa ~3,5 MB. Os arquivos ficam no R2, um por jogo, sem pesar
+no teto de arquivos do Pages.
+
+Leitor de texto: o PP-OCR achou o número impresso em 79% de 288 fotos
+simuladas. O Tesseract, no laboratório de novembro, leu 73 códigos de 139
+(53%), com outras fotos.
+
+Isto muda duas decisões do plano antigo, que deixava de fora o modelo próprio e
+apostava em hash. O treino que "não se pagava" custou 8 minutos.
+
+## 5. Fases
+
+Cada fase é uma PR. O scanner atual continua no ar até a Fase 3 ganhar dele em
+foto real.
+
+| Fase | O que entrega | Só avança se |
+|---|---|---|
+| **1. Fotos reais** | Tela de captura só para o Fernando: escolhe a carta, tira a foto, ela vai para o banco de teste. 10 a 15 cartas por jogo em Pokémon, Magic, One Piece, Lorcana, Gundam e SWU, com e sem sleeve, foil incluído | Houver ao menos 60 fotos reais |
+| **2. Rede e índice** | Treino final (todos os jogos e idiomas, SAMPLE apagado, foil e pouca luz), índice por jogo gerado no build, carta nova no job diário | Nas fotos reais: carta certa em 1º ≥ 95%, entre as 5 ≥ 98%, errada sem aviso ≤ 1% |
+| **3. Motor novo no site** | Troca o motor e mantém a tela; primeiro atrás de um parâmetro, depois para todos. OCR atual vira reserva | Ganhar do atual nas mesmas fotos e responder em até 1,5 s no Galaxy S10 |
+| **4. Leitura contínua** | Concordância entre quadros, cinco opções na dúvida, jogo e set como filtro visível | Nenhuma carta repetida ou errada entrando sozinha numa pilha de 50 |
+| **5. Versão exata** | PP-OCR só entre as versões candidatas, com regra por jogo | Versão exata ≥ 95% onde o texto distingue |
+| **6. Android** | App na Play Store com o scanner novo | Teste interno aprovado |
+
+### Fase 1: como usar
+
+A tela está em `/scanner-fotos` (atalho no topo do `/admin`), só para a conta de
+admin. Construída em 22/12/2026.
+
+1. No celular, busque a carta e toque na **versão exata** que está na mão. Se
+   houver muitas, busque pelo número impresso.
+2. Tire as cinco fotos do roteiro: normal, torta, de longe, pouca luz e
+   reflexo. Marque "Com sleeve", "Foil" e o idioma quando for o caso.
+3. Repita com 10 cartas por jogo. Sessenta fotos ao todo já permitem medir.
+4. Toque em **Baixar** e passe o ZIP para o computador.
+5. No computador: `node scripts/scanner-fotos.mjs <arquivo.zip>`. Ele confere
+   cada foto, guarda em `data/.cache/scan-fotos/` e mostra o que falta.
+
+As fotos ficam só no navegador do celular até o download: não vão para servidor
+nenhum, e o arquivo sai sem localização (GPS). Limpar os dados do site apaga o
+que não foi baixado.
+
+Vintage entra na Fase 2 sem trabalho por jogo, porque a imagem não depende de
+código impresso. O acerto nele ainda não foi medido.
+
+### Android
+
+O app é uma casca em Capacitor que abre o `sleevu.app` ao vivo (PR #524). Como o
+motor novo é JavaScript, WASM e arquivos de dados, ele chega no app no mesmo
+deploy do site, sem passar pela loja.
+
+Não recomendo reescrever em nativo por causa do scanner. A câmera nativa (foco
+macro) fica como melhoria posterior, se as fotos reais mostrarem que o foco do
+WebView é o gargalo.
+
+## 6. Decisões do Fernando
+
+1. **Aceita trocar o motor** de "ler o código" para "reconhecer a imagem"?
+   Recomendo sim.
+2. **Download de ~15 a 20 MB** na primeira vez em que a pessoa abre o scanner?
+   Recomendo sim, com aviso fora do Wi-Fi.
+3. **Fotos reais:** consegue fotografar 10 a 15 cartas de cada jogo que tiver?
+   É o que separa promessa de medida.
+
+## Como repetir as medições
+
+**Fotos reais (Fase 1):** depois do `scripts/scanner-fotos.mjs`, na pasta do
+laboratório: `cantos.cjs` acha a carta em cada foto, `real.py` mede o protótipo
+e `real_hoje.cjs` mede o scanner que está no ar nas mesmas fotos.
+
+Scripts, modelo do protótipo e resultados em `data/.cache/scan-lab-2026-12/`
+(fora do git, na checkout principal). As fotos reais são do conjunto de
+avaliação do [TCG-AR](https://github.com/ULiege-VIULab/tcg-ar) (repositório
+GPL-3), usadas só para medir: nada delas entrou no treino nem entra no site. A
+licença dos pesos de partida da rede precisa ser conferida antes da Fase 2.

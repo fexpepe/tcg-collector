@@ -45,7 +45,7 @@ test("página de sessão segue carimbada com o jogo", () => {
 test("página sem jogo não ganha ?game= na barra", () => {
   const semJogo = ["/login", "/login.html", "/login/", "/about", "/faq", "/help", "/privacy", "/terms",
     "/comparar", "/settings", "/novidades", "/lancamentos", "/blog", "/blog/", "/blog/en/um-post",
-    "/blog-post.html", "/blog-editor", "/admin", "/admin/medicao", "/parceiro", "/users/fexpepe"];
+    "/blog-post.html", "/blog-editor", "/admin", "/admin/medicao", "/scanner-fotos", "/parceiro", "/users/fexpepe"];
   for (const caminho of semJogo) {
     assert.equal(barraDepois(caminho), "", caminho);
     assert.equal(barraDepois(caminho, { sessao: "onepiece" }), "", `${caminho} com sessão`);

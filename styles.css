@@ -6950,6 +6950,9 @@ a.setting-open {
 .adm-onde { min-width: 0; }
 .adm-titulo { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.15; }
 .adm-titulo span { display: block; font-size: 12px; font-weight: 700; color: var(--subtle); letter-spacing: 0.03em; text-transform: uppercase; margin-bottom: 2px; }
+/* Atalho pra tela de fotos do scanner (2026-12-22), no título do painel: é no
+   celular que ela é usada, e lá o subtítulo do painel some. */
+.adm-atalho { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent-ink); font-size: 14px; font-weight: 700; }
 .adm-select-rot { display: none; }
 .adm-select { width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 0; background: var(--panel); color: var(--text); font: inherit; font-size: 16px; font-weight: 700; }
 @media (max-width: 1023px) {
@@ -8609,6 +8612,96 @@ a.blog-versao:hover { border-color: var(--accent); color: var(--accent-ink); }
 /* Dedo: alvo de 44px (regra do site), inclusive nos botões miúdos da grade. */
 @media (pointer: coarse) {
   .blog-act, .blog-card-tile .blog-act, .blog-chip, .blog-tag, .blog-share-btn { min-height: 44px; }
+}
+
+/* ═══ Fotos do scanner (sfo-) — só o scanner-fotos.html (2026-12-22), a tela em
+   que o dono fotografa cartas pro teste do Scanner 2. Feita pro celular na mão:
+   a câmera é a tela inteira, com a mesma moldura do scanner (src/scan.js). */
+.sfo-page { display: grid; gap: 28px; max-width: 860px; }
+.sfo-page h2 { margin: 0 0 6px; font-size: 20px; font-weight: 800; line-height: 1.15; }
+.sfo-dica { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.45; }
+.sfo-aviso { margin: 0; color: var(--warn); font-size: 14px; line-height: 1.45; }
+.sfo-total { margin: 0 0 12px; font-size: 15px; line-height: 1.45; }
+.sfo-total strong { font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.sfo-page ul { margin: 0; padding: 0; list-style: none; }
+.sfo-jogos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.sfo-jogo { display: grid; gap: 6px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.sfo-jogo-nome { overflow: hidden; font-size: 14px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.sfo-jogo-num { display: flex; align-items: center; gap: 4px; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.sfo-jogo-num svg { width: 16px; height: 16px; }
+.sfo-jogo.is-ok .sfo-jogo-num { color: var(--up); }
+.sfo-jogo progress { width: 100%; height: 4px; border: 0; background: var(--line); accent-color: var(--accent); appearance: none; -webkit-appearance: none; }
+.sfo-jogo progress::-webkit-progress-bar { background: var(--line); }
+.sfo-jogo progress::-webkit-progress-value { background: var(--accent); }
+.sfo-jogo progress::-moz-progress-bar { background: var(--accent); }
+.sfo-jogos + .sfo-dica { margin-top: 10px; }
+
+.sfo-busca { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 8px; margin: 14px 0; }
+.sfo-campo { width: 100%; min-width: 0; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 0; background: var(--surface); color: var(--text); font: inherit; font-size: 16px; }
+.sfo-lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.sfo-carta { display: flex; align-items: center; gap: 12px; width: 100%; height: 100%; min-height: 96px; padding: 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--text); font: inherit; text-align: left; }
+.sfo-carta:hover { border-color: var(--accent-dark); }
+.sfo-carta-img { flex: none; width: 57px; aspect-ratio: 63 / 88; background: var(--panel-strong); border-radius: 4.8% / 3.4%; overflow: hidden; }
+.sfo-carta-img img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.sfo-carta-txt { display: grid; flex: 1; gap: 2px; min-width: 0; color: var(--muted); font-size: 13px; font-weight: 400; line-height: 1.3; }
+.sfo-carta-txt strong { color: var(--text); font-size: 14px; font-weight: 700; }
+.sfo-carta-n { flex: none; align-self: flex-start; color: var(--up); font-size: 12px; font-weight: 600; }
+
+.sfo-acoes { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 18px; }
+.sfo-acoes button { min-height: 44px; padding: 0 16px; font-size: 14px; }
+.sfo-acoes button:disabled { opacity: 0.55; cursor: not-allowed; }
+.sfo-grupos { display: grid; gap: 18px; }
+.sfo-grupo-tit { margin: 0 0 8px; font-size: 14px; line-height: 1.3; }
+.sfo-grupo-tit span { color: var(--muted); }
+.sfo-minis { display: flex; flex-wrap: wrap; gap: 8px; }
+.sfo-minis li { display: grid; justify-items: center; gap: 4px; width: 72px; color: var(--muted); font-size: 12px; }
+.sfo-minis img { display: block; width: 72px; height: 96px; border-radius: 12px; object-fit: cover; }
+.sfo-apaga { width: 44px; height: 44px; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--muted); }
+.sfo-apaga:hover { color: var(--danger); }
+.sfo-apaga svg { width: 18px; height: 18px; }
+
+/* A câmera. Fundo e texto fixos (branco sobre o vídeo) nos dois temas, como no
+   scanner: quem está atrás é a foto, não a página. */
+.sfo-travado { overflow: hidden; }
+.sfo-cam { position: fixed; inset: 0; z-index: 75; overflow: hidden; background: #000; color: #fff; }
+.sfo-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* A moldura do scanner: 86% da largura, a carta entre as duas linhas. O teto
+   pela altura deixa a base (botões) livre no celular baixo e no desktop. */
+.sfo-guia { position: absolute; left: 50%; top: calc(max(env(safe-area-inset-top, 0px), 12px) + 64px); width: min(86vw, calc((100dvh - 356px) * 63 / 88)); aspect-ratio: 63 / 88; transform: translateX(-50%); border: 2px solid #fff; border-radius: 14px; pointer-events: none; }
+.sfo-guia span { position: absolute; inset: 7.5%; border: 1px solid rgba(255, 255, 255, 0.5); border-radius: 12px; }
+.sfo-cam-topo { position: absolute; inset: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: max(env(safe-area-inset-top, 0px), 12px) 12px 8px; background: rgba(0, 0, 0, 0.75); }
+.sfo-cam-topo p { display: grid; flex: 1; min-width: 0; margin: 0; font-size: 14px; line-height: 1.25; }
+.sfo-cam-topo p > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sfo-cam-topo p span { font-size: 12px; opacity: 0.8; }
+.sfo-ico { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 48px; height: 48px; min-height: 48px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.16); color: #fff; cursor: pointer; }
+.sfo-ico[hidden] { display: none; }
+.sfo-ico[aria-pressed="true"] { background: #fff; color: #000; }
+.sfo-cam-falha { position: absolute; inset: 0; display: grid; place-content: center; margin: 0; padding: 80px 28px 300px; font-size: 15px; line-height: 1.55; text-align: center; }
+.sfo-cam-falha[hidden] { display: none; }
+.sfo-cam-base { position: absolute; inset: auto 0 0; display: grid; gap: 10px; padding: 12px 12px max(env(safe-area-inset-bottom, 0px), 14px); background: rgba(0, 0, 0, 0.75); }
+.sfo-cam-dica { min-height: 40px; margin: 0; font-size: 14px; line-height: 1.4; text-align: center; }
+/* "safe" center: centraliza quando cabe e não corta o primeiro quando não. */
+.sfo-cam-sits, .sfo-cam-opc { position: relative; display: flex; justify-content: safe center; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.sfo-cam-sits::-webkit-scrollbar, .sfo-cam-opc::-webkit-scrollbar { display: none; }
+.sfo-op { display: inline-flex; flex: none; align-items: center; gap: 4px; width: auto; min-height: 44px; padding: 0 14px; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 0; background: rgba(0, 0, 0, 0.35); color: #fff; font: inherit; font-size: 14px; font-weight: 700; }
+.sfo-op svg { width: 16px; height: 16px; }
+.sfo-op[aria-pressed="true"] { border-color: #fff; background: #fff; color: #000; }
+select.sfo-op { font-size: 16px; }
+.sfo-op option { background: #000; color: #fff; }
+.sfo-cam-tiro { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; justify-items: center; }
+.sfo-disparo { grid-column: 2; width: 72px; height: 72px; min-height: 72px; padding: 4px; border: 4px solid #fff; border-radius: 50%; background: #fff; background-clip: content-box; }
+.sfo-disparo:disabled { opacity: 0.4; }
+.sfo-disparo:active { transform: scale(0.94); }
+.sfo-desfaz { position: relative; grid-column: 3; overflow: hidden; }
+.sfo-desfaz img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.55; }
+.sfo-desfaz svg { position: relative; }
+.sfo-arquivo { position: relative; grid-column: 1; }
+.sfo-arquivo input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; cursor: pointer; }
+.sfo-cam button:focus-visible, .sfo-cam select:focus-visible, .sfo-arquivo:focus-within { outline: 3px solid #fff; outline-offset: 2px; }
+@media (max-width: 640px) {
+  .sfo-jogos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sfo-busca, .sfo-lista { grid-template-columns: minmax(0, 1fr); }
+  .sfo-acoes button { flex: 1 1 100%; }
 }
 
 /* ═══ Editor do blog (bed-) — só o blog-editor.html (styles-blogeditor.css no

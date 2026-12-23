@@ -1096,6 +1096,14 @@ pela da imagem — renomear o PNG não adianta. Force o re-scrape no
 no [Card Validator](https://cards-dev.twitter.com/validator) do X; o WhatsApp
 solta sozinho em algumas semanas.
 
+### Fotos do scanner (`/scanner-fotos`)
+
+Tela interna em que o dono fotografa cartas de verdade pro teste do scanner novo
+(docs/PLANO-SCANNER-2.md, Fase 1): escolhe a versão exata, tira cinco fotos em
+condições diferentes e baixa um ZIP. As fotos ficam no IndexedDB do aparelho e
+não vão pra servidor. No computador, `node scripts/scanner-fotos.mjs <zip>`
+confere e junta em `data/.cache/scan-fotos/`. Tudo em `src/scanner-fotos.js`.
+
 ### Painel `/admin` (v3)
 
 Oito grupos numa barra lateral (no celular, um seletor): Visão geral,

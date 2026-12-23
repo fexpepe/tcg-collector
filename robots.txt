@@ -31,6 +31,7 @@ Disallow: /parceiro
 # Editor do blog (só quem escreve) e a casca crua do post — o post de verdade
 # mora em /blog/<slug>, que segue aberto (o prefixo "/blog-" não o alcança).
 Disallow: /blog-editor
+Disallow: /scanner-fotos
 Disallow: /blog-post
 
 # Parâmetros que geram infinitas variações da MESMA página — armadilha clássica
@@ -88,6 +89,7 @@ Disallow: /backup
 Disallow: /admin
 Disallow: /parceiro
 Disallow: /blog-editor
+Disallow: /scanner-fotos
 Disallow: /blog-post
 Disallow: /*?q=
 Disallow: /*?set=

@@ -302,7 +302,7 @@
   // era só sujeira no link copiado. A 404 não tem caminho fixo (responde em
   // qualquer endereço que não existe), por isso ela se marca no próprio <html>
   // com data-sem-jogo.
-  var SEM_CARIMBO = /^\/(users|blog|admin)\/|^\/(login|about|faq|help|privacy|terms|comparar|settings|novidades|lancamentos|blog|blog-post|blog-editor|admin|parceiro)(\.html)?\/?$/i;
+  var SEM_CARIMBO = /^\/(users|blog|admin)\/|^\/(login|about|faq|help|privacy|terms|comparar|settings|novidades|lancamentos|blog|blog-post|blog-editor|admin|parceiro|scanner-fotos)(\.html)?\/?$/i;
   function stampGame(slug) {
     try {
       var url = new URL(location.href);
