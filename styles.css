@@ -13568,6 +13568,8 @@ select,
   .settings-danger .setting-row { flex-direction: column; align-items: flex-start; }
   .setting-danger-btn { min-height: 44px; }
 }
+/* Link com cara de botão numa linha das Configurações (o conector de IA). */
+.setting-abre { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; font-weight: 700; text-decoration: none; }
 .setting-danger-btn:hover { background: color-mix(in srgb, var(--danger) 12%, transparent); border-color: var(--danger); color: var(--danger); }
 
 /* /delete-account (2026-12-23): a caixa com o botão. Reserva a altura porque o
@@ -13577,6 +13579,37 @@ select,
 .apg-botao { min-height: 44px; }
 .apg-perigo { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 50%, transparent); }
 .apg-perigo:hover { background: color-mix(in srgb, var(--danger) 12%, transparent); border-color: var(--danger); color: var(--danger); }
+
+/* /connect-ai (2026-12-23): o conector de IA. O texto é o do .legal; daqui são
+   a caixa do pedido e do endereço, e as listas de IAs ligadas e de mudanças. */
+.legal .cia-intro { font-size: 15px; }
+.cia-caixa { box-sizing: border-box; margin: 18px 0; padding: 18px; background: var(--panel); border: 1px solid var(--line); }
+.cia-caixa p, .cia-caixa dd { overflow-wrap: anywhere; }
+.legal .cia-pergunta { margin: 0 0 14px; font-size: 20px; font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
+.cia-ficha { margin: 0 0 14px; display: grid; gap: 10px; }
+.cia-ficha dt, .legal .cia-rotulo { font-size: 13px; color: var(--muted); }
+.legal .cia-rotulo { margin: 0 0 8px; }
+/* O endereço é a única coisa aqui que a IA não consegue falsificar. */
+.cia-ficha dd { margin: 2px 0 0; font-size: 17px; font-weight: 700; color: var(--text); }
+.legal .cia-aviso { display: flex; gap: 10px; color: var(--text); padding: 12px; border: 1px solid color-mix(in srgb, var(--warn) 55%, transparent); background: color-mix(in srgb, var(--warn) 10%, transparent); }
+.cia-aviso svg { flex: none; margin-top: 3px; color: var(--warn); }
+.legal .cia-erro { color: var(--danger); }
+.legal .cia-recado { margin: 0; color: var(--text); }
+.legal .cia-miudo { margin: 14px 0 0; font-size: 13px; }
+.cia-botoes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.cia-corpo button { min-height: 44px; }
+.cia-copia { display: flex; gap: 8px; align-items: stretch; }
+.cia-copia code { flex: 1; min-width: 0; display: flex; align-items: center; padding: 10px 12px; background: var(--panel-strong); border: 1px solid var(--line); color: var(--text); font-family: var(--font-mono); font-size: 14px; overflow-wrap: anywhere; }
+.cia-copia button { flex: none; }
+.cia-corpo ol { color: var(--muted); line-height: 1.7; margin: 0 0 10px; padding-left: 20px; }
+.cia-pode { display: grid; gap: 0 28px; }
+@media (min-width: 700px) { .cia-pode { grid-template-columns: 1fr 1fr; } }
+.legal .cia-lista { list-style: none; margin: 0 0 10px; padding: 0; max-width: none; border-top: 1px solid var(--line); }
+.cia-linha { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--line); line-height: 1.45; }
+.cia-texto { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.cia-texto strong { color: var(--text); font-size: 15px; }
+.cia-texto span, .cia-feito { font-size: 13px; color: var(--muted); }
+.cia-linha button, .cia-feito { flex: none; }
 
 /* ============================================================================
    LANDING (index.html) — home nova (proposta de 2026-10-06). A anterior era

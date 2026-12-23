@@ -102,6 +102,16 @@ export function voltaRegistrada(volta, registradas) {
   return alvo !== null && registradas.some((r) => semPorta(r) === alvo);
 }
 
+// Os documentos publicados pelas IAs mais usadas, copiados em 23/12/2026. É a
+// reserva de quando a borda não consegue ler o original: o chatgpt.com devolve
+// a barreira contra robôs (403) a pedido que sai da Cloudflare, e sem isto o
+// ChatGPT não entraria. O original, quando abre, vale mais que a cópia.
+const PUBLICADOS = {
+  "https://chatgpt.com/oauth/client.json": { nome: "ChatGPT", voltas: ["https://chatgpt.com/connector_platform_oauth_redirect"] },
+  "https://claude.ai/oauth/mcp-oauth-client-metadata": { nome: "Claude", voltas: ["https://claude.ai/api/mcp/auth_callback"] },
+  "https://claude.ai/oauth/claude-code-client-metadata": { nome: "Claude Code", voltas: ["http://localhost/callback", "http://127.0.0.1/callback"] }
+};
+
 const nomeLimpo = (n) => String(n || "").replace(/[\p{C}\s]+/gu, " ").trim().slice(0, 80);
 const voltasBoas = (v) => (Array.isArray(v) && v.length >= 1 && v.length <= 10 && v.every((x) => typeof x === "string" && destinoDe(x)) ? v : null);
 
@@ -144,20 +154,20 @@ export async function cliente(id, host) {
   }
   const u = enderecoDeDocumento(id, host);
   if (!u) return null;
+  const copia = Object.hasOwn(PUBLICADOS, id) ? PUBLICADOS[id] : null;
   try {
     const r = await fetch(u.href, {
       headers: { Accept: "application/json" }, redirect: "manual",
       signal: AbortSignal.timeout(5000), cf: { cacheTtl: 300, cacheEverything: true }
     });
-    if (r.status !== 200) return null;
-    const texto = await comTeto(r, 16384);
-    const d = JSON.parse(texto);
+    if (r.status !== 200) return copia;
+    const d = JSON.parse(await comTeto(r, 16384));
     const voltas = voltasBoas(d.redirect_uris);
     // Tem que dizer que é ele mesmo: senão qualquer JSON com redirect_uris em
     // qualquer site viraria uma identidade.
     if (!voltas || d.client_id !== id) return null;
     return { nome: nomeLimpo(d.client_name) || u.host, voltas };
-  } catch (e) { return null; }
+  } catch (e) { return copia; }
 }
 
 // A borda vai buscar um endereço que veio de fora: só https, na porta padrão,
