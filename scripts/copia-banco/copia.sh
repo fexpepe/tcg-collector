@@ -22,7 +22,12 @@ AQUI="$(cd "$(dirname "$0")" && pwd)"
 
 # A imagem do próprio Supabase, da mesma versão grande da origem: traz o
 # pg_dump certo e as extensões que as tabelas usam. Presa pelo digest.
-IMAGEM_17="supabase/postgres@sha256:c282d393ae56fd165b7ada2ddbac55e582a601b86f3840aa2bbc112e43d3a570" # 17.6.1.178
+#
+# Tem de ser TÃO NOVA QUANTO a origem, até na versão pequena: do 17.12 em
+# diante (correção de segurança de 12/11/2026) o Postgres marca as tabelas com
+# um `pg_attver` que o 17.11 pra trás não entende, e a restauração para. O
+# ensaio pegou isso em 23/12/2026. A etapa "comparar as versões" avisa antes.
+IMAGEM_17="supabase/postgres@sha256:407e2a430da86b95e9bd135dc2fab113265a6074d9c64b20e4f098829c98f626" # 17.12.0.012
 IMAGEM_15="supabase/postgres@sha256:69d8252ea850390f9def997098deb7e52429dd39d336d53833a5399e42bd1877" # 15.14.1.178
 IMAGEM="$IMAGEM_17"
 
@@ -64,7 +69,13 @@ case "$VERSAO" in
   15) IMAGEM="$IMAGEM_15"; docker pull -q "$IMAGEM" >/dev/null ;;
   *) echo "::error::Postgres $VERSAO na origem: falta a imagem dessa versão em copia.sh"; exit 1 ;;
 esac
-echo "Origem: Postgres $VERSAO."
+ETAPA="comparar as versões"
+ORIGEM="$(cliente psql -X -At -v ON_ERROR_STOP=1 -c "select current_setting('server_version_num')::int % 10000")"
+IMAGEM_MENOR="$(docker run --rm --entrypoint postgres "$IMAGEM" --version 2>>"$ERRO" | sed -E 's/^[^0-9]*[0-9]+\.([0-9]+).*/\1/')"
+echo "Origem: Postgres $VERSAO.$ORIGEM. Banco de teste: $VERSAO.$IMAGEM_MENOR."
+if [ "$ORIGEM" -gt "$IMAGEM_MENOR" ]; then
+  echo "::warning::O Supabase atualizou o Postgres: trocar a IMAGEM_$VERSAO em copia.sh por uma $VERSAO.$ORIGEM ou mais nova. A restauração pode falhar até lá."
+fi
 
 ETAPA="contar as linhas da origem"
 cliente psql -X -At -v ON_ERROR_STOP=1 < "$AQUI/contagem.sql" > "$TRABALHO/origem.tsv"

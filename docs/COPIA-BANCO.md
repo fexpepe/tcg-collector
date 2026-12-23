@@ -93,7 +93,8 @@ cópia tem até um dia, e o que as pessoas fizeram depois se perderia.
 
 **Projeto novo** (o antigo se perdeu):
 
-1. Criar o projeto no Supabase, na mesma versão do Postgres, e ligar em
+1. Criar o projeto no Supabase, no Postgres 17.12 ou mais novo (o log da cópia
+   mostra a versão da origem; mais antigo que ela não restaura), e ligar em
    Database › Extensions as que o antigo usava (`pg_cron`, por exemplo).
 2. Num lugar com `psql` e `pg_restore` da mesma versão, com `PGHOST`, `PGPORT`,
    `PGUSER` (`postgres.<projeto novo>`) e `PGPASSWORD` do projeto novo:
@@ -119,5 +120,8 @@ Supabase de mentira, em toda PR que mexe na rotina.
   copiar em dias alternados é o primeiro ajuste.
 - **Conta apagada** some do banco na hora e das cópias em até 30 dias, como diz
   a política de privacidade. Mudar a validade do bucket é mudar esse texto.
+- **Postgres atualizado:** a rotina avisa quando a origem fica mais nova que a
+  imagem de teste. É trocar o digest da `IMAGEM_17` em `copia.sh`; o ensaio da
+  PR confere.
 - **Trocar a senha do papel:** aplicar a `20261223b` de novo e atualizar o
   secret.
