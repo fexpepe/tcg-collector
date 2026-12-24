@@ -599,6 +599,7 @@
       // tile é o outro caminho por onde carta entra, e os dois passam por aqui.
       marcarCadastro();
       marcarPrimeiraCarta();
+      convidaConta();
     }
     let collection = load();
     let initialized = collection !== null;
@@ -4410,6 +4411,13 @@
     logEvento("collection_first");
   }
 
+  // Sem conta, a carta fica só neste aparelho: o aviso diz isso e convida a
+  // criar uma (src/convite-conta.js, que decide se é hora). "2" = já viu os dois.
+  function convidaConta() {
+    try { if (getSession() || localStorage.getItem("tcg-convite-conta-v1") === "2") return; } catch (e) { return; }
+    if (window.TCGConviteConta) window.TCGConviteConta(); else injectScript("/src/convite-conta.js");
+  }
+
   // CLIQUE DE SAÍDA PRA LOJA (store_click). É o número que se leva pra uma
   // loja: "mandamos N pessoas pra vocês no mês, procurando estas cartas".
   // Delegado no document porque o preview da carta é re-renderizado a cada
@@ -7397,8 +7405,10 @@
       if (!activeCard) return 0;
       return activeVariant ? store.variantTotal(activeCard.id, activeVariant) : store.totalForCard(activeCard.id);
     }
+    // Sem cópia, o botão diz a AÇÃO. Até 2026-12-23 dizia o estado ("Não tenho"),
+    // e quem tinha a carta precisava tocar em "Não tenho" pra marcá-la.
     function ownedLabel(n) {
-      return n > 0 ? t("card.haveN", { n }) : t("card.notOwned");
+      return n > 0 ? t("card.haveN", { n }) : t("card.add");
     }
 
     function close(opts) {

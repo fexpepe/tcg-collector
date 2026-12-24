@@ -23,11 +23,14 @@
     const sessao = shared.getSession();
     document.querySelectorAll("[data-so-logado]").forEach((el) => { el.hidden = !sessao; });
     if (!sessao) {
+      // Quem já marcou carta sem conta vê QUANTAS estão só aqui (2026-12-23).
+      const n = shared.collectionCounts().distinct;
+      const aviso = !n ? t("acc.guest.local") : n === 1 ? t("acc.guest.tem1") : t("acc.guest.temN", { n });
       quem.innerHTML = `<div class="acc-convite">
         <strong>${escapeHtml(t("acc.guest.title"))}</strong>
         <p>${escapeHtml(t("acc.guest.sub"))}</p>
         <a class="primary acc-entrar" href="login">${escapeHtml(t("auth.signIn"))}</a>
-        <small>${escapeHtml(t("acc.guest.local"))}</small>
+        <small>${escapeHtml(aviso)}</small>
       </div>`;
       return;
     }

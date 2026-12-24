@@ -47,11 +47,11 @@ maior dúvida deste estudo.
 
 | Pedido | Hoje | Falta |
 |---|---|---|
-| Privacidade máxima por padrão (art. 7º) | Perfil público nasce ligado, com aviso na tela do `@` | **Decisão do Fernando (D6)** |
+| Privacidade máxima por padrão (art. 7º) | Feito em 23/12/2026 (D6): perfil de conta nova nasce em "Só eu" | Nada |
 | Denúncia e retirada de conteúdo (arts. 28 a 30) | Feito em 23/12/2026, com recurso por e-mail | Avisar a pessoa do motivo da retirada e dar prazo de resposta |
-| Informação para responsáveis (art. 16) | Uma frase nos termos | Página curta: o que fica público, riscos, como fechar |
+| Informação para responsáveis (art. 16) | Feito: página `/parents` | Botão para apagar link de binder, coleção e pasta |
 | Dizer a idade indicada no acesso (art. 8º, V) | Na tela de entrar | Repetir na ficha da loja, que já mostra a classificação |
-| Avaliar e registrar os riscos (art. 8º, I; decreto, art. 47) | Não há | Uma página com risco, chance, gravidade e medida |
+| Avaliar e registrar os riscos (art. 8º, I; decreto, art. 47) | Feito: `docs/RISCOS-MENORES.md` | Rever a cada função nova que mostre algo a outros |
 | Receber a idade informada pela loja (art. 14) | Não | Plugin no app, ver abaixo |
 | Ferramentas para os pais (arts. 17 e 18) | Não | Obrigação ajustada ao porte (art. 39). Sem compra nem conversa, perfil fechado e página para responsáveis cobrem o essencial |
 | Sem anúncio baseado em perfil de menor (art. 22) | App sem anúncio | Rever no site quando o AdSense entrar |
@@ -78,18 +78,17 @@ enviar:
 
 - 0 a 12 anos: catálogo aberto, sem criar conta (os termos já dizem isso);
 - 13 a 17: perfil público desligado, com explicação antes de ligar;
-- sem resposta: vale o padrão de todos. Por isso o padrão precisa ser o fechado.
+- sem resposta: vale o padrão de todos, que já é o fechado.
 
-## Decisão que falta
+## Decisão tomada
 
-**D6. O perfil público passa a nascer desligado?** Recomendo que sim: na tela do
-`@`, a pessoa escolhe entre "Só eu" e "Público", começando em "Só eu". Quem já
-tem conta não muda nada. O custo é ter menos perfis públicos novos, e a troca
+**D6. O perfil público nasce desligado.** Aceita pelo Fernando em 23/12/2026: na
+tela do `@`, a pessoa escolhe entre "Só eu" e "Público", começando em "Só eu". Quem
+já tinha conta não mudou. O custo é ter menos perfis públicos novos, e a troca
 desfaz a escolha de 02/08/2026.
 
-Com a D6 decidida, o resto cabe em duas PRs: uma no site (padrão, página para
-responsáveis, aviso do motivo na moderação, registro de riscos) e uma no app (a
-idade informada pela loja).
+Falta, no site, o aviso do motivo na moderação e o botão para apagar links; no
+app, a idade informada pela loja.
 
 ## Fontes
 
