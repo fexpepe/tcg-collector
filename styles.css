@@ -8243,6 +8243,15 @@ a.cap-set:hover { color: var(--text); text-decoration: underline; }
    Fechado, as duas partes viram ouro. */
 .completion-bar.complete .completion-fill { background: var(--gold); }
 .completion-bar.complete .completion-fill-alt { background: var(--gold); }
+/* "Toque no + das cartas que você tem" (2026-12-24, pacote D do plano da
+   primeira carta): só pra quem não marcou nenhuma (o theme.js carimba o <html>
+   antes de pintar). O quadradinho imita o botão do cartão. No fichário o cartão
+   não tem o +, então a frase sai. */
+.ajuda-mais { display: none; }
+html[data-sem-carta] .ajuda-mais { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; font-size: 15px; font-weight: 600; line-height: 1.35; text-wrap: balance; color: var(--text); }
+html[data-sem-carta] .ajuda-mais:has(+ .is-binder),
+html[data-sem-carta] .ajuda-mais:has(~ .empty-state:not([hidden])) { display: none; }
+.ajuda-mais-icone { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border: 1px solid var(--line); background: var(--panel); color: var(--accent-ink); }
 .alt-lang-note { margin: 4px 0 0; font-size: 12px; font-weight: 700; color: var(--alt-lang); }
 /* Pulso único no instante em que o set fecha (a classe é re-aplicada pelo
    detail.js com reflow no meio, pra animação reiniciar). */
