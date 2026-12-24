@@ -262,8 +262,9 @@ informação sobre cartas, não serviço financeiro. ID de publicidade: não usa
 
 Estudada em 23/12/2026: [`docs/ECA-DIGITAL.md`](../../docs/ECA-DIGITAL.md). O mais
 seguro é contar que ela vale para o Sleevu. **Não segura o teste fechado**; antes
-de liberar para todos faltam a decisão D6 (perfil público nascer desligado) e a
-leitura da idade informada pela loja, que pede versão nova do app.
+de liberar para todos falta a leitura da idade informada pela loja, que pede versão
+nova do app. O perfil fechado por padrão (D6) e a página para responsáveis
+(`/parents`) já estão feitos.
 
 ## Teste fechado
 
