@@ -223,9 +223,23 @@ test("a moldura do motor é a da tela, sem a folga que o leitor de código põe 
   perto(f[2], 3000 / 1.35, 1e-6);
 });
 
-test("fiação: desligado por padrão, com o leitor de código de reserva e o cache fora do deploy", () => {
-  assert.match(scanSrc, /scanimg=\(\[01\]\)/);
-  assert.match(scanSrc, /localStorage\.getItem\(CHAVE_IMG\) === "1"/, "sem o parâmetro, nada muda pra ninguém");
+test("o motor da imagem é o padrão; ?scanimg=0 volta ao leitor de código e fica no aparelho", () => {
+  const abre = (search, guardado, semSuporte) => {
+    const o = { k: guardado };
+    const c = carrega(scanSrc, Object.assign({
+      TCGShared: { t: (k) => k, escapeHtml: String, escapeAttribute: String }, location: { origin: "https://sleevu.app", search },
+      localStorage: { getItem: () => o.k ?? null, setItem: (k, v) => { o.k = v; } }
+    }, semSuporte ? {} : { Worker: function () {}, DecompressionStream: function () {} }));
+    return [c.TCGScan.imagemLigada(), o.k];
+  };
+  assert.deepEqual(abre("", undefined), [true, undefined]);
+  assert.deepEqual(abre("?scanimg=0", undefined), [false, "0"]);
+  assert.deepEqual(abre("", "0"), [false, "0"], "a escolha vale nas próximas aberturas");
+  assert.deepEqual(abre("?x=1&scanimg=1", "0"), [true, "1"]);
+  assert.deepEqual(abre("", undefined, true), [false, undefined], "navegador sem suporte segue no leitor de código");
+});
+
+test("fiação: o leitor de código de reserva e o cache fora do deploy", () => {
   assert.match(scanSrc, /function desistirDaImagem[\s\S]{0,700}ligarOcr\(\)/);
   assert.match(scanSrc, /new Worker\("\/src\/scan-motor\.js"\)/, "o hash-assets reescreve este caminho no deploy");
   const sw = le("sw.js"), cache = /const CACHE = "([^"]+)"/.exec(motorSrc)[1];
