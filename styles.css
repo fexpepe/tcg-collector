@@ -6001,6 +6001,12 @@ a.vt-marca-hoje:active { box-shadow: 0 0 0 2px var(--accent); }
     bottom: calc(var(--tabbar-lift, 10px) + var(--tabbar-h, 60px) + 8px);
   }
 }
+/* Na página da carta quem mora logo acima da tabbar é a barra de ação (66 px),
+   e o aviso caía em cima dela: até a pessoa responder, o toque no "Adicionar"
+   ia parar num botão do aviso (2026-12-23). Ali ele sobe a altura da barra. */
+@media (max-width: 720px) {
+  body.carta-pagina .vtr-aviso { bottom: calc(var(--tabbar-lift, 10px) + var(--tabbar-h, 60px) + 82px); }
+}
 
 /* Texto que o JS traduz e escreve (data-i18n-html: Ajuda, FAQ, Sobre…)
    nasce vazio no HTML. Vazio, a seção ainda tinha caixa (17px de margem) e
