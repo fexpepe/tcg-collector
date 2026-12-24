@@ -15728,6 +15728,13 @@ html[data-iab="app"] [data-binder-tab-btn="print"] { display: none; }
    não são Pokémon É o próprio accent, e o botão saía com texto da cor do
    fundo (1.24:1 — no neutro, cinza sobre cinza). Hallmark, 2026-12-07. */
 .pwa-invite-yes { background: var(--accent); color: var(--on-accent); border: 0; border-radius: 999px; font-size: 13px; font-weight: 700; padding: 9px 16px; }
+/* Aviso da primeira carta (src/convite-conta.js): no celular desce do cabeçalho,
+   porque o pé da tela é do botão que a pessoa acabou de tocar e da tabbar. */
+.pwa-invite.is-conta { top: calc(var(--header-h, 56px) + 8px); bottom: auto; }
+.is-conta .pwa-invite-no, .is-conta .pwa-invite-yes { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+@media (min-width: 721px) {
+  .pwa-invite.is-conta { top: auto; bottom: 20px; left: auto; right: 20px; width: 380px; }
+}
 
 /* Folha de instalação do iOS: dois passos ilustrados no lugar do alert nativo
    (que some em webview de Instagram/Facebook — o tráfego que vem de grupo). */
