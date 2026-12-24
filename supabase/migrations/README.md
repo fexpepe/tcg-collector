@@ -8,6 +8,20 @@ poucos.)
 
 ## Pendentes de aplicar
 
+- `20261223e` — **conector de IA, 2ª etapa: a coleção** (`20261223e_ia_colecao.sql`).
+  Com uma permissão separada, que nasce desligada em toda IA, a IA passa a pôr,
+  tirar e corrigir cartas da coleção de quem a ligou. Duas colunas novas
+  (`ia_conexoes.colecao`, `ia_mudancas.jogo`), `ia_permite` (com a conta) e
+  `ia_grava_colecao` (com a chave). Recria `ia_autoriza`, `ia_painel`, `ia_colecao`,
+  `_ia_par` e `_ia_volta`, da `20261223d`: **não reaplicar a `d` depois desta**.
+  O desfazer agora vale em sequência, também nas Pastas. Em `collections` só mudam
+  `collection` e `collectionMeta`, na linha do jogo pedido. Melhor aplicar antes de
+  mesclar o JS; fora de ordem, só a permissão nova não funciona. Pode aplicar
+  duas vezes. Ensaiada no PGlite (2026-12-23): permissão, conflito, formatos
+  inválidos, outra conta intacta, desfazer inteiro, parcial e em sequência,
+  coleção de 20 mil cartas, limites e o "Desfazer" do cabeçalho; e o resultado
+  passado pelo `mergeData` do site, com um aparelho desatualizado e com um que
+  tinha edição mais nova.
 - `20261223d` — **conector de IA** (`20261223d_conector_ia.sql`). A pessoa liga o
   Claude, o ChatGPT ou outra IA à conta dela, e a IA lê a coleção e organiza as
   Pastas ([docs/CONECTOR-IA.md](../../docs/CONECTOR-IA.md)). Três tabelas

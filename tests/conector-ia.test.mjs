@@ -2,11 +2,11 @@
 //   - a chave só vai pro endereço que a própria IA registrou, e a tela de
 //     permissão mostra pra onde ela vai;
 //   - nada responde sem chave, e o conector fala as duas gerações do MCP;
-//   - a IA mexe nas Pastas da conta que ligou e em mais nada: nem na coleção,
-//     nem no que é dos outros;
-//   - a migração não abre tabela nem função interna.
-// Sem rede: o banco e o D1 são de mentira. O ensaio da migração num Postgres
-// de verdade está descrito no cabeçalho dela.
+//   - a IA mexe nas Pastas da conta que ligou e, só com a permissão separada,
+//     na coleção: em mais nada, e nunca no que é dos outros;
+//   - as migrações não abrem tabela nem função interna.
+// Sem rede: o banco e o D1 são de mentira. O ensaio das migrações num Postgres
+// de verdade está descrito no README delas.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
@@ -107,6 +107,13 @@ test("a troca do código leva o PKCE e o endereço pro banco, que é quem confer
   assert.equal((await r.json()).error, "invalid_grant");
   assert.deepEqual(pedidos[0].corpo, { p_codigo: campos.code, p_verificador: campos.code_verifier, p_cliente: id, p_volta: campos.redirect_uri });
   assert.equal((await com({}, () => pede({ grant_type: "password" }))).r.status, 400);
+  // A resposta diz o que a pessoa permitiu, e não o que a IA pediu.
+  const par = { acesso: CHAVE, renova: `slv_r_${"0".repeat(64)}`, dura: 3600 };
+  for (const [colecao, escopo] of [[undefined, oauth.ESCOPO], [false, oauth.ESCOPO], [true, oauth.ESCOPOS]]) {
+    const ok = await com({ ia_troca: () => ({ ...par, colecao }) }, () => pede(campos));
+    assert.equal((await ok.r.json()).scope, escopo);
+  }
+  assert.doesNotMatch(oauth.ESCOPO, /collection:write/);
 });
 
 // ── O protocolo ─────────────────────────────────────────────────────────────
@@ -167,15 +174,15 @@ const DB = { prepare: () => ({ bind: (...p) => ({ all: async () => ({ results: O
 const COLECAO = { pokemon: { "base1-4": { Holofoil: { NM: 1, SP: 2 } }, "base1-58": { Normal: { NM: 4 } }, "base4-4": { Holofoil: { NM: 1 } } } };
 const pasta = (id, game, entries, mais = {}) => ({ id, name: id, color: "#3b6fe0", game, linked: false, entries, createdAt: 1, updatedAt: 7, ...mais });
 const conta = (pastas, grava = { ok: true, mudanca: 9 }) => ({
-  ia_confere: { ok: true }, ia_pastas: { pastas }, ia_colecao: { jogos: COLECAO }, ia_grava_pastas: grava
+  ia_confere: { ok: true }, ia_pastas: { pastas }, ia_colecao: { muda: true, jogos: COLECAO }, ia_grava_pastas: grava, ia_grava_colecao: grava
 });
 const usa = (pastas, nome, args, grava) => com(conta(pastas, grava), () => executa({ env: { DB }, chave: CHAVE, origem: "https://sleevu.app" }, nome, args));
 const gravou = (pedidos) => pedidos.filter((p) => p.nome === "ia_grava_pastas").map((p) => p.corpo);
 
-test("as ferramentas são de pastas e leitura: nenhuma muda coleção, venda, perfil ou conta", () => {
+test("as ferramentas são de pastas, coleção e leitura: nenhuma muda venda, desejo, perfil ou conta", () => {
   const nomes = lista().map((f) => f.name);
   assert.deepEqual(nomes.filter((n) => !lista().find((f) => f.name === n).annotations.readOnlyHint).sort(),
-    ["add_to_folder", "create_folder", "delete_folder", "move_cards", "remove_from_folder", "undo_change", "update_folder"]);
+    ["add_to_collection", "add_to_folder", "change_copies", "create_folder", "delete_folder", "move_cards", "remove_from_collection", "remove_from_folder", "set_quantity", "undo_change", "update_folder"]);
   // Todo pedido ao banco é uma função ia_*, com a chave da pessoa e mais nada.
   const fonte = ler("functions/_lib/ia-ferramentas.js");
   for (const [, f] of fonte.matchAll(/rpc\("(\w+)"/g)) assert.match(f, /^ia_/, f);
@@ -225,7 +232,50 @@ test("argumento desconhecido, pasta de outro ou jogo errado: recusa que a IA ent
   await assert.rejects(usa([pasta("ls_m", null, [])], "add_to_folder", { folder_id: "ls_m", cards: [{ card_id: "base1-4" }] }), /mixes several games/);
 });
 
-// ── A migração ──────────────────────────────────────────────────────────────
+// ── A coleção ───────────────────────────────────────────────────────────────
+const muda = async (nome, cards, grava) => {
+  const { r, pedidos } = await usa([], nome, { game: "pokemon", cards }, grava);
+  return { r, pedidos, cartas: pedidos.filter((p) => p.nome === "ia_grava_colecao").map((p) => p.corpo.p_cartas) };
+};
+
+test("pôr na coleção soma ao que a pessoa tem e diz ao banco como a carta estava", async () => {
+  const { r, cartas, pedidos } = await muda("add_to_collection", [
+    { card_id: "base1-4", quantity: 2 }, { card_id: "base2-1" }, { card_id: "base2-1", version: "normal", condition: "SP" }, { card_id: "nao-existe" }, { card_id: "base1-58", version: "Foil" }
+  ]);
+  assert.deepEqual(cartas, [[
+    { id: "base1-4", de: { Holofoil: { NM: 1, SP: 2 } }, para: { Holofoil: { NM: 3, SP: 2 } } },
+    { id: "base2-1", de: null, para: { Normal: { SP: 1 } } }
+  ]]);
+  assert.equal(r.change_id, 9);
+  // Com duas versões e nenhuma dita, a IA pergunta em vez de escolher.
+  assert.deepEqual(r.skipped.map((s) => s.card_id), ["base2-1", "nao-existe", "base1-58"]);
+  assert.deepEqual(r.skipped[0].versions, ["Holofoil", "Normal"]);
+  assert.ok(pedidos.every((p) => !p.nome || p.corpo.p_chave === CHAVE));
+});
+
+test("tirar, acertar e corrigir: só a cópia apontada, sem adivinhar qual é", async () => {
+  const tira = await muda("remove_from_collection", [{ card_id: "base1-4", quantity: 1 }, { card_id: "base1-4", condition: "SP" }, { card_id: "base4-4" }, { card_id: "base1-58", quantity: 9 }]);
+  assert.deepEqual(tira.cartas[0].map((x) => [x.id, x.para]), [["base1-4", { Holofoil: { NM: 1 } }], ["base4-4", null]]);
+  assert.deepEqual(tira.r.skipped.map((s) => s.card_id), ["base1-4", "base1-58"]);
+  const acerta = await muda("set_quantity", [{ card_id: "base1-58", quantity: 7 }]);
+  assert.deepEqual(acerta.cartas[0][0].para, { Normal: { NM: 7 } });
+  const corrige = await muda("change_copies", [{ card_id: "base1-58", quantity: 1, new_condition: "HP" }]);
+  assert.deepEqual(corrige.cartas[0][0].para, { Normal: { NM: 3, HP: 1 } });
+  assert.equal(corrige.r.copies_before, corrige.r.copies_after);
+  const nada = await muda("set_quantity", [{ card_id: "base1-58", quantity: 4 }]);
+  assert.equal(nada.r.changed, false);
+  assert.equal(nada.cartas.length, 0);
+});
+
+test("sem a permissão, a recusa diz onde ligar; carta mudada no meio refaz a conta", async () => {
+  await assert.rejects(muda("add_to_collection", [{ card_id: "base1-4" }], { erro: "permissao" }), /https:\/\/sleevu\.app\/connect-ai/);
+  let vezes = 0;
+  assert.equal((await muda("add_to_collection", [{ card_id: "base1-4" }], () => (++vezes === 1 ? { erro: "mudou" } : { ok: true, mudanca: 3 }))).r.change_id, 3);
+  assert.equal(vezes, 2);
+  await assert.rejects(muda("add_to_collection", [{ card_id: "base1-4" }], { erro: "mudou" }), /Nothing was saved/);
+});
+
+// ── As migrações ────────────────────────────────────────────────────────────
 test("no banco: tabela trancada, função interna fechada e tudo sai com a conta", () => {
   const sql = ler("supabase/migrations/20261223d_conector_ia.sql"), codigo = sql.replace(/^\s*--.*$/gm, "");
   for (const t of ["ia_conexoes", "ia_chaves", "ia_mudancas"]) {
@@ -246,6 +296,22 @@ test("no banco: tabela trancada, função interna fechada e tudo sai com a conta
   assert.doesNotMatch(sql, /\$'/, "o SQL Editor do Supabase quebra em cifrão colado em aspas");
 });
 
+test("no banco, a permissão da coleção nasce desligada e a chave da IA não a liga", () => {
+  const sql = ler("supabase/migrations/20261223e_ia_colecao.sql"), codigo = sql.replace(/^\s*--.*$/gm, "");
+  assert.match(codigo, /add column if not exists colecao\s+boolean not null default false/);
+  assert.match(codigo, /p_colecao boolean default false/);
+  assert.match(codigo, /grant execute on function[^;]*ia_permite\(uuid, boolean\)[^;]* to authenticated;/);
+  assert.doesNotMatch(codigo, /grant [^;]*ia_permite[^;]*\banon\b/);
+  // Função que não é de fora não ganha acesso, e toda peça nova sai no "Desfazer".
+  for (const [g] of codigo.matchAll(/grant execute[^;]*;/g)) assert.doesNotMatch(g, /\b_ia_/, g.slice(0, 120));
+  const desfazer = sql.split(/^-- Desfazer/m)[1].split(/^-- ====/m)[0];
+  for (const f of ["ia_permite", "ia_grava_colecao", "_ia_aplica_colecao", "_ia_volta_colecao", "_ia_reaponta", "_ia_entrada", "_ia_copias"]) assert.match(desfazer, new RegExp(`\\b${f}\\b`), f);
+  // De collections.data, só as duas chaves da coleção.
+  assert.doesNotMatch(codigo, /'(wishlist|wishlistMeta|sold|prices|costs|graded|folders)'/);
+  assert.equal((codigo.match(/security definer/g) || []).length <= (codigo.match(/set search_path/g) || []).length, true, "definer sem search_path");
+  assert.doesNotMatch(sql, /\$'/, "o SQL Editor do Supabase quebra em cifrão colado em aspas");
+});
+
 // ── A tela ──────────────────────────────────────────────────────────────────
 test("a tela tem os três idiomas, avisa do destino desconhecido e entra no shell", () => {
   const ctx = { window: {} };
@@ -257,6 +323,9 @@ test("a tela tem os três idiomas, avisa do destino desconhecido e entra no shel
   // O nome vem de fora: só entra na página escapado.
   assert.doesNotMatch(js, /\$\{(ficha|c|h|r)\.(nome|destino|pasta|nomeAntes)\}/);
   assert.match(js, /ficha\.conhecido \? "" :/);
+  // A chavinha da coleção começa desligada, e o pedido só leva a opção ligada.
+  assert.match(js, /class="cia-chave" role="switch"/);
+  assert.match(js, /let mudaColecao = false/);
   const sw = ler("sw.js");
   // As Configurações abrem sem rede e usam este pacote (a tela em si pede rede).
   assert.ok(sw.includes('"src/i18n-conecta.js"'), "o pacote de textos fora do shell");

@@ -7,6 +7,9 @@
 // pra onde a chave vai, e é ele que a tela mostra.
 
 export const ESCOPO = "collection:read folders:write";
+// Com a coleção junto. A IA pode pedir os três; quem decide é a pessoa, na
+// tela, e a resposta diz o que ela deu (RFC 6749, 3.3).
+export const ESCOPOS = `${ESCOPO} collection:write`;
 
 // Endereços das IAs conhecidas: a tela mostra o nome de verdade, sem alerta.
 // Conferidos em 23/12/2026 na documentação de cada uma (a do Grok não publica
@@ -51,7 +54,7 @@ export const recurso = (o) => `${o}/mcp`;
 export const metaRecurso = (o) => ({
   resource: recurso(o),
   authorization_servers: [o],
-  scopes_supported: ESCOPO.split(" "),
+  scopes_supported: ESCOPOS.split(" "),
   bearer_methods_supported: ["header"],
   resource_name: "Sleevu",
   resource_documentation: `${o}/connect-ai`
@@ -72,7 +75,7 @@ export const metaServidor = (o) => ({
   revocation_endpoint_auth_methods_supported: ["none"],
   client_id_metadata_document_supported: true,
   authorization_response_iss_parameter_supported: true,
-  scopes_supported: ESCOPO.split(" "),
+  scopes_supported: ESCOPOS.split(" "),
   service_documentation: `${o}/connect-ai`
 });
 
@@ -136,7 +139,7 @@ export function registra(pedido) {
     grant_types: ["authorization_code", "refresh_token"],
     response_types: ["code"],
     token_endpoint_auth_method: "none",
-    scope: ESCOPO
+    scope: ESCOPOS
   };
 }
 
