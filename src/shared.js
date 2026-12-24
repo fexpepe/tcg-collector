@@ -599,6 +599,7 @@
       // tile é o outro caminho por onde carta entra, e os dois passam por aqui.
       marcarCadastro();
       marcarPrimeiraCarta();
+      convidaConta();
     }
     let collection = load();
     let initialized = collection !== null;
@@ -4408,6 +4409,13 @@
       localStorage.setItem(ATIVADO_KEY, "1");
     } catch (e) { return; }  // sem localStorage não dá pra garantir "uma vez só"
     logEvento("collection_first");
+  }
+
+  // Sem conta, a carta fica só neste aparelho: o aviso diz isso e convida a
+  // criar uma (src/convite-conta.js, que decide se é hora). "2" = já viu os dois.
+  function convidaConta() {
+    try { if (getSession() || localStorage.getItem("tcg-convite-conta-v1") === "2") return; } catch (e) { return; }
+    if (window.TCGConviteConta) window.TCGConviteConta(); else injectScript("/src/convite-conta.js");
   }
 
   // CLIQUE DE SAÍDA PRA LOJA (store_click). É o número que se leva pra uma

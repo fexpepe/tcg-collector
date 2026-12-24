@@ -36,7 +36,9 @@
     "acc.sync.idle": "Ainda não sincronizado",
     "acc.guest.title": "Entre na sua conta",
     "acc.guest.sub": "Guarde a coleção na nuvem e abra em qualquer aparelho. Grátis e sem senha.",
-    "acc.guest.local": "Sem conta, tudo fica salvo só neste aparelho."
+    "acc.guest.local": "Sem conta, tudo fica salvo só neste aparelho.",
+    "acc.guest.tem1": "Você tem 1 carta neste aparelho. Entre pra não perder.",
+    "acc.guest.temN": "Você tem {n} cartas neste aparelho. Entre pra não perder."
   });
 
   M.en = Object.assign(M.en || {}, {
@@ -69,7 +71,9 @@
     "acc.sync.idle": "Not synced yet",
     "acc.guest.title": "Sign in to your account",
     "acc.guest.sub": "Keep your collection in the cloud and open it on any device. Free and passwordless.",
-    "acc.guest.local": "Without an account, everything is saved on this device only."
+    "acc.guest.local": "Without an account, everything is saved on this device only.",
+    "acc.guest.tem1": "You have 1 card on this device. Sign in to keep it.",
+    "acc.guest.temN": "You have {n} cards on this device. Sign in to keep them."
   });
 
   M.es = Object.assign(M.es || {}, {
@@ -102,6 +106,8 @@
     "acc.sync.idle": "Aún no sincronizado",
     "acc.guest.title": "Entra en tu cuenta",
     "acc.guest.sub": "Guarda la colección en la nube y ábrela en cualquier dispositivo. Gratis y sin contraseña.",
-    "acc.guest.local": "Sin cuenta, todo queda guardado solo en este dispositivo."
+    "acc.guest.local": "Sin cuenta, todo queda guardado solo en este dispositivo.",
+    "acc.guest.tem1": "Tienes 1 carta en este dispositivo. Entra para no perderla.",
+    "acc.guest.temN": "Tienes {n} cartas en este dispositivo. Entra para no perderlas."
   });
 })();
