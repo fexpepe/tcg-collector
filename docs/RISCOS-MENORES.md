@@ -24,7 +24,7 @@ o mesmo em linguagem simples, então muda junto.
 | Risco | Chance | Gravidade | O que já existe | O que falta |
 |---|---|---|---|---|
 | Adulto usa a venda ou a troca para se aproximar de um menor | Baixa: o Sleevu não tem mensagem, mas o @ pode ser igual ao de uma rede social | Alta | Perfil começa em "Só eu"; denunciar e bloquear; motivo "menor" vai para o topo da fila; tolerância zero nos termos; página para responsáveis | Usar a faixa de idade da loja no app |
-| Menor revela quem é (nome, escola, cidade, telefone) | Média | Média a alta | Nome é opcional; e-mail nunca aparece; perfil começa fechado | Aviso ao ligar o perfil público; botão para apagar link de binder, coleção e pasta (hoje só deck se despublica) |
+| Menor revela quem é (nome, escola, cidade, telefone) | Média | Média a alta | Nome é opcional; e-mail nunca aparece; perfil começa fechado; a pessoa apaga os próprios links em Configurações | Aviso ao ligar o perfil público |
 | Golpe em venda ou troca combinada fora do Sleevu | Média | Média | Motivo "golpe" na denúncia; suspensão da conta; aviso na página para responsáveis | Nada previsto: o acerto não passa pelo Sleevu |
 | Texto ofensivo ou sexual em nome, pasta, deck ou binder público | Baixa | Média | Denúncia sem precisar de conta; link sai do ar; conta suspensa não publica | Avisar a pessoa do motivo da retirada |
 | Menor de 13 anos cria conta | Média: a idade só é declarada | Média | Idade mínima dita na entrada; conta apagada quando se descobre | Não deixar criar conta no app com a faixa 0 a 12 |
