@@ -1987,12 +1987,10 @@
   const CMDK_EXAMPLES = ["Charizard", "Mitsuhiro Arita", "op05-119"];
   function initCommandPalette() {
     let overlay = null, items = [], active = 0;
-    let cardHits = [], cardHitsQuery = "";
     // Chip "jogo": "" = site inteiro (padrão de sempre); um slug restringe os
     // resultados àquele jogo. Vive só na memória — a paleta é um atalho, não
     // uma preferência.
     let cmdkGame = "";
-    const cmdkStores = { col: {}, wl: {} };
     // Página de busca (search.html, 2026-09-13): a MESMA tela da paleta,
     // montada DENTRO da página em vez de num overlay. Nasceu pro celular: a
     // aba Busca da tabbar abria a paleta como popup em tela cheia, que cobria
@@ -2006,13 +2004,6 @@
       const nq = normalize(q);
       const inScope = (x) => !cmdkGame || x.game === cmdkGame;
       const junta = (s) => normalize(s).replace(/[\s'’.-]/g, ""); // "hooh" acha Ho-Oh
-      // Cartas resolvidas por código (assíncrono; ver maybeFetchCards).
-      if (String(q).trim() === cardHitsQuery && cardHits.length) {
-        cardHits.filter(inScope).forEach((h) => out.push({
-          group: t("cmdk.cards"), card: h.card, game: h.game,
-          name: h.card.name, url: detailUrl("set", h.card.set, "", h.game)
-        }));
-      }
       if (nq && cmdkIndex) {
         const match = (x) => inScope(x) && (normalize(x.name).includes(nq) || junta(x.name).includes(junta(nq)));
         const rank = (x) => (normalize(x.name).startsWith(nq) ? 0 : 1);
@@ -2020,61 +2011,27 @@
         // O jogo vai pelo detailUrl: anexado depois, o ?game= saía duas vezes
         // (o da sessão primeiro, e é o primeiro que vale) e o resultado de
         // outro jogo abria vazio no jogo da página.
-        const push = (group, type, x) => out.push({ group, name: x.name, game: x.game, url: detailUrl(type, x.name, "", x.game) });
+        const push = (group, type, x) => out.push({ group, tipo: type, name: x.name, game: x.game, url: detailUrl(type, x.name, "", x.game) });
         top(cmdkIndex.species).forEach((x) => push(t("toolbar.pokemon"), "pokemon", x));
         top(cmdkIndex.sets).forEach((x) => push(t("nav.sets"), "set", x));
         top(cmdkIndex.artists).forEach((x) => push(t("nav.artists"), "artist", x));
       }
-      if (nq) {
-        for (const g of GAME_SLUGS) {
-          if (cmdkGame && g !== cmdkGame) continue;
-          out.push({ group: "", name: `${t("cmdk.explore", { q })} · ${gameLabel(g)}`, url: `cards?game=${g}&q=${encodeURIComponent(q)}`, explore: true });
-        }
-      }
-      return out;
-    }
-    // Busca por código roda assíncrona (baixa chunk); re-renderiza quando chega
-    // e a query não mudou. cardHitsQuery marca o "em voo"/resolvido.
-    function maybeFetchCards(q) {
-      const qq = String(q).trim();
-      if (!CMDK_CODE_RE.test(qq)) { cardHits = []; cardHitsQuery = ""; return; }
-      if (qq === cardHitsQuery) return;
-      cardHitsQuery = qq;
-      cardHits = [];
-      cmdkCardsByCode(qq).then((hits) => {
-        if (!overlay || cardHitsQuery !== qq) return;
-        cardHits = hits;
-        const input = overlay.querySelector(".cmdk-input");
-        if (input && input.value.trim() === qq) renderList(qq);
-      });
-    }
-    // Adiciona à Coleção (+1 NM na variante padrão, clique repetido soma) ou
-    // liga/desliga na Wishlist — sem sair da paleta (abrir booster = vários adds).
-    function doCmdkAdd(btn) {
-      const parts = String(btn.dataset.cmdkAdd).split(":");
-      const it = items[Number(parts[1])];
-      if (!it || !it.card) return;
-      const g = it.game || currentGame();
-      const v = defaultVariant(it.card);
-      if (parts[0] === "wl") {
-        const st = cmdkStores.wl[g] || (cmdkStores.wl[g] = createWishlistStore(g));
-        const on = st.toggle(it.card.id, v);
-        btn.textContent = on ? "✓ " + t("cmdk.wl") : t("cmdk.addWl");
-        btn.classList.toggle("done", on);
-      } else {
-        const st = cmdkStores.col[g] || (cmdkStores.col[g] = createCollectionStore(g));
-        st.add(it.card.id, v, DEFAULT_CONDITION, 1);
-        btn.textContent = `✓ ×${st.variantTotal(it.card.id, v)}`;
-        btn.classList.add("done");
-      }
+      const atalhos = !nq ? [] : GAME_SLUGS.filter((g) => !cmdkGame || g === cmdkGame).map((g) => (
+        { group: "", game: g, semSelo: true, name: `${t("cmdk.explore", { q })} · ${gameLabel(g)}`, url: `cards?game=${g}&q=${encodeURIComponent(q)}`, explore: true }));
+      // As cartas (src/busca-cartas.js) entram na frente e podam os atalhos.
+      if (!nq || !window.TCGBuscaCartas) return out.concat(atalhos);
+      return window.TCGBuscaCartas.monta({ q, game: cmdkGame, indice: out, atalhos, pronto: () => {
+        const input = overlay && overlay.querySelector(".cmdk-input");
+        if (input && input.value.trim() === q) renderList(q);
+      } });
     }
     // BUSCA SEM RESULTADO (search_empty): nenhuma carta, set, Pokémon ou
     // ilustrador casou — só sobraram os atalhos "explorar em cada jogo". É o
     // buraco do catálogo visto de fora e, ao mesmo tempo, demanda: alguém
     // procurou aquilo. Só depois de 1,5s sem digitar (senão cada letra de
     // "chariz" viraria um termo), uma vez por termo por aba, e nada que pareça
-    // e-mail ou telefone colado por engano. Busca por CÓDIGO fica de fora: ela
-    // resolve assíncrona e "ainda não chegou" não é "não existe".
+    // e-mail ou telefone colado por engano. Enquanto as cartas não chegam não conta:
+    // "ainda não chegou" não é "não existe".
     let buscaVaziaTimer = null;
     // Desde a 2.1 a busca QUE ACHOU também é registrada (search_hit, com o
     // número de resultados): "o que mais se procura" é demanda tanto quanto
@@ -2084,6 +2041,7 @@
       const nq = normalize(q).trim();
       if (nq.length < 3 || CMDK_CODE_RE.test(String(q).trim())) return;
       const achados = items.filter((it) => !it.explore).length;
+      if (items.carregando) return; // as cartas ainda vêm
       if (/@|\d{5,}/.test(nq)) return;
       buscaVaziaTimer = setTimeout(() => {
         const input = overlay && overlay.querySelector(".cmdk-input");
@@ -2098,9 +2056,10 @@
       }, 1500);
     }
     function renderList(q) {
-      maybeFetchCards(q);
       items = results(q);
-      active = 0;
+      // No toque ninguém navega por seta: sem linha marcada, e o "Buscar" do
+      // teclado só o fecha, em vez de abrir uma carta que a pessoa não escolheu.
+      active = window.matchMedia("(pointer: coarse)").matches ? -1 : 0;
       const list = overlay.querySelector(".cmdk-results");
       // Campo vazio = tela de boas-vindas (dicas + scanner), não uma lista
       // vazia. A lista só aparece quando há algo digitado.
@@ -2108,29 +2067,20 @@
       intro.hidden = !!normalize(q);
       list.hidden = !normalize(q);
       if (!normalize(q)) { list.innerHTML = ""; return; }
-      if (!cmdkIndex) { // índice dos jogos ainda baixando (1º uso)
+      if (!cmdkIndex && !window.TCGBuscaCartas) { // índice dos jogos ainda baixando (1º uso); as cartas não esperam por ele
         list.innerHTML = `<p class="cmdk-empty">${escapeHtml(t("cmdk.loading"))}</p>`;
         return;
       }
-      talvezBuscaVazia(q);
+      if (cmdkIndex) talvezBuscaVazia(q);
       let lastGroup = null;
-      list.innerHTML = items.map((it, i) => {
+      list.innerHTML = (items.antes || "") + items.map((it, i) => {
         const head = it.group && it.group !== lastGroup ? `<div class="cmdk-group">${escapeHtml(it.group)}</div>` : "";
         lastGroup = it.group;
-        const badge = it.game ? `<span class="cmdk-game">${escapeHtml(gameLabel(it.game))}</span>` : "";
-        if (it.card) {
-          const src = cardImageSources(it.card);
-          const img = localizedImg(src.url, { alt: "", fallback: src.fallback, loading: "lazy", thumb: true });
-          return `${head}<div class="cmdk-item cmdk-carditem${i === active ? " is-active" : ""}" data-cmdk-i="${i}">
-            <span class="cmdk-thumb">${img}</span>
-            <span class="cmdk-item-name">${escapeHtml(it.card.name)} <small class="cmdk-card-sub">${escapeHtml(dotJoin(it.card.set, it.card.number))}</small></span>
-            <span class="cmdk-actions">
-              <button type="button" class="cmdk-add" data-cmdk-add="col:${i}">${escapeHtml(t("cmdk.addCol"))}</button>
-              <button type="button" class="cmdk-add" data-cmdk-add="wl:${i}">${escapeHtml(t("cmdk.addWl"))}</button>
-            </span>${badge}</div>`;
-        }
+        const badge = it.game && !it.semSelo ? `<span class="cmdk-game">${escapeHtml(gameLabel(it.game))}</span>` : "";
+        if (it.card) return `${head}<div class="cmdk-item cmdk-carditem${i === active ? " is-active" : ""}" data-cmdk-i="${i}">${it.html()}</div>`;
         return `${head}<button type="button" class="cmdk-item${i === active ? " is-active" : ""}${it.explore ? " cmdk-explore" : ""}" data-cmdk-i="${i}"><span class="cmdk-item-name">${escapeHtml(it.name)}</span>${badge}</button>`;
       }).join("");
+      if (window.TCGBuscaCartas) window.TCGBuscaCartas.acende(list, items);
     }
     function setActive(i) {
       if (!items.length) return;
@@ -2190,7 +2140,9 @@
       const input = overlay.querySelector(".cmdk-input");
       renderList("");
       // Baixa o índice dos jogos no 1º uso; quando chegar, re-renderiza a busca atual.
-      loadCmdkIndex().then(() => { if (overlay && overlay.isConnected) renderList(input.value.trim()); });
+      const refaz = () => { if (overlay && overlay.isConnected) renderList(input.value.trim()); };
+      loadCmdkIndex().then(refaz);
+      if (!window.TCGBuscaCartas) injectScript("/src/busca-cartas.js").then(refaz);
       overlay.querySelector("[data-cmdk-game]").addEventListener("change", (e) => {
         cmdkGame = e.target.value;
         overlay.querySelector("[data-cmdk-game-label]").textContent = cmdkGame ? gameLabel(cmdkGame) : t("cmdk.allGames");
@@ -2208,7 +2160,7 @@
         const ex = e.target.closest("[data-cmdk-example]");
         if (ex) { input.value = ex.dataset.cmdkExample; renderList(input.value.trim()); input.focus(); return; }
         const add = e.target.closest("[data-cmdk-add]");
-        if (add) { doCmdkAdd(add); return; } // add inline: NÃO navega nem fecha
+        if (add) { window.TCGBuscaCartas.marca(add, items[Number(add.closest("[data-cmdk-i]").dataset.cmdkI)]); return; } // add inline: NÃO navega nem fecha
         const item = e.target.closest("[data-cmdk-i]");
         if (item) { go(Number(item.dataset.cmdkI)); return; }
         if (!e.target.closest(".cmdk-panel")) close(); // clique fora fecha
@@ -10422,11 +10374,11 @@
   // resposta sem o modo completo) — quem chama cai no caminho estático.
   // Cada carta sai com `game` e `_x` (quantos termos casaram como palavra
   // inteira, o sinal de relevância da borda — ver searchRelevance).
-  async function searchApiFull(game, consulta, exata) {
+  async function searchApiFull(game, consulta, exata, limite) {
     if (Date.now() < searchApiPausaAte) return null;
     try {
       const r = await fetch("/api/search?game=" + encodeURIComponent(game)
-        + "&q=" + encodeURIComponent(consulta) + "&full=1" + (exata ? "&ex=1" : ""));
+        + "&q=" + encodeURIComponent(consulta) + "&full=1" + (exata ? "&ex=1" : "") + (limite ? "&limit=" + limite : ""));
       if (!r.ok) {
         let off = 0;
         try { off = (await r.json()).off; } catch (e) { /* corpo não-JSON (ex.: 404 do dev) */ }

@@ -9008,14 +9008,23 @@ select.bed-input { padding: 0 10px; }
 
 /* Quick-add na paleta Ctrl+K: linha de carta com thumb e botões inline. */
 .cmdk-carditem { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; cursor: pointer; }
-.cmdk-thumb { flex: none; width: 34px; }
-.cmdk-thumb img { width: 34px; height: auto; display: block; }
+.cmdk-thumb { flex: none; width: 44px; aspect-ratio: 63/88; }
+.cmdk-thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .cmdk-carditem .cmdk-item-name { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+/* O nome quebra em duas linhas: "(Alternate Art)" no fim é o que distingue. */
+.cmdk-card-nome { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; white-space: normal; line-height: 1.25; }
 .cmdk-card-sub { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cmdk-actions { display: flex; gap: 6px; flex: none; }
-.cmdk-add { min-height: 0; padding: 5px 9px; font-size: 12px; font-weight: 700; border: 1px solid var(--line); background: var(--panel); color: var(--text); cursor: pointer; white-space: nowrap; }
+/* Só ícone (2026-12-24): "+ Coleção" e "+ Desejos" por extenso comiam metade da
+   linha no celular e cortavam o nome da carta. 44px = alvo de toque. */
+.cmdk-add { display: inline-flex; align-items: center; justify-content: center; width: 44px; min-height: 44px; padding: 0; font-size: 14px; font-weight: 800; border: 1px solid var(--line); background: var(--panel); color: var(--text); cursor: pointer; white-space: nowrap; }
 .cmdk-add:hover { border-color: var(--accent); color: var(--accent-ink); }
 .cmdk-add.done { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.cmdk-item.is-active .cmdk-card-sub { color: inherit; }
+.cmdk-item.is-active .cmdk-add.done { border-color: var(--on-accent); }
+/* Lugar das cartas enquanto a busca responde. */
+.cmdk-espera { display: grid; gap: 8px; padding: 8px 10px; }
+.cmdk-espera .skel { height: 62px; }
 
 /* Bottom-bar mobile (feel de app/PWA): CÁPSULA FLUTUANTE, 6 destinos, ativa na
    cor accent. Fica ABAIXO dos overlays (modais/cmdk/toast usam z-index 50–70).
