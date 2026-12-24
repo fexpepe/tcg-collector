@@ -7397,8 +7397,10 @@
       if (!activeCard) return 0;
       return activeVariant ? store.variantTotal(activeCard.id, activeVariant) : store.totalForCard(activeCard.id);
     }
+    // Sem cópia, o botão diz a AÇÃO. Até 2026-12-23 dizia o estado ("Não tenho"),
+    // e quem tinha a carta precisava tocar em "Não tenho" pra marcá-la.
     function ownedLabel(n) {
-      return n > 0 ? t("card.haveN", { n }) : t("card.notOwned");
+      return n > 0 ? t("card.haveN", { n }) : t("card.add");
     }
 
     function close(opts) {
