@@ -1007,6 +1007,42 @@
     "aplicado": "2026-12-23",
     "lista": "naruto-card-game-tournament-trophy-cards"
   },
+  "nrt-dc-dmp-011": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m45703016126",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m45703016126_1.jpg",
+    "titulo": "【非売品】 NARUTO 疾風伝 データカードダス DMP-011 干柿鬼鮫",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-dc-dmp-014": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m74465177817",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m74465177817_1.jpg",
+    "titulo": "大会プロモ うちはサスケ DMP-014 ナルティメットミッション",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-dc-nm-023": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G8903911",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g8903911.jpg",
+    "titulo": "NM-023[R]：日向ヒナタ",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-dc-nm-188": {
+    "loja": "yahoo-fleamarket",
+    "anuncio": "https://paypayfleamarket.yahoo.co.jp/item/z742600386",
+    "foto": "https://auctions.c.yimg.jp/images.auctions.yahoo.co.jp/image/dr000/auc0212/users/8517eb398b543f0771433f89cec549ef40e25ae0/i-img1200x1200-1796899479736glhwia.jpg",
+    "titulo": "NARUTO 疾風伝 ナルティメットミッション うちはサスケ NM-188",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
   "nrt-irai-1": {
     "loja": "mercari",
     "anuncio": "https://jp.mercari.com/item/m64569558492",
@@ -2851,6 +2887,501 @@
     "revisado": "2026-12-10",
     "aplicado": "2026-12-10",
     "lista": "naruto-card-game-vol-13"
+  },
+  "nrt-nf-nf-139": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL344271",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl344271.jpg",
+    "titulo": "NF-139[爆破創造レア]：ディダラ",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nf-nfc-001": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m75073203028",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m75073203028_1.jpg",
+    "titulo": "NARUTO データカードダス うずまきナルト NFC-001",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nf-nfc-002": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU933572",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu933572.jpg",
+    "titulo": "NFC-002[N]：うちはサスケ",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nf-nfc-003": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m38527368395",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m38527368395_1.jpg",
+    "titulo": "山中いの　春野サクラ　NFC-003",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nf-nfc-004": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m26072391303",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m26072391303_1.jpg",
+    "titulo": "NARUTO ナルト　ナルティメットフォーメーション　プラカード",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nf-nfc-006": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU933575",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu933575.jpg",
+    "titulo": "NFC-006[N]：カンクロウ(疾風伝)",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nf-nfc-007": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU933576",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu933576.jpg",
+    "titulo": "NFC-007[N]：うちはイタチ",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nf-nfc-008": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU933577",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu933577.jpg",
+    "titulo": "NFC-008[N]：チヨ",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nf-nfc-009": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m45233035174",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m45233035174_1.jpg",
+    "titulo": "NARUTO ナルティメット 我愛羅 うずまきナルト NFC-009",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nf-nfc-010": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m44255595765",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m44255595765_1.jpg",
+    "titulo": "ナルティメットフォーメーション　奈良シカマル 秋道チョウジ NFC-010",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nf-nfc-011": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m12073589475",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m12073589475_1.jpg",
+    "titulo": "ナルティメットフォーメーション マイト・ガイ　テンテン NFC-011",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nf-nfc-012": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU933579",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu933579.jpg",
+    "titulo": "NFC-012[N]：日向ネジ(疾風伝)",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nf-nfc-013": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU933580",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu933580.jpg",
+    "titulo": "NFC-013[N]：干柿鬼鮫",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nf-nfc-014": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU933581",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu933581.jpg",
+    "titulo": "NFC-014[N]：サソリ",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nf-nfc-015": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU933582",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu933582.jpg",
+    "titulo": "NFC-015[N]：三代目火影",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nf-nfc-016": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL411817",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl411817.jpg",
+    "titulo": "NFC-016[N]：猿飛アスマ(疾風伝)",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nf-nfc-017": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU933583",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu933583.jpg",
+    "titulo": "NFC-017[N]：夕日紅",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nf-nfc-018": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m11879948335",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m11879948335_1.jpg",
+    "titulo": "【お値下げ】NARUTO ナルティメットフォーメーション 綱手 NFC-018",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nf-nfc-019": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU933585",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu933585.jpg",
+    "titulo": "NFC-019[N]：みたらしアンコ",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nf-nfc-020": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU933586",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu933586.jpg",
+    "titulo": "NFC-020[N]：君麻呂",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nf-nff-001": {
+    "loja": "yahoo-auctions",
+    "anuncio": "https://auctions.yahoo.co.jp/jp/auction/h1198530427",
+    "foto": "https://auctions.c.yimg.jp/images.auctions.yahoo.co.jp/image/dr000/auc0109/user/d0098f8e8cf217b478b37a7148473da0f2aa672b767c115bbf15d1f7758d003c/i-img850x1200-17567179491267skrfcv36.jpg",
+    "titulo": "【ナルト】ナルティメットフォーメーション/うずまきナルト（疾風伝）(金箔押し仕様)NFF-001",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nf-nff-002": {
+    "loja": "yahoo-fleamarket",
+    "anuncio": "https://paypayfleamarket.yahoo.co.jp/item/z739483596",
+    "foto": "https://auctions.c.yimg.jp/images.auctions.yahoo.co.jp/image/dr000/auc0212/users/73323154d9506e6a76d68c0f5bea3cce6b267df8/i-img900x1200-1796388342773a1y8na.jpg",
+    "titulo": "NARUTO ナルティメットカードバトル うちはサスケ NFF-002 火遁・豪炎華 出撃！フォーマンセルシート",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nf-nff-003": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m20887070210",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m20887070210_1.jpg",
+    "titulo": "NARUTO 春野サクラ NFF-003 ナルティメットフォーメーション",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nf-nff-004": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m30071320248",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m30071320248_1.jpg",
+    "titulo": "【美品】NARUTO ナルト　カード　NFF-004 フォーマンセルシート",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nf-nff-007": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m60021170197",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m60021170197_1.jpg",
+    "titulo": "NARUTO ナルティメットフォーメーション カカシ NFF-007 金箔",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nf-nff-008": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL411816",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl411816.jpg",
+    "titulo": "NFF-008[Ｎ]：我愛羅",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nf-nff-009": {
+    "loja": "yahoo-auctions",
+    "anuncio": "https://auctions.yahoo.co.jp/jp/auction/j1194945576",
+    "foto": "https://auctions.c.yimg.jp/images.auctions.yahoo.co.jp/image/dr000/auc0108/user/7fdeb0c7c479f4fd18c76ccffa01901fc4bd65f76cb68607ddab5a2a73ed65f2/i-img724x1064-17541096331903dofpje5058.jpg",
+    "titulo": "NARUTO ナルト 疾風伝 ナルティメットフォーメーション NFF-009 我愛羅 裏手裏剣",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nf-nff-010": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m13357104337",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m13357104337_4.jpg",
+    "titulo": "NARUTO ナルト データカードダス フォーマンセルシート",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nf-nff-011": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m70209697912",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m70209697912_1.jpg",
+    "titulo": "NARUTO ナルティメットフォーメーション テンテン NFF-011",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nf-nff-012": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m13357104337",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m13357104337_6.jpg",
+    "titulo": "NARUTO ナルト データカードダス フォーマンセルシート",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nf-nff-013": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m68261370165",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m68261370165_1.jpg",
+    "titulo": "NARUTO ナルト　テマリ NFF-013 出撃！フォーマンセルシート 2",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nf-nff-015": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m42565572298",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m42565572298_1.jpg",
+    "titulo": "NARUTO データカードダス ロック・リー NFF-015",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nf-nff-017": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m22967146310",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m22967146310_1.jpg",
+    "titulo": "NARUTO 薬師カブト ナルティメットフォーメーション NFF-01",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nf-nff-019": {
+    "loja": "yahoo-auctions",
+    "anuncio": "https://auctions.yahoo.co.jp/jp/auction/r1192439341",
+    "foto": "https://auctions.c.yimg.jp/images.auctions.yahoo.co.jp/image/dr000/auc0107/user/d0098f8e8cf217b478b37a7148473da0f2aa672b767c115bbf15d1f7758d003c/i-img835x1200-17523802251523u0nivh34.jpg",
+    "titulo": "【ナルト】ナルティメットフォーメーション/サソリ(金箔押し仕様)NFF-019",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nf-nff-020": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m34034833276",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m34034833276_1.jpg",
+    "titulo": "干柿鬼鮫 データカードダス　NFF-020",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nf-nff-021": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m44622476650",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m44622476650_1.jpg",
+    "titulo": "NARUTO 三代目火影 トレーディングカード　NFF-021",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nf-nff-022": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m10687936349",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m10687936349_1.jpg",
+    "titulo": "NARUTO 綱手 ナルティメットフォーメーション NFF-022",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nf-nfp-001": {
+    "loja": "yahoo-fleamarket",
+    "anuncio": "https://paypayfleamarket.yahoo.co.jp/item/z658741702",
+    "foto": "https://auctions.c.yimg.jp/images.auctions.yahoo.co.jp/image/dr000/auc0208/users/fe79e5c62da17651df5d46a478abafeb07859c73/i-img1200x1200-1786248708534c59484.jpg",
+    "titulo": "NARUTO ナルティメットクロス うずまきナルト 疾風伝 特大螺旋丸 カード NFP-001 プロモ",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nf-nfp-003": {
+    "loja": "yahoo-fleamarket",
+    "anuncio": "https://paypayfleamarket.yahoo.co.jp/item/z660715430",
+    "foto": "https://auctions.c.yimg.jp/images.auctions.yahoo.co.jp/image/dr000/auc0208/users/1b1c68267e7a39cb5e955c434f7bf93b70fe2b51/i-img1200x1200-1786510047443cmk4yy.jpg",
+    "titulo": "ナルティメットフォーメーション うずまきナルト 自来也　大会プロモ　NFP-003 DMP-020 ナルトカード　データカードダス",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nf-nfp-004": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU933569",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu933569.jpg",
+    "titulo": "NFP-004[P]：?????",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nf-nfp-007": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL344231",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl344231.jpg",
+    "titulo": "NFP-007[銀ホロカード]：ディダラ",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nf-nfp-008": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL344232",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl344232.jpg",
+    "titulo": "NFP-008[銀ホロカード]：我愛羅(疾風伝)",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nf-nfp-013": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU167187",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu167187.jpg",
+    "titulo": "NFP-013[P]：はたけカカシ",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nf-nfp-014": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL411793",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl411793.jpg",
+    "titulo": "NFP-014[P]：うちはサスケ",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nf-nfp-015": {
+    "loja": "yahoo-auctions",
+    "anuncio": "https://auctions.yahoo.co.jp/jp/auction/k1252699280",
+    "foto": "https://auctions.c.yimg.jp/images.auctions.yahoo.co.jp/image/dr000/auc0211/user/dd7b60fd41a3fc8032f00b0cb53554fb5fad498c904073de00bfe267d0d6a923/i-img1200x1200-17949032009302cugetk1650.jpg",
+    "titulo": "R11170/【中古品】 NARUTO ナルト データカードダス ナルティメットフォーメーション NFP-015 うずまきナルト うちはサスケ 非売品 2008年",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nf-nfp-016": {
+    "loja": "mercari-shops",
+    "anuncio": "https://jp.mercari.com/shops/product/2JbBvMmsxQmkenLaHEwjWp",
+    "foto": "https://assets.mercari-shops-static.com/-/large/plain/2JbBvMkZ3qSyRKrttQJ3iX.jpg",
+    "titulo": "バンダイ ナルティメットフォーメーションDCD うずまきナルト(疾風伝) NFP-016",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nf-nfp-020": {
+    "loja": "yahoo-fleamarket",
+    "anuncio": "https://paypayfleamarket.yahoo.co.jp/item/z725366304",
+    "foto": "https://auctions.c.yimg.jp/images.auctions.yahoo.co.jp/image/dr000/auc0211/users/7e4c9035c4ae7a5eeae1d3a856ac50015bde2627/i-img1200x1200-1795939089816n9vgu4.jpg",
+    "titulo": "ナルティメットフォーメーションカード ナルト ヒナタ NARUTO プロモカード　NFP-020 【2000枚限定】",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nf-nfp-021": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU920592",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu920592.jpg",
+    "titulo": "NFP-021[P]：うずまきナルト(疾風伝)",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nf-nfp-usj2": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m49446969535",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m49446969535_1.jpg",
+    "titulo": "NARUTOナルティメットフォーメーション うちはサスケ USJ 限定",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nf-nfp-usj3": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m33066952606",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m33066952606_1.jpg",
+    "titulo": "【非売品】ナルト　ナルティメットフォーメーション　はたけカカシ　USJ　プロモ",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nf-nfp-usj4": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m71503321249",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m71503321249_1.jpg",
+    "titulo": "NARUTO ナルティメットフォーメーション 自来也 未開封 非売品 USJ限定",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nf-nfpf-001": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU209543",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu209543.jpg",
+    "titulo": "NFPF-001[プロモーションカード]：我愛羅(疾風伝)",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nf-nfpf-002": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU209544",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu209544.jpg",
+    "titulo": "NFPF-002[プロモーションカード]：奈良シカマル(疾風伝)",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nf-nfpf-003": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU933570",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu933570.jpg",
+    "titulo": "NFPF-003[P]：干柿鬼鮫",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nf-vjcf-2008": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL674103",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl674103.jpg",
+    "titulo": "VJCF-2008[プロモ]：デイダラ",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
   },
   "nrt-nin-100": {
     "loja": "mercari",
@@ -4813,6 +5344,672 @@
     "revisado": "2026-12-10",
     "aplicado": "2026-12-10",
     "lista": "naruto-card-game-vol-5"
+  },
+  "nrt-nx-jf-2010": {
+    "loja": "yahoo-fleamarket",
+    "anuncio": "https://paypayfleamarket.yahoo.co.jp/item/z714857256",
+    "foto": "https://auctions.c.yimg.jp/images.auctions.yahoo.co.jp/image/dr000/auc0210/users/72b2736ea3a60ceb12d0b35a799229e9d1d0ef16/i-img900x1200-1793440620067ai9911.jpg",
+    "titulo": "NARUTO データカードダス ナルティメットクロス うちはサスケ うちはイタチ JF-2010",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nx-103": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL411656",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl411656.jpg",
+    "titulo": "NX-103[R]：うずまきナルト",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nx-104": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL411657",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl411657.jpg",
+    "titulo": "NX-104[SR]：うずまきナルト",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nx-105": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL411658",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl411658.jpg",
+    "titulo": "NX-105[N]：うちはサスケ",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nx-106": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m61778356698",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m61778356698_1.jpg",
+    "titulo": "NARUTO ナルティメットクロス うちはサスケ NX-106　美品",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nx-109": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL411662",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl411662.jpg",
+    "titulo": "NX-109[SR]：サイ",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nx-111": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m11225160921",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m11225160921_1.jpg",
+    "titulo": "ヤマト 木遁・木錠壁 SR NX-111【ナルティメットクロス】",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nx-113": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL411666",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl411666.jpg",
+    "titulo": "NX-113[SR]：はたけカカシ",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nx-117": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL411670",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl411670.jpg",
+    "titulo": "NX-117[N]：山中いの",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nx-118": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL411671",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl411671.jpg",
+    "titulo": "NX-118[N]：猿飛アスマ",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nx-120": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL411673",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl411673.jpg",
+    "titulo": "NX-120[N]：夕日紅",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nx-122": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL411675",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl411675.jpg",
+    "titulo": "NX-122[N]：綱手",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nx-124": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL411677",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl411677.jpg",
+    "titulo": "NX-124[SR]：我愛羅",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nx-125": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL411678",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl411678.jpg",
+    "titulo": "NX-125[N]：初代火影",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nx-129": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL411682",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl411682.jpg",
+    "titulo": "NX-129[N]：うちはイタチ",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nx-130": {
+    "loja": "yahoo-auctions",
+    "anuncio": "https://auctions.yahoo.co.jp/jp/auction/m1252297169",
+    "foto": "https://auctions.c.yimg.jp/images.auctions.yahoo.co.jp/image/dr000/auc0211/user/d6d13d133545fc86178a59f7bf183817d4e05d332cf13f9c1b02b89b4218c76f/i-img1200x1200-17946245422923fgdcbt34.jpg",
+    "titulo": "NARUTO データカードダス ナルティメットクロス NX-130 うちはイタチ 火遁・豪焔球 暁 箔押し カードゲーム アニメ 岸本斉史 美品〜並上品",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nx-133": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m30864734244",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m30864734244_1.jpg",
+    "titulo": "NARUTO ナルティメットクロス ディダラ NX-133",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nx-134": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL411687",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl411687.jpg",
+    "titulo": "NX-134[SR]：デイダラ",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nx-136": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL411689",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl411689.jpg",
+    "titulo": "NX-136[R]：サソリ(ヒルコ)",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nx-140": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL411693",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl411693.jpg",
+    "titulo": "NX-140[NR]：大蛇丸",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nx-142": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU613877",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu613877.jpg",
+    "titulo": "NX-142[N]：うずまきナルト",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nx-143": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL411695",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl411695.jpg",
+    "titulo": "NX-143[R]：うずまきナルト",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nx-145": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU613878",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu613878.jpg",
+    "titulo": "NX-145[N]：うずまきナルト(第一部)",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nx-146": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL411697",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl411697.jpg",
+    "titulo": "NX-146[N]：うちはサスケ",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nx-147": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL411698",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl411698.jpg",
+    "titulo": "NX-147[NR]：うちはサスケ",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nx-148": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL411699",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl411699.jpg",
+    "titulo": "NX-148[N]：うちはサスケ",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nx-149": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU613879",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu613879.jpg",
+    "titulo": "NX-149[N]：春野サクラ",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nx-151": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL411701",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl411701.jpg",
+    "titulo": "NX-151[N]：サイ",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nx-155": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU613881",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu613881.jpg",
+    "titulo": "NX-155[N]：はたけカカシ",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nx-157": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU613882",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu613882.jpg",
+    "titulo": "NX-157[SR]：はたけカカシ",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nx-158": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU613883",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu613883.jpg",
+    "titulo": "NX-158[N]：自来也",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nx-161": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU613885",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu613885.jpg",
+    "titulo": "NX-161[N]：山中いの",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nx-169": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL411711",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl411711.jpg",
+    "titulo": "NX-169[R]：日向ヒナタ",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nx-170": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU613888",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu613888.jpg",
+    "titulo": "NX-170[N]：夕日紅",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nx-171": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL411712",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl411712.jpg",
+    "titulo": "NX-171[R]：初代火影",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nx-174": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL411713",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl411713.jpg",
+    "titulo": "NX-174[SR]：綱手",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nx-175": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL411714",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl411714.jpg",
+    "titulo": "NX-175[SR]：我愛羅",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nx-178": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL411716",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl411716.jpg",
+    "titulo": "NX-178[N]：うちはイタチ",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nx-179": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m56667431482",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m56667431482_1.jpg",
+    "titulo": "【NARUTO】ナルティメットクロス うちはイタチ NX-179",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nx-180": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GD003269",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gd003269.jpg",
+    "titulo": "NX-180[N]：干柿鬼鮫",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nx-181": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL411718",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl411718.jpg",
+    "titulo": "NX-181[N]：デイダラ",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nx-183": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL344228",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl344228.jpg",
+    "titulo": "NX-183[R]：サソリ(暁服)",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nx-184": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU613891",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu613891.jpg",
+    "titulo": "NX-184[N]：大蛇丸",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nx-186": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL411721",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl411721.jpg",
+    "titulo": "NX-186[R]：重吾(状態１)",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nx-187": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL411722",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl411722.jpg",
+    "titulo": "NX-187[R]：うちはサスケ",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nx-188": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL411723",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl411723.jpg",
+    "titulo": "NX-188[R]：香燐",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nx-190": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m61514374125",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m61514374125_1.jpg",
+    "titulo": "NARUTOナルティメットクロス　卑留呼　NX-190",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nx-191": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m98780742601",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m98780742601_1.jpg",
+    "titulo": "NARUTO ナルティメットクロス 卑留呼 NX-191",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nx-cam001": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GG594293",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gg594293.jpg",
+    "titulo": "NX-CAM001[デザインレア]：うずまきナルト",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nx-cam002": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GG594294",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gg594294.jpg",
+    "titulo": "NX-CAM002[デザインレア]：うちはサスケ",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nx-cam003": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GG594295",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gg594295.jpg",
+    "titulo": "NX-CAM003[デザインレア]：はたけカカシ",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nx-cam004": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GG594296",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gg594296.jpg",
+    "titulo": "NX-CAM004[デザインレア]：黄色い閃光",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nx-mac001": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL435704",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl435704.jpg",
+    "titulo": "NX-MAC001[プロモ]：うずまきナルト",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nx-mac002": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU782593",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu782593.jpg",
+    "titulo": "NX-MAC002[プロモ]：春野サクラ",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nx-mac003": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN205112",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn205112.jpg",
+    "titulo": "NX-MAC003[プロモ]：うちはサスケ",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nx-mac004": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL411553",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl411553.jpg",
+    "titulo": "NX-MAC004[プロモ]：はたけカカシ",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nx-spii": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU819524",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu819524.jpg",
+    "titulo": "NX-SPII[SR]：春野サクラ",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nx-spiii": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU613897",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu613897.jpg",
+    "titulo": "NX-SPIII[SR]：はたけカカシ",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nxp-001": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU757671",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu757671.jpg",
+    "titulo": "NXP-001[プロモ]：うずまきナルト",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nxp-004": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m41769406724",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m41769406724_1.jpg",
+    "titulo": "うちはイタチ　NXP-004 プロモカードうずまき大巻6巻の付録",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nxp-007": {
+    "loja": "yahoo-fleamarket",
+    "anuncio": "https://paypayfleamarket.yahoo.co.jp/item/z692489228",
+    "foto": "https://auctions.c.yimg.jp/images.auctions.yahoo.co.jp/image/dr000/auc0209/users/86dc6d57d724aa6d96672176771e8d38602bbeac/i-img900x1200-17904297860417j24gu.jpg",
+    "titulo": "NARUTO ナルティメットクロス うずまきナルト NXP-007 プロモ 非売品",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nxp-008": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL754325",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl754325.jpg",
+    "titulo": "NXP-008[プロモ]：はたけカカシ",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nxp-cd1": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m54111130414",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m54111130414_1.jpg",
+    "titulo": "【美品】NARUTO ナルティメットクロス NXP-CD1 非売品",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nxp-ph001": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m82063873472",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m82063873472_1.jpg",
+    "titulo": "【プロモ】NARUTO カード うずまきナルト NXP-PH001 ピザハット",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nxp-ph002": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m60785022591",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m60785022591_1.jpg",
+    "titulo": "NARUTO ナルティメットクロス はたけカカシ NXP-PH002 プ",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nxpf-001": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m72293903607",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m72293903607_1.jpg",
+    "titulo": "ナルト 疾風伝 ナルティメットクロス うずまきナルト　NXpf-001",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nxpf-002": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m26218670868",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m26218670868_1.jpg",
+    "titulo": "NARUTO ナルティメットクロス うちはサスケ NXpf-002",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nxpf-003": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL411556",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl411556.jpg",
+    "titulo": "NXpf-003[プロモ]：春野サクラ",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nxpf-004": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m85939410196",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m85939410196_1.jpg",
+    "titulo": "ナルティメットクロス　はたけカカシ　NXpf-004",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nxpf-005": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL411558",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl411558.jpg",
+    "titulo": "NXpf-005[プロモ]：奈良シカマル",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nxpf-006": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL411559",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl411559.jpg",
+    "titulo": "NXpf-006[プロモ]：我愛羅",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nxpf-007": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m67666786427",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m67666786427_1.jpg",
+    "titulo": "NARUTO ナルティメットクロス うちはイタチ NXpf-007",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-nxpf-008": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m43643002368",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m43643002368_1.jpg",
+    "titulo": "NARUTO ナルティメットクロス デイダラ NXpf-008",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
+  },
+  "nrt-nx-vjcf-2009": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU743791",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu743791.jpg",
+    "titulo": "VJCF-2009[プロモーションカード]：うちはサスケ",
+    "revisado": "2026-12-24",
+    "aplicado": "2026-12-24",
+    "lista": "naruto-data-carddass"
   },
   "nrt-saku-10": {
     "loja": "mercari",
