@@ -1,4 +1,58 @@
 {
+  "nrt-CAN-001": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m84305505841",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m84305505841_1.jpg",
+    "titulo": "NARUTO ナルトカードゲーム　うずまきナルト&うちはサスケ　CAN-1",
+    "revisado": "2026-12-23",
+    "aplicado": "2026-12-23",
+    "lista": "naruto-card-game-promotion-cards"
+  },
+  "nrt-CAN-002": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m86098657895",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m86098657895_1.jpg",
+    "titulo": "うずまきナルト＆犬塚キバ プロモカード",
+    "revisado": "2026-12-23",
+    "aplicado": "2026-12-23",
+    "lista": "naruto-card-game-promotion-cards"
+  },
+  "nrt-CAN-003": {
+    "loja": "yahoo-fleamarket",
+    "anuncio": "https://paypayfleamarket.yahoo.co.jp/item/z669176354",
+    "foto": "https://auctions.c.yimg.jp/images.auctions.yahoo.co.jp/image/dr000/auc0208/users/e700dc25be20783b6c6ade78876f41b1e296d143/i-img900x1200-1787705692000flzvoj.jpg",
+    "titulo": "NARUTO ナルト カードゲーム CAN-3 うずまきナルト&日向ネジ",
+    "revisado": "2026-12-23",
+    "aplicado": "2026-12-23",
+    "lista": "naruto-card-game-promotion-cards"
+  },
+  "nrt-CAN-004": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m13167433596",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m13167433596_1.jpg",
+    "titulo": "NARUTO ナルト カードゲーム CAN-4 光と闇 うずまきナルト 我愛羅",
+    "revisado": "2026-12-23",
+    "aplicado": "2026-12-23",
+    "lista": "naruto-card-game-promotion-cards"
+  },
+  "nrt-CAN-005": {
+    "loja": "yahoo-fleamarket",
+    "anuncio": "https://paypayfleamarket.yahoo.co.jp/item/z671354378",
+    "foto": "https://auctions.c.yimg.jp/images.auctions.yahoo.co.jp/image/dr000/auc0208/users/e700dc25be20783b6c6ade78876f41b1e296d143/i-img900x1200-17880044685730bmiva.jpg",
+    "titulo": "NARUTO ナルト カードゲーム 師から弟子へ 作戦カード CAN-5 BANDAI 2005",
+    "revisado": "2026-12-23",
+    "aplicado": "2026-12-23",
+    "lista": "naruto-card-game-promotion-cards"
+  },
+  "nrt-CAN-006": {
+    "loja": "yahoo-fleamarket",
+    "anuncio": "https://paypayfleamarket.yahoo.co.jp/item/z671358008",
+    "foto": "https://auctions.c.yimg.jp/images.auctions.yahoo.co.jp/image/dr000/auc0208/users/e700dc25be20783b6c6ade78876f41b1e296d143/i-img900x1200-1788004666993iftfn0.jpg",
+    "titulo": "NARUTO ナルト カードゲーム 火影を目指して CAN-6 BANDAI 2005",
+    "revisado": "2026-12-23",
+    "aplicado": "2026-12-23",
+    "lista": "naruto-card-game-promotion-cards"
+  },
   "nrt-COIN-005": {
     "loja": "mercari",
     "anuncio": "https://jp.mercari.com/item/m26557153411",
@@ -413,6 +467,339 @@
     "aplicado": "2026-12-09",
     "lista": "naruto-card-game-vol-14"
   },
+  "nrt-OPN-003": {
+    "loja": "yahoo-auctions",
+    "anuncio": "https://auctions.yahoo.co.jp/jp/auction/s1256398226",
+    "foto": "https://auctions.c.yimg.jp/images.auctions.yahoo.co.jp/image/dr000/auc0212/user/6ad4e64d2193ea7d35fa397ad33f03dc280f603ebbbefa8e4c3d92ddb4355652/i-img887x1200-17973544472920axnryg34.jpg",
+    "titulo": "【NARUTO/N1】ナルト ナルトカード NARUTOカード ゲーム OP忍-3 春野サクラ 2005",
+    "revisado": "2026-12-23",
+    "aplicado": "2026-12-23",
+    "lista": "naruto-card-game-promotion-cards"
+  },
+  "nrt-OPN-005": {
+    "loja": "yahoo-auctions",
+    "anuncio": "https://auctions.yahoo.co.jp/jp/auction/n1256381446",
+    "foto": "https://auctions.c.yimg.jp/images.auctions.yahoo.co.jp/image/dr000/auc0212/user/6ad4e64d2193ea7d35fa397ad33f03dc280f603ebbbefa8e4c3d92ddb4355652/i-img917x1200-17973540651799lgwqgl305.jpg",
+    "titulo": "【NARUTO/N1】ナルト ナルトカード NARUTOカード ゲーム OP忍-5 はたけカカシ 2005 ",
+    "revisado": "2026-12-23",
+    "aplicado": "2026-12-23",
+    "lista": "naruto-card-game-promotion-cards"
+  },
+  "nrt-PRI-001": {
+    "loja": "mercari-shops",
+    "anuncio": "https://jp.mercari.com/shops/product/2JXSeViJfWvJvJTXBFEdjt",
+    "foto": "https://assets.mercari-shops-static.com/-/large/plain/2JXSeTNo9qUNgtNnXi4Waa.jpg",
+    "titulo": "eb575-T ナルト NARUTO カードゲーム NM PR依-1 カード ネルグイ トレカ PR依-1 PR バンダイ",
+    "revisado": "2026-12-23",
+    "aplicado": "2026-12-23",
+    "lista": "naruto-card-game-promotion-cards"
+  },
+  "nrt-PRJ-001": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G8859388",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g8859388.jpg",
+    "titulo": "PR術-1[プロモ]：雷切弐連突",
+    "revisado": "2026-12-23",
+    "aplicado": "2026-12-23",
+    "lista": "naruto-card-game-promotion-cards"
+  },
+  "nrt-PRJ-002": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G8859389",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g8859389.jpg",
+    "titulo": "PR術-2[プロモーショカード]：PR術-2 黒夢",
+    "revisado": "2026-12-23",
+    "aplicado": "2026-12-23",
+    "lista": "naruto-card-game-promotion-cards"
+  },
+  "nrt-PRK-001": {
+    "loja": "mercari-shops",
+    "anuncio": "https://jp.mercari.com/shops/product/2JXSeViTXB72iknb4BV27X",
+    "foto": "https://assets.mercari-shops-static.com/-/large/plain/2JXSeTGWRfqdLuxUp9WNj6.jpg",
+    "titulo": "eb575-T ナルトカードゲーム NARUTO -ナルト- カードゲーム PR騎-1 劇場版 大激突!幻の地底遺跡 カード テムジン トレカ PR騎-1 PR バンダイ TCG",
+    "revisado": "2026-12-23",
+    "aplicado": "2026-12-23",
+    "lista": "naruto-card-game-promotion-cards"
+  },
+  "nrt-PRN-002": {
+    "loja": "yahoo-fleamarket",
+    "anuncio": "https://paypayfleamarket.yahoo.co.jp/item/z719121204",
+    "foto": "https://auctions.c.yimg.jp/images.auctions.yahoo.co.jp/image/dr000/auc0211/users/84368016f0492b180f52951442b6b9026e4af6ba/i-img1200x1200-1793969635390ilig6e.jpg",
+    "titulo": "NARUTO ナルト カードゲーム うちはサスケ PR忍-2 BANDAI 2003",
+    "revisado": "2026-12-23",
+    "aplicado": "2026-12-23",
+    "lista": "naruto-card-game-promotion-cards"
+  },
+  "nrt-PRN-003": {
+    "loja": "yahoo-auctions",
+    "anuncio": "https://auctions.yahoo.co.jp/jp/auction/n1245156058",
+    "foto": "https://auctions.c.yimg.jp/images.auctions.yahoo.co.jp/image/dr000/auc0209/user/6ad4e64d2193ea7d35fa397ad33f03dc280f603ebbbefa8e4c3d92ddb4355652/i-img866x1200-17897893609973mymjd933530.jpg",
+    "titulo": "NARUTO ナルト カードゲーム 春野サクラ PR忍-3 大会プロモ 非売品 2003",
+    "revisado": "2026-12-23",
+    "aplicado": "2026-12-23",
+    "lista": "naruto-card-game-promotion-cards"
+  },
+  "nrt-PRN-004": {
+    "loja": "yahoo-fleamarket",
+    "anuncio": "https://paypayfleamarket.yahoo.co.jp/item/z717220768",
+    "foto": "https://auctions.c.yimg.jp/images.auctions.yahoo.co.jp/image/dr000/auc0211/users/84368016f0492b180f52951442b6b9026e4af6ba/i-img1200x1200-1793700649775oht2sa.jpg",
+    "titulo": "NARUTO ナルト カードゲーム うずまきナルト PR忍-4 プロモ BANDAI 2003",
+    "revisado": "2026-12-23",
+    "aplicado": "2026-12-23",
+    "lista": "naruto-card-game-tournament-trophy-cards"
+  },
+  "nrt-PRN-008": {
+    "loja": "yahoo-auctions",
+    "anuncio": "https://auctions.yahoo.co.jp/jp/auction/l1245169157",
+    "foto": "https://auctions.c.yimg.jp/images.auctions.yahoo.co.jp/image/dr000/auc0209/user/6ad4e64d2193ea7d35fa397ad33f03dc280f603ebbbefa8e4c3d92ddb4355652/i-img844x1200-17897890533709t8aapj36.jpg",
+    "titulo": "NARUTO ナルト カードゲーム うずまきナルト PR忍-8 プロモ BANDAI 2004 非売品",
+    "revisado": "2026-12-23",
+    "aplicado": "2026-12-23",
+    "lista": "naruto-card-game-promotion-cards"
+  },
+  "nrt-PRN-013": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G8859391",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g8859391.jpg",
+    "titulo": "PR忍-13[プロモーショカード]：うずまきナルト",
+    "revisado": "2026-12-23",
+    "aplicado": "2026-12-23",
+    "lista": "naruto-card-game-promotion-cards"
+  },
+  "nrt-PRN-014": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU981030",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu981030.jpg",
+    "titulo": "PR-忍14[P]：君麻呂",
+    "revisado": "2026-12-23",
+    "aplicado": "2026-12-23",
+    "lista": "naruto-card-game-tournament-trophy-cards"
+  },
+  "nrt-PRN-015": {
+    "loja": "yahoo-fleamarket",
+    "anuncio": "https://paypayfleamarket.yahoo.co.jp/item/z656263582",
+    "foto": "https://auctions.c.yimg.jp/images.auctions.yahoo.co.jp/image/dr000/auc0208/users/4a530e277dc7d62fc69fb7c41cf635a736d5164f/i-img933x1200-1785840827541hkzoau.jpg",
+    "titulo": "NARUTO ナルトカード プロモ pr忍-15 うずまきナルト　美品　BANDAI",
+    "revisado": "2026-12-23",
+    "aplicado": "2026-12-23",
+    "lista": "naruto-card-game-promotion-cards"
+  },
+  "nrt-PRN-016": {
+    "loja": "yahoo-fleamarket",
+    "anuncio": "https://paypayfleamarket.yahoo.co.jp/item/z720444322",
+    "foto": "https://auctions.c.yimg.jp/images.auctions.yahoo.co.jp/image/dr000/auc0211/users/bc0b32e2cf0d1c3932061e56ef5ae161981fe29e/i-img1200x1200-1794138117626xuh4ot.jpg",
+    "titulo": "NARUTO　うずまきナルト　プロモカード　PR忍-16",
+    "revisado": "2026-12-23",
+    "aplicado": "2026-12-23",
+    "lista": "naruto-card-game-promotion-cards"
+  },
+  "nrt-PRN-019": {
+    "loja": "yahoo-fleamarket",
+    "anuncio": "https://paypayfleamarket.yahoo.co.jp/item/z739619894",
+    "foto": "https://auctions.c.yimg.jp/images.auctions.yahoo.co.jp/image/dr000/auc0212/users/7ba5e57fcefe2c470c6dda72e04c38b787c686ac/i-img1200x1200-1796398378216mqw9f2.jpg",
+    "titulo": "NARUTO ナルト カードゲーム 砂瀑の我愛羅 PR忍-19 非売品 プロモ",
+    "revisado": "2026-12-23",
+    "aplicado": "2026-12-23",
+    "lista": "naruto-card-game-promotion-cards"
+  },
+  "nrt-PRS-001": {
+    "loja": "yahoo-fleamarket",
+    "anuncio": "https://paypayfleamarket.yahoo.co.jp/item/z723899120",
+    "foto": "https://auctions.c.yimg.jp/images.auctions.yahoo.co.jp/image/dr000/auc0211/users/d97ba707f8edb6326fff8bf4c0ca4185664ec92d/i-img900x1200-1794634310924h6bcsn.jpg",
+    "titulo": "NARUTO ナルト カードゲーム 火影岩 PR作-1 BANDAI 2005 プロモ",
+    "revisado": "2026-12-23",
+    "aplicado": "2026-12-23",
+    "lista": "naruto-card-game-promotion-cards"
+  },
+  "nrt-PRS-004": {
+    "loja": "yahoo-fleamarket",
+    "anuncio": "https://paypayfleamarket.yahoo.co.jp/item/z709071064",
+    "foto": "https://auctions.c.yimg.jp/images.auctions.yahoo.co.jp/image/dr000/auc0210/users/5c8d2e7513218cb2e0d169d38a77dc84f0aab0ee/i-img900x1200-1792648692707fp4xq9.jpg",
+    "titulo": "NARUTO ナルト カードゲーム 戦闘開始！ PR作-4 ",
+    "revisado": "2026-12-23",
+    "aplicado": "2026-12-23",
+    "lista": "naruto-card-game-promotion-cards"
+  },
+  "nrt-PRS-005": {
+    "loja": "yahoo-fleamarket",
+    "anuncio": "https://paypayfleamarket.yahoo.co.jp/item/z721363186",
+    "foto": "https://auctions.c.yimg.jp/images.auctions.yahoo.co.jp/image/dr000/auc0211/users/623c688a69a5b96316eb8e8a445cb05443feb090/i-img901x1200-1794272645101hr8bsi.jpg",
+    "titulo": "NARUTO ナルト カードゲーム 陰謀の発端 PR作-5 プロモ BANDAI",
+    "revisado": "2026-12-23",
+    "aplicado": "2026-12-23",
+    "lista": "naruto-card-game-tournament-trophy-cards"
+  },
+  "nrt-PRS-010": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GG074405",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gg074405.jpg",
+    "titulo": "PR作-10[プロモ]：雪姫忍法帳",
+    "revisado": "2026-12-23",
+    "aplicado": "2026-12-23",
+    "lista": "naruto-card-game-promotion-cards"
+  },
+  "nrt-PRS-011": {
+    "loja": "yahoo-fleamarket",
+    "anuncio": "https://paypayfleamarket.yahoo.co.jp/item/z703244766",
+    "foto": "https://auctions.c.yimg.jp/images.auctions.yahoo.co.jp/image/dr000/auc0210/users/43c9128a299c9e450126ab6129f075e3c5e22f66/i-img900x1200-1791810134877ut30bx.jpg",
+    "titulo": "NARUTO ナルト カードゲーム 存在の証明 PR作-11 大会プロモ 非売品",
+    "revisado": "2026-12-23",
+    "aplicado": "2026-12-23",
+    "lista": "naruto-card-game-tournament-trophy-cards"
+  },
+  "nrt-PRS-012": {
+    "loja": "yahoo-fleamarket",
+    "anuncio": "https://paypayfleamarket.yahoo.co.jp/item/z721834298",
+    "foto": "https://auctions.c.yimg.jp/images.auctions.yahoo.co.jp/image/dr000/auc0211/users/264f8058eccde89ae50f112aaa1e8766db16b291/i-img900x1200-1794323544648u0km7q.jpg",
+    "titulo": "NARUTO CARD GAME★最後の一撃(PR作-12)★大会プロモ★希少★非売品★ナルトカード★当時物★ワンオーナー★",
+    "revisado": "2026-12-23",
+    "aplicado": "2026-12-23",
+    "lista": "naruto-card-game-tournament-trophy-cards"
+  },
+  "nrt-PRS-013": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G8859386",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g8859386.jpg",
+    "titulo": "PR作-13[プロモ]：帰郷",
+    "revisado": "2026-12-23",
+    "aplicado": "2026-12-23",
+    "lista": "naruto-card-game-promotion-cards"
+  },
+  "nrt-PRS-014": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G8859387",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g8859387.jpg",
+    "titulo": "PR作-14[プロモ]：暁の狙い",
+    "revisado": "2026-12-23",
+    "aplicado": "2026-12-23",
+    "lista": "naruto-card-game-promotion-cards"
+  },
+  "nrt-PRS-018": {
+    "loja": "mercari-shops",
+    "anuncio": "https://jp.mercari.com/shops/product/2JXSeVgNb29GnBi3CpSeFm",
+    "foto": "https://assets.mercari-shops-static.com/-/large/plain/2JXSeSv5ux4rnJ9tgEqqWd.jpg",
+    "titulo": "eb575-T ナルトカードゲーム NARUTO カードゲーム PR作-18 カード 最強の騎士 トレカ PR バンダイ",
+    "revisado": "2026-12-23",
+    "aplicado": "2026-12-23",
+    "lista": "naruto-card-game-promotion-cards"
+  },
+  "nrt-PRS-019": {
+    "loja": "yahoo-fleamarket",
+    "anuncio": "https://paypayfleamarket.yahoo.co.jp/item/z720751054",
+    "foto": "https://auctions.c.yimg.jp/images.auctions.yahoo.co.jp/image/dr000/auc0211/users/1b4c230189e102dbb61cd61f770c2d33d52fb8e9/i-img1200x1200-1794190354019d466fm.jpg",
+    "titulo": "NARUTO 大激突！幻の地底遺跡だってばよ PR作-19 プロモカード　ナルトカードゲーム",
+    "revisado": "2026-12-23",
+    "aplicado": "2026-12-23",
+    "lista": "naruto-card-game-promotion-cards"
+  },
+  "nrt-PRS-022": {
+    "loja": "yahoo-fleamarket",
+    "anuncio": "https://paypayfleamarket.yahoo.co.jp/item/z744921984",
+    "foto": "https://auctions.c.yimg.jp/images.auctions.yahoo.co.jp/image/dr000/auc0212/users/264f8058eccde89ae50f112aaa1e8766db16b291/i-img900x1200-1796980573426f1w4fd.jpg",
+    "titulo": "NARUTO CARD GAME★英雄の名をかけて(PR作-22)★大会プロモ★希少★非売品★ナルトカード★当時物★ワンオーナー★",
+    "revisado": "2026-12-23",
+    "aplicado": "2026-12-23",
+    "lista": "naruto-card-game-tournament-trophy-cards"
+  },
+  "nrt-PRS-023": {
+    "loja": "yahoo-fleamarket",
+    "anuncio": "https://paypayfleamarket.yahoo.co.jp/item/z751537444",
+    "foto": "https://auctions.c.yimg.jp/images.auctions.yahoo.co.jp/image/dr000/auc0212/users/7ba5e57fcefe2c470c6dda72e04c38b787c686ac/i-img1200x1200-1797677935830yj05z6.jpg",
+    "titulo": "NARUTO ナルト カードゲーム プロモ BANDAI 永久に続く運命 PR作-23",
+    "revisado": "2026-12-23",
+    "aplicado": "2026-12-23",
+    "lista": "naruto-card-game-tournament-trophy-cards"
+  },
+  "nrt-PRS-024": {
+    "loja": "yahoo-fleamarket",
+    "anuncio": "https://paypayfleamarket.yahoo.co.jp/item/z715360508",
+    "foto": "https://auctions.c.yimg.jp/images.auctions.yahoo.co.jp/image/dr000/auc0211/users/4e5250038571109926a83b12cd15c01bf0813f15/i-img1200x1200-1793499845529u6gn6y.jpg",
+    "titulo": "NARUTO ナルト カードゲーム 精鋭結集 PR作-24 プロモ BANDAI 2005",
+    "revisado": "2026-12-23",
+    "aplicado": "2026-12-23",
+    "lista": "naruto-card-game-tournament-trophy-cards"
+  },
+  "nrt-PRS-025": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m33540452252",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m33540452252_1.jpg",
+    "titulo": "NARUTOカードゲーム PR作-25 PR作-26 プロモーション3",
+    "revisado": "2026-12-23",
+    "aplicado": "2026-12-23",
+    "lista": "naruto-card-game-tournament-trophy-cards"
+  },
+  "nrt-PRS-026": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m33540452252",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m33540452252_4.jpg",
+    "titulo": "NARUTOカードゲーム PR作-25 PR作-26 プロモーション3",
+    "revisado": "2026-12-23",
+    "aplicado": "2026-12-23",
+    "lista": "naruto-card-game-tournament-trophy-cards"
+  },
+  "nrt-PRS-027": {
+    "loja": "yahoo-fleamarket",
+    "anuncio": "https://paypayfleamarket.yahoo.co.jp/item/z717994698",
+    "foto": "https://auctions.c.yimg.jp/images.auctions.yahoo.co.jp/image/dr000/auc0211/users/84368016f0492b180f52951442b6b9026e4af6ba/i-img1200x1200-1793800300354f33g9w.jpg",
+    "titulo": "NARUTO ナルト カードゲーム 伝説への畏怖 PR作-27 プロモ 非売品",
+    "revisado": "2026-12-23",
+    "aplicado": "2026-12-23",
+    "lista": "naruto-card-game-tournament-trophy-cards"
+  },
+  "nrt-PRS-028": {
+    "loja": "yahoo-fleamarket",
+    "anuncio": "https://paypayfleamarket.yahoo.co.jp/item/z719574926",
+    "foto": "https://auctions.c.yimg.jp/images.auctions.yahoo.co.jp/image/dr000/auc0211/users/4e5250038571109926a83b12cd15c01bf0813f15/i-img1200x1200-17940371193419d0n0d.jpg",
+    "titulo": "NARUTO ナルト カードゲーム 火影の系譜 PR-作28 プロモ 非売品",
+    "revisado": "2026-12-23",
+    "aplicado": "2026-12-23",
+    "lista": "naruto-card-game-tournament-trophy-cards"
+  },
+  "nrt-PRS-029": {
+    "loja": "yahoo-fleamarket",
+    "anuncio": "https://paypayfleamarket.yahoo.co.jp/item/z719310820",
+    "foto": "https://auctions.c.yimg.jp/images.auctions.yahoo.co.jp/image/dr000/auc0211/users/4e5250038571109926a83b12cd15c01bf0813f15/i-img1200x1200-1794012938634k75f46.jpg",
+    "titulo": "NARUTO ナルト カードゲーム PR-作29 木ノ葉を襲う脅威 プロモ 非売品　希少　ラスト１枚",
+    "revisado": "2026-12-23",
+    "aplicado": "2026-12-23",
+    "lista": "naruto-card-game-tournament-trophy-cards"
+  },
+  "nrt-PSN-001": {
+    "loja": "yahoo-fleamarket",
+    "anuncio": "https://paypayfleamarket.yahoo.co.jp/item/z712355694",
+    "foto": "https://auctions.c.yimg.jp/images.auctions.yahoo.co.jp/image/dr000/auc0210/users/3cf97ee2176a5fd818cf77b379b7e1a6c37aab99/i-img900x1200-1793100810975bx7pqf.jpg",
+    "titulo": "NARUTO カードゲーム 初期プロモ 忍-1 忍の里の陣取り合戦 予約特典",
+    "revisado": "2026-12-23",
+    "aplicado": "2026-12-23",
+    "lista": "naruto-card-game-promotion-cards"
+  },
+  "nrt-PSN-002": {
+    "loja": "yahoo-fleamarket",
+    "anuncio": "https://paypayfleamarket.yahoo.co.jp/item/z712355694",
+    "foto": "https://auctions.c.yimg.jp/images.auctions.yahoo.co.jp/image/dr000/auc0210/users/3cf97ee2176a5fd818cf77b379b7e1a6c37aab99/i-img900x1200-179310081097516rkqc.jpg",
+    "titulo": "NARUTO カードゲーム 初期プロモ 忍-1 忍の里の陣取り合戦 予約特典",
+    "revisado": "2026-12-23",
+    "aplicado": "2026-12-23",
+    "lista": "naruto-card-game-promotion-cards"
+  },
+  "nrt-PSN-003": {
+    "loja": "yahoo-fleamarket",
+    "anuncio": "https://paypayfleamarket.yahoo.co.jp/item/z712355694",
+    "foto": "https://auctions.c.yimg.jp/images.auctions.yahoo.co.jp/image/dr000/auc0210/users/3cf97ee2176a5fd818cf77b379b7e1a6c37aab99/i-img900x1200-1793100810975vgx4dd.jpg",
+    "titulo": "NARUTO カードゲーム 初期プロモ 忍-1 忍の里の陣取り合戦 予約特典",
+    "revisado": "2026-12-23",
+    "aplicado": "2026-12-23",
+    "lista": "naruto-card-game-promotion-cards"
+  },
+  "nrt-PSN-011": {
+    "loja": "yahoo-fleamarket",
+    "anuncio": "https://paypayfleamarket.yahoo.co.jp/item/z712355694",
+    "foto": "https://auctions.c.yimg.jp/images.auctions.yahoo.co.jp/image/dr000/auc0210/users/3cf97ee2176a5fd818cf77b379b7e1a6c37aab99/i-img900x1200-17931008109756i5d6z.jpg",
+    "titulo": "NARUTO カードゲーム 初期プロモ 忍-1 忍の里の陣取り合戦 予約特典",
+    "revisado": "2026-12-23",
+    "aplicado": "2026-12-23",
+    "lista": "naruto-card-game-promotion-cards"
+  },
   "nrt-S-003": {
     "loja": "mercari",
     "anuncio": "https://jp.mercari.com/item/m53714739056",
@@ -529,6 +916,96 @@
     "revisado": "2026-12-09",
     "aplicado": "2026-12-09",
     "lista": "naruto-card-game-vol-14"
+  },
+  "nrt-TR-2003-A": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m69299904588",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m69299904588_4.jpg",
+    "titulo": "NARUTO ナルト カードゲーム S-D クラス任務完遂証明書 5枚セット",
+    "revisado": "2026-12-23",
+    "aplicado": "2026-12-23",
+    "lista": "naruto-card-game-tournament-trophy-cards"
+  },
+  "nrt-TR-2003-B": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m16731124502",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m16731124502_6.jpg",
+    "titulo": "NARUTO カードゲーム 任務完遂証明書 5枚セット",
+    "revisado": "2026-12-23",
+    "aplicado": "2026-12-23",
+    "lista": "naruto-card-game-tournament-trophy-cards"
+  },
+  "nrt-TR-2003-C": {
+    "loja": "yahoo-fleamarket",
+    "anuncio": "https://paypayfleamarket.yahoo.co.jp/item/z751234302",
+    "foto": "https://auctions.c.yimg.jp/images.auctions.yahoo.co.jp/image/dr000/auc0212/users/48ed5dd48b134b7eeec2c7616e3a935c47bde82b/i-img900x1200-1797654694120picpj2.jpg",
+    "titulo": "ナルト カード 任務完遂証明書 C クラス うちは サスケ 希少②",
+    "revisado": "2026-12-23",
+    "aplicado": "2026-12-23",
+    "lista": "naruto-card-game-tournament-trophy-cards"
+  },
+  "nrt-TR-2003-D": {
+    "loja": "yahoo-fleamarket",
+    "anuncio": "https://paypayfleamarket.yahoo.co.jp/item/z750314466",
+    "foto": "https://auctions.c.yimg.jp/images.auctions.yahoo.co.jp/image/dr000/auc0212/users/48ed5dd48b134b7eeec2c7616e3a935c47bde82b/i-img900x1200-1797557286960jwuifl.jpg",
+    "titulo": "NARUTO 任務完遂証明書 Dクラス任務 カード①",
+    "revisado": "2026-12-23",
+    "aplicado": "2026-12-23",
+    "lista": "naruto-card-game-tournament-trophy-cards"
+  },
+  "nrt-TR-2003-S": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m69299904588",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m69299904588_2.jpg",
+    "titulo": "NARUTO ナルト カードゲーム S-D クラス任務完遂証明書 5枚セット",
+    "revisado": "2026-12-23",
+    "aplicado": "2026-12-23",
+    "lista": "naruto-card-game-tournament-trophy-cards"
+  },
+  "nrt-TR-2005-A": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m53901861264",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m53901861264_1.jpg",
+    "titulo": "NARUTO ナルト カードゲーム 任務完遂証明書　Aランク",
+    "revisado": "2026-12-23",
+    "aplicado": "2026-12-23",
+    "lista": "naruto-card-game-tournament-trophy-cards"
+  },
+  "nrt-TR-2005-B": {
+    "loja": "yahoo-fleamarket",
+    "anuncio": "https://paypayfleamarket.yahoo.co.jp/item/z726880036",
+    "foto": "https://auctions.c.yimg.jp/images.auctions.yahoo.co.jp/image/dr000/auc0211/users/09da8a9841296d8469aedd5e5b05c0f6af9c718f/i-img900x1200-1795008588577pahr0n.jpg",
+    "titulo": "NARUTO ナルト 任務完遂証明書 Bクラス任務 奈良シカマル カード",
+    "revisado": "2026-12-23",
+    "aplicado": "2026-12-23",
+    "lista": "naruto-card-game-tournament-trophy-cards"
+  },
+  "nrt-TR-2005-C": {
+    "loja": "yahoo-fleamarket",
+    "anuncio": "https://paypayfleamarket.yahoo.co.jp/item/z677692054",
+    "foto": "https://auctions.c.yimg.jp/images.auctions.yahoo.co.jp/image/dr000/auc0209/users/08296d2612d3f3a4ebc5cc177f737a3ffa8ca0d7/i-img900x1200-17887509947324tdruc.jpg",
+    "titulo": "NARUTO ナルト 任務完遂証明書 Cクラス 日向ネジ カード",
+    "revisado": "2026-12-23",
+    "aplicado": "2026-12-23",
+    "lista": "naruto-card-game-tournament-trophy-cards"
+  },
+  "nrt-TR-2005-D": {
+    "loja": "yahoo-fleamarket",
+    "anuncio": "https://paypayfleamarket.yahoo.co.jp/item/z726877658",
+    "foto": "https://auctions.c.yimg.jp/images.auctions.yahoo.co.jp/image/dr000/auc0211/users/09da8a9841296d8469aedd5e5b05c0f6af9c718f/i-img900x1200-1795008512528t2z75l.jpg",
+    "titulo": "NARUTO ナルト 任務完遂証明書 Dクラス任務 うずまきナルト トレーディングカード",
+    "revisado": "2026-12-23",
+    "aplicado": "2026-12-23",
+    "lista": "naruto-card-game-tournament-trophy-cards"
+  },
+  "nrt-TR-2005-S": {
+    "loja": "mercari",
+    "anuncio": "https://jp.mercari.com/item/m41835260677",
+    "foto": "https://static.mercdn.net/item/detail/orig/photos/m41835260677_2.jpg",
+    "titulo": "貴重 NARUTO カードゲーム 任務完遂証明書 5種類　S~Dランク 綱手　他",
+    "revisado": "2026-12-23",
+    "aplicado": "2026-12-23",
+    "lista": "naruto-card-game-tournament-trophy-cards"
   },
   "nrt-irai-1": {
     "loja": "mercari",
