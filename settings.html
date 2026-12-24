@@ -287,6 +287,12 @@
           </div>
         </section>
 
+        <!-- Só com algo fora do ar: o src/settings.js mostra e preenche. -->
+        <section class="settings-group" id="settingsModeracao" aria-labelledby="settingsModeracaoH" hidden>
+          <h2 id="settingsModeracaoH" data-i18n="mod.secao">Taken down</h2>
+          <div data-mod-lista></div>
+        </section>
+
         <!-- Só com conta: o src/denuncia.js mostra e preenche. -->
         <section class="settings-group" id="settingsBlocked" aria-labelledby="settingsBlockedH" hidden>
           <h2 id="settingsBlockedH" data-i18n="den.lista">Blocked people</h2>
@@ -309,9 +315,11 @@
 
     <script defer src="src/i18n.js"></script>
     <script defer src="src/i18n-denuncia.js"></script>
+    <script defer src="src/i18n-moderacao.js"></script>
     <script defer src="src/i18n-conecta.js"></script>
     <script defer src="src/shared.js" fetchpriority="high"></script>
     <script defer src="src/denuncia.js"></script>
+    <script defer src="src/aviso-moderacao.js"></script>
     <script defer src="src/settings.js"></script>
   </body>
 </html>

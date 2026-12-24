@@ -12959,6 +12959,8 @@
       if (trocouDeConta(session.user.id)) { await resolveTroca(session.user.id); window.location.reload(); return; }
       if (session.user.lang !== currentLanguage) gravaIdiomaDoEmail(session);
       const uid = session.user.id;
+      // O que a moderação tirou do ar, e por quê: pergunta uma vez por dia.
+      if (Date.now() - (parseInt(localStorage.getItem("sleevu-mod-" + uid)) || 0) > 864e5) setTimeout(injectScript, 3000, "/src/aviso-moderacao.js");
       let changed = false;
       const aSubir = {};
       pageLoading(true); // puxando a coleção da nuvem (1º acesso pode demorar)

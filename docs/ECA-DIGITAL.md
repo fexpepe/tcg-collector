@@ -48,7 +48,7 @@ maior dúvida deste estudo.
 | Pedido | Hoje | Falta |
 |---|---|---|
 | Privacidade máxima por padrão (art. 7º) | Feito em 23/12/2026 (D6): perfil de conta nova nasce em "Só eu" | Nada |
-| Denúncia e retirada de conteúdo (arts. 28 a 30) | Feito em 23/12/2026, com recurso por e-mail | Avisar a pessoa do motivo da retirada e dar prazo de resposta |
+| Denúncia e retirada de conteúdo (arts. 28 a 30) | Feito em 23/12/2026: denúncia, retirada, aviso com o motivo no site e revisão por e-mail (30 dias para pedir, 15 para responder) | Nada |
 | Informação para responsáveis (art. 16) | Feito: página `/parents` | Botão para apagar link de binder, coleção e pasta |
 | Dizer a idade indicada no acesso (art. 8º, V) | Na tela de entrar | Repetir na ficha da loja, que já mostra a classificação |
 | Avaliar e registrar os riscos (art. 8º, I; decreto, art. 47) | Feito: `docs/RISCOS-MENORES.md` | Rever a cada função nova que mostre algo a outros |

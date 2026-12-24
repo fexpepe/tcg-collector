@@ -6905,6 +6905,9 @@ a.setting-open {
 .adm-den a { color: var(--accent-ink); }
 .adm-den-fala { padding-left: 10px; border-left: 2px solid var(--line); color: var(--muted); font-size: 14px; }
 .adm-den p + small { display: block; margin-top: 6px; }
+/* O motivo que vai no aviso (20261223f): fica em cima dos botões que o usam. */
+.adm-den-motivo { display: grid; gap: 4px; margin-bottom: 10px; color: var(--muted); font-size: 13px; }
+.adm-den-motivo select { min-height: 44px; padding: 0 10px; border: 1px solid var(--line); border-radius: 0; background: var(--panel); color: var(--text); font-size: 16px; }
 .adm-actions .chip, .adm-kit-head .chip { display: inline-flex; align-items: center; gap: 8px; }
 /* Coortes: a intensidade da cor é a fração que voltou (--p vem do JS, já
    dobrada: 50% de retorno já é cor cheia — retenção semanal passa pouco disso). */
@@ -15048,6 +15051,12 @@ select,
 .list-modal-foot { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
 .list-modal-foot .cta { min-height: 40px; padding: 0 26px; font-size: 14px; }
 .list-modal-foot .lst-mini { min-height: 40px; padding: 0 18px; }
+/* O aviso do que saiu do ar (src/aviso-moderacao.js) abre em qualquer página, por
+   isso mora no núcleo. "Pedir revisão" é um link de e-mail com cara de botão. */
+.mod-aviso:focus { outline: none; }
+.mod-aviso p { margin: 0 0 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.mod-aviso p a { color: var(--accent-ink); }
+.mod-aviso .list-modal-foot > * { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
 .list-type-pick { display: grid; gap: 8px; margin-bottom: 18px; }
 .list-type { display: flex; flex-direction: column; gap: 3px; padding: 12px 14px; border: 1px solid var(--line); background: var(--panel); color: var(--text); text-align: left; cursor: pointer; }
 .list-type strong { font-size: 14px; }
@@ -16948,5 +16957,5 @@ a.lore-card:hover, a.lore-card:focus-visible { border-color: var(--accent); }
 .den-linha + .den-linha { border-top: 0; }
 .den-linha > div { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
 .den-linha span { color: var(--muted); font-size: 13px; }
-.den-linha button { flex: none; min-height: 44px; }
+.den-linha button, .den-linha a { flex: none; min-height: 44px; }
 .den-vazio { margin: 0; color: var(--muted); font-size: 14px; }
