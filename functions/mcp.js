@@ -8,14 +8,14 @@
 //
 // Nada responde sem a chave, nem a lista de ferramentas: é o 401 daqui que faz
 // a IA abrir a tela de permissão.
-import { comTeto, ESCOPO, json, origem, preflight } from "./_lib/ia-oauth.js";
+import { comTeto, ESCOPOS, json, origem, preflight } from "./_lib/ia-oauth.js";
 import { Indisponivel, rpc } from "./_lib/ia-banco.js";
 import { ChaveMorta, executa, existe, INSTRUCOES, lista, Recusa } from "./_lib/ia-ferramentas.js";
 
 const NOVA = "2026-07-28";
 const ANTIGAS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const META = "io.modelcontextprotocol/";
-const QUEM = { name: "sleevu", title: "Sleevu", version: "1.0.0" };
+const QUEM = { name: "sleevu", title: "Sleevu", version: "1.1.0" };
 const CAPACIDADES = { tools: {} };
 const CORPO_MAX = 262144; // 500 cartas por pedido dão uns 60 KB
 
@@ -24,7 +24,7 @@ const erroRpc = (id, code, message, status, data, extra) =>
 
 function semChave(o, tinha) {
   return erroRpc(null, -32001, "Sign in to Sleevu to use this connector.", 401, null, {
-    "WWW-Authenticate": `Bearer resource_metadata="${o}/.well-known/oauth-protected-resource/mcp", scope="${ESCOPO}"${tinha ? ', error="invalid_token"' : ""}`
+    "WWW-Authenticate": `Bearer resource_metadata="${o}/.well-known/oauth-protected-resource/mcp", scope="${ESCOPOS}"${tinha ? ', error="invalid_token"' : ""}`
   });
 }
 const foraDoAr = (id) => erroRpc(id, -32603, "The Sleevu connector is not available right now. Try again in a few minutes.", 503, null, { "Retry-After": "60" });

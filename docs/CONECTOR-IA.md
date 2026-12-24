@@ -1,7 +1,8 @@
 # Conector de IA (MCP)
 
 A pessoa liga o Claude, o ChatGPT ou outra IA à conta dela e pede coisas como
-"separe minhas cartas do Base Set numa pasta". O endereço que ela cola na IA é
+"separe minhas cartas do Base Set numa pasta" ou "ponha dois Pikachu na minha
+coleção". O endereço que ela cola na IA é
 `https://sleevu.app/mcp`; a tela é [/connect-ai](../connect-ai.html).
 
 Pedido do Fernando em 23/12/2026, com a regra: a IA organiza a coleção **de quem
@@ -11,11 +12,18 @@ ligou**, e não toca na dos outros nem no site.
 
 | Pode | Não pode |
 |---|---|
-| buscar no catálogo | mudar quais cartas a pessoa tem, ou quantas |
-| ler a coleção: versão, condição, quantidade | ver preços, vendas, desejos, e-mail |
-| criar, renomear, colorir e apagar **Pastas** | mexer em Showcases, binders, decks |
-| pôr, tirar e mover cartas entre Pastas | mexer no perfil, nos links ou na conta |
-| desfazer o que ela mesma mudou | ver ou mudar qualquer coisa de outra conta |
+| buscar no catálogo | ver preços, vendas, desejos, e-mail |
+| ler a coleção: versão, condição, quantidade | mexer em Showcases, binders, decks |
+| criar, renomear, colorir e apagar **Pastas** | mexer no perfil, nos links ou na conta |
+| pôr, tirar e mover cartas entre Pastas | ver ou mudar qualquer coisa de outra conta |
+| **com a permissão ligada**: pôr, tirar e corrigir cartas da coleção | ligar a própria permissão |
+| desfazer o que ela mesma mudou | |
+
+**A permissão da coleção é separada** (2ª etapa, 23/12/2026). Cada IA ligada tem
+uma chavinha, "Deixar mudar minha coleção", que nasce desligada. A pessoa liga ao
+permitir ou depois, na lista de IAs, e desliga quando quiser; vale na hora. As
+ferramentas da coleção aparecem pra IA mesmo desligadas: sem a permissão, a
+resposta diz onde a pessoa liga.
 
 **Pastas × Showcases.** Na interface, "Pastas" é o bloco `lists` do
 `collections.data`, e "Showcases" é o bloco `folders`. O conector mexe só no
@@ -32,13 +40,14 @@ conta na borda discordaria da tela (ver "Duas regras de projeto" no
 | Onde | O quê |
 |---|---|
 | `functions/mcp.js` | o servidor MCP (Streamable HTTP, sem sessão) |
-| `functions/_lib/ia-ferramentas.js` | as 13 ferramentas e o texto que a IA lê |
+| `functions/_lib/ia-ferramentas.js` | as 17 ferramentas e o texto que a IA lê |
 | `functions/_lib/ia-oauth.js` | quem é a IA, pra onde a chave pode ir, os documentos do OAuth |
 | `functions/_lib/ia-banco.js` | a chamada às RPCs `ia_*` |
 | `functions/oauth/*` | `register`, `client`, `token`, `revoke` |
 | `functions/.well-known/*` | os dois documentos que a IA lê pra saber como entrar |
 | `connect-ai.html`, `src/connect-ai.js`, `src/i18n-conecta.js` | a tela: explicar, permitir, desligar, desfazer |
 | `supabase/migrations/20261223d_conector_ia.sql` | tabelas, RPCs, limites e a faxina diária |
+| `supabase/migrations/20261223e_ia_colecao.sql` | a 2ª etapa: a permissão, a gravação da coleção e o desfazer dela |
 
 ## O login
 
@@ -62,16 +71,44 @@ A chave é nossa (`slv_a_…`), e não o token do Supabase: ela só abre as fun�
 `ia_*`. O banco guarda só o SHA-256. A borda não tem chave de serviço nenhuma:
 quem decide o que cada chave pode é o banco.
 
+Os escopos anunciados são `collection:read folders:write collection:write`. O
+último é um pedido: quem decide é a chavinha, e a resposta do `/oauth/token` diz
+o que a pessoa permitiu.
+
+## Como a coleção é gravada
+
+- São quatro ferramentas: `add_to_collection` (soma), `remove_from_collection`,
+  `set_quantity` (o total exato) e `change_copies` (corrige versão ou condição sem
+  mudar a quantidade). Se a carta tem mais de uma versão ou cópia possível, a IA
+  recebe as opções em vez de o conector escolher.
+- A borda manda como a carta estava quando leu e como deve ficar. Se no banco ela
+  já é outra, o banco responde "mudou" e a borda refaz a conta (até 3 vezes).
+- Cada carta mexida ganha o carimbo que o `mergeCollection` usa pra decidir entre
+  aparelhos. Por isso um celular desatualizado não desfaz o que a IA pôs, e uma
+  edição mais nova da pessoa vence.
+- **Desejos não mudam.** No site, marcar que tem uma carta também a tira dos
+  Desejos. A IA não vê os Desejos, então a carta que ela põe continua lá.
+- Tirar carta não é vender: nada vai pro histórico de vendas. E, como no site, a
+  carta que sai da coleção continua nas Pastas em que está.
+
 ## Limites
 
 120 leituras e 30 gravações por minuto por IA ligada; 20 IAs por conta; 100
-pastas; 5.000 cartas por pasta; 500 cartas por pedido.
+pastas; 5.000 cartas por pasta; 500 cartas por pedido (de um jogo por vez, na
+coleção).
 
 ## Desfazer
 
-Toda gravação guarda como as pastas eram: as 20 últimas da conta, por 30 dias.
-Desfaz-se na tela ou pedindo à IA (`undo_change`). Se a pessoa editou a pasta
-depois, o desfazer recusa, pra não apagar a edição mais nova. A `_ia_faxina`
+Toda gravação guarda como as pastas ou as cartas eram: as 20 últimas da conta,
+contando as duas, por 30 dias. Desfaz-se na tela ou pedindo à IA (`undo_change`).
+O desfazer nunca apaga uma edição mais nova:
+
+- pasta que a pessoa editou depois: recusa;
+- na coleção, a carta editada depois fica como está e as outras voltam. A tela
+  diz quantas ficaram. Se todas foram editadas, recusa.
+
+Dá pra desfazer em sequência, da última pra primeira. Sem a permissão da coleção
+a IA não desfaz mudança da coleção; a pessoa, na tela, sempre pode. A `_ia_faxina`
 apaga o que venceu, toda madrugada.
 
 ## Que IAs funcionam
@@ -95,16 +132,13 @@ leitura falhar, a tela diz "pedido inválido" e é ali que se corrige.
 
 ## Conferir em produção
 
-1. A migração: os dois `curl` do cabeçalho dela.
+1. As migrações: os `curl` do cabeçalho de cada uma.
 2. `curl -i -X POST https://sleevu.app/mcp` → 401 com `WWW-Authenticate`.
-3. Ligar uma IA de verdade e pedir uma pasta. Se ela não conseguir nem abrir a
+3. Ligar uma IA de verdade e pedir uma pasta; depois ligar a chavinha e pedir uma
+   carta na coleção. Se ela não conseguir nem abrir a
    tela de permissão, olhar primeiro a proteção contra robôs da Cloudflare: os
    pedidos a `/mcp`, `/oauth/*` e `/.well-known/oauth-*` saem de servidores.
 
 Sem a migração aplicada, `/mcp` responde 503 e a tela mostra "não deu certo
-agora"; o resto do site não muda.
-
-## Próxima etapa (não feita)
-
-Mudar a coleção em si: adicionar, tirar, trocar quantidade e condição. Precisa
-de uma permissão separada na tela e de um desfazer que cubra a coleção.
+agora"; o resto do site não muda. Sem a `20261223e`, só a permissão da coleção
+não funciona: ler e organizar as Pastas segue igual.

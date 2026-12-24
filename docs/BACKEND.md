@@ -32,7 +32,7 @@ públicas por design — quem protege é a RLS.
 | `shares` | links publicados: `kind` ∈ {collection, binder, deck} | pública (colunas liberadas) |
 | `card_views` | PK (game, card_id); contador de visitas por carta | pública |
 | `denuncias` · `bloqueios` · `shares_fora` · `contas_suspensas` | denúncia, bloqueio e moderação (`20261223a`) | trancadas: só pelas RPCs |
-| `ia_conexoes` · `ia_chaves` · `ia_mudancas` | IAs ligadas pela pessoa, as chaves (só o SHA-256) e o desfazer (`20261223d`, [CONECTOR-IA.md](CONECTOR-IA.md)) | trancadas: só pelas RPCs |
+| `ia_conexoes` · `ia_chaves` · `ia_mudancas` | IAs ligadas pela pessoa, as chaves (só o SHA-256), a permissão da coleção e o desfazer (`20261223d` e `e`, [CONECTOR-IA.md](CONECTOR-IA.md)) | trancadas: só pelas RPCs |
 | `deck_views` | PK `share_id` → `shares`; visitas por deck | pública |
 | `community_prices` | 1 ponto por usuário×carta×variante×condição×tipo×[graduadora+nota]×mês, em BRL | **nenhuma** (RLS sem policy; só RPC agrega) |
 | `events` | analytics first-party: `name`, `path`, `anon`, `game`, `props` + `uid`/`bot` (preenchidos pelo trigger, nunca pelo cliente). O `props` de gente vai inteiro no índice `events_gente_idx` (20261221a): evento novo precisa caber em ~2,7 KB. A página aberta por robô sem conta sai depois de 30 dias (`robos_limpa`, 20261221b/c): o total por dia fica na `robos_dia` | **nenhuma** (só insert) |
@@ -87,8 +87,8 @@ porque revela o que a pessoa negociou, e ficaria atrás de um opt-in próprio.
 | `denunciar(tipo, alvo, motivo, detalhe)` | denúncia de perfil ou link público, com ou sem conta; 5/min por IP (`20261223a`) |
 | `bloquear` · `desbloquear` · `meus_bloqueios` · `link_bloqueado` | lista de bloqueados da conta; nunca devolve o uid nem diz de quem é um link anônimo |
 | `admin_denuncias` · `admin_denuncia_decide` · `admin_denuncia_desfaz` | moderação (/admin › Usuários › Denúncias): recusar, tirar o link, suspender a conta, desfazer |
-| `ia_autoriza` · `ia_painel` · `ia_revoga` · `ia_desfaz` | conector de IA, com a conta aberta: permitir, listar, desligar, desfazer (`20261223d`) |
-| `ia_troca` · `ia_renova` · `ia_encerra` · `ia_confere` · `ia_colecao` · `ia_pastas` · `ia_grava_pastas` · `ia_mudancas_da_chave` · `ia_desfaz_da_chave` | conector de IA, chamadas pela borda com a chave da pessoa; de `collections` só gravam o bloco `lists` |
+| `ia_autoriza` · `ia_painel` · `ia_permite` · `ia_revoga` · `ia_desfaz` | conector de IA, com a conta aberta: permitir, listar, ligar a permissão da coleção, desligar, desfazer (`20261223d` e `e`) |
+| `ia_troca` · `ia_renova` · `ia_encerra` · `ia_confere` · `ia_colecao` · `ia_pastas` · `ia_grava_pastas` · `ia_grava_colecao` · `ia_mudancas_da_chave` · `ia_desfaz_da_chave` | conector de IA, chamadas pela borda com a chave da pessoa; de `collections` só gravam o bloco `lists` e, com a permissão da pessoa, `collection` e `collectionMeta` |
 | `delete_account()` | apaga tudo da conta de `auth.uid()`: `community_prices`, `public_profiles`, `profiles`, `push_subs`, `shares`, `collections` e o usuário (`20261223c`). Tabela nova com dono: `references auth.users (id) on delete cascade`, senão o dado sobrevive à conta (`tests/apagar-conta.test.mjs` cobra). Pela web, `/delete-account` |
 
 Contadores **nunca** aceitam insert direto: escrever é privilégio da RPC
