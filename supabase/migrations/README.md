@@ -21,7 +21,10 @@ poucos.)
   inválidos, outra conta intacta, desfazer inteiro, parcial e em sequência,
   coleção de 20 mil cartas, limites e o "Desfazer" do cabeçalho; e o resultado
   passado pelo `mergeData` do site, com um aparelho desatualizado e com um que
-  tinha edição mais nova.
+  tinha edição mais nova. **Aplicada em 2026-12-23** pelo Claude no SQL Editor, a
+  pedido do Fernando, antes de mesclar a #548: as 37 linhas "ok". Conferida no
+  mesmo dia pela API: `ia_grava_colecao` responde `{"erro": "chave"}` a uma chave
+  inventada, e `ia_permite` e as internas negam acesso sem conta.
 - `20261223d` — **conector de IA** (`20261223d_conector_ia.sql`). A pessoa liga o
   Claude, o ChatGPT ou outra IA à conta dela, e a IA lê a coleção e organiza as
   Pastas ([docs/CONECTOR-IA.md](../../docs/CONECTOR-IA.md)). Três tabelas
