@@ -359,3 +359,20 @@ test("migração 20261109b: apaga a tabela e as três RPCs do apoiador", () => {
   assert.match(sql, /drop table if exists public\.apoiadores;/);
   assert.doesNotMatch(sql, /create /i, "só desfaz, não cria nada");
 });
+
+// 2026-12-23: no celular o aviso de consentimento cobria a barra da página da
+// carta, e o toque no "Adicionar" caía no "Aceitar". A conta: a barra começa a
+// 8 px da tabbar e tem 66 (48 do botão + 8+8 de padding + 1+1 de borda).
+test("na página da carta o aviso fica acima da barra de ação, não por cima dela", () => {
+  const css = ler("styles.css").replace(/\r\n/g, "\n");
+  const acimaDaTabbar = (seletor) => {
+    const i = css.indexOf(seletor);
+    assert.ok(i > 0, `sumiu a regra ${seletor}`);
+    const regra = css.slice(i, css.indexOf("}", i));
+    const m = regra.match(/bottom: calc\((?=[^;]*var\(--tabbar-h, 60px\))(?=[^;]*var\(--tabbar-lift, 10px\))[^;]*\+ (\d+)px\)/);
+    assert.ok(m, `${seletor} não se mede pela tabbar`);
+    return Number(m[1]);
+  };
+  const barra = acimaDaTabbar("#cardPreviewModal.is-page .preview-content > .preview-actions {\n    bottom:");
+  assert.ok(acimaDaTabbar("body.carta-pagina .vtr-aviso {") >= barra + 66 + 8);
+});
