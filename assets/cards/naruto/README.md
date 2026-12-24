@@ -1372,6 +1372,52 @@ O que foi feito:
 O `cards.js` vai só com o campo `image` das 42 cartas desta leva, igual ao
 que o sync gera.
 
+### Torneio e promos: as 53 que faltavam (2026-12-23)
+
+`nrt-tournament` (23 cartas) e `nrt-promo` (30) eram o maior buraco do jogo:
+quase nenhuma promo tem scan no tcg-db nem página na TV Tokyo. As 53 são foto
+de anúncio, na regra de 01/12/2026 (só pra carta sem imagem nenhuma). Os dois
+sets ficaram completos.
+
+- **Suruga-ya primeiro: 7 cartas** (PR作-10, 13, 14; PR術-1, 2; PR忍-13, 14).
+  A PR忍-14 é 694×1024; as outras, ~349×512. As outras 46 não têm foto lá
+  (os certificados aparecem como "NO IMAGE").
+- **Yahoo! Japan: 33 cartas**, 29 do Flea Market (`yahoo-fleamarket`) e 4 de
+  leilão encerrado (`yahoo-auctions`). É a primeira leva com essa fonte. As
+  fotos têm até 1200 px, e a busca de encerrados guarda mais promo do que o
+  Mercari.
+- **Mercari: 13 cartas**, 3 delas do Mercari Shops (PR作-18, PR依-1, PR騎士-1).
+
+O que foi conferido na foto antes de entrar:
+
+- **PR作-26 tem dois fundos.** O vermelho traz no rodapé "カードダスカーニバル
+  札の里攻防合戦バージョン" e é a versão da Carnival, trocada pelo 半券 da Jump,
+  fora de torneio. O **azul** não traz esse texto: é o 通常版, o prêmio de
+  torneio que o catálogo descreve. Entrou o azul. Quase todo anúncio à venda é
+  do vermelho.
+- **OP忍-3 e OP忍-5 têm dois desenhos.** O de 2004 (campanha do ほっかほっか亭)
+  traz "NOT FOR SALE" e o nome em branco; o de 2005 (拡張シート do
+  忍兵法札絵巻 弐) tem o tipo e o nome em foil dourado. A OP忍-1, a 2 e a 4 do
+  catálogo já eram as de 2005, então a 3 e a 5 também são.
+- **PR作-1 não é PR作-1-R.** A foto é a de 2005, com foil dourado no nome.
+- **Certificados de 2003: existe uma edição asiática**, com o texto em chinês
+  (在這種證明…) e a mesma arte. Os dez que entraram são os japoneses, lidos um
+  a um. Título na horizontal = 2003; título na vertical, "Xクラス任務" = 2005;
+  "Xランク" = 2006.
+- **PR作-25 é a menor das 53 (305×426).** A foto grande do mesmo anúncio tem a
+  marca-d'água do vendedor sobre a arte, e a outra que existe é através de um
+  estojo de graduação, sem cor. Ficou a foto das três cartas juntas, sem marca.
+  Trocar se aparecer uma melhor.
+- **TR-2005-A**: a foto acaba rente à borda de baixo da carta; podem faltar
+  alguns pixels da margem, nada do desenho.
+
+Recorte na receita das fotos de loja, com cada uma vista com folga em volta e
+a linha de corte desenhada. Foi assim que apareceram quatro cantos errados que
+a proporção da carta não denunciava: no TR-2003-C o detector parava na linha
+interna da moldura e comia a margem esquerda. A procedência está em
+`data/vintage/imagens-lojas.json`, nas listas
+`naruto-card-game-tournament-trophy-cards` e `naruto-card-game-promotion-cards`.
+
 ### 任務完遂証明書 de 2006 (2026-12-02)
 
 `nrt-TR-2006-S` a `-D`: as imagens oficiais da página do 任務完遂ポイントシステム
@@ -1379,9 +1425,9 @@ da Bandai (`carddas.com/naruto/event/point/s.jpg`…`d.jpg`, captura de
 08/05/2006 no Wayback), 120×175, só recomprimidas em webp q90 (~11 KB). São
 pequenas, mas são a carta inteira, de frente e sem texto por cima; a mesma
 página tem as miniaturas `s_*.jpg` (75×109) e a da Carnival (`cardca/card/`)
-traz a legenda em vermelho sobre a carta. Os certificados de 2003 e 2005
-ficam sem imagem: a Bandai arquivada só tem a 2003 A e D, em perspectiva, e
-foto de vendedor não vira imagem do catálogo. Fontes de cada certificado em
+traz a legenda em vermelho sobre a carta. A Bandai arquivada só tem a 2003 A
+e D, em perspectiva, então os certificados de 2003 e 2005 vieram de foto de
+anúncio (ver "Torneio e promos", acima). Fontes de cada certificado em
 `data/vintage/naruto-torneio.json`.
 
 ## 疾風伝 カードゲーム (`nrt-scg-*`, 2007–2008)
