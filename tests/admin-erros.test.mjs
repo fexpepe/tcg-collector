@@ -37,7 +37,7 @@ test("admin_erros: portão de admin, só leitura, sem anon", () => {
 });
 
 test("robô sai pelo evento e pelo pageview; aparelho do evento v2 ou do pageview", () => {
-  assert.match(corpo, /bool_or\(bot or coalesce\(props->>'wd', ''\) = '1'\) as robo/);
+  assert.match(corpo, /bool_or\(p\.bot or coalesce\(p\.props->>'wd', ''\) = '1'\) as robo/);
   assert.match(corpo, /where name = 'jserror' and not bot and ts >= ini/);
   assert.match(corpo, /coalesce\(a\.robo, false\) as robo/);
   assert.match(corpo, /where not robo/);
@@ -48,8 +48,11 @@ test("só classifica o navegador que teve erro (20261224a)", () => {
   // Classificar todo mundo levava 12 a 14 s em 24/12/2026: 147 mil navegadores
   // com página aberta, quase todos robô, pra usar os 5 mil que tinham erro.
   const aparelho = corpo.slice(corpo.indexOf("aparelho as ("), corpo.indexOf("erro as ("));
-  assert.match(aparelho, /anon in \(select b\.anon from bruto b\)/);
-  assert.match(aparelho, /ts >= ini - interval '30 days'/);
+  // Com `anon in (...)` o Postgres escolhia ler todas as páginas do período
+  // (14,8 s em 90 dias); o lateral obriga a buscar navegador por navegador.
+  assert.match(aparelho, /select distinct b\.anon from bruto b/);
+  assert.match(aparelho, /cross join lateral/);
+  assert.match(aparelho, /p\.anon = n\.anon and p\.name = 'pageview' and p\.ts >= ini - interval '30 days'/);
   assert.match(corpo, /from bruto e\s+left join aparelho a on a\.anon = e\.anon/);
 });
 

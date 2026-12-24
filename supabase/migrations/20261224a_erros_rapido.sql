@@ -49,14 +49,17 @@ begin
   ),
   aparelho as (
     -- classe do aparelho e robô, pelo pageview do mesmo navegador anônimo:
-    -- só dos navegadores que têm erro no período
-    select anon,
-           mode() within group (order by props->>'d') as d,
-           bool_or(bot or coalesce(props->>'wd', '') = '1') as robo
-    from events
-    where name = 'pageview' and ts >= ini - interval '30 days'
-      and anon in (select b.anon from bruto b)
-    group by anon
+    -- só dos navegadores que têm erro no período. O lateral é de propósito:
+    -- com um `anon in (...)` o Postgres errava a conta e lia todas as páginas
+    -- do período; assim ele busca as de cada navegador pelo events_anon_idx
+    select n.anon, x.d, x.robo
+    from (select distinct b.anon from bruto b where b.anon is not null) n
+    cross join lateral (
+      select mode() within group (order by p.props->>'d') as d,
+             bool_or(p.bot or coalesce(p.props->>'wd', '') = '1') as robo
+      from events p
+      where p.anon = n.anon and p.name = 'pageview' and p.ts >= ini - interval '30 days'
+    ) x
   ),
   erro as (
     select e.ts, e.path, e.anon,
