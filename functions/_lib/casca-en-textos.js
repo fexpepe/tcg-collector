@@ -2,6 +2,7 @@
 // e do src/i18n.js. NÃO edite à mão: mexa no i18n.js e rode
 // `node scripts/gen-casca-en.mjs`. O porquê está em functions/_lib/casca-en.js.
 export const TEXTOS_CASCA_EN = {
+  "ajuda.set": "Tap + on the cards you own.",
   "aria.breadcrumb": "Breadcrumb",
   "aria.cardGrid": "Cards",
   "aria.pages": "Pages",

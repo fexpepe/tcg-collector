@@ -307,6 +307,22 @@
     }
   } catch (e) { /* ignora */ }
 
+  // --- Quem não tem carta nenhuma (2026-12-24) ----------------------------
+  // Carimba html[data-sem-carta], e o CSS mostra a frase que ensina o "+"
+  // (.ajuda-mais, na tela Jogos e acima da grade do set). Aqui, antes da
+  // primeira pintura, pra frase não empurrar as cartas depois de prontas. Pelo
+  // mesmo motivo ela não some no toque do primeiro "+" (a grade pularia sob o
+  // dedo): some na tela seguinte.
+  try {
+    var temCarta = false;
+    for (var i = 0; i < localStorage.length && !temCarta; i++) {
+      var k = localStorage.key(i);
+      // "{}" é coleção esvaziada.
+      if (/^tcg-collector-.+-collection-v3$/.test(k)) temCarta = (localStorage.getItem(k) || "").length > 2;
+    }
+    if (!temCarta) document.documentElement.setAttribute("data-sem-carta", "");
+  } catch (e) { /* ignora */ }
+
   // --- Idioma da interface: salvo > idioma do navegador -------------------
   // Roda AQUI (e não só no shared.js) pra o <html lang> já nascer certo: o
   // shared.js é `defer`, então até ele rodar o documento anunciaria pt-BR mesmo

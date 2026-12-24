@@ -3,7 +3,7 @@
 Análise feita em 23/12/2026 no site no ar (`main` e79db339), como visitante sem
 conta, em celular (390 px) e computador. **A (#544) e B (#546) no ar em
 24/12/2026, junto do acerto do aviso de anúncios que cobria o "Adicionar" no
-celular (#551). C aceito no mesmo dia. D espera decisão.**
+celular (#551), e C (#556) também. D aceito no mesmo dia.**
 
 ## 1. O que os números dizem
 
