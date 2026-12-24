@@ -4,6 +4,8 @@
 
 Plano de origem: auditoria externa das páginas públicas, com achados P0–P3. Cada achado foi reconferido contra o repositório e contra fontes primárias antes de mexer em dado. O manifesto auditável, uma linha por achado, está em [`naruto-dc-auditoria-2026-12.csv`](naruto-dc-auditoria-2026-12.csv).
 
+**Atualização de 24/12/2026.** Este relatório é a fotografia de 02/12. Desde então as cartas sem imagem ganharam foto de anúncio (Suruga-ya, Yahoo e Mercari, só onde não havia imagem nenhuma): 1.544 das 1.550 têm imagem, a NF-139 inclusive. As seis que faltam estão no fim do [README das imagens](../assets/cards/naruto/README.md).
+
 **Resumo.**
 
 - **Cartas:** 1.540 → 1.550. Dez cartas novas, todas com prova (foto com o código legível ou nota da lista oficial). Nenhum id, URL ou coleção mudou.

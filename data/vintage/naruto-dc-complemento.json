@@ -1,5 +1,5 @@
 {
- "_": "Cartas do Data Carddass NARUTO (Formation e Cross) que nenhuma lista oficial capturada tem, confirmadas na auditoria de 01–02/12/2026 por foto com o código legível na carta (frente ou verso). Só entra carta com número E nome lidos na própria carta; a raridade só quando uma fonte a dá ('P' é a convenção do catálogo pra promo, como nas promos da Mission). As fotos são de anúncios do Mercari: serviram de prova, nenhuma foi copiada pro site — as cartas entram sem imagem. Quem lê é o scripts/sync-naruto-dc-cross-formation.mjs; o relatório da auditoria (docs/NARUTO_DATA_CARDDASS_AUDIT_REPORT.md) tem o resto das evidências.",
+ "_": "Cartas do Data Carddass NARUTO (Formation e Cross) que nenhuma lista oficial capturada tem, confirmadas na auditoria de 01–02/12/2026 por foto com o código legível na carta (frente ou verso). Só entra carta com número E nome lidos na própria carta; a raridade só quando uma fonte a dá ('P' é a convenção do catálogo pra promo, como nas promos da Mission). As fotos citadas aqui são de anúncios do Mercari e serviram de prova. A imagem que cada carta tem no site desde 24/12/2026 está em data/vintage/imagens-lojas.json. Quem lê é o scripts/sync-naruto-dc-cross-formation.mjs; o relatório da auditoria (docs/NARUTO_DATA_CARDDASS_AUDIT_REPORT.md) tem o resto das evidências.",
  "consultado": "2026-12-01",
  "cartas": [
   {
