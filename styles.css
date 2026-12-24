@@ -16927,6 +16927,7 @@ a.lore-card:hover, a.lore-card:focus-visible { border-color: var(--accent); }
 .den-linha span { color: var(--muted); font-size: 13px; }
 .den-linha button { flex: none; min-height: 44px; }
 /* Links compartilhados (src/meus-links.js), na mesma página e no mesmo desenho. */
+#settingsLinks { scroll-margin-top: calc(var(--header-h, 56px) + 12px); } /* o topo é fixo */
 #settingsLinks .setting-field-hint { margin: 0 0 12px; }
 #settingsLinks .setting-field-hint a { color: inherit; }
 .den-linha a { color: var(--text); font-weight: 700; }

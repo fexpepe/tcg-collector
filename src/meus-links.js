@@ -83,5 +83,7 @@
   });
 
   sec.hidden = false;
-  carrega();
+  // Quem vem da política de privacidade traz #settingsLinks, e a seção nasce
+  // escondida: o navegador já desistiu de rolar até ela.
+  carrega().then(() => { if (window.location.hash === "#settingsLinks") sec.scrollIntoView(); });
 })();

@@ -29,7 +29,7 @@ async function abre({ links = [], conta = true, rede = null, aceita = true } = {
     }
   };
   vm.runInNewContext(fonte, {
-    window: { TCGShared: shared }, document: { getElementById: () => sec },
+    window: { TCGShared: shared, location: { hash: "" } }, document: { getElementById: () => sec },
     confirm: (m) => { st.perguntas.push(m); return aceita; }
   });
   await espera();
