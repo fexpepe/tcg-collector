@@ -8,6 +8,15 @@ poucos.)
 
 ## Pendentes de aplicar
 
+- `20261223f` — **o motivo da retirada** (`20261223f_motivo_da_retirada.sql`).
+  Coluna `motivo` em `shares_fora` e `contas_suspensas`, o `p_motivo` em
+  `admin_denuncia_decide` (recriada com quatro parâmetros: **não reaplicar a
+  `20261223a` depois desta**, senão ficam duas versões) e `minha_moderacao()`, que
+  diz a quem pergunta o que é dele e está fora do ar. Sem motivo, sem aviso.
+  Pode aplicar duas vezes; o `/admin` anterior segue funcionando. Ensaiada no
+  PGlite com o roteiro inteiro da `20261223a` por cima. **Aplicada em 2026-12-23**
+  pelo SQL Editor: cinco linhas "ok", as contagens de antes e depois iguais, e
+  visitante sem conta recusado nas duas funções.
 - `20261223e` — **conector de IA, 2ª etapa: a coleção** (`20261223e_ia_colecao.sql`).
   Com uma permissão separada, que nasce desligada em toda IA, a IA passa a pôr,
   tirar e corrigir cartas da coleção de quem a ligou. Duas colunas novas
