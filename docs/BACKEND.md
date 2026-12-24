@@ -262,7 +262,7 @@ do parâmetro `url`.
 
 A "impressão digital" de cada carta, com que o scanner 2 reconhece a foto pela
 imagem ([PLANO-SCANNER-2.md](PLANO-SCANNER-2.md)). Quem lê é o
-`src/scan-motor.js`, um worker que só abre com o `?scanimg=1` (Fase 3); ele guarda os
+`src/scan-motor.js`, o worker do scanner; ele guarda os
 arquivos no cache `tcg-scan-v1` do aparelho e pede trechos do `.bin` com `Range`.
 
 - **Job:** `scripts/scan-indice.mjs` (`.github/workflows/scan-indice.yml`), que

@@ -115,8 +115,10 @@ busca, decks públicos, perfis e links `?s=` seguem abertos.
 auto-hospedado) lendo o código impresso e buscando no catálogo — fase 1 em
 2026-09-09. Em 2026-11-10 (fase 1.8): a foto confere toda leitura, o código é
 encaixado no catálogo e, com o set travado, a carta é reconhecida pela arte
-(é o que cobre o vintage sem código). Falta o índice de arte do catálogo
-inteiro (fase 2) e o OCR nativo no app. Ver
+(é o que cobre o vintage sem código). Desde 2026-12-23 o padrão é reconhecer pela
+imagem, com o índice de arte do catálogo inteiro, e o leitor de código ficou de
+reserva. Falta a leitura contínua e a versão exata (reimpressão e idioma com a mesma
+arte). Ver [docs/PLANO-SCANNER-2.md](docs/PLANO-SCANNER-2.md) e, do leitor antigo,
 [docs/PLANO-SCANNER.md](docs/PLANO-SCANNER.md).
 
 **Infra.** PWA instalável e offline, API na borda com D1 (busca global e "só as
