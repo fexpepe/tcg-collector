@@ -8,6 +8,17 @@ poucos.)
 
 ## Pendentes de aplicar
 
+- `20261224a` — /admin: a **consulta de erros** deixa de classificar todo mundo
+  (`20261224a_erros_rapido.sql`). A `admin_erros` descobria o aparelho e se era
+  robô de todo navegador com página aberta em 60 dias (147 mil), pra usar só os
+  5 mil que tinham erro: 12 a 14 s no quadro Qualidade do Resumo. Agora pega
+  primeiro os erros de quem não é robô e classifica só os navegadores deles. A
+  regra, o formato e os números são os da `20261003a`. Só troca a função; sem
+  ordem com o JS. Ensaiada no PGlite (2026-12-24): resposta igual em 10
+  períodos, conta comum recebe null, anônimo não executa. Comparada em produção
+  antes de aplicar, na mesma transação e com o cache quente: iguais em 1, 7, 30 e
+  90 dias; 30 dias de 5,7 pra 0,4 s, 90 dias de 12,3 pra 1,9 s. **Aplicada em
+  2026-12-24** pelo Claude no SQL Editor, a pedido do Fernando.
 - `20261223e` — **conector de IA, 2ª etapa: a coleção** (`20261223e_ia_colecao.sql`).
   Com uma permissão separada, que nasce desligada em toda IA, a IA passa a pôr,
   tirar e corrigir cartas da coleção de quem a ligou. Duas colunas novas

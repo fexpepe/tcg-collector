@@ -7,19 +7,26 @@
 // admin.js, a v2 é opcional na aba: sem a migração, a tabela antiga continua.
 // A RPC rodou num Postgres de verdade (PGlite) com eventos v1/v2 — ver a
 // descrição da migração; aqui fica o que não pode regredir no texto.
+// Desde a 20261224a a função é a dela: os testes leem a última que a recria.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), "..");
-const sql = readFileSync(join(raiz, "supabase", "migrations", "20261003a_erros_v2.sql"), "utf8");
+const pasta = join(raiz, "supabase", "migrations");
+const CRIA = "create or replace function public.admin_erros";
+const ultima = readdirSync(pasta).filter((f) => f.endsWith(".sql")).sort()
+  .filter((f) => readFileSync(join(pasta, f), "utf8").includes(CRIA)).at(-1);
+const sql = readFileSync(join(pasta, ultima), "utf8").replaceAll("\r\n", "\n");
 const admin = readFileSync(join(raiz, "src", "admin.js"), "utf8");
-const corpo = sql.slice(sql.indexOf("create or replace function public.admin_erros"));
+const corpo = sql.slice(sql.indexOf(CRIA));
 
 test("admin_erros: portão de admin, só leitura, sem anon", () => {
-  assert.match(corpo, /returns jsonb language plpgsql stable security definer set search_path = public/);
+  assert.match(corpo, /returns jsonb language plpgsql stable security definer\s+set search_path = public/);
+  // o create or replace apaga o ajuste da 20261031a: sem repetir, volta aos 8 s
+  assert.match(corpo, /set statement_timeout = '30s' as \$\$/);
   assert.match(corpo, /where user_id = auth\.uid\(\) and is_admin\) then return null/);
   assert.match(sql, /revoke all on function public\.admin_erros\(int\) from public, anon;/);
   assert.match(sql, /grant execute on function public\.admin_erros\(int\) to authenticated;/);
@@ -31,9 +38,19 @@ test("admin_erros: portão de admin, só leitura, sem anon", () => {
 
 test("robô sai pelo evento e pelo pageview; aparelho do evento v2 ou do pageview", () => {
   assert.match(corpo, /bool_or\(bot or coalesce\(props->>'wd', ''\) = '1'\) as robo/);
-  assert.match(corpo, /e\.bot or coalesce\(a\.robo, false\) as robo/);
+  assert.match(corpo, /where name = 'jserror' and not bot and ts >= ini/);
+  assert.match(corpo, /coalesce\(a\.robo, false\) as robo/);
   assert.match(corpo, /where not robo/);
   assert.match(corpo, /coalesce\(nullif\(e\.props->>'d', ''\), a\.d\) as d/);
+});
+
+test("só classifica o navegador que teve erro (20261224a)", () => {
+  // Classificar todo mundo levava 12 a 14 s em 24/12/2026: 147 mil navegadores
+  // com página aberta, quase todos robô, pra usar os 5 mil que tinham erro.
+  const aparelho = corpo.slice(corpo.indexOf("aparelho as ("), corpo.indexOf("erro as ("));
+  assert.match(aparelho, /anon in \(select b\.anon from bruto b\)/);
+  assert.match(aparelho, /ts >= ini - interval '30 days'/);
+  assert.match(corpo, /from bruto e\s+left join aparelho a on a\.anon = e\.anon/);
 });
 
 test("a assinatura não carrega o hash da leva nem a origem", () => {
