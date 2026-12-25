@@ -474,7 +474,9 @@
     if (est.falha) avisos.push(`<p class="adm-banner">Não atualizou: ${esc(motivo(est.falha))}. Os números abaixo são de ${esc(haQuanto(Date.now() - new Date(f.gerado_em)))}. <button type="button" class="chip adm-mini" data-atualiza>Tentar de novo</button></p>`);
     if (!j) { elHub.innerHTML = avisos.join("") + `<p class="empty-state">Carregando…</p>`; return; }
     const a = j.atual || {}, b = j.anterior || {};
-    const paises = (j.paises || []).filter((p) => p[0]);
+    // A foto traz também quem só veio no período anterior: contando esses, o Painel dizia
+    // 83 países e a Audiência, 56 (visto em produção, 25/12/2026).
+    const paises = (j.paises || []).filter((p) => p[0] && p[1] > 0);
     const total = paises.reduce((n, p) => n + p[1], 0), maior = paises.length ? paises[0][1] : 0;
     elHub.innerHTML = `${avisos.join("")}
       <section class="pnl-kpis" aria-label="Acessos em ${dias} dias">${KPIS.map(([rot, k, aba]) => `<a class="pnl-kpi" href="${endereco(aba)}"><span>${esc(rot)}</span><strong>${esc(fmt(a[k]))}</strong><span class="pnl-kpi-antes">${deltaChip(a[k], b[k])}<small>antes: ${esc(fmt(b[k]))}</small></span></a>`).join("")}</section>
