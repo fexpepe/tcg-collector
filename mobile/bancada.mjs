@@ -207,6 +207,9 @@ await confere("link do site abre no app, fechado ou aberto, e link estranho não
 });
 
 await confere("login: abre no navegador, e a volta pelo app.sleevu:// chega na página", async () => {
+  // App que não veio da loja nunca recebe a idade: a resposta é vazia, e não um erro.
+  const faixa = JSON.stringify(await js("Capacitor.Plugins.Idade.faixa()"));
+  exige(faixa === "{}", `a idade da loja devolveu ${faixa}`);
   await vai("/login");
   await ate(() => js("getComputedStyle(document.getElementById('loginApp')).display !== 'none'"), "sem o botão de entrar do app");
   exige(await js("getComputedStyle(document.getElementById('loginForm')).display === 'none'"), "o formulário do site apareceu no app");

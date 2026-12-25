@@ -176,8 +176,8 @@ real, login completo, e uma mudança do site aparecendo sem instalar nada.
   Feito em 23/12/2026. Falta o Fernando criar a conta de revisão.
 - Conferir o que a lei brasileira de idade pede do app a partir de janeiro/2027.
   Estudado em 23/12/2026 (`docs/ECA-DIGITAL.md`): não segura o teste fechado.
-  Perfil fechado por padrão (D6) e página para responsáveis: feitos. Antes de
-  liberar para todos falta a leitura da idade informada pela loja.
+  Perfil fechado por padrão (D6), página para responsáveis e, em 25/12/2026, a
+  idade informada pela loja (`Idade.java`): feitos.
 
 **Só avança se** a prévia de lançamento do Play Console não apontar bloqueio.
 
@@ -257,9 +257,9 @@ equivalente ao do Google, como o "Entrar com Apple" (regra 4.8).
    22/12/2026.** Muda a escolha de outubro, que era código embutido com Capgo.
 2. **D2. Remover o Capgo e a trava do live update. Aceita em 22/12/2026.** Sem
    live update não há o que travar.
-3. **D3. O app sai sem anúncio e sem Pix/Ko-fi? Em aberto.** Recomendo sim na
-   primeira versão, e a PR #524 já sai assim. O AdSense ainda não aprovou o site,
-   e no app ele exige um SDK a mais.
+3. **D3. O app sai sem anúncio e sem Pix/Ko-fi. Decidida em 24/12/2026.** Vale para
+   a primeira versão. O AdSense ainda não aprovou o site, e no app ele exige um
+   SDK a mais.
 4. **D4. Scans sem licença: entram no app como estão. Decidida em 22/12/2026.**
    Se der problema, as imagens saem depois. Como o app abre o site ao vivo, tirar
    é um deploy do site, sem versão nova na loja.
