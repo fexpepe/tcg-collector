@@ -135,7 +135,7 @@ test("o laço pausa com folha aberta, e a leitura automática sem código não a
   // a leitura automática vira dica, não folha.
   assert.match(scanSrc, /if \(auto && !\(codigo && r\.forte\)\) \{ dicaFalha = t\(r\.imagem \? "scan\.img\.retry" : "scan\.hint\.retry"\); return; \}/);
   // O resumo conta as leituras automáticas.
-  const m = /logEvento\("scan_done",\s*\{([\s\S]{0,520}?)\}\)/.exec(scanSrc);
+  const m = /logEvento\("scan_done",\s*\{([\s\S]{0,640}?)\}\)/.exec(scanSrc);
   assert.ok(m && /\bauto: funil\.auto/.test(m[1]), "scan_done sem auto");
 });
 

@@ -26,3 +26,20 @@ timm, treinados no ImageNet-1k e modificados aqui (cabeça nova e novo treino):
 [mobilenetv4_conv_small.e2400_r224_in1k](https://huggingface.co/timm/mobilenetv4_conv_small.e2400_r224_in1k)
 e [mobilenetv4_conv_small_050.e3000_r224_in1k](https://huggingface.co/timm/mobilenetv4_conv_small_050.e3000_r224_in1k).
 Licença Apache 2.0, em [LICENSE-timm](LICENSE-timm).
+
+## Rede do número
+
+Mora em `assets/scan/numero-r1.onnx`, no site, e não aqui: o job não usa, só o
+`src/scan-numero.js`.
+
+| Entrada | Saída |
+|---|---|
+| `x`: n x 1 x 32 x largura, a tira da carta em cinza, média 0 e desvio 1 | `y`: n x 39 x largura/2, a nota de cada letra em cada coluna: nada, 0 a 9, A a Z, `/` e `-` (o O sai como 0, o I como 1) |
+
+**Trocar de rede:** nome novo (`numero-r2.onnx`) e, no `src/scan-motor.js`, `NUMERO` e
+`NUMERO_BYTES`. O que está em `/assets` fica um ano guardado no navegador.
+
+**Treino (25/12/2026):** do zero, sem pesos de terceiros. Cerca de 7 milhões de tiras:
+pouco mais da metade são números desenhados em centenas de fontes sobre pedaços de arte, e
+o resto, recortes das imagens do nosso catálogo. Todas com desfoque, tremido, reflexo e
+pouca luz.

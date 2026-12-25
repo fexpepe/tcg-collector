@@ -1667,6 +1667,8 @@
         L.push(`de perto ${p.diz} · ${n(p.comparadas)} imagens · ${n(p.pontos)} pontos · cobertura ${n(p.cob, 2)} · margem ${n(p.margem, 3)} · bate ${n(p.bate, 2)}`);
         L.push(`tempos imagens ${n(p.ms.imagens)} · foto ${n(p.ms.foto)} · conta ${n(p.ms.conta)} · espera ${n(p.espera)}`);
         p.cartas.slice(0, 4).forEach((h) => L.push(`   ${h.empate ? "~" : " "} ${h.game}/${h.card.id}`));
+        const l = p.numero;
+        if (l) L.push(`numero ${l.lido || "-"} · ${l.notas.map(([x, v]) => `${x || "?"} ${n(v, 1)}`).join(" · ")} · ${n(l.ms.total)}ms (rede ${n(l.ms.rede)})`);
       }
     }
     const b = dg.busca;
@@ -1783,10 +1785,13 @@
     return on && typeof Worker === "function" && typeof WebAssembly === "object" && typeof DecompressionStream === "function";
   }
   // Silêncio máximo do worker: baixando (cada pedaço que chega zera o relógio) e lendo.
-  const PRAZO_IMG = { prepara: 60000, le: 20000, irmas: 20000, perto: 20000, posto: 20000 };
+  const PRAZO_IMG = { prepara: 60000, le: 20000, irmas: 20000, perto: 20000, posto: 20000, numero: 20000 };
   // Quanto a pessoa espera pela comparação de perto. Passou disso, vale a leitura como ela
   // veio (o worker não cai: só está atrasado).
   const PRAZO_PERTO = 6000;
+  // E pelo número, que na primeira vez pode ainda estar baixando a rede dele. Pra tirar a
+  // dúvida vale esperar; pra confirmar o que a imagem já deu por certo, pouco.
+  const PRAZO_NUMERO = { edicao: 4000, certo: 1500 };
   let motorImg = null;
   function motorDaImagem() {
     if (motorImg) return motorImg;
@@ -1838,6 +1843,7 @@
     return [cx - w / 2, cy - h / 2, w, h];
   }
   // O pedaço do quadro em volta da moldura, em RGBA, com a moldura nas coordenadas dele.
+  // `de`: o canto dele no quadro e quantos px dele cabem num px do quadro.
   function quadroDaImagem(fonte, rec) {
     const g = molduraDaImagem(rec), fw = fonte.videoWidth || fonte.width, fh = fonte.videoHeight || fonte.height;
     const x0 = Math.max(0, Math.floor(g[0] - g[2] * 0.4)), y0 = Math.max(0, Math.floor(g[1] - g[3] * 0.4));
@@ -1850,9 +1856,39 @@
     ctx.imageSmoothingQuality = "high";
     ctx.drawImage(fonte, x0, y0, x1 - x0, y1 - y0, 0, 0, c.width, c.height);
     const rgba = ctx.getImageData(0, 0, c.width, c.height).data.buffer;
-    const r = { rgba, w: c.width, h: c.height, guia: [(g[0] - x0) * e, (g[1] - y0) * e, g[2] * e, g[3] * e] };
+    const r = { rgba, w: c.width, h: c.height, guia: [(g[0] - x0) * e, (g[1] - y0) * e, g[2] * e, g[3] * e], de: [x0, y0, c.width / (x1 - x0), c.height / (y1 - y0)] };
     c.width = c.height = 0;
     return r;
+  }
+  // Um retângulo do pedaço acima (`b`: [x, y, w, h], `de` dele) tirado de novo do quadro, na
+  // resolução da câmera: a letra do número some no quadro da leitura. `M`: do px de lá
+  // pro px daqui (3×3), contando que o meio do px 0 fica em 0,5.
+  const LARGURA_PEDACO = 1600;
+  function pedacoDoQuadro(fonte, de, b) {
+    const fw = fonte.videoWidth || fonte.width, fh = fonte.videoHeight || fonte.height;
+    const X0 = Math.max(0, Math.floor(de[0] + b[0] / de[2]) - 2), Y0 = Math.max(0, Math.floor(de[1] + b[1] / de[3]) - 2);
+    const X1 = Math.min(fw, Math.ceil(de[0] + (b[0] + b[2]) / de[2]) + 2), Y1 = Math.min(fh, Math.ceil(de[1] + (b[1] + b[3]) / de[3]) + 2);
+    if (X1 - X0 < 8 || Y1 - Y0 < 8) return null; // o número ficou fora do quadro
+    const e = Math.min(1, LARGURA_PEDACO / (X1 - X0)), c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round((X1 - X0) * e));
+    c.height = Math.max(1, Math.round((Y1 - Y0) * e));
+    const ex = c.width / (X1 - X0), ey = c.height / (Y1 - Y0), ctx = c.getContext("2d", { willReadFrequently: true });
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(fonte, X0, Y0, X1 - X0, Y1 - Y0, 0, 0, c.width, c.height);
+    const r = {
+      rgba: ctx.getImageData(0, 0, c.width, c.height).data.buffer, w: c.width, h: c.height,
+      M: [ex / de[2], 0, (de[0] + 0.5 / de[2] - X0) * ex - 0.5, 0, ey / de[3], (de[1] + 0.5 / de[3] - Y0) * ey - 0.5, 0, 0, 1]
+    };
+    c.width = c.height = 0;
+    return r;
+  }
+  // O que a comparação disse (`p`), depois do número (`l`, do worker): as edições com o
+  // número lido passam na frente, e só elas seguem empatadas. Sem número, fica como estava.
+  function comNumero(p, l) {
+    if (!l || !l.quais.length) return Object.assign({}, p, { numero: l || null });
+    const lidas = l.quais.map((i) => Object.assign({}, p.todas[i], { mesma: true, empate: true }));
+    const resto = p.cartas.filter((h) => !lidas.some((x) => x.game === h.game && x.card.id === h.card.id)).map((h) => Object.assign({}, h, { empate: false }));
+    return Object.assign({}, p, { diz: l.diz, numero: l, cartas: lidas.concat(resto) });
   }
   // As cartas que o motor apontou ([{ jogo, id }]) com nome, set e preço, na ordem
   // dele. A que o catálogo não tem (saiu depois do último índice) fica de fora.
@@ -2412,7 +2448,7 @@
     // pessoas abriram o scanner e saíram 7 leituras, sem como saber onde parou.
     // `img`, `imgMs` (2026-12-23): leituras do motor da imagem e a soma do tempo delas.
     // `foto`: fotos escolhidas na galeria; `nome`: saiu pela busca por nome.
-    const funil = { cam: "", foto: 0, nome: 0, n: 0, lido: 0, achou: 0, t0: Date.now(), t1: 0, amb: 0, vis: 0, troca: 0, dig: 0, auto: 0, luz: 0, luzOk: 0, duv: 0, corr: 0, neg: 0, arte: 0, img: 0, imgMs: 0, denovo: 0, denovoOk: 0 };
+    const funil = { cam: "", foto: 0, nome: 0, n: 0, lido: 0, achou: 0, t0: Date.now(), t1: 0, amb: 0, vis: 0, troca: 0, dig: 0, auto: 0, luz: 0, luzOk: 0, duv: 0, corr: 0, neg: 0, arte: 0, img: 0, imgMs: 0, denovo: 0, denovoOk: 0, numero: 0, numeroOk: 0 };
     // O resultado na tela não foi confirmado pela foto: "carta" (pode nem ser ela) ou
     // "edicao" (a carta é essa, falta saber a edição). Vazio = confirmado.
     let emDuvida = "";
@@ -3292,8 +3328,8 @@
         if (faltam.length && !acabou) (await cartasDoMotor(faltam)).forEach((h) => tem.set(chave(h), h));
         const hs = quais.map((q) => tem.get(`${q.jogo}:${q.id}`)).filter((h) => h && (!tr || chaveSet(h) === tr.chave));
         if (!hs.length || acabou) return null;
-        const p = await motor.pede({ op: "perto", n: r.n, livre: !!mais, cartas: hs.map((h) => ({ jogo: h.game, id: h.card.id, urls: urlsDaEdicao(h.card), emprestada: imagemEmprestada(h.card) })) });
-        return p && Object.assign(p, { cartas: p.ordem.map((o) => Object.assign({}, hs[o.i], { mesma: true, empate: o.empate })) });
+        const p = await motor.pede({ op: "perto", n: r.n, livre: !!mais, cartas: hs.map((h) => ({ jogo: h.game, id: h.card.id, numero: h.card.number || "", urls: urlsDaEdicao(h.card), emprestada: imagemEmprestada(h.card) })) });
+        return p && Object.assign(p, { todas: hs, cartas: p.ordem.map((o) => Object.assign({}, hs[o.i], { mesma: true, empate: o.empate })) });
       };
       const faz = async () => {
         let p = await compara();
@@ -3318,6 +3354,26 @@
       };
       try { return await Promise.race([faz(), new Promise((ok) => setTimeout(() => { acabou = true; ok(null); }, PRAZO_PERTO))]); }
       catch (e) { return null; } // o worker caiu no meio: a próxima leitura abre outro
+    }
+    // LER O NÚMERO (2026-12-25): quando só ele separa as edições que sobraram, o pedaço da
+    // carta em que ele fica volta pro worker na resolução da câmera. Sem resposta a tempo,
+    // ou sem certeza, vale o que a comparação já tinha dito.
+    async function lerNumero(p, fonte, q, n) {
+      // Lendo direto do vídeo (reserva de quem não conseguiu congelar o quadro), ele já andou.
+      if (!p || !p.ler || fonte === video) return p;
+      const ps = p.ler.pedacos.map((b) => pedacoDoQuadro(fonte, q.de, b));
+      if (ps.some((x) => !x)) return p;
+      funil.numero += 1;
+      aviso(t("scan.img.number"));
+      const t0 = performance.now();
+      const l = await Promise.race([
+        motorDaImagem().pede({ op: "numero", n, qual: p.ler.qual, pedacos: ps }, null, ps.map((x) => x.rgba)).catch(() => null),
+        new Promise((ok) => setTimeout(() => ok(null), PRAZO_NUMERO[p.diz]))
+      ]);
+      const r = comNumero(p, l);
+      if (r.diz === "certo" && l && l.lido) funil.numeroOk += 1;
+      if (l) l.espera = performance.now() - t0;
+      return r;
     }
     // Um olhar: a leitura do motor em um quadro e, havendo o que conferir, a comparação de
     // perto. { r, res, … }: o que o motor disse e o que vai pra tela. null = o motor caiu.
@@ -3352,6 +3408,7 @@
         t1 = performance.now();
         perto = await conferirDePerto(r, doMotor, tr);
         if (perto) perto.espera = performance.now() - t1;
+        perto = await lerNumero(perto, fonte, q, r.n);
       }
       return { r, res: resultadoDaImagem(r, perto ? perto.cartas : doMotor, idiomaPref, perto), perto, quadro, cartas, ms: performance.now() - t0, pulos: 0, antes: 0, posto: 1 };
     }
@@ -3620,7 +3677,7 @@
         luz: funil.luz, luzOk: funil.luzOk,
         duv: funil.duv, corr: funil.corr, neg: funil.neg, arte: funil.arte,
         cam: funil.cam, foto: funil.foto, nome: funil.nome, img: funil.img, imgMs: funil.imgMs,
-        denovo: funil.denovo, denovoOk: funil.denovoOk
+        denovo: funil.denovo, denovoOk: funil.denovoOk, numero: funil.numero, numeroOk: funil.numeroOk
       });
       clearTimeout(tmAuto);
       clearTimeout(tmLimpar);
@@ -4663,6 +4720,6 @@
     medirQuadro, ehPulo, passoAuto, dicaDoQuadro, varianteDe, AUTO,
     cinzaDe, nitidez, relatorio,
     motivoSemCamera, acharCarta, realcarLocal, planoDasPassadas,
-    imagemLigada, molduraDaImagem, idiomaNaFrente, resultadoDaImagem, quaisDaImagem, urlsDaEdicao, imagemEmprestada, DE_NOVO, horaDeOlhar, mesmaCarta, olharMelhor
+    imagemLigada, molduraDaImagem, quadroDaImagem, pedacoDoQuadro, comNumero, idiomaNaFrente, resultadoDaImagem, quaisDaImagem, urlsDaEdicao, imagemEmprestada, DE_NOVO, horaDeOlhar, mesmaCarta, olharMelhor
   };
 })();

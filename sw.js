@@ -348,7 +348,7 @@ self.addEventListener("fetch", (event) => {
   // Os arquivos do scanner têm cache próprio (SCAN_CACHE), e parte dos pedidos é de um
   // TRECHO do arquivo (Range): o cache de imagens guardaria uma segunda cópia deles e
   // responderia o trecho com o arquivo inteiro.
-  if ((url.hostname === "img.sleevu.app" && url.pathname.startsWith("/scan/")) || url.pathname.startsWith("/assets/vendor/onnxruntime-web-")) return;
+  if ((url.hostname === "img.sleevu.app" && url.pathname.startsWith("/scan/")) || url.pathname.startsWith("/assets/vendor/onnxruntime-web-") || url.pathname.startsWith("/assets/scan/")) return;
   if (IMAGE_HOSTS.has(url.hostname)) {
     event.respondWith(cacheFirst(url, event));
     return;
