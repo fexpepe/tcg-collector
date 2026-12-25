@@ -18,13 +18,12 @@ preenchidos. Nada foi enviado para revisão. Faltam:
 2. **Público-alvo**, que só libera depois do login.
 3. **Segurança dos dados**: respondido por inteiro, em rascunho. Só deixa enviar
    depois do público-alvo.
-4. **Classificação do conteúdo**: responder já é aceitar os termos da IARC, a
-   entidade que dá a classificação. Quem tem a conta precisa concordar antes.
-5. **Os 12 e-mails** do teste fechado.
+4. **Os 12 e-mails** do teste fechado.
 
 Já resolvidos: a página de apagar conta (23/12), a marca no INPI (livre em 25/12,
-detalhes nos riscos do `docs/PLANO-APP.md`) e os três aceites de criar o app
-(políticas do programa, assinatura de apps e lei de exportação dos EUA).
+detalhes nos riscos do `docs/PLANO-APP.md`), os três aceites de criar o app
+(políticas do programa, assinatura de apps e lei de exportação dos EUA) e a
+classificação do conteúdo (25/12, 16 anos no Brasil).
 
 ## Dados da ficha
 
@@ -243,15 +242,38 @@ resposta vira Sim.
 
 ### Classificação do conteúdo
 
-Categoria: a de utilitários e outros apps, não jogo. As respostas que não são
-"Não":
+Enviada em 25/12/2026. Categoria: "Todos os outros tipos de aplicativo". Vale o que
+**pode** aparecer, e o catálogo inteiro conta. As respostas "Sim":
 
-- **As pessoas interagem ou trocam conteúdo?** Sim: perfil, decks e links
-  públicos. Não há chat nem mensagem.
-- **O conteúdo pode ser denunciado e pessoas bloqueadas?** Sim, dentro do app.
+- **Troca de conteúdo entre usuários:** perfil, decks, vendas e links públicos. Dá
+  para bloquear e denunciar. Não há chat.
+- **Conteúdo online:** o catálogo não vem no pacote.
+- **Violência:** na arte e nos nomes, com sangue em algumas cartas (só no Magic, 67
+  artes na etiqueta "gore" do Scryfall). Não é o objetivo do app.
+- **Material sexual:** roupa provocante em cartas de anime, sobretudo no Weiß
+  Schwarz. Pornografia, não.
+- **Linguagem:** só a leve ("Damn", "Bad Ass").
 
-Violência, sexo, drogas, apostas, compra digital, caixa de surpresa e localização
-compartilhada: Não.
+**Nudez: Não.** A exceção do Google cobre corpo nu sem sentido sexual, e é o que há:
+monstro, estátua e criatura de mitologia. Em 25/12/2026 olhei as 157 artes de Magic
+com a etiqueta "nudity" no Scryfall e uma dúzia de cartas de outros jogos com nome
+suspeito ("Sexy Jutsu", "Naked…"): nenhuma mostra cena sexual, e as de anime estão
+cobertas.
+
+O resto também é "Não": drogas, produtos com restrição de idade, localização, compra
+digital, dinheiro ou NFT, navegador e notícias.
+
+| Região | Nota |
+|---|---|
+| Brasil | 16 anos |
+| Estados Unidos | 13 (Teen) |
+| Europa | Supervisão adulta |
+| Alemanha | 16 |
+| Resto do mundo | 12 |
+
+O sangue é o que leva a 16: sem ele, daria 14. Refaça o questionário se entrar jogo
+ou função que mude uma resposta. Se a nota do Brasil mudar, mude junto os textos do
+site: `tests/termos.test.mjs` compara com esta tabela.
 
 ### Público-alvo
 
@@ -260,6 +282,10 @@ faixa abaixo disso: traz a política de Famílias inteira. À pergunta se a fich
 pode atrair crianças sem querer, responda com cuidado: arte de carta é desenho, e
 o Google pode discordar de um "Não". Marcar 13 a 17 pesa na lei brasileira de
 idade, mas é a resposta verdadeira (`docs/ECA-DIGITAL.md`).
+
+A nota de 16 anos não impede marcar a partir de 13: ela orienta as famílias, não é a
+idade mínima da conta, e as páginas do Google lidas em 25/12/2026 não dizem o
+contrário. O que ele confere é se a resposta é verdadeira.
 
 ### Segurança dos dados
 
@@ -367,6 +393,14 @@ Use como quiser: procure um set, marque umas cartas, aponte a câmera para uma c
   [notas da versão](https://support.google.com/googleplay/android-developer/answer/9859348)
 - [Brasil](https://support.google.com/googleplay/android-developer/answer/6223646) e
   [proteções por região](https://developer.android.com/distribute/age-appropriate-experiences/regional-protections)
+- Classificação: [como funciona](https://support.google.com/googleplay/android-developer/answer/9859655),
+  [regras](https://support.google.com/googleplay/android-developer/answer/9898843) e o que conta como
+  [violência](https://support.google.com/googleplay/android-developer/answer/6159961),
+  [material sexual](https://support.google.com/googleplay/android-developer/answer/6160004),
+  [roupa provocante](https://support.google.com/googleplay/android-developer/answer/6161082),
+  [nudez sem sentido sexual](https://support.google.com/googleplay/android-developer/answer/6161055),
+  [linguagem](https://support.google.com/googleplay/android-developer/answer/6160406) e
+  [conteúdo de usuários](https://support.google.com/googleplay/android-developer/answer/11070862)
 
-As perguntas da classificação e os rótulos exatos do Play Console não aparecem
-nessas páginas: as respostas valem, o texto da tela pode variar.
+Os rótulos exatos do Play Console não aparecem nessas páginas: as respostas valem, o
+texto da tela pode variar.

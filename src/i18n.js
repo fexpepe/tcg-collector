@@ -495,7 +495,7 @@ window.TCG_MESSAGES = window.TCG_MESSAGES || {};
       "login.rev.pass": "Senha",
       "login.rev.bad": "E-mail ou senha não conferem.",
       "login.how": "Enviamos um link mágico pro seu e-mail (sem senha). Clique nele para entrar — vale por alguns minutos. Confira o spam, se não chegar.",
-      "login.terms": "Ao entrar, você confirma que tem 13 anos ou mais e aceita os <a href=\"terms\">Termos de Uso</a>, com as regras da comunidade, e a <a href=\"privacy\">Política de Privacidade</a>.",
+      "login.terms": "Ao entrar, você confirma que tem 13 anos ou mais e aceita os <a href=\"terms\">Termos de Uso</a>, com as regras da comunidade, e a <a href=\"privacy\">Política de Privacidade</a>. Classificação indicativa do app no Brasil: <a href=\"parents\">16 anos</a>.",
       "login.back": "Voltar ao início",
       "onboard.title": "Escolha seu nome de usuário",
       "onboard.intro": "É o seu @ no Sleevu — vira o endereço do seu perfil: sleevu.app/users/seu_nome.",

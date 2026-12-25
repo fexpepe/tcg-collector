@@ -13,6 +13,8 @@ advogado**: onde o texto deixa dúvida, está escrito.
 - O que destoava era o perfil público nascer ligado. Mudou em 23/12/2026 (D6).
 - A idade informada pela loja entrou no app do Android em 25/12/2026. Falta o
   mesmo no iPhone, quando ele vier.
+- O app tem classificação de **16 anos** no Brasil desde 25/12/2026, por causa da arte
+  de algumas cartas. O que isso muda está em "A classificação de 16 anos".
 
 ## A lei alcança o Sleevu?
 
@@ -50,7 +52,9 @@ maior dúvida deste estudo.
 | Privacidade máxima por padrão (art. 7º) | Feito em 23/12/2026 (D6): perfil de conta nova nasce em "Só eu" | Nada |
 | Denúncia e retirada de conteúdo (arts. 28 a 30) | Feito em 23/12/2026: denúncia, retirada, aviso com o motivo no site e revisão por e-mail (30 dias para pedir, 15 para responder) | Nada |
 | Informação para responsáveis (art. 16) | Feito: página `/parents`, e cada um apaga os próprios links em Configurações | Nada |
-| Dizer a idade indicada no acesso (art. 8º, V) | Na tela de entrar | Repetir na ficha da loja, que já mostra a classificação |
+| Dizer a idade indicada no acesso (art. 8º, V), também nos termos e em português (decreto, art. 12, § 4º) | Feito em 25/12/2026: a loja mostra, e a tela de entrar, os termos e `/parents` repetem | Mudar os textos se a nota mudar |
+| Avaliar o conteúdo pela classificação (art. 8º, II) | Feito em 25/12/2026, no questionário da loja (`mobile/loja/README.md`) | Refazer se entrar jogo que mude uma resposta |
+| Deixar a família evitar conteúdo que não é da idade (art. 14, parágrafo único, e art. 5º, § 1º) | Não | Um jeito de o responsável esconder jogos |
 | Avaliar e registrar os riscos (art. 8º, I; decreto, art. 47) | Feito: `docs/RISCOS-MENORES.md` | Rever a cada função nova que mostre algo a outros |
 | Receber a idade informada pela loja (art. 14) | Feito em 25/12/2026 no app do Android, ver abaixo | iPhone |
 | Ferramentas para os pais (arts. 17 e 18) | Não | Obrigação ajustada ao porte (art. 39). Sem compra nem conversa, perfil fechado e página para responsáveis cobrem o essencial |
@@ -71,7 +75,7 @@ desenvolvedor decidir como a lei se aplica.
 
 Os textos não casam: a lei manda receber a informação em **todo** serviço de
 acesso provável (art. 14); o decreto (art. 26) fala só em quem tem conteúdo
-impróprio ou proibido a menores, que não é o caso do Sleevu.
+impróprio, inadequado ou proibido a menores.
 
 **Como ficou** (`Idade.java` e `src/app-casca.js`): o app só consulta onde a loja é
 obrigada a informar, então ninguém vê uma pergunta a mais. O dado é lido no
@@ -86,6 +90,27 @@ permitem usá-lo para adequar o app à idade.
 - **Sem resposta:** vale o de todos. É sempre o caso no APK de teste, porque a loja
   só responde a app instalado por ela.
 
+## A classificação de 16 anos
+
+Ela orienta as famílias. Nada na lei nem no decreto diz que a conta precisa da mesma
+idade, então os termos seguem em 13 anos.
+
+**O Sleevu tem conteúdo "inadequado"?** Os textos divergem:
+
+- Na lei, impróprio ou inadequado é o que contém pornografia ou o que outra lei
+  proíbe a menores (art. 9º, § 2º). Não é o nosso caso.
+- No decreto, é o que pode trazer risco "nos termos estabelecidos na classificação
+  indicativa" (art. 2º, I). Aí uma carta com sangue pode entrar, e quem oferece isso
+  a menores precisa de bloqueio que os pais configurem (art. 14, III).
+
+**O que vale nas duas leituras:** ter um meio próprio de evitar que o menor chegue a
+conteúdo que não é da idade dele (art. 14, parágrafo único), pensado para a família
+poder prevenir (art. 5º, § 1º). Esse artigo não está entre os que o art. 39 ajusta ao
+porte da empresa. O guia da ANPD não explica esse ponto.
+
+Por isso o que falta é um controle simples, em que o responsável esconde os jogos que
+quiser. O texto não pede senha nem conta ligada à do responsável.
+
 ## Decisão tomada
 
 **D6. O perfil público nasce desligado.** Aceita pelo Fernando em 23/12/2026: na
@@ -97,6 +122,8 @@ A outra pendência, a idade informada pela loja, entrou em 25/12/2026.
 
 ## Fontes
 
+- Relidos em 25/12/2026, por causa da classificação: os arts. 5º a 18 e 39 da lei e os
+  arts. 2º, 12 a 28 do decreto
 - [Lei 15.211/2025, texto atualizado](https://www2.camara.leg.br/legin/fed/lei/2025/lei-15211-17-setembro-2025-797997-normaatualizada-pl.html)
 - [Decreto 12.880/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/decreto/d12880.htm),
   lido na [cópia comentada](https://higa.me/notas/normas/decreto-12880) porque a

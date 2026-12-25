@@ -191,6 +191,7 @@ real, login completo, e uma mudança do site aparecendo sem instalar nada.
 - Ficha, segurança dos dados, classificação e público a partir de 13 anos. Não
   mirar criança: os casos de remoção de app desse tipo que achei vêm daí.
   Feito em 23/12/2026 (`mobile/loja/README.md`), pronto para colar.
+  Classificação enviada em 25/12/2026: 16 anos no Brasil.
 - Entrada por senha para a equipe que revisa o app.
   Feito em 23/12/2026. Falta o Fernando criar a conta de revisão.
 - Conferir o que a lei brasileira de idade pede do app a partir de janeiro/2027.
