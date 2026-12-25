@@ -7,14 +7,13 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { painel } from "./lib/admin-sandbox.mjs";
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ler = (...p) => readFileSync(join(raiz, ...p), "utf8").replace(/\r\n/g, "\n");
 const bruta = ler("supabase", "migrations", "20261222a_retrato_diario.sql");
 const sql = bruta.replace(/--[^\n]*/g, "");
 const funcao = (txt, nome) => { const i = txt.indexOf(`create or replace function public.${nome}(`); assert.ok(i >= 0, nome); return txt.slice(i, txt.indexOf("end $$;", i)); };
-const admin = ler("src", "admin.js");
-const recorta = (ini, fim) => { const i = admin.indexOf(ini); assert.ok(i > 0, ini); return admin.slice(i, admin.indexOf(fim, i) + fim.length); };
 
 test("o retrato tem as mesmas chaves e lê a coleção uma vez só", () => {
   const nova = funcao(sql, "metrics_snapshot"), velha = funcao(ler("supabase", "migrations", "20260928a_analytics_2_1.sql"), "metrics_snapshot");
@@ -48,19 +47,10 @@ test("nenhum cifrão dentro de corpo de função (o SQL Editor se perde)", () =>
 });
 
 test("o painel avisa quando o retrato para", () => {
-  const retrato = Function("esc", "dataBR", `${recorta("function retratoParado(", "\n  }")}; return retratoParado;`)((x) => x, (d) => d);
-  const em = (t) => Date.parse(t);
-  assert.equal(retrato({ metrics_ultimo: "2026-12-21" }, em("2026-12-21T20:00:00-03:00")), "");
-  assert.equal(retrato({ metrics_ultimo: "2026-12-20" }, em("2026-12-21T11:00:00-03:00")), "", "a tarefa ainda tenta ao meio-dia");
-  assert.match(retrato({ metrics_ultimo: "2026-12-16" }, em("2026-12-21T11:00:00-03:00")), /parou em 2026-12-16/);
-  assert.equal(retrato(null), "");
-  assert.equal(retrato({ metrics_ultimo: null }), "", "banco sem a coluna");
-  assert.ok(admin.includes("+ retratoParado(saude);"));
-});
-
-test("trocar o #aba no endereço troca a aba; âncora que não é aba não faz nada", () => {
-  const monta = Function("TAB_GROUP", "location", `${recorta("const abaDoEndereco = ", "\n  };")} return abaDoEndereco;`);
-  const local = { hash: "" }, aba = monta({ geral: "visao", robos: "tecnico" }, local);
-  for (const [hash, espera] of [["#robos", "robos"], ["", null], ["#nada", null], ["#constructor", null]]) { local.hash = hash; assert.equal(aba(), espera, hash); }
-  assert.ok(admin.includes('window.addEventListener("hashchange", () => { const t = abaDoEndereco(); if (t && t !== state.tab) go(t); });'));
+  const { atencao } = painel();
+  const avisos = (metrics_ultimo, t) => Array.from(atencao({ foto: { medicao: { paradas: [], metrics_ultimo, ultimo_evento: t } }, agora: Date.parse(t) }).itens, (i) => [i.texto, i.aba]);
+  assert.deepEqual(avisos("2026-12-21", "2026-12-21T20:00:00-03:00"), []);
+  assert.deepEqual(avisos("2026-12-20", "2026-12-21T11:00:00-03:00"), [], "a tarefa ainda tenta ao meio-dia");
+  assert.deepEqual(avisos("2026-12-16", "2026-12-21T11:00:00-03:00"), [["O retrato diário parou em 16/12", "crescimento"]]);
+  assert.deepEqual(avisos(null, "2026-12-21T11:00:00-03:00"), [], "banco sem a coluna");
 });

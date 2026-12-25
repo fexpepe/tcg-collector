@@ -8,6 +8,20 @@ poucos.)
 
 ## Pendentes de aplicar
 
+- `20261225a` — **/admin 2.0: a tela de entrada abre com uma foto pronta**
+  (`20261225a_admin_painel.sql`). O /admin pedia seis consultas de 60 dias de
+  eventos antes de mostrar qualquer número. Agora a tarefa `sleevu-admin-painel`
+  refaz a conta aos 7 e aos 37 minutos de cada hora e guarda numa linha da
+  `admin_foto` (trancada); `admin_painel()` só lê essa linha. `admin_banco()` dá
+  o tamanho do banco, das tabelas e as tarefas agendadas. As duas respondem só a
+  admin. Nada que já existe muda. Sem ordem com o JS: sem ela, o Painel usa a
+  `admin_pulso` e a `admin_geo` e avisa, e a tela Banco pede a migração. Pode
+  aplicar duas vezes. Ensaiada no PGlite (2026-12-25): os números de 3, 7 e 30 dias
+  batem com os da `admin_pulso` e da `admin_geo`; conta comum recebe null.
+  **Aplicada em 2026-12-25** pelo Claude no SQL Editor, a pedido do Fernando: a
+  primeira foto levou 2,1 s; de 124 para 128 funções, de 35 para 36 tabelas e de 6
+  para 7 tarefas; `admin_foto` trancada, visitante sem conta não chama nenhuma das
+  duas, e quem não é admin recebe null.
 - `20261224a` — /admin: a **consulta de erros** deixa de classificar todo mundo
   (`20261224a_erros_rapido.sql`). A `admin_erros` descobria o aparelho e se era
   robô de todo navegador com página aberta em 60 dias (147 mil), pra usar só os

@@ -112,6 +112,13 @@
     return h.toString(36);
   }
 
+  const cortadaNaNota = (titulo) => [...String(titulo || "")].length === 40 && /[\s】)](?:PS?|PCG?|BG?|AR?|CG?|SG?|鑑)$/.test(String(titulo).normalize("NFKC").toUpperCase());
+
+  // O mesmo corte no meio do NÚMERO: "… うちはイタチ NF-33" era a NF-338 (visto na
+  // foto, 2026-12-25), e a venda ia pra NF-033. Título de 40 letras que acaba em
+  // um ou dois dígitos não diz o número inteiro.
+  const cortadoNoNumero = (titulo) => [...String(titulo || "")].length === 40 && /(?<![0-9])[0-9]{1,2}$/.test(String(titulo).normalize("NFKC"));
+
   // As regras de uma lista: cartas, irmãs de número, classificador e
   // exportação. O objeto S e os nomes S.x são os do coletor antigo de
   // propósito: o miolo abaixo é o mesmo texto, linha por linha. Com perfil
@@ -304,6 +311,9 @@
       }
       return [].concat(...[...new Set(S.nums(S.N(titulo)))].map((n) => porNumero[n] || []));
     };
+    // O título traz algum número de carta, da lista ou não (fotos.mjs: a foto
+    // só decide onde o título não diz).
+    S.temCodigo = (titulo) => S.nums(S.N(titulo)).length > 0;
     S.distribui = (rows) => {
       const db = {}, visto = new Set();
       for (const c of S.cards) db[c.k] = { q: c.n, rows: [], ok: 1 };
@@ -354,8 +364,22 @@
       return mudou;
     };
 
+    // Como escrever a carta num título que não diz o número (fotos.mjs).
+    S.escreve = (c) => c.n;
     const P = perfil(nomePerfil);
     if (P) P.ajusta(S);
+    // O Mercari corta o título na 40ª letra, e o "PSA10" do fim vira um "P"
+    // solto: "や*ん様 … うちはサスケ DN113 P" entrava como carta avulsa a
+    // US$ 1.826 (2026-12-25). Título de 40 letras que acaba no começo do nome
+    // de uma graduadora é graduada sem nota, em qualquer perfil.
+    const classifica = S.classifica;
+    S.classifica = (titulo, c) => {
+      const r = classifica(titulo, c);
+      if (r.b === "r" && cortadaNaNota(titulo)) return { b: "x", w: "graduada-sem-nota" };
+      const fim = r.b === "r" && cortadoNoNumero(titulo) && /(\d+)\D*$/.exec(c.n);
+      if (fim && +fim[1] === +/(\d+)$/.exec(titulo.normalize("NFKC"))[1]) return { b: "x", w: "titulo-cortado" };
+      return r;
+    };
     return S;
   }
 
@@ -701,5 +725,5 @@
     }
   }
 
-  raiz.SLVNucleo = { JPY, BUSCA, LOJAS, PERFIS, perfil, FATIAS, chaveCarta, leLista, idDaLista, criaColeta, roda, varre, varreDatas, planejaFatia, velhaFatia, textoDia };
+  raiz.SLVNucleo = { JPY, BUSCA, LOJAS, PERFIS, perfil, FATIAS, chaveCarta, cortadaNaNota, cortadoNoNumero, leLista, idDaLista, criaColeta, roda, varre, varreDatas, planejaFatia, velhaFatia, textoDia };
 })(typeof globalThis !== "undefined" ? globalThis : this);

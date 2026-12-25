@@ -21,7 +21,7 @@ S-020|n0|r=|e=|g=|x=
 saku-21|n3|r=163:4.1|e=|g=|x=varios-numeros:2
 S-022_2|n0|r=|e=|g=|x=
 jutsu-1|n1|r=|e=|g=|x=lote:1
-J-002|n2|r=99:1.6|e=|g=|x=promo:1
+J-002|n1|r=|e=|g=|x=promo:1
 J-003|n7|r=29:3.1,36:2.8,49:6.2,52:3.1,59:3.1,93:3.1|e=|g=|x=ano-diferente:1
 J-004|n4|r=72:3.2,172:3.1|e=|g=|x=ano-diferente:2
 J-005|n1|r=72:18.7|e=|g=|x=

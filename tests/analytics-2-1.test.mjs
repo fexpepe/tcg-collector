@@ -18,8 +18,8 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import vm from "node:vm";
 import { loadLojas, loadShared, makeLocalStorage } from "./lib/shared-sandbox.mjs";
+import { graficos } from "./lib/admin-sandbox.mjs";
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), "..");
 // Na checkout Windows (core.autocrlf=true) o texto chega com CRLF; no CI, com
@@ -200,7 +200,8 @@ test("página do parceiro: sem indexação, sem Referer, gráficos antes do scri
   const html = ler("parceiro.html");
   assert.match(html, /<meta name="robots" content="noindex, nofollow">/);
   assert.match(html, /<meta name="referrer" content="no-referrer">/, "o token iria no Referer de qualquer link pra fora");
-  assert.ok(html.indexOf("src/admin.js") < html.indexOf("src/parceiro.js"), "parceiro.js precisa do TCGAdminCharts carregado antes");
+  assert.ok(html.indexOf("src/admin-graficos.js") > 0 && html.indexOf("src/admin-graficos.js") < html.indexOf("src/parceiro.js"), "parceiro.js precisa do TCGAdminCharts carregado antes");
+  assert.doesNotMatch(html, /src\/admin(-painel|-site)?\.js/, "a loja não baixa o painel");
   assert.match(ler("robots.txt"), /Disallow: \/parceiro/);
   assert.match(ler("scripts/lib/css-areas.mjs"), /nome: "conta",[^\n]*"parceiro\.html"/, "sem a área conta a página chega sem estilo");
   // Todo texto da página passa pelo i18n nos três idiomas.
@@ -220,10 +221,7 @@ test("painel: RPCs sem parâmetro não recebem { days }", () => {
 });
 
 test("monthly soma o valor encaminhado e guarda o catalogado do último dia", () => {
-  const window = { document: { getElementById: () => null }, location: { hash: "" } };
-  const sb = { window, document: window.document, location: window.location, history: {}, console };
-  vm.runInNewContext(admin, sb);
-  const m = sb.window.TCGAdminCharts.monthly([
+  const m = graficos().monthly([
     { day: "2026-09-01", valor_encaminhado: 100, valor_catalogado: 1000 },
     { day: "2026-09-02", valor_encaminhado: 50, valor_catalogado: 1200 }
   ]);

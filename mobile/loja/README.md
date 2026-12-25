@@ -328,6 +328,14 @@ doze pessoas inscritas por **14 dias seguidos**. Quem sai e volta recomeça a
 contagem. Ao pedir a produção, o Google pergunta como foi o teste, o que as
 pessoas usaram e o que mudou por causa delas: guarde os comentários.
 
+A regra não exige uso diário, mas o guia do fórum do Google (de voluntários) diz que
+ele pede mais teste quando alguém desinstala ou não abre o app todo dia. Melhor ter
+umas 15 pessoas do que 12 exatas.
+
+Se faltar gente, convide quem já usa o Sleevu, com um Grupo do Google como lista:
+cada um entra sozinho, sem mandar e-mail. O mesmo guia diz que pagar uma empresa de
+teste não fere a regra, mas testador que mal abre o app custa outros 14 dias.
+
 Mensagem para convidar:
 
 ```text
@@ -336,7 +344,7 @@ Oi! O Sleevu vai virar app de Android, e o Google pede 12 pessoas testando por 1
 1. Me manda o e-mail Google que você usa na Play Store.
 2. Quando eu avisar, abra este link no celular: [link do teste]
 3. Toque no botão para participar do teste e instale o app pela Play Store.
-4. Continue inscrito por 14 dias. Se sair, a contagem recomeça.
+4. Por 14 dias, não desinstale nem saia do teste (se sair, a contagem recomeça) e abra o app quase todo dia, nem que seja por um minuto.
 
 Use como quiser: procure um set, marque umas cartas, aponte a câmera para uma carta. Se algo der errado ou ficar estranho, me conta com um print.
 ```
@@ -353,7 +361,8 @@ Use como quiser: procure um set, marque umas cartas, aponte a câmera para uma c
   [exclusão de conta](https://support.google.com/googleplay/android-developer/answer/13327111)
 - [Público-alvo](https://support.google.com/googleplay/android-developer/answer/9867159),
   [conteúdo de usuário](https://support.google.com/googleplay/android-developer/answer/9876937) e
-  [teste fechado](https://support.google.com/googleplay/android-developer/answer/14151465)
+  [teste fechado](https://support.google.com/googleplay/android-developer/answer/14151465), com o
+  [guia do fórum](https://support.google.com/googleplay/android-developer/community-guide/255621488/everything-about-the-12-testers-requirement)
 - [Teste interno e convites](https://support.google.com/googleplay/android-developer/answer/9845334) e
   [notas da versão](https://support.google.com/googleplay/android-developer/answer/9859348)
 - [Brasil](https://support.google.com/googleplay/android-developer/answer/6223646) e

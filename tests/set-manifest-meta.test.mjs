@@ -29,9 +29,12 @@ test("variante padrão foil usa o preço foil (uf), como o cardValue", () => {
   assert.equal(buckets.vu, 42); // 40 (foil) + 2 (normal)
 });
 
-test("carta localizada cai no preço da carta base (mesmo id sem o sufixo)", () => {
-  const buckets = setValueBuckets([carta("sx-1-pt"), carta("sx-2-zh-tw")], { "sx-1": { u: 7 }, "sx-2": { u: 3 } });
-  assert.equal(buckets.vu, 10);
+test("a carta em português cai no preço da inglesa; a chinesa e a japonesa contam como sem preço", () => {
+  // Numeração própria: o id sem o idioma é outra carta (tests/preco-herdado.test.mjs).
+  const buckets = setValueBuckets([carta("sx-1-pt"), carta("sx-2-zh-tw"), carta("sx-3-ja")],
+    { "sx-1": { u: 7 }, "sx-2": { u: 3 }, "sx-3": { u: 5 } });
+  assert.equal(buckets.vu, 7);
+  assert.equal(buckets.vn, 2);
 });
 
 test("sem preço nenhum a carta entra em vn (é o que vira o piso ≥ na tela)", () => {

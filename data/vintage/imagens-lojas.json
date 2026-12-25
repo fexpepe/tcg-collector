@@ -11896,5 +11896,2615 @@
     "revisado": "2026-12-10",
     "aplicado": "2026-12-10",
     "lista": "naruto-card-game-vol-5"
+  },
+  "nrt-scg-gaku-nin-002": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU362433",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu362433.jpg",
+    "titulo": "忍伝-学002[ノーマル]：ガマ吉",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-gaku-nin-005": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU362434",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu362434.jpg",
+    "titulo": "忍伝-学005[ノーマル]：卯月夕顔",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-gaku-nin-006": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU362435",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu362435.jpg",
+    "titulo": "忍伝-学006[ノーマル]：四代目火影",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-gaku-nin-007": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU362436",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu362436.jpg",
+    "titulo": "忍伝-学007[ノーマル]：ガマブン太",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-gaku-nin-014": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU362437",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu362437.jpg",
+    "titulo": "忍伝-学014[ノーマル]：三代目火影",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-gaku-nin-021": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU836057",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu836057.jpg",
+    "titulo": "忍伝-学021[ノーマル]：薬師カブト",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-gaku-nin-025": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU362438",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu362438.jpg",
+    "titulo": "忍伝-学025[ノーマル]：カンクロウ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-gaku-nin-026": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU362439",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu362439.jpg",
+    "titulo": "忍伝-学026[ノーマル]：テマリ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-gaku-nin-028": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU362440",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu362440.jpg",
+    "titulo": "忍伝-学028[ノーマル]：夕日紅",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-gaku-nin-029": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU836058",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu836058.jpg",
+    "titulo": "忍伝-学029[ノーマル]：四代目風影",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-gaku-nin-030": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU362441",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu362441.jpg",
+    "titulo": "忍伝-学030[ノーマル]：奈良シカマル",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-gaku-nin-033": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU362442",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu362442.jpg",
+    "titulo": "忍伝-学033[ノーマル]：奈良シカク",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-gaku-nin-034": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU836059",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu836059.jpg",
+    "titulo": "忍伝-学034[ノーマル]：秋道チョウザ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-gaku-nin-035": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU836060",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu836060.jpg",
+    "titulo": "忍伝-学035[ノーマル]：日向ヒアシ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-gaku-nin-036": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU836061",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu836061.jpg",
+    "titulo": "忍伝-学036[ノーマル]：初代火影",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-gaku-nin-037": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU836062",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu836062.jpg",
+    "titulo": "忍伝-学037[ノーマル]：犬塚キバ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-gaku-nin-038": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU362443",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu362443.jpg",
+    "titulo": "忍伝-学038[ノーマル]：油女シノ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-gaku-nin-039": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU836063",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu836063.jpg",
+    "titulo": "忍伝-学039[ノーマル]：日向ヒナタ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-gaku-nin-040": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU362444",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu362444.jpg",
+    "titulo": "忍伝-学040[ノーマル]：木ノ葉丸",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-001": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124496",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124496.jpg",
+    "titulo": "術伝-001[ノーマル]：クナイ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-002": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124497",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124497.jpg",
+    "titulo": "術伝-002[ノーマル]：おいろけの術",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-004": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN751190",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn751190.jpg",
+    "titulo": "術伝-004[ノーマル]：影分身の術",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-005": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124498",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124498.jpg",
+    "titulo": "術伝-005[スーパーレア]：口寄せの術",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-007": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124499",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124499.jpg",
+    "titulo": "術伝-007[ノーマル]：イチャイチャタクティクス",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-009": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124500",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124500.jpg",
+    "titulo": "術伝-009[ノーマル]：通牙",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-010": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124501",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124501.jpg",
+    "titulo": "術伝-010[レア]：火遁・豪火球の術",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-012": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124503",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124503.jpg",
+    "titulo": "術伝-012[ノーマル]：霧隠れの術",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-013": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124504",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124504.jpg",
+    "titulo": "術伝-013[ノーマル]：呪印術",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-014": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124505",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124505.jpg",
+    "titulo": "術伝-014[レア]：魔鏡氷晶",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-016": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124506",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124506.jpg",
+    "titulo": "術伝-016[レア]：豪腕",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-019": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124507",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124507.jpg",
+    "titulo": "術伝-019[ノーマル]：砂の盾",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-020": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124508",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124508.jpg",
+    "titulo": "術伝-020[ノーマル]：チャクラコントロール",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-024": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124509",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124509.jpg",
+    "titulo": "術伝-024[レア]：白眼",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-030": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU682742",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu682742.jpg",
+    "titulo": "術伝-030[R]：大玉螺旋丸",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-032": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124510",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124510.jpg",
+    "titulo": "術伝-032[ノーマル]：任務ファイル",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-034": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124511",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124511.jpg",
+    "titulo": "術伝-034[ノーマル]：起爆粘度・鳥型",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-036": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU628524",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu628524.jpg",
+    "titulo": "術伝-036[スーパーレア]：起爆粘土・十八番",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-049": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124512",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124512.jpg",
+    "titulo": "術伝-049[ノーマル]：チャクラ放出",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-052": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124513",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124513.jpg",
+    "titulo": "術伝-052[ノーマル]：無線",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-053": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124514",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124514.jpg",
+    "titulo": "術伝-053[ノーマル]：千年殺し",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-054": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124515",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124515.jpg",
+    "titulo": "術伝-054[ノーマル]：武器奪取",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-055": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124516",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124516.jpg",
+    "titulo": "術伝-055[ノーマル]：大型手裏剣",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-057": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124517",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124517.jpg",
+    "titulo": "術伝-057[ノーマル]：コピー忍術",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-058": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124518",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124518.jpg",
+    "titulo": "術伝-058[ノーマル]：鏡写しの罠",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-059": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124519",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124519.jpg",
+    "titulo": "術伝-059[レア]：ボタンフックエントリー",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-060": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124520",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124520.jpg",
+    "titulo": "術伝-060[ノーマル]：起爆粘度・ムカデ型",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-062": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124521",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124521.jpg",
+    "titulo": "術伝-062[ノーマル]：監視",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-063": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124522",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124522.jpg",
+    "titulo": "術伝-063[ノーマル]：水遁・五食鮫",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-064": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124523",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124523.jpg",
+    "titulo": "術伝-064[レア]：五封結界",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-066": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124525",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124525.jpg",
+    "titulo": "術伝-066[ノーマル]：床子弩",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-067": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124526",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124526.jpg",
+    "titulo": "術伝-067[ノーマル]：操襲刃",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-068": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124527",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124527.jpg",
+    "titulo": "術伝-068[レア]：医療忍術",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-069": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124528",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124528.jpg",
+    "titulo": "術伝-069[レア]：砂鉄時雨",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-071": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124529",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124529.jpg",
+    "titulo": "術伝-071[ノーマル]：人体操作",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-072": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124530",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124530.jpg",
+    "titulo": "術伝-072[レア]：仕込みカラクリ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-073": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124531",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124531.jpg",
+    "titulo": "術伝-073[ノーマル]：チャクラの盾",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-074": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124532",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124532.jpg",
+    "titulo": "術伝-074[ノーマル]：毒煙",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-075": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124533",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124533.jpg",
+    "titulo": "術伝-075[ノーマル]：九尾封印",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-078": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124534",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124534.jpg",
+    "titulo": "術伝-078[ノーマル]：木ノ葉旋風",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-079": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124535",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124535.jpg",
+    "titulo": "術伝-079[ノーマル]：巫女の鈴",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-080": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124536",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124536.jpg",
+    "titulo": "術伝-080[ノーマル]：超コレでボーン",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-081": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124537",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124537.jpg",
+    "titulo": "術伝-081[ノーマル]：裏蓮華",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-083": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124538",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124538.jpg",
+    "titulo": "術伝-083[ノーマル]：影鏡身転の法",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-086": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124540",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124540.jpg",
+    "titulo": "術伝-086[ノーマル]：火遁・鳳仙火の術",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-087": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124541",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124541.jpg",
+    "titulo": "術伝-087[レア]：自爆分身",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-088": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124542",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124542.jpg",
+    "titulo": "術伝-088[ノーマル]：異形変化",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-089": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124543",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124543.jpg",
+    "titulo": "術伝-089[ノーマル]：水遁・水上切",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-090": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124544",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124544.jpg",
+    "titulo": "術伝-090[ノーマル]：連携忍術",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-093": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124547",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124547.jpg",
+    "titulo": "術伝-093[ノーマル]：起爆クナイ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-094": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124548",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124548.jpg",
+    "titulo": "術伝-094[ノーマル]：傀儡封印",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-095": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124549",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124549.jpg",
+    "titulo": "術伝-095[ノーマル]：風遁・回転手裏剣",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-096": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124550",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124550.jpg",
+    "titulo": "術伝-096[ノーマル]：火炎放射",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-097": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124551",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124551.jpg",
+    "titulo": "術伝-097[レア]：白秘技・十機近松の集",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-098": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124552",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124552.jpg",
+    "titulo": "術伝-098[ノーマル]：土遁・硬化術",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-099": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124553",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124553.jpg",
+    "titulo": "術伝-099[ノーマル]：部分倍加の術",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-101": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124555",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124555.jpg",
+    "titulo": "術伝-101[レア]：転生忍術",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-103": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124556",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124556.jpg",
+    "titulo": "術伝-103[ノーマル]：青春フルパワー!",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-104": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124557",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124557.jpg",
+    "titulo": "術伝-104[ノーマル]：メンバー探し",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-105": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124558",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124558.jpg",
+    "titulo": "術伝-105[レア]：妖狐の衣",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-106": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124559",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124559.jpg",
+    "titulo": "術伝-106[ノーマル]：木ノ葉大旋光",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-107": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU534071",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu534071.jpg",
+    "titulo": "術伝-107[スーパーレア]：圧縮されたチャクラ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-108": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124560",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124560.jpg",
+    "titulo": "術伝-108[ノーマル]：絵本",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-109": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124561",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124561.jpg",
+    "titulo": "術伝-109[ノーマル]：作り笑い",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-110": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124562",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124562.jpg",
+    "titulo": "術伝-110[ノーマル]：悪口雑言",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-111": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124563",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124563.jpg",
+    "titulo": "術伝-111[ノーマル]：超獣偽画・鷹",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-112": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124564",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124564.jpg",
+    "titulo": "術伝-112[ノーマル]：超獣偽画・蛇",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-113": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124565",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124565.jpg",
+    "titulo": "術伝-113[ノーマル]：極秘指令書",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-114": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124566",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124566.jpg",
+    "titulo": "術伝-114[レア]：草薙の剣",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-115": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124567",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124567.jpg",
+    "titulo": "術伝-115[ノーマル]：潜影多蛇手",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-116": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124568",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124568.jpg",
+    "titulo": "術伝-116[ノーマル]：三重羅生門",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-117": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124569",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124569.jpg",
+    "titulo": "術伝-117[スーパーレア]：千鳥流し",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-118": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124570",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124570.jpg",
+    "titulo": "術伝-118[ノーマル]：バディシステム",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-119": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124571",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124571.jpg",
+    "titulo": "術伝-119[ノーマル]：鎖鎌",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-121": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124572",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124572.jpg",
+    "titulo": "術伝-121[ノーマル]：操具・天鎖災",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-122": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124573",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124573.jpg",
+    "titulo": "術伝-122[ノーマル]：黒秘技・危機一髪",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-123": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124574",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124574.jpg",
+    "titulo": "術伝-123[ノーマル]：解毒薬",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-124": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124575",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124575.jpg",
+    "titulo": "術伝-124[ノーマル]：火影式耳順術・廓庵入?垂手",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-125": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124576",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124576.jpg",
+    "titulo": "術伝-125[ノーマル]：八卦破山撃",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-126": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124577",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124577.jpg",
+    "titulo": "術伝-126[ノーマル]：木遁・木錠壁",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-127": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124578",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124578.jpg",
+    "titulo": "術伝-127[レア]：木遁・四柱家",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-128": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124579",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124579.jpg",
+    "titulo": "術伝-128[ノーマル]：模擬戦闘訓練",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-129": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124580",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124580.jpg",
+    "titulo": "術伝-129[ノーマル]：トンファー",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-130": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124581",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124581.jpg",
+    "titulo": "術伝-130[ノーマル]：ダイナミック・アクション",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-131": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124582",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124582.jpg",
+    "titulo": "術伝-131[レア]：螺旋丸",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-132": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU534073",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu534073.jpg",
+    "titulo": "術伝-132[スーパーレア]：無造作な一撃",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-133": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124583",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124583.jpg",
+    "titulo": "術伝-133[ノーマル]：尾行",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-134": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124584",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124584.jpg",
+    "titulo": "術伝-134[ノーマル]：瞬時の拘束",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-135": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124585",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124585.jpg",
+    "titulo": "術伝-135[レア]：写輪眼",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-136": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124586",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124586.jpg",
+    "titulo": "術伝-136[ノーマル]：火遁・豪火球の術",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-138": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124587",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124587.jpg",
+    "titulo": "術伝-138[ノーマル]：構成員リスト",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-139": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124588",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124588.jpg",
+    "titulo": "術伝-139[ノーマル]：偽の死体",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-140": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124589",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124589.jpg",
+    "titulo": "術伝-140[レア]：草薙の剣",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-142": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124590",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124590.jpg",
+    "titulo": "術伝-142[ノーマル]：脱皮",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-144": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124591",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124591.jpg",
+    "titulo": "術伝-144[ノーマル]：掌仙術",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-145": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124592",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124592.jpg",
+    "titulo": "術伝-145[ノーマル]：砂の腕",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-146": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124593",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124593.jpg",
+    "titulo": "術伝-146[ノーマル]：砂の大盾",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-147": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124594",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124594.jpg",
+    "titulo": "術伝-147[ノーマル]：痛天脚",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-148": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124595",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124595.jpg",
+    "titulo": "術伝-148[ノーマル]：火影の首飾り",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-149": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124596",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124596.jpg",
+    "titulo": "術伝-149[ノーマル]：チャクラ糸",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-150": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124597",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124597.jpg",
+    "titulo": "術伝-150[ノーマル]：発信機",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-151": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124598",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124598.jpg",
+    "titulo": "術伝-151[ノーマル]：木分身の術",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-152": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124599",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124599.jpg",
+    "titulo": "術伝-152[ノーマル]：木遁・四柱牢",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-154": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G8868294",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g8868294.jpg",
+    "titulo": "術伝-154[ノーマル]：術伝-154/短縮修業法",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-156": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G8868295",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g8868295.jpg",
+    "titulo": "術伝-156[レア]：術伝-156/咆哮",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-161": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN343652",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn343652.jpg",
+    "titulo": "術伝-161[スーパーレア]：月読",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-163": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G8868296",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g8868296.jpg",
+    "titulo": "術伝-163[ノーマル]：術伝-163/水遁滝壺の術",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-168": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G8868297",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g8868297.jpg",
+    "titulo": "術伝-168[ノーマル]：術伝-168/カウンター",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-191": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU940633",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu940633.jpg",
+    "titulo": "術伝-191[ノーマル]：三刃の大鎌",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-195": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU940634",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu940634.jpg",
+    "titulo": "術伝-195[ノーマル]：高速思考",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-jutsu-196": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU940635",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu940635.jpg",
+    "titulo": "術伝-196[ノーマル]：棒銀",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-002": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL548605",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl548605.jpg",
+    "titulo": "忍伝-002[ウルトラレア]：春野サクラ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-006": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124371",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124371.jpg",
+    "titulo": "忍伝-006[レア]：綱手",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-012": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124372",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124372.jpg",
+    "titulo": "忍伝-012[ノーマル]：由良",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-015": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124373",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124373.jpg",
+    "titulo": "忍伝-015[レア]：うちはサスケ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-019": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124374",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124374.jpg",
+    "titulo": "忍伝-019[ノーマル]：ロック・リー",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-020": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124375",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124375.jpg",
+    "titulo": "忍伝-020[ノーマル]：テンテン",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-021": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124376",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124376.jpg",
+    "titulo": "忍伝-021[ノーマル]：日向ネジ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-024": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124377",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124377.jpg",
+    "titulo": "忍伝-024[ノーマル]：赤丸",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-029": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124378",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124378.jpg",
+    "titulo": "忍伝-029[ノーマル]：みたらしアンコ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-030": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GG594482",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gg594482.jpg",
+    "titulo": "忍伝-030[シークレットレア]：うずまきナルト＆春野サクラ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-034": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124379",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124379.jpg",
+    "titulo": "忍伝-034[ノーマル]：桃地再不斬",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-035": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124380",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124380.jpg",
+    "titulo": "忍伝-035[ノーマル]：君麻呂",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-045": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124381",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124381.jpg",
+    "titulo": "忍伝-045[ノーマル]：うみのイルカ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-051": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124382",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124382.jpg",
+    "titulo": "忍伝-051[スーパーレア]：マイト・ガイ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-055": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GG594483",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gg594483.jpg",
+    "titulo": "忍伝-055[ウルトラレア]：うちはイタチ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-060": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124383",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124383.jpg",
+    "titulo": "忍伝-060[シークレットレア]：うちはサスケ＆大蛇丸",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-064": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124384",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124384.jpg",
+    "titulo": "忍伝-064[ノーマル]：エビゾウ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-075": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124385",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124385.jpg",
+    "titulo": "忍伝-075[レア]：うずまきナルト＆紫苑",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-077": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU557845",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu557845.jpg",
+    "titulo": "忍伝-077[ウルトラレア]：春野サクラ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-078": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU557846",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu557846.jpg",
+    "titulo": "忍伝-078[ウルトラレア]：はたけカカシ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-079": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124386",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124386.jpg",
+    "titulo": "忍伝-079[レア]：犬塚キバ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-080": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124387",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124387.jpg",
+    "titulo": "忍伝-080[レア]：油女シノ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-081": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124388",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124388.jpg",
+    "titulo": "忍伝-081[レア]：日向ヒナタ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-082": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124389",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124389.jpg",
+    "titulo": "忍伝-082[レア]：山中いの",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-083": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124390",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124390.jpg",
+    "titulo": "忍伝-083[レア]：秋道チョウジ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-084": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124391",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124391.jpg",
+    "titulo": "忍伝-084[ノーマル]：テウチ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-085": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124392",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124392.jpg",
+    "titulo": "忍伝-085[ノーマル]：はがねコテツ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-086": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124393",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124393.jpg",
+    "titulo": "忍伝-086[ノーマル]：神月イズモ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-087": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124394",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124394.jpg",
+    "titulo": "忍伝-087[ノーマル]：鬼童丸",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-088": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124395",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124395.jpg",
+    "titulo": "忍伝-088[ノーマル]：次郎坊",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-089": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124396",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124396.jpg",
+    "titulo": "忍伝-089[ノーマル]：左近",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-090": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124397",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124397.jpg",
+    "titulo": "忍伝-090[ノーマル]：多由也",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-091": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124398",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124398.jpg",
+    "titulo": "忍伝-091[ノーマル]：タカ丸",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-093": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124399",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124399.jpg",
+    "titulo": "忍伝-093[ノーマル]：父と母",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-094": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU557847",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu557847.jpg",
+    "titulo": "忍伝-094[ウルトラレア]：デイダラ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-095": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124400",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124400.jpg",
+    "titulo": "忍伝-095[スーパーレア]：サソリ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-096": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124401",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124401.jpg",
+    "titulo": "忍伝-096[ノーマル]：三代目風影",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-097": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124402",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124402.jpg",
+    "titulo": "忍伝-097[ノーマル]：紫苑",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-098": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124403",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124403.jpg",
+    "titulo": "忍伝-098[ノーマル]：足穂",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-099": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124404",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124404.jpg",
+    "titulo": "忍伝-099[ノーマル]：黄泉",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-100": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU557848",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu557848.jpg",
+    "titulo": "忍伝-100[シ－クレットレア]：サソリ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-107": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU362430",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu362430.jpg",
+    "titulo": "忍伝-107[レア]：うずまきナルト",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-108": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU362431",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu362431.jpg",
+    "titulo": "忍伝-108[レア]：春野サクラ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-115": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU362432",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu362432.jpg",
+    "titulo": "忍伝-115[レア]：我愛羅",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-120": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU534072",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu534072.jpg",
+    "titulo": "忍伝-120[シークレットレア]：うずまきナルト",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-121": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124405",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124405.jpg",
+    "titulo": "忍伝-121[レア]：うずまきナルト",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-122": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124406",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124406.jpg",
+    "titulo": "忍伝-122[レア]：春野さくら",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-123": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124407",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124407.jpg",
+    "titulo": "忍伝-123[ウルトラレア]：サイ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-124": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124408",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124408.jpg",
+    "titulo": "忍伝-124[ノーマル]：山中いの",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-125": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124409",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124409.jpg",
+    "titulo": "忍伝-125[ノーマル]：奈良シカマル",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-126": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124410",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124410.jpg",
+    "titulo": "忍伝-126[ノーマル]：秋道チョウジ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-128": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GG594484",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gg594484.jpg",
+    "titulo": "忍伝-128[レア]：シズネ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-129": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124411",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124411.jpg",
+    "titulo": "忍伝-129[レア]：ダンゾウ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-130": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124412",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124412.jpg",
+    "titulo": "忍伝-130[レア]：チヨ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-131": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124413",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124413.jpg",
+    "titulo": "忍伝-131[ノーマル]：マツリ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-132": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124414",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124414.jpg",
+    "titulo": "忍伝-132[ノーマル]：ミコシ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-134": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124415",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124415.jpg",
+    "titulo": "忍伝-134[ノーマル]：サソリ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-137": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124416",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124416.jpg",
+    "titulo": "忍伝-137[レア]：紫苑",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-138": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124417",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124417.jpg",
+    "titulo": "忍伝-138[ノーマル]：ミロク",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-139": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124418",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124418.jpg",
+    "titulo": "忍伝-139[ノーマル]：ススキ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-140": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124419",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124419.jpg",
+    "titulo": "忍伝-140[ノーマル]：クスナ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-141": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124420",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124420.jpg",
+    "titulo": "忍伝-141[ノーマル]：シズク",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-142": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124421",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124421.jpg",
+    "titulo": "忍伝-142[ノーマル]：セツナ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-144": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU534074",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu534074.jpg",
+    "titulo": "忍伝-144[スーパーレア]：九尾の狐",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-145": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU534075",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu534075.jpg",
+    "titulo": "忍伝-145[ウルトラレア]：うずまきナルト",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-146": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GG594485",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gg594485.jpg",
+    "titulo": "忍伝-146[ウルトラレア]：春野サクラ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-147": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124423",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124423.jpg",
+    "titulo": "忍伝-147[ウルトラレア]：うちはサスケ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-148": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124424",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124424.jpg",
+    "titulo": "忍伝-148[レア]：サイ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-150": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU534076",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu534076.jpg",
+    "titulo": "忍伝-150[スーパーレア]：うずまきナルト＆サイ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-151": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124425",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124425.jpg",
+    "titulo": "忍伝-151[ノーマル]：犬塚キバ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-153": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124427",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124427.jpg",
+    "titulo": "忍伝-153[ノーマル]：日向ヒナタ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-157": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124431",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124431.jpg",
+    "titulo": "忍伝-157[ノーマル]：水戸門ホムラ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-158": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124432",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124432.jpg",
+    "titulo": "忍伝-158[ノーマル]：うたたねコハル",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-159": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124433",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124433.jpg",
+    "titulo": "忍伝-159[ノーマル]：温泉ギャル",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-160": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124434",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124434.jpg",
+    "titulo": "忍伝-160[レア]：我愛羅",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-161": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124435",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124435.jpg",
+    "titulo": "忍伝-161[ノーマル]：カンクロウ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-162": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124436",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124436.jpg",
+    "titulo": "忍伝-162[ノーマル]：山椒魚",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-163": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124437",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124437.jpg",
+    "titulo": "忍伝-163[ノーマル]：エビゾウ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-164": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124438",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124438.jpg",
+    "titulo": "忍伝-164[レア]：サソリ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-165": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124439",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124439.jpg",
+    "titulo": "忍伝-165[レア]：デイダラ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-166": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124440",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124440.jpg",
+    "titulo": "忍伝-166[レア]：大蛇丸",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-167": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124441",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124441.jpg",
+    "titulo": "忍伝-167[レア]：薬師カブト",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-168": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GG594486",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gg594486.jpg",
+    "titulo": "忍伝-168[シークレットレア]：うちはサスケ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-170": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU534077",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu534077.jpg",
+    "titulo": "忍伝-170[スーパーレア]：うちはサスケ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-171": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124442",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124442.jpg",
+    "titulo": "忍伝-171[ノーマル]：サイ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-172": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124443",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124443.jpg",
+    "titulo": "忍伝-172[レア]：春野さくら",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-173": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124444",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124444.jpg",
+    "titulo": "忍伝-173[レア]：サソリ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-174": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124445",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124445.jpg",
+    "titulo": "忍伝-174[ノーマル]：奈良シカマル",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-175": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124446",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124446.jpg",
+    "titulo": "忍伝-175[レア]：はたけカカシ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-176": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124447",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124447.jpg",
+    "titulo": "忍伝-176[レア]：うちはイタチ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-177": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124448",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124448.jpg",
+    "titulo": "忍伝-177[ノーマル]：ヤマト",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-178": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124449",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124449.jpg",
+    "titulo": "忍伝-178[ノーマル]：マイト・ガイ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-179": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124450",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124450.jpg",
+    "titulo": "忍伝-179[ノーマル]：干柿鬼鮫",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-180": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124451",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124451.jpg",
+    "titulo": "忍伝-180[ノーマル]：ゼツ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-181": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124452",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124452.jpg",
+    "titulo": "忍伝-181[レア]：デイダラ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-182": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124453",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124453.jpg",
+    "titulo": "忍伝-182[レア]：我愛羅",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-183": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124454",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124454.jpg",
+    "titulo": "忍伝-183：トビ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-184": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124455",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124455.jpg",
+    "titulo": "忍伝-184：バキ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-185": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124456",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124456.jpg",
+    "titulo": "忍伝-185：テマリ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-186": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124457",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124457.jpg",
+    "titulo": "忍伝-186：薬師カブト",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-187": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU534078",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu534078.jpg",
+    "titulo": "忍伝-187[ウルトラレア]：自来也",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-188": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GG594487",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gg594487.jpg",
+    "titulo": "忍伝-188[ウルトラレア]：綱手",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-189": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124458",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124458.jpg",
+    "titulo": "忍伝-189[レア]：大蛇丸",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-190": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124459",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124459.jpg",
+    "titulo": "忍伝-190：木ノ葉丸",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-191": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GG594488",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gg594488.jpg",
+    "titulo": "忍伝-191[シークレットレア]：うずまきナルト＆自来也",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-202": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU875566",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu875566.jpg",
+    "titulo": "忍伝-202[レア]：はたけカカシ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-205": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G8868298",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g8868298.jpg",
+    "titulo": "忍伝-205[ノーマル]：忍伝-205/犬塚ハナ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-207": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G8868299",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g8868299.jpg",
+    "titulo": "忍伝-207[ノーマル]：忍伝-207/奈良ヨシノ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-216": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN890756",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn890756.jpg",
+    "titulo": "忍伝-217[ウルトラレア]：春野サクラ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-218": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN343653",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn343653.jpg",
+    "titulo": "忍伝-218[スーパーレア]：奈良シカマル＆はたけカカシ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-225": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GG594489",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gg594489.jpg",
+    "titulo": "忍伝-225[シークレットレア]：うずまきナルト",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-226": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU999649",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu999649.jpg",
+    "titulo": "忍伝-226[ウルトラレア]：飛段＆角都",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-229": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL904408",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl904408.jpg",
+    "titulo": "忍伝-229[SR]：サソリ＆ゼツ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-230": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU940636",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu940636.jpg",
+    "titulo": "忍伝-230[スーパーレア]：飛段",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-232": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN324614",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn324614.jpg",
+    "titulo": "忍伝-232[ノーマル]：二位ユギト",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-238": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN324615",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn324615.jpg",
+    "titulo": "忍伝-238[レア]：奈良シカマル",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-239": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU836065",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu836065.jpg",
+    "titulo": "忍伝-239[レア]：山中いの",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-240": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU836066",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu836066.jpg",
+    "titulo": "忍伝-240[レア]：秋道チョウジ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-nin-247": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL904407",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl904407.jpg",
+    "titulo": "忍伝-247[N]：アマル",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-pr-nin-006": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124615",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124615.jpg",
+    "titulo": "PR忍伝-6[プロモーショカード]：うちはサスケ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-pr-saku-005": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124614",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124614.jpg",
+    "titulo": "PR作伝-5[プロモーショカード]：究極連携",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-saku-004": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124460",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124460.jpg",
+    "titulo": "作伝-004[ノーマル]：危険な侵入者",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-saku-007": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124461",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124461.jpg",
+    "titulo": "作伝-007[ノーマル]：ブチギレ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-saku-008": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124462",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124462.jpg",
+    "titulo": "作伝-008[レア]：新たな里長",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-saku-009": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124463",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124463.jpg",
+    "titulo": "作伝-009[ノーマル]：円卓会議",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-saku-020": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124464",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124464.jpg",
+    "titulo": "作伝-020[ノーマル]：迷子ペット‘‘トラ’’捕獲任務",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-saku-021": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124465",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124465.jpg",
+    "titulo": "作伝-021[ノーマル]：宝くじ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-saku-022": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124466",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124466.jpg",
+    "titulo": "作伝-022[ノーマル]：ノルマクリア",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-saku-023": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124467",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124467.jpg",
+    "titulo": "作伝-023[ノーマル]：時間稼ぎ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-saku-024": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124468",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124468.jpg",
+    "titulo": "作伝-024[ノーマル]：因縁の傀儡",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-saku-025": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124469",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124469.jpg",
+    "titulo": "作伝-025[ノーマル]：他国の排除",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-saku-027": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124471",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124471.jpg",
+    "titulo": "作伝-027[ノーマル]：カラクリの露呈",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-saku-028": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124472",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124472.jpg",
+    "titulo": "作伝-028[レア]：時を越える",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-saku-029": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124473",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124473.jpg",
+    "titulo": "作伝-029[レア]：変わりし運命",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-saku-030": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124474",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124474.jpg",
+    "titulo": "作伝-030[ノーマル]：致命傷",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-saku-031": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124475",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124475.jpg",
+    "titulo": "作伝-031[レア]：準備開始",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-saku-032": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124476",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124476.jpg",
+    "titulo": "作伝-032[ノーマル]：封印の巫女",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-saku-033": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124477",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124477.jpg",
+    "titulo": "作伝-033[ノーマル]：捜索隊",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-saku-034": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124478",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124478.jpg",
+    "titulo": "作伝-034[ノーマル]：医療忍者の鉄則",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-saku-035": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124479",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124479.jpg",
+    "titulo": "作伝-035[ノーマル]：臨時小隊",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-saku-036": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124480",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124480.jpg",
+    "titulo": "作伝-036[ノーマル]：競争",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-saku-037": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124481",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124481.jpg",
+    "titulo": "作伝-037[レア]：思わぬ再会",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-saku-038": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124482",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124482.jpg",
+    "titulo": "作伝-038[ノーマル]：謎の襲撃者",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-saku-039": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124483",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124483.jpg",
+    "titulo": "作伝-039[ノーマル]：力試し",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-saku-040": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124484",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124484.jpg",
+    "titulo": "作伝-040[レア]：内輪揉め",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-saku-041": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124485",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124485.jpg",
+    "titulo": "作伝-041[ノーマル]：木ノ葉病院",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-saku-042": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124486",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124486.jpg",
+    "titulo": "作伝-042[ノーマル]：冷やかな視線",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-saku-043": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124487",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124487.jpg",
+    "titulo": "作伝-043[レア]：裸の付き合い",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-saku-044": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124488",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124488.jpg",
+    "titulo": "作伝-044[レア]：木ノ葉学園",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-saku-045": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124489",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124489.jpg",
+    "titulo": "作伝-045[ノーマル]：再会・・・!",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-saku-046": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124490",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124490.jpg",
+    "titulo": "作伝-046[ノーマル]：パイプ役",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-saku-047": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124491",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124491.jpg",
+    "titulo": "作伝-047[ノーマル]：目的の為に",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-saku-048": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124492",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124492.jpg",
+    "titulo": "作伝-048[ノーマル]：復讐の対象",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-saku-049": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124493",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124493.jpg",
+    "titulo": "作伝-049[レア]：ある夏の日",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-saku-050": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124494",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124494.jpg",
+    "titulo": "作伝-050[ノーマル]：さりげない一言",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-saku-051": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL124495",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl124495.jpg",
+    "titulo": "作伝-051[ノーマル]：ハラペコ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-saku-055": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G8868292",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g8868292.jpg",
+    "titulo": "作伝-055[ノーマル]：作伝-055/追憶",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-saku-058": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G8868293",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g8868293.jpg",
+    "titulo": "作伝-058[ノーマル]：作伝-058/決意の涙",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-saku-062": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN324613",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn324613.jpg",
+    "titulo": "作伝-062[ノーマル]：“暁”侵攻",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
+  },
+  "nrt-scg-saku-064": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL904406",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl904406.jpg",
+    "titulo": "作伝-064[N]：ジャシン教",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "naruto-shippuden-2007-2008"
   }
 }

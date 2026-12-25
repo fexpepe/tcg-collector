@@ -25,11 +25,13 @@
 // único lugar com essa data.
 //
 // IMAGENS: o site servia uma imagem por carta, mas o Wayback guardou só 5. O
-// tcg-db.nikita.jp (cardlist/nrts) tem 13 scans, com raridade; o resto entra
-// sem imagem (placeholder), como o Data Carddass. O Suruga-ya vende as avulsas
-// com foto, mas barra acesso automatizado (desafio da Cloudflare): fica fora
-// (contrato 4 do docs/CATALOGO.md). Raridade por carta também só existe nos
-// 13 do tcg-db: as listas oficiais não a trazem.
+// tcg-db.nikita.jp (cardlist/nrts) tem 13 scans, com raridade. Desde
+// 2026-12-25, 290 cartas usam a foto de anúncio do Suruga-ya, por decisão do
+// Fernando e sem licença da loja: elas moram em assets/cards/naruto/, com a
+// procedência em data/vintage/imagens-lojas.json. As 269 restantes seguem sem
+// imagem (placeholder). Este script não consulta a loja, que barra acesso
+// automatizado. Raridade por carta só existe nos 13 do tcg-db: as listas
+// oficiais não a trazem.
 //
 // CADA NÚMERO MORA NO PRODUTO DE ESTREIA, como no Data Carddass: os starters
 // repetem cartas dos boosters (o do 第一幕 tem 32, das quais 8 são novas), e

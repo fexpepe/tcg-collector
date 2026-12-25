@@ -19,7 +19,7 @@ const espera = (ms = 20) => new Promise((r) => setTimeout(r, ms));
 
 // A página dentro do app: só o que a cola toca. `reg` guarda o que ela pediu.
 function abre({ nativo = true, href = "https://sleevu.app/hub", local = makeLocalStorage(), sessao = makeLocalStorage(), tema = "dark", topo = "24px", lancamento, sem = [], idade, tempo = setTimeout, token = { ok: true, corpo: { access_token: "at", refresh_token: "rt", expires_in: 3600 } } } = {}) {
-  const reg = { ouvintes: {}, lista: {}, navegador: [], barras: [], share: [], gravou: [], token: [], foi: null, recarregou: 0, minimizou: 0, voltou: 0, click: null, pageshow: [], baixou: 0, tema: null };
+  const reg = { ouvintes: {}, lista: {}, navegador: [], barras: [], share: [], gravou: [], token: [], foi: null, recarregou: 0, minimizou: 0, voltou: 0, click: null, pageshow: [], baixou: 0, tema: null, janelas: [], foco: null, mudancas: [] };
   const u = new URL(href);
   const plugins = {
     App: { addListener: (n, fn) => { (reg.lista[n] ||= []).push(fn); reg.ouvintes[n] = fn; }, removeAllListeners: () => { reg.lista = {}; reg.ouvintes = {}; }, minimizeApp: () => { reg.minimizou++; }, getLaunchUrl: async () => (lancamento ? { url: lancamento } : undefined) },
@@ -39,6 +39,7 @@ function abre({ nativo = true, href = "https://sleevu.app/hub", local = makeLoca
     click() { reg.baixou++; }
   }
   const html = { attrs: { "data-theme": tema }, getAttribute: (k) => html.attrs[k] ?? null, appendChild() {} };
+  reg.escape = () => true; // quem ouve o Escape na página: sem nada aberto, ninguém muda nada
   const urls = new Map(); let n = 0;
   class UrlFalsa extends URL {}
   UrlFalsa.createObjectURL = (b) => { const x = `blob:https://sleevu.app/${++n}`; urls.set(x, b); return x; };
@@ -46,12 +47,17 @@ function abre({ nativo = true, href = "https://sleevu.app/hub", local = makeLoca
   const ctx = {
     console, URL: UrlFalsa, URLSearchParams, Blob, TextEncoder, Uint8Array, atob, btoa, crypto: webcrypto, setTimeout: tempo, HTMLAnchorElement: Ancora,
     FileReader: class { readAsDataURL(b) { b.arrayBuffer().then((a) => { this.result = `data:${b.type};base64,${Buffer.from(a).toString("base64")}`; this.onload(); }); } },
-    MutationObserver: class { constructor(fn) { reg.tema = fn; } observe() {} },
+    MutationObserver: class { constructor(fn) { this.fn = fn; } observe(alvo, o) { if (o.attributeFilter) reg.tema = this.fn; else reg.mudancas = []; } takeRecords() { return reg.mudancas; } disconnect() {} },
+    KeyboardEvent: class { constructor(type, o) { Object.assign(this, { type }, o); } },
     navigator: {}, localStorage: local, sessionStorage: sessao,
     location: { origin: u.origin, href: u.href, pathname: u.pathname, replace: (x) => { reg.foi = x; }, reload: () => { reg.recarregou++; } },
     history: { back: () => { reg.voltou++; } },
     getComputedStyle: () => ({ paddingTop: topo }),
-    document: { documentElement: html, createElement: () => ({ style: {}, remove() {} }), addEventListener: (t, fn) => { if (t === "click") reg.click = fn; } },
+    document: {
+      documentElement: html, body: { nome: "página", dispatchEvent: (e) => reg.escape(ctx.document.body, e) }, get activeElement() { return reg.foco || this.body; },
+      querySelectorAll: (q) => (q === '[aria-modal="true"]' ? reg.janelas : []),
+      createElement: () => ({ style: {}, remove() {} }), addEventListener: (t, fn) => { if (t === "click") reg.click = fn; }
+    },
     addEventListener: (t, fn) => { if (t === "pageshow") reg.pageshow.push(fn); },
     fetch: async (url, o) => { reg.token.push({ url, corpo: JSON.parse(o.body), chave: o.headers.apikey }); if (token === "rede") throw new Error("rede"); return { ok: token.ok, json: async () => token.corpo }; }
   };
@@ -191,6 +197,78 @@ test("botão voltar: volta no histórico, e na primeira tela minimiza; o nativo 
     assert.deepEqual(Object.entries(a.reg.lista).map(([n, l]) => [n, l.length]).sort(), [["appUrlOpen", 1], ["backButton", 1]]);
   }
   assert.match(ler("mobile/android/app/src/main/java/app/sleevu/ClienteDoApp.java"), /super\.onPageStarted\(view, url, favicon\);\s*view\.evaluateJavascript\("window\.SLEEVU_APP && SLEEVU_APP\.religa && SLEEVU_APP\.religa\(\)", null\);/);
+});
+
+// No S10 (2026-12-25), com o scanner aberto, o voltar trocava a página por baixo da câmera.
+test("botão voltar com algo aberto fecha só ele; sem nada aberto, sai da página", () => {
+  const toca = ({ janelas = [], foco, faz = () => true } = {}) => {
+    const a = abre(); const recebeu = [];
+    a.reg.escape = (quem, e) => { assert.deepEqual([e.type, e.key, e.bubbles, e.cancelable], ["keydown", "Escape", true, true]); recebeu.push(quem.nome); return faz(a.reg) !== false; };
+    const el = ({ nome, visivel = true, busca = false, dentro = [] }) => ({ nome, getClientRects: () => (visivel ? [{}] : []), closest: (q) => (busca && q === ".cmdk-page" ? {} : null), contains: (x) => dentro.includes(x && x.nome), dispatchEvent(e) { return a.reg.escape(this, e); } });
+    a.reg.janelas = janelas.map(el); if (foco) a.reg.foco = el({ nome: foco });
+    a.reg.ouvintes.backButton({ canGoBack: true });
+    return { recebeu, saiu: a.reg.voltou === 1 };
+  };
+  const some = (reg) => { reg.mudancas.push({ type: "childList" }); };
+  const atributo = (antes, agora) => (reg) => { reg.mudancas.push({ type: "attributes", attributeName: "aria-expanded", oldValue: antes, target: { getAttribute: () => agora } }); };
+
+  assert.deepEqual(toca({ janelas: [{ nome: "scanner" }], faz: some }), { recebeu: ["scanner"], saiu: false });
+  assert.deepEqual(toca({ janelas: [{ nome: "carta" }, { nome: "de cima" }], faz: some }).recebeu, ["de cima"]);
+  assert.deepEqual(toca({ janelas: [{ nome: "scanner", dentro: ["lista"] }], foco: "lista", faz: some }).recebeu, ["lista"], "o foco já está nela: quem está por dentro ouve primeiro");
+  assert.equal(toca({ faz: atributo("true", "false") }).saiu, false, "menu do topo, que não é janela, também segura");
+  assert.equal(toca({ faz: () => false }).saiu, false, "a página tratou a tecla (editor da centralização)");
+  assert.equal(toca({ janelas: [{ nome: "troca de conta" }] }).saiu, false, "janela que exige escolha não deixa a página sair por baixo");
+
+  assert.deepEqual(toca(), { recebeu: ["página"], saiu: true });
+  assert.equal(toca({ faz: atributo("false", "false") }).saiu, true, "menu fechado que regrava o que já tinha não segura");
+  assert.equal(toca({ janelas: [{ nome: "escondida", visivel: false }] }).saiu, true);
+  assert.equal(toca({ janelas: [{ nome: "tela de busca", busca: true }] }).saiu, true);
+});
+
+// O voltar do Android vira um Escape: janela que não o atende prende a pessoa no app.
+test("toda janela fecha no Escape", () => {
+  const exceto = {
+    "binders.js": "um ouvinte só, no fim do arquivo, pras duas janelas",
+    "centering.js": "o editor inteiro ouve em onTecla",
+    "shared.js mostraFolhaIOS": "só no Safari do iPhone",
+    "troca-de-conta.js pergunta": "exige uma das duas respostas"
+  };
+  const faltam = [];
+  for (const f of readdirSync(join(RAIZ, "src")).filter((x) => x.endsWith(".js"))) {
+    // Um pedaço por função do módulo; `[aria-modal` é só busca, não janela.
+    for (const c of ler("src/" + f).split(/\n(?=  (?:async )?function |  (?:const|let|var) \w+ = (?:async )?(?:\(|function))/)) {
+      const nome = (/(?:function|const|let|var) (\w+)/.exec(c) || [])[1];
+      if (/(?<!\[)aria-modal["=]/.test(c) && !c.includes('"Escape"') && !exceto[f] && !exceto[`${f} ${nome}`]) faltam.push(`${f} ${nome}`);
+    }
+  }
+  assert.deepEqual(faltam, []);
+});
+
+// Entrar abre outra página; a de antes volta do cache do navegador como estava.
+test("página congelada de antes de entrar ou sair da conta recarrega ao voltar", () => {
+  const abrePagina = (local) => {
+    const ouve = []; const p = { recarregou: 0 };
+    const sb = loadShared("window.__test = { setSession };", { localStorage: local, antes: (s) => { s.addEventListener = (t, fn) => { if (t === "pageshow") ouve.push(fn); }; } });
+    sb.location.reload = () => { p.recarregou++; };
+    p.mostra = (persisted) => { ouve.forEach((fn) => fn({ persisted })); return p.recarregou; };
+    p.conta = (id, tok = "a") => sb.window.__test.setSession(id && { access_token: tok, refresh_token: "r", user: { id } });
+    p.mostra(false);
+    return p;
+  };
+  const semConta = abrePagina(makeLocalStorage());
+  assert.equal(semConta.mostra(true), 0, "ninguém entrou nem saiu");
+  semConta.conta("u1");
+  assert.equal(semConta.mostra(true), 1, "entrou");
+
+  const local = makeLocalStorage(); abrePagina(local).conta("u1");
+  const comConta = abrePagina(local);
+  assert.equal(comConta.recarregou, 0, "página nova já nasce com a conta");
+  comConta.conta("u1", "token novo");
+  assert.equal(comConta.mostra(true), 0, "renovar o token não é trocar de conta");
+  comConta.conta("u2");
+  assert.equal(comConta.mostra(true), 1, "trocou");
+  comConta.conta(null);
+  assert.equal(comConta.mostra(true), 2, "saiu");
 });
 
 test("barras do sistema seguem o tema do site, e ficam claras no fundo escuro da casca (WebView antigo)", () => {

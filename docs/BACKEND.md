@@ -83,10 +83,12 @@ porque revela o que a pessoa negociou, e ficaria atrás de um opt-in próprio.
 | `community_price_for(game, card_id)` | mediana + média aparada por (variante, tipo, nota, mês), **só bucket com n ≥ 3** |
 | `analytics_summary(days)` | painel antigo do `/admin` (criado no dashboard, não versionado); fallback enquanto a `admin_dashboard` não existir |
 | `admin_dashboard(days)` | painel 2.0 do `/admin` (migração `20260914a`): overview, série diária, páginas, jogos, cartas, decks, audiência, produto e retenção num jsonb só; null pra quem não é admin |
+| `admin_painel(p_agora)` | a foto do Painel do `/admin` (`20261225a`): 3, 7 e 30 dias, países, avisos; refeita a cada 30 min por uma tarefa, ou na hora com `p_agora` |
+| `admin_banco()` | tamanho do banco e das tabelas, e as tarefas agendadas (`/admin/saude/banco`) |
 | `error_summary(...)` | erros de JS agregados, no mesmo painel |
 | `denunciar(tipo, alvo, motivo, detalhe)` | denúncia de perfil ou link público, com ou sem conta; 5/min por IP (`20261223a`) |
 | `bloquear` · `desbloquear` · `meus_bloqueios` · `link_bloqueado` | lista de bloqueados da conta; nunca devolve o uid nem diz de quem é um link anônimo |
-| `admin_denuncias` · `admin_denuncia_decide` · `admin_denuncia_desfaz` | moderação (/admin › Usuários › Denúncias): recusar, tirar o link, suspender a conta, desfazer |
+| `admin_denuncias` · `admin_denuncia_decide` · `admin_denuncia_desfaz` | moderação (`/admin/usuarios/denuncias`): recusar, tirar o link, suspender a conta, desfazer |
 | `ia_autoriza` · `ia_painel` · `ia_permite` · `ia_revoga` · `ia_desfaz` | conector de IA, com a conta aberta: permitir, listar, ligar a permissão da coleção, desligar, desfazer (`20261223d` e `e`) |
 | `ia_troca` · `ia_renova` · `ia_encerra` · `ia_confere` · `ia_colecao` · `ia_pastas` · `ia_grava_pastas` · `ia_grava_colecao` · `ia_mudancas_da_chave` · `ia_desfaz_da_chave` | conector de IA, chamadas pela borda com a chave da pessoa; de `collections` só gravam o bloco `lists` e, com a permissão da pessoa, `collection` e `collectionMeta` |
 | `delete_account()` | apaga tudo da conta de `auth.uid()`: `community_prices`, `public_profiles`, `profiles`, `push_subs`, `shares`, `collections` e o usuário (`20261223c`). Tabela nova com dono: `references auth.users (id) on delete cascade`, senão o dado sobrevive à conta (`tests/apagar-conta.test.mjs` cobra). Pela web, `/delete-account` |
@@ -394,11 +396,11 @@ no contrato:
   `pagehide` ao ir pro segundo plano); na web segue no `pagehide`.
 - **Navegador da equipe.** `localStorage['sleevu-equipe-v1'] = '1'` faz o
   `mandaEvento` não mandar nada (erros de JS continuam). O `/admin` marca
-  sozinho o navegador em que é aberto pela 1ª vez; Técnico › Medição desfaz.
+  sozinho o navegador em que é aberto pela 1ª vez; Saúde técnica › Medição desfaz.
 - **Descartes contados.** O `events_guard` grava em `events_descartes` (dia ×
   motivo × nome) tudo o que descarta: nome fora da lista (até 20 nomes por
   dia com linha própria; o resto em `(outro)`), tamanho, ritmo por visitante
-  e por IP. Lido em Técnico › Medição, junto da lista do que o site manda ×
+  e por IP. Lido em Saúde técnica › Medição, junto da lista do que o site manda ×
   o que chegou.
 - **RPCs novas** (todas com o portão `_is_admin()`): `admin_pulso`,
   `admin_paginas(days, p_areas)` (o mapa página → área vem do `AREAS` do
@@ -421,7 +423,7 @@ no contrato:
   anterior, páginas, logados, ativações, a série por dia dos 5 maiores e a
   cobertura (quantas páginas têm país, desde quando); lida no Resumo, na
   Audiência (mapa-múndi do `src/admin-mundo.js`, gerado pelo
-  `scripts/build-mapa-mundo.mjs`) e em Técnico › Medição. Sem histórico: o
+  `scripts/build-mapa-mundo.mjs`) e em Saúde técnica › Medição. Sem histórico: o
   país existe a partir do dia em que a migração entra.
 - **Post do blog (`20261121a`).** O `path` de `/blog` e de `/blog/<post>` é o
   mesmo `blog`. Desde 2026-11-21 o `mandaEvento` põe `props.bp` em todo
@@ -432,7 +434,7 @@ no contrato:
   `admin_blog(days)` tira a barra do fim e o prefixo de idioma, casa com o
   `slug` de um post publicado (o resto fica de fora) e devolve os números
   por post, por tipo (categoria, jogo, assunto) e por origem da visita —
-  lida em Conteúdo › Blog. Sem histórico de antes do deploy. Ver
+  lida em Divulgação › Blog. Sem histórico de antes do deploy. Ver
   `docs/BLOG.md`, "Quem lê o quê".
 - **Linha da página (`20261112b`).** O `game` de um evento junta as linhas
   da marca (o `naruto` é o Card Game 2002~2006, o Data Carddass, o CCG e o

@@ -1,12 +1,12 @@
 // Portal da loja (parceiro.html, Analytics 2.1): o relatório que uma loja
-// parceira abre pelo link privado criado em /admin › Mercado › Portal da loja.
+// parceira abre pelo link privado criado em /admin › Lojas e parceiros › Portal.
 // Mostra SÓ o tráfego que o Sleevu mandou pra ela: cliques, pessoas, valor das
 // cartas, jogos e as cartas mais procuradas. Quem responde é a RPC anônima
 // partner_report (migração 20260928a), com a credencial no ?t= da URL; carta
 // com menos de 3 pessoas já chega somada em "outras".
 //
-// Os gráficos e as classes visuais são os do /admin (TCGAdminCharts, carregado
-// pelo src/admin.js — que sem o #adminRoot só expõe os gráficos e sai).
+// Os gráficos e as classes visuais são os do /admin (TCGAdminCharts, do arquivo
+// de gráficos, carregado antes deste).
 (function () {
   "use strict";
   const shared = window.TCGShared;
