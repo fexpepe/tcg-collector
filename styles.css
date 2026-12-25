@@ -1545,7 +1545,7 @@ input::placeholder {
      botões outra — duas linhas pro que cabe numa. */
   .results-actions { min-width: 0; max-width: 100%; }
   /* Quem encolhe é o Ordenar (o texto dele tem reticências). A Visualização
-     também cedia, e em 360px (o Galaxy S10) a moldura cortava o botão do
+     também cedia, e em 360px (comum no Android) a moldura cortava o botão do
      fichário (2026-12-25). */
   .results-actions .view-toggle { flex: none; }
   /* Base de 150px (não `auto`): com auto o item media pelo max-content do
