@@ -168,6 +168,10 @@ await confere("scanner abre com a câmera ligada", async () => {
   await js("document.querySelector('.scan-btn').click()");
   const v = await ate(() => js("(() => { const v = document.querySelector('video'); return v && v.videoWidth && !v.paused ? v.videoWidth + 'x' + v.videoHeight : ''; })()"), "a câmera não ligou", 25000);
   await espera(800); foto("5-scanner");
+  // O voltar fecha só o scanner. Até 2026-12-25 trocava a página por baixo da câmera.
+  const onde = await caminho(); sh("input keyevent 4");
+  await ate(() => js("!document.querySelector('.scan-modal')"), "o voltar não fechou o scanner");
+  await espera(800); exige((await caminho()) === onde, "o voltar trocou a página junto com o scanner");
   return v;
 });
 

@@ -10974,6 +10974,15 @@
       try { localStorage.removeItem(SESSION_KEY); } catch (e) { /* ignora */ }
     }
   }
+  // Página congelada (bfcache) de antes de entrar, sair ou trocar de conta volta
+  // como estava: "Entre na sua conta" pra quem já entrou (achado no app,
+  // 2026-12-25), ou a coleção de quem já saiu. Mudou a conta, recarrega.
+  let contaDaPagina;
+  window.addEventListener("pageshow", (e) => {
+    const conta = ((getSession() || {}).user || {}).id;
+    if (e.persisted && conta !== contaDaPagina) window.location.reload();
+    contaDaPagina = conta;
+  });
 
   // --- Última conta usada NESTE navegador -------------------------------------
   // Guarda e-mail, primeiro nome e por onde a pessoa entrou (Google ou link
