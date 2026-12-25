@@ -131,7 +131,12 @@ export function pickMainProduct(products, priceOf) {
 //   matched/total: pra confirmar que o grupo é mesmo o set (ver groupFits)
 //   extraNumbers: RegExp de numeradores fora do padrão conferidos à mão
 //            (extraNumbersOf) — passa direto pela guarda missAllowed
-export function matchGroup(chunk, products, prices, { setId, lang, extraNumbers }) {
+//   produtos: { productId: cardId } do produto que está no grupo com o número de
+//            OUTRA carta (ja.produtos no tcgcsv-set-map.json). Sai do casamento
+//            por número e grava direto na carta dele. Sem isso a Taipei's
+//            Pikachu, que é a 057/SV-P em chinês, ganhava da Penny (a 057/SV-P
+//            japonesa) por ter preço, e a Penny aparecia a US$ 119 (25/12/2026).
+export function matchGroup(chunk, products, prices, { setId, lang, extraNumbers, produtos }) {
   const suffix = lang === "en" ? "" : `-${lang}`;
   const byKey = new Map();
   for (const c of chunk || []) {
@@ -146,15 +151,21 @@ export function matchGroup(chunk, products, prices, { setId, lang, extraNumbers 
     rowsByProduct.get(p.productId).push(p);
   }
   const priceOf = (p) => { const c = compactTcgcsvPrice(rowsByProduct.get(p.productId)); return c ? c.u : 0; };
+  const entries = {};
   const byNumber = new Map();
   for (const p of products || []) {
     const k = productKey(p);
     if (!k) continue; // selado (booster, ETB…) não tem Number
+    const deOutra = produtos && produtos[p.productId];
+    if (deOutra) {
+      const e = { ...(productImage(p) ? { img: productImage(p) } : {}), ...(compactTcgcsvPrice(rowsByProduct.get(p.productId)) || {}) };
+      if (Object.keys(e).length) entries[deOutra] = e;
+      continue;
+    }
     if (!byNumber.has(k)) byNumber.set(k, []);
     byNumber.get(k).push(p);
   }
   const prefixes = chunkNumberPrefixes(chunk);
-  const entries = {};
   const misses = [];
   let matched = 0;
   // Set importado INTEIRO (sem chunk): o mesmo numerador com denominadores

@@ -143,6 +143,13 @@ for (const [c, prov] of origemNova) {
 let idMerges = null;
 try { idMerges = JSON.parse(await readFile(new URL("card-id-merges.json", dataDir), "utf8")) || null; } catch { /* nenhum set aposentado */ }
 const mergeImgs = (idMerges && idMerges.images) || {};
+// Idem do nome em inglês e das versões que só o set aposentado sabia (o `svpj`,
+// 25/12/2026): a TCGdex dá a promo japonesa em japonês e sempre como Normal. O
+// nome só preenche campo vazio. A versão VENCE a fonte, porque o núcleo leva a
+// cópia marcada como Normal nessas cartas pra versão daqui (ID_MERGES.v no
+// shared.js), e as duas pontas têm de dizer a mesma coisa.
+const mergeNames = (idMerges && idMerges.names) || {};
+const mergeVariants = (idMerges && idMerges.variants) || {};
 // Id provisório que JÁ tem de-para gravado (a oficial chegou com outro id): não
 // renasce — senão a duplicata que o de-para desfez voltaria no build seguinte.
 const jaMigrado = (id) => !!(idMerges && resolveMergedId(id, idMerges));
@@ -284,6 +291,9 @@ for (const lang of langs) {
       // e o Pokémon não é de nenhuma: o carimbo tira o campo (リー casava "lee"
       // em チリーン, ゾロ casava "zoro" em ゾロア).
       if (carimbaApelido(card, "pokemon")) changed = true;
+      if (mergeNames[card.id] && !card.nameEn) { card.nameEn = mergeNames[card.id]; changed = true; }
+      const versoes = mergeVariants[card.id];
+      if (versoes && JSON.stringify(card.variants) !== JSON.stringify(versoes)) { card.variants = versoes; changed = true; }
       // Black Star Promo: força o selo universal como logo do set (todas as eras).
       if (/black star promo/i.test(card.set || "") && card.setLogo !== BLACK_STAR_PROMO_LOGO) {
         card.setLogo = BLACK_STAR_PROMO_LOGO; changed = true;
