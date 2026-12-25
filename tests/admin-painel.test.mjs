@@ -175,6 +175,11 @@ test("o gráfico mede a caixa vazia: com o desenho antigo dentro ele só crescia
   assert.ok(esvazia > 0 && esvazia < mede);
 });
 
+test("o Painel conta só os países com visitante no período, como a Audiência", () => {
+  assert.match(fonte, /const paises = \(j\.paises \|\| \[\]\)\.filter\(\(p\) => p\[0\] && p\[1\] > 0\);/);
+  assert.match(fonte, /Ver os \$\{fmt\(paises\.length\)\} países/);
+});
+
 test("20261225a: portão, trancada, sem cifrão solto, e o painel vive sem ela", () => {
   const bruto = ler("supabase/migrations/20261225a_admin_painel.sql"), sql = bruto.replace(/--[^\n]*/g, "");
   for (const f of ["admin_painel", "admin_banco"]) {
