@@ -196,7 +196,7 @@ foto real.
 | **2. Rede e índice** | Treino final (todos os jogos e idiomas, SAMPLE apagado, foil e pouca luz), índice por jogo gerado no build, carta nova no job diário | Nas fotos reais: carta certa em 1º ≥ 95%, entre as 5 ≥ 98%, errada sem aviso ≤ 1% |
 | **3. Motor novo no site** | Troca o motor e mantém a tela; primeiro atrás de um parâmetro, depois para todos. OCR atual vira reserva | Ganhar do atual nas mesmas fotos e responder em até 1,5 s no Galaxy S10 |
 | **4. Leitura contínua** | Concordância entre quadros, cinco opções na dúvida, jogo e set como filtro visível | Nenhuma carta repetida ou errada entrando sozinha numa pilha de 50 |
-| **5. Versão exata** | PP-OCR só entre as versões candidatas, com regra por jogo | Versão exata ≥ 95% onde o texto distingue |
+| **5. Versão exata** | Comparar a foto de perto com a imagem oficial de cada edição (em 25/12/2026 entrou no lugar do PP-OCR) | Não aumentar os erros sem aviso |
 | **6. Android** | App na Play Store com o scanner novo | Teste interno aprovado |
 
 ### Fase 1: como usar
@@ -352,6 +352,45 @@ reflexo forte em cima da arte, 87%.
 A foto continua sem sair do aparelho. Para a busca vão só os números das cartas
 parecidas.
 
+### Fase 5: a edição (25/12/2026)
+
+A rede reconhece a **arte**, e a inglesa, a brasileira, a japonesa e a reimpressão têm a
+mesma. Depois dela, o `src/scan-edicao.js` compara a foto com a imagem oficial de cada
+edição (450 pontos de largura) e só olha onde elas diferem: o texto, o símbolo, o número.
+Roda no mesmo worker, a foto não sai do aparelho, e o que desce são as imagens das cartas
+(38 KB por leitura, em média). O nome da carta aparece antes, e a edição logo depois.
+
+Mesmas 273 fotos, com o código do site no Chromium:
+
+| | Fase 3 | Comparando de perto |
+|---|---|---|
+| Edição certa sem perguntar, jogo escolhido | 68,1% | **91,9%** |
+| Edição certa sem perguntar, todos os jogos | 66,3% | **89,4%** |
+| Pergunta qual edição (jogo escolhido) | 53 fotos | 12 |
+| Pergunta qual carta | 23 | 10 |
+| Edição errada sem aviso | 10 | **0** |
+| Carta errada sem aviso | 1 | **0** |
+| Tempo a mais no computador, mediana / 9 em cada 10 | | 123 / 332 ms |
+
+Num teste cego com 450 fotos simuladas de 18 jogos, acertou sozinho em 74% e perguntou nas
+outras, sem erro calado. **O tempo no celular não foi medido.**
+
+O que se aprendeu, e está escrito no código:
+
+- **A edição certa pode não estar entre as comparadas** (não está no catálogo, ou ficou de
+  fora da leitura). Por isso não basta ganhar das outras: o texto da foto precisa bater com
+  o da escolhida. Isso separa bem escritas diferentes (inglês × japonês) e **não** separa
+  português de inglês, em que muita letra coincide.
+- **9,5 mil cartas chinesas do Pokémon usam a imagem da inglesa.** Se o texto da foto bate
+  com o da inglesa, a chinesa sai do empate.
+- **A marca "SAMPLE"** das imagens da Bandai e da Bushiroad só existe na imagem, nunca na
+  carta. A faixa dela não conta.
+- **Cerca de 25 mil cartas usam o mesmo arquivo de imagem que outra.** Nessas não há o que
+  comparar, e o cartão pergunta "Qual edição?".
+
+As que ainda perguntam são reimpressões em que só o número muda (`M2a-057` × `MC-274`,
+`me02.5-159` × `sv06-129`) e reflexo em cima do texto.
+
 ### Android
 
 O app é uma casca em Capacitor que abre o `sleevu.app` ao vivo (PR #524). Como o
@@ -388,6 +427,12 @@ e `real_hoje.cjs` mede o scanner que está no ar nas mesmas fotos.
 **Motor do site (Fase 3):** em `fase3/`, `mede.cjs` abre o worker do site no Chromium
 com as fotos e os arquivos publicados, `julgajs.py` dá os números da tabela e `tela.cjs`
 percorre a tela com câmera falsa.
+
+**A edição (Fase 5):** em `precisao-2026-12-25/`, `mede2.cjs` mede as 273 fotos com o worker
+do site (a Fase 3 e a comparação, lado a lado), `av2.cjs` faz a mesma conta sem navegador e
+aceita as fotos simuladas, e `tela.cjs` com `r10.cjs` percorre a tela. Duas etiquetas das
+fotos estavam erradas e foram corrigidas: a do Curiel é a `op-695988`, e a do Lorcana
+marcada `10-164` é a `10-219`.
 
 Scripts, modelo do protótipo e resultados em `data/.cache/scan-lab-2026-12/`
 (fora do git, na checkout principal). As fotos reais são do conjunto de

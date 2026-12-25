@@ -1170,6 +1170,25 @@
     if (origem) urls.push(`https://wsrv.nl/?url=${encodeURIComponent(origem)}&w=300&output=webp`);
     return urls.map(comSx);
   }
+  // Endereços da imagem pra comparação de perto, que quem baixa é o worker (por isso
+  // absolutos): a de 450 px do espelho — a de 300 da grade não mostra o número, a de
+  // 1000 pesa o triplo e não acerta mais — e a origem de reserva, pra carta de hoje que
+  // ainda não foi espelhada. "sx=1": ver urlsDaCarta.
+  function urlsDaEdicao(card) {
+    const src = shared.cardImageSources(card);
+    if (!src.url || !shared.cardImgChain) return [];
+    const c = shared.cardImgChain(src.url), m = /^https:\/\/img\.sleevu\.app\/([^/]+)\//.exec(c.src);
+    const larga = m && ((window.SLEEVU || {}).imgMirror450 || []).indexOf(m[1]) >= 0 ? "@450" : "@600";
+    return [m ? c.src.replace("@1000", larga) : c.src].concat(c.chain.slice(0, 1)).filter((u) => u && !/^data:/.test(u)).map((u) => comSx(new URL(u, location.href).href));
+  }
+  // A imagem da carta é de uma edição em outra escrita? A chinesa sem imagem própria usa
+  // a da inglesa (9,5 mil no Pokémon), e pela imagem as duas são a mesma. A TCGdex põe o
+  // idioma no endereço; a TCGplayer não vende carta chinesa.
+  function imagemEmprestada(card) {
+    const escrita = (l) => (/^zh/.test(l) ? "zh" : l === "ja" || l === "ko" ? l : "latina");
+    const de = escrita(card.language || "en"), url = shared.cardImageSources(card).url || "", m = /assets\.tcgdex\.net\/([a-z]{2}(?:-[a-z]{2})?)\//.exec(url);
+    return m ? escrita(m[1]) !== de : de === "zh" && /tcgplayer/.test(url);
+  }
   // Primeira URL da lista que carregar com CORS, até o prazo `ate` (absoluto).
   function carregarImagem(urls, ate) {
     return new Promise((resolve) => {
@@ -1635,6 +1654,12 @@
       L.push(`imagem ${im.jogo || "todos"} · ${im.estado} · nota ${n(im.nota, 2)} · folga ${n(im.folga, 3)} · ${n(im.passadas)} passadas${im.soCompacto ? " · so compacto" : ""}`);
       L.push(`tempos quadro ${n(im.quadro)} · cantos ${n(im.ms.cantos)} · recorte ${n(im.ms.recorte)} · rede ${n(im.ms.rede)} · busca ${n(im.ms.busca)} · motor ${n(im.ms.total)} · cartas ${n(im.cartas)}`);
       (im.achados || []).forEach((a) => L.push(`   ${n(a.nota, 2)}${a.mesma ? " =" : "  "} ${a.jogo}/${a.id}`));
+      const p = im.perto;
+      if (p) {
+        L.push(`de perto ${p.diz} · ${n(p.comparadas)} imagens · ${n(p.pontos)} pontos · cobertura ${n(p.cob, 2)} · margem ${n(p.margem, 3)} · bate ${n(p.bate, 2)}`);
+        L.push(`tempos imagens ${n(p.ms.imagens)} · foto ${n(p.ms.foto)} · conta ${n(p.ms.conta)} · espera ${n(p.espera)}`);
+        p.cartas.slice(0, 4).forEach((h) => L.push(`   ${h.empate ? "~" : " "} ${h.game}/${h.card.id}`));
+      }
     }
     const b = dg.busca;
     if (b) L.push(`achou ${b.codigo || "-"} -> ${b.n}${b.cartas && b.cartas.length ? ` · ${b.cartas.join(" | ")}` : ""}`);
@@ -1750,7 +1775,10 @@
     return on && typeof Worker === "function" && typeof WebAssembly === "object" && typeof DecompressionStream === "function";
   }
   // Silêncio máximo do worker: baixando (cada pedaço que chega zera o relógio) e lendo.
-  const PRAZO_IMG = { prepara: 60000, le: 20000 };
+  const PRAZO_IMG = { prepara: 60000, le: 20000, irmas: 20000, perto: 20000 };
+  // Quanto a pessoa espera pela comparação de perto. Passou disso, vale a leitura como ela
+  // veio (o worker não cai: só está atrasado).
+  const PRAZO_PERTO = 6000;
   let motorImg = null;
   function motorDaImagem() {
     if (motorImg) return motorImg;
@@ -1831,20 +1859,22 @@
   // entre a inglesa, a brasileira e a japonesa a nota mais alta é acaso. Dentro da
   // FOLGA_VERSAO passa na frente a do idioma `lang` (o do site, ou o da última que a
   // pessoa corrigiu: quem abre um booster em português corrige uma vez só).
+  // Conferida de perto, quem diz o que é empate é ela (`empate`).
   function idiomaNaFrente(achados, lang) {
     if (!achados.length || !lang) return achados;
-    const de = (h) => (h.card.language || "en");
-    const i = achados.findIndex((h) => h.mesma && achados[0].nota - h.nota < FOLGA_VERSAO && de(h) === lang);
+    const de = (h) => (h.card.language || "en"), empata = (h) => (typeof h.empate === "boolean" ? h.empate : achados[0].nota - h.nota < FOLGA_VERSAO);
+    const i = achados.findIndex((h) => h.mesma && empata(h) && de(h) === lang);
     return i > 0 ? [achados[i]].concat(achados.filter((h, k) => k !== i)) : achados;
   }
   // Leitura do motor -> o que o entregar() espera. Certa: ela e as outras versões da
   // mesma arte. Em dúvida: as mais parecidas, seja qual for a arte.
-  function resultadoDaImagem(r, cartas, lang) {
+  // `perto`: o que a comparação de perto disse, com `cartas` já na ordem dela.
+  function resultadoDaImagem(r, cartas, lang, perto) {
     if (!cartas.length) return { codigo: "", achados: [], estado: "nada", imagem: true };
     // A 1ª do motor pode ter ficado de fora (não está no catálogo, é de outro set que
     // não o travado): a que sobrou só vale como certa se for a mesma arte.
-    const certo = r.estado === "certo" && !!cartas[0].mesma;
-    const claro = certo && (cartas.length < 2 || cartas[0].nota - cartas[1].nota >= FOLGA_VERSAO);
+    const certo = perto ? perto.diz !== "carta" : r.estado === "certo" && !!cartas[0].mesma;
+    const claro = perto ? perto.diz === "certo" : certo && (cartas.length < 2 || cartas[0].nota - cartas[1].nota >= FOLGA_VERSAO);
     const achados = certo ? idiomaNaFrente(cartas, lang) : cartas;
     return {
       codigo: certo ? achados[0].card.number || "" : "", achados, sim: r.nota, forte: certo, negou: false, imagem: true,
@@ -2339,7 +2369,9 @@
     // `img`, `imgMs` (2026-12-23): leituras do motor da imagem e a soma do tempo delas.
     // `foto`: fotos escolhidas na galeria; `nome`: saiu pela busca por nome.
     const funil = { cam: "", foto: 0, nome: 0, n: 0, lido: 0, achou: 0, t0: Date.now(), t1: 0, amb: 0, vis: 0, troca: 0, dig: 0, auto: 0, luz: 0, luzOk: 0, duv: 0, corr: 0, neg: 0, arte: 0, img: 0, imgMs: 0 };
-    let emDuvida = false; // o resultado na tela não foi confirmado pela foto
+    // O resultado na tela não foi confirmado pela foto: "carta" (pode nem ser ela) ou
+    // "edicao" (a carta é essa, falta saber a edição). Vazio = confirmado.
+    let emDuvida = "";
     let trocaConta = false; // a próxima troca de candidato ainda conta como erro desta leitura
     shared.logEvento("scan_open");
     // Toda carta que entrar daqui conta como cadastro por scanner (o store não
@@ -3181,6 +3213,47 @@
     const comImagem = () => porImagem && !(semIndice && semIndice === jogoDaImagem());
     // Uma leitura pela imagem. null = não deu (jogo sem índice, motor fora do ar): quem
     // chamou segue pelo código.
+    // A EDIÇÃO (2026-12-25): a rede reconhece a arte, e a inglesa, a japonesa e a
+    // reimpressão têm a mesma. O worker compara a foto com a imagem oficial de cada uma
+    // (src/scan-edicao.js); aqui só se buscam as cartas e os endereços. Devolve { diz,
+    // cartas, … }, ou null quando não havia o que conferir ou não deu (rede, prazo), e aí
+    // vale a leitura como ela veio.
+    async function conferirDePerto(r, cartas, tr) {
+      const motor = motorDaImagem(), chave = (h) => `${h.game}:${h.card.id}`, tem = new Map(cartas.map((h) => [chave(h), h]));
+      let acabou = false;
+      const compara = async (mais) => {
+        const quais = await motor.pede(Object.assign({ op: "irmas", n: r.n }, mais));
+        const faltam = quais.filter((q) => !tem.has(`${q.jogo}:${q.id}`));
+        if (faltam.length && !acabou) (await cartasDoMotor(faltam)).forEach((h) => tem.set(chave(h), h));
+        const hs = quais.map((q) => tem.get(`${q.jogo}:${q.id}`)).filter((h) => h && (!tr || chaveSet(h) === tr.chave));
+        if (!hs.length || acabou) return null;
+        const p = await motor.pede({ op: "perto", n: r.n, livre: !!mais, cartas: hs.map((h) => ({ jogo: h.game, id: h.card.id, urls: urlsDaEdicao(h.card), emprestada: imagemEmprestada(h.card) })) });
+        return p && Object.assign(p, { cartas: p.ordem.map((o) => Object.assign({}, hs[o.i], { mesma: true, empate: o.empate })) });
+      };
+      const faz = async () => {
+        let p = await compara();
+        // Mais uma ou duas voltas quando a certa pode ter ficado de fora: o texto não bateu
+        // com nenhuma (entram as outras primeiras da leitura), ou a escolhida é de outra
+        // arte que a 1ª (faltam as edições dela).
+        for (let volta = 0; p && p.cartas.length && p.diz !== "carta" && volta < 2; volta++) {
+          const tudo = p.nenhuma && !volta;
+          if (!tudo && !p.outra) break;
+          const q = await compara(tudo ? { tudo: true } : { de: { jogo: p.cartas[0].game, id: p.cartas[0].card.id } });
+          if (!q || q.diz === "carta" || !q.cartas.length) break;
+          p = q;
+          if (!tudo) break;
+        }
+        if (!p || p.diz === "fica") return null;
+        if (p.diz === "carta") {
+          const de = r.achados.slice(0, 6), faltam = de.filter((q) => !tem.has(`${q.jogo}:${q.id}`));
+          if (faltam.length) (await cartasDoMotor(faltam)).forEach((h) => tem.set(chave(h), h));
+          p.cartas = de.map((q) => tem.get(`${q.jogo}:${q.id}`)).filter((h) => h && (!tr || chaveSet(h) === tr.chave));
+        }
+        return p.cartas.length ? p : null;
+      };
+      try { return await Promise.race([faz(), new Promise((ok) => setTimeout(() => { acabou = true; ok(null); }, PRAZO_PERTO))]); }
+      catch (e) { return null; } // o worker caiu no meio: a próxima leitura abre outro
+    }
     async function lerPelaImagem(fonte, rec, auto, dg) {
       if (!motorPronto) aviso(t("scan.img.opening"));
       // Trocar de jogo com a leitura esperando o download aposenta aquela espera: vale a
@@ -3209,8 +3282,20 @@
       // Set travado cuja lista não baixou: o motor procurou no jogo inteiro, e aqui sai
       // o que é de outro set (a mesma arte em outro idioma, a reimpressão).
       if (tr) doMotor = doMotor.filter((h) => chaveSet(h) === tr.chave);
-      const res = resultadoDaImagem(r, doMotor, idiomaPref);
-      if (dg) dg.imagem = Object.assign({}, r, { jogo: imgJogo, quadro, cartas: performance.now() - t1, achados: r.achados.slice(0, 6) });
+      const doCatalogo = performance.now() - t1;
+      // O nome já aparece no cartão enquanto a edição é conferida. O resultado entra uma
+      // vez só, no fim: trocar a carta depois de mostrada confundiria, e um "+ Coleção"
+      // rápido gravaria a errada.
+      let perto = null;
+      if (doMotor.length && r.n) {
+        if (r.estado === "certo") nomeNoLendo(doMotor);
+        aviso(t(r.estado === "certo" ? "scan.img.edition" : "scan.img.closer"));
+        t1 = performance.now();
+        perto = await conferirDePerto(r, doMotor, tr);
+        if (perto) perto.espera = performance.now() - t1;
+      }
+      const res = resultadoDaImagem(r, perto ? perto.cartas : doMotor, idiomaPref, perto);
+      if (dg) dg.imagem = Object.assign({}, r, { jogo: imgJogo, quadro, cartas: doCatalogo, achados: r.achados.slice(0, 6), perto });
       return res;
     }
 
@@ -3548,7 +3633,7 @@
     // tamanho: a foto não ocupa a tela. A miniatura é um canvas minúsculo
     // (~92 px) e morre com o cartão; o quadro inteiro nunca aparece.
     function pintarLendo(fonte, rec) {
-      resCard.innerHTML = `<span class="scan-res-thumb"></span><span class="scan-res-text"><span class="scan-res-sub"><span class="scan-spin" aria-hidden="true"></span><span data-scan-lendo aria-live="polite"></span></span></span>`;
+      resCard.innerHTML = `<span class="scan-res-thumb"></span><span class="scan-res-text"><span class="scan-res-name" data-scan-lendo-nome hidden></span><span class="scan-res-sub"><span class="scan-spin" aria-hidden="true"></span><span data-scan-lendo aria-live="polite"></span></span></span>`;
       try {
         const c = document.createElement("canvas");
         c.width = 92;
@@ -3559,6 +3644,14 @@
       resCard.classList.add("is-lendo");
       resCard.hidden = false;
       lendoTexto = resCard.querySelector("[data-scan-lendo]");
+    }
+    // A carta já reconhecida, com a edição ainda por conferir: o nome vai no idioma da
+    // pessoa, porque o da 1ª da rede é sorteio (saía em chinês e virava inglês).
+    function nomeNoLendo(cartas) {
+      const el = resCard.querySelector("[data-scan-lendo-nome]"), de = (l) => cartas.find((h) => (h.card.language || "en") === l);
+      if (!el) return;
+      el.textContent = (de(idiomaPref) || de("en") || cartas[0]).card.name;
+      el.hidden = false;
     }
     function pintarResultado() {
       lendoTexto = null;
@@ -3572,8 +3665,8 @@
       // Em dúvida, o cartão não comemora (anel dourado) nem promete: ganha a
       // borda âmbar e o selo "Conferir", o mesmo da lista.
       resCard.classList.toggle("is-boa", !emDuvida && (sinal === 2 || sinal === "wl"));
-      resCard.classList.toggle("is-duvida", emDuvida);
-      const wl = emDuvida ? `<span class="scan-res-duv${preco ? "" : " is-so"}">${escapeHtml(t("scan.check"))}</span>`
+      resCard.classList.toggle("is-duvida", !!emDuvida);
+      const wl = emDuvida ? `<span class="scan-res-duv${preco ? "" : " is-so"}">${escapeHtml(t(emDuvida === "edicao" ? "scan.img.which" : "scan.check"))}</span>`
         : sinal === "wl" ? `<span class="scan-res-wl">${ICO.heart}${escapeHtml(t("scan.inWishlist"))}</span>` : "";
       resCard.innerHTML = `
         <button type="button" class="scan-res-open" data-scan-open>
@@ -3679,12 +3772,14 @@
       codigoAtual = codigo || "";
       resultados = achados;
       primario = 0;
-      emDuvida = duvida;
+      // Pela imagem a edição em aberto virou exceção (4 % das fotos): dá pra avisar no
+      // cartão, e não só marcar na lista. Outra edição tem outro preço e outro set.
+      emDuvida = duvida ? "carta" : r.imagem && achados.length > 1 && !(foto && foto.claro) ? "edicao" : "";
       // Três leituras seguidas com o 1º resultado no mesmo set: quem abre
       // booster ganha a sugestão de travar (a dica sob a moldura e um anel no
       // cadeado). Leitura sem carta não quebra a sequência; a em dúvida não
       // conta (o set dela pode ser o errado).
-      if (!trava && achados.length && !duvida) {
+      if (!trava && achados.length && !emDuvida) {
         recentes = recentes.concat(chaveSet(achados[0])).slice(-3);
         const mesmo = recentes.length === 3 && recentes.every((k) => k === recentes[0]);
         sugestao = mesmo ? t("scan.lockSuggest", { set: nomeSet(achados[0].card) }) : "";
@@ -3692,7 +3787,7 @@
       }
       if (achados.length) registrar(achados, foto, duvida); else itemAtual = null;
       pintarResultado();
-      if (achados.length) { avisar(achados[0], duvida); return; } // som e vibração da faixa de preço, da wishlist ou da dúvida
+      if (achados.length) { avisar(achados[0], !!emDuvida); return; } // som e vibração da faixa de preço, da wishlist ou da dúvida
       // Sem carta. Com código de formato de jogo lido, a folha abre pra
       // corrigir (é leitura errada, não carta ausente). Leitura AUTOMÁTICA sem
       // código — ou só com código fraco, que a foto derrubou — não abre nada:
@@ -4185,7 +4280,7 @@
         porqueImagem = false; // daqui pra frente é a busca pelo código digitado
         resultados = achados;
         primario = 0;
-        emDuvida = false;   // a pessoa digitou o código: não é mais leitura em dúvida
+        emDuvida = "";      // a pessoa digitou o código: não é mais leitura em dúvida
         trocaConta = false; // o 1º aqui é da busca digitada, não da leitura
         // A folha é "Corrigir leitura": o que foi achado digitando é a carta
         // da leitura mais recente (ou do item em conferência), não uma a mais.
@@ -4335,7 +4430,7 @@
         const it = lista[Number(conf.dataset.scanConferir)];
         if (!it) return;
         resultados = it.alternativas.slice();
-        emDuvida = false;
+        emDuvida = "";
         primario = Math.max(0, resultados.findIndex((h) => h.card.id === it.card.id && h.game === it.game));
         codigoAtual = it.card.number || "";
         porqueImagem = porImagem;
@@ -4386,7 +4481,7 @@
         if (i !== primario && trocaConta) { funil.troca += 1; trocaConta = false; }
         if (i !== primario && porqueImagem && resultados[i] && resultados[i].mesma) lembrarIdioma(resultados[i].card);
         primario = i;
-        emDuvida = false; // a pessoa escolheu a carta: a dúvida acabou
+        emDuvida = ""; // a pessoa escolheu a carta: a dúvida acabou
         // Escolher a certa corrige a lista: o item em conferência inteiro, ou
         // só a cópia da leitura mais recente.
         if (editando && resultados[i]) corrigirItem(editando, resultados[i], Infinity);
@@ -4431,6 +4526,6 @@
     medirQuadro, passoAuto, dicaDoQuadro, varianteDe, AUTO,
     cinzaDe, nitidez, relatorio,
     motivoSemCamera, acharCarta, realcarLocal, planoDasPassadas,
-    imagemLigada, molduraDaImagem, idiomaNaFrente, resultadoDaImagem, quaisDaImagem
+    imagemLigada, molduraDaImagem, idiomaNaFrente, resultadoDaImagem, quaisDaImagem, urlsDaEdicao, imagemEmprestada
   };
 })();
