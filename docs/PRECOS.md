@@ -109,7 +109,7 @@ A tela da carta mostra quantas vendas deram o preço e o dia da última.
 
 1. Escolher pelo `/admin`, Conteúdo › Preços: a lista já vem na ordem de
    visitas × cartas sem preço recente.
-2. Coletar as vendas: `scripts/precos-vendas/extensao/README.md`.
+2. Coletar as vendas: [scripts/precos-vendas/README.md](../scripts/precos-vendas/README.md).
 3. `node scripts/precos-vendas.mjs <pasta> --prefixo <prefixo>` refaz a tabela
    de preços e lista os que merecem conferência.
 4. `node scripts/status-precos.mjs`, os checks do CI e a PR.

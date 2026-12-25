@@ -176,3 +176,25 @@ test("dbc: varredura do Yahoo distribui pelo número e a CLI lê a chave", () =>
   col.fecha(fatiado);
   assert.deepEqual([fatiado["6"].rows.length, fatiado["6"].ok, fatiado["6"].v], [0, 1, 1]);
 });
+
+// ── O 本弾 inteiro numa lista só (2026-12-25) ───────────────────────────────
+const todas = N.leLista(execFileSync(process.execPath, [join(raiz, "scripts/precos-vendas/lista.mjs"), "dbc", "dbc-", "dbc-h*", "--nome", "dbc"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], maxBuffer: 1 << 24 }));
+const geral = N.criaColeta(todas.cartas, todas.perfil);
+const setsDe = (titulo) => js(geral.cards.filter((c) => geral.classifica(titulo, c).b === "r").map((c) => c.s + "-" + c.n));
+
+test("dbc inteiro: 31 sets, e o número com letra fica de fora", () => {
+  assert.equal(new Set(todas.cartas.map((c) => c[4])).size, 31);
+  assert.equal(todas.cartas.length, 1300);
+});
+
+test("dbc inteiro: o 弾 ou o ano dizem o set; sem os dois, ninguém leva a venda", () => {
+  // O No.3 existe no 第1弾 (1988), no 第17弾 (1993), no 第26弾 (1996) e no 特別弾 (1997).
+  assert.deepEqual(setsDe("ドラゴンボール カードダス 本弾 第17弾 No.3"), ["h17-3"]);
+  assert.deepEqual(setsDe("ドラゴンボール カードダス 本弾 1993年 No.3"), ["h17-3"]);
+  assert.deepEqual(setsDe("ドラゴンボール カードダス 本弾 1994年 No.3"), ["h17-3"], "um ano de folga");
+  assert.deepEqual(setsDe("ドラゴンボールGT カードダス 本弾 1996年 No.3"), ["h26-3"]);
+  assert.deepEqual(setsDe("ドラゴンボールGT カードダス 本弾 特別弾 No.3"), ["h31-3"]);
+  assert.deepEqual(setsDe("ドラゴンボール カードダス 本弾 No.3"), []);
+  assert.deepEqual(setsDe("ドラゴンボール カードダス 本弾 1990年 No.3"), [], "reedição do 第1弾");
+  assert.deepEqual(setsDe("ドラゴンボールGT カードダス 本弾 1988年 No.3"), [], "GT não é de 1988");
+});

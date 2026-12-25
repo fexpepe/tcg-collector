@@ -1,0 +1,91 @@
+# Preço de carta vintage por vendas reais
+
+Da venda na loja ao preço no site, sem abrir o Chrome e sem gastar com IA: a
+máquina varre, lê a foto, classifica e faz a conta. Quem roda só confere a
+lista das vendas mais caras antes da PR.
+
+```
+varre.mjs  →  fotos.mjs  →  exporta.mjs  →  ../precos-vendas.mjs  →  ../status-precos.mjs
+ vendas        carta pela     .txt por        data/vintage/           docs/PRECOS.md
+ cruas         foto           carta           precos-vendas.json      e /admin
+```
+
+A regra do preço está em [docs/PRECOS.md](../../docs/PRECOS.md).
+
+## Passo a passo
+
+`<bruto>` é uma pasta em `data/.cache/precos-vendas/` (fora do git: título e
+foto de anúncio não entram no repositório). Exemplo com o Data Carddass:
+
+```bash
+B=data/.cache/precos-vendas/nrtdc-2026-12-25
+
+# 1. A lista de cartas do jogo, com o perfil de leitura dos títulos
+node scripts/precos-vendas/lista.mjs naruto nrt- "nrt-dc-*" "nrt-nf-*" "nrt-nx-*" --nome nrtdc > $B/lista.json
+
+# 2. As vendas concluídas, uma loja por vez ou as duas em paralelo
+node scripts/precos-vendas/varre.mjs --loja yahoo   --termo "ナルティメットカードバトル" --saida $B
+node scripts/precos-vendas/varre.mjs --loja mercari --termo "ナルティメットカードバトル" --saida $B
+
+# 3. A carta de cada foto (o scanner do site; 5 fotos por segundo)
+node scripts/precos-vendas/fotos.mjs $B --jogo naruto
+
+# 4. Conferir e exportar (--iene: o câmbio do dia, ienes por dólar)
+node scripts/precos-vendas/exporta.mjs $B --iene 161.95 --confere
+node scripts/precos-vendas/exporta.mjs $B --iene 161.95 --data 2026-12-25
+
+# 5. Recalcular os preços e o registro
+node scripts/precos-vendas.mjs data/vintage/precos-vendas/nrtdc-2026-12-25 --prefixo nrt-
+node scripts/status-precos.mjs
+```
+
+Os passos 2 e 3 precisam do Playwright (`npm install --no-save playwright`, ou
+`PLAYWRIGHT_DIR` com a pasta `node_modules` que já o tenha). Os dois retomam de
+onde pararam: basta repetir o comando.
+
+## Quanto demora
+
+O passo 2 é o lento, de propósito: uma página a cada 30–45 s. O Mercari traz
+~120 vendas por página e para na 100ª; termo maior que isso pede `--faixas` de
+preço. O Yahoo traz 50 por página e guarda 180 dias. Um jogo inteiro leva
+algumas horas de máquina ligada, sem ninguém na frente.
+
+## Por que ler a foto
+
+Metade dos anúncios do Naruto no Japão não escreve o número da carta. O
+`fotos.mjs` usa a mesma rede do scanner do site pra dizer qual é. Medido em 500
+vendas que têm o número no título (25/12/2026): com a folga exigida, a foto diz
+a mesma carta em 98 % delas. A foto nunca decide sozinha:
+
+- o nome do personagem no título tem que bater com o da carta;
+- lote, graduada, danificada e réplica continuam saindo pelo título;
+- cartas de números diferentes com a mesma arte ficam sem dono;
+- se o título diz um número e a foto mostra outra carta, a venda sai.
+
+Confira o acerto num jogo novo antes de confiar: `--mede 500`.
+
+## O que cada loja permite
+
+Conferido em 25/12/2026. Reler antes de uma coleta grande.
+
+| Loja | Pode varrer? |
+| --- | --- |
+| Yahoo Leilões | Sim, a busca de encerrados (o `robots.txt` só pede pra não usar `n=`). |
+| Mercari | Sim, a busca (`/search`). |
+| 130point (eBay) | **Não.** Os termos proíbem uso automatizado. |
+| eBay direto | Não: login e verificação de robô. |
+| GOAT Cards | Não: o `robots.txt` fecha pra todo robô. Só com autorização deles. |
+
+Verificação de robô não se contorna: se uma loja recusar, o `varre.mjs` para.
+
+## Jogo novo
+
+1. `lista.mjs` com o prefixo dos sets do jogo.
+2. Se o número da carta não seguir um formato que já existe, um perfil em
+   `extensao/perfis.js`, com teste usando títulos de verdade.
+3. Uma página de cada loja pra ver como os vendedores escrevem, antes de
+   soltar a varredura inteira.
+
+A pasta [`extensao/`](extensao/README.md) é o coletor antigo, que roda no
+Chrome carta por carta. O classificador (`nucleo.js` e `perfis.js`) é o mesmo
+nos dois.

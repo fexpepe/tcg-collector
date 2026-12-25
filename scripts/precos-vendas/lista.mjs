@@ -16,8 +16,10 @@
 //   node scripts/precos-vendas/lista.mjs onepiece opcd- opcd-2nd-stage opcd-grand-box ... > lista.json
 //   node scripts/precos-vendas/lista.mjs onepiece opcd- --todos-menos opcd-first-stage > lista.json
 //   node scripts/precos-vendas/lista.mjs dbc dbc-h01- dbc-h01 > lista.json   (Dragon Ball Carddass, perfil "dbc")
+//   node scripts/precos-vendas/lista.mjs dbc dbc- "dbc-h*" --nome dbc > lista.json   (o 本弾 inteiro, 31 sets)
 //   node scripts/precos-vendas/lista.mjs naruto nrt- nrt-s01 > lista.json     (Naruto Card Game 2002, perfil "nrtcg")
 //   node scripts/precos-vendas/lista.mjs naruto nrt-dc- nrt-dc-s03 > lista.json   (Narutimate Card Battle, perfil "nrtdc")
+//   node scripts/precos-vendas/lista.mjs naruto nrt- "nrt-dc-*" "nrt-nf-*" "nrt-nx-*" --nome nrtdc > lista.json   (o Data Carddass inteiro)
 //   node scripts/precos-vendas/lista.mjs gcd gcd-wd01- gcd-wd01 > lista.json   (SDガンダム カードダス 本弾, perfil "gcd")
 //   node scripts/precos-vendas/lista.mjs hxh hxh-hb- --todos-menos x --nome hxh-hb > lista.json   (HUNTER×HUNTER カードダスハイパーバトル, perfil "hxh")
 //   --nome <nome>  o nome da coleta (vira a pasta da exportação, com a data
@@ -44,8 +46,10 @@ if (!jogo || !prefixo || !resto.length) {
 const src = await readFile(new URL(`../../data/${jogo}/cards.js`, import.meta.url), "utf8");
 const cartas = JSON.parse(src.slice(src.indexOf("["), src.lastIndexOf("]") + 1)).filter((c) => String(c.id).startsWith(prefixo));
 const todosMenos = resto[0] === "--todos-menos";
-const sets = new Set(todosMenos ? resto.slice(1) : resto);
-const escolhidas = cartas.filter((c) => sets.has(c.setId) !== todosMenos);
+// "nrt-dc-*" = todo set que começa assim (a linha inteira de um jogo).
+const sets = todosMenos ? resto.slice(1) : resto;
+const pedido = (id) => sets.some((s) => (s.endsWith("*") ? id.startsWith(s.slice(0, -1)) : s === id));
+const escolhidas = cartas.filter((c) => pedido(String(c.setId)) !== todosMenos);
 
 // Perfil do jogo na extensão (scripts/precos-vendas/extensao/perfis.js): o
 // jeito de buscar e de ler o número no título. Jogo sem perfil é o Hyper
@@ -67,7 +71,7 @@ const escolhidas = cartas.filter((c) => sets.has(c.setId) !== todosMenos);
 //   hxh  HUNTER×HUNTER カードダスハイパーバトル (2026-12-09): número com a letra
 //        (C01, S07, N07-2, C-J1, S-K1), ÚNICO nas 6 partes e nas promos; set =
 //        p1…p6, gb, jf00…jf02 (o setId sem o "hxh-hb-").
-const soDc = escolhidas.length > 0 && escolhidas.every((c) => String(c.setId).startsWith("nrt-dc-"));
+const soDc = escolhidas.length > 0 && escolhidas.every((c) => /^nrt-(?:dc|nf|nx)-/.test(c.setId));
 const PERFIL = jogo === "naruto" && soDc ? "nrtdc" : { dbc: "dbc", naruto: "nrtcg", gcd: "gcd", hxh: "hxh" }[jogo] || "";
 
 // Família do set pelo setId (Hyper Battle): Nth Stage, Grand Box N/DX,
@@ -79,7 +83,7 @@ function etiqueta(setId, setJp) {
   if (PERFIL === "hxh") return setId.replace(/^hxh-hb-/, "");
   if (PERFIL === "nrtdc") {
     const m = String(setJp || "").normalize("NFKC").match(/ナルティメットカードバトル\s*第\s*(\d+)\s*弾/);
-    return m ? "cb" + m[1] : setId.replace(/^nrt-dc-/, "");
+    return m ? "cb" + m[1] : setId.replace(/^nrt-(?:dc-)?/, "");
   }
   if (PERFIL === "nrtcg") return setId.replace(/^nrt-/, "");
   const s = setId.slice(prefixo.length);
@@ -121,8 +125,13 @@ const foraNrtcg = (c) => {
   return "";
 };
 
+// Dragon Ball Carddass inteiro (2026-12-25): "BH-8", "E-9" e "C1A" (os
+// quebra-cabeças dos sets 15, 16, 24 e 25) não são o número que o título escreve.
+const foraDbc = (c) => (PERFIL === "dbc" && !/^\d{1,3}$/.test(numero(c)) ? "número com letra" : "");
+
 const lista = [];
 for (const c of escolhidas) {
+  if (foraDbc(c)) { console.error(`fora: ${c.id} (${numero(c)}: ${foraDbc(c)})`); continue; }
   if (foraNrtcg(c)) {
     console.error(`fora: ${c.id} (${numero(c)}: ${foraNrtcg(c)})`);
     continue;
