@@ -42,16 +42,39 @@ export const leJsonl = (texto) => texto.split("\n").filter(Boolean).map((l) => J
 // A leitura da foto (fotos.mjs) vale a partir daqui. Medido em 560 vendas do
 // Data Carddass com o código no título (2026-12-25): com folga de 0,08 pra cima
 // a foto diz a mesma carta em 98 %, e a maior parte do resto é erro do
-// vendedor. Sem nome nenhum de personagem no título, não há o que confira a
-// foto, e a folga pedida sobe.
-export const FOTO = { folga: 0.08, nota: 0.45, folgaSemNome: 0.15, desmente: 0.2, notaDesmente: 0.6 };
+// vendedor. Comparado o preço (4.378 vendas dadas pela foto contra as que têm o
+// código), a dispersão é a mesma; os absurdos eram lotes disfarçados, e saem
+// por três portas: título sem o nome do personagem, título com o de outro
+// personagem também, e preço 5 vezes acima (ou 8 abaixo) das vendas com código.
+// Jogo em que a foto erra mais pede corte maior, no perfil (S.corteFoto).
+export const FOTO = { folga: 0.08, nota: 0.45, desmente: 0.2, notaDesmente: 0.6 };
+
+// O título fala do personagem da carta, e só dele? "うずまきナルト うちはサスケ" é
+// quase sempre um lote com uma carta só na foto. Sem personagem nenhum ("NARUTO
+// データカードダス"), não há o que confira a foto.
+function soEstePersonagem(S, titulo, c) {
+  const casa = (a, b) => a.includes(b) || b.includes(a);
+  const meus = S.personagensDo(c.jp), dele = S.personagensDo(titulo);
+  return dele.length > 0 && dele.every((d) => meus.some((m) => casa(m, d)));
+}
+// Personagens citados num texto: os nomes da própria lista. O perfil do jogo
+// pode trocar por uma versão que conhece os apelidos (nrtdc, nrtcg).
+function personagensDaLista(S) {
+  const limpo = (x) => S.N(x || "").replace(/\(.*$/, "").trim();
+  const nomes = [...new Set(S.cards.map((x) => limpo(x.jp)))].filter((n) => n.length > 1 && !/[&・]|VS/.test(n));
+  return (texto) => {
+    const t = S.N(texto || ""), achados = nomes.filter((n) => t.includes(n));
+    return achados.filter((a) => !achados.some((b) => b !== a && b.includes(a)));
+  };
+}
 
 // O que a foto decide sobre uma venda: { titulo } pra classificar (o do anúncio,
 // ou com a carta que a foto mostrou escrita na frente), ou { fora } quando ela
 // desmente o código do título.
 export function leituraDaFoto(N, S, v, foto) {
   const porChave = S.porChave || (S.porChave = new Map(S.cards.map((c) => [c.k, c])));
-  const c = foto && porChave.get(foto.k);
+  const c = foto && porChave.get(foto.k), corte = { ...FOTO, ...S.corteFoto };
+  const segura = foto && foto.nota >= corte.nota && foto.folga >= corte.folga;
   if (!c) return { titulo: v.t };
   const cortado = N.cortadoNoNumero(v.t);
   const titulo = cortado ? v.t.replace(/\S*[0-9０-９]{1,2}$/, "") : v.t;
@@ -60,16 +83,15 @@ export function leituraDaFoto(N, S, v, foto) {
   if (S.temCodigo(titulo)) {
     const doTitulo = S.cartasDo(titulo);
     const outra = doTitulo.length && !doTitulo.some((x) => x.k === c.k || (foto.mesma || []).includes(x.k));
-    if (outra) return foto.folga >= FOTO.desmente && foto.nota >= FOTO.notaDesmente ? { fora: "foto-desmente" } : { titulo: v.t };
+    if (outra) return foto.folga >= corte.desmente && foto.nota >= corte.notaDesmente ? { fora: "foto-desmente" } : { titulo: v.t };
     // O título diz o número e não o set (dbc, "No.12 ピッコロ"): se a foto mostra
     // a carta desse número, o set é o dela.
-    const falta = S.classifica(v.t, c).w === "sem-contexto" && S.fotoServe(c) && !outras.length && foto.nota >= FOTO.nota && foto.folga >= FOTO.folga;
+    const falta = S.classifica(v.t, c).w === "sem-contexto" && S.fotoServe(c, v.t) && !outras.length && segura;
     return falta ? { titulo: S.escreve(c) + " " + v.t, porFoto: true } : { titulo: v.t };
   }
-  if (!S.fotoServe(c) || outras.length || foto.nota < FOTO.nota || foto.folga < FOTO.folga) return { titulo: v.t };
+  if (!S.fotoServe(c, titulo) || outras.length || !segura) return { titulo: v.t };
   if (N.cortadaNaNota(v.t)) return { titulo: v.t };
-  const nome = S.temPessoa(titulo, c);
-  if (nome === false || (nome === null && foto.folga < FOTO.folgaSemNome)) return { titulo: v.t };
+  if (!soEstePersonagem(S, titulo, c)) return { titulo: v.t };
   return { titulo: S.escreve(c) + " " + titulo, porFoto: true };
 }
 
@@ -80,15 +102,23 @@ export function exportaVarredura(N, lista, lojas, agora, { jpy = N.JPY, fotos = 
   S.serie ||= () => "";
   // Carta que a foto não pode decidir sozinha (reedição de mesma arte).
   S.fotoServe ||= () => true;
-  // O nome do personagem no título: true = o desta carta, false = só o de outra,
-  // null = nenhum.
-  S.temPessoa ||= (t, c) => (S.outraCarta && S.outraCarta(S.N(t), c) ? false : c.jp && S.N(t).includes(S.N(c.jp).replace(/\(.*$/, "")) ? true : null);
-  const dbs = {}, conta = { porFoto: 0, "foto-desmente": 0 };
+  S.personagensDo ||= personagensDaLista(S);
+  const dbs = {}, conta = { porFoto: 0, "foto-desmente": 0, "foto-preco": 0 };
+  // Quanto a carta vale nas vendas que dizem o código, pra pesar as da foto.
+  const comCodigo = new Map();
+  if (fotos.size) for (const v of Object.values(lojas).flat()) for (const c of S.cartasDo(v.t)) {
+    if (S.classifica(v.t, c).b === "r") comCodigo.set(c.k, [...(comCodigo.get(c.k) || []), v.jpy]);
+  }
+  const estranho = (k, jpyVenda) => {
+    const a = (comCodigo.get(k) || []).sort((x, y) => x - y), meio = a[a.length >> 1];
+    return a.length >= 3 && (jpyVenda > meio * 5 || jpyVenda < meio / 8);
+  };
   for (const [loja, vendas] of Object.entries(lojas)) {
     const linhas = [];
     for (const v of vendas) {
       const f = leituraDaFoto(N, S, v, fotos.get(v.id));
       if (f.fora) { conta[f.fora]++; continue; }
+      if (f.porFoto && estranho(fotos.get(v.id).k, v.jpy)) { conta["foto-preco"]++; continue; }
       if (f.porFoto) conta.porFoto++;
       linhas.push(linhaCrua({ ...v, t: f.titulo }, jpy));
     }
@@ -120,7 +150,7 @@ async function roda(args) {
   const agora = horaDaColeta(data);
   const fotos = new Map(leJsonl(await readFile(path.join(bruto, "fotos.jsonl"), "utf8").catch(() => "")).map((f) => [f.id, f]));
   const { S, dbs, textos, conta } = exportaVarredura(N, lista, lojas, agora, { jpy: +iene || undefined, fotos });
-  if (fotos.size) console.log(`${fotos.size} fotos lidas: ${conta.porFoto} vendas sem número ganharam a carta pela foto, ${conta["foto-desmente"]} saíram porque a foto mostra outra carta`);
+  if (fotos.size) console.log(`${fotos.size} fotos lidas: ${conta.porFoto} vendas sem número ganharam a carta pela foto, ${conta["foto-desmente"]} saíram porque a foto mostra outra carta, ${conta["foto-preco"]} pelo preço fora da curva`);
 
   const reimp = {};
   for (const db of Object.values(dbs)) for (const [k, n] of Object.entries(S.reimpressoes(db, agora))) reimp[k] = (reimp[k] || 0) + n;

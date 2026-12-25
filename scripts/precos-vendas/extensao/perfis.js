@@ -94,16 +94,20 @@
       const varios = new Set(S.cards.map((c) => c.s)).size > 1;
       const especial = (c) => ordemDo(c) === 31, eGt = (c) => ordemDo(c) >= 26;
       S.serie = (c) => c.s;
+      // Medido em 500 vendas (2026-12-25): a foto acerta menos que no Naruto
+      // (muito prisma, muito 孫悟空); com este corte, sobra 1 erro em ~270.
+      S.corteFoto = { nota: 0.5, folga: 0.13 };
       // O 第1弾 voltou em 1990 e em 1995 com a mesma arte: a foto não separa, só
-      // o ano escrito no título (fotos.mjs).
-      S.fotoServe = (c) => ordemDo(c) !== 1;
+      // o título que diz 1988, 初版 ou 第1弾 (fotos.mjs).
+      S.fotoServe = (c, t) => ordemDo(c) !== 1 || /1988|初版|初弾|(?<![0-9])1\s*弾|第一弾/.test(S.N(t));
       S.escreve = (c) => (especial(c) ? "特別弾" : "第" + ordemDo(c) + "弾") + " No." + c.n;
-      S.temPessoa = (t, c) => (S.temNome(S.N(t), c) ? true : new RegExp(nomeRe).test(S.N(t)) ? false : null);
       // O ano escrito no título é o deste set? O mais perto entre os sets que têm
       // o mesmo número, com um ano de folga; no 第1弾, reeditado em 1990 e 1995,
       // só o ano dele.
       const anoServe = (y, c) => {
         if (!varios || ordemDo(c) === 1) return y === c.ano;
+        // 1995 com número até 42 é a reedição do 第1弾, e não o GT de 1996.
+        if (y === 1995 && ordemDo(c) >= 26) return false;
         const d = Math.abs(y - c.ano);
         return d <= 1 && !S.cards.some((x) => x !== c && S.pad(x.n) === S.pad(c.n) && x.s !== c.s && Math.abs(x.ano - y) <= d);
       };
@@ -400,6 +404,7 @@
       return "NARUTO カードゲーム";
     },
     ajusta(S) {
+      S.personagensDo = personagensNaruto(S);
       // NFKC + maiúsculas; o traço de katakana (ー) ou o tipográfico entre a
       // categoria e o número vira hífen ("忍ー1" é o 忍-1).
       S.N = (s) => (s || "").normalize("NFKC").toUpperCase()
@@ -540,6 +545,16 @@
   const promoDc = /^(?:DNP|DMP|NFP|NFPF|NXP|NXPF|NA|CAN|JF|VJCF|NX-MAC|NX-CAM)(?:-|\d|$)/;
   // O mesmo personagem com outro nome: o vendedor escreve um, a carta outro.
   const mesmaPessoa = [["うずまきナルト", "九尾のナルト", "九尾ナルト"], ["はたけカカシ", "暗部のカカシ"], ["我愛羅", "砂瀑の我愛羅"], ["黄色い閃光", "波風ミナト", "四代目火影"], ["マイトガイ", "碧い魔獣"], ["ロックリー"]];
+  // Personagens do Naruto citados num texto, com o nome curto que o vendedor usa
+  // ("サスケ 復讐の千鳥"). "ナルト" sozinho não conta: é o nome do jogo. Quem usa é
+  // a conferência da foto (exporta.mjs).
+  const curtos = ["サスケ", "イタチ", "カカシ", "サクラ", "ヒナタ", "ネジ", "シカマル", "テマリ", "カンクロウ", "自来也", "綱手", "大蛇丸", "再不斬", "鬼鮫", "デイダラ", "サソリ", "我愛羅", "キバ", "シノ", "チョウジ", "テンテン", "アスマ", "カブト", "君麻呂", "ミナト", "うずまきナルト", "九尾"];
+  const personagensNaruto = (S) => {
+    const limpo = (s) => S.N(s || "").replace(/[・･\s]/g, "");
+    const chave = (n) => (n === "九尾" ? "うずまきナルト" : n);
+    const longos = [...new Set(S.cards.map((c) => limpo(c.jp).replace(/\(.*$/, "")))].filter((n) => n.length > 2 && !curtos.some((k) => n.includes(k)));
+    return (texto) => { const t = limpo(texto); return [...new Set([...curtos, ...longos].filter((n) => t.includes(n)).map(chave))]; };
+  };
   // Outra marca de versão no título: fundo, arte, holo, foil ou cor trocados,
   // "Ver違い" e a ロケテ (cartas de teste de máquina). "背景違い" na DN-081T é a
   // da Special Combo Sheet (Yahoo: "スペシャルコンボシート仕様 背景違い",
@@ -594,6 +609,7 @@
       const nomeBase = (jp) => semPonto(S.N(jp).replace(/\(.*$/, ""));
       const nomes = [...new Set(S.cards.map((x) => nomeBase(x.jp)).filter((nm) => nm.length >= 3))];
       const pessoa = (nm) => mesmaPessoa.find((g) => g.includes(nm)) || [nm];
+      S.personagensDo = personagensNaruto(S);
       S.outraCarta = (t, c) => {
         if (!c.jp) return false;
         const tt = semPonto(t), meus = pessoa(nomeBase(c.jp));

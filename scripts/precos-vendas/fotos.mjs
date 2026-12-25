@@ -37,15 +37,15 @@ import { carregaNucleo, leJsonl } from "./exporta.mjs";
 const RAIZ = fileURLToPath(new URL("../../", import.meta.url));
 
 // Vendas que vale olhar: carta avulsa pelo título (nada de lote, graduada ou
-// lacrado) e sem código nenhum. O título inteiro, com o código de uma carta
-// qualquer da lista posto no fim, passa pelo classificador do jogo: o que ele
-// recusa por outro motivo que não a carta, recusa aqui também.
-const SO_PELA_CARTA = new Set(["outra-carta", "sem-numero", "mesmo-numero"]);
+// lacrado). O título com uma carta qualquer da lista escrita na frente passa
+// pelo classificador do jogo: o que ele recusa por um motivo que não é a carta
+// nem o set dela, recusa aqui também.
+const SO_PELA_CARTA = new Set(["outra-carta", "sem-numero", "mesmo-numero", "sem-contexto", "outro-set", "ano-diferente", "varios-numeros"]);
 export function semCodigo(S, titulo) {
   return !S.cartasDo(titulo).length && !S.temCodigo(titulo);
 }
 export function avulsaPeloTitulo(S, titulo) {
-  const c = S.cards[0], r = S.classifica(`${titulo} ${c.n}`, c);
+  const c = S.cards[0], r = S.classifica(`${S.escreve(c)} ${titulo}`, c);
   return r.b === "r" || (r.b === "x" && SO_PELA_CARTA.has(r.w));
 }
 
@@ -65,15 +65,17 @@ async function abreLeitor(ctx, base, jogo) {
       const r = await fetch(url);
       if (!r.ok) return { erro: "foto " + r.status };
       const bmp = await createImageBitmap(await r.blob());
-      const c = new OffscreenCanvas(bmp.width, bmp.height), g = c.getContext("2d");
-      g.drawImage(bmp, 0, 0);
-      const W = bmp.width, H = bmp.height, d = g.getImageData(0, 0, W, H).data;
-      // A carta costuma ocupar a foto quase toda; e às vezes 3/4 dela. As duas
-      // molduras, e fica a leitura mais segura.
+      // A carta costuma ocupar a foto quase toda, e às vezes 3/4 dela. E pode ser
+      // deitada (metade do Dragon Ball Carddass): o índice guarda a deitada girada
+      // 90°, então a foto gira também. Fica a leitura mais segura das quatro.
       let melhor = null;
-      for (const f of [0.92, 0.72]) {
-        const h = H * f, w2 = Math.min(W * f, h / 1.4);
-        const x = await pede({ op: "le", jogo, rgba: d.slice().buffer, w: W, h: H, guia: [(W - w2) / 2, (H - h) / 2, w2, h] });
+      for (const [giro, f] of [[0, 0.92], [1, 0.92], [0, 0.72], [1, 0.72]]) {
+        const W = giro ? bmp.height : bmp.width, H = giro ? bmp.width : bmp.height;
+        const g = new OffscreenCanvas(W, H).getContext("2d");
+        if (giro) { g.translate(W, 0); g.rotate(Math.PI / 2); }
+        g.drawImage(bmp, 0, 0);
+        const h = Math.min(H * f, W * f * 1.4), w2 = h / 1.4;
+        const x = await pede({ op: "le", jogo, rgba: g.getImageData(0, 0, W, H).data.buffer, w: W, h: H, guia: [(W - w2) / 2, (H - h) / 2, w2, h] });
         if (!melhor || x.folga > melhor.folga) melhor = x;
         if (melhor.folga >= 0.13) break;
       }
@@ -105,7 +107,7 @@ async function roda(args) {
     fila = fila.filter((_, i) => i % passo === 0).slice(0, mede);
   } else {
     const sem = fila.filter((v) => semCodigo(S, v.t) && avulsaPeloTitulo(S, v.t));
-    const com = fila.filter((v) => S.cartasDo(v.t).some((c) => ["r", "titulo-cortado"].includes(S.classifica(v.t, c).w || S.classifica(v.t, c).b)));
+    const com = fila.filter((v) => S.cartasDo(v.t).some((c) => ["r", "titulo-cortado", "sem-contexto"].includes(S.classifica(v.t, c).w || S.classifica(v.t, c).b)));
     fila = [...sem, ...com].slice(0, limite);
     console.log(`${sem.length} sem código, ${com.length} com código`);
   }

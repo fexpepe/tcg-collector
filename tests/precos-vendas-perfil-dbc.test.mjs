@@ -196,5 +196,6 @@ test("dbc inteiro: o 弾 ou o ano dizem o set; sem os dois, ninguém leva a vend
   assert.deepEqual(setsDe("ドラゴンボールGT カードダス 本弾 特別弾 No.3"), ["h31-3"]);
   assert.deepEqual(setsDe("ドラゴンボール カードダス 本弾 No.3"), []);
   assert.deepEqual(setsDe("ドラゴンボール カードダス 本弾 1990年 No.3"), [], "reedição do 第1弾");
+  assert.deepEqual(setsDe("ドラゴンボール カードダス 1995年 No.35 ブルマ"), [], "reedição de 1995, e não o GT de 1996");
   assert.deepEqual(setsDe("ドラゴンボールGT カードダス 本弾 1988年 No.3"), [], "GT não é de 1988");
 });

@@ -65,6 +65,9 @@ test("foto: dá a carta à venda sem número, com folga e com o nome batendo", a
   assert.deepEqual(roda(itachi, { k: "", nota: 0.9, folga: 0.4 }), [], "carta de outro jogo do Naruto");
   assert.deepEqual(roda(itachi + " PSA10", { k: "dn-139", nota: 0.9, folga: 0.4 }), [], "graduada segue fora do preço da avulsa");
   assert.deepEqual(roda(itachi + " 3枚セット", { k: "dn-139", nota: 0.9, folga: 0.4 }), [], "lote segue fora");
+  assert.deepEqual(roda(itachi + " うちはサスケ", { k: "dn-139", nota: 0.9, folga: 0.4 }), [], "dois personagens: lote com uma carta na foto");
+  assert.deepEqual(roda("NARUTO データカードダス", { k: "dn-139", nota: 0.9, folga: 0.4 }), [], "sem personagem no título, nada confere a foto");
+  assert.deepEqual(roda("NARUTO ナルティメットカードバトル イタチ 朧月", { k: "dn-139", nota: 0.9, folga: 0.4 }), ["dn-139"], "nome curto vale");
   // Mesma arte com outro número: a foto não separa.
   assert.deepEqual(roda(itachi, { k: "dn-139", mesma: ["nf-338"], nota: 0.9, folga: 0.4 }), []);
 });
@@ -87,4 +90,16 @@ test("foto: desmente o código errado e completa o número que o Mercari cortou"
   assert.equal([...t40].length, 40);
   assert.deepEqual(roda(t40), [], "NF-33 cortado não é a NF-033");
   assert.deepEqual(roda(t40, { k: "nf-338", nota: 0.85, folga: 0.24 }), ["nf-338"]);
+});
+
+test("foto: preço muito longe do das vendas com código não entra", async () => {
+  const N = await carregaNucleo();
+  const lista = { perfil: "nrtdc", cartas: [["dn-139", "DN-139", "Itachi Uchiha", "うちはイタチ", "dc-s6", 2006]] };
+  const agora = horaDaColeta("2026-12-25"), foto = { k: "dn-139", mesma: [], nota: 0.8, folga: 0.3 };
+  const venda = (id, t, jpy) => ({ id, t, jpy, ms: agora - 5 * 864e5 });
+  const com = [1, 2, 3].map((i) => venda("c" + i, "ナルティメットカードバトル うちはイタチ DN-139T", 1600));
+  const sem = "ナルティメットカードバトル うちはイタチ 朧月";
+  const r = exportaVarredura(N, lista, { mercari: [...com, venda("a", sem, 2400), venda("b", sem, 60000)] }, agora, { jpy: 160, fotos: new Map([["a", foto], ["b", foto]]) });
+  assert.deepEqual(lerExportacao(r.textos.mercari)["dn-139"].map((v) => v[1]).sort((a, b) => a - b), [10, 10, 10, 15]);
+  assert.equal(r.conta["foto-preco"], 1);
 });
