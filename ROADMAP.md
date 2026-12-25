@@ -367,14 +367,16 @@ idiomas — e o realce dourado de 100% nos cards de set/artista.)
   (pela regra de que cada jogo antigo do Naruto é um jogo). As cartas de
   coleção da Amada e da Ensky entraram com os quatro produtos que têm lista
   carta a carta no 火の国庵: Etching Card Collection 1, 2 e 3 (45 + 72 + 72) e a
-  忍術大全 (66), 255 cartas, todas sem imagem. Faltam: (1) imagem (TCDB,
-  Mandarake, Suruga-ya, Coleka e eBay barram acesso automatizado); (2) os
-  produtos sem lista: o トレーディングコレクション da Amada (03/2003, 108
-  cartas, mais o pacote J-SP de 9 da Jump Festa 2003), o Etching 4 (Ensky,
-  04/2006; a página do 火の国庵 só tem a numeração NO-136 em diante, sem
-  nomes) e a 忍術大全 弐号 (Ensky, 07/2006, NO.57–112); (3) o nome em
-  japonês dos Etching 2 e 3, que a fonte só dá em romaji; (4) conferir numa
-  carta real a numeração das especiais do Etching 3 (a fonte pula o SP.11) e
+  忍術大全 (66), 255 cartas; 195 têm imagem desde 25/12/2026, por foto de
+  anúncio do Suruga-ya. Faltam: (1) imagem da No.123 do Etching 3 e de 59 da
+  忍術大全 (a loja anuncia 46 delas sem foto); (2) os produtos fora do
+  catálogo: o トレーディングコレクション da Amada (03/2003, 108 cartas, mais o
+  pacote J-SP de 9 da Jump Festa 2003), o Etching 4 (Ensky, 04/2006), que o
+  Suruga-ya lista inteiro com nomes em japonês (No.136–215 e SP-19–28, 90
+  cartas, 26 com foto), e a 忍術大全 弐号 (Ensky, 07/2006, NO.57–112), com 47
+  anúncios lá; (3) o nome em japonês dos Etching 2 e 3, que a fonte só dá em
+  romaji (os títulos do Suruga-ya têm); (4) conferir no verso de uma carta
+  real a numeração das especiais do Etching 3 (hoje SP.10–SP.18, pela loja) e
   o mês do Etching 1 (agosto ou setembro de 2004); (5) logo próprio (hoje
   vale o do Naruto); a cor é a do Naruto (mesma IP = mesma cor, 14/11). As
   coleções da fase Shippuden da Ensky (2007 em diante) não foram levantadas.

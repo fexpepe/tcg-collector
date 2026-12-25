@@ -8,14 +8,16 @@
 // Roda com: node --test tests/
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { PRODUTOS, RARIDADE, numeroDaCarta, idDaCarta, nomeDaCarta, NOME_CORRIGIDO, montaCatalogo } from "../scripts/sync-naruto-trading-cards.mjs";
+import { readFileSync, readdirSync } from "node:fs";
+import { PRODUTOS, RARIDADE, numeroDaCarta, numeroPublicado, idDaCarta, nomeDaCarta, NOME_CORRIGIDO, NUMERO_CORRIGIDO, montaCatalogo } from "../scripts/sync-naruto-trading-cards.mjs";
+import { medidaWebp } from "../scripts/lib/imagens-lojas.mjs";
 import { carimbaApelidos } from "../functions/_lib/apelidos-jp.js";
 
 // Normaliza CRLF: a checkout Windows do repo usa core.autocrlf=true.
 const ler = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8").replace(/\r\n/g, "\n");
 const snapshot = JSON.parse(ler("data/vintage/naruto-trading-cards.json"));
 const def = (key) => PRODUTOS.find((p) => p.key === key);
+const PASTA_IMAGENS = new URL("../assets/cards/narutotc/", import.meta.url);
 const temCjk = (s) => /[぀-ヿ一-鿿]/.test(String(s || ""));
 function catalogo(jogo) {
   const s = ler(`data/${jogo}/cards.js`);
@@ -58,11 +60,32 @@ test("nome: japonês pelo mapa, romaji como a fonte dá, e a 忍術大全 com qu
   assert.deepEqual(nomeDaCarta(def("ntz1"), { prefixo: "No", num: "99", nome: "螺旋丸", extra: "未知の人物" }), { name: "螺旋丸 (未知の人物)" });
 });
 
-test("typo da fonte: o SP.17 do Etching 3 é KAKASHI, e é a única correção", () => {
-  assert.deepEqual(NOME_CORRIGIDO, { "ecc3:SP.17": "KAKASHI" });
-  const bruta = snapshot.sets.find((s) => s.key === "ecc3").cards.find((c) => c.prefixo === "SP" && c.num === "17");
-  assert.equal(bruta.nome, "KAKASHU", "o snapshot guarda o que a fonte escreve");
-  assert.equal(montaCatalogo(snapshot).find((c) => c.id === "ntc-ecc3-sp17").name, "KAKASHI");
+test("nome errado na fonte: as três correções, e o snapshot segue com o que ela escreve", () => {
+  assert.deepEqual(NOME_CORRIGIDO, { "ecc3:SP.17": "KAKASHI", "ecc1:18": "テマリ", "ecc3:103": "SAKURA" });
+  const bruta = (key, prefixo, num) => snapshot.sets.find((s) => s.key === key).cards.find((c) => c.prefixo === prefixo && c.num === num).nome;
+  assert.equal(bruta("ecc3", "SP", "17"), "KAKASHU");
+  assert.equal(bruta("ecc1", "No", "18"), "テンテン");
+  assert.equal(bruta("ecc3", "No", "103"), "SASUKE");
+  const porId = new Map(montaCatalogo(snapshot).map((c) => [c.id, c]));
+  assert.equal(porId.get("ntc-ecc3-sp17").name, "KAKASHI");
+  // A carta traz TEMARI impresso, e a Tenten é a No.7 (2026-12-25, pela foto).
+  assert.deepEqual([porId.get("ntc-ecc1-18").name, porId.get("ntc-ecc1-18").nameJp], ["Temari", "テマリ"]);
+  assert.equal(porId.get("ntc-ecc1-7").name, "Tenten");
+  assert.equal(porId.get("ntc-ecc3-103").name, "SAKURA");
+});
+
+test("número errado na fonte: as especiais do Etching 3 são SP.10–SP.18, e o id publicado não muda", () => {
+  assert.equal(Object.keys(NUMERO_CORRIGIDO).length, 8);
+  assert.equal(numeroPublicado("ecc3", { prefixo: "SP", num: "12" }), "SP.11");
+  assert.equal(numeroPublicado("ecc3", { prefixo: "SP", num: "10" }), "SP.10");
+  assert.equal(numeroPublicado("ecc2", { prefixo: "SP", num: "09" }), "SP.09");
+  const especiais = montaCatalogo(snapshot).filter((c) => c.setId === "ntc-ecc3" && c.rarity === "Special");
+  // id do número da fonte, número corrigido, e quem está na carta
+  assert.deepEqual(especiais.map((c) => [c.id.slice("ntc-ecc3-".length), c.number, c.name]), [
+    ["sp10", "SP.10", "NARUTO"], ["sp12", "SP.11", "SASUKE"], ["sp13", "SP.12", "SAKURA"],
+    ["sp14", "SP.13", "IRUKA"], ["sp15", "SP.14", "SHIKAMARU"], ["sp16", "SP.15", "TEMARI"],
+    ["sp17", "SP.16", "KAKASHI"], ["sp18", "SP.17", "ITACHI"], ["sp19", "SP.18", "YONDAIME"]
+  ]);
 });
 
 test("snapshot: 255 cartas, os totais e a composição que a TV Tokyo e a fonte anunciam", () => {
@@ -82,16 +105,15 @@ test("snapshot: 255 cartas, os totais e a composição que a TV Tokyo e a fonte 
   // As normais do Etching são contínuas nos três: 1–45, 46–90, 91–135.
   const normais = cards.filter((c) => /^ntc-ecc/.test(c.setId) && c.rarity === "Normal").map((c) => Number(c.number));
   assert.deepEqual(normais, Array.from({ length: 135 }, (_, i) => i + 1));
-  // A fonte numera as especiais do 3 como SP.10 e SP.12–SP.19 (pula o SP.11):
-  // fica como ela escreve, sem renumerar.
-  assert.deepEqual(cards.filter((c) => c.setId === "ntc-ecc3" && c.rarity === "Special").map((c) => c.number),
-    ["SP.10", "SP.12", "SP.13", "SP.14", "SP.15", "SP.16", "SP.17", "SP.18", "SP.19"]);
+  // As especiais também: SP.01–09 no 2 e SP.10–18 no 3.
+  const especiais = cards.filter((c) => /^ntc-ecc/.test(c.setId) && c.rarity === "Special").map((c) => c.number);
+  assert.deepEqual(especiais, Array.from({ length: 18 }, (_, i) => `SP.${String(i + 1).padStart(2, "0")}`));
   // As paralelas do 2 são as No.73–90, na mesma ordem.
   const ecc2 = cards.filter((c) => c.setId === "ntc-ecc2");
   assert.deepEqual(ecc2.filter((c) => c.rarity === "Parallel").map((c) => c.name), ecc2.filter((c) => c.rarity === "Normal").slice(27).map((c) => c.name));
 });
 
-test("carta: vintage, japonesa, sem imagem, com o nome em inglês", () => {
+test("carta: vintage, japonesa, com o nome em inglês, e a imagem só da pasta curada", () => {
   const cards = montaCatalogo(snapshot);
   assert.deepEqual(cards[0], {
     id: "ntc-ecc1-1", name: "Naruto Uzumaki", nameJp: "うずまきナルト", set: "エッチングカードコレクション", setId: "ntc-ecc1",
@@ -122,7 +144,8 @@ test("datas: o dia quando uma fonte dá e nenhuma contradiz; só o ano quando di
 test("catálogo versionado: o jogo inteiro em data/narutotc/, e nada dele no catálogo do Naruto", () => {
   // igual ao que o sync monta do snapshot — depois do carimbo de `apelidos` que
   // o writeGameCatalog faz em toda gravação (2026-11-28, functions/_lib/apelidos-jp.js)
-  const montado = montaCatalogo(snapshot);
+  const curadas = new Set(readdirSync(PASTA_IMAGENS));
+  const montado = montaCatalogo(snapshot, { imagemCurada: (id) => (curadas.has(`${id}.webp`) ? `/assets/cards/narutotc/${id}.webp` : "") });
   carimbaApelidos(montado, "narutotc");
   assert.deepEqual(catalogo("narutotc"), montado);
   // nome de set único dentro do jogo (é a chave do set e do endereço)
@@ -135,6 +158,36 @@ test("catálogo versionado: o jogo inteiro em data/narutotc/, e nada dele no cat
   // não é linha do naruto: o catálogo dele não tem carta nem set deste jogo
   const doNaruto = catalogo("naruto").filter((c) => /^(ntc|nrt-tc)-/.test(String(c.id)) || /エッチング|忍術大全/.test(String(c.set)));
   assert.deepEqual(doNaruto.map((c) => c.id), []);
+});
+
+// O que não pode quebrar calado: foto de uma carta em outra. Os títulos da loja
+// trazem o número, o tipo e o personagem; nas de Etching quase todas repetem
+// Naruto, Sasuke e Kakashi, então o par é conferido pelo NÚMERO.
+test("fotos do Suruga-ya: 195 cartas, cada uma com o seu anúncio e na proporção da carta", () => {
+  const lojas = JSON.parse(ler("data/vintage/imagens-lojas.json"));
+  const daLeva = Object.entries(lojas).filter(([, v]) => v.lista === "naruto-trading-cards-2004-2005");
+  assert.equal(daLeva.length, 195);
+  assert.deepEqual(readdirSync(PASTA_IMAGENS).sort(), daLeva.map(([id]) => `${id}.webp`).sort(), "arquivo sem procedência, ou o contrário");
+  const porId = new Map(catalogo("narutotc").map((c) => [c.id, c]));
+  const fotos = new Set();
+  const semZero = (s) => s.toUpperCase().replace(/[.-]/, "").replace(/^NO/, "").replace(/^([A-Z]*)0+/, "$1");
+  for (const [id, v] of daLeva) {
+    const carta = porId.get(id);
+    assert.ok(carta, `${id} não é do jogo`);
+    assert.equal(carta.image, `/assets/cards/narutotc/${id}.webp`);
+    assert.equal(v.loja, "suruga-ya");
+    assert.ok(!fotos.has(v.foto), `${id} repete a foto de outra carta`);
+    fotos.add(v.foto);
+    assert.equal(semZero(v.titulo.split(/[[：]/)[0]), semZero(carta.number), `${id}: ${v.titulo}`);
+    // 63:88 em pé ou deitada (as "variety" e as do 忍術大全), sem canto
+    // transparente: estas cartas são de canto reto.
+    const { w, h, alfa } = medidaWebp(readFileSync(new URL(`${id}.webp`, PASTA_IMAGENS)));
+    const [curto, longo] = w < h ? [w, h] : [h, w];
+    assert.ok(curto <= 640 && Math.abs(longo - (curto * 88) / 63) <= 1.5, `${id}: ${w}×${h}`);
+    assert.ok(!alfa, `${id} com canto transparente`);
+  }
+  const semImagem = (key) => catalogo("narutotc").filter((c) => c.setId === `ntc-${key}` && !c.image).length;
+  assert.deepEqual(["ecc1", "ecc2", "ecc3", "ntz1"].map(semImagem), [0, 0, 1, 59]);
 });
 
 test("registro: jogo vintage próprio, com a seção de cada produto, e não linha do Naruto", () => {
