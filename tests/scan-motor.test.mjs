@@ -183,6 +183,55 @@ test("trechos: linhas vizinhas saem num pedido só, sem repetir", () => {
   assert.deepEqual(Array.from(M.trechosDeLinhas([])), []);
 });
 
+// ── A conferência da edição (2026-12-25) ────────────────────────────────────
+const plano = (x) => JSON.parse(JSON.stringify(x));
+const ach = (id, mesma = true) => ({ jogo: "pokemon", id, mesma }), par = (id, sim) => ({ jogo: "pokemon", id, sim });
+const ids = (r) => plano(r.quais).map((x) => x.id).join();
+
+test("o que comparar de perto: as edições da carta certa, ou as primeiras em dúvida", () => {
+  // Certa: as da leitura com a mesma arte mais as que só o índice conhece, sem repetir.
+  const certa = M.aConferir(true, 0.1, [ach("a"), ach("b"), ach("x", false)], [par("a", 1), par("c", 0.7), par("d", 0.9), par("e", 0.5)]);
+  assert.equal(ids(certa), "a,b,d,c");
+  assert.equal(certa.sobra, false);
+  // Em dúvida entram também as de outra arte, até oito.
+  const duvida = M.aConferir(false, 0.01, Array.from({ length: 12 }, (_, i) => ach("n" + i, false)), [par("n0", 1), par("irma", 0.8)]);
+  assert.equal(ids(duvida), "n0,n1,n2,n3,n4,n5,n6,n7,irma");
+  // Uma edição só e folga de sobra: nada a baixar. Com folga curta, confere mesmo assim.
+  assert.equal(ids(M.aConferir(true, 0.2, [ach("a")], [par("a", 1)])), "");
+  assert.equal(ids(M.aConferir(true, 0.1, [ach("a")], [par("a", 1)])), "a");
+  // Carta com edições demais: compara as mais parecidas e avisa que sobrou.
+  const muitas = M.aConferir(true, 0.2, [ach("a")], Array.from({ length: 30 }, (_, i) => par("m" + i, 0.95 - i / 1000)));
+  assert.equal(muitas.quais.length, 13);
+  assert.equal(muitas.sobra, true);
+});
+
+const E = carrega(le("src/scan-edicao.js")).TCGScanEdicao;
+test("a comparação das imagens vira resposta em cartas, e pergunta quando não dá pra saber", () => {
+  // Duas imagens: a 0 ganhou da 1 por 0,3.
+  const r = (x) => ({ pontos: [300, 200], cob: [0.9, 0.8], base: 0, grupo: [0, 1], i: 0, margem: 0.3, bate: 0.9, peso: 40, G: [[NaN, 0.3], [-0.3, NaN]], ...x });
+  const roda = (x) => plano(M.conclui(E, { r: r(), seguro: true, folga: 0.1, cartas: [{}, {}], de: [[0], [1]], parente: () => true, sobra: false, ...x }));
+  const ok = roda({});
+  assert.deepEqual([ok.diz, ok.outra, ok.nenhuma, ok.ordem.map((o) => [o.i, o.empate])], ["certo", false, false, [[0, true], [1, false]]]);
+  // Duas cartas com o MESMO arquivo de imagem: empate, a pessoa escolhe.
+  const divide = { cartas: [{}, {}, {}], de: [[0, 2], [1]] };
+  assert.equal(roda(divide).diz, "edicao");
+  // A chinesa que usa a imagem da inglesa sai do empate se o texto da foto bate, e vai
+  // pro fim da fila; se não bate, continua valendo a pergunta.
+  const chinesa = { cartas: [{ emprestada: true }, {}, {}], de: [[0, 2], [1]] }, sem = roda(chinesa);
+  assert.deepEqual([sem.diz, sem.ordem.map((o) => [o.i, o.empate])], ["certo", [[2, true], [0, false], [1, false]]]);
+  assert.equal(roda({ ...chinesa, r: r({ bate: 0.65 }) }).diz, "edicao");
+  // Imagem que não veio: só importa se puder ser outra edição da escolhida.
+  const faltou = { cartas: [{}, {}, {}], de: [[0], [1]] };
+  assert.equal(roda(faltou).diz, "edicao");
+  assert.equal(roda({ ...faltou, parente: (i) => i !== 2 }).diz, "certo");
+  assert.equal(roda({ sobra: true }).diz, "edicao", "há edições que nem foram comparadas");
+  // A escolhida não é a arte da 1ª da leitura: a tela ainda procura as edições dela.
+  assert.equal(roda({ seguro: false, parente: (i, j) => j !== -1 }).outra, true);
+  // Nada alinhou: sem ordem nenhuma, e a carta fica em dúvida.
+  const nada = roda({ r: r({ base: -1, grupo: [], i: -1, G: [] }) });
+  assert.deepEqual([nada.diz, nada.ordem, nada.outra], ["carta", [], false]);
+});
+
 // ── A tela ──────────────────────────────────────────────────────────────────
 const carta = (id, language, nota, mesma = true) => ({ card: { id, language, number: "95" }, game: "pokemon", nota, mesma });
 
@@ -206,6 +255,40 @@ test("resultado: certa sem rival entra direto; com versão empatada fica pra con
   assert.equal(S.resultadoDaImagem(r, [], "pt").estado, "nada");
   // A carta certa saiu do catálogo e sobrou outra arte: não pode sair como certeza.
   assert.equal(S.resultadoDaImagem(r, [carta("x", "en", 0.4, false)], "pt").estado, "duvida");
+});
+
+test("conferida de perto, vale o que a comparação disse, e não a nota da rede", () => {
+  const duvida = { estado: "duvida", nota: 0.5 }, certo = { estado: "certo", nota: 0.9 };
+  const l = (a, b) => [{ ...carta("en", "en", 0.7), empate: a }, { ...carta("pt", "pt", 0.9), empate: b }];
+  // A rede tinha dúvida e a comparação confirmou: entra sem pergunta, na ordem dela.
+  const sim = S.resultadoDaImagem(duvida, l(true, false), "pt", { diz: "certo" });
+  assert.deepEqual([sim.estado, sim.foto.claro, sim.achados[0].card.id], ["certo", true, "en"]);
+  // Empate de verdade entre as edições: o idioma preferido na frente, e pergunta.
+  const qual = S.resultadoDaImagem(certo, l(true, true), "pt", { diz: "edicao" });
+  assert.deepEqual([qual.estado, qual.foto.claro, qual.achados[0].card.id], ["certo", false, "pt"]);
+  // Preferida que perdeu com folga não sobe, mesmo com a nota da rede maior.
+  assert.equal(S.resultadoDaImagem(certo, l(true, false), "pt", { diz: "edicao" }).achados[0].card.id, "en");
+  // A rede estava segura, mas a foto não é aquela carta.
+  assert.equal(S.resultadoDaImagem(certo, l(true, false), "pt", { diz: "carta" }).estado, "duvida");
+});
+
+test("endereços da comparação: 450 px do espelho, a origem de reserva, e a imagem emprestada", () => {
+  const card = (language, url) => ({ language, url });
+  const c = carrega(scanSrc, {
+    URL, SLEEVU: { imgMirror450: ["assets.tcgdex.net"] }, location: { href: "https://sleevu.app/explore", origin: "https://sleevu.app", search: "" },
+    TCGShared: {
+      t: (k) => k, escapeHtml: String, escapeAttribute: String, cardImageSources: (x) => ({ url: x.url }),
+      cardImgChain: (u) => { const h = /^https:\/\/([^/]+)(\/.*)/.exec(u); return h && h[1] !== "novo.exemplo" ? { src: `https://img.sleevu.app/${h[1]}${h[2]}@1000.g2.webp`, chain: [u, "https://outra/versao.png"] } : { src: u, chain: [] }; }
+    }
+  }).TCGScan;
+  const en = "https://assets.tcgdex.net/en/sv/sv01/001/high.png", tcg = "https://tcgplayer-cdn.tcgplayer.com/product/1_in_1000x1000.jpg";
+  assert.deepEqual(plano(c.urlsDaEdicao(card("en", en))), ["https://img.sleevu.app/assets.tcgdex.net/en/sv/sv01/001/high.png@450.g2.webp?sx=1", en + "?sx=1"]);
+  assert.match(c.urlsDaEdicao(card("en", tcg))[0], /@600\.g2\.webp\?sx=1$/, "host sem a de 450 completa: a de 600");
+  assert.deepEqual(plano(c.urlsDaEdicao(card("en", "https://novo.exemplo/a.png"))), ["https://novo.exemplo/a.png?sx=1"]);
+  assert.deepEqual(plano(c.urlsDaEdicao(card("en", "/data/imagens/x.webp"))), ["https://sleevu.app/data/imagens/x.webp?sx=1"], "o worker não resolve caminho relativo");
+  assert.deepEqual(plano(c.urlsDaEdicao(card("en", ""))), []);
+  const casos = [["zh-cn", en, true], ["ja", en, true], ["pt", en, false], ["en", en, false], ["zh-tw", en.replace("/en/", "/zh-tw/"), false], ["zh-cn", tcg, true], ["ja", tcg, false], [undefined, tcg, false]];
+  casos.forEach(([l, u, r]) => assert.equal(c.imagemEmprestada(card(l, u)), r, `${l} ${u}`));
 });
 
 test("o que mostrar: certa = as versões dela; dúvida = as mais parecidas, de qualquer arte", () => {
@@ -242,6 +325,9 @@ test("o motor da imagem é o padrão; ?scanimg=0 volta ao leitor de código e fi
 test("fiação: o leitor de código de reserva e o cache fora do deploy", () => {
   assert.match(scanSrc, /function desistirDaImagem[\s\S]{0,700}ligarOcr\(\)/);
   assert.match(scanSrc, /new Worker\("\/src\/scan-motor\.js"\)/, "o hash-assets reescreve este caminho no deploy");
+  assert.match(motorSrc, /try \{ importScripts\("\/src\/scan-edicao\.js"\); \} catch/, "sem a conferência, a leitura segue valendo");
+  // Citação nos dois sentidos seria referência circular pro hash-assets.
+  assert.doesNotMatch(le("src/scan-edicao.js"), /src\/scan/);
   const sw = le("sw.js"), cache = /const CACHE = "([^"]+)"/.exec(motorSrc)[1];
   assert.ok(sw.includes(`const SCAN_CACHE = "${cache}"`));
   assert.match(sw, /const CACHES = \[[^\]]*SCAN_CACHE\]/);

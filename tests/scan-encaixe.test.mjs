@@ -219,5 +219,5 @@ test("a busca da leitura passa TODA tentativa pela foto, na ordem certa", () => 
   assert.match(scanSrc, /const ate = Date\.now\(\) \+ ORCAMENTO_FOTO;/);
   // A leitura em dúvida vai marcada pra lista e não conta pra sugestão de trava.
   assert.match(scanSrc, /itemAtual = somarItem\(achados\[0\], 1, !!duvida \|\| /);
-  assert.match(scanSrc, /if \(!trava && achados\.length && !duvida\) \{/);
+  assert.match(scanSrc, /if \(!trava && achados\.length && !emDuvida\) \{/);
 });

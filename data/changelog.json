@@ -1,6 +1,24 @@
 [
  {
   "d": "2026-12-25",
+  "k": "feature",
+  "u": "/explore",
+  "h": {
+   "pt": "O scanner acerta a edição",
+   "en": "The scanner gets the edition right",
+   "es": "El escáner acierta la edición"
+  },
+  "cards": [
+   "https://assets.tcgdex.net/pt/me/30th/025/high.png",
+   "https://assets.tcgdex.net/en/me/30th/025/high.png",
+   "https://tcgplayer-cdn.tcgplayer.com/product/716821_in_400x400.jpg"
+  ],
+  "pt": "A mesma arte sai em vários idiomas e sets, e só por ela não dá para saber qual é a sua. Agora o scanner compara a foto de perto com a imagem de cada edição: o texto, o símbolo e o número. Nas mesmas 273 fotos reais, com o jogo escolhido, acertou a edição sozinho em 92% delas; antes eram 68%. Quando não dá para ter certeza, ele pergunta qual edição é. A foto continua sem sair do seu aparelho.",
+  "en": "The same art comes out in several languages and sets, and the art alone can't tell which one is yours. Now the scanner compares your photo up close with the picture of each edition: the text, the symbol and the number. On the same 273 real photos, with the game selected, it got the edition right on its own in 92% of them, up from 68%. When it can't be sure, it asks which edition it is. The photo still never leaves your device.",
+  "es": "La misma ilustración sale en varios idiomas y sets, y solo por ella no se sabe cuál es la tuya. Ahora el escáner compara la foto de cerca con la imagen de cada edición: el texto, el símbolo y el número. En las mismas 273 fotos reales, con el juego elegido, acertó la edición por sí solo en el 92%; antes era el 68%. Cuando no puede estar seguro, pregunta qué edición es. La foto sigue sin salir de tu dispositivo."
+ },
+ {
+  "d": "2026-12-25",
   "k": "catalog",
   "u": "/games/pokemon",
   "h": {

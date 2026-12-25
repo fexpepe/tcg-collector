@@ -62,7 +62,7 @@
   const TETO_INTEIRO = 1300000;
   // Cartas a comparar de perto. IRMA: semelhança com a 1ª pra ser talvez outra edição
   // dela; mais baixa que a MESMA_ARTE porque a de moldura diferente fica em volta de
-  // 0,7, e quem resolve é a comparação. Dezesseis bastam: só 2 a 3 % das cartas do
+  // 0,7, e quem resolve é a comparação. Doze bastam: só 2 a 3 % das cartas do
   // Magic, do Pokémon e do Yu-Gi-Oh têm mais edições que isso, e nelas a pessoa escolhe.
   const IRMA = 0.65, TETO_IRMAS = 12, PRIMEIRAS = 8;
   // Prazo das imagens da conferência, e quantas já prontas ficam na memória (0,5 MB
@@ -263,6 +263,29 @@
     const sobra = irmas.some((x) => x.sim >= MESMA_ARTE && !tem.has(chave(x)));
     return certo && quais.length < 2 && folga >= FOLGA_ALTA ? { quais: [], sobra: false } : { quais, sobra };
   }
+  // Da comparação das IMAGENS (`r`, do TCGScanEdicao.confere) pra resposta em CARTAS.
+  // `de`: por imagem comparada, as posições em `cartas` que a usam. `parente(i, j)`: a
+  // carta i pode ser outra edição da j (j -1: a 1ª da leitura). `sobra`: há edições que
+  // nem couberam na comparação.
+  function conclui(E, { r, seguro, folga, cartas, de, parente, sobra }) {
+    let diz = E.decide(r, seguro, folga);
+    // A chinesa sem imagem própria usa a da inglesa (9,5 mil cartas do Pokémon): as duas
+    // empatariam sempre. Se o TEXTO da foto bate com o da escolhida, não é ela.
+    const c = r.grupo.indexOf(r.i), mesmaLingua = r.bate >= E.BATE_CERTO && r.peso >= E.PESO_CERTO, ordem = [];
+    r.grupo.forEach((x, j) => de[x].forEach((i) => {
+      const atras = j === c ? 0 : r.G[c][j], fora = !!cartas[i].emprestada;
+      ordem.push({ i, atras, fora, empate: atras < E.MARGEM_EDICAO && !(fora && mesmaLingua) });
+    }));
+    ordem.sort((a, b) => a.atras - b.atras || a.fora - b.fora);
+    // Não dá pra dizer sozinho se pode ser: a edição cuja imagem não veio; a que nem
+    // coube na comparação; a de imagem emprestada, se o texto não desmentiu; e a que
+    // divide o arquivo de imagem com a escolhida (o empate).
+    if (diz === "certo") {
+      const tem = new Set(de.flat()), faltou = cartas.some((x, i) => !tem.has(i) && parente(i, ordem[0].i));
+      if (faltou || sobra || (!mesmaLingua && ordem.some((x) => x.fora)) || ordem.filter((x) => x.empate).length > 1) diz = "edicao";
+    }
+    return { diz, ordem, outra: ordem.length > 0 && !parente(ordem[0].i, -1), nenhuma: E.nenhuma(r) };
+  }
 
   // ── Índice publicado ───────────────────────────────────────────────────────
   // Grupos de um jogo: o próprio e os por idioma ("pokemon", "pokemon-ja"…).
@@ -304,7 +327,7 @@
   const API = {
     LARG, ALT, DIM, ETAPAS, FOLGA_CERTA, FOLGA_COMPACTO, NOTA_CERTA, FOLGA_ALTA, NOTA_MINIMA,
     quadDaGuia, ampliaQuad, voltaDoQuad, perspectiva, ponto, cantosDaRede, recorta,
-    vetores, nota8, semelhanca8, notasInteiro, notasCompacto, acumulador, maiores, folgaDe, veredito, aConferir,
+    vetores, nota8, semelhanca8, notasInteiro, notasCompacto, acumulador, maiores, folgaDe, veredito, aConferir, conclui,
     gruposDoJogo, jogoDoGrupo, trechosDoCompacto, planoDoJogo, trechosDeLinhas
   };
   const noWorker = typeof WorkerGlobalScope !== "undefined" && self instanceof WorkerGlobalScope;
@@ -692,28 +715,14 @@
     ms.foto = Math.round(performance.now() - t); t = performance.now();
     const k = unicas.join("|"), memo = guarda(memos, k, memos.get(k) || new Map(), TETO_MEMOS), r = E.confere(u.foto, refs, certa, memo);
     ms.conta = Math.round(performance.now() - t);
-    let diz = E.decide(r, seguro, u.folga);
-    // A chinesa sem imagem própria usa a da inglesa (9,5 mil cartas do Pokémon): as duas
-    // empatariam sempre. Se o TEXTO da foto bate com o da escolhida, não é ela.
-    const c = r.grupo.indexOf(r.i), mesmaLingua = r.bate >= E.BATE_CERTO && r.peso >= E.PESO_CERTO, ordem = [];
-    r.grupo.forEach((x, j) => porUrl.get(unicas[x]).forEach((i) => {
-      const atras = j === c ? 0 : r.G[c][j], fora = !!m.cartas[i].emprestada;
-      ordem.push({ i, atras, fora, empate: atras < E.MARGEM_EDICAO && !(fora && mesmaLingua) });
-    }));
-    ordem.sort((a, b) => a.atras - b.atras || a.fora - b.fora);
-    let outra = false;
-    if (ordem.length) {
-      const dela = u.nums.get(nome(m.cartas[ordem[0].i])), irma = (num) => !num || !dela || semelhanca8(dela, num) >= IRMA;
-      outra = !irma(u.nums.get(nome(u.achados[0])));
-      // Pode ser a certa: a edição cuja imagem não veio; a que nem coube na comparação; a
-      // de imagem emprestada, se o texto não desmentiu; e a que divide o arquivo de
-      // imagem com a escolhida (o empate).
-      const faltou = m.cartas.some((x) => !unicas.includes(x.urls[0]) && irma(u.nums.get(nome(x))));
-      const cega = faltou || (u.sobra && irma(u.sobra)) || (!mesmaLingua && ordem.some((x) => x.fora));
-      if (diz === "certo" && (cega || ordem.filter((x) => x.empate).length > 1)) diz = "edicao";
-    }
+    // Parentesco pelos números do índice; sem eles, supõe que sim (na dúvida, pergunta).
+    const num = (i) => u.nums.get(nome(i < 0 ? u.achados[0] : m.cartas[i])), parece = (a, b) => !a || !b || semelhanca8(a, b) >= IRMA;
+    const fim = conclui(E, {
+      r, seguro, folga: u.folga, cartas: m.cartas, de: unicas.map((x) => porUrl.get(x)),
+      parente: (i, j) => parece(num(i), num(j)), sobra: !!u.sobra && r.i >= 0 && parece(u.sobra, num(porUrl.get(unicas[r.i])[0]))
+    });
     ms.total = Math.round(performance.now() - t0);
-    return { diz, ordem, outra, nenhuma: E.nenhuma(r), comparadas: refs.length, pontos: r.base < 0 ? 0 : r.pontos[r.base], cob: r.base < 0 ? 0 : r.cob[r.base], margem: r.margem, bate: r.bate, ms };
+    return { ...fim, comparadas: refs.length, pontos: r.base < 0 ? 0 : r.pontos[r.base], cob: r.base < 0 ? 0 : r.cob[r.base], margem: r.margem, bate: r.bate, ms };
   }
 
   // Uma mensagem de cada vez: duas leituras juntas só dividiriam o processador.

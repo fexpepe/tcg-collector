@@ -2369,7 +2369,9 @@
     // `img`, `imgMs` (2026-12-23): leituras do motor da imagem e a soma do tempo delas.
     // `foto`: fotos escolhidas na galeria; `nome`: saiu pela busca por nome.
     const funil = { cam: "", foto: 0, nome: 0, n: 0, lido: 0, achou: 0, t0: Date.now(), t1: 0, amb: 0, vis: 0, troca: 0, dig: 0, auto: 0, luz: 0, luzOk: 0, duv: 0, corr: 0, neg: 0, arte: 0, img: 0, imgMs: 0 };
-    let emDuvida = false; // o resultado na tela não foi confirmado pela foto
+    // O resultado na tela não foi confirmado pela foto: "carta" (pode nem ser ela) ou
+    // "edicao" (a carta é essa, falta saber a edição). Vazio = confirmado.
+    let emDuvida = "";
     let trocaConta = false; // a próxima troca de candidato ainda conta como erro desta leitura
     shared.logEvento("scan_open");
     // Toda carta que entrar daqui conta como cadastro por scanner (o store não
@@ -3247,7 +3249,7 @@
           if (faltam.length) (await cartasDoMotor(faltam)).forEach((h) => tem.set(chave(h), h));
           p.cartas = de.map((q) => tem.get(`${q.jogo}:${q.id}`)).filter((h) => h && (!tr || chaveSet(h) === tr.chave));
         }
-        return p;
+        return p.cartas.length ? p : null;
       };
       try { return await Promise.race([faz(), new Promise((ok) => setTimeout(() => { acabou = true; ok(null); }, PRAZO_PERTO))]); }
       catch (e) { return null; } // o worker caiu no meio: a próxima leitura abre outro
@@ -3286,7 +3288,7 @@
       // rápido gravaria a errada.
       let perto = null;
       if (doMotor.length && r.n) {
-        if (r.estado === "certo") nomeNoLendo(doMotor[0]);
+        if (r.estado === "certo") nomeNoLendo(doMotor);
         aviso(t(r.estado === "certo" ? "scan.img.edition" : "scan.img.closer"));
         t1 = performance.now();
         perto = await conferirDePerto(r, doMotor, tr);
@@ -3643,11 +3645,12 @@
       resCard.hidden = false;
       lendoTexto = resCard.querySelector("[data-scan-lendo]");
     }
-    // A carta já reconhecida, com a edição ainda por conferir.
-    function nomeNoLendo(h) {
-      const el = resCard.querySelector("[data-scan-lendo-nome]");
+    // A carta já reconhecida, com a edição ainda por conferir: o nome vai no idioma da
+    // pessoa, porque o da 1ª da rede é sorteio (saía em chinês e virava inglês).
+    function nomeNoLendo(cartas) {
+      const el = resCard.querySelector("[data-scan-lendo-nome]"), de = (l) => cartas.find((h) => (h.card.language || "en") === l);
       if (!el) return;
-      el.textContent = h.card.name;
+      el.textContent = (de(idiomaPref) || de("en") || cartas[0]).card.name;
       el.hidden = false;
     }
     function pintarResultado() {
@@ -3662,8 +3665,8 @@
       // Em dúvida, o cartão não comemora (anel dourado) nem promete: ganha a
       // borda âmbar e o selo "Conferir", o mesmo da lista.
       resCard.classList.toggle("is-boa", !emDuvida && (sinal === 2 || sinal === "wl"));
-      resCard.classList.toggle("is-duvida", emDuvida);
-      const wl = emDuvida ? `<span class="scan-res-duv${preco ? "" : " is-so"}">${escapeHtml(t("scan.check"))}</span>`
+      resCard.classList.toggle("is-duvida", !!emDuvida);
+      const wl = emDuvida ? `<span class="scan-res-duv${preco ? "" : " is-so"}">${escapeHtml(t(emDuvida === "edicao" ? "scan.img.which" : "scan.check"))}</span>`
         : sinal === "wl" ? `<span class="scan-res-wl">${ICO.heart}${escapeHtml(t("scan.inWishlist"))}</span>` : "";
       resCard.innerHTML = `
         <button type="button" class="scan-res-open" data-scan-open>
@@ -3769,12 +3772,14 @@
       codigoAtual = codigo || "";
       resultados = achados;
       primario = 0;
-      emDuvida = duvida;
+      // Pela imagem a edição em aberto virou exceção (4 % das fotos): dá pra avisar no
+      // cartão, e não só marcar na lista. Outra edição tem outro preço e outro set.
+      emDuvida = duvida ? "carta" : r.imagem && achados.length > 1 && !(foto && foto.claro) ? "edicao" : "";
       // Três leituras seguidas com o 1º resultado no mesmo set: quem abre
       // booster ganha a sugestão de travar (a dica sob a moldura e um anel no
       // cadeado). Leitura sem carta não quebra a sequência; a em dúvida não
       // conta (o set dela pode ser o errado).
-      if (!trava && achados.length && !duvida) {
+      if (!trava && achados.length && !emDuvida) {
         recentes = recentes.concat(chaveSet(achados[0])).slice(-3);
         const mesmo = recentes.length === 3 && recentes.every((k) => k === recentes[0]);
         sugestao = mesmo ? t("scan.lockSuggest", { set: nomeSet(achados[0].card) }) : "";
@@ -3782,7 +3787,7 @@
       }
       if (achados.length) registrar(achados, foto, duvida); else itemAtual = null;
       pintarResultado();
-      if (achados.length) { avisar(achados[0], duvida); return; } // som e vibração da faixa de preço, da wishlist ou da dúvida
+      if (achados.length) { avisar(achados[0], !!emDuvida); return; } // som e vibração da faixa de preço, da wishlist ou da dúvida
       // Sem carta. Com código de formato de jogo lido, a folha abre pra
       // corrigir (é leitura errada, não carta ausente). Leitura AUTOMÁTICA sem
       // código — ou só com código fraco, que a foto derrubou — não abre nada:
@@ -4275,7 +4280,7 @@
         porqueImagem = false; // daqui pra frente é a busca pelo código digitado
         resultados = achados;
         primario = 0;
-        emDuvida = false;   // a pessoa digitou o código: não é mais leitura em dúvida
+        emDuvida = "";      // a pessoa digitou o código: não é mais leitura em dúvida
         trocaConta = false; // o 1º aqui é da busca digitada, não da leitura
         // A folha é "Corrigir leitura": o que foi achado digitando é a carta
         // da leitura mais recente (ou do item em conferência), não uma a mais.
@@ -4425,7 +4430,7 @@
         const it = lista[Number(conf.dataset.scanConferir)];
         if (!it) return;
         resultados = it.alternativas.slice();
-        emDuvida = false;
+        emDuvida = "";
         primario = Math.max(0, resultados.findIndex((h) => h.card.id === it.card.id && h.game === it.game));
         codigoAtual = it.card.number || "";
         porqueImagem = porImagem;
@@ -4476,7 +4481,7 @@
         if (i !== primario && trocaConta) { funil.troca += 1; trocaConta = false; }
         if (i !== primario && porqueImagem && resultados[i] && resultados[i].mesma) lembrarIdioma(resultados[i].card);
         primario = i;
-        emDuvida = false; // a pessoa escolheu a carta: a dúvida acabou
+        emDuvida = ""; // a pessoa escolheu a carta: a dúvida acabou
         // Escolher a certa corrige a lista: o item em conferência inteiro, ou
         // só a cópia da leitura mais recente.
         if (editando && resultados[i]) corrigirItem(editando, resultados[i], Infinity);
@@ -4521,6 +4526,6 @@
     medirQuadro, passoAuto, dicaDoQuadro, varianteDe, AUTO,
     cinzaDe, nitidez, relatorio,
     motivoSemCamera, acharCarta, realcarLocal, planoDasPassadas,
-    imagemLigada, molduraDaImagem, idiomaNaFrente, resultadoDaImagem, quaisDaImagem
+    imagemLigada, molduraDaImagem, idiomaNaFrente, resultadoDaImagem, quaisDaImagem, urlsDaEdicao, imagemEmprestada
   };
 })();
