@@ -22,6 +22,13 @@ public class MainActivity extends BridgeActivity {
     // pode deixar a pessoa olhando o ícone pra sempre.
     private static final long ABERTURA_MAXIMA_MS = 6000;
 
+    // O que abre aqui quando o link é tocado fora do app: carta, set, perfil, deck,
+    // coleção, blog. Os mesmos caminhos do AndroidManifest.xml (um teste confere).
+    private static final String[] LINKS = {
+        "/games", "/set/", "/card", "/artist", "/trainer", "/users/", "/deck",
+        "/collection", "/binders", "/blog", "/explore", "/pokedex", "/vintage", "/hub"
+    };
+
     private boolean pintou = false;
 
     @Override
@@ -63,10 +70,43 @@ public class MainActivity extends BridgeActivity {
             }
         });
 
+        // App fechado e aberto por um link: vai direto pra página, sem passar pela
+        // entrada. Tela recriada pelo Android traz o mesmo link de novo, e aí não.
+        String link = savedInstanceState == null ? linkDoSite(getIntent()) : null;
+        if (link != null) web.loadUrl(link);
+
         // O CSS do site usa recursos que o WebView anterior à versão 111
         // (minWebViewVersion) não entende: a tela sairia quebrada, sem dizer o
         // porquê. O aviso manda atualizar.
         if (!bridge.isMinimumWebViewInstalled()) cliente.mostraAviso(web, "webview", null);
+    }
+
+    // Link do site com o app já aberto: a página nova entra por cima, e o "voltar"
+    // devolve a que estava.
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        String link = bridge == null ? null : linkDoSite(intent);
+        if (link != null) bridge.getWebView().loadUrl(link);
+    }
+
+    // O endereço do link, se for um dos nossos; senão, null. Qualquer app pode
+    // chamar esta tela com o que quiser dentro, então o endereço é remontado com o
+    // nosso domínio. Barra invertida e caractere de controle o Android e o Chromium
+    // leem de jeitos diferentes; ".." levaria ao /login; e o que vem depois do # sai,
+    // porque por ali entraria a sessão de outra conta.
+    private String linkDoSite(Intent intent) {
+        Uri u = intent == null ? null : intent.getData();
+        if (u == null || u.toString().matches("(?s).*[\\\\\\p{Cntrl}].*")) return null;
+        Uri nosso = Uri.parse(bridge.getServerUrl());
+        String caminho = u.getPath();
+        if (!"https".equals(u.getScheme()) || !String.valueOf(nosso.getEncodedAuthority()).equals(u.getEncodedAuthority())) return null;
+        if (caminho == null || caminho.contains("..")) return null;
+        for (String inicio : LINKS) {
+            if (!caminho.startsWith(inicio)) continue;
+            return nosso.buildUpon().encodedPath(u.getEncodedPath()).encodedQuery(u.getEncodedQuery()).build().toString();
+        }
+        return null;
     }
 
     // A sessão mora num cookie, e o WebView só grava cookie no disco de tempos em
