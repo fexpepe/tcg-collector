@@ -830,7 +830,9 @@
         </footer>
       </section>`;
     document.body.classList.add("preview-open");
-    const close = () => { modal.remove(); document.body.classList.remove("preview-open"); };
+    const close = () => { modal.remove(); document.body.classList.remove("preview-open"); document.removeEventListener("keydown", noEsc); };
+    const noEsc = (ev) => { if (ev.key === "Escape") close(); };
+    document.addEventListener("keydown", noEsc);
     // Os dois campos de taxa são a MESMA taxa em unidades diferentes: mexer no %
     // recalcula o dinheiro; mexer no dinheiro recalcula o %. Sem esse espelho,
     // um dos dois fica mentindo na tela até o usuário fechar o modal.

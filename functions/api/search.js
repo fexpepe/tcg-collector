@@ -161,7 +161,7 @@ async function responde(context) {
 }
 
 // Preços das cartas do modo completo: os ids delas MAIS os ids base (a carta
-// -pt/-ja sem preço próprio cai na base, como no /api/collection), por jogo,
+// -pt sem preço próprio cai na inglesa, como no /api/collection), por jogo,
 // num batch só — um round-trip pro D1 qualquer que seja o número de jogos.
 // Fatias de 5 mil ids por statement só pra o parâmetro JSON não crescer sem
 // teto (o D1 aceita string de até 2 MB).

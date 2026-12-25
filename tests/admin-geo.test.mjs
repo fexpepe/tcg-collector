@@ -4,7 +4,7 @@
 //   - o mapa pinta o país certo na faixa certa, e as faixas não deixam o
 //     Brasil apagar o resto do mundo (nem inventam 5 faixas pra 5 visitantes);
 //   - o arquivo do contorno (src/admin-mundo.js, gerado) tem a forma que o
-//     mapaMundo espera e é carregado ANTES do admin.js;
+//     mapaMundo espera e é carregado ANTES do painel;
 //   - o SQL: o guard é o da 20261009a mais o país (nenhum nome de evento
 //     sumiu, o `co` do cliente não entra, o app das lojas fica sem país), e a
 //     admin_geo tem portão, é fechada pro anon e nasce com os 30 s.
@@ -16,7 +16,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import vm from "node:vm";
+import { graficos, mundo } from "./lib/admin-sandbox.mjs";
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ler = (p) => readFileSync(join(raiz, p), "utf8").replace(/\r\n/g, "\n");
@@ -24,13 +24,8 @@ const admin = ler("src/admin.js");
 const sql = ler("supabase/migrations/20261110a_admin_geo.sql");
 const v3 = ler("supabase/migrations/20261009a_admin_v3.sql");
 
-function roda(fonte) {
-  const window = { document: { getElementById: () => null }, location: { hash: "" } };
-  vm.runInNewContext(fonte, { window, document: window.document, location: window.location, history: {}, console, Intl });
-  return window;
-}
-const C = roda(admin).TCGAdminCharts;
-const MUNDO = roda(ler("src/admin-mundo.js")).TCGMundo;
+const C = graficos();
+const MUNDO = mundo();
 
 test("faixas do mapa: frações do maior país, sem faixa repetida", () => {
   assert.deepEqual(Array.from(C.faixasMapa(2000)), [40, 160, 500, 1200, 2000]);
@@ -79,8 +74,8 @@ test("contorno do mundo: a forma que o mapa espera, com a Guiana fora da França
 
 test("admin.html carrega o contorno antes do painel", () => {
   const html = ler("admin.html");
-  const a = html.indexOf('src="src/admin-mundo.js"'), b = html.indexOf('src="src/admin.js"');
-  assert.ok(a > 0 && a < b);
+  const a = html.indexOf('src="src/admin-mundo.js"'), b = html.indexOf('src="src/admin-graficos.js"'), c = html.indexOf('src="src/admin-painel.js"');
+  assert.ok(a > 0 && a < b && b < c);
 });
 
 test("painel: o mapa é opcional no Resumo e na Audiência, e aponta a migração certa", () => {

@@ -18,6 +18,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import vm from "node:vm";
+import { graficos } from "./lib/admin-sandbox.mjs";
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ler = (p) => readFileSync(join(raiz, p), "utf8").replace(/\r\n/g, "\n");
@@ -26,13 +27,7 @@ const explore = ler("src/explore.js");
 const cards = ler("src/cards.js");
 const shared = ler("src/shared.js");
 
-function carrega() {
-  const window = { document: { getElementById: () => null }, location: { hash: "" } };
-  const sandbox = { window, document: window.document, location: window.location, history: {}, console };
-  vm.runInNewContext(admin, sandbox);
-  return sandbox.window.TCGAdminCharts;
-}
-const C = carrega();
+const C = graficos();
 // O vm devolve objetos de outro contexto: deepEqual compara o protótipo.
 const simples = (x) => JSON.parse(JSON.stringify(x));
 

@@ -48,7 +48,9 @@ JavaScript estranho.
 - **Entra direto:** com conta no Painel, sem conta nos Jogos.
 - **Compartilhar e salvar** (CSV, imagem, backup) usam a folha do sistema, porque
   o WebView não tem `navigator.share` nem download.
-- **Botão voltar do Android** volta no histórico; na primeira tela, minimiza.
+- **Botão voltar do Android** fecha primeiro a janela ou o menu que estiver aberto.
+  Sem nada aberto, volta no histórico; na primeira tela, minimiza. Ele vale como um
+  Escape, então janela nova tem de fechar com essa tecla (o teste cobra).
 - **Sem anúncio, Pix e Ko-fi:** reprovam a revisão da loja.
 - **Com menos de 13 anos, o login não abre**, quando a Google Play informa a idade
   (`docs/ECA-DIGITAL.md`). O APK de teste nunca recebe a resposta.

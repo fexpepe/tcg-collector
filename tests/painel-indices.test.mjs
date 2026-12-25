@@ -87,13 +87,10 @@ test("o portão abre pela consulta da aba e cai na admin_dashboard sem ela", () 
   }
 });
 
-test("o alarme de medição não segura a aba: entra em cima quando chega", () => {
-  assert.ok(admin.includes('const pedeSaude = need("health");'));
+test("o alarme de medição não segura tela nenhuma: vem na foto do Painel", () => {
+  assert.doesNotMatch(admin, /need\("health"\)/, "a tela não espera a saúde; quem avisa é o src/admin-painel.js");
   const espera = /const \[vals\] = await Promise\.all\((.*)\);/.exec(admin);
-  assert.ok(espera && !espera[1].includes("health"), "a saúde fora da espera da aba");
-  const i = admin.indexOf("if (!saude) pedeSaude.then(");
-  const chega = admin.slice(i, admin.indexOf("});", i));
-  assert.ok(i > 0 && chega.includes("my !== seq") && chega.includes('insertAdjacentHTML("afterbegin", aviso(tab))'));
+  assert.ok(espera && !espera[1].includes("health"));
 });
 
 test("o README das migrações e o BACKEND.md contam a 20261221a", () => {

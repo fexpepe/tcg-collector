@@ -5,28 +5,36 @@
 // concluídas direto nas lojas, pelo navegador (extensão em scripts/precos-vendas/extensao/),
 // e guardar só o resumo por carta em data/vintage/precos-vendas.json.
 //
-// A régua, decidida com o Fernando no piloto do First Stage:
-//   - Dois mercados: EUA (eBay, lido pelo 130point, que mostra o preço REAL do
-//     Best Offer aceito) e Japão (Yahoo Leilões + Mercari, juntos).
-//   - Em cada mercado, a MEDIANA das vendas avulsas (sem lote, graduada,
-//     danificada nem versão com erro): as dos últimos 90 dias se forem 3 ou
-//     mais (MIN_VENDAS_90); senão as 5 mais recentes do último ano.
-//   - Mercado com menos de 2 vendas em 12 meses fica de fora (MIN_VENDAS).
-//     Até 2026-12-08 o corte era 3 ("mediana de 1 ou 2 vendas é sorte"); nesse
-//     dia o Fernando baixou pra 2, em todos os jogos. Com 2 vendas o preço do
-//     mercado é a média das duas. A janela de 90 dias continua pedindo 3: são
-//     números separados de propósito, e baixar um não mexe no outro.
-//   - O preço da carta (`u`) é o MEIO entre os dois mercados. Cada país pesa
-//     igual: misturar todas as vendas numa mediana só dava, na prática, o preço
-//     do Japão (lá vende ~4× mais), e o eBay sozinho deixava carta com poucas
-//     vendas nos EUA decidir o preço. Com um mercado só, vale o dele.
-//   - Os dois preços ficam guardados (`vu`, `vj`) e a tela mostra os três.
+// A régua (2026-12-25, pedido do Fernando: "o last sold é muito importante"):
+//   - Dois mercados: EUA (eBay, lido pelo 130point) e Japão (Yahoo Leilões +
+//     Mercari, juntos). Só venda avulsa: sem lote, graduada, danificada nem
+//     versão com erro.
+//   - O preço parte da ÚLTIMA VENDA da carta, em qualquer dos dois mercados, e
+//     só faz média com o que vendeu até 30 dias antes dela (JANELA). Venda mais
+//     velha que isso não entra: carta que saiu por 200 ontem e por 50 há quatro
+//     meses vale 200, porque o mercado mudou no meio, não porque a média caiu.
+//   - Uma venda só basta. Quem nunca vendeu nos últimos 12 meses (LIMITE) fica
+//     sem preço.
+//   - Dentro da janela, cada mercado dá a sua MEDIANA (com 2 vendas, a média
+//     das duas) e o preço da carta (`u`) é o MEIO entre os dois, com peso igual:
+//     misturar todas as vendas daria, na prática, o preço do Japão, que vende
+//     ~4× mais. Mercado sem venda na janela não entra.
+//   - Ficam guardados os dois preços (`vu`, `vj`), quantas vendas contaram
+//     (`nu`, `nj`) e o dia da última venda (`ul`): é ele que diz se o preço é
+//     fresco ou velho, e não o dia da coleta (`d`).
+//
+// Até 2026-12-25 era a mediana dos 90 dias (ou das 5 últimas do ano), com 2
+// vendas no mínimo por mercado (3 até 08/12). A janela larga puxava pra baixo a
+// carta que subiu, e o mínimo deixava sem preço 371 cartas que tinham venda.
 import { readFile } from "node:fs/promises";
 
-// Mínimo de vendas no ano pro mercado entrar no preço (era 3 até 2026-12-08).
-export const MIN_VENDAS = 2;
-// Mínimo de vendas nos 90 dias pra usar só a janela curta.
-export const MIN_VENDAS_90 = 3;
+// Só entra na média quem vendeu até tantos dias antes da última venda.
+export const JANELA = 30;
+// Venda mais velha que isto (dias antes da coleta) não dá preço.
+export const LIMITE = 365;
+// Conferência à mão: preço de 1 ou 2 vendas a mais de tantas vezes (pra cima
+// ou pra baixo) da mediana das vendas de antes. Não muda o preço, só avisa.
+export const FORA_DA_CURVA = 3;
 export const ARQUIVO = new URL("../../data/vintage/precos-vendas.json", import.meta.url);
 
 export function mediana(xs) {
@@ -53,25 +61,40 @@ export function lerExportacao(texto) {
   return out;
 }
 
-// Mediana de UM mercado, ou null se ele não tem venda suficiente.
-export function referenciaDoMercado(vendas) {
-  const todas = vendas || [];
-  const em90 = todas.filter(([d]) => d <= 90);
-  const base = em90.length >= MIN_VENDAS_90 ? em90 : todas.filter(([d]) => d <= 365).sort((a, b) => a[0] - b[0]).slice(0, 5);
-  if (base.length < MIN_VENDAS) return null;
-  return { v: arred(mediana(base.map(([, u]) => u))), n: base.length };
+// "2026-12-25" menos N dias.
+export function diaMenos(data, dias) {
+  return new Date(Date.parse(data + "T00:00:00Z") - dias * 86400000).toISOString().slice(0, 10);
 }
 
-// Entrada de uma carta em precos-vendas.json, ou null sem nenhum mercado.
+// Entrada de uma carta em precos-vendas.json, ou null sem venda no ano.
+// `eua` e `japao`: [[dias antes da coleta, usd], ...]; `data`: dia da coleta.
 export function precoDaCarta({ eua, japao }, data) {
-  const us = referenciaDoMercado(eua);
-  const jp = referenciaDoMercado(japao);
-  if (!us && !jp) return null;
-  const e = { u: us && jp ? arred((us.v + jp.v) / 2) : (us || jp).v };
-  if (us) { e.vu = us.v; e.nu = us.n; }
-  if (jp) { e.vj = jp.v; e.nj = jp.n; }
+  const doAno = (v) => (v || []).filter(([d]) => d <= LIMITE);
+  const us = doAno(eua), jp = doAno(japao);
+  if (!us.length && !jp.length) return null;
+  const ultima = Math.min(...[...us, ...jp].map(([d]) => d));
+  const naJanela = (v) => v.filter(([d]) => d <= ultima + JANELA).map(([, u]) => u);
+  const u = naJanela(us), j = naJanela(jp);
+  const vu = u.length ? arred(mediana(u)) : null, vj = j.length ? arred(mediana(j)) : null;
+  const e = { u: vu && vj ? arred((vu + vj) / 2) : vu || vj };
+  if (vu) { e.vu = vu; e.nu = u.length; }
+  if (vj) { e.vj = vj; e.nj = j.length; }
+  e.ul = diaMenos(data, ultima);
   e.d = data;
   return e;
+}
+
+// Preço de 1 ou 2 vendas muito longe do que a carta vinha vendendo: pode ser o
+// mercado, pode ser anúncio na carta errada. Devolve a mediana das vendas de
+// antes da janela (3 ou mais), ou null se está tudo dentro do normal.
+export function foraDaCurva({ eua, japao }, preco) {
+  if (!preco || (preco.nu || 0) + (preco.nj || 0) > 2) return null;
+  const todas = [...(eua || []), ...(japao || [])].filter(([d]) => d <= LIMITE);
+  const ultima = Math.min(...todas.map(([d]) => d));
+  const antes = todas.filter(([d]) => d > ultima + JANELA).map(([, u]) => u);
+  if (antes.length < 3) return null;
+  const m = mediana(antes), q = preco.u / m;
+  return q > FORA_DA_CURVA || q < 1 / FORA_DA_CURVA ? arred(m) : null;
 }
 
 export async function lePrecosVendas(arquivo = ARQUIVO) {
@@ -81,7 +104,8 @@ export async function lePrecosVendas(arquivo = ARQUIVO) {
 // Grava as referências na tabela de preço do jogo (TCG_PRICING). Só os ids que
 // existem no catálogo (`ids`): carta que saiu do catálogo não deixa preço
 // órfão. `vd` = data da coleta; é por ele que a tela sabe que o preço veio de
-// vendas e não do TCGplayer.
+// vendas e não do TCGplayer. `vl` = dia da última venda e `vn` = quantas vendas
+// deram o preço: a tela diz os dois, porque aqui uma venda só já vale.
 export function aplicaPrecosVendas(pricing, tabela, ids) {
   for (const [id, p] of Object.entries((tabela && tabela.cartas) || {})) {
     if (ids && !ids.has(id)) continue;
@@ -89,6 +113,7 @@ export function aplicaPrecosVendas(pricing, tabela, ids) {
     const e = { u: p.u, vd: p.d };
     if (p.vu > 0) e.vu = p.vu;
     if (p.vj > 0) e.vj = p.vj;
+    if (p.ul) { e.vl = p.ul; e.vn = (p.nu || 0) + (p.nj || 0); }
     pricing[id] = Object.assign({}, pricing[id], e);
   }
   return pricing;

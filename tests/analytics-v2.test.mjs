@@ -17,8 +17,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import vm from "node:vm";
 import { loadLojas } from "./lib/shared-sandbox.mjs";
+import { graficos, painel } from "./lib/admin-sandbox.mjs";
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), "..");
 // Na checkout Windows (core.autocrlf=true) o texto chega com CRLF; no CI, com
@@ -123,18 +123,13 @@ test("admin_funnel recriada mantém as chaves de antes", () => {
 });
 
 // ── Painel ──────────────────────────────────────────────────────────────────
-function carregaAdmin() {
-  const window = { document: { getElementById: () => null }, location: { hash: "" } };
-  const sandbox = { window, document: window.document, location: window.location, history: {}, console };
-  vm.runInNewContext(admin, sandbox);
-  return sandbox.window.TCGAdminCharts;
-}
-const C = carregaAdmin();
+const C = graficos();
 
-test("toda aba de todo grupo tem renderizador e sabe de quais RPCs depende", () => {
-  const grupos = /const GROUPS = \[([\s\S]*?)\n  \];/.exec(admin)[1];
-  const abas = [...grupos.matchAll(/\["([a-z]+)", "[^"]+"\]/g)].map((m) => m[1]);
-  assert.ok(abas.length >= 12, `esperava 12+ abas, achei ${abas.length}`);
+test("toda tela tem renderizador e sabe de quais RPCs depende", () => {
+  // As telas do SITE (preço, imagem, rotinas…) são do outro motor: tests/admin-site.test.mjs.
+  const { CATEGORIAS, DO_SITE } = painel();
+  const abas = Array.from(CATEGORIAS).flatMap((c) => Array.from(c.abas, (a) => a[0])).filter((a) => !DO_SITE.includes(a));
+  assert.ok(abas.length >= 30, `esperava 30+ telas, achei ${abas.length}`);
   const needs = /const NEEDS = \{([\s\S]*?)\n  \};/.exec(admin)[1];
   const render = /const RENDER = \{([\s\S]*?)\n  \};/.exec(admin)[1];
   for (const a of abas) {

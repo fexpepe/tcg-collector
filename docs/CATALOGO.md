@@ -305,14 +305,18 @@ v1"):
   `<CÓDIGO>-<número>-ja`). Código ambíguo precisa de apelido em `ja.alias`.
 - Set japonês que já temos e o TCGplayer não numera (1996–2001) casa carta a
   carta pelo `productId`, em `data/tcgcsv-ja-produtos.json`. Antes de gravar um
-  par novo, olhar a foto: o nome impresso tem de ser o da carta, e foto com
-  marca d'água sobre a arte não entra (por isso faltam PMCG1, PMCG3, PMCG4,
-  neo1, neo2 e neo4, que usam a imagem curada, no item seguinte).
+  par novo, olhar a foto: o nome impresso tem de ser o da carta. Foto com marca
+  d'água sobre a arte não vai pro site: o par entra só pelo preço, com o número
+  em `semFoto` (é o caso de PMCG1, PMCG3, PMCG4, neo1, neo2 e neo4 inteiros, que
+  usam a imagem curada, no item seguinte). Tiragem diferente é outro grupo: o
+  "Expansion Pack (No Rarity)" não é o nosso PMCG1.
 - Carta de Pokémon que nenhuma fonte tem aceita imagem curada, em
   `assets/cards/pokemon/<id>.webp` (procedência no README de lá). Ela só preenche
   o vazio: o scan da TCGdex ou da Bulbapedia, quando sair, passa na frente.
-- Carta japonesa não herda a imagem da inglesa pelo número. `neo1` a `neo4` têm o
-  mesmo `setId` nos dois idiomas e numeração própria em cada um.
+- Carta japonesa não herda nada da inglesa pelo número, nem a imagem nem o preço.
+  `neo1` a `neo4` têm o mesmo `setId` nos dois idiomas e numeração própria em cada
+  um. Quem herda a cotação é só a em português (`basePricingId`), que é a mesma
+  carta traduzida.
 - Set em inglês que já temos e não casa pelo nome do grupo (McDonald's, Trainer
   Kits, energias, promos soltas) casa do mesmo jeito, em
   `data/tcgcsv-en-produtos.json`. Três cuidados: as duas metades de um Trainer
@@ -320,6 +324,13 @@ v1"):
   TCGplayer tem produto cuja "foto" é o cartaz "Image Coming Soon" (vai em
   `semFoto`, que guarda só o preço); e set que já aparece pela pokemontcg.io não
   entra, porque a foto daqui passaria na frente de uma maior.
+- O nome das cartas japonesas de 1996 a 2001 vem traduzido por máquina na TCGdex
+  (奇妙な no lugar de ナゾノクサ). O nome impresso mora em
+  `scripts/data/pokemon-ja-nomes.json`, uma linha por carta, e o `enrich-ja` o
+  aplica por cima da fonte em todo build completo: corrigir no chunk não dura até
+  o dia seguinte. Nome novo só entra conferido na foto da carta ou no título do
+  anúncio dela, com a Pokédex junto. O mesmo arquivo corrige número errado
+  (`numero`). O id da carta não muda nunca.
 
 ### 3.4 A página de Sets: o padrão de todo jogo
 

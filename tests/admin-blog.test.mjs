@@ -21,6 +21,7 @@ import { dirname, join } from "node:path";
 import vm from "node:vm";
 import "../src/blog-render.js";
 import { loadShared, makeLocalStorage } from "./lib/shared-sandbox.mjs";
+import { categorias } from "./lib/admin-sandbox.mjs";
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ler = (p) => readFileSync(join(raiz, p), "utf8").replace(/\r\n/g, "\n");
@@ -83,13 +84,8 @@ test("os outros eventos da página do post levam o post pelo mesmo cano (mandaEv
 });
 
 // ── Admin ────────────────────────────────────────────────────────────────────
-const linhas = admin.split("\n");
-const grupo = (id) => linhas.find((l) => l.trim().startsWith(`["${id}", `)) || "";
-
-test("aba Blog no grupo Conteúdo, ligada à admin_blog", () => {
-  assert.ok(grupo("conteudo").includes('["sets", "Sets"], ["blog", "Blog"]]'), grupo("conteudo"));
-  const ids = [...admin.matchAll(/\["(\w+)", "[^"]+"\]/g)].map((m) => m[1]);
-  assert.equal(ids.filter((x) => x === "blog").length, 1, "aba blog em um grupo só");
+test("tela Blog na Divulgação, ligada à admin_blog", () => {
+  assert.deepEqual(categorias().filter((c) => c[2].includes("blog")).map((c) => c[0]), ["divulgacao"], "numa categoria só");
   assert.ok(admin.includes('    blog: ["blog"],'), "NEEDS da aba");
   assert.ok(admin.includes('blog: "admin_blog"'), "RPC");
   assert.ok(admin.includes('blog: "20261121a_admin_blog.sql"'), "MIGRACAO aponta o arquivo");

@@ -271,12 +271,13 @@ LIMIT ${lim}`;
   return { sql, params };
 }
 
-// Mesma régua do shared.js: a carta localizada (-pt, -ja, -zh-tw…) não tem
-// preço próprio e cai na referência da carta BASE. Repetido aqui (e não
-// importado) porque a Function roda na borda, sem o bundle do cliente — o
-// teste tests/collection-api.test.mjs trava as duas cópias no mesmo resultado.
+// Mesma régua do shared.js (o porquê está lá): só a carta em português herda a
+// cotação da inglesa; a japonesa e a chinesa têm numeração própria e devolvem o
+// próprio id. Repetido aqui (e não importado) porque a Function roda na borda,
+// sem o bundle do cliente — o teste tests/preco-herdado.test.mjs trava as três
+// cópias no mesmo resultado.
 export function basePricingId(cardId) {
-  return String(cardId || "").replace(/-(pt|ja|zh-cn|zh-tw|zh)$/, "");
+  return String(cardId || "").replace(/-pt$/, "");
 }
 
 // D1 aceita no máximo 100 parâmetros por statement: o chamador fatia os ids

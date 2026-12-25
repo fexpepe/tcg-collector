@@ -71,7 +71,9 @@ test("buildPrices traz o preço da carta BASE pra localizada sem preço próprio
 
 test("idsComBase não duplica quando o id já é base", () => {
   assert.deepEqual(idsComBase(["base1-4", "base1-4"]), ["base1-4"]);
-  assert.deepEqual(idsComBase(["x-1-ja"]).sort(), ["x-1", "x-1-ja"]);
+  assert.deepEqual(idsComBase(["x-1-pt"]).sort(), ["x-1", "x-1-pt"]);
+  // A japonesa tem numeração própria: o id sem o idioma é outra carta (preco-herdado.test.mjs).
+  assert.deepEqual(idsComBase(["x-1-ja"]), ["x-1-ja"]);
 });
 
 test("basePricingId da borda casa com o do cliente (mesma régua dos dois lados)", () => {

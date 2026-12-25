@@ -184,7 +184,7 @@ A leitura é função pura (`SleevuBlogImporta.le`), testada em
 
 ## Quem lê o quê (desde 2026-11-21)
 
-Pra decidir o que escrever: **/admin › Conteúdo › Blog**. Por post, quantos
+Pra decidir o que escrever: **/admin › Divulgação › Blog**. Por post, quantos
 leitores e leituras, o tempo de leitura ao lado do tempo estimado do texto,
 quantas visitas começaram nele (o post trouxe a pessoa), quantos leitores
 seguiram pro resto do site, as cartas marcadas e os cliques em loja feitos na

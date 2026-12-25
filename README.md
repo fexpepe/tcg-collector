@@ -15,7 +15,8 @@ portfólio em [docs/PORTFOLIO.md](docs/PORTFOLIO.md); o SQL do Supabase em
 (sitemaps, IndexNow, Search Console) em [docs/SEO.md](docs/SEO.md); os idiomas
 (quem decide, o que se traduz, idioma novo) em [docs/IDIOMAS.md](docs/IDIOMAS.md); a ficha das
 cartas em grade (o que vai em cada posição do tile) em
-[docs/CAPSULA.md](docs/CAPSULA.md).
+[docs/CAPSULA.md](docs/CAPSULA.md); quando os preços de cada jogo foram
+atualizados, e a regra do preço vintage, em [docs/PRECOS.md](docs/PRECOS.md).
 
 ---
 
@@ -1045,7 +1046,7 @@ scripts/    sync de cada fonte + build (merge, split, prerender, hash, lint, D1)
 functions/  Cloudflare Pages Functions (API na borda).
 supabase/   migrações SQL versionadas + templates de e-mail.
 tests/      node:test (sem framework externo).
-docs/       BACKEND.md, COPIA-BANCO.md, DECKS.md, LISTAS.md, PORTFOLIO.md, COMMUNITY-PRICES.md e BLOG.md.
+docs/       BACKEND.md, COPIA-BANCO.md, DECKS.md, LISTAS.md, PORTFOLIO.md, PRECOS.md, COMMUNITY-PRICES.md e BLOG.md.
 ```
 
 Não há `package.json`: as ferramentas do build (esbuild, wrangler) são chamadas
@@ -1107,14 +1108,15 @@ condições diferentes e baixa um ZIP. As fotos ficam no IndexedDB do aparelho e
 não vão pra servidor. No computador, `node scripts/scanner-fotos.mjs <zip>`
 confere e junta em `data/.cache/scan-fotos/`. Tudo em `src/scanner-fotos.js`.
 
-### Painel `/admin` (v3)
+### Painel `/admin` (2.0)
 
-Oito grupos numa barra lateral (no celular, um seletor): Visão geral,
-Aquisição, Páginas (o site agrupado em áreas), Engajamento, Usuários,
-Mercado, App e plataformas (navegador × app instalado × Android × iOS, e a
-soma) e Técnico. Os números do Resumo vêm com o período anterior; os gráficos
-de tempo, com média de 7 dias e marcos. A análise da medição, o que cada
-gráfico quer dizer e o plano do app estão em
+A entrada é um painel leve: acessos em 3, 7 e 30 dias, mapa dos países, o que
+precisa de atenção e um cartão por categoria. Cada categoria tem endereço próprio
+(`/admin/precos`, `/admin/saude/robos`), de dois tipos: o uso (Acessos,
+Divulgação, Usuários, Engajamento, Jogos e procura) e o site (Catálogo, Preços,
+Lojas, App, Saúde técnica). O [docs/ADMIN.md](docs/ADMIN.md) diz o que cada tela
+mostra, de onde vem e como uma IA lê os mesmos dados. A análise da medição, o
+que cada gráfico quer dizer e o plano do app estão em
 [docs/PLANO-ANALYTICS-3.md](docs/PLANO-ANALYTICS-3.md). Área nova do site =
 uma linha no `AREAS` do `src/admin.js`.
 
@@ -1123,7 +1125,7 @@ uma linha no `AREAS` do `src/admin.js`.
 O cartão do Resumo e a linha diária usam registros por mil páginas. O
 total histórico de `admin_pulso` inclui eventos externos e recuperações.
 O quadro de Qualidade carrega depois do Resumo e usa a mesma consulta
-`admin_erros` da aba técnica. São dias corridos com filtros próprios.
+`admin_erros` de Saúde técnica › Erros. São dias corridos com filtros próprios.
 A lista de até 200 assinaturas pode cobrir só parte do total. O painel
 mostra quantos registros ficaram fora. Não é preciso migrar o banco.
 
@@ -1138,12 +1140,12 @@ e resultado na página, respeitando os limites de envio. `recuperado`
 indica sucesso na segunda tentativa e `persistente` indica nova falha.
 Os lotes de cartas usam a segunda tentativa que já tinham. Recursos
 antigos sem resultado ficam em “Sem conclusão”. O detalhe por aparelho
-e os filtros ficam em Técnico → Qualidade.
+e os filtros ficam em Saúde técnica › Erros.
 
 ### Kit para parceiros (PDF)
 
-O material que vai pra loja, anunciante e investidor sai do `/admin` › Visão
-geral › Para parceiros: um documento A4 de 4 páginas (capa com o wordmark e o
+O material que vai pra loja, anunciante e investidor sai do `/admin` ›
+Divulgação › Para parceiros: um documento A4 de 4 páginas (capa com o wordmark e o
 que é o Sleevu, público, intenção de compra, como trabalhar junto, metodologia
 e contato), com os números do período escolhido. A aba mostra a prévia fiel e
 o botão abre a impressão ("Salvar como PDF"). Tudo em `src/admin.js`
@@ -1278,7 +1280,8 @@ As fontes, da pior pra melhor (a última a escrever vence no merge):
    gravado, conferido na foto, em `data/tcgcsv-ja-produtos.json`
    (`matchGroupByProduct`). Seis deles (Base, Fossil, Rocket, Neo 1, 2 e 4) têm
    marca d'água na foto de lá e usam a imagem curada de `assets/cards/pokemon/`,
-   que o merge põe só em carta sem imagem. Em EN o mesmo vale, em `data/tcgcsv-en-produtos.json`,
+   que o merge põe só em carta sem imagem; o par deles vale só pro preço
+   (`semFoto`). Em EN o mesmo vale, em `data/tcgcsv-en-produtos.json`,
    pros sets que o nome não acha (McDonald's, energias, promos soltas) e pros
    Trainer Kits, em que um grupo do TCGplayer vale pelas duas metades. Em JP o código do grupo ("SV4a: …",
    "S-P Promotional Cards") é o `setId`; código sem chunk nosso = set que a TCGdex
@@ -1450,6 +1453,13 @@ dos dois syncs e antes do merge; regra pura em `scripts/lib/enrich-ja.mjs`):
    é o nome da carta EN. Quando todos os homônimos EN concordam, herda
    categoria, tipo, estágio, tipo de treinador e de energia. Artista nunca —
    a arte japonesa pode ser outra.
+
+A exceção ao "só campo vazio" é o nome dos sets de 1996 a 2001 (PMCG e neo), que
+a TCGdex traduziu por máquina: `scripts/data/pokemon-ja-nomes.json` guarda o
+nome impresso de cada carta e **vence** a fonte (`scripts/lib/nomes-ja.mjs`,
+aplicado no começo do `enrich-ja.mjs`). A linha só vale enquanto a Pokédex da
+carta bate; se a TCGdex trocar a carta daquele id, o log do build avisa e o nome
+fica como veio.
 
 `nameEn` é o campo novo: o nome em inglês de toda carta japonesa (o `name`
 delas é o japonês). Entra na busca do cliente, nas palavras extras do D1 e no
@@ -1880,7 +1890,7 @@ continua vendo só a casa e os parceiros.
   parceiro (imagem em `/assets/partners/`, segmentação por jogo, idioma e
   data). Formato errado é descartado, nunca quebra a página.
 - **Medição**: um `ad_view` por página (servidos e vistos — metade na tela por
-  1 s) e `ad_click`, na aba Mercado › Vitrine do `/admin` (migração
+  1 s) e `ad_click`, em Lojas e parceiros › Vitrine do `/admin` (migração
   `20260927a`).
 - **CSS** na folha por área `vitrine` (prefixo `vtr-`, não "vitrine": essa
   palavra já é a aba de coleções em cards da Coleção).
