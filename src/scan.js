@@ -2221,12 +2221,19 @@
 .scan-cands { display: flex; gap: 10px; overflow-x: auto; padding: 2px 4px 4px; -webkit-overflow-scrolling: touch; }
 .scan-cands:empty { display: none; }
 .scan-cand { flex: none; width: 128px; min-height: 0; display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 8px; border: 1px solid #2d333f; border-radius: 12px; background: #1d212b; color: #f3f5f7; font: inherit; text-align: left; cursor: pointer; }
-.scan-cand.is-on { border: 2px solid var(--accent, #dc2626); padding: 7px; }
+/* Clara, e não na cor da página: a folha é sempre escura, e o accent da página neutra no
+   tema claro é quase preto. A escolhida ficava com menos borda que as outras. */
+.scan-cand.is-on { border: 2px solid #f3f5f7; padding: 7px; }
 .scan-cand-img { height: 150px; border-radius: 8px; overflow: hidden; background: #262b36; }
 .scan-cand-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.scan-cand-name { font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Nome e set em até três linhas (2026-12-25): a comum e a promoção de lançamento têm a mesma
+   imagem e o mesmo nome, e o que as separa é o fim do nome do set ("… Release Event
+   Cards"), que a linha única cortava. O número ganhou a linha dele: ia embora no corte. */
+.scan-cand-name, .scan-cand-set { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; white-space: normal; overflow: hidden; overflow-wrap: anywhere; line-height: 1.25; }
+.scan-cand-name { font-size: 13px; font-weight: 800; }
+.scan-cand-set { font-size: 11.5px; color: #9ba4b3; }
 .scan-cand-sub { font-size: 11.5px; color: #9ba4b3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.scan-cand-price { font-size: 13px; font-weight: 800; color: #7ee2b8; }
+.scan-cand-price { margin-top: auto; font-size: 13px; font-weight: 800; color: #7ee2b8; }
 .scan-form { display: flex; gap: 8px; align-items: center; }
 .scan-field { flex: 1; min-width: 0; height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border: 1px solid #2d333f; border-radius: 9px; background: #1d212b; }
 .scan-field span { flex: none; font-size: 12px; font-weight: 700; color: #8891a1; }
@@ -3328,7 +3335,7 @@
         if (faltam.length && !acabou) (await cartasDoMotor(faltam)).forEach((h) => tem.set(chave(h), h));
         const hs = quais.map((q) => tem.get(`${q.jogo}:${q.id}`)).filter((h) => h && (!tr || chaveSet(h) === tr.chave));
         if (!hs.length || acabou) return null;
-        const p = await motor.pede({ op: "perto", n: r.n, livre: !!mais, cartas: hs.map((h) => ({ jogo: h.game, id: h.card.id, numero: h.card.number || "", urls: urlsDaEdicao(h.card), emprestada: imagemEmprestada(h.card) })) });
+        const p = await motor.pede({ op: "perto", n: r.n, livre: !!mais, cartas: hs.map((h) => ({ jogo: h.game, id: h.card.id, nome: h.card.name || "", set: h.card.set || "", setId: h.card.setId || "", numero: h.card.number || "", urls: urlsDaEdicao(h.card), emprestada: imagemEmprestada(h.card) })) });
         return p && Object.assign(p, { todas: hs, cartas: p.ordem.map((o) => Object.assign({}, hs[o.i], { mesma: true, empate: o.empate })) });
       };
       const faz = async () => {
@@ -3865,7 +3872,7 @@
         </button>
         <span class="scan-res-acoes">
           <button type="button" class="scan-res-add${jaTem.startsWith("✓") ? " done" : ""}" data-scan-add="col:${primario}">${escapeHtml(jaTem)}</button>
-          <button type="button" class="scan-res-alt" data-scan-more>${escapeHtml(n > 1 ? t("scan.more", { n: n - 1 }) : t("scan.notThis"))}</button>
+          <button type="button" class="scan-res-alt" data-scan-more>${escapeHtml(n > 1 ? shared.tn("scan.more", n - 1) : t("scan.notThis"))}</button>
         </span>`;
       resCard.hidden = false;
     }
@@ -3882,7 +3889,8 @@
         return `<button type="button" class="scan-cand${i === primario ? " is-on" : ""}" data-scan-cand="${i}">
             <span class="scan-cand-img">${miniatura(h.card)}</span>
             <span class="scan-cand-name">${escapeHtml(h.card.name)}</span>
-            <span class="scan-cand-sub">${escapeHtml(shared.dotJoin(h.card.set, h.card.number))}</span>
+            <span class="scan-cand-set">${escapeHtml(h.card.set || "")}</span>
+            ${h.card.number ? `<span class="scan-cand-sub">${escapeHtml(h.card.number)}</span>` : ""}
             ${preco ? `<span class="scan-cand-price">${escapeHtml(preco)}</span>` : `<span class="scan-cand-sub">${escapeHtml(shared.gameLabel(h.game))}</span>`}
           </button>`;
       }).join("");

@@ -282,20 +282,38 @@
     const sobra = irmas.some((x) => x.sim >= MESMA_ARTE && !tem.has(chave(x)));
     return certo && quais.length < 2 && folga >= FOLGA_ALTA ? { quais: [], sobra: false } : { quais, sobra };
   }
+  // A VERSÃO DA COMUM (2026-12-25): a loja usa a foto da carta comum na foil do mesmo set
+  // ("Nome" e "Nome (Foil)") e, enquanto não chega a foto com o carimbo, na promoção de
+  // lançamento, com o mesmo número. Com a imagem repetida nada na foto separa as duas, e
+  // perguntar em cada carta de um booster cansa: vale a comum, e a outra fica nas opções.
+  // Reimpressão ("2nd Edition", "25th Anniversary") é outra edição, com outro preço, e segue
+  // virando pergunta.
+  const LANCAMENTO = /\b(pre-?release|release event)\b/i;
+  function versaoDa(c, comum) {
+    if (!c.nome || !comum.nome || !c.numero || c.numero !== comum.numero || c.jogo !== comum.jogo) return false;
+    if (c.setId === comum.setId) return c.nome.indexOf(comum.nome) === 0 && /^\s*[([].*[)\]]\s*$/.test(c.nome.slice(comum.nome.length));
+    return LANCAMENTO.test(c.set) && !LANCAMENTO.test(comum.set);
+  }
   // Da comparação das IMAGENS (`r`, do TCGScanEdicao.confere) pra resposta em CARTAS.
   // `de`: por imagem comparada, as posições em `cartas` que a usam. `parente(i, j)`: a
   // carta i pode ser outra edição da j (j -1: a 1ª da leitura). `sobra`: há edições que
   // nem couberam na comparação.
   function conclui(E, { r, seguro, folga, cartas, de, parente, sobra }) {
-    let diz = E.decide(r, seguro, folga);
     // A chinesa sem imagem própria usa a da inglesa (9,5 mil cartas do Pokémon): as duas
     // empatariam sempre. Se o TEXTO da foto bate com o da escolhida, não é ela.
     const c = r.grupo.indexOf(r.i), mesmaLingua = r.bate >= E.BATE_CERTO && r.peso >= E.PESO_CERTO, ordem = [];
     r.grupo.forEach((x, j) => de[x].forEach((i) => {
       const atras = j === c ? 0 : r.G[c][j], fora = !!cartas[i].emprestada;
-      ordem.push({ i, atras, fora, empate: atras < E.MARGEM_EDICAO && !(fora && mesmaLingua), disputa: atras < LONGE && !(fora && mesmaLingua) });
+      ordem.push({ i, atras, fora, imagem: r.mesma[j] ? c : j, empate: atras < E.MARGEM_EDICAO && !(fora && mesmaLingua), disputa: atras < LONGE && !(fora && mesmaLingua) });
     }));
-    ordem.sort((a, b) => a.atras - b.atras || a.fora - b.fora);
+    // Entre as empatadas de imagem repetida, a que é versão de outra sai do empate e vem logo
+    // depois dele.
+    const versoes = ordem.filter((x) => x.empate && ordem.some((y) => y.empate && y.imagem === x.imagem && versaoDa(cartas[x.i], cartas[y.i]))), lugar = (x) => (x.empate ? 0 : x.versao ? 1 : 2);
+    versoes.forEach((x) => { x.versao = true; x.empate = false; });
+    ordem.sort((a, b) => lugar(a) - lugar(b) || a.atras - b.atras || a.fora - b.fora);
+    // Sem elas, a vantagem da escolhida é sobre a primeira das outras.
+    const margem = versoes.length ? Math.min(1, ...ordem.slice(1).filter((x) => !x.versao && !(x.fora && mesmaLingua)).map((x) => x.atras)) : r.margem;
+    let diz = E.decide(Object.assign({}, r, { margem }), seguro, folga);
     // Não dá pra dizer sozinho se pode ser: a edição cuja imagem não veio; a que nem
     // coube na comparação; a de imagem emprestada, se o texto não desmentiu; e a que
     // divide o arquivo de imagem com a escolhida (o empate).
@@ -325,9 +343,10 @@
   // comparadas (`sobra`).
   function comONumero(E, { fim, lidas, sobra }) {
     if (!lidas.length) return { diz: fim.diz, quais: [] };
-    const de = new Map(fim.ordem.map((o) => [o.i, o.atras])), perto = Math.min(...lidas.map((i) => (de.has(i) ? de.get(i) : 99)));
-    // A que ficou sem imagem não perdeu de ninguém.
-    const quais = lidas.filter((i) => !de.has(i) || de.get(i) - perto < E.MARGEM_EDICAO);
+    const de = new Map(fim.ordem.map((o) => [o.i, o.atras])), perto = Math.min(...lidas.map((i) => (de.has(i) ? de.get(i) : 99))), versoes = new Set(fim.ordem.filter((o) => o.versao).map((o) => o.i));
+    // A que ficou sem imagem não perdeu de ninguém. A versão tem o número da comum, que está
+    // entre as lidas também: vale a comum.
+    const quais = lidas.filter((i) => !versoes.has(i) && (!de.has(i) || de.get(i) - perto < E.MARGEM_EDICAO));
     return { diz: quais.length === 1 && !sobra && (fim.diz !== "certo" || quais[0] === fim.ordem[0].i) ? "certo" : "edicao", quais };
   }
 
@@ -371,7 +390,7 @@
   const API = {
     LARG, ALT, DIM, ETAPAS, FOLGA_CERTA, FOLGA_COMPACTO, NOTA_CERTA, FOLGA_ALTA, NOTA_MINIMA,
     quadDaGuia, ampliaQuad, voltaDoQuad, perspectiva, ponto, cantosDaRede, recorta,
-    vetores, nota8, semelhanca8, notasInteiro, notasCompacto, acumulador, maiores, postoDaCarta, folgaDe, veredito, aConferir, conclui, aLer, comONumero, NUMERO, NUMERO_BYTES,
+    vetores, nota8, semelhanca8, notasInteiro, notasCompacto, acumulador, maiores, postoDaCarta, folgaDe, veredito, aConferir, versaoDa, conclui, aLer, comONumero, NUMERO, NUMERO_BYTES,
     gruposDoJogo, jogoDoGrupo, trechosDoCompacto, planoDoJogo, trechosDeLinhas
   };
   const noWorker = typeof WorkerGlobalScope !== "undefined" && self instanceof WorkerGlobalScope;
@@ -746,15 +765,16 @@
     }
     return null;
   }
-  // Compara a última foto com as cartas pedidas ([{ jogo, id, numero, urls, emprestada }], a
-  // última quando a imagem é de uma edição em outra escrita). Devolve o que dizer (ver
-  // TCGScanEdicao.decide) e as edições da carta em ordem ([{ i, atras, empate }]: a
-  // posição em `cartas` e o quanto ficou atrás da escolhida); `outra`: a escolhida não é
-  // a arte da 1ª da leitura, e as edições dela ainda não foram procuradas; `nenhuma`: o
-  // texto da foto não é o de nenhuma delas; `ler`: quando é o número que separa as que
-  // sobraram, os pedaços do quadro ([x, y, w, h]) que a tela manda de volta, e `qual`
-  // conferência os pediu (as voltas comparam cartas diferentes). null se não deu pra
-  // comparar. `livre`: não se prende à arte da 1ª (as voltas seguintes).
+  // Compara a última foto com as cartas pedidas ([{ jogo, id, nome, set, setId, numero, urls,
+  // emprestada }], a última quando a imagem é de uma edição em outra escrita). Devolve o que
+  // dizer (ver TCGScanEdicao.decide) e as edições da carta em ordem ([{ i, atras, empate,
+  // versao }]: a posição em `cartas`, o quanto ficou atrás da escolhida e se é só a versão de
+  // uma empatada); `outra`: a escolhida não é a arte da 1ª da leitura, e as edições dela
+  // ainda não foram procuradas; `nenhuma`: o texto da foto não é o de nenhuma delas; `ler`:
+  // quando é o número que separa as que sobraram, os pedaços do quadro ([x, y, w, h]) que a
+  // tela manda de volta, e `qual` conferência os pediu (as voltas comparam cartas
+  // diferentes). null se não deu pra comparar. `livre`: não se prende à arte da 1ª (as voltas
+  // seguintes).
   async function conferePerto(m) {
     const E = self.TCGScanEdicao, u = ultima, ms = {}, t0 = performance.now();
     if (!u || u.n !== m.n || !u.nums) return null;

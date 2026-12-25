@@ -486,15 +486,22 @@
     }
     return { g, m, z };
   }
-  // Onde duas imagens oficiais diferem: ladrilhos que votam e o peso de cada um.
+  // Onde duas imagens oficiais diferem: ladrilhos que votam e o peso de cada um. `mesma`: é
+  // a mesma imagem, sem ladrilho nenhum mudado. Conta também o apagado, que não vota: o
+  // carimbo "Release Event" sobre fundo liso não decide a edição, mas mostra que a foto
+  // teria o que ver. Em 601 pares, a imagem repetida (até a comprimida outra vez) muda no
+  // máximo 6 de contraste e 0,06 de desenho; a menor diferença de verdade passa de 10.
+  const MESMA = 7;
   function diferencas(A, B) {
     const ks = [], ws = [], t = LADO, marca = [];
+    let mesma = true;
     for (let l = 0, k = 0; l < LINS; l++) for (let c = 0; c < COLS; c++, k++) {
       const da = A.z[k] / t, db = B.z[k] / t, d = Math.min(da, db), y = 16 + l * PASSO, meio = y >= FAIXA[0] && y + t <= FAIXA[1];
+      const o = y * W + 16 + c * PASSO, igual = 1 - DIFERE[0];
+      if (mesma && Math.max(da, db) > 12) mesma = Math.abs(da - db) < MESMA && (d <= 8 || semelha(A.g, o, A.m[k], A.z[k], B.g, o, t) >= igual);
       // Na faixa da marca conta também o ladrilho liso numa das duas: letra sobre o céu.
       if (meio ? Math.max(da, db) <= 12 : d <= CONTRASTE[0]) continue;
       if (d < 4) { marca.push(y, ((16 + c * PASSO + t / 2) / COLUNA) | 0); continue; }
-      const o = y * W + 16 + c * PASSO, igual = 1 - DIFERE[0];
       let r = procura(A.g, o, A.m[k], A.z[k], B.g, o, t, igual);
       if (r < igual) r = Math.min(r, procura(B.g, o, B.m[k], B.z[k], A.g, o, t, igual));
       const D = 1 - r;
@@ -508,7 +515,7 @@
       for (let i = 0; i < marca.length; i += 2) if (marca[i] >= y && marca[i] + t <= y + JANELA) cs.add(marca[i + 1]);
       largura = Math.max(largura, cs.size);
     }
-    const temMarca = largura >= COLUNAS_DA_MARCA, r = { ks: [], ws: [], marca: temMarca, largura };
+    const temMarca = largura >= COLUNAS_DA_MARCA, r = { ks: [], ws: [], marca: temMarca, largura, mesma };
     for (let i = 0; i < ks.length; i++) {
       const y = 16 + ((ks[i] / COLS) | 0) * PASSO;
       if (temMarca && y + t > FAIXA[0] && y < FAIXA[1]) continue;
@@ -609,11 +616,12 @@
   // tem certeza, null se ele está em dúvida. Devolve:
   //   pontos, cob: por referência; base: a mais confirmada (-1 = nenhuma alinhou);
   //   grupo: as edições da mesma arte; i: a escolhida; margem: a vantagem dela;
+  //   mesma: por edição do grupo, se a imagem oficial é igual à da escolhida;
   //   bate, peso: a semelhança da foto com ela em si, e em quanto texto foi medida;
   //   M: da base (560 × 784) pra foto preparada, e com ela se acha qualquer pedaço da carta.
   function confere(foto, refs, certa, memo, ms) {
     const t0 = agora(), e = refs.map((r) => encaixa(r.p, foto.p, MX, MY, RAIO_FOTO, TOL_FOTO));
-    const r = { pontos: e.map((x) => x.n), cob: e.map((x) => x.cob), base: -1, grupo: [], i: -1, margem: 0, G: [], bate: 0, peso: 0, M: null };
+    const r = { pontos: e.map((x) => x.n), cob: e.map((x) => x.cob), base: -1, grupo: [], i: -1, margem: 0, G: [], mesma: [], bate: 0, peso: 0, M: null };
     if (ms) ms.pontos = agora() - t0;
     const da = certa === null ? null : irmas(refs, certa, memo).grupo;
     let mb = 0;
@@ -623,7 +631,7 @@
     r.grupo = g.grupo;
     if (ms) ms.irmas = agora() - t1;
     r.M = e[b].M;
-    if (g.grupo.length < 2) { r.i = b; r.margem = 1; return r; }
+    if (g.grupo.length < 2) { r.i = b; r.margem = 1; r.mesma = [true]; return r; }
     const t2 = agora();
     r.M = afina(refs[b], foto, r.M, 6).M;
     r.M = afina(refs[b], foto, r.M, 4).M;
@@ -632,6 +640,7 @@
     const t3 = agora(), difs = (i, j) => { const k = i * 100 + j; if (!g.difs.has(k)) g.difs.set(k, diferencas(g.As[i], g.As[j])); return g.difs.get(k); };
     const v = torneio(fo, g.As, difs);
     r.i = g.grupo[v.i]; r.margem = v.margem; r.G = v.G; r.bate = v.bate; r.peso = v.peso;
+    r.mesma = g.grupo.map((x, j) => j === v.i || difs(Math.min(v.i, j), Math.max(v.i, j)).mesma);
     if (ms) ms.duelo = agora() - t3;
     return r;
   }
