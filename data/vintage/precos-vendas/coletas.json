@@ -9,5 +9,8 @@
  { "pasta": "nrt-s02-2026-12-09", "prefixo": "nrt-" },
  { "pasta": "nrtcg-2026-12-10", "prefixo": "nrt-" },
  { "pasta": "nrtcg-versoes-2026-12-11", "prefixo": "nrt-", "exclusiva": true },
- { "pasta": "nrtcg-s13-s14-versoes-2026-12-11", "prefixo": "nrt-", "exclusiva": true }
+ { "pasta": "nrtcg-s13-s14-versoes-2026-12-11", "prefixo": "nrt-", "exclusiva": true },
+ { "pasta": "nrtdc-2026-12-25", "prefixo": "nrt-" },
+ { "pasta": "dbc-2026-12-25", "prefixo": "dbc-" },
+ { "pasta": "nrtcg-2026-12-25", "prefixo": "nrt-" }
 ]

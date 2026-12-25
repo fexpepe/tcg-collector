@@ -56,7 +56,7 @@ test("nrtdc: o código de cada jeito que os títulos escrevem", () => {
   assert.deepEqual(nums("白 ハク　ナルティメットカードバトル （DN-070T）激レア NAR"), ["DN-70"]);
   assert.deepEqual(nums("【#DN051T 九尾のナルト 破壊の一撃】"), ["DN-51"]);
   // A promo (DNP-) é outra numeração.
-  assert.deepEqual(nums("M*P様 NARUTO ナルティメットカードバトル 九尾のナルト DNP-007"), []);
+  assert.deepEqual(nums("M*P様 NARUTO ナルティメットカードバトル 九尾のナルト DNP-007"), ["DNP-7"]);
   // O sufixo fica à parte; "③" é marca do anúncio, não o T3.
   assert.deepEqual(js(col.codigos(col.N("DN-066T4 大蛇丸"))), [{ n: "DN-66", suf: "T4" }]);
   assert.deepEqual(js(col.codigos(col.N("DN-012TC2 我愛羅"))), [{ n: "DN-12", suf: "TC2" }]);
@@ -146,8 +146,8 @@ test("nrtdc: lote, promo, outra carta, graduada e defeito saem", () => {
   assert.deepEqual(cl("PSA10 NARUTO データカードダス うちはイタチ DN-067T", "dn-067"), { b: "g", g: "PSA10" });
   assert.deepEqual(cl("ナルティメットカードバトル うちはイタチ DN-067T PCG10 データカードダス ナルトカード", "dn-067"), { b: "g", g: "PCG10" });
   assert.deepEqual(cl("D*F様 ◎難あり【大蛇丸】ナルティメットカードバトル (DN-066T) NA", "dn-066"), { b: "x", w: "danificada" });
-  // Outra série da Data Carddass no mesmo título.
-  assert.deepEqual(cl("NARUTO ナルティメットカードバトル ナルティメットミッション 九尾のナルト データカードダス DN-051T NM-003", "dn-051t"), { b: "x", w: "outro-set" });
+  // Outra série da Data Carddass no mesmo título: dois códigos, dois cards.
+  assert.deepEqual(cl("NARUTO ナルティメットカードバトル ナルティメットミッション 九尾のナルト データカードダス DN-051T NM-003", "dn-051t"), { b: "x", w: "varios-numeros" });
   // Grafias do número: sem o zero e com o hífen antes do T.
   assert.deepEqual(cl("1円～ NARUTO-ナルト- ナルティメット カードバトル DN-72T うちはサスケ", "dn-072"), { b: "r" });
   assert.deepEqual(nums("NARUTO ナルティメットカードバトル 九尾のナルト 破壊の一撃 DN051-T レア"), ["DN-51"]);
@@ -167,4 +167,55 @@ test("nrtdc: da exportação ao id do catálogo", () => {
   const txt = col.exporta(db, Date.parse("2026-12-08"));
   assert.match(txt, /^dn-001t3\|n1\|r=7:10\.0\|/);
   assert.deepEqual(Object.keys(lerExportacao(txt)), ["dn-001t3"]);
+});
+
+// O jogo inteiro (2026-12-25): Mission, Formation, Cross e as promos entram no
+// mesmo perfil. Títulos do Yahoo e do Mercari da varredura desse dia.
+const tudo = N.leLista(execFileSync(process.execPath, [join(raiz, "scripts/precos-vendas/lista.mjs"), "naruto", "nrt-", "nrt-dc-*", "nrt-nf-*", "nrt-nx-*", "--nome", "nrtdc"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }));
+const colTudo = N.criaColeta(tudo.cartas, tudo.perfil);
+const doNumero = (n) => colTudo.cards.find((c) => c.n === n);
+const clT = (titulo, n) => js(colTudo.classifica(titulo, doNumero(n)));
+const deQuem = (titulo) => js(colTudo.cartasDo(titulo).map((c) => c.n));
+
+test("nrtdc inteiro: a lista aceita a linha toda, e cada número só repete na mesma carta", () => {
+  assert.equal(tudo.perfil, "nrtdc");
+  assert.ok(tudo.cartas.length >= 1500, String(tudo.cartas.length));
+  assert.ok(doNumero("NM-001") && doNumero("NF-295") && doNumero("NX-294") && doNumero("NX-SPII") && doNumero("NFM-SP"));
+  const porPad = {};
+  for (const c of colTudo.cards) (porPad[colTudo.pad(c.n)] ||= []).push(c.n);
+  for (const [p, l] of Object.entries(porPad)) if (l.length > 1) assert.ok(/^(DN|DNP|DMP)-/.test(p), `${p}: ${l}`);
+});
+
+test("nrtdc inteiro: o código diz a carta, seja qual for a série escrita no título", () => {
+  assert.deepEqual(deQuem("ナルト ナルティメットクロス 第1章 うちはイタチ SR 暁 NX-040"), ["NX-040"]);
+  assert.deepEqual(deQuem("NARUTO ナルティメットカードバトル うちはイタチ NX-130"), ["NX-130"]);
+  assert.deepEqual(clT("NARUTO ナルティメットカードバトル うちはイタチ NX-130", "NX-130"), { b: "r" });
+  assert.deepEqual(clT("ナルティメットミッション うちはサスケ 忌まわしき千鳥 NM-188", "NM-188"), { b: "r" });
+  assert.deepEqual(deQuem("NARUTO ナルティメットクロス うずまきナルト NX-SPⅠ"), ["NX-SPI"]);
+  assert.deepEqual(deQuem("ナルティメットクロス マクドナルド限定 NX-MAC001 うずまきナルト"), ["NX-MAC001"]);
+  assert.deepEqual(clT("眞*丸様 ナルティメットフォーメーション　NF-338 NF-228 うちはイタ", "NF-338"), { b: "x", w: "varios-numeros" });
+  // "NA10" e "NC50" soltos não são a NA-010 nem a NC-050.
+  assert.deepEqual(deQuem("NARUTO カード NC20 まとめ"), []);
+});
+
+test("nrtdc inteiro: a promo vale como promo, e a folha de combo só com o sufixo dela", () => {
+  assert.deepEqual(clT("希少非売品NARUTO ナルティメットカードバトル うずまきナルト連弾 DNP-019", "DNP-019"), { b: "r" });
+  assert.deepEqual(clT("NARUTO ナルティメットカードバトル うちはサスケ プロモ DN-068T", "DN-068"), { b: "x", w: "promo" });
+  assert.deepEqual(clT("ナルティメットカードバトル うずまきナルト DNP-030S", "DNP-030"), { b: "x", w: "outro-produto" });
+  assert.deepEqual(clT("ナルティメットカードバトル うずまきナルト DNP-030S", "DNP-030S"), { b: "r" });
+  assert.deepEqual(clT("ナルティメットカードバトル テマリ DN-039T", "DN-039TJ"), { b: "x", w: "outro-produto" });
+  assert.deepEqual(clT("ナルティメットカードバトル コンボシート テマリ DN-039TJ", "DN-039TJ"), { b: "r" });
+});
+
+test("nrtdc inteiro: nome do catálogo com a fase entre parênteses e o mesmo personagem com outro nome", () => {
+  assert.deepEqual(clT("NARUTO 疾風伝 ナルティメットフォーメーション うずまきナルト NF-001", "NF-001"), { b: "r" });
+  assert.deepEqual(clT("ナルティメットカードバトル うずまきナルト DN-051T 破壊の一撃", "DN-051T"), { b: "r" }, "a carta é 九尾のナルト");
+  assert.deepEqual(clT("ナルティメットフォーメーション 春野サクラ NF-001", "NF-001"), { b: "x", w: "outra-carta" });
+});
+
+test("título cortado no meio da nota é graduada, em qualquer perfil", () => {
+  const t = "や*ん様 NARUTO ナルティメットカードバトル うちはサスケ DN113 P";
+  assert.equal([...t].length, 40);
+  assert.deepEqual(clT(t, "DN-113"), { b: "x", w: "graduada-sem-nota" });
+  assert.deepEqual(clT("NARUTO ナルティメットカードバトル うちはサスケ DN113 P", "DN-113"), { b: "r" }, "título inteiro que acaba em P não foi cortado");
 });
