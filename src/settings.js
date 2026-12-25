@@ -67,7 +67,11 @@
       scheduleSync();
     });
     publicToggle.addEventListener("click", () => {
-      const p = shared.setProfile({ isPublic: !shared.getProfile().isPublic });
+      const liga = !shared.getProfile().isPublic;
+      // Ligar diz ANTES o que fica à vista (2026-12-23, docs/RISCOS-MENORES.md):
+      // a tela do @ já explica isso no primeiro login, e aqui era um toque só.
+      if (liga && !confirm(shared.t("settings.publicWarn"))) return;
+      const p = shared.setProfile({ isPublic: liga });
       refreshProfile();
       scheduleSync();
       // Desligar tira a página do ar NA HORA (2026-12-23). Só a Coleção e as

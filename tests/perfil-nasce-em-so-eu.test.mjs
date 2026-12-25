@@ -76,13 +76,24 @@ test("a janela abre com 'Só eu' marcado e grava o que foi escolhido", () => {
   assert.doesNotMatch(js, /isPublic: true/);
 });
 
+test("ligar nas Configurações avisa antes; cancelar não muda nada, e desligar não pergunta", () => {
+  const js = readFileSync(new URL("../src/settings.js", import.meta.url), "utf8").replace(/\r\n/g, "\n");
+  const corpo = /publicToggle\.addEventListener\("click", (\(\) => \{[\s\S]*?\n    \})\);/.exec(js)[1];
+  for (const [antes, aceita, depois, perguntas] of [[false, true, true, 1], [false, false, false, 1], [true, false, false, 0]]) {
+    let perfil = { isPublic: antes }, n = 0;
+    const shared = { t: (k) => k, getProfile: () => perfil, setProfile: (p) => (perfil = Object.assign({}, perfil, p)), publishProfile() {} };
+    new Function("shared", "confirm", "refreshProfile", "scheduleSync", `(${corpo})()`)(shared, () => { n++; return aceita; }, () => {}, () => {});
+    assert.deepEqual([perfil.isPublic, n], [depois, perguntas], `${antes} → ${aceita}`);
+  }
+});
+
 test("desligar nas Configurações tira o perfil do ar na hora, sem passar pela Coleção", () => {
   const js = readFileSync(new URL("../src/settings.js", import.meta.url), "utf8").replace(/\r\n/g, "\n");
   const ouvinte = /publicToggle\.addEventListener\("click", (\(\) => \{[\s\S]*?\n    \})\);/.exec(js)[1];
   for (const [antes, chamadas] of [[true, 1], [false, 0]]) {
     let perfil = { isPublic: antes }, publicou = 0;
-    const shared = { getProfile: () => perfil, setProfile: (p) => (perfil = { ...perfil, ...p }), publishProfile: (cartas, _, __, agora) => { publicou++; assert.deepEqual([cartas.length, agora], [0, true]); } };
-    new Function("shared", "refreshProfile", "scheduleSync", `(${ouvinte})()`)(shared, () => {}, () => {});
+    const shared = { t: (k) => k, getProfile: () => perfil, setProfile: (p) => (perfil = { ...perfil, ...p }), publishProfile: (cartas, _, __, agora) => { publicou++; assert.deepEqual([cartas.length, agora], [0, true]); } };
+    new Function("shared", "confirm", "refreshProfile", "scheduleSync", `(${ouvinte})()`)(shared, () => true, () => {}, () => {});
     assert.equal(perfil.isPublic, !antes);
     assert.equal(publicou, chamadas);
   }
