@@ -42,7 +42,7 @@
     { id: "catalogo", lado: "site", nome: "Catálogo", desc: "Cartas por jogo e onde falta imagem.",
       abas: [["catalogo", "Por jogo"], ["semimagem", "Sem imagem"]] },
     { id: "precos", lado: "site", nome: "Preços", desc: "Quando cada jogo atualizou e o que falta.",
-      abas: [["precos", "Atualização"], ["coletas", "Diário de coletas"], ["sempreco", "Sem preço"]] },
+      abas: [["precos", "Atualização"], ["coletas", "Coletas do vintage"], ["sempreco", "Sem preço"]] },
     { id: "lojas", lado: "site", nome: "Lojas e parceiros", desc: "Cliques para lojas, portal e vitrine.",
       abas: [["lojas", "Lojas"], ["portal", "Portal da loja"], ["anuncios", "Vitrine"]] },
     { id: "app", lado: "site", nome: "App", desc: "Web e app, versões e lojas de apps.",
@@ -54,7 +54,8 @@
   // Telas que o motor do SITE desenha; as outras são da análise de uso.
   const DO_SITE = ["catalogo", "semimagem", "precos", "coletas", "sempreco", "rotinas", "banco"];
   // Telas em que o período não muda nada: o seletor some.
-  const SEM_PERIODO = DO_SITE.concat("marcos", "denuncias", "campanhas");
+  // As coletas usam o período: a fila é por visitantes.
+  const SEM_PERIODO = DO_SITE.filter((a) => a !== "coletas").concat("marcos", "denuncias", "campanhas");
   const CAT_DA_ABA = {}, NOME_DA_ABA = {};
   CATEGORIAS.forEach((c) => c.abas.forEach(([a, nome]) => { CAT_DA_ABA[a] = c; NOME_DA_ABA[a] = nome; }));
   const tem = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -351,7 +352,9 @@
   // Arquivos do próprio site (o retrato do catálogo, o registro de coletas…). null = não veio.
   const arquivos = {};
   function arquivo(caminho) {
-    arquivos[caminho] = arquivos[caminho] || fetch(caminho, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    // O `?sleevu_retry=1` manda o service worker buscar na rede (recuperaArquivo, no
+    // sw.js): pela rota comum do data/, a 1ª abertura do dia mostrava o de ontem.
+    arquivos[caminho] = arquivos[caminho] || fetch(`${caminho}?sleevu_retry=1`, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
     return arquivos[caminho];
   }
   const retrato = () => arquivo("data/admin-catalogo.generated.json").then((r) => (est.retrato = r));

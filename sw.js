@@ -138,7 +138,7 @@ const imagemMutavel = (url) => MUTABLE_IMAGE_HOSTS.has(url.hostname)
 // nomes. Ver o uso no install.
 const HASHED_ASSETS = false; /* SLEEVU_HASHED */
 
-// Páginas raras FICAM DE FORA (2026-10-08): admin.html (e o admin.js, ~40 KB
+// Páginas raras FICAM DE FORA (2026-10-08): admin.html (e os scripts dele, ~40 KB
 // que iam pra todo visitante), faq.html, privacy.html e terms.html. O carimbo
 // do build muda todo HTML a cada deploy, então cada página da lista desce de
 // novo 5 a 6 vezes por dia em todo aparelho com o app. Visitadas uma vez, a

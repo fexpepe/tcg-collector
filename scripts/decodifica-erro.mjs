@@ -1,4 +1,4 @@
-// Traduz a "fonte" de um erro de JS do /admin (Técnico › Qualidade) pro código
+// Traduz a "fonte" de um erro de JS do /admin (Saúde técnica › Erros) pro código
 // de verdade. Em produção o src/*.js é minificado e ganha hash no nome, então o
 // painel mostra "shared.a9fc7e26.js:93:2765", que não diz nada a ninguém. O
 // deploy publica o .map ao lado de cada arquivo (esbuild --sourcemap, no

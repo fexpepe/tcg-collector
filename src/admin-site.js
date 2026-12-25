@@ -2,9 +2,10 @@
 // imagens, preços, rotinas do GitHub e o banco. Descem só quando uma delas abre.
 //
 // Quase nada aqui consulta o banco. O build escreve o retrato do catálogo
-// (data/admin-catalogo.generated.json, scripts/build-admin-catalogo.mjs), quem coleta
-// preço vintage escreve o diário (data/precos-registro.json) e as rotinas vêm da
-// API pública do GitHub. Só a tela do banco usa uma RPC (admin_banco, 20261225a).
+// (data/admin-catalogo.generated.json, scripts/build-admin-catalogo.mjs), as coletas de
+// preço vintage têm o registro delas (data/status-precos.json) e as rotinas vêm da API
+// pública do GitHub. Do banco vêm só a tela do Banco (admin_banco, 20261225a) e os
+// visitantes que ordenam a fila de coleta (admin_jogos).
 //
 // Texto em pt fixo — é uma página interna.
 (function () {
@@ -21,7 +22,7 @@
   const dataCheia = (d) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d || "")); return m ? `${m[3]}/${m[2]}/${m[1]}` : "—"; };
   const duracao = (ms) => (ms == null ? "—" : ms < 90e3 ? `${Math.max(1, Math.round(ms / 1000))} s` : `${Math.round(ms / 60e3)} min`);
 
-  const numero = (rotulo, valor, nota) => `<div class="admin-stat adm-kpi"><span class="admin-stat-label">${esc(rotulo)}</span><span class="admin-stat-val">${esc(valor)}</span>${nota ? `<span class="admin-stat-hint">${esc(nota)}</span>` : ""}</div>`;
+  const numero = (rotulo, valor, nota, texto) => `<div class="admin-stat adm-kpi${texto ? " adm-stat-txt" : ""}"><span class="admin-stat-label">${esc(rotulo)}</span><span class="admin-stat-val">${esc(valor)}</span>${nota ? `<span class="admin-stat-hint">${esc(nota)}</span>` : ""}</div>`;
   const secao = (titulo, corpo, nota, controle) => `<section class="admin-section">${controle ? `<div class="adm-sec-head"><h2>${esc(titulo)}</h2>${controle}</div>` : `<h2>${esc(titulo)}</h2>`}${corpo}${nota ? `<p class="admin-note">${esc(nota)}</p>` : ""}</section>`;
   const tabela = (cab, linhas, vazio) => (linhas.length
     ? `<div class="adm-scroll"><table class="admin-table pnl-tabela"><thead><tr>${cab.map((c) => `<th${c[1] ? ' class="num"' : ""}>${esc(c[0])}</th>`).join("")}</tr></thead><tbody>${linhas.join("")}</tbody></table></div>`
@@ -115,33 +116,76 @@
       </div>
       ${secao("Atualizados sozinhos, todo dia", tabela([["Jogo"], ["Estado"], ["Último preço novo"], ["Últimos 14 dias"], ["Mudaram no último", 1], ["Cobertura"]], auto),
         `"Último preço novo" é o último dia em que alguma carta mudou de valor. Se a busca de preço falha, o build continua passando com o preço antigo, e é aqui que aparece. ${rodapeRetrato(r)}`)}
-      ${secao("Coletados à mão (vintage)", tabela([["Jogo"], ["Última coleta"], ["Cartas olhadas", 1], ["Cobertura"]], col, "Nenhum jogo coletado ainda."), "O que foi coletado em cada dia, com a fonte, está no Diário de coletas.")}
+      ${secao("Coletados à mão (vintage)", tabela([["Jogo"], ["Última coleta"], ["Cartas olhadas", 1], ["Cobertura"]], col, "Nenhum jogo coletado ainda."), "O que coletar em seguida, e a idade das vendas por trás de cada preço, está em Coletas do vintage.")}
       ${sem.length ? secao("Sem fonte de preço", `<ul class="pnl-etiquetas">${sem.map((j) => `<li><a href="/games/${esc(j.url)}">${esc(j.nome)}</a> <small>${fmt(j.cartas)} cartas</small></li>`).join("")}</ul>`) : ""}`;
   }
 
-  // O diário junta duas fontes: o registro que quem coleta escreve (com a fonte e a
-  // observação) e a data de coleta gravada em cada preço, que cobre o que foi feito
-  // antes do registro existir. Dia e jogo que estão nos dois saem uma vez só.
-  function diario(retrato, registro) {
-    const linhas = (Array.isArray(registro) ? registro : []).filter((x) => x && /^\d{4}-\d{2}-\d{2}/.test(x.d || "")).map((x) => ({
-      d: x.d.slice(0, 10), jogo: x.jogo || "", linha: x.linha || "", sets: Array.isArray(x.sets) ? x.sets : [], cartas: Number(x.cartas) || 0,
-      comPreco: x.comPreco == null ? null : Number(x.comPreco), fonte: x.fonte || "", nota: x.nota || ""
-    }));
-    const tem = new Set(linhas.map((x) => `${x.d}|${x.jogo}|${x.linha}`));
-    ((retrato && retrato.jogos) || []).forEach((j) => (j.coletas || []).forEach(([d, n]) => {
-      if (!tem.has(`${d}|${j.jogo}|${j.linha}`)) linhas.push({ d, jogo: j.jogo, linha: j.linha, sets: [], cartas: n, comPreco: null, fonte: "", nota: "" });
-    }));
+  // ── Coletas do vintage ────────────────────────────────────────────────────
+  // O pedido (2026-12-25): "um status de quando os preços foram atualizados, moderno
+  // separado de vintage, e escolher o que coletar de novo por quantas pessoas usam × o
+  // mais desatualizado". O registro é o data/status-precos.json (docs/PRECOS.md), e as
+  // visitas são as da admin_jogos no período escolhido em cima.
+  // Coleta com mais de 90 dias pede outra. Carta procurada há menos que isso e sem
+  // venda não volta pra fila: procurar de novo não ajuda.
+  const COLETA_VALE = 90;
+  // Do preço mais fresco ao que já passou de um ano (a régua não aceita, mas o preço
+  // antigo fica no site até a próxima coleta).
+  const IDADES = [[30, "de até 1 mês"], [90, "de 1 a 3 meses"], [180, "de 3 a 6 meses"], [365, "de 6 a 12 meses"], [Infinity, "de mais de 1 ano"]];
+  const idade = (d) => P.diasAtras(d, Date.now());
+  const somaDe = (o, quais) => Object.keys(o || {}).reduce((s, k) => s + (quais(k) ? Number(o[k]) || 0 : 0), 0);
+  // Jogo com linhas (Naruto, One Piece) conta os visitantes da linha; null = sem resposta.
+  function visitasDe(jogos, v) {
+    if (!jogos) return null;
+    const daLinha = (jogos.linhas || []).filter((l) => l.game === v.game);
+    const x = daLinha.length ? daLinha.find((l) => l.linha === (v.linha || "")) : (jogos.jogos || []).find((j) => j.game === v.game);
+    return x ? Number(x.visitantes) || 0 : 0;
+  }
+  // A fila: visitantes × a parte das cartas que ninguém procurou nos últimos 90 dias.
+  // Vintage com preço diário de API (`build`) não entra: ninguém coleta à mão.
+  function filaDeColeta(status, jogos) {
+    return Object.keys((status && status.vintage) || {}).map((url) => {
+      const v = status.vintage[url], vis = visitasDe(jogos, v);
+      const falta = v.build ? 0 : Math.max(0, v.cartas - somaDe(v.procuradas, (d) => idade(d) <= COLETA_VALE));
+      return Object.assign({}, v, { url, vis, falta, ultima: v.build ? v.preco : Object.keys(v.procuradas || {}).sort().pop() || null, peso: (vis == null ? 1 : vis) * (v.cartas ? falta / v.cartas : 0) });
+    }).sort((a, b) => b.peso - a.peso || (b.vis || 0) - (a.vis || 0) || b.falta - a.falta);
+  }
+  function barraIdade(v) {
+    if (v.build) return "<small>preço diário, por API</small>";
+    let de = -1;
+    const partes = IDADES.map(([ate, nome], i) => {
+      const min = de; de = ate;
+      return { i, nome, n: somaDe(v.vendas, (d) => { const x = idade(d); return x > min && x <= ate; }) };
+    }).filter((p) => p.n);
+    if (!partes.length) return "<small>sem preço</small>";
+    const lido = partes.map((p) => `${fmt(p.n)} ${p.nome}`).join(", ");
+    return `<span class="pnl-idade" role="img" aria-label="${esc(`Última venda: ${lido}`)}" title="${esc(lido)}">${partes.map((p) => `<i class="is-${p.i}" style="flex-grow:${p.n}"></i>`).join("")}</span><small>${esc(lido)}</small>`;
+  }
+  // O diário: um dia de um jogo por linha, com os sets procurados nele. Sem o registro
+  // no site, a data de coleta gravada em cada preço dá o dia e quantas cartas.
+  function diario(status, retrato) {
+    const linhas = status
+      ? Object.keys(status.vintage || {}).flatMap((url) => { const v = status.vintage[url]; return Object.keys(v.procuradas || {}).map((d) => ({ d, nome: v.nome, cartas: Number(v.procuradas[d]) || 0, sets: (v.sets || []).filter((s) => s[4] === d).map((s) => s[1]) })); })
+      : ((retrato && retrato.jogos) || []).flatMap((j) => (j.coletas || []).map(([d, n]) => ({ d, nome: j.nome, cartas: n, sets: [] })));
     return linhas.sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : b.cartas - a.cartas));
   }
   function telaColetas(d) {
-    const linhas = diario(d.retrato, d.registro), r = d.retrato || { jogos: [] };
-    if (!linhas.length) return secao("Diário de coletas", `<p class="admin-empty">Nenhuma coleta registrada.</p>`);
-    const nome = (x) => nomeDe(r, x), mes = linhas.filter((x) => P.diasAtras(x.d, Date.now()) <= 30);
-    return `<div class="admin-stats adm-kpis">
-        ${numero("Última coleta", dataCheia(linhas[0].d), nome(linhas[0]))}${numero("Coletas em 30 dias", fmt(mes.length), "um dia de um jogo conta uma")}${numero("Cartas olhadas em 30 dias", fmt(mes.reduce((n, x) => n + x.cartas, 0)))}
+    const dias = diario(d.status, d.retrato), ha = (iso) => (iso ? haDias(idade(iso)) : "nunca");
+    const secaoDiario = secao("Diário de coletas", paginada("coletas", [["Dia"], ["Jogo"], ["Cartas procuradas", 1], ["Sets"]], dias.map((x) => `<tr><td>${esc(dataCheia(x.d))} <small>${esc(ha(x.d))}</small></td><td>${esc(x.nome)}</td><td class="num">${fmt(x.cartas)}</td><td>${x.sets.length ? esc(x.sets.slice(0, 4).join(", ") + (x.sets.length > 4 ? ` e mais ${x.sets.length - 4}` : "")) : "—"}</td></tr>`), "Nenhuma coleta registrada."),
+      d.status ? "Conta a última vez que cada carta foi procurada: coletada de novo, ela passa para o dia novo." : "Só as cartas que ficaram com alguma marca da coleta no preço.");
+    if (!d.status) return `<p class="adm-banner">A fila do que coletar usa o registro de preços (<code>data/status-precos.json</code>), que ainda não está neste site.</p>${secaoDiario}`;
+    const fila = filaDeColeta(d.status, d.jogos), soma = (l, k) => l.reduce((s, x) => s + (Number(x[k]) || 0), 0);
+    const porVenda = fila.filter((v) => !v.build), comVenda = soma(porVenda, "comPreco"), frescos = porVenda.reduce((s, v) => s + somaDe(v.vendas, (x) => idade(x) <= 180), 0);
+    const prox = fila.find((v) => v.peso > 0);
+    const sets = (v) => (v.sets && v.sets.length && !v.build ? `<details class="pnl-sets"><summary>${fmt(v.sets.length)} ${v.sets.length === 1 ? "set" : "sets"}</summary><ul>${v.sets.slice().sort((a, b) => a[3] / a[2] - b[3] / b[2]).map((s) => `<li><span>${esc(s[1])}</span><small>${fmt(s[3])} de ${fmt(s[2])}, ${s[4] ? `procurado ${esc(ha(s[4]))}` : "nunca procurado"}</small></li>`).join("")}</ul></details>` : "");
+    return `${d.jogos ? "" : `<p class="adm-banner">As visitas por jogo não vieram; a fila está só pelo que falta procurar.</p>`}<div class="admin-stats adm-kpis">
+        ${numero("Próximo a coletar", prox ? prox.nome : "Nenhum", prox ? `${prox.vis == null ? "" : `${fmt(prox.vis)} visitantes, `}${fmt(prox.falta)} cartas a procurar` : `tudo procurado nos últimos ${COLETA_VALE} dias`, true)}
+        ${numero("Última coleta", dias.length ? dataCheia(dias[0].d) : "Nenhuma", dias.length ? dias[0].nome : "")}
+        ${numero("Vintage com preço", pct(soma(fila, "comPreco"), soma(fila, "cartas")), `${fmt(soma(fila, "comPreco"))} de ${fmt(soma(fila, "cartas"))} cartas`)}
+        ${numero("Venda de até 6 meses", pct(frescos, comVenda), `dos ${fmt(comVenda)} preços por venda real`)}
       </div>
-      ${secao("O que foi atualizado", paginada("coletas", [["Dia"], ["Jogo"], ["Cartas", 1], ["Com preço", 1], ["Fonte"], ["Observação"]], linhas.map((x) => `<tr><td>${esc(dataCheia(x.d))}</td><td>${esc(nome(x))}${x.sets.length ? `<br><small>${esc(x.sets.slice(0, 4).join(", "))}${x.sets.length > 4 ? ` e mais ${x.sets.length - 4}` : ""}</small>` : ""}</td><td class="num">${fmt(x.cartas)}</td><td class="num">${x.comPreco == null ? "—" : fmt(x.comPreco)}</td><td>${esc(x.fonte || "—")}</td><td>${esc(x.nota || "—")}</td></tr>`)),
-        d.registro ? "Linha sem fonte é de antes do registro existir: só a data ficou gravada no preço." : "Fonte e observação aparecem quando a coleta grava o registro (data/precos-registro.json). Até lá, só a data que ficou em cada preço.")}`;
+      ${secao("O que coletar em seguida", paginada("fila", [["Jogo"], ["Visitantes", 1], ["Com preço"], ["Idade da última venda"], ["Última coleta"], ["A procurar", 1]], fila.map((v) => `<tr><td class="pnl-jogo"><a href="/games/${esc(v.url)}">${esc(v.nome)}</a>${sets(v)}</td><td class="num">${v.vis == null ? "—" : fmt(v.vis)}</td><td>${medida(v.comPreco, v.cartas)}</td><td>${barraIdade(v)}</td><td>${v.ultima ? `${esc(dataCheia(v.ultima))} <small>${esc(ha(v.ultima))}</small>` : "nunca"}</td><td class="num">${v.falta ? fmt(v.falta) : "—"}</td></tr>`)),
+        `Na ordem de coleta: visitantes do período vezes a parte das cartas a procurar. "A procurar" são as que ninguém procurou nos últimos ${COLETA_VALE} dias. A regra do preço e o passo a passo estão em docs/PRECOS.md.`)}
+      ${secaoDiario}`;
   }
 
   // ── Rotinas ───────────────────────────────────────────────────────────────
@@ -173,21 +217,25 @@
       ${b.tarefas ? secao("Tarefas agendadas do banco", tabela([["Tarefa"], ["Última rodada"], ["Quando"], ["Durou", 1], ["Falhas em 7 dias", 1], ["Motivo"]], tarefas, "Nenhuma tarefa agendada.")) : secao("Tarefas agendadas do banco", `<p class="admin-empty">O banco não deixou ler as tarefas: ${esc(b.tarefas_erro || "sem motivo")}.</p>`)}`;
   }
 
-  P.diario = diario;   // pro teste (tests/admin-site.test.mjs)
+  P.diario = diario; P.filaDeColeta = filaDeColeta;   // pro teste (tests/admin-site.test.mjs)
 
   // ── Orquestração ──────────────────────────────────────────────────────────
   const retrato = () => P.retrato().then((r) => ({ retrato: r }));
   // Cada tela: o que buscar e quem desenha.
   const TELAS = {
     catalogo: [retrato, telaCatalogo], semimagem: [retrato, telaSemImagem], sempreco: [retrato, telaSemPreco], precos: [retrato, telaPrecos],
-    coletas: [() => Promise.all([P.retrato(), P.arquivo("data/precos-registro.json")]).then(([r, g]) => ({ retrato: r, registro: g })), telaColetas],
+    coletas: [async () => {
+      const [status, r] = await Promise.all([P.arquivo("data/status-precos.json"), shared.adminChamada("admin_jogos", { days: P.dias() })]);
+      return status ? { status, jogos: r.v || null } : { status: null, retrato: await P.retrato() };
+    }, telaColetas],
     rotinas: [() => Promise.all([P.rotinas(20), P.deploy()]).then(([r, p]) => ({ rotinas: r, deploy: p })), telaRotinas],
     banco: [() => shared.adminChamada("admin_banco", {}).then((r) => ({ banco: r })), telaBanco]
   };
-  const guarda = {};
+  // O que já veio, por tela (e por período, nas que têm).
+  const guarda = {}, chave = (aba) => (P.SEM_PERIODO.indexOf(aba) >= 0 ? aba : `${aba}:${P.dias()}`);
   let vez = 0;
   function pinta() {
-    const d = guarda[est.aba];
+    const d = guarda[chave(est.aba)];
     if (!d) return;
     try { root.innerHTML = `<div class="adm-body">${TELAS[est.aba][1](d)}</div>`; } catch (err) {
       root.innerHTML = `<p class="adm-banner">Esta tela não conseguiu desenhar: <code>${esc(err && err.message)}</code>. As outras seguem funcionando.</p>`;
@@ -195,19 +243,19 @@
     }
   }
   async function abre(aba, denovo) {
-    const minha = ++vez;
+    const minha = ++vez, k = chave(aba);
     est.aba = aba;
-    if (guarda[aba] && !denovo) pinta();
+    if (guarda[k] && !denovo) pinta();
     else if (!denovo) root.innerHTML = `<p class="empty-state">Carregando…</p>`;
     // O conteúdo é público (o próprio site mostra), mas a tela é do admin: quem não é
     // vê o mesmo aviso das outras.
     const r = await P.acesso();
     if (minha !== vez) return;
     if (r) { root.innerHTML = r; return; }
-    if (guarda[aba] && !denovo) return;
+    if (guarda[k] && !denovo) return;
     const d = await TELAS[aba][0]();
     if (minha !== vez) return;
-    guarda[aba] = d;
+    guarda[k] = d;
     pinta();
   }
 
@@ -234,6 +282,6 @@
     abre: (aba) => abre(aba),
     atualiza() { P.esquece(); return abre(est.aba, true); },
     sai() { vez++; root.innerHTML = ""; },
-    async dados(aba) { return guarda[aba] || TELAS[aba][0](); }
+    async dados(aba) { return guarda[chave(aba)] || TELAS[aba][0](); }
   };
 })();

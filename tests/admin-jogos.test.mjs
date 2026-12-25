@@ -21,21 +21,18 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
+import { categorias } from "./lib/admin-sandbox.mjs";
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ler = (p) => readFileSync(join(raiz, p), "utf8").replace(/\r\n/g, "\n");
 const admin = ler("src/admin.js");
 const sql = ler("supabase/migrations/20261111g_admin_jogos.sql");
 const css = ler("styles.css");
-const linhas = admin.split("\n");
-const grupo = (id) => linhas.find((l) => l.trim().startsWith(`["${id}", `)) || "";
 
-test("grupo Conteúdo: Jogos, Coleções, Demanda, Sets e Blog (2026-11-21); Mercado fica com loja e vitrine", () => {
-  assert.ok(grupo("conteudo").includes('[["jogos", "Jogos"], ["conteudo", "Coleções"], ["demanda", "Demanda"], ["sets", "Sets"], ["blog", "Blog"]]'), grupo("conteudo"));
-  assert.ok(grupo("mercado").includes('[["lojas", "Lojas"], ["portal", "Portal da loja"], ["anuncios", "Vitrine"]]'), grupo("mercado"));
-  const ids = [...admin.matchAll(/\["(\w+)", "[^"]+"\]/g)].map((m) => m[1]);
-  for (const id of ["conteudo", "demanda", "sets"]) assert.equal(ids.filter((x) => x === id).length, 1, `aba ${id} em um grupo só`);
-  assert.ok(admin.includes("    conteudo: `<rect"), "o grupo tem ícone na barra lateral");
+test("Jogos e procura: jogos, coleções, demanda e sets juntos; loja e vitrine em outra categoria", () => {
+  const cat = Object.fromEntries(categorias().map((c) => [c[0], c[2]]));
+  assert.deepEqual(cat.jogos, ["jogos", "conteudo", "demanda", "sets"]);
+  assert.deepEqual(cat.lojas, ["lojas", "portal", "anuncios"]);
 });
 
 test("aba Jogos: busca a admin_jogos; no Resumo e no kit ela é opcional", () => {
