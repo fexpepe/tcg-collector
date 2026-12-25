@@ -2,6 +2,9 @@
 <html lang="pt-BR">
   <head>
     <meta charset="utf-8">
+    <!-- /admin/precos, /admin/saude/robos… servem esta mesma página (_redirects):
+         a base garante que os assets resolvam na raiz. -->
+    <base href="/">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Admin - Sleevu</title>
     <meta name="robots" content="noindex">
@@ -29,11 +32,12 @@
     <link rel="stylesheet" href="styles.css">
   </head>
   <body>
-    <!-- Saída de emergência: só aparece se o app não subir (ver .falha-boot no styles.css). -->
+    <!-- Saída de emergência: só aparece se o app não subir (ver .falha-boot no
+         styles.css). Sem o "Tentar de novo": com o <base href="/"> desta página
+         o href="" levaria pro início, não pra esta tela. -->
     <div class="falha-boot" hidden>
       <p data-i18n="boot.stuck"></p>
-      <a class="primary" href="" data-i18n="boot.retry"></a>
-      <a class="secondary" href="/" data-i18n="boot.home"></a>
+      <a class="primary" href="/" data-i18n="boot.home"></a>
     </div>
     <header class="app-header">
       <div class="app-header-inner">
@@ -45,19 +49,22 @@
       </div>
     </header>
 
+    <!-- Uma página, três corpos: o Painel, a análise de uso e as telas do site. O
+         src/admin-painel.js escreve o cabeçalho e mostra um de cada vez, pelo
+         endereço; os outros dois scripts descem quando a categoria abre. -->
     <main>
-      <div class="page-head">
-        <h1>Painel (admin)</h1>
-        <a class="adm-atalho" href="/scanner-fotos">Fotos do scanner</a>
-      </div>
-      <p class="collection-subtitle">Números agregados e anônimos do site e do app. Só você vê.</p>
-      <div id="adminRoot" class="admin-page"><p class="empty-state">Carregando…</p></div>
+      <header id="adminTopo" class="pnl-topo"><div class="pnl-linha"><h1>Painel</h1></div></header>
+      <div id="adminAviso" class="pnl-avisos" hidden></div>
+      <div id="adminHub" class="admin-page pnl-hub"><p class="empty-state">Carregando…</p></div>
+      <div id="adminRoot" class="admin-page" hidden></div>
+      <div id="adminSite" class="admin-page" hidden></div>
     </main>
 
     <script defer src="src/i18n.js"></script>
     <script defer src="src/shared.js" fetchpriority="high"></script>
     <!-- O contorno dos países pro mapa (gerado: scripts/build-mapa-mundo.mjs). -->
     <script defer src="src/admin-mundo.js"></script>
-    <script defer src="src/admin.js"></script>
+    <script defer src="src/admin-graficos.js"></script>
+    <script defer src="src/admin-painel.js"></script>
   </body>
 </html>

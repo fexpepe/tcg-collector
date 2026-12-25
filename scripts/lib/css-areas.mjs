@@ -70,6 +70,10 @@ export const AREAS = [
   { nome: "lancamentos", prefixos: ["rel-"],                       paginas: ["lancamentos.html"] },
   // nov- (2026-12-24): as Novidades. Só o src/news.js e o whats-new.html desenham.
   { nome: "novidades", prefixos: ["nov-"],                         paginas: ["whats-new.html"] },
+  // pnl- (2026-12-25) é a moldura do /admin 2.0: o Painel de entrada, o cabeçalho
+  // com as telas da categoria e as telas do site. Fora da "conta" porque settings,
+  // profile e o portal da loja carregam aquela folha e não desenham nada disto.
+  { nome: "admin",     prefixos: ["pnl-"],                         paginas: ["admin.html"] },
   { nome: "conta",     prefixos: ["setting-", "profile-", "admin-", "adm-", "ach-", "sw-"], paginas: ["settings.html", "profile.html", "admin.html", "parceiro.html"] },
   { nome: "wishlist",  prefixos: ["wish-"],                        paginas: ["wishlist.html"] },
   // vnd- entrou em 2026-09-27 com as pastas de venda (galeria, cartão-herói e
