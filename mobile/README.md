@@ -56,6 +56,11 @@ JavaScript estranho.
 - **Link de fora** abre no navegador do aparelho.
 - **Link do `sleevu.app`** tocado em outro app (carta, set, perfil, deck, coleção,
   blog) abre aqui. O `/login` não: o login do app usa essa página no navegador.
+  Quem autoriza é o `.well-known/assetlinks.json` do site, com as três assinaturas
+  que a Play usa. Para conferir no celular, `adb shell pm get-app-links app.sleevu`
+  tem de dizer `verified`. O APK de teste fica de fora, porque a chave dele é
+  pública; nele, ligue à mão:
+  `adb shell pm set-app-links --package app.sleevu.teste 2 sleevu.app`.
 
 O CSS e o JS sabem do app por `html[data-iab="app"]`. **O app instalado pode ser
 mais velho que o site:** confira o plugin antes de usar (`tem(...)` na cola).
@@ -140,19 +145,16 @@ npx cap open android
 - **Codemagic**: repositório conectado (com o webhook, que é o que avisa da tag),
   keystore de upload `sleevu_upload` e, para o iPhone, a integração `sleevu_asc`.
   O envio para a Play é à mão; como automatizar está no `codemagic.yaml`.
-- **Google Play, conta pessoal**: teste fechado com 12 testadores por 14 dias
-  seguidos antes da produção.
+- **Google Play, conta pessoal**: app criado em 25/12/2026, com a 1.0.0 no teste
+  interno. Antes da produção, teste fechado com 12 testadores por 14 dias seguidos.
+  O que já foi preenchido e o que falta está em `loja/README.md`.
 
 ## Falta
 
-1. **Publicar o `/.well-known/assetlinks.json`** com a assinatura da loja, que só
-   existe depois de criar o app no Play Console. O app já atende os links; sem o
-   arquivo, o Android os deixa no navegador. Para testar antes, com o APK de
-   teste: `adb shell pm set-app-links --package app.sleevu.teste 2 sleevu.app`.
-2. **Sessão restaurada em celular novo** (Restore Credentials): exigida pelo
+1. **Sessão restaurada em celular novo** (Restore Credentials): exigida pelo
    Google Play a partir de abril de 2027.
-3. **Push nativo** para a queda de preço.
-4. **iPhone**: tela de "sem rede", login equivalente ao do Google, idade informada
+2. **Push nativo** para a queda de preço.
+3. **iPhone**: tela de "sem rede", login equivalente ao do Google, idade informada
    pela Apple e conta Apple.
 
 ## Ícone
