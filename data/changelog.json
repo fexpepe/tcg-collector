@@ -20,6 +20,24 @@
  {
   "d": "2026-12-25",
   "k": "catalog",
+  "u": "/vintage",
+  "h": {
+   "pt": "Mais 1.786 cartas vintage com preço",
+   "en": "1,786 more vintage cards with a price",
+   "es": "1.786 cartas vintage más con precio"
+  },
+  "cards": [
+   "/assets/cards/naruto/nrt-dc-dn-139.webp",
+   "https://wsrv.nl/?url=www.dbzcollection.fr%2F2v2%2Fcartes%2F18%2F65%2Fh3000_3283_carte.jpg&w=440&output=webp",
+   "/assets/cards/naruto/nrt-nin-19.webp"
+  ],
+  "pt": "O Naruto Data Carddass, o Dragon Ball Carddass e o Naruto Card Game de 2002 ganharam preço de referência em mais de 2.100 cartas, tirado de vendas concluídas no Yahoo! Japan Auctions e no Mercari. E a conta mudou em todo o vintage: o preço parte da última venda, e só entra na média o que vendeu até 30 dias antes dela. A página da carta diz quantas vendas contaram e quando foi a última.",
+  "en": "Naruto Data Carddass, Dragon Ball Carddass and the 2002 Naruto Card Game now have a reference price on more than 2,100 cards, taken from completed sales on Yahoo! Japan Auctions and Mercari. The math also changed for every vintage game: the price starts from the latest sale, and only sales from the 30 days before it count in the average. The card page tells how many sales were used and when the last one was.",
+  "es": "Naruto Data Carddass, Dragon Ball Carddass y el Naruto Card Game de 2002 ya tienen precio de referencia en más de 2.100 cartas, tomado de ventas concretadas en Yahoo! Japan Auctions y Mercari. Y el cálculo cambió en todo el vintage: el precio parte de la última venta, y en la media solo entran las de los 30 días anteriores. La página de la carta dice cuántas ventas se usaron y cuándo fue la última."
+ },
+ {
+  "d": "2026-12-25",
+  "k": "catalog",
   "u": "/games/pokemon",
   "h": {
    "pt": "1.234 cartas de Pokémon ganharam imagem",

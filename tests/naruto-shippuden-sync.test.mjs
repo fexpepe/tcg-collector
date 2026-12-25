@@ -1,12 +1,14 @@
 // NARUTO 疾風伝 カードゲーム (linha nrt-scg, 2026-11-04): o parse das listas
 // oficiais do site da Bandai (pelo Wayback), o id a partir do número impresso,
 // a regra do set de estreia e o snapshot versionado contra os totais oficiais.
+// E as 290 fotos de anúncio do Suruga-ya (2026-12-25), com a procedência.
 // Sem rede: fixtures e o snapshot do repositório.
 // Roda com: node --test tests/
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { PRODUTOS, idDaCarta, nomeLimpo, parseLista, parseTcgDb, montaLinha } from "../scripts/sync-naruto-shippuden.mjs";
+import { confereReceita, medidaWebp } from "../scripts/lib/imagens-lojas.mjs";
 
 const snapshot = JSON.parse(readFileSync(new URL("../data/vintage/naruto-shippuden.json", import.meta.url), "utf8"));
 const catalogoNaruto = () => {
@@ -134,4 +136,30 @@ test("todo produto tem nome em inglês de exibição e nenhum nome de set se rep
     setIdDoNome.set(c.set, c.setId);
   }
   assert.ok([...setIdDoNome.values()].includes("nrt-scg-s01"), "a linha nrt-scg não está no catálogo do Naruto");
+});
+
+test("fotos do Suruga-ya: 290 cartas, na receita, cada uma com a sua foto e procedência", () => {
+  const lojas = JSON.parse(readFileSync(new URL("../data/vintage/imagens-lojas.json", import.meta.url), "utf8"));
+  const daLeva = Object.entries(lojas).filter(([, v]) => v.lista === "naruto-shippuden-2007-2008");
+  assert.equal(daLeva.length, 290);
+  const linha = catalogoNaruto().filter((c) => c.vintageLine === "nrt-scg");
+  const porId = new Map(linha.map((c) => [c.id, c]));
+  const fotos = new Set();
+  for (const [id, v] of daLeva) {
+    const carta = porId.get(id);
+    assert.ok(carta, `${id} não é da linha`);
+    assert.equal(carta.image, `/assets/cards/naruto/${id}.webp`);
+    const arquivo = new URL(`..${carta.image}`, import.meta.url);
+    assert.ok(existsSync(arquivo), `${id} sem arquivo`);
+    assert.equal(confereReceita(medidaWebp(readFileSync(arquivo))), "", id);
+    assert.equal(v.loja, "suruga-ya");
+    assert.ok(!fotos.has(v.foto), `${id} repete a foto de outra carta`);
+    fotos.add(v.foto);
+    // O número do anúncio é o da carta. A exceção é erro da loja: a carta da
+    // foto traz 忍伝-216 impresso, e o título diz 217.
+    if (id !== "nrt-scg-nin-216") assert.equal(v.titulo.split(/[[：]/)[0], carta.number, id);
+  }
+  assert.match(lojas["nrt-scg-nin-216"].titulo, /^忍伝-217/);
+  assert.equal(porId.get("nrt-scg-nin-217").image, "", "a foto anunciada como 217 é da 216");
+  assert.equal(linha.filter((c) => c.image).length, 304, "13 do tcg-db, o scan do dono e as 290");
 });

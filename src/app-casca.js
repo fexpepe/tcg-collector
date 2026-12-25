@@ -123,9 +123,32 @@
     } catch (e) { return { ok: false, code: "rede" }; }
   }
 
+  // ── Voltar do Android ──────────────────────────────────────────────────────
+  // Com uma janela ou um menu aberto, o "voltar" fecha só ele. Até 2026-12-25 a
+  // carta era a única que fazia isso (ela tem entrada no histórico): com o scanner
+  // aberto, o voltar trocava a página por baixo da câmera (S10, app da loja).
+  // O site já fecha tudo no Escape, então o voltar vira um Escape na janela de
+  // cima. Fechou algo se a página mudou DE VERDADE: menu que já estava fechado
+  // regrava o aria-expanded="false" que tinha, e isso não conta.
+  function fechaAberto() {
+    // A busca em página inteira (/search) tem cara de diálogo, mas é a própria tela.
+    const janela = Array.from(document.querySelectorAll('[aria-modal="true"]'))
+      .filter((el) => !el.closest(".cmdk-page") && el.getClientRects().length > 0).pop();
+    const foco = document.activeElement || document.body;
+    const alvo = janela && !janela.contains(foco) ? janela : foco;
+    const olho = new MutationObserver(() => {});
+    olho.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeOldValue: true });
+    const livre = alvo.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    const mudou = olho.takeRecords().some((m) => m.type === "childList" || m.target.getAttribute(m.attributeName) !== m.oldValue);
+    olho.disconnect();
+    // Janela que não aceita Escape (a troca de conta exige uma escolha) também
+    // segura o voltar: a página não some por baixo dela.
+    return mudou || !livre || !!janela;
+  }
+
   // ── Ouvintes do nativo ─────────────────────────────────────────────────────
-  // "Voltar" do Android: tem pra onde voltar, volta (fecha a carta aberta, que é
-  // uma entrada do histórico); não tem, minimiza, como qualquer app.
+  // "Voltar" sem nada aberto: tem pra onde voltar, volta; não tem, minimiza,
+  // como qualquer app.
   //
   // A cada página o Capacitor apaga os ouvintes da anterior, e faz isso numa
   // fila diferente da que registra os novos: com o aparelho ocupado, a limpeza
@@ -139,6 +162,7 @@
     if (!tem("App", "addListener")) return;
     if (tem("App", "removeAllListeners")) plugins.App.removeAllListeners();
     plugins.App.addListener("backButton", (e) => {
+      if (fechaAberto()) return;
       if (e && e.canGoBack) history.back();
       else if (tem("App", "minimizeApp")) plugins.App.minimizeApp();
     });

@@ -207,7 +207,8 @@ produção. O relógio só começa com o app na loja, então vale entrar cedo e
 melhorar durante. O primeiro envio é à mão.
 
 **25/12/2026:** a 1.0.0 está no teste interno, só com o Fernando. Instalada pela
-Play no S10, abre do zero em 0,75 s. Para o fechado faltam a conta de revisão, os
+Play no S10, abre do zero em 0,75 s. Login e scanner passaram nela, com duas fotos de
+carta e as duas certas; falta uma carta na mão. Para o fechado faltam a conta de revisão, os
 formulários que dependem dela e os 12 e-mails (`mobile/loja/README.md`).
 
 ### Fase 4. Melhor que a web

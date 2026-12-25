@@ -137,7 +137,7 @@ test("bloqueado sai do à venda por, e só o da conta que está aberta", async (
 });
 
 test("/admin: a aba, a migração que falta e as decisões", () => {
-  assert.match(admin, /\["denuncias", "Denúncias"\]/);
+  assert.match(ler("src/admin-painel.js"), /\["denuncias", "Denúncias"\]/);
   assert.match(admin, /denuncias: \["denuncias"\]/);
   assert.match(admin, /denuncias: "20261223a_denuncias_bloqueio\.sql"/);
   assert.match(admin, /SEM_DIAS = \[[^\]]*"denuncias"/);

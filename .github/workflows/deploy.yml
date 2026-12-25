@@ -1215,6 +1215,19 @@ jobs:
         if: env.RODA_SYNC == 'true'
         run: node scripts/registra-cartas-movidas.mjs || echo "registra-cartas-movidas falhou; a carta que mudou de set hoje fica sem 301"
 
+      # Quando o preço de cada jogo foi atualizado (2026-12-25): o /admin lê o
+      # data/status-precos.json (em Preços) e o docs/PRECOS.md é a
+      # mesma coisa pra ler no repositório. Um sync que cai não derruba o build
+      # ("mantém o catálogo versionado"), e o preço velho ia ao ar calado: aqui
+      # fica o dia em que algum preço do jogo mudou de verdade. DEPOIS dos syncs
+      # e dos históricos, e ANTES do "Versiona", que guarda os dois arquivos. No
+      # build rápido só o vintage é refeito, das coletas versionadas.
+      - name: Registro de atualização dos preços
+        run: |
+          modo=""
+          if [ "$RODA_SYNC" = "true" ]; then modo="--modernos"; fi
+          node scripts/status-precos.mjs $modo || echo "::warning::status-precos falhou; fica o registro anterior"
+
       # Durabilidade: versiona o catálogo VALIDADO de volta no repo (chunks do
       # Pokémon + cards/indexes/pricing dos outros jogos; o .gitignore filtra
       # caches e .generated). Junto com a união preservadora do sync-tcgdex
@@ -1248,7 +1261,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data src/shared.js
+          git add data src/shared.js docs/PRECOS.md
           if git diff --cached --quiet; then
             echo "Catálogo sem mudanças — nada a versionar."
             exit 0
@@ -1508,6 +1521,14 @@ jobs:
       - name: Tendência por set (chip de variação)
         run: node scripts/build-set-trends.mjs
 
+      # Retrato do catálogo pro /admin (2026-12-25): cartas, imagens e preços por
+      # jogo, o último dia em que algum preço mudou e onde falta mais. É a tela que
+      # mostra a busca de preço que falhou calada (o build segue verde com o preço de
+      # ontem). Depois dos passos que mexem em catálogo e preço, em TODO deploy. Só o
+      # admin lê: falhar aqui não segura o site.
+      - name: Retrato do catálogo para o /admin
+        run: node scripts/build-admin-catalogo.mjs || echo "::warning::sem o retrato do catálogo neste deploy; as telas Catálogo e Preços do /admin avisam"
+
       # "Em destaque" da galeria de decks, com DECAIMENTO. A visita acumulada so
       # cresce, entao o primeiro deck que viralizou ficava no topo pra sempre.
       # Le shares + deck_views (leitura publica, conferido na migration 20260804a)
@@ -1739,6 +1760,8 @@ jobs:
           if [ "$total" -gt 16000 ]; then
             echo "::warning::$total arquivos — 80% do teto de 20.000 do Pages. Hora de planejar o corte."
           fi
+          # O mesmo número no /admin (Saúde técnica › Rotinas), sem abrir o log.
+          printf '{"arquivos":%d,"teto":20000,"quando":"%s","commit":"%s"}\n' "$((total + 1))" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "${GITHUB_SHA::8}" > data/admin-deploy.generated.json
 
       # Deploy no Cloudflare Pages. main = produção; outras branches = preview
       # (URL única <hash>.tcg-collector.pages.dev). Pulado se o secret faltar.

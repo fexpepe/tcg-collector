@@ -51,7 +51,7 @@ N-053|n0|r=|e=|g=|x=
 N-054|n0|r=|e=|g=|x=
 nin-55|n0|r=|e=|g=|x=
 nin-56|n1|r=166:0.9|e=|g=|x=
-N-057|n1|r=125:21|e=|g=|x=
+N-057|n0|r=|e=|g=|x=
 nin-58|n13|r=71:28,129:125,130:40|e=|g=|x=ano-diferente:2,varios-numeros:4,lote:1,sem-marca:2,danificada:1
 nin-59|n6|r=32:9.3,115:15.0,125:53|e=|g=|x=varios-numeros:2,lote:1
 nin-60|n5|r=60:15.6,90:19.3,135:37|e=|g=|x=varios-numeros:2
@@ -361,9 +361,9 @@ N-163|n3|r=87:9.3,127:9.3|e=|g=|x=varios-numeros:1
 nin-164|n2|r=25:6.2|e=|g=|x=lote:1
 N-165|n0|r=|e=|g=|x=
 nin-166|n1|r=115:8.1|e=|g=|x=
-N-167|n2|r=143:5.3|e=|g=|x=varios-numeros:1
+N-167|n1|r=|e=|g=|x=varios-numeros:1
 N-168|n3|r=52:5.3,128:0.6|e=|g=|x=varios-numeros:1
-N-169|n1|r=93:4.7|e=|g=|x=
+N-169|n0|r=|e=|g=|x=
 N-170|n0|r=|e=|g=|x=
 N-171|n0|r=|e=|g=|x=
 nin-172|n6|r=12:8.1,13:1.4,63:6.2,137:9.7|e=|g=|x=varios-numeros:2

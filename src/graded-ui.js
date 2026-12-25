@@ -250,8 +250,11 @@
       const srt = event.target.closest("#gradedPickerSort");
       if (srt) { pickSort = srt.value; renderList(); }
     });
+    const fecha = () => { modal.remove(); document.body.classList.remove("preview-open"); document.removeEventListener("keydown", noEsc); ctx.onChange(); };
+    const noEsc = (ev) => { if (ev.key === "Escape") fecha(); };
+    document.addEventListener("keydown", noEsc);
     modal.addEventListener("click", (event) => {
-      if (event.target.closest("[data-graded-picker-close]")) { modal.remove(); document.body.classList.remove("preview-open"); ctx.onChange(); return; }
+      if (event.target.closest("[data-graded-picker-close]")) { fecha(); return; }
       const gameChip = event.target.closest("[data-pick-game]");
       if (gameChip) {
         pickGame = gameChip.dataset.pickGame;

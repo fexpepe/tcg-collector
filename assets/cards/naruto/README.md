@@ -1435,6 +1435,26 @@ anúncio (ver "Torneio e promos", acima). Fontes de cada certificado em
 O `sync-naruto-shippuden.mjs` lê esta pasta do mesmo jeito (`<id>.<ext>`;
 o `-v2` ainda não). Das 573 cartas, só 13 têm scan no tcg-db.
 
+- **290 cartas com foto de anúncio do Suruga-ya** (2026-12-25): decisão do
+  Fernando, sem licença da loja, como no Data Carddass e no Naruto Card Game.
+  A loja usa três nomes pro mesmo jogo, e é preciso buscar os três:
+  `NARUTO 疾風伝 CARDGAME` (311 anúncios), `NARUTO-ナルト- 疾風伝
+  カードゲーム` e `NARUTO 疾風伝 CARD GAME`, com espaço (3 avulsas cada).
+  Procedência de cada foto em `data/vintage/imagens-lojas.json`, lista
+  `naruto-shippuden-2007-2008`.
+  - **Conferência**: carta por carta, pelo número impresso no rodapé e não só
+    pelo título, porque há vários Narutos, Sakuras e Sasukes. Pegou um erro da
+    loja: o anúncio GN890756 diz 忍伝-217, mas a carta da foto é a
+    **忍伝-216** 春野サクラ. A 忍伝-217 (春野サクラ＆日向ヒナタ) segue sem
+    imagem. Em 8 fotos pequenas (261×384, todas do 第七幕) o número não se lê;
+    ali valeu o nome, que é único no jogo.
+  - **Receita**: 63:88 na largura que a foto tem, sem ampliar (a maioria com
+    ~350 px; as maiores reduzidas a 640), cantos transparentes, q90 até 400 px
+    e q80 acima. Linha escura do scanner aparada (1 a 3 px) só nas 忍: nas 術 e
+    nas 作 o preto da borda é da própria carta.
+  - **Sem foto**: 10 cartas têm anúncio, mas a foto não existe (忍伝-007, 010 e
+    227, 術伝-061, PR忍伝-1, 2, 4, 5, 7 e 8). Outras 259 não têm anúncio.
+
 - **PR忍伝-3 はたけカカシ (`nrt-scg-pr-nin-003`, promo NOT FOR SALE, 2007)**
   (2026-11-24): scan do dono; a carta estava sem imagem. Receita da COIN-8.
   O scan tem sombra à esquerda e embaixo, e a carta está levemente torta (a

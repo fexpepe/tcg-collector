@@ -207,3 +207,13 @@
   Content-Type: application/speculationrules+json
   Cache-Control: public, max-age=3600
   ! Link
+
+# /admin 2.0 (2026-12-25): a tela Saúde técnica › Rotinas lê as rodadas do GitHub
+# Actions direto do navegador (API pública, sem credencial; o repositório é
+# público). O host entra SÓ aqui: no resto do site ele segue barrado. O `!` tira a
+# CSP do bloco /* antes de pôr esta, senão as duas valeriam juntas e a mais
+# apertada ganharia. Mudou a CSP lá em cima? Mude esta: o tests/admin-painel.test.mjs
+# compara as duas.
+/admin*
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://static.cloudflareinsights.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://img.sleevu.app https://assets.tcgdex.net https://images.pokemontcg.io https://raw.githubusercontent.com https://tcgplayer-cdn.tcgplayer.com https://cards.lorcast.io https://cards.scryfall.io https://svgs.scryfall.io https://wsrv.nl https://dlnalopazitfdgnmdguu.supabase.co; connect-src 'self' https://img.sleevu.app https://api.tcgdex.net https://assets.tcgdex.net https://images.pokemontcg.io https://raw.githubusercontent.com https://tcgplayer-cdn.tcgplayer.com https://cards.lorcast.io https://cards.scryfall.io https://svgs.scryfall.io https://wsrv.nl https://pokeapi.co https://economia.awesomeapi.com.br https://dlnalopazitfdgnmdguu.supabase.co https://cloudflareinsights.com https://api.github.com; frame-src https://challenges.cloudflare.com https://www.sleevu.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'

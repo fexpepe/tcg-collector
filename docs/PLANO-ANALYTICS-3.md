@@ -1,5 +1,8 @@
 # Analytics 3 — o que medimos, o que estava cego e o /admin v3
 
+> Os nomes de menu daqui ("Técnico › Medição") são os do /admin de antes de
+> 2026-12-25. Onde cada tela está hoje: [ADMIN.md](ADMIN.md).
+
 2026-10-09. Análise da medição do site inteira (cliente, banco e painel) e o
 que mudou com a migração `20261009a` e o `/admin` v3. O banco de produção não
 foi lido: o MCP do Supabase pede autorização e o modo automático barra

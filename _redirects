@@ -7,6 +7,11 @@
 # substitui :handle dentro da query string (só no caminho).
 /users/*    /collection    200
 
+# /admin 2.0 (2026-12-25): cada categoria tem endereço (/admin/precos,
+# /admin/saude/robos) e todas servem a mesma página; quem lê o caminho é o
+# src/admin-painel.js. Mesmo molde do perfil público aqui em cima.
+/admin/*    /admin         200
+
 # /graded era a página dedicada das cartas graduadas; saiu em 2026-09-14 — a
 # aba Graded de "Minha Coleção" faz o mesmo. 301: links salvos continuam
 # chegando no lugar certo.

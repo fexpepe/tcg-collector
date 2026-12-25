@@ -6786,8 +6786,6 @@ a.setting-open {
    eles —, as sub-abas logo abaixo e uma linha fina separando a navegação do
    conteúdo. */
 .adm-toolbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 12px 24px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
-.adm-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
-.adm-tabs .chip[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 /* Período: UM controle (as três opções coladas, bordas compartilhadas), pra
    não parecer mais uma fileira de abas ao lado das outras duas. */
 .adm-period { display: flex; }
@@ -6863,30 +6861,13 @@ a.setting-open {
   .adm-hbars li { grid-template-columns: minmax(70px, 110px) 1fr auto; }
 }
 
-/* Admin v2 (2026-09-23): navegação em dois níveis — grupos em cima, sub-abas
-   do grupo embaixo, menores e sem fundo de destaque (o grupo já tem). Com 12
-   telas numa fileira só, os chips quebravam em três linhas no celular. */
-.adm-nav { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.adm-groups { display: flex; flex-wrap: wrap; gap: 8px; }
-.adm-groups .chip { min-height: 40px; padding: 0 16px; }
-/* O seletor longo é de propósito: o tema claro pinta o fundo de todo chip SEM
-   aria-pressed ([data-theme="light"] .chip:not(...):not(...), especificidade
-   0-4-0) — aba selecionada usa aria-selected, e com seletor curto ficava texto
-   branco em fundo branco. */
-.adm-toolbar .adm-groups .chip[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-.adm-tabs .chip { min-height: 34px; padding: 0 14px; font-size: 13px; }
-.adm-toolbar .adm-tabs .chip[aria-selected="true"] { background: var(--panel-strong); border-color: var(--accent); color: var(--text); }
-/* Celular (2026-09-29): grupos, sub-abas e período em GRADE de 3 colunas
-   iguais. As fileiras quebravam tortas (3 + 3 de larguras diferentes, com o
-   "Engajamento" esticando a segunda linha) e o período virava uma quarta
-   fileira solta. */
+/* Celular (2026-09-29): o período em GRADE de colunas iguais (3 ou 4), um
+   controle da largura da tela. */
 @media (max-width: 700px) {
   .admin-page { --adm-gap: 12px; }
   .adm-toolbar { grid-template-columns: minmax(0, 1fr); gap: 10px; padding-bottom: 14px; }
-  .adm-nav { gap: 8px; }
-  .adm-groups, .adm-tabs, .adm-period { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-  .adm-groups .chip, .adm-tabs .chip, .adm-period .chip { padding: 0 6px; line-height: 1.15; }
-  .adm-period { gap: 0; }
+  .adm-period { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .adm-period .chip { padding: 0 6px; line-height: 1.15; }
   .admin-section { padding: 16px 14px; }
   .admin-stat { padding: 14px; }
 }
@@ -6896,7 +6877,7 @@ a.setting-open {
 .adm-pager .chip:disabled { opacity: 0.4; cursor: not-allowed; }
 .adm-pager-info { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .admin-table td small { color: var(--subtle); font-size: 11px; }
-/* Linhas de um jogo (Conteúdo › Jogos, 2026-11-12): sub-linhas logo abaixo do
+/* Linhas de um jogo (Jogos e procura › Jogos, 2026-11-12): sub-linhas logo abaixo do
    jogo, recuadas e com um fio à esquerda, pra lerem como parte dele e não
    como outro jogo. O grupo só tem borda embaixo da última; "Sem linha
    registrada" (o resto do jogo) vem esmaecida. */
@@ -6907,7 +6888,7 @@ a.setting-open {
 .adm-sub-nome { display: block; padding-left: 10px; border-left: 2px solid var(--line); color: var(--muted); white-space: nowrap; }
 .admin-table tr.adm-sub-resto td, .adm-sub-resto .adm-sub-nome { color: var(--subtle); }
 .adm-linhas-aviso { margin: 0 0 12px; }
-/* Post por post (Conteúdo › Blog, 2026-11-21): a coluna do post leva o título
+/* Post por post (Divulgação › Blog, 2026-11-21): a coluna do post leva o título
    inteiro e é a que a tabela espreme primeiro — em 390px o título quebrava
    numa palavra por linha e cada post ocupava meia tela. Largura mínima (a
    tabela já rola de lado, .adm-scroll) e o tempo de leitura sem quebrar no
@@ -6965,7 +6946,7 @@ a.setting-open {
 .adm-form { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: flex-end; }
 .adm-form label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); font-weight: 700; flex: 1 1 160px; min-width: 0; }
 .adm-form input, .adm-form select { min-height: 40px; padding: 0 10px; border: 1px solid var(--line); border-radius: 0; background: var(--bg, var(--panel)); color: var(--text); font: inherit; font-size: 14px; font-weight: 400; }
-.adm-toolbar ~ #admBody .adm-form .adm-primary, .adm-form .adm-primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+#admBody .adm-form .adm-primary, .adm-form .adm-primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .adm-portal-novo { margin: 10px 0 0; font-size: 13px; word-break: break-all; }
 .adm-code { background: var(--panel-strong); border-radius: 12px; padding: 10px 12px; font-size: 13px; overflow-x: auto; }
 .adm-list { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.7; }
@@ -6979,38 +6960,10 @@ a.setting-open {
   .adm-toolbar .chip, .adm-pager .chip, .adm-actions .chip, .adm-kit-barra .chip { min-height: 44px; }
 }
 
-/* ── Admin v3 (2026-10-09): barra lateral, cartão com régua, gráficos ────
-   Desktop (1024px+): grupos e abas numa barra lateral fixa, todas à vista —
-   30 telas em chips quebravam em linhas tortas. Abaixo disso a barra some e
-   a barra do topo mostra um <select> nativo com os grupos em optgroup. */
-.adm-shell { display: grid; grid-template-columns: 212px minmax(0, 1fr); gap: 28px; align-items: start; }
+/* ── Admin v3 (2026-10-09): cartão com régua, gráficos ──────────────────── */
+.adm-shell { min-width: 0; }
 .adm-main { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
-.adm-side { position: sticky; top: calc(var(--header-h, 56px) + 16px); max-height: calc(100vh - var(--header-h, 56px) - 32px); overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 2px 4px 12px 0; scrollbar-width: thin; }
-.adm-side-titulo { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font-size: 12px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: var(--subtle); }
-.adm-side-titulo svg { flex: none; }
-.adm-side-grupo.is-atual .adm-side-titulo { color: var(--text); }
-.adm-side ul { list-style: none; margin: 0; padding: 0 0 0 26px; display: flex; flex-direction: column; gap: 1px; }
-/* display/justify/min-height vencem o button global (flex centrado, 42px). */
-.adm-side button { display: flex; justify-content: flex-start; align-items: center; width: 100%; min-height: 32px; text-align: left; border: 0; background: none; color: var(--muted); font: inherit; font-size: 14px; font-weight: 500; padding: 6px 10px; border-radius: 0; cursor: pointer; line-height: 1.25; }
-.adm-side button:hover { background: var(--panel); color: var(--text); }
-.adm-side button[aria-current="page"] { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--text); font-weight: 700; box-shadow: inset 3px 0 0 var(--accent); }
-.adm-side button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-/* Topo: onde estou (grupo pequeno em cima, aba grande) + período. */
-.adm-toolbar { align-items: center; }
-.adm-onde { min-width: 0; }
-.adm-titulo { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.15; }
-.adm-titulo span { display: block; font-size: 12px; font-weight: 700; color: var(--subtle); letter-spacing: 0.03em; text-transform: uppercase; margin-bottom: 2px; }
-/* Atalho pra tela de fotos do scanner (2026-12-22), no título do painel: é no
-   celular que ela é usada, e lá o subtítulo do painel some. */
-.adm-atalho { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent-ink); font-size: 14px; font-weight: 700; }
-.adm-select-rot { display: none; }
 .adm-select { width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 0; background: var(--panel); color: var(--text); font: inherit; font-size: 16px; font-weight: 700; }
-@media (max-width: 1023px) {
-  .adm-shell { grid-template-columns: minmax(0, 1fr); }
-  .adm-side { display: none; }
-  .adm-select-rot { display: block; }
-  .adm-titulo { display: none; }
-}
 /* "Agora": a linha fina de hoje/7/30 dias em cima dos cartões. */
 .adm-agora { margin: 0; font-size: 13px; color: var(--muted); }
 .adm-agora span { display: inline-block; margin-right: 6px; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; background: color-mix(in srgb, var(--up) 16%, transparent); color: var(--text); }
@@ -7194,17 +7147,13 @@ a.setting-open {
 .admin-chart .is-dica, .adm-treemap .is-dica, .adm-seg-bar .is-dica { filter: brightness(1.18); }
 .adm-calor .is-dica, .adm-matriz .is-dica { outline: 2px solid var(--text); outline-offset: -1px; }
 /* Período + atualizar, um do lado do outro. */
-.adm-controles { display: flex; align-items: center; gap: 8px; }
-.adm-atualiza { min-height: 40px; min-width: 40px; }
 /* O desenho de antes fica na tela, apagado, enquanto os números novos chegam. */
 .adm-body.is-recarregando { opacity: 0.45; pointer-events: none; transition: opacity 0.15s; }
 @media (prefers-reduced-motion: reduce) { .adm-body.is-recarregando { transition: none; } }
 @media (max-width: 700px) {
-  .adm-controles .adm-period { flex: 1; }
-  .adm-atualiza { min-height: 44px; min-width: 44px; }
 }
 
-/* ── Kit para parceiros (Visão geral › Para parceiros) ───────────────────
+/* ── Kit para parceiros (Divulgação › Para parceiros) ────────────────────
    (2026-09-29) O PDF que vai pra loja, anunciante e investidor: um documento
    A4 desenhado pra papel, e a aba mostra a prévia fiel dele (mesma largura e
    mesmas quebras; o admin.js aplica zoom pra caber em tela estreita). Paleta
@@ -7218,7 +7167,7 @@ a.setting-open {
 .adm-kit-barra span { font-size: 13px; color: var(--muted); }
 .adm-kit-barra .chip { display: inline-flex; align-items: center; gap: 8px; }
 /* Quatro seletores de propósito: o tema claro pinta o fundo de todo chip sem
-   aria-pressed com especificidade 0-4-0 (ver .adm-groups), e com menos que
+   aria-pressed com especificidade 0-4-0, e com menos que
    isso o botão virava texto branco em fundo branco. */
 .adm-kit-barra .chip.adm-primary[data-print] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .adm-kit-barra .chip span { color: inherit; font-size: 14px; }
@@ -7368,9 +7317,7 @@ a.setting-open {
 @media print {
   body:has(#adminRoot) .app-header,
   body:has(#adminRoot) .mobile-tabbar,
-  body:has(#adminRoot) .page-head,
-  body:has(#adminRoot) .collection-subtitle,
-  .adm-toolbar, .adm-side, .adm-noprint, #admNote, .adm-pager { display: none !important; }
+  .pnl-topo, .pnl-avisos, .adm-toolbar, .adm-noprint, #admNote, .adm-pager { display: none !important; }
   .adm-shell { display: block !important; }
   .admin-section { break-inside: avoid; }
   body:has(.adm-kit) { margin: 0 !important; padding: 0 !important; background: #fff !important; }
@@ -7390,6 +7337,203 @@ a.setting-open {
   .adm-kit-page { box-shadow: none; break-after: page; break-inside: avoid; }
   .adm-kit-page + .adm-kit-page { margin-top: 0; }
   .adm-kit-page:last-child { break-after: auto; }
+}
+
+/* ── /admin 2.0 (2026-12-25): o Painel e a moldura das categorias ──────────
+   Sem barra lateral: /admin é uma tela de entrada (números, mapa, atenção e um
+   cartão por categoria) e cada categoria é uma página, com as telas dela em cima.
+   Só o admin.html desenha estas classes (área "admin" do css-areas). */
+body[data-pnl] { --pnl-dado: #1d4ed8; }
+:root[data-theme="dark"] body[data-pnl] { --pnl-dado: #93c5fd; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body[data-pnl] { --pnl-dado: #93c5fd; } }
+/* O Painel usa a largura da tela: em 4K ele cabe sem rolar, em 1080p quase. O
+   cabeçalho do site acompanha (os dois leem --content-w). */
+body[data-pnl="hub"] { --content-w: min(1720px, calc(100% - 40px)); }
+@media (min-width: 2200px) { body[data-pnl="hub"] { --content-w: 2080px; } }
+body[data-pnl="hub"] main { margin: 16px auto 32px; }
+.pnl-topo a, .pnl-hub a, .pnl-tabela a, .pnl-etiquetas a { text-decoration: none; }
+.pnl-topo { display: flex; flex-direction: column; gap: 12px; margin-bottom: 14px; }
+.pnl-topo h1 { margin: 0; font-size: 28px; line-height: 1.15; }
+.pnl-topo h1:focus { outline: none; }
+.pnl-linha { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 20px; }
+.pnl-linha-abas { padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.pnl-onde { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 14px; min-width: 0; }
+.pnl-onde:has(.pnl-volta) { align-items: center; }
+.pnl-quando { margin: 0; font-size: 13px; color: var(--muted); }
+.pnl-volta { display: inline-flex; align-items: center; align-self: center; gap: 4px; min-height: 40px; padding-right: 14px; border-right: 1px solid var(--line); color: var(--muted); font-size: 14px; font-weight: 700; }
+.pnl-volta:hover { color: var(--text); }
+.pnl-controles { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.pnl-icone { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; min-height: 40px; padding: 0 8px; }
+.pnl-pula select, .pnl-filtro select { min-height: 40px; max-width: 100%; padding: 0 10px; border: 1px solid var(--line); border-radius: 0; background: var(--panel); color: var(--text); font: inherit; font-size: 14px; font-weight: 700; }
+.pnl-abas { display: flex; flex-wrap: wrap; gap: 2px; min-width: 0; }
+.pnl-abas a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; color: var(--muted); font-size: 14px; font-weight: 700; }
+.pnl-abas a:hover { background: var(--panel); color: var(--text); }
+.pnl-abas a[aria-current="page"] { background: var(--panel-strong); color: var(--text); box-shadow: inset 0 -2px 0 var(--accent); }
+.pnl-avisos { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+.pnl-avisos[hidden] { display: none; }
+.pnl-avisos p, .pnl-hub > p { margin: 0; }
+.pnl-avisos .adm-banner { border-radius: 0; }
+.pnl-avisos a { color: var(--accent-ink); font-weight: 700; }
+.pnl-hub { gap: 14px; }
+#adminHub[hidden], #adminRoot[hidden], #adminSite[hidden] { display: none; }
+
+/* Números: uma faixa só, com divisórias de 1px (o vão da grade). */
+.pnl-kpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+.pnl-kpi { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 12px 16px; background: var(--panel); color: var(--muted); font-size: 13px; font-weight: 700; }
+.pnl-kpi strong { color: var(--text); font-size: 28px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.pnl-kpi-antes { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; font-size: 12px; font-weight: 400; color: var(--subtle); }
+.pnl-kpi:hover, .pnl-cat:hover { background: var(--panel-strong); }
+
+.pnl-meio { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(270px, 0.62fr); gap: 14px; align-items: stretch; }
+.pnl-bloco { display: flex; flex-direction: column; min-width: 0; padding: 14px 16px; border: 1px solid var(--line); background: var(--panel); }
+.pnl-bloco h2, .pnl-lado h2 { margin: 0; font-size: 15px; }
+.pnl-bloco-topo { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 10px; }
+.pnl-bloco-topo a:hover, .pnl-etiquetas a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.pnl-bloco-topo a { font-size: 13px; font-weight: 700; color: var(--accent-ink); }
+.pnl-mapa { container-type: inline-size; }
+.pnl-mapa-corpo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px 24px; align-items: center; }
+@container (min-width: 600px) { .pnl-mapa-corpo { grid-template-columns: minmax(0, 1fr) minmax(190px, 0.42fr); } }
+.pnl-paises { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; font-size: 13px; }
+.pnl-paises li { display: grid; grid-template-columns: minmax(0, 1fr) auto 46px; gap: 2px 8px; align-items: baseline; }
+.pnl-pais { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pnl-paises b { font-variant-numeric: tabular-nums; }
+.pnl-paises small { color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+.pnl-paises i { grid-column: 1 / -1; height: 4px; background: linear-gradient(var(--pnl-dado), var(--pnl-dado)) 0 0 / var(--p) 100% no-repeat, var(--panel-strong); }
+.pnl-serie [data-grafico] { flex: 1; min-height: 210px; }
+.pnl-grafico svg { height: auto; }
+.pnl-legenda { list-style: none; margin: 0; padding: 0; display: flex; gap: 14px; font-size: 12px; color: var(--muted); }
+.pnl-legenda li { display: inline-flex; align-items: center; gap: 6px; }
+.pnl-legenda i { width: 10px; height: 10px; background: var(--pnl-dado); }
+.pnl-legenda .is-antes { width: 16px; height: 0; background: none; border-top: 2px dashed var(--subtle); }
+.pnl-col { fill: var(--pnl-dado); }
+.pnl-col-zero { fill: var(--line); }
+.pnl-antes { fill: none; stroke: var(--subtle); stroke-width: 1.6; stroke-dasharray: 4 4; stroke-linejoin: round; }
+.pnl-alvo { fill: transparent; }
+.pnl-alvo.is-dica { fill: color-mix(in srgb, var(--text) 9%, transparent); }
+
+.pnl-lista { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; }
+.pnl-lista li + li { border-top: 1px solid var(--line); }
+.pnl-lista a { display: flex; gap: 10px; padding: 10px 0; color: var(--text); font-size: 14px; line-height: 1.35; }
+.pnl-lista a:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+.pnl-lista svg { flex: none; margin-top: 1px; color: var(--warn); }
+.pnl-lista .is-grave svg { color: var(--danger); }
+.pnl-lista small { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; }
+.pnl-emdia { display: flex; gap: 8px; margin: 10px 0 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+.pnl-emdia svg { flex: none; margin-top: 2px; color: var(--up); }
+.pnl-lista + .pnl-emdia { padding-top: 10px; border-top: 1px solid var(--line); }
+
+.pnl-lados { display: flex; flex-direction: column; gap: 14px; }
+.pnl-lado h2 { margin-bottom: 8px; }
+.pnl-cats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.pnl-cat { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 12px 14px; border: 1px solid var(--line); background: var(--panel); color: var(--text); }
+.pnl-cat:hover { border-color: var(--muted); }
+.pnl-cat-topo { display: flex; align-items: center; gap: 9px; min-width: 0; font-size: 16px; }
+.pnl-cat-icone, .pnl-cat-vai { display: inline-flex; color: var(--muted); }
+.pnl-cat-vai { margin-left: auto; }
+.pnl-cat:hover .pnl-cat-vai { color: var(--text); }
+.pnl-selo { padding: 1px 8px; background: color-mix(in srgb, var(--warn) 18%, transparent); color: var(--warn); font-size: 12px; font-weight: 800; white-space: nowrap; }
+.pnl-cat-desc { color: var(--muted); font-size: 13px; line-height: 1.35; }
+.pnl-cat-fatos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 12px; margin-top: auto; padding-top: 4px; color: var(--muted); font-size: 12px; line-height: 1.3; }
+.pnl-cat-fatos b { display: block; color: var(--text); font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+/* Telas do site: tabela com medida (parte do todo), estado e as rodadas. */
+.pnl-tabela td { vertical-align: middle; }
+.pnl-tabela small { color: var(--muted); }
+.pnl-tabela th { white-space: nowrap; }
+.pnl-jogo { min-width: 170px; }
+.pnl-tabela a { color: var(--text); font-weight: 700; }
+.pnl-tabela a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.pnl-medida { display: inline-flex; align-items: center; gap: 8px; min-width: 130px; font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pnl-medida i { flex: none; width: 76px; height: 6px; background: var(--panel-strong); }
+.pnl-medida b { display: block; height: 100%; background: var(--pnl-dado); }
+.pnl-estado { display: inline-block; padding: 1px 8px; font-size: 12px; font-weight: 800; white-space: nowrap; background: color-mix(in srgb, var(--subtle) 18%, transparent); color: var(--muted); }
+.pnl-estado.is-bom { background: color-mix(in srgb, var(--up) 16%, transparent); color: var(--up); }
+.pnl-estado.is-ruim { background: color-mix(in srgb, var(--down) 16%, transparent); color: var(--down); }
+.pnl-estado.is-alerta { background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--warn); }
+.pnl-mudancas { display: block; }
+/* Idade da última venda (Preços › Coletas do vintage): uma cor só, mais clara quanto
+   mais velha; a que passou de um ano, fora da régua, leva a cor de alerta. */
+.pnl-idade { display: flex; gap: 2px; min-width: 150px; max-width: 320px; height: 8px; margin: 2px 0 4px; }
+.pnl-idade i { min-width: 3px; background: var(--pnl-dado); }
+.pnl-idade .is-1 { opacity: 0.72; }
+.pnl-idade .is-2 { opacity: 0.46; }
+.pnl-idade .is-3 { opacity: 0.26; }
+.pnl-idade .is-4 { background: var(--down); }
+.pnl-sets summary { padding: 13px 0; font-size: 12px; line-height: 18px; color: var(--muted); cursor: pointer; }
+.pnl-sets ul { max-height: 260px; margin: 0 0 8px; padding: 0; overflow-y: auto; list-style: none; }
+.pnl-sets li { display: flex; flex-direction: column; padding: 4px 0; border-top: 1px solid var(--line); font-size: 13px; white-space: normal; }
+/* No celular, o link da tabela precisa dos 44px de toque. */
+@media (max-width: 720px) { .pnl-tabela td a, .admin-note .pnl-link { display: inline-block; padding: 13px 0; } }
+.pnl-rodadas { display: inline-flex; gap: 3px; }
+/* Falha tem forma própria (oca, com traço), não só cor. */
+.pnl-rodadas i { width: 10px; height: 16px; background: var(--up); }
+.pnl-rodadas .is-falha { background: none; box-shadow: inset 0 0 0 2px var(--down); }
+.pnl-rodadas .is-roda { background: var(--subtle); }
+.pnl-etiquetas { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; }
+.pnl-etiquetas a { color: var(--text); font-weight: 700; }
+.pnl-etiquetas small { color: var(--muted); }
+.pnl-link { color: var(--accent-ink); font-weight: 700; }
+.pnl-grande { margin: 0 0 8px; font-size: 14px; color: var(--muted); }
+.pnl-grande b { color: var(--text); font-size: 24px; }
+
+@media (max-width: 1240px) {
+  /* O mapa (mais alto, com a lista embaixo) ocupa as duas linhas; avisos e gráfico, um
+     embaixo do outro, ao lado dele. */
+  .pnl-meio { grid-template: auto minmax(0, 1fr) / minmax(0, 1.3fr) minmax(0, 1fr); }
+  .pnl-mapa { grid-row: 1 / span 2; }
+  .pnl-serie { order: 3; }
+  .pnl-cats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+/* Entre um e outro a lista de países vai pra baixo do mapa, em duas colunas: ao lado dele
+   sobrava um vão da altura do gráfico (prévia de 25/12/2026, em 1.200 px). */
+@media (min-width: 901px) and (max-width: 1240px) {
+  .pnl-mapa-corpo { grid-template-columns: minmax(0, 1fr); }
+  .pnl-paises { display: grid; grid-template: repeat(4, auto) / repeat(2, minmax(0, 1fr)); grid-auto-flow: column; gap: 7px 24px; }
+}
+@media (max-width: 900px) {
+  .pnl-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pnl-meio { grid-template: none / minmax(0, 1fr); }
+  .pnl-mapa { grid-row: auto; }
+}
+/* Celular: as categorias sobem pra logo depois dos números e dos avisos; o mapa e o
+   gráfico ficam embaixo (display: contents solta os blocos pra ordem valer). */
+@media (max-width: 700px) {
+  .pnl-topo h1 { font-size: 24px; }
+  .pnl-controles { width: 100%; margin-left: 0; }
+  .pnl-controles .adm-period { flex: 1; }
+  .pnl-controles .chip, .pnl-icone { min-height: 44px; }
+  .pnl-icone { min-width: 44px; }
+  .pnl-volta { min-height: 44px; }
+  /* O atalho divide a linha com o título; em título comprido desce e ocupa a dele. */
+  .pnl-pula { flex: 1 1 112px; }
+  .pnl-linha { gap: 10px 14px; }
+  .pnl-pula select, .pnl-filtro select { width: 100%; min-height: 44px; font-size: 16px; }
+  .pnl-filtro { width: 100%; }
+  .pnl-abas { width: 100%; }
+  /* Tela sem período: copiar e atualizar cabem ao lado das abas. */
+  .pnl-linha-abas:not(:has(.adm-period)) { flex-wrap: nowrap; align-items: flex-start; }
+  .pnl-linha-abas:not(:has(.adm-period)) .pnl-abas { flex: 1; width: auto; }
+  .pnl-linha-abas:not(:has(.adm-period)) .pnl-controles { width: auto; }
+  .pnl-abas a { min-height: 44px; padding: 0 12px; }
+  .pnl-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pnl-kpi { padding: 10px 12px; }
+  .pnl-kpi strong { font-size: 24px; }
+  .pnl-meio { display: contents; }
+  .pnl-atencao { order: 1; }
+  .pnl-lados { order: 2; }
+  .pnl-mapa { order: 3; }
+  .pnl-serie { order: 4; }
+  .pnl-hub > .empty-state, .pnl-hub > p { order: 0; }
+  .pnl-cats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .pnl-cat { padding: 12px; }
+  .pnl-cat:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .pnl-cat-topo { flex-wrap: wrap; gap: 4px 8px; font-size: 15px; line-height: 1.2; }
+  .pnl-cat-topo strong { flex: 1; min-width: 0; }
+  .pnl-cat-desc, .pnl-cat-vai { display: none; }
+  .pnl-cat-fatos { grid-template-columns: minmax(0, 1fr); }
+  .pnl-cat-fatos b { display: inline; font-size: 15px; }
+  .pnl-bloco-topo a, .pnl-etiquetas a { display: inline-flex; align-items: center; min-height: 44px; }
+  .pnl-tabela { min-width: 620px; }
 }
 
 /* Modo sensível: borra os totais de valor (portfólio/coleção/vendas) pra dar
