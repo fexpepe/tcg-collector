@@ -1322,6 +1322,18 @@ existem 2. Quem resolve é o `retire-imported-sets.mjs`, em todo build, depois d
   não entram na conta: a TCGdex escreve "30th Classic Collection" e o TCGplayer
   "ME: 30th Celebration Classic Collection". Empate entre dois candidatos vira
   aviso no log, nunca exclusão.
+- **Import japonês com id nosso** (25/12/2026): o nome não serve de régua, porque
+  a PPT escreve em inglês e a TCGdex em japonês. O par sai da **foto**: o mesmo
+  produto do TCGplayer dos dois lados, também em mão dupla. Carta sem foto casa
+  pelo número, se a numeração se preservou. Foto de produtos diferentes no mesmo
+  número é outra carta: ou tem exceção escrita em `ja.produtos`, ou fica
+  congelada. Só entra na conta o set com id escolhido por nós, no pin `jaImport`
+  do `tcgcsv-set-map.json`; o que entra pelo código da embalagem cai no mesmo
+  chunk quando a TCGdex publica (nove sets têm código diferente lá: ver
+  [docs/CATALOGO.md](docs/CATALOGO.md), 3.3). Foi o caso do `svpj`, importado da
+  PPT em 30/06/2026 e publicado pela TCGdex como `SV-P` em 25/08: as 217 cartas
+  dele apareceram em dobro por quatro meses. Depois de aposentado, o grupo da PPT
+  passa a dar preço e nota PSA ao set que ficou.
 - **Quem vence**: sempre a TCGdex. O id dela é o canônico (as edições PT/ZH
   nascem com ele, o de-para do pokemontcg.io é indexado por ele) e o dado é
   melhor (artista, tipo, estágio).
@@ -1339,7 +1351,20 @@ existem 2. Quem resolve é o `retire-imported-sets.mjs`, em todo build, depois d
   cartas (o "30th Classic Collection" chegou com as 30 sem imagem), então a
   imagem que só o chunk aposentado tinha viaja no mesmo arquivo e o
   `merge-catalogs` a carimba em todo build, só onde a imagem está VAZIA — se
-  apaga sozinha quando a TCGdex publicar a dela.
+  apaga sozinha quando a TCGdex publicar a dela. Do import japonês viajam do
+  mesmo jeito o nome em inglês (`names`, também só no vazio) e a versão
+  (`variants`, que vence a fonte: a TCGdex lista toda promo japonesa como Normal,
+  e 65 das 217 só existem em Holo). A cópia guardada como Normal muda de versão
+  junto com o id.
+- **Quem marcou a mesma carta nos dois sets** fica com a **maior quantidade** de
+  cada condição, sem somar, quando a aposentadoria é `repetido` (a do set
+  japonês). Os dois conviveram no site, e a segunda marca costuma ser da mesma
+  carta. A remoção feita num id só não apaga a carta que está no outro. Nas
+  demais aposentadorias a quantidade soma, como sempre.
+- **Link antigo com o id** (`/games/<jogo>/_id/<id>` do compartilhar e
+  `/detail?type=set&setId=…`): a borda lê o de-para e responde 301 na carta ou no
+  set de hoje ([functions/_lib/aposentados.js](functions/_lib/aposentados.js)). O
+  endereço com o nome da carta é do registro `data/cartas-movidas.json`.
 - **Carta sem par nunca some** (20/09/2026): o de-para tenta pelo nome e, quando
   a numeração se preservou entre as fontes, pelo **número** (nome que a régua
   não previu, "Team Rocket's Mewtwo ex" × "Mewtwo ex"). O que ainda sobrar fica

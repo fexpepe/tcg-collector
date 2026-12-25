@@ -51,7 +51,7 @@ const WIDTH = 1400;
 // Ausente = não existe logo publicado lá. Conferido arquivo por arquivo: os
 // vintages (PMCG, neo1/neo2, VS, web, e-Card 1/2, toda a era PCG) só têm o
 // símbolo, nunca o logo; e os decks/promos (MC, SVK, SVLN, SVLS, M-P, MBG,
-// svpj) não têm entrada de logo no wiki.
+// SV-P) não têm entrada de logo no wiki.
 const FILES = {
   // ---- e-Card (2001-2002)
   E3: "E3 Logo.png",

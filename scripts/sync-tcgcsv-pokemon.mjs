@@ -409,7 +409,7 @@ if (catJA && !ONLY_EN) {
 
     if (set) {
       const m = fixo ? matchGroupByProduct(set.cards, products, prices, fixo.cartas, fixo.semFoto)
-        : matchGroup(set.cards, products, prices, { setId: set.id, lang: "ja" });
+        : matchGroup(set.cards, products, prices, { setId: set.id, lang: "ja", produtos: pins.ja && pins.ja.produtos });
       // Par gravado já foi conferido carta a carta e pode cobrir só um pedaço do
       // set (no neo4, 14 de 113): a régua da metade é pra casamento por número.
       if (fixo ? !m.matched : !groupFits(m)) { console.log(`  JP ${rotulo}: grupo ${g.groupId} "${g.name}" não confere com ${set.id} (${m.matched}/${m.ourCount}) — ignorado`); return; }

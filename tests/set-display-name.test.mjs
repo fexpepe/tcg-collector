@@ -31,6 +31,8 @@ test("neo1: o mesmo id vira nome diferente em ja e em en", () => {
 test("id compartilhado com o chinês não é traduzido (o mapa é só do ja)", () => {
   assert.equal(api.setDisplayName("SV9", "對戰搭檔", "zh-tw"), "對戰搭檔");
   assert.equal(api.setDisplayName("SV9", "バトルパートナーズ", "ja"), "Battle Partners");
+  assert.equal(api.setDisplayName("SV-P", "特典卡 朱&紫", "zh-tw"), "特典卡 朱&紫");
+  assert.equal(api.setDisplayName("SV-P", "スカーレット&バイオレット プロモカード", "ja"), "SV-P Promotional Cards");
 });
 
 test("vintage (Naruto/One Piece/HxH) casa só por id, sem idioma", () => {
