@@ -4,6 +4,7 @@ name: CI (testes + checks)
 # PR, sem tocar produção. O deploy continua sendo o pipeline pesado da main.
 on:
   push:
+    branches: ["**"] # a etiqueta vX.Y.Z do app é do Codemagic (ver deploy.yml)
     paths-ignore:
       - "**.md"
       - "docs/**"
