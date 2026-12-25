@@ -1774,6 +1774,19 @@ worker).
 (aba **Busca** da bottom-bar). Abre [src/scan.js](src/scan.js), injetado sob
 demanda no primeiro toque — o shared.js está no teto do orçamento de peso.
 
+**Desde 2026-12-23 ele reconhece a carta pela imagem**
+([src/scan-motor.js](src/scan-motor.js), num worker): duas redes pequenas acham a
+carta no quadro e comparam a arte com o índice de todas as cartas do jogo, que o job
+`scan-indice` publica em `img.sleevu.app/scan/`. A pessoa escolhe o jogo antes (vale o
+da página ou o último), e a primeira vez baixa de 13 a 16 MB, guardados no cache
+`tcg-scan-v1`. Medidas, regras e o que falta em
+[docs/PLANO-SCANNER-2.md](docs/PLANO-SCANNER-2.md). Jogo novo entra sozinho com o
+índice.
+
+O que vem abaixo é o **leitor de código**, que virou a reserva: entra no jogo sem
+índice, no navegador que não roda o motor novo e em quem abrir com `?scanimg=0`. A
+tela, o set travado, a lista e os sons são os mesmos nos dois.
+
 Fase 1: câmera ao vivo com moldura-guia 63/88, OCR **no aparelho** (Tesseract.js
 7 em WASM, auto-hospedado em `assets/vendor/tesseract-7.0.0/` porque a CSP é
 `'self'`), leitura do **código impresso** (OP05-119, BT1-001, 4/102, MH3 123…)

@@ -1372,6 +1372,52 @@ O que foi feito:
 O `cards.js` vai só com o campo `image` das 42 cartas desta leva, igual ao
 que o sync gera.
 
+### Torneio e promos: as 53 que faltavam (2026-12-23)
+
+`nrt-tournament` (23 cartas) e `nrt-promo` (30) eram o maior buraco do jogo:
+quase nenhuma promo tem scan no tcg-db nem página na TV Tokyo. As 53 são foto
+de anúncio, na regra de 01/12/2026 (só pra carta sem imagem nenhuma). Os dois
+sets ficaram completos.
+
+- **Suruga-ya primeiro: 7 cartas** (PR作-10, 13, 14; PR術-1, 2; PR忍-13, 14).
+  A PR忍-14 é 694×1024; as outras, ~349×512. As outras 46 não têm foto lá
+  (os certificados aparecem como "NO IMAGE").
+- **Yahoo! Japan: 33 cartas**, 29 do Flea Market (`yahoo-fleamarket`) e 4 de
+  leilão encerrado (`yahoo-auctions`). É a primeira leva com essa fonte. As
+  fotos têm até 1200 px, e a busca de encerrados guarda mais promo do que o
+  Mercari.
+- **Mercari: 13 cartas**, 3 delas do Mercari Shops (PR作-18, PR依-1, PR騎士-1).
+
+O que foi conferido na foto antes de entrar:
+
+- **PR作-26 tem dois fundos.** O vermelho traz no rodapé "カードダスカーニバル
+  札の里攻防合戦バージョン" e é a versão da Carnival, trocada pelo 半券 da Jump,
+  fora de torneio. O **azul** não traz esse texto: é o 通常版, o prêmio de
+  torneio que o catálogo descreve. Entrou o azul. Quase todo anúncio à venda é
+  do vermelho.
+- **OP忍-3 e OP忍-5 têm dois desenhos.** O de 2004 (campanha do ほっかほっか亭)
+  traz "NOT FOR SALE" e o nome em branco; o de 2005 (拡張シート do
+  忍兵法札絵巻 弐) tem o tipo e o nome em foil dourado. A OP忍-1, a 2 e a 4 do
+  catálogo já eram as de 2005, então a 3 e a 5 também são.
+- **PR作-1 não é PR作-1-R.** A foto é a de 2005, com foil dourado no nome.
+- **Certificados de 2003: existe uma edição asiática**, com o texto em chinês
+  (在這種證明…) e a mesma arte. Os dez que entraram são os japoneses, lidos um
+  a um. Título na horizontal = 2003; título na vertical, "Xクラス任務" = 2005;
+  "Xランク" = 2006.
+- **PR作-25 é a menor das 53 (305×426).** A foto grande do mesmo anúncio tem a
+  marca-d'água do vendedor sobre a arte, e a outra que existe é através de um
+  estojo de graduação, sem cor. Ficou a foto das três cartas juntas, sem marca.
+  Trocar se aparecer uma melhor.
+- **TR-2005-A**: a foto acaba rente à borda de baixo da carta; podem faltar
+  alguns pixels da margem, nada do desenho.
+
+Recorte na receita das fotos de loja, com cada uma vista com folga em volta e
+a linha de corte desenhada. Foi assim que apareceram quatro cantos errados que
+a proporção da carta não denunciava: no TR-2003-C o detector parava na linha
+interna da moldura e comia a margem esquerda. A procedência está em
+`data/vintage/imagens-lojas.json`, nas listas
+`naruto-card-game-tournament-trophy-cards` e `naruto-card-game-promotion-cards`.
+
 ### 任務完遂証明書 de 2006 (2026-12-02)
 
 `nrt-TR-2006-S` a `-D`: as imagens oficiais da página do 任務完遂ポイントシステム
@@ -1379,9 +1425,9 @@ da Bandai (`carddas.com/naruto/event/point/s.jpg`…`d.jpg`, captura de
 08/05/2006 no Wayback), 120×175, só recomprimidas em webp q90 (~11 KB). São
 pequenas, mas são a carta inteira, de frente e sem texto por cima; a mesma
 página tem as miniaturas `s_*.jpg` (75×109) e a da Carnival (`cardca/card/`)
-traz a legenda em vermelho sobre a carta. Os certificados de 2003 e 2005
-ficam sem imagem: a Bandai arquivada só tem a 2003 A e D, em perspectiva, e
-foto de vendedor não vira imagem do catálogo. Fontes de cada certificado em
+traz a legenda em vermelho sobre a carta. A Bandai arquivada só tem a 2003 A
+e D, em perspectiva, então os certificados de 2003 e 2005 vieram de foto de
+anúncio (ver "Torneio e promos", acima). Fontes de cada certificado em
 `data/vintage/naruto-torneio.json`.
 
 ## 疾風伝 カードゲーム (`nrt-scg-*`, 2007–2008)
@@ -1443,11 +1489,13 @@ ar e ficaram no Wayback Machine (2026-11-04):
   (número crescente), conferida carta a carta numa folha de contato contra o
   número impresso. Duas exceções: o 第4章 põe a NFM-002 antes da NFM-001, e o
   第5章, a NFM-005 antes da NFM-004.
-  - **NF-139 sem imagem (auditoria de 02/12/2026).** Na checklist do 第3章
+  - **NF-139: a imagem da checklist é errada (auditoria de 02/12/2026).** Na
+    checklist do 第3章
     (captura `20090219110703`), a célula da NF-139, legendada デイダラ, traz a
     arte da NF-189 干柿鬼鮫 do 第4章 — erro da própria Bandai, e o recorte
     copiou. A captura de 2008 do mesmo PDF está truncada no Wayback. O
-    `nrt-nf-nf-139.webp` saiu; a carta fica sem imagem até achar a certa.
+    `nrt-nf-nf-139.webp` saiu. O de hoje é a foto do Suruga-ya, com o nome
+    デイダラ na carta (2026-12-24, última seção): não trocar pela da checklist.
     A auditoria olhou as ~820 imagens fora do Card Battle (Mission,
     Formation e Cross) numa folha de contato com o nome do catálogo; esta foi
     a única com personagem errado.
@@ -1476,10 +1524,11 @@ ar e ficaram no Wayback Machine (2026-11-04):
     (170×247) e com a faixa branca de 2 linhas que o arquivo tem em
     y = 1542–1543 trocada pela média das vizinhas.
   - 第1章 (`leaflet_11.pdf`): as cartas têm ~55×78, pequenas demais. Não entrou.
-- Ficam sem imagem: a Mission 第1章, 第4章 (menos a NM-187), 特別任務の章,
-  promos e NC, que não têm folheto ou têm um pequeno demais; as séries à parte
-  da Formation e da Cross (promos, clear cards, folha de 4, pocket file) e a
-  Cross 第3・4章, cujos PDFs não foram arquivados.
+- Estas fontes oficiais não cobrem: a Mission 第1章, 第4章 (menos a NM-187),
+  特別任務の章, promos e NC, que não têm folheto ou têm um pequeno demais; as
+  séries à parte da Formation e da Cross (promos, clear cards, folha de 4,
+  pocket file) e a Cross 第3・4章, cujos PDFs não foram arquivados. A imagem
+  dessas vem de foto de anúncio, nas seções abaixo.
 
 Tudo abaixo dos ~440 px do contrato, porque não há versão maior em lugar
 nenhum. Webp q88 sem metadado. As curadas do dono (fotos, ~420 px:
@@ -1544,9 +1593,11 @@ verdade substitui a foto pela regra do `-v2`.
   NC 5; Cross 第3章 22, 第4章 21, 第5章 1 (NX-SPI), promos 4; Formation
   promos 10, 疾風クリアカード2 1. Três anúncios casados não têm foto na loja
   (NM-023, NM-035, NFC-010).
-- **Ficaram sem imagem 221**, que o Suruga-ya não anuncia ou anuncia sem foto.
-  Entre elas, todas as フォーマンセルシート (NFF), as do McDonald's (NX-MAC), as
-  das ポケットファイルダス e as da Vジャンプカードフェスタ.
+- **Ficaram sem imagem 221** nesta leva, que a página de venda do Suruga-ya
+  não mostrava. Entre elas, todas as フォーマンセルシート (NFF), as do McDonald's
+  (NX-MAC), as das ポケットファイルダス e as da Vジャンプカードフェスタ. A loja
+  tinha a maioria: a página de venda é que só mostra o que está em estoque
+  (ver a leva de 2026-12-24).
 
 ### Auditoria da Mission (2026-12-02)
 
@@ -1579,10 +1630,54 @@ contra a lista oficial. Nenhuma errada.
   (攻撃/防御/体力) da página de detalhe da Bandai, que separam cartas com o
   mesmo golpe (NM-189 × NC-001). Quatro números têm dois produtos na loja
   (NM-001, 005, 011, DMP-015), com a mesma foto. A NM-035 e a NM-044 só têm
-  foto no segundo. Sem foto na loja (404 no código delas): NM-023, NM-188,
-  DMP-011 e DMP-014. A NM-187 tem foto lá (g8904075), mas fica com a imagem
-  do folheto, que é oficial.
+  foto no segundo. Sem foto na loja (404 no código delas) nesse dia: NM-023,
+  NM-188, DMP-011 e DMP-014, que vieram em 2026-12-24. A NM-187 tem foto lá
+  (g8904075), mas fica com a imagem do folheto, que é oficial.
 - **Não usadas**: as fotos da Narutoya (o termo do site proíbe reutilizar e
-  pôr em base de dados sem autorização) e as de vendedores do Mercari, do
-  Yahoo e do PayPayフリマ. Ficaram como referência, com o endereço no CSV
-  do relatório.
+  pôr em base de dados sem autorização) e, nesta leva, as de vendedores do
+  Mercari, do Yahoo e do PayPayフリマ. Ficaram como referência, com o endereço
+  no CSV do relatório. As de vendedor passaram a valer depois, só em carta sem
+  imagem nenhuma (seção abaixo). As da Narutoya continuam fora.
+
+### As que faltavam no arcade (2026-12-24)
+
+Das 1.550 cartas do arcade, 139 ainda não tinham imagem. Entraram **133**, com
+a regra que já valia para o resto do Naruto: foto de anúncio só em carta sem
+imagem nenhuma, o Suruga-ya primeiro, e Yahoo e Mercari como última opção.
+Mission, Cross e os 疾風クリアカード2 ficam completos.
+
+- **Suruga-ya: 81** (52 com 640 px, 29 com ~350). A página de venda
+  (`/search`) só mostra o que está em estoque. A de compra da loja
+  (`/kaitori/search_buy`) lista também o que está esgotado, com o mesmo código
+  de produto, e foi ela que deu quase toda a Cross que faltava. A foto sai do
+  CDN pelo código, como nas levas de cima. A leitura foi no Chrome do Fernando,
+  uma página a cada 30–40 s, e parou quando a verificação de navegador voltou,
+  sem insistir.
+- **Vendedores: 52** (Mercari 40, Yahoo 12), onde a loja não tem foto. A
+  procedência de cada uma está em `data/vintage/imagens-lojas.json` (lista
+  `naruto-data-carddass`).
+- **Conferência**: número, nome e raridade do anúncio contra o catálogo, e
+  depois a carta na foto. A Cross traz o número na frente; a Formation, só no
+  verso. Quando o anúncio não mostra o verso, o número é o do título.
+  - **NFF-010 桃地再不斬 e NFF-012 山中いの** vieram de um anúncio sem número no
+    título (`m13357104337`), que mostra a folha inteira, frente e verso: os
+    versos dizem NFF-009, 010, 011 e 012. São as menores da leva (~310 px).
+  - **A Ino da folha 1 não é a NFF-012**: a `m33375209993` mostra uma 山中いの
+    (忍法・百花繚乱 5800) com o selo Ｗ ao lado das NFF-001 e 002. As cartas Ｗ das
+    folhas são da Mission: as duas do `m13357104337` dizem NM-160 e NM-052 no
+    verso.
+  - **NFP-USJ3 はたけカカシ e NFP-USJ4 自来也** estão lacradas na foto, sem o
+    verso à vista. O anúncio diz "USJ限定", e a lista oficial tem quatro cartas
+    da USJ, uma por personagem. A NFP-USJ2 tem o código no verso.
+  - **NFP-003**: dois anúncios com esse número no título são a NFPF-003 干柿鬼鮫
+    com um "F" a menos. A certa é a do ナルト com o 自来也 (verso "NFP-003 /
+    DMP-020").
+  - **NM-188 うちはサスケ**: a foto da loja está lavada pelo reflexo do holo.
+    Entrou a do Yahoo, em que o desenho aparece.
+- **Receita**: a mesma das outras seções. As da loja vêm recortadas rente à
+  carta. Nas de vendedor a perspectiva é corrigida pelos quatro cantos; na
+  NX-111, 133 e 179, na NFC-003, 004 e 018, na NFF-010 e 012 e na NFP-USJ3 os
+  cantos foram marcados à mão. Nada é ampliado: 20 saem abaixo de 640 px.
+- **Seguem sem imagem 6**, sem nenhum anúncio com foto: NFF-005 日向ネジ,
+  NFF-006 マイト・ガイ, NFF-014 ロック・リー, NFF-016 自来也, NFF-018 三代目火影 e
+  NFP-USJ1 うずまきナルト. A busca pelo nome só traz as cartas dos capítulos.

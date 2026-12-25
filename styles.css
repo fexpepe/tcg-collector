@@ -6001,6 +6001,12 @@ a.vt-marca-hoje:active { box-shadow: 0 0 0 2px var(--accent); }
     bottom: calc(var(--tabbar-lift, 10px) + var(--tabbar-h, 60px) + 8px);
   }
 }
+/* Na página da carta quem mora logo acima da tabbar é a barra de ação (66 px),
+   e o aviso caía em cima dela: até a pessoa responder, o toque no "Adicionar"
+   ia parar num botão do aviso (2026-12-23). Ali ele sobe a altura da barra. */
+@media (max-width: 720px) {
+  body.carta-pagina .vtr-aviso { bottom: calc(var(--tabbar-lift, 10px) + var(--tabbar-h, 60px) + 82px); }
+}
 
 /* Texto que o JS traduz e escreve (data-i18n-html: Ajuda, FAQ, Sobre…)
    nasce vazio no HTML. Vazio, a seção ainda tinha caixa (17px de margem) e
@@ -8240,6 +8246,15 @@ a.cap-set:hover { color: var(--text); text-decoration: underline; }
    Fechado, as duas partes viram ouro. */
 .completion-bar.complete .completion-fill { background: var(--gold); }
 .completion-bar.complete .completion-fill-alt { background: var(--gold); }
+/* "Toque no + das cartas que você tem" (2026-12-24, pacote D do plano da
+   primeira carta): só pra quem não marcou nenhuma (o theme.js carimba o <html>
+   antes de pintar). O quadradinho imita o botão do cartão. No fichário o cartão
+   não tem o +, então a frase sai. */
+.ajuda-mais { display: none; }
+html[data-sem-carta] .ajuda-mais { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; font-size: 15px; font-weight: 600; line-height: 1.35; text-wrap: balance; color: var(--text); }
+html[data-sem-carta] .ajuda-mais:has(+ .is-binder),
+html[data-sem-carta] .ajuda-mais:has(~ .empty-state:not([hidden])) { display: none; }
+.ajuda-mais-icone { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border: 1px solid var(--line); background: var(--panel); color: var(--accent-ink); }
 .alt-lang-note { margin: 4px 0 0; font-size: 12px; font-weight: 700; color: var(--alt-lang); }
 /* Pulso único no instante em que o set fecha (a classe é re-aplicada pelo
    detail.js com reflow no meio, pra animação reiniciar). */
@@ -9005,14 +9020,23 @@ select.bed-input { padding: 0 10px; }
 
 /* Quick-add na paleta Ctrl+K: linha de carta com thumb e botões inline. */
 .cmdk-carditem { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; cursor: pointer; }
-.cmdk-thumb { flex: none; width: 34px; }
-.cmdk-thumb img { width: 34px; height: auto; display: block; }
+.cmdk-thumb { flex: none; width: 44px; aspect-ratio: 63/88; }
+.cmdk-thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .cmdk-carditem .cmdk-item-name { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+/* O nome quebra em duas linhas: "(Alternate Art)" no fim é o que distingue. */
+.cmdk-card-nome { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; white-space: normal; line-height: 1.25; }
 .cmdk-card-sub { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cmdk-actions { display: flex; gap: 6px; flex: none; }
-.cmdk-add { min-height: 0; padding: 5px 9px; font-size: 12px; font-weight: 700; border: 1px solid var(--line); background: var(--panel); color: var(--text); cursor: pointer; white-space: nowrap; }
+/* Só ícone (2026-12-24): "+ Coleção" e "+ Desejos" por extenso comiam metade da
+   linha no celular e cortavam o nome da carta. 44px = alvo de toque. */
+.cmdk-add { display: inline-flex; align-items: center; justify-content: center; width: 44px; min-height: 44px; padding: 0; font-size: 14px; font-weight: 800; border: 1px solid var(--line); background: var(--panel); color: var(--text); cursor: pointer; white-space: nowrap; }
 .cmdk-add:hover { border-color: var(--accent); color: var(--accent-ink); }
 .cmdk-add.done { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.cmdk-item.is-active .cmdk-card-sub { color: inherit; }
+.cmdk-item.is-active .cmdk-add.done { border-color: var(--on-accent); }
+/* Lugar das cartas enquanto a busca responde. */
+.cmdk-espera { display: grid; gap: 8px; padding: 8px 10px; }
+.cmdk-espera .skel { height: 62px; }
 
 /* Bottom-bar mobile (feel de app/PWA): CÁPSULA FLUTUANTE, 6 destinos, ativa na
    cor accent. Fica ABAIXO dos overlays (modais/cmdk/toast usam z-index 50–70).

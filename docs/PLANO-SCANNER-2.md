@@ -1,9 +1,9 @@
-# Scanner 2: reconhecer a carta pela imagem (proposta)
+# Scanner 2: reconhecer a carta pela imagem 
 
 Escrito em 22/12/2026 sobre a `main` remota (4dac5a11). Era proposta; o Fernando
-mandou seguir e as Fases 1, 2 e 3 saíram em 22 e 23/12. O motor novo está no site
-atrás do parâmetro `?scanimg=1`; sem ele, o scanner ainda é o antigo, até o teste no
-Galaxy S10. O histórico do antigo está em
+mandou seguir e as Fases 1, 2 e 3 saíram em 22 e 23/12. O motor novo é o de todo
+mundo desde 23/12, também a mando dele; o antigo ficou de reserva. O histórico do
+antigo está em
 [PLANO-SCANNER.md](PLANO-SCANNER.md).
 
 ## Resumo
@@ -298,17 +298,17 @@ Unlimited se der, e de jogos ainda não fotografados.
 de imagens e publica em `img.sleevu.app/scan/` (ver
 [BACKEND.md](BACKEND.md)). Carta e jogo novos entram sozinhos.
 
-### Fase 3: como testar
+### Fase 3: como medir no aparelho
 
-Abrir **sleevu.app/explore?scanimg=1** no celular e tocar na câmera ali mesmo: é ao
-abrir o scanner que a escolha fica guardada no aparelho, e daí vale em todas as
-páginas. `?scanimg=0`, do mesmo jeito, volta ao scanner antigo. Sem o parâmetro nada muda para ninguém: nem a
-tela, nem o download.
+O motor novo abre sozinho. Para comparar com o antigo, abrir
+**sleevu.app/explore?scanimg=0** e tocar na câmera ali mesmo: é ao abrir o scanner que a
+escolha fica guardada no aparelho, e daí vale em todas as páginas. `?scanimg=1`, do
+mesmo jeito, desfaz.
 
 1. Na primeira vez ele pergunta o jogo e baixa de 13 a 16 MB. Depois abre na hora.
 2. Para ver os tempos, segurar o botão de disparo (o redondo) por pouco mais de um
    segundo: liga o diagnóstico, com nota, folga, passadas e milissegundos por etapa.
-3. O que decide é o `motor` do diagnóstico no Galaxy S10: até 1.500 ms.
+3. A meta é o `motor` do diagnóstico em até 1.500 ms no Galaxy S10.
 
 ### Fase 3: resultado (23/12/2026)
 
@@ -327,8 +327,10 @@ Em foto normal, torta e de longe acerta 100% com o jogo escolhido; no escuro, 96
 reflexo forte em cima da arte, 87%.
 
 - **O tempo no Galaxy S10 não foi medido.** A estimativa é de ~1 s por leitura, e
-  passar disso nas difíceis. Só o aparelho responde: é o que falta para ligar para
-  todos.
+  passar disso nas difíceis. Saiu primeiro atrás de um parâmetro, à espera dessa
+  medida, e foi ligado para todos no mesmo dia, sem ela, por decisão do Fernando. O
+  `scan_done` leva a contagem e o tempo das leituras (`img`, `imgMs`): dá para ver nos
+  aparelhos de verdade. iPhone também não foi testado.
 - **O download passou um pouco do combinado em dois jogos.** O motor saiu maior do que
   a proposta previa (3,8 MB, e não 2,4). O total fica em 13 a 14 MB na maioria dos
   jogos, 14,7 no Pokémon (quatro idiomas) e 16 no Magic. Todos os jogos: 27 MB, e só

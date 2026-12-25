@@ -4,6 +4,8 @@
 
 Uma linha por carta, com a lista oficial inteira, o antes e o depois do catálogo, a origem da imagem e as evidências: [`naruto-mission-auditoria-2026-12.csv`](naruto-mission-auditoria-2026-12.csv).
 
+**Atualização de 24/12/2026.** As quatro cartas que este relatório deixa sem imagem (NM-023, NM-188, DMP-011 e DMP-014) ganharam foto de anúncio: 291 de 291. Procedência em `data/vintage/imagens-lojas.json`.
+
 **Resumo.**
 
 - **Cartas:** 291 na lista oficial, 291 no catálogo, no mesmo set e com o mesmo número. Nenhuma faltando, nenhuma sobrando. Nenhum id mudou.

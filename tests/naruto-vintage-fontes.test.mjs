@@ -304,10 +304,23 @@ test("catálogo: os 15 certificados (任務完遂証明書) de 2003, 2005 e 2006
     assert.equal(c.nameJp.startsWith("任務完遂証明書"), true);
     assert.equal(c.name.startsWith("Mission Completion Certificate"), true);
   }
-  // Só os de 2006 têm foto (a página oficial da Bandai); os outros, placeholder.
-  for (const c of certs) {
-    if (c.number.startsWith("TR-2006-")) assert.equal(c.image, `/assets/cards/naruto/${c.id}.webp`);
-    else assert.equal(c.image, "");
+  // Os de 2006 usam a foto oficial da Bandai; os de 2003 e 2005, foto de
+  // anúncio (desde 23/12/2026).
+  for (const c of certs) assert.equal(c.image, `/assets/cards/naruto/${c.id}.webp`);
+});
+
+test("catálogo: torneio e promos não têm carta sem imagem, e a foto de anúncio tem procedência", () => {
+  const cartas = vintage.filter((c) => c.setId === "nrt-tournament" || c.setId === "nrt-promo");
+  assert.ok(cartas.length >= 83);
+  assert.deepEqual(cartas.filter((c) => !c.image).map((c) => c.number), []);
+  const lojas = JSON.parse(readFileSync(new URL("../data/vintage/imagens-lojas.json", import.meta.url), "utf8"));
+  const daLeva = Object.entries(lojas).filter(([, v]) => /^naruto-card-game-(tournament-trophy|promotion)-cards$/.test(v.lista));
+  assert.equal(daLeva.length, 53);
+  const porId = new Map(cartas.map((c) => [c.id, c]));
+  for (const [id, v] of daLeva) {
+    assert.ok(porId.has(id), `${id} não é de torneio nem de promo`);
+    assert.match(v.anuncio, /^https:\/\//);
+    assert.match(v.foto, /^https:\/\//);
   }
 });
 

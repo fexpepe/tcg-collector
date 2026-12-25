@@ -360,10 +360,12 @@ test("catálogo: cada set do Card Battle com o volume inteiro, na ordem da lista
 
 // ── Auditoria de 02/12/2026 ─────────────────────────────────────────────────
 // Cartas que nenhuma lista oficial capturada tem, confirmadas por foto com o
-// código legível (data/vintage/naruto-dc-complemento.json). Entram sem imagem
-// (as fotos são de anúncio e serviram só de prova) e no set certo.
-test("complemento da auditoria: cada carta no catálogo, no set certo, sem imagem e com a prova", async () => {
+// código legível (data/vintage/naruto-dc-complemento.json). Entraram sem imagem
+// (as fotos dos anúncios serviram só de prova) e a ganharam em 24/12/2026, com
+// a decisão do Fernando de aceitar foto de anúncio em carta sem imagem nenhuma.
+test("complemento da auditoria: cada carta no catálogo, no set certo, com a prova e com a procedência da foto", async () => {
   const comp = JSON.parse(readFileSync(new URL("../data/vintage/naruto-dc-complemento.json", import.meta.url), "utf8"));
+  const lojas = JSON.parse(readFileSync(new URL("../data/vintage/imagens-lojas.json", import.meta.url), "utf8"));
   const cards = await readGlobalVar(new URL("../data/naruto/cards.js", import.meta.url), "TCG_CARDS");
   const porNumero = new Map(cards.filter((c) => /^nrt-(nf|nx)-/.test(c.id)).map((c) => [c.number, c]));
   const setEsperado = {
@@ -380,7 +382,8 @@ test("complemento da auditoria: cada carta no catálogo, no set certo, sem image
     assert.ok(carta, `${c.num} fora do catálogo`);
     assert.equal(carta.setId, setEsperado[c.num], c.num);
     assert.equal(carta.nameJp, c.name, c.num);
-    assert.equal(carta.image, "", `${c.num}: foto de anúncio não vira imagem`);
+    assert.equal(carta.image, `/assets/cards/naruto/${carta.id}.webp`, c.num);
+    assert.equal(lojas[carta.id]?.lista, "naruto-data-carddass", `${c.num} sem procedência`);
   }
   // NX-191 e NX-190 são duas cartas do 卑留呼; a 191 é SR pelo nao-yoshi.
   assert.equal(porNumero.get("NX-190").nameJp, "卑留呼");
@@ -480,29 +483,48 @@ test("DMP-000/J/S: a imagem oficial da DNP-030/J/S, a mesma carta com os dois c�
 // Auditoria da Mission (02/12/2026): 88 cartas sem imagem ganharam a foto do
 // Suruga-ya (regra de 28/11), com o código achado pelo anúncio do Yahoo ou
 // pela ordem dos códigos da loja e cada foto conferida pelo impresso. As
-// quatro que sobram têm o produto na loja, mas sem foto (404 no CDN).
-test("Mission: 287 de 291 com imagem; só as quatro que a loja não fotografou seguem sem", async () => {
+// quatro que sobraram (NM-023, NM-188, DMP-011, DMP-014) vieram em 24/12/2026.
+test("Mission: as 291 com imagem", async () => {
   const cards = await readGlobalVar(new URL("../data/naruto/cards.js", import.meta.url), "TCG_CARDS");
   const porId = new Map(cards.map((c) => [c.id, c]));
-  const SEM = new Set(["NM-023", "NM-188", "DMP-011", "DMP-014"]);
   for (const o of snap.mission) {
     const c = porId.get(`nrt-dc-${o.num.toLowerCase()}`);
     const arquivo = new URL(`../assets/cards/naruto/${c.id}.webp`, import.meta.url);
-    if (SEM.has(o.num)) {
-      assert.equal(c.image, "", o.num);
-      assert.ok(!existsSync(arquivo), o.num);
-    } else {
-      assert.equal(c.image, `/assets/cards/naruto/${c.id}.webp`, o.num);
-      assert.ok(existsSync(arquivo), o.num);
-    }
+    assert.equal(c.image, `/assets/cards/naruto/${c.id}.webp`, o.num);
+    assert.ok(existsSync(arquivo), o.num);
   }
   assert.equal(snap.mission.length, 291);
 });
 
-test("imagem errada da checklist: a NF-139 (デイダラ) fica sem a arte da NF-189 (干柿鬼鮫)", async () => {
+// A checklist da Bandai traz a arte da NF-189 na célula da NF-139, e o recorte
+// de 04/11 copiou o erro. A imagem de hoje é a foto do Suruga-ya, com o nome
+// デイダラ impresso na carta.
+test("imagem errada da checklist: a NF-139 (デイダラ) não volta a ter a arte da NF-189 (干柿鬼鮫)", async () => {
   const cards = await readGlobalVar(new URL("../data/naruto/cards.js", import.meta.url), "TCG_CARDS");
+  const lojas = JSON.parse(readFileSync(new URL("../data/vintage/imagens-lojas.json", import.meta.url), "utf8"));
   const nf139 = cards.find((c) => c.id === "nrt-nf-nf-139");
   assert.equal(nf139.nameJp, "デイダラ");
-  assert.equal(nf139.image, "");
-  assert.ok(!existsSync(new URL("../assets/cards/naruto/nrt-nf-nf-139.webp", import.meta.url)));
+  assert.equal(nf139.image, "/assets/cards/naruto/nrt-nf-nf-139.webp");
+  assert.match(lojas["nrt-nf-nf-139"].anuncio, /suruga-ya\.jp\/product\/detail\/GL344271$/);
+});
+
+// ── As que faltavam (24/12/2026) ────────────────────────────────────────────
+// Foto de anúncio (Suruga-ya, Mercari, Yahoo) nas cartas do arcade que não
+// tinham imagem nenhuma. As que sobram estão listadas aqui: carta que perder a
+// imagem num sync, ou nova sem imagem, aparece neste teste.
+test("Data Carddass: só estas seguem sem imagem, e cada foto de anúncio tem procedência", async () => {
+  const SEM = ["NFF-005", "NFF-006", "NFF-014", "NFF-016", "NFF-018", "NFP-USJ1"];
+  const cards = await readGlobalVar(new URL("../data/naruto/cards.js", import.meta.url), "TCG_CARDS");
+  const lojas = JSON.parse(readFileSync(new URL("../data/vintage/imagens-lojas.json", import.meta.url), "utf8"));
+  const arcade = cards.filter((c) => /^nrt-(dc|nf|nx)-/.test(c.id));
+  assert.deepEqual(arcade.filter((c) => !c.image).map((c) => c.number).sort(), SEM);
+  const porId = new Map(arcade.map((c) => [c.id, c]));
+  const leva = Object.entries(lojas).filter(([, v]) => v.lista === "naruto-data-carddass");
+  assert.equal(leva.length, 133);
+  for (const [id, v] of leva) {
+    assert.equal(porId.get(id)?.image, `/assets/cards/naruto/${id}.webp`, id);
+    assert.ok(existsSync(new URL(`../assets/cards/naruto/${id}.webp`, import.meta.url)), id);
+    assert.match(v.anuncio, /^https:\/\//, id);
+    assert.match(v.foto, /^https:\/\//, id);
+  }
 });

@@ -8,6 +8,19 @@ poucos.)
 
 ## Pendentes de aplicar
 
+- `20261224a` — /admin: a **consulta de erros** deixa de classificar todo mundo
+  (`20261224a_erros_rapido.sql`). A `admin_erros` descobria o aparelho e se era
+  robô de todo navegador com página aberta em 60 dias (147 mil), pra usar só os
+  5 mil que tinham erro: 12 a 14 s no quadro Qualidade do Resumo. Agora pega
+  primeiro os erros de quem não é robô e busca as páginas só dos navegadores
+  deles, um por um (o `lateral`: com `anon in (...)` o Postgres preferia ler o
+  período inteiro). A regra, o formato e os números são os da `20261003a`. Só
+  troca a função; sem ordem com o JS. Ensaiada no PGlite (2026-12-24): resposta
+  igual em 10 períodos, conta comum recebe null, anônimo não executa. Comparada
+  em produção com a original, na mesma transação: iguais em 1, 7, 30 e 90 dias.
+  **Aplicada em 2026-12-24** pelo Claude no SQL Editor, a pedido do Fernando.
+  Medida no painel em 30 dias: 4,0 s junto com as outras consultas; sozinha,
+  0,7 a 1,2 s, ou 4,2 s quando os dados saíram da memória.
 - `20261223f` — **o motivo da retirada** (`20261223f_motivo_da_retirada.sql`).
   Coluna `motivo` em `shares_fora` e `contas_suspensas`, o `p_motivo` em
   `admin_denuncia_decide` (recriada com quatro parâmetros: **não reaplicar a
@@ -30,7 +43,10 @@ poucos.)
   inválidos, outra conta intacta, desfazer inteiro, parcial e em sequência,
   coleção de 20 mil cartas, limites e o "Desfazer" do cabeçalho; e o resultado
   passado pelo `mergeData` do site, com um aparelho desatualizado e com um que
-  tinha edição mais nova.
+  tinha edição mais nova. **Aplicada em 2026-12-23** pelo Claude no SQL Editor, a
+  pedido do Fernando, antes de mesclar a #548: as 37 linhas "ok". Conferida no
+  mesmo dia pela API: `ia_grava_colecao` responde `{"erro": "chave"}` a uma chave
+  inventada, e `ia_permite` e as internas negam acesso sem conta.
 - `20261223d` — **conector de IA** (`20261223d_conector_ia.sql`). A pessoa liga o
   Claude, o ChatGPT ou outra IA à conta dela, e a IA lê a coleção e organiza as
   Pastas ([docs/CONECTOR-IA.md](../../docs/CONECTOR-IA.md)). Três tabelas
@@ -94,6 +110,13 @@ poucos.)
   dias; repetir `select * from public.robos_limpa(30, 20);` até voltar vazio
   termina no mesmo dia. Apagar não encolhe o arquivo, só faz a `events` parar
   de crescer: pra encolher, os dois `vacuum` do cabeçalho, um de cada vez.
+  **Aplicada em 2026-12-23** pelo Fernando; no mesmo dia o Claude, a pedido
+  dele, terminou a fila no SQL Editor e rodou os dois `vacuum`. Saíram 151.701
+  páginas de 148 dias (28/06 a 22/11), em levas de no máximo 17 s, e 107 foram
+  poupadas. Banco: 372 MB antes dos dois passos, 323 sem o índice repetido,
+  243 no fim (`events`: 301, 252 e 172). Conferido antes e depois: páginas de
+  gente, os outros eventos, os robôs dos últimos 30 dias, a `robos_dia` e a
+  `events_daily` idênticos; as 33 abas do /admin abrem sem erro.
 - `20261221b` — limpeza das páginas antigas de robô, **passo 1: prepara**
   (`20261221b_robos_limpeza.sql`). Não apaga evento nenhum. Em 21/12 o banco
   tinha 385 MB dos 500 do plano gratuito, 300 deles na `events`, e 93% das
@@ -106,7 +129,7 @@ poucos.)
   Sai só a página de robô, sem conta, com mais de 30 dias; fica a do
   navegador com `jserror` sem marca de robô, porque a `admin_erros` depende
   dela. **Não reaplicar a `20261218a` depois do passo 2**: ela traz as
-  rotinas sem a proteção.
+  rotinas sem a proteção. **Aplicada em 2026-12-23** pelo Fernando.
 
   Ensaiadas no PGlite (2026-12-21) com 378 mil eventos: 27 RPCs do painel em
   1, 7, 30, 90 e 365 dias (107 respostas) iguais antes, depois do passo 1,
