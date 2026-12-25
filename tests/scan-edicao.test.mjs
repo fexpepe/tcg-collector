@@ -100,6 +100,24 @@ test("a marca SAMPLE da imagem oficial não vota: a carta impressa não tem marc
   assert.equal(r.i, 0);
 });
 
+test("sabe quando duas imagens oficiais são a mesma, e o carimbo sobre fundo liso conta", () => {
+  // Fundo liso com um desenho em cima; o ruído imita a mesma foto comprimida outra vez.
+  const im = ({ ruido = 0, carimbo = false }) => {
+    const x = { g: new Uint8Array(E.W * E.H).fill(200), w: E.W, h: E.H }, s = sorteio(3);
+    for (let k = 0; k < 90; k++) { const a = 40 + s() * 440, b = 40 + s() * 180; caixa(x, a, b, a + 14, b + 14, s() * 120); }
+    if (carimbo) for (let k = 0; k < 8; k++) caixa(x, 200 + k * 16, 600, 208 + k * 16, 618, 90);
+    for (let p = 0; ruido && p < x.g.length; p++) x.g[p] += (s() - 0.5) * ruido;
+    return E.mede(x.g);
+  };
+  const comum = im({}), d = E.diferencas(comum, im({ carimbo: true }));
+  assert.equal(E.diferencas(comum, comum).mesma, true);
+  assert.equal(E.diferencas(comum, im({ ruido: 8 })).mesma, true);
+  assert.deepEqual([d.ks.length, d.marca, d.mesma], [0, false, false], "o carimbo não vota, mas a imagem é outra");
+  // E a conferência diz, pra cada edição, se a imagem dela é a da escolhida.
+  const { r } = olha(EN, [EN, PT, { ...EN }], 0);
+  assert.deepEqual(Array.from(r.mesma), [true, false, true]);
+});
+
 test("com o motor seguro, imagem de fora da arte dele só ganha com folga", () => {
   // A 0 é a da rede; a foto é da 1, que nem se alinha com ela (moldura e arte outras).
   const { r } = olha({ arte: 5, texto: 50 }, [EN, { arte: 5, texto: 50 }], 0);

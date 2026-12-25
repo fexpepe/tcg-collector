@@ -298,6 +298,55 @@ Unlimited se der, e de jogos ainda não fotografados.
 de imagens e publica em `img.sleevu.app/scan/` (ver
 [BACKEND.md](BACKEND.md)). Carta e jogo novos entram sozinhos.
 
+### O índice sem buracos (25/12/2026)
+
+Duas coisas erradas no que o job publicava:
+
+- **10.323 cartas não estavam no compacto** (o índice usado em todos os jogos e nos jogos
+  grandes, como One Piece, Magic e Pokémon chinês). Quem tinha a imagem idêntica à de outra
+  carta do jogo entrava uma vez só, para economizar 370 KB em 15 MB. O scanner não sabia que
+  a outra edição existia e dizia a errada sem perguntar. Agora entram todas.
+- **34 cartas eram a figura "Image Coming Soon"** da loja, posta no lugar da foto que ainda
+  não existe (22 no One Piece, 9 no Digimon, 2 no Dragon Ball Fusion World, 1 no Yu-Gi-Oh!).
+  Saem do índice e voltam sozinhas quando a loja puser a foto. Para tirar outra figura
+  dessas, é só pôr a imagem em `scripts/scan-rede/avisos/`.
+
+O job refaz os arquivos uma vez, sem recalcular imagem (`REGRA`, no
+`scripts/lib/scan-indice.mjs`). **Só vale no site depois que ele rodar.**
+
+Com todas no índice, 19 mil cartas são iguais a outra para a rede: a imagem é a mesma, ou só
+o número muda.
+
+| O que separa as duas | Cartas | O que o scanner faz |
+|---|---|---|
+| O número | 8.830 | lê o número |
+| Nada, e uma é a versão da outra: a foil do mesmo set, ou a promoção de lançamento que a loja ainda mostra com a foto da comum | 4.089 | responde a comum, e a outra fica em "+N opções" |
+| Nada, e é reimpressão ou outra versão especial | 6.140 | pergunta "Qual edição?" |
+
+- **Responder a comum é uma escolha, não uma leitura.** Quem tem a foil ou a promoção
+  nessas cartas troca na mão (ou trava o set da promoção). Sem a regra, o scanner
+  perguntaria em 47% das cartas do OP16 e do OP18 (One Piece) e em 46% das do FB12 (Fusion
+  World). Ela é a `versaoDa`, no `src/scan-motor.js`.
+- **Só vale com a imagem repetida.** Se a imagem oficial da promoção mostra o carimbo
+  "Release Event" ou "Pre-Release", é a comparação de perto que decide: em 480 fotos
+  simuladas de 120 pares de One Piece, Digimon, Dragon Ball Super, Fusion World e Union
+  Arena, separou 89% e perguntou nas outras, sem erro calado. O que ainda escapa é o carimbo
+  sobre fundo liso. No Flesh and Blood perguntou nas 72 fotos.
+- **A folha de opções mostra em que as duas diferem.** Com a mesma imagem e o mesmo nome,
+  sobra o fim do nome do set, que a linha única cortava. Agora o nome do set quebra de linha
+  e o número aparece.
+
+Nas 273 fotos reais nada mudou (96,0% com o jogo escolhido, 93,4% em todos os jogos). A
+diferença aparece nas 450 simuladas, que são de 18 jogos:
+
+| | Índice de antes | Completo, com a regra |
+|---|---|---|
+| Edição certa sem perguntar | 384 | 382 |
+| Pergunta qual edição | 53 | 64 |
+| Edição errada sem aviso | 13 | **4** |
+
+As 4 que sobram são foils com a imagem da comum, em que ele respondeu a comum.
+
 ### Fase 3: como medir no aparelho
 
 O motor novo abre sozinho. Para comparar com o antigo, abrir
@@ -372,8 +421,10 @@ Mesmas 273 fotos, com o código do site no Chromium:
 | Carta errada sem aviso | 1 | **0** |
 | Tempo a mais no computador, mediana / 9 em cada 10 | | 123 / 332 ms |
 
-Num teste cego com 450 fotos simuladas de 18 jogos, acertou sozinho em 74% e perguntou nas
-outras, sem erro calado. **O tempo no celular não foi medido.**
+Num teste cego com 450 fotos simuladas de 18 jogos, com todas as cartas no índice, acertou
+sozinho em 75% e perguntou nas outras, sem erro calado. Com o índice que estava publicado, 10
+saíam com a edição errada: faltavam cartas nele (ver "O índice sem buracos"). **O tempo no
+celular não foi medido.**
 
 O que se aprendeu, e está escrito no código:
 
@@ -386,7 +437,7 @@ O que se aprendeu, e está escrito no código:
 - **A marca "SAMPLE"** das imagens da Bandai e da Bushiroad só existe na imagem, nunca na
   carta. A faixa dela não conta.
 - **Cerca de 25 mil cartas usam o mesmo arquivo de imagem que outra.** Nessas não há o que
-  comparar, e o cartão pergunta "Qual edição?".
+  comparar. O que acontece com elas está em "O índice sem buracos".
 
 As que ainda perguntavam eram reflexo em cima do texto e reimpressões em que só o número
 muda (`M2a-057` × `MC-274`, `me02.5-159` × `sv06-129`). Dessas cuida a leitura do número,
@@ -447,8 +498,8 @@ Das 273, sobram 10 em que a pergunta é **qual carta**, e delas cuida o segundo 
   nenhuma.
 - **34 jogos têm o lugar do número medido** nas imagens oficiais (`LUGARES`). Ficaram de fora
   o Sorcery, que não tem número no catálogo, e jogos antigos em que ele muda de lugar.
-- **Não separa edições de mesmo número:** foil e comum, ou a promoção de lançamento. Essas o
-  scanner segue perguntando.
+- **Não separa edições de mesmo número**, como a foil e a comum. Se a imagem das duas é a
+  mesma, vale a regra da comum (ver "O índice sem buracos").
 - **Custa uns 60 ms no computador**, em 1 de cada 12 leituras, e uma rede de 0,5 MB baixada
   em segundo plano. **No celular não foi medido.** Sem a rede do número, pergunta.
 - **O uso real fica medido:** `numero` e `numeroOk` no evento `scan_done`.
@@ -497,6 +548,11 @@ aceita as fotos simuladas, e `tela.cjs` com `r10.cjs` percorre a tela. O segundo
 tremida, `posto.cjs` a posição da carta certa e `longe.py` quanto a imagem muda. Duas etiquetas das
 fotos estavam erradas e foram corrigidas: a do Curiel é a `op-695988`, e a do Lorcana
 marcada `10-164` é a `10-219`.
+
+**O índice e as cartas de imagem repetida:** na mesma pasta, `pub2.mjs` monta o índice
+completo a partir do publicado, `gemeas4.cjs` conta quem resolve cada carta de imagem
+repetida, `versoes.cjs` diz quando a regra da comum respondeu, e `num/pares_foto.py` com
+`num/pares_mede.cjs` mede os pares com carimbo.
 
 **O número (Fase 5):** na mesma pasta, `roda4.sh` mede as fotos com o worker do site, com e
 sem o número (`TREM=5` treme cada uma), `r17.cjs` percorre a tela, e em `num/` estão o treino

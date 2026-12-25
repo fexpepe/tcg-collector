@@ -15,6 +15,10 @@ horário antes de entrar.
 `rede.json`. O job recalcula o catálogo inteiro numa pasta nova e só vira a chave
 quando todos os jogos fecharem. Impressões de redes diferentes não se comparam.
 
+**Figuras de aviso (`avisos/`):** imagens que a loja põe no lugar da foto que ainda não
+tem. O job passa cada uma pela rede do dia e deixa fora do índice toda carta igual a ela;
+rede nova não pede nada aqui.
+
 **Treino (23/12/2026):** 418 mil imagens do nosso catálogo, todos os jogos e
 idiomas, com fotos simuladas (perspectiva, dedo, toploader, foil, reflexo, pouca
 luz, SAMPLE posto e tirado). As cartas das fotos de teste ficaram de fora. Os

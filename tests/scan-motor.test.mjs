@@ -208,7 +208,7 @@ test("o que comparar de perto: as edições da carta certa, ou as primeiras em d
 const E = carrega(le("src/scan-edicao.js")).TCGScanEdicao;
 test("a comparação das imagens vira resposta em cartas, e pergunta quando não dá pra saber", () => {
   // Duas imagens: a 0 ganhou da 1 por 0,3.
-  const r = (x) => ({ pontos: [300, 200], cob: [0.9, 0.8], base: 0, grupo: [0, 1], i: 0, margem: 0.3, bate: 0.9, peso: 40, G: [[NaN, 0.3], [-0.3, NaN]], ...x });
+  const r = (x) => ({ pontos: [300, 200], cob: [0.9, 0.8], base: 0, grupo: [0, 1], i: 0, margem: 0.3, bate: 0.9, peso: 40, G: [[NaN, 0.3], [-0.3, NaN]], mesma: [true, false], ...x });
   const roda = (x) => plano(M.conclui(E, { r: r(), seguro: true, folga: 0.1, cartas: [{}, {}], de: [[0], [1]], parente: () => true, sobra: false, ...x }));
   const ok = roda({});
   assert.deepEqual([ok.diz, ok.outra, ok.nenhuma, ok.ordem.map((o) => [o.i, o.empate])], ["certo", false, false, [[0, true], [1, false]]]);
@@ -228,8 +228,67 @@ test("a comparação das imagens vira resposta em cartas, e pergunta quando não
   // A escolhida não é a arte da 1ª da leitura: a tela ainda procura as edições dela.
   assert.equal(roda({ seguro: false, parente: (i, j) => j !== -1 }).outra, true);
   // Nada alinhou: sem ordem nenhuma, e a carta fica em dúvida.
-  const nada = roda({ r: r({ base: -1, grupo: [], i: -1, G: [] }) });
+  const nada = roda({ r: r({ base: -1, grupo: [], i: -1, G: [], mesma: [] }) });
   assert.deepEqual([nada.diz, nada.ordem, nada.outra], ["carta", [], false]);
+});
+
+// A loja usa a foto da comum na foil do mesmo set e, enquanto não tem a do carimbo, na
+// promoção de lançamento.
+const izo = (x) => ({ jogo: "onepiece", nome: "Izo", set: "OP16: The Time of Battle", setId: "OP16", numero: "OP16-002", ...x });
+const lancamento = { set: "OP16: The Time of Battle Release Event Cards", setId: "OP16 RE" };
+
+test("a versão da comum: foil do mesmo set e promoção de lançamento, com o mesmo número", () => {
+  const versao = (a, b = {}) => M.versaoDa(izo(a), izo(b));
+  assert.equal(versao({ nome: "Izo (Foil)" }), true);
+  assert.equal(versao({ nome: "Izo [Curio Foil]" }), true);
+  assert.equal(versao({}, { nome: "Izo (Foil)" }), false, "a comum não é versão da foil");
+  assert.equal(versao({ nome: "Izo (Foil)" }, { nome: "Izo (Holo)" }), false, "duas especiais: nenhuma é a comum");
+  assert.equal(versao({ nome: "Izo & Kiku" }), false, "outro nome que só começa igual");
+  assert.equal(versao({}), false, "carta duplicada no catálogo segue sendo dúvida");
+  assert.equal(versao(lancamento), true);
+  assert.equal(versao({}, lancamento), false);
+  assert.equal(versao({ set: "Great Legend Pre-Release Cards", setId: "BT-04_PR" }), true);
+  assert.equal(versao(lancamento, { ...lancamento, setId: "OP18 RE" }), false, "duas promoções");
+  // Reimpressão tem outro preço: segue perguntando.
+  assert.equal(versao({ set: "OP16: The Time of Battle (2nd Edition)", setId: "OP16-2E" }), false);
+  assert.equal(versao({ ...lancamento, numero: "OP16-003" }), false, "outro número: quem separa é o leitor");
+  assert.equal(versao({ nome: "Izo (Foil)", numero: "" }, { numero: "" }), false, "sem número não dá pra saber que é a mesma");
+  assert.equal(versao({ ...lancamento, jogo: "digimon" }), false);
+  assert.equal(M.versaoDa({}, {}), false);
+});
+
+test("entre a comum e a versão dela vale a comum, e a outra fica logo atrás", () => {
+  // A imagem 0 é das duas; a 1 é de outra edição, que perdeu por 0,3.
+  const r = (x) => ({ pontos: [300, 200], cob: [0.9, 0.8], base: 0, grupo: [0, 1], i: 0, margem: 0.3, bate: 0.9, peso: 40, G: [[NaN, 0.3], [-0.3, NaN]], mesma: [true, false], ...x });
+  const roda = (cartas, de, x) => plano(M.conclui(E, { r: r(), seguro: true, folga: 0.1, cartas, de, parente: () => true, sobra: false, ...x }));
+  const outra = izo({ set: "Premium Booster", setId: "PRB" }), quem = (f) => f.ordem.map((o) => [o.i, o.empate, !!o.versao]);
+  const f = roda([izo(lancamento), izo(), outra], [[0, 1], [2]]);
+  assert.deepEqual([f.diz, quem(f)], ["certo", [[1, true, false], [0, false, true], [2, false, false]]]);
+  // Arquivos diferentes com a mesma imagem: idem, e a vantagem é sobre a terceira.
+  const tres = (x) => r({ grupo: [0, 1, 2], margem: 0, G: [[NaN, 0, 0.4], [0, NaN, 0.4], [-0.4, -0.4, NaN]], mesma: [true, true, false], ...x });
+  const g = roda([izo(lancamento), izo(), outra], [[0], [1], [2]], { r: tres() });
+  assert.deepEqual([g.diz, quem(g)], ["certo", [[1, true, false], [0, false, true], [2, false, false]]]);
+  // Só as duas no páreo: não sobra rival nenhum.
+  assert.equal(roda([izo({ nome: "Izo (Foil)" }), izo()], [[0], [1]], { r: r({ margem: 0, G: [[NaN, 0], [0, NaN]], mesma: [true, true] }) }).diz, "certo");
+  // A imagem da promoção tem o carimbo e a foto não resolveu: quem decide é a pessoa, e a
+  // que a foto achou melhor fica na frente.
+  const carimbo = roda([izo(lancamento), izo()], [[0], [1]], { r: r({ margem: 0.09, G: [[NaN, 0.09], [-0.09, NaN]] }) });
+  assert.deepEqual([carimbo.diz, quem(carimbo)], ["edicao", [[0, true, false], [1, true, false]]]);
+  // A versão que ganhou com folga fica com a resposta.
+  const especial = roda([izo({ nome: "Izo (Alternate Art)" }), izo()], [[0], [1]]);
+  assert.deepEqual([especial.diz, quem(especial)], ["certo", [[0, true, false], [1, false, false]]]);
+  // Com reimpressão empatada, ou uma terceira perto demais, continua perguntando.
+  const reimpressa = izo({ set: "OP16: The Time of Battle (2nd Edition)", setId: "OP16-2E" });
+  assert.equal(roda([izo(), reimpressa], [[0, 1], []]).diz, "edicao");
+  assert.equal(roda([izo(lancamento), izo(), outra], [[0], [1], [2]], { r: tres({ G: [[NaN, 0, 0.05], [0, NaN, 0.05], [-0.05, -0.05, NaN]] }) }).diz, "edicao");
+  // A imagem da promoção não veio: pode ser a do carimbo, então não dá pra dizer.
+  assert.equal(roda([izo(), outra, izo(lancamento)], [[0], [1]]).diz, "edicao");
+});
+
+test("o número lido vale pra comum: a versão dela tem o mesmo", () => {
+  const o = (i, atras, x) => ({ i, atras, fora: false, empate: false, disputa: true, ...x });
+  const fim = { diz: "edicao", ordem: [o(1, 0, { empate: true }), o(0, 0, { versao: true }), o(2, 0.02, { empate: true })], soltas: [] };
+  assert.deepEqual(plano(M.comONumero(E, { fim, lidas: [0, 1], sobra: false })), { diz: "certo", quais: [1] });
 });
 
 // ── A tela ──────────────────────────────────────────────────────────────────
