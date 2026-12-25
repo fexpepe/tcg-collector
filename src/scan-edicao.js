@@ -1,5 +1,5 @@
 // Scanner pela IMAGEM: qual EDIÇÃO é a carta (2026-12-25).
-// A rede do src/scan-motor.js olha a carta em 160 px e reconhece a ARTE. Entre a
+// A rede do scan-motor.js olha a carta em 160 px e reconhece a ARTE. Entre a
 // inglesa, a brasileira, a japonesa e a reimpressão, que têm a mesma arte, a nota
 // dela é acaso: em 27 % das fotos reais o scanner perguntava, ou errava calado, a
 // edição. Aqui a foto é comparada de perto (560 px) com a imagem oficial de cada
@@ -36,8 +36,20 @@
   const COBERTURA_IRMA = 0.45;
   // Menos pontos que isto não alinha nada.
   const PONTOS_MINIMO = 12;
+  // Com o motor seguro, a imagem que nem se parece com a da carta dele (moldura toda
+  // diferente) só vira a escolhida com esta vezes mais evidência.
+  const VEZES_FORA = 1.5;
   // Vantagem da edição escolhida sobre a segunda pra dizer sozinho.
   const MARGEM_EDICAO = 0.1;
+  // Folga do motor sobre a segunda ARTE a partir da qual ele não errou nenhuma carta.
+  const FOLGA_DE_SOBRA = 0.15;
+  // O quanto a foto se parece com a escolhida, em si, nos pedaços em que as edições
+  // diferem (o texto). Daqui pra cima ela está escrita na mesma língua: com a edição
+  // certa fora da comparação, 1 em 87 cartas chinesas e nenhuma das 80 japonesas chegou
+  // lá. Entre o português e o inglês não serve (letra igual, palavras do mesmo tamanho).
+  // E abaixo do MINIMO o texto da foto não é o de nenhuma: a certa não foi comparada.
+  // PESO: menos ladrilhos que isso não são texto, são um carimbo ou o número.
+  const BATE_CERTO = 0.75, BATE_MINIMO = 0.6, PESO_CERTO = 10;
 
   // ── Contas de imagem (tudo em cinza, um byte por pixel) ────────────────────
   function cinza(rgba, n) {
@@ -48,13 +60,11 @@
   // Desfoque pequeno (5 pesos que somam 256), nas duas direções. Tira o ruído da
   // câmera e o serrilhado da imagem oficial, que senão contam como diferença.
   function desfoca(g, w, h, k0, k1, k2) {
-    const t = new Uint8Array(g.length), r = new Uint8Array(g.length);
+    const t = new Uint8Array(g.length), r = new Uint8Array(g.length), W1 = w - 1;
     for (let y = 0; y < h; y++) {
-      const o = y * w;
-      for (let x = 0; x < w; x++) {
-        const a = o + (x > 1 ? x - 2 : 0), b = o + (x > 0 ? x - 1 : 0), c = o + (x < w - 1 ? x + 1 : x), d = o + (x < w - 2 ? x + 2 : w - 1);
-        t[o + x] = (g[o + x] * k0 + (g[b] + g[c]) * k1 + (g[a] + g[d]) * k2 + 128) >> 8;
-      }
+      const o = y * w, fim = o + w - 2;
+      for (const x of [0, 1, w - 2, W1]) t[o + x] = (g[o + x] * k0 + (g[o + Math.max(0, x - 1)] + g[o + Math.min(W1, x + 1)]) * k1 + (g[o + Math.max(0, x - 2)] + g[o + Math.min(W1, x + 2)]) * k2 + 128) >> 8;
+      for (let p = o + 2; p < fim; p++) t[p] = (g[p] * k0 + (g[p - 1] + g[p + 1]) * k1 + (g[p - 2] + g[p + 2]) * k2 + 128) >> 8;
     }
     for (let y = 0; y < h; y++) {
       const o = y * w, a = (y > 1 ? y - 2 : 0) * w, b = (y > 0 ? y - 1 : 0) * w, c = (y < h - 1 ? y + 1 : y) * w, d = (y < h - 2 ? y + 2 : h - 1) * w;
@@ -66,24 +76,40 @@
   // px): bilinear, com a borda repetida. `k`: k×k amostras por pixel, pra quando a
   // origem é bem maior que o destino.
   function leva(im, M, lw, lh, k) {
-    const d = im.g, w = im.w, mx = im.w - 1, my = im.h - 1, r = new Uint8Array(lw * lh), n = k * k;
-    for (let y = 0, o = 0; y < lh; y++) {
-      for (let x = 0; x < lw; x++, o++) {
-        let s = 0;
-        for (let a = 0; a < k; a++) {
-          const Y = k === 1 ? y : y + (a + 0.5) / k - 0.5;
-          for (let b = 0; b < k; b++) {
-            const X = k === 1 ? x : x + (b + 0.5) / k - 0.5, z = M[6] * X + M[7] * Y + M[8];
-            let px = (M[0] * X + M[1] * Y + M[2]) / z, py = (M[3] * X + M[4] * Y + M[5]) / z;
-            px = px > 0 ? (px < mx ? px : mx) : 0;
-            py = py > 0 ? (py < my ? py : my) : 0;
-            const ix = px | 0, iy = py | 0, fx = px - ix, fy = py - iy, p = iy * w + ix, dx = ix < mx ? 1 : 0, dy = iy < my ? w : 0;
-            const c0 = d[p] + (d[p + dx] - d[p]) * fx, c1 = d[p + dy] + (d[p + dy + dx] - d[p + dy]) * fx;
-            s += c0 + (c1 - c0) * fy;
-          }
+    if (k === 1 && !M[1] && !M[3] && !M[6] && !M[7]) return estica(im, M[0] / M[8], M[2] / M[8], M[4] / M[8], M[5] / M[8], lw, lh);
+    const d = im.g, w = im.w, mx = im.w - 1, my = im.h - 1, r = new Uint8Array(lw * lh), n = k * k, soma = k > 1 ? new Uint16Array(lw) : null;
+    for (let y = 0; y < lh; y++) {
+      const l = y * lw;
+      if (soma) soma.fill(0);
+      for (let a = 0; a < n; a++) {
+        const Y = k === 1 ? y : y + (((a / k) | 0) + 0.5) / k - 0.5, X = k === 1 ? 0 : ((a % k) + 0.5) / k - 0.5;
+        let u = M[0] * X + M[1] * Y + M[2], v = M[3] * X + M[4] * Y + M[5], z = M[6] * X + M[7] * Y + M[8];
+        for (let x = 0; x < lw; x++, u += M[0], v += M[3], z += M[6]) {
+          const i = 1 / z;
+          let px = u * i, py = v * i;
+          px = px > 0 ? (px < mx ? px : mx) : 0;
+          py = py > 0 ? (py < my ? py : my) : 0;
+          const ix = px | 0, iy = py | 0, fx = px - ix, p = iy * w + ix, dx = ix < mx ? 1 : 0, dy = iy < my ? w : 0;
+          const c0 = d[p] + (d[p + dx] - d[p]) * fx, c1 = d[p + dy] + (d[p + dy + dx] - d[p + dy]) * fx, c = c0 + (c1 - c0) * (py - iy) + 0.5;
+          if (soma) soma[x] += c; else r[l + x] = c;
         }
-        r[o] = s / n + 0.5;
       }
+      if (soma) for (let x = 0; x < lw; x++) r[l + x] = soma[x] / n;
+    }
+    return { g: r, w: lw, h: lh };
+  }
+  // O mesmo quando só muda a escala (sem giro nem perspectiva): cada linha da origem é
+  // esticada uma vez só.
+  function estica(im, ax, bx, ay, by, lw, lh) {
+    const { g, w, h } = im, r = new Uint8Array(lw * lh), i0 = new Int32Array(lw), i1 = new Int32Array(lw), fx = new Float32Array(lw);
+    for (let x = 0; x < lw; x++) { const p = Math.max(0, Math.min(w - 1, ax * x + bx)); i0[x] = p | 0; i1[x] = Math.min(w - 1, i0[x] + 1); fx[x] = p - i0[x]; }
+    let A = new Float32Array(lw), B = new Float32Array(lw), ya = -1, yb = -1;
+    const linha = (L, y) => { const o = y * w; for (let x = 0; x < lw; x++) { const a = g[o + i0[x]]; L[x] = a + (g[o + i1[x]] - a) * fx[x]; } };
+    for (let y = 0, o = 0; y < lh; y++) {
+      const p = Math.max(0, Math.min(h - 1, ay * y + by)), y0 = p | 0, y1 = Math.min(h - 1, y0 + 1), f = p - y0;
+      if (ya !== y0) { if (yb === y0) { const t = A; A = B; B = t; ya = yb; yb = -1; } else { linha(A, y0); ya = y0; } }
+      if (yb !== y1) { linha(B, y1); yb = y1; }
+      for (let x = 0; x < lw; x++, o++) r[o] = A[x] + (B[x] - A[x]) * f + 0.5;
     }
     return { g: r, w: lw, h: lh };
   }
@@ -117,7 +143,7 @@
   // Escalas em que os cantos são procurados: a foto tremida perde os miúdos e fica
   // com os grandes. Foto e imagem oficial já estão quase do mesmo tamanho, então
   // cada escala só casa com ela mesma.
-  const ESCALAS = [1, 0.72, 0.5, 0.36];
+  const ESCALAS = [0.72, 0.5, 0.36];
   const MEIO = 15;
   // Pares de posições comparados em volta do ponto (256: um bit cada): sorteio fixo,
   // mais denso perto do centro.
@@ -133,9 +159,9 @@
   // em quadros e cada um dá os seus melhores. { n, x, y, e (escala), d (8 inteiros por ponto) }
   function pontos(im, teto) {
     const xs = [], ys = [], es = [], ds = [];
-    let nivel = realca(im, 20), antes = 1;
+    let nivel = realca(ESCALAS[0] < 1 ? reduz(im, ESCALAS[0]) : im, Math.round(30 * ESCALAS[0]));
     for (let e = 0; e < ESCALAS.length; e++) {
-      if (e) { nivel = reduz(nivel, ESCALAS[e] / antes); antes = ESCALAS[e]; }
+      if (e) nivel = reduz(nivel, ESCALAS[e] / ESCALAS[e - 1]);
       const { g, w, h } = nivel, n = w * h, fx = im.w / w, fy = im.h / h;
       // Força do canto: o menor dos dois contrastes principais numa janela 5×5.
       const a = new Int32Array(n), b = new Int32Array(n), c = new Int32Array(n), f = new Float32Array(n);
@@ -163,7 +189,7 @@
       // Por quadro de ~56 px da carta, os mais fortes que são o máximo da vizinhança.
       const lado = Math.max(16, Math.round(56 * ESCALAS[e])), nx = Math.ceil(w / lado), ny = Math.ceil(h / lado);
       const cota = Math.max(2, Math.round((teto * (e ? 0.75 : 1)) / (nx * ny))), piso = 25 * 36;
-      const des = { g: caixa(caixa(g, w, h), w, h) }.g, oa = new Int32Array(256), ob = new Int32Array(256);
+      const des = caixa(caixa(g, w, h), w, h), oa = new Int32Array(256), ob = new Int32Array(256);
       for (let k = 0; k < 256; k++) { oa[k] = PARES[k * 4] + PARES[k * 4 + 1] * w; ob[k] = PARES[k * 4 + 2] + PARES[k * 4 + 3] * w; }
       const mv = new Float32Array(cota), mo = new Int32Array(cota);
       for (let cy = 0; cy < ny; cy++) for (let cx = 0; cx < nx; cx++) {
@@ -362,20 +388,32 @@
   }
 
   // ── Ladrilhos ──────────────────────────────────────────────────────────────
-  // Correlação máxima do ladrilho t×t que começa em T[to] com a imagem J, em volta de
-  // J[jo], a até `f` px. `tm`, `tn`: média e norma do ladrilho.
-  function encaixe(T, to, tm, tn, J, jo, w, t, f, chega) {
-    let m = -1;
+  // Correlação do ladrilho t×t que começa em T[to] com o que começa em J[jo] (as duas
+  // imagens têm largura W). `tm`, `tn`: média e norma do ladrilho.
+  function semelha(T, to, tm, tn, J, jo, t) {
     const n = t * t;
-    for (let dy = -f; dy <= f; dy++) for (let dx = -f; dx <= f; dx++) {
-      let c = 0, s = 0, q = 0;
-      for (let y = 0, a = to, b = jo + dy * w + dx; y < t; y++, a += w, b += w) {
-        for (let x = 0; x < t; x++) { const j = J[b + x]; c += T[a + x] * j; s += j; q += j * j; }
-      }
-      const v = q - (s * s) / n;
-      if (v <= n) continue;
-      const r = (c - tm * s) / (tn * Math.sqrt(v));
-      if (r > m) { m = r; if (m >= chega) return m; }
+    let c = 0, s = 0, q = 0;
+    for (let y = 0, a = to, b = jo; y < t; y++, a += W, b += W) {
+      for (let x = 0; x < t; x++) { const j = J[b + x]; c += T[a + x] * j; s += j; q += j * j; }
+    }
+    const v = q - (s * s) / n;
+    return v <= n ? -1 : (c - tm * s) / (tn * Math.sqrt(v));
+  }
+  // A maior correlação em volta de J[jo]: primeiro ali e a 2 px nas oito direções,
+  // depois os vizinhos do melhor. `chega`: daqui pra cima nem procura mais.
+  function procura(T, to, tm, tn, J, jo, t, chega) {
+    let m = semelha(T, to, tm, tn, J, jo, t), mx = 0, my = 0;
+    if (m >= chega) return m;
+    for (let dy = -2; dy <= 2; dy += 2) for (let dx = -2; dx <= 2; dx += 2) {
+      if (!dx && !dy) continue;
+      const r = semelha(T, to, tm, tn, J, jo + dy * W + dx, t);
+      if (r > m) { m = r; mx = dx; my = dy; }
+    }
+    const x0 = mx, y0 = my;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      if (!dx && !dy) continue;
+      const r = semelha(T, to, tm, tn, J, jo + (y0 + dy) * W + x0 + dx, t);
+      if (r > m) m = r;
     }
     return m;
   }
@@ -390,17 +428,26 @@
       const v = z - (s * s) / (t * t);
       if (v < t * t * 144) continue;
       const tm = s / (t * t), tn = Math.sqrt(v);
+      // De 2 em 2 px, depois os vizinhos do melhor (com a cruz em volta, pra fração).
       let m = -1, mx = 0, my = 0;
-      const R = {};
-      for (let dy = -f; dy <= f; dy++) for (let dx = -f; dx <= f; dx++) {
-        const r = encaixe(A.g, o, tm, tn, im.g, o + dy * W + dx, W, t, 0, 2);
-        R[dy * 100 + dx] = r;
+      const R = new Map(), olha = (dx, dy) => {
+        const k = dy * 100 + dx;
+        let r = R.get(k);
+        if (r === undefined) { r = semelha(A.g, o, tm, tn, im.g, o + dy * W + dx, t); R.set(k, r); }
         if (r > m) { m = r; mx = dx; my = dy; }
+        return r;
+      };
+      for (let dy = -f; dy <= f; dy += 2) for (let dx = -f; dx <= f; dx += 2) olha(dx, dy);
+      if (m < 0.45) continue;
+      for (let volta = 0; volta < 3; volta++) {
+        const x0 = mx, y0 = my;
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) olha(x0 + dx, y0 + dy);
+        if (mx === x0 && my === y0) break;
       }
-      if (m < 0.6 || Math.abs(mx) === f || Math.abs(my) === f) continue;
+      if (m < 0.6 || Math.abs(mx) >= f || Math.abs(my) >= f) continue;
       // Fração de pixel: a parábola pelos vizinhos do pico.
       const par = (a, b, c) => { const d = a - 2 * b + c; return d < -1e-6 ? (a - c) / (2 * d) : 0; };
-      const X = x + t / 2 - 0.5, Y = y + t / 2 - 0.5, X2 = X + mx + par(R[my * 100 + mx - 1], m, R[my * 100 + mx + 1]), Y2 = Y + my + par(R[(my - 1) * 100 + mx], m, R[(my + 1) * 100 + mx]);
+      const X = x + t / 2 - 0.5, Y = y + t / 2 - 0.5, X2 = X + mx + par(olha(mx - 1, my), m, olha(mx + 1, my)), Y2 = Y + my + par(olha(mx, my - 1), m, olha(mx, my + 1));
       p.push(X, Y); q.push(X2, Y2); w8.push(m);
     }
     const n = w8.length;
@@ -416,38 +463,96 @@
     return D ? { M: norma(vezes(M, D)), n } : { M, n };
   }
 
-  // Duelo entre as edições `As` (imagens no mesmo lugar) pela foto `fo`. Devolve
-  // G[i][j]: quanto i se parece mais com a foto do que j, onde as duas diferem.
-  const LADO = 24, PASSO = 12, FOLGA = 3, FOLGA_IRMA = 2;
-  function duelo(fo, As) {
-    const n = As.length, t = LADO, N2 = t * t, G = As.map(() => new Float64Array(n)), P = As.map(() => new Float64Array(n));
-    const m = new Float64Array(n), z = new Float64Array(n), d = new Float64Array(n), N = new Float64Array(n);
-    for (let y = 16; y < H - t - 16; y += PASSO) for (let x = 16; x < W - t - 16; x += PASSO) {
-      const o = y * W + x;
-      let fortes = 0;
-      for (let i = 0; i < n; i++) {
-        const g = As[i];
-        let s = 0, q = 0;
-        for (let b = 0, k = o; b < t; b++, k += W) for (let a = 0; a < t; a++) { const v = g[k + a]; s += v; q += v * v; }
-        m[i] = s / N2; z[i] = Math.sqrt(q - (s * s) / N2); d[i] = z[i] / t;
-        if (d[i] > 30) fortes++;
-        N[i] = -9;
-      }
-      if (fortes < 2) continue;
-      for (let i = 1; i < n; i++) for (let j = 0; j < i; j++) {
-        const c = (Math.min(d[i], d[j]) - 30) / 40;
-        if (c <= 0) continue;
-        // Iguais ali (a menos de 2 px): o ladrilho não opina.
-        const a = encaixe(As[i], o, m[i], z[i], As[j], o, W, t, FOLGA_IRMA, 0.8), b = encaixe(As[j], o, m[j], z[j], As[i], o, W, t, FOLGA_IRMA, 0.8);
-        const D = 1 - Math.min(a, b) - 0.2;
-        if (D <= 0) continue;
-        const w = Math.min(1, D) * Math.min(1, c);
-        for (const k of [i, j]) if (N[k] === -9) N[k] = encaixe(As[k], o, m[k], z[k], fo, o, W, t, FOLGA, 2);
-        G[i][j] += w * (N[i] - N[j]); P[i][j] += w;
-      }
+  // Duelo entre duas edições pela foto. Cada ladrilho em que elas diferem vota na que
+  // se parece mais com a foto ali. O peso SATURA (diferir 30 % já vale tudo): sem isso
+  // um ladrilho só decidia. Na M2a-031 japonesa a pedra atrás do "RR" é escura na carta
+  // e clara na imagem oficial, e ganhava do código do set e do número juntos.
+  const LADO = 24, PASSO = 12, COLS = Math.ceil((W - LADO - 32) / PASSO), LINS = Math.ceil((H - LADO - 32) / PASSO);
+  const DIFERE = [0.1, 0.3], CONTRASTE = [30, 70];
+  // Faixa do meio, onde fica a marca SAMPLE das imagens oficiais: no One Piece, no
+  // Digimon e no Dragon Ball Super, 1 em cada 8 pares de edições tem marca diferente (ou
+  // só uma tem). A carta impressa não tem marca nenhuma, então a edição de imagem limpa
+  // ganhava calada (o Curiel comum virava o do Ace Deck). Diferença que atravessa a
+  // faixa em mais da metade da largura não vota; carimbo (Pre-Release, Winner) é mais
+  // estreito e continua votando.
+  const FAIXA = [290, 486], JANELA = 48, COLUNA = 28, COLUNAS_DA_MARCA = 11;
+  // Contraste e média de cada ladrilho de uma imagem.
+  function mede(g) {
+    const n = COLS * LINS, m = new Float32Array(n), z = new Float32Array(n), t = LADO, N2 = t * t;
+    for (let l = 0, k = 0; l < LINS; l++) for (let c = 0; c < COLS; c++, k++) {
+      let s = 0, q = 0;
+      for (let b = 0, o = (16 + l * PASSO) * W + 16 + c * PASSO; b < t; b++, o += W) for (let a = 0; a < t; a++) { const v = g[o + a]; s += v; q += v * v; }
+      m[k] = s / N2; z[k] = Math.sqrt(Math.max(0, q - (s * s) / N2));
     }
-    for (let i = 1; i < n; i++) for (let j = 0; j < i; j++) { const v = P[i][j] > 1e-3 ? G[i][j] / P[i][j] : 0; G[i][j] = v; G[j][i] = -v; }
-    return G;
+    return { g, m, z };
+  }
+  // Onde duas imagens oficiais diferem: ladrilhos que votam e o peso de cada um.
+  function diferencas(A, B) {
+    const ks = [], ws = [], t = LADO, marca = [];
+    for (let l = 0, k = 0; l < LINS; l++) for (let c = 0; c < COLS; c++, k++) {
+      const da = A.z[k] / t, db = B.z[k] / t, d = Math.min(da, db), y = 16 + l * PASSO, meio = y >= FAIXA[0] && y + t <= FAIXA[1];
+      // Na faixa da marca conta também o ladrilho liso numa das duas: letra sobre o céu.
+      if (meio ? Math.max(da, db) <= 12 : d <= CONTRASTE[0]) continue;
+      if (d < 4) { marca.push(y, ((16 + c * PASSO + t / 2) / COLUNA) | 0); continue; }
+      const o = y * W + 16 + c * PASSO, igual = 1 - DIFERE[0];
+      let r = procura(A.g, o, A.m[k], A.z[k], B.g, o, t, igual);
+      if (r < igual) r = Math.min(r, procura(B.g, o, B.m[k], B.z[k], A.g, o, t, igual));
+      const D = 1 - r;
+      if (meio && D >= 0.35) marca.push(y, ((16 + c * PASSO + t / 2) / COLUNA) | 0);
+      const w = Math.min(1, (D - DIFERE[0]) / (DIFERE[1] - DIFERE[0])) * Math.min(1, (d - CONTRASTE[0]) / (CONTRASTE[1] - CONTRASTE[0]));
+      if (D > DIFERE[0] && w > 0) { ks.push(k); ws.push(w); }
+    }
+    let largura = 0;
+    for (let y = FAIXA[0]; y + JANELA <= FAIXA[1]; y += PASSO) {
+      const cs = new Set();
+      for (let i = 0; i < marca.length; i += 2) if (marca[i] >= y && marca[i] + t <= y + JANELA) cs.add(marca[i + 1]);
+      largura = Math.max(largura, cs.size);
+    }
+    const temMarca = largura >= COLUNAS_DA_MARCA, r = { ks: [], ws: [], marca: temMarca, largura };
+    for (let i = 0; i < ks.length; i++) {
+      const y = 16 + ((ks[i] / COLS) | 0) * PASSO;
+      if (temMarca && y + t > FAIXA[0] && y < FAIXA[1]) continue;
+      r.ks.push(ks[i]); r.ws.push(ws[i]);
+    }
+    return r;
+  }
+  // Quanto `i` se parece mais com a foto do que `j` (-1 a 1), onde os dois diferem.
+  // `N`: semelhança de cada ladrilho com a foto, já feita pras outras disputas.
+  function duelo(fo, As, i, j, dif, N) {
+    let g = 0, p = 0;
+    const vale = (e, k) => {
+      if (N[e][k] < -1) N[e][k] = procura(As[e].g, lugar(k), As[e].m[k], As[e].z[k], fo, lugar(k), LADO, 2);
+      return N[e][k];
+    };
+    for (let q = 0; q < dif.ks.length; q++) { const k = dif.ks[q], w = dif.ws[q]; g += w * (vale(i, k) - vale(j, k)); p += w; }
+    return p > 1e-3 ? g / p : 0;
+  }
+  const lugar = (k) => (16 + ((k / COLS) | 0) * PASSO) * W + 16 + (k % COLS) * PASSO;
+  // Torneio: a primeira defende o lugar contra as outras; quem ganha dela assume e
+  // enfrenta quem faltou. São umas n disputas em vez de n²/2. Devolve a campeã, a
+  // vantagem dela sobre a mais próxima, as disputas feitas (G[i][j], NaN = não houve) e
+  // o quanto a foto bate com ela, em si, onde difere de alguma das outras.
+  function torneio(fo, As, difs) {
+    const n = As.length, G = As.map(() => new Float64Array(n).fill(NaN)), N = As.map(() => new Float32Array(COLS * LINS).fill(-9));
+    const luta = (i, j) => {
+      if (G[i][j] !== G[i][j]) { const v = duelo(fo, As, Math.min(i, j), Math.max(i, j), difs(Math.min(i, j), Math.max(i, j)), N); G[Math.min(i, j)][Math.max(i, j)] = v; G[Math.max(i, j)][Math.min(i, j)] = -v; }
+      return G[i][j];
+    };
+    let c = 0;
+    for (let volta = 0, mudou = true; mudou && volta < n; volta++) {
+      mudou = false;
+      for (let j = 0; j < n; j++) if (j !== c && luta(c, j) < 0) { c = j; mudou = true; }
+    }
+    let m = 1, bate = 0, peso = 0;
+    const w = new Float32Array(COLS * LINS);
+    for (let j = 0; j < n; j++) {
+      if (j === c) continue;
+      m = Math.min(m, luta(c, j));
+      const d = difs(Math.min(c, j), Math.max(c, j));
+      d.ks.forEach((k, q) => { w[k] = Math.max(w[k], d.ws[q]); });
+    }
+    w.forEach((v, k) => { if (v) { bate += v * N[c][k]; peso += v; } });
+    return { i: c, margem: m, G, bate: peso ? bate / peso : 0, peso };
   }
 
   // ── A conferência ──────────────────────────────────────────────────────────
@@ -484,48 +589,66 @@
     return { g: desfoca(g.g, W, H, 128, 57, 7), w: W, h: H };
   }
   const RAIO_FOTO = 64, RAIO_IRMA = 28, TOL_FOTO = 4.5, TOL_IRMA = 3;
-  // `refs`: imagens preparadas; `certa`: a posição da carta de que o motor tem certeza
-  // (null = em dúvida). Devolve:
-  //   pontos, cob: por referência; base: a mais confirmada (-1 = não alinhou);
-  //   grupo: as que são a mesma arte da base; G: o duelo entre elas.
-  function confere(foto, refs, certa, ms) {
-    const t0 = agora();
-    const e = refs.map((r) => encaixa(r.p, foto.p, MX, MY, RAIO_FOTO, TOL_FOTO));
-    const irma = refs.map((r, i) => certa === null || i === certa || encaixa(refs[certa].p, r.p, 0, 0, RAIO_IRMA, TOL_IRMA).cob >= COBERTURA_IRMA);
-    let b = -1, mb = 0;
-    e.forEach((x, i) => { const v = irma[i] ? x.n * x.cob : 0; if (v > mb) { mb = v; b = i; } });
-    const r = { pontos: e.map((x) => x.n), cob: e.map((x) => x.cob), base: b, grupo: b < 0 ? [] : [b], G: [[0]] };
-    if (ms) ms.pontos = agora() - t0;
-    if (b < 0 || e[b].n < PONTOS_MINIMO) { r.base = -1; r.grupo = []; return r; }
-    const t1 = agora(), As = [refs[b].g];
-    let fino = null;
+  // As edições da mesma arte da base, levadas pro lugar dela. Não depende da foto: fica
+  // guardado em `memo` pro quadro seguinte da mesma carta.
+  function irmas(refs, b, memo) {
+    const ja = memo && memo.get(b);
+    if (ja) return ja;
+    const r = { grupo: [b], As: [mede(refs[b].g)], difs: new Map() };
     refs.forEach((x, i) => {
-      if (i === b || !irma[i]) return;
+      if (i === b) return;
       const z = encaixa(refs[b].p, x.p, 0, 0, RAIO_IRMA, TOL_IRMA);
       if (!z.M || z.cob < COBERTURA_IRMA) return;
-      const M = afina(refs[b], x, z.M, 4).M;
-      As.push(leva(x, M, W, H, 1).g); r.grupo.push(i);
+      r.As.push(mede(leva(x, afina(refs[b], x, z.M, 4).M, W, H, 1).g)); r.grupo.push(i);
     });
-    if (ms) ms.irmas = agora() - t1;
-    if (As.length > 1) {
-      const t2 = agora();
-      let M = e[b].M;
-      fino = afina(refs[b], foto, M, 6); M = fino.M;
-      M = afina(refs[b], foto, M, 4).M;
-      const fo = naFoto(foto, M).g;
-      if (ms) ms.fino = agora() - t2;
-      const t3 = agora();
-      r.G = duelo(fo, As);
-      if (ms) ms.duelo = agora() - t3;
-      r.foto = fo; r.As = As;
-    }
+    if (memo) memo.set(b, r);
     return r;
   }
+  // `refs`: imagens preparadas, uma por ARQUIVO de imagem (duas cartas com a mesma
+  // imagem não têm como ser separadas aqui); `certa`: a posição da carta de que o motor
+  // tem certeza, null se ele está em dúvida. Devolve:
+  //   pontos, cob: por referência; base: a mais confirmada (-1 = nenhuma alinhou);
+  //   grupo: as edições da mesma arte; i: a escolhida; margem: a vantagem dela;
+  //   bate, peso: a semelhança da foto com ela em si, e em quanto texto foi medida.
+  function confere(foto, refs, certa, memo, ms) {
+    const t0 = agora(), e = refs.map((r) => encaixa(r.p, foto.p, MX, MY, RAIO_FOTO, TOL_FOTO));
+    const r = { pontos: e.map((x) => x.n), cob: e.map((x) => x.cob), base: -1, grupo: [], i: -1, margem: 0, G: [], bate: 0, peso: 0 };
+    if (ms) ms.pontos = agora() - t0;
+    const da = certa === null ? null : irmas(refs, certa, memo).grupo;
+    let mb = 0;
+    e.forEach((x, i) => { const v = (x.n * x.cob) / (!da || da.includes(i) ? 1 : VEZES_FORA); if (v > mb) { mb = v; r.base = i; } });
+    if (r.base < 0 || e[r.base].n < PONTOS_MINIMO) { r.base = -1; return r; }
+    const t1 = agora(), b = r.base, g = irmas(refs, b, memo);
+    r.grupo = g.grupo;
+    if (ms) ms.irmas = agora() - t1;
+    if (g.grupo.length < 2) { r.i = b; r.margem = 1; return r; }
+    const t2 = agora();
+    let M = afina(refs[b], foto, e[b].M, 6).M;
+    M = afina(refs[b], foto, M, 4).M;
+    const fo = naFoto(foto, M).g;
+    if (ms) ms.fino = agora() - t2;
+    const t3 = agora(), difs = (i, j) => { const k = i * 100 + j; if (!g.difs.has(k)) g.difs.set(k, diferencas(g.As[i], g.As[j])); return g.difs.get(k); };
+    const v = torneio(fo, g.As, difs);
+    r.i = g.grupo[v.i]; r.margem = v.margem; r.G = v.G; r.bate = v.bate; r.peso = v.peso;
+    if (ms) ms.duelo = agora() - t3;
+    return r;
+  }
+  // O que fazer com a conferência. `seguro` e `folga`: o que o motor achou.
+  //   "certo": é a `r.i`, diz sozinho; "edicao": a carta é essa, falta a edição;
+  //   "carta": nem a carta está certa; "fica": não deu pra conferir, mas o motor tinha
+  //   folga de sobra, então vale o que ele disse.
+  function decide(r, seguro, folga) {
+    const cob = r.grupo.length ? Math.max(...r.grupo.map((i) => r.cob[i])) : 0;
+    if (r.base < 0 || r.pontos[r.base] < PONTOS_CERTO || cob < COBERTURA_CERTA) return seguro && folga >= FOLGA_DE_SOBRA ? "fica" : "carta";
+    return r.margem >= MARGEM_EDICAO && !nenhuma(r) ? "certo" : "edicao";
+  }
+  // O texto da foto não é o de nenhuma das comparadas?
+  function nenhuma(r) { return r.peso >= PESO_CERTO && r.bate < BATE_MINIMO; }
   const agora = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
 
   const API = {
-    W, H, FW, FH, MX, MY, PONTOS_CERTO, COBERTURA_CERTA, COBERTURA_IRMA, MARGEM_EDICAO, PONTOS_MINIMO,
-    cinza, desfoca, leva, reduz, realca, pontos, casa, ajusta, alinha, encaixa, afina, duelo, deitada, preparaRef, preparaFoto, naFoto, confere, inversa, vezes
+    W, H, FW, FH, MX, MY, PONTOS_CERTO, COBERTURA_CERTA, COBERTURA_IRMA, MARGEM_EDICAO, PONTOS_MINIMO, BATE_CERTO, BATE_MINIMO, PESO_CERTO,
+    cinza, desfoca, leva, reduz, realca, pontos, casa, ajusta, alinha, FOLGA_DE_SOBRA, encaixa, afina, mede, diferencas, torneio, deitada, preparaRef, preparaFoto, naFoto, confere, decide, nenhuma, inversa, vezes
   };
   (typeof self !== "undefined" ? self : globalThis).TCGScanEdicao = API;
 })();
