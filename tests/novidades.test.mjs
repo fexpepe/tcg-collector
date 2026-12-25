@@ -16,7 +16,7 @@ const fonte = ler("src/news.js");
 
 const regras = fonte.match(/\/\/ <regras>[^\n]*\n([\s\S]*?)\/\/ <\/regras>/);
 assert.ok(regras, "não achei o bloco <regras> no src/news.js");
-const N = new Function(`${regras[1]}; return { TIPOS, LINHAS, temArte, ordena, destaque, porMes, logoComVersao };`)();
+const N = new Function(`${regras[1]}; return { TIPOS, LINHAS, CARTOES, corta, temArte, ordena, destaque, porMes, logoComVersao };`)();
 
 test("ordena do mais novo pro mais antigo e mantém a ordem do arquivo no mesmo dia", () => {
   const saida = N.ordena([{ d: "2026-07-01", n: 1 }, { d: "2026-11-13", n: 2 }, null, { n: 9 }, { d: "2026-11-13", n: 3 }]);
@@ -35,6 +35,14 @@ test("a capa conta no total do mês, mas não se repete, e mês que só tinha el
   const meses = N.porMes([capa, { d: "2026-11-09" }, { d: "2026-10-02", logo: "x" }], capa);
   assert.deepEqual(meses.map((m) => [m.mes, m.n, m.cartoes.length, m.linhas.length]), [["2026-11", 2, 0, 1], ["2026-10", 1, 1, 0]]);
   assert.deepEqual(N.porMes([capa], capa), []);
+});
+
+test("mês com muitos cartões guarda o resto num botão, mas não por um ou dois", () => {
+  const mes = (n) => N.corta(Array.from({ length: n }, (_, i) => i)).map((l) => l.length);
+  assert.deepEqual(mes(N.CARTOES), [N.CARTOES, 0]);
+  assert.deepEqual(mes(N.CARTOES + 2), [N.CARTOES + 2, 0]);
+  assert.deepEqual(mes(N.CARTOES + 3), [N.CARTOES, 3]);
+  assert.deepEqual(N.corta([1, 2, 3])[0], [1, 2, 3]);
 });
 
 test("logo de jogo leva a mesma versão que o hub usa", () => {

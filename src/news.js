@@ -30,6 +30,9 @@
   // <regras> (tests/novidades.test.mjs)
   const TIPOS = ["game", "feature", "catalog", "site"];
   const LINHAS = 6; // linhas curtas à vista por mês; o resto abre num botão
+  const CARTOES = 10; // cartões ilustrados à vista por mês; idem
+  // Sobrou um ou dois, mostra logo: um botão no lugar de um cartão não encurta nada.
+  const corta = (cartoes) => (cartoes.length > CARTOES + 2 ? [cartoes.slice(0, CARTOES), cartoes.slice(CARTOES)] : [cartoes, []]);
   const temArte = (it) => !!(it.cards || it.shot || it.logo);
   // Do mais novo pro mais antigo. O sort é estável: no mesmo dia vale a ordem do
   // arquivo, que é a do que importa mais.
@@ -72,6 +75,7 @@
   let vistoAte = "";
   let tipo = "";
   let seq = 0;
+  let guardados = {}; // mês → cartões que o botão ainda não mostrou
 
   const novo = (it) => (vistoAte && it.d > vistoAte ? `<span class="nov-selo">${escapeHtml(t("nov.new"))}</span>` : "");
   const quando = (it, opts) => `<time datetime="${it.d}">${escapeHtml(data(it.d, opts || { day: "numeric", month: "short" }))}</time>`;
@@ -144,10 +148,13 @@
   function mes(m) {
     const nome = data(m.mes + "-15", { month: "long" });
     const sobra = m.linhas.length - LINHAS;
+    const [cartoes, resto] = corta(m.cartoes);
+    if (resto.length) guardados[m.mes] = resto;
     return `<section class="nov-mes">
         <div class="nov-mes-cab"><h2>${escapeHtml(maiuscula(nome))}</h2><p>${m.mes.slice(0, 4)} · ${escapeHtml(tn("nov.count", m.n))}</p></div>
         <div class="nov-mes-itens">
-          ${m.cartoes.length ? `<ul class="nov-cards">${m.cartoes.map(cartao).join("")}</ul>` : ""}
+          ${m.cartoes.length ? `<ul class="nov-cards">${cartoes.map(cartao).join("")}</ul>` : ""}
+          ${resto.length ? `<button type="button" class="nov-todas is-cartoes" data-nov-mes="${m.mes}">${escapeHtml(tn("nov.showMore", resto.length))}</button>` : ""}
           ${m.linhas.length ? `<div class="nov-bolso">
             ${m.cartoes.length ? `<p class="nov-tambem">${escapeHtml(t("nov.also", { m: nome }))}</p>` : ""}
             <ul>${m.linhas.map(linha).join("")}</ul>
@@ -165,6 +172,7 @@
     });
     const vale = itens.filter((it) => !tipo || it.k === tipo);
     const capa = destaque(vale);
+    guardados = {};
     lista.innerHTML = (capa ? topo(capa) : "") + porMes(vale, capa).map(mes).join("");
     lista.removeAttribute("aria-busy");
     mede();
@@ -197,6 +205,20 @@
     }
     const todas = e.target.closest(".nov-todas");
     if (!todas) return;
+    // Os cartões que faltavam entram numa lista NOVA, embaixo: na mesma, a
+    // contagem do CSS mudaria (a 1ª do mês deita conforme quantas são) e o que a
+    // pessoa já viu pularia de lugar.
+    const resto = guardados[todas.dataset.novMes];
+    if (resto) {
+      delete guardados[todas.dataset.novMes];
+      todas.insertAdjacentHTML("beforebegin", `<ul class="nov-cards">${resto.map(cartao).join("")}</ul>`);
+      const h3 = todas.previousElementSibling.querySelector("h3");
+      todas.remove();
+      mede();
+      h3.tabIndex = -1;
+      h3.focus({ preventScroll: true });
+      return;
+    }
     const escondidas = [...todas.parentElement.querySelectorAll(".nov-linha[hidden]")];
     escondidas.forEach((li) => { li.hidden = false; });
     todas.remove();

@@ -8480,7 +8480,7 @@ a.has-news::after { content: ""; display: inline-block; width: 8px; height: 8px;
   border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--panel);
 }
 .nov-card-txt { display: flex; flex-direction: column; flex: 1; gap: 8px; padding: 16px 18px 8px; }
-.nov-card h3 { margin: 0; font-size: 18px; font-weight: 800; line-height: 1.25; text-wrap: balance; }
+.nov-card h3 { margin: 0; font-size: 18px; font-weight: 800; line-height: 1.25; text-wrap: balance; outline: none; }
 .nov-pe { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin-top: auto; }
 
 /* Linhas curtas: ajustes e correções, uma por linha, num bolso só. */
@@ -8506,6 +8506,9 @@ a.has-news::after { content: ""; display: inline-block; width: 8px; height: 8px;
   font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
 }
 .nov-todas:hover { background: var(--panel-strong); }
+/* O dos cartões fica solto entre a grade e o bolso, então fecha a própria borda. */
+.nov-todas.is-cartoes { border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+.nov-todas.is-cartoes:hover { background: var(--panel-strong); }
 
 @media (hover: hover) {
   .nov-card:has(.nov-abre):hover, .nov-topo:has(.nov-cta):hover { border-color: var(--text); }

@@ -1,5 +1,507 @@
 [
  {
+  "d": "2026-12-25",
+  "k": "catalog",
+  "u": "/games/pokemon",
+  "h": {
+   "pt": "1.234 cartas de Pokémon ganharam imagem",
+   "en": "1,234 Pokémon cards got their picture",
+   "es": "1.234 cartas de Pokémon ya tienen imagen"
+  },
+  "cards": [
+   "https://tcgplayer-cdn.tcgplayer.com/product/575330_in_1000x1000.jpg",
+   "https://tcgplayer-cdn.tcgplayer.com/product/516517_in_1000x1000.jpg",
+   "https://tcgplayer-cdn.tcgplayer.com/product/575340_in_1000x1000.jpg"
+  ],
+  "pt": "Elas apareciam com o verso da carta e agora mostram a frente. São 759 japonesas, com sets inteiros como Jungle, Leaders' Stadium, Challenge from the Darkness, Awakening Legends e os de meio de era do Sun & Moon. E 475 em inglês: McDonald's, Trainer Kits, My First Battle, as Unown do Unseen Forces, energias e promos.",
+  "en": "They used to show the card back and now show the front. 759 are Japanese, with whole sets such as Jungle, Leaders' Stadium, Challenge from the Darkness, Awakening Legends and the mid-era Sun & Moon ones. Another 475 are in English: McDonald's, Trainer Kits, My First Battle, the Unown from Unseen Forces, energies and promos.",
+  "es": "Antes mostraban el reverso y ahora muestran el frente. Son 759 japonesas, con sets enteros como Jungle, Leaders' Stadium, Challenge from the Darkness, Awakening Legends y los de mitad de era de Sun & Moon. Y 475 en inglés: McDonald's, Trainer Kits, My First Battle, las Unown de Unseen Forces, energías y promos."
+ },
+ {
+  "d": "2026-12-24",
+  "k": "feature",
+  "u": "/search",
+  "h": {
+   "pt": "A busca mostra as cartas",
+   "en": "Search shows the cards",
+   "es": "La búsqueda muestra las cartas"
+  },
+  "shot": "assets/news/search-cards.webp",
+  "pt": "Digite um nome e as cartas aparecem na hora, com foto. O coração põe na lista de desejo e o + marca que você tem, sem sair da busca. Também dá pra digitar o código impresso: 025/165 abre com o Pikachu do 151. No computador, Ctrl+K abre a busca em qualquer página.",
+  "en": "Type a name and the cards show up right away, with their picture. The heart adds to your wishlist and the + marks that you own it, without leaving the search. You can also type the printed code: 025/165 opens on the Pikachu from 151. On a computer, Ctrl+K opens the search on any page.",
+  "es": "Escribe un nombre y las cartas aparecen al momento, con foto. El corazón la pone en tu lista de deseos y el + marca que la tienes, sin salir de la búsqueda. También puedes escribir el código impreso: 025/165 abre con el Pikachu de 151. En la computadora, Ctrl+K abre la búsqueda en cualquier página."
+ },
+ {
+  "d": "2026-12-24",
+  "k": "catalog",
+  "u": "/games/naruto-data-carddass",
+  "h": {
+   "pt": "Mais 186 cartas do Naruto com imagem",
+   "en": "186 more Naruto cards with a picture",
+   "es": "186 cartas más de Naruto con imagen"
+  },
+  "cards": [
+   "/assets/cards/naruto/nrt-nf-nfp-001.webp",
+   "/assets/cards/naruto/nrt-PRN-002.webp",
+   "/assets/cards/naruto/nrt-nx-jf-2010.webp"
+  ],
+  "pt": "No Data Carddass entraram 133, e Mission, Cross e os clear cards ficaram completos: 1.544 das 1.550 cartas do jogo já têm imagem. No Naruto Card Game entraram as 53 que faltavam de torneio e promos, e esses dois sets também fecharam. São fotos de anúncios de lojas e leilões japoneses.",
+  "en": "Data Carddass got 133, and Mission, Cross and the clear cards are now complete: 1,544 of the game's 1,550 cards have a picture. The Naruto Card Game got the 53 tournament and promo cards that were missing, which completes those two sets as well. The photos come from Japanese store and auction listings.",
+  "es": "Data Carddass sumó 133, y Mission, Cross y las clear cards quedaron completas: 1.544 de las 1.550 cartas del juego ya tienen imagen. Naruto Card Game sumó las 53 de torneo y promos que faltaban, y esos dos sets también se completaron. Las fotos vienen de anuncios de tiendas y subastas japonesas."
+ },
+ {
+  "d": "2026-12-24",
+  "k": "site",
+  "u": "/settings",
+  "h": {
+   "pt": "Mais controle sobre o que é público",
+   "en": "More control over what is public",
+   "es": "Más control sobre lo que es público"
+  },
+  "pt": "Conta nova agora começa com o perfil em “Só eu”, e você escolhe se quer abrir. Nas Configurações dá pra ver todos os links que você já compartilhou e apagar os que não quer mais no ar. Quem já tinha conta continua como estava. Há também uma página para pais e responsáveis.",
+  "en": "New accounts now start with the profile set to “Only me”, and you choose whether to open it. In Settings you can see every link you have shared and delete the ones you no longer want online. Existing accounts stay as they were. There is also a page for parents and guardians.",
+  "es": "Las cuentas nuevas ahora empiezan con el perfil en “Solo yo”, y tú eliges si lo abres. En Configuración puedes ver todos los enlaces que compartiste y borrar los que ya no quieras en línea. Las cuentas que ya existían siguen igual. También hay una página para padres y responsables."
+ },
+ {
+  "d": "2026-12-23",
+  "k": "feature",
+  "u": "/explore",
+  "h": {
+   "pt": "O scanner reconhece a carta pela imagem",
+   "en": "The scanner recognises the card by its image",
+   "es": "El escáner reconoce la carta por su imagen"
+  },
+  "shot": "assets/news/scanner-image.webp",
+  "pt": "Antes ele lia o código miúdo do canto. Agora compara a carta inteira com o catálogo, então funciona até em carta sem código impresso. Num teste com 273 fotos reais, com o jogo escolhido, acertou a carta em 96,7% delas; o leitor antigo acertava 25%. Se a mesma arte saiu em mais de um set, confira a edição antes de adicionar. A foto não sai do seu aparelho.",
+  "en": "It used to read the tiny code in the corner. Now it compares the whole card with the catalog, so it works even on cards with no printed code. In a test with 273 real photos, with the game selected, it got the right card in 96.7% of them; the old reader got 25%. If the same art came out in more than one set, check the edition before adding. The photo never leaves your device.",
+  "es": "Antes leía el código diminuto de la esquina. Ahora compara la carta entera con el catálogo, así que funciona incluso en cartas sin código impreso. En una prueba con 273 fotos reales, con el juego elegido, acertó la carta en el 96,7%; el lector anterior acertaba el 25%. Si la misma ilustración salió en más de un set, revisa la edición antes de agregar. La foto no sale de tu dispositivo."
+ },
+ {
+  "d": "2026-12-23",
+  "k": "feature",
+  "u": "/connect-ai",
+  "h": {
+   "pt": "Conecte sua IA à coleção",
+   "en": "Connect your AI to your collection",
+   "es": "Conecta tu IA a tu colección"
+  },
+  "shot": "assets/news/connect-ai.webp",
+  "pt": "Ligue o Claude, o ChatGPT ou outra IA que aceite conectores e peça pra ela organizar suas cartas em pastas. Adicionar, tirar e corrigir cartas é uma permissão à parte, que começa desligada. Ela só mexe na sua coleção, e toda mudança dá pra desfazer.",
+  "en": "Link Claude, ChatGPT or another AI that accepts connectors and ask it to organize your cards into folders. Adding, removing and correcting cards is a separate permission that starts turned off. It only touches your own collection, and every change can be undone.",
+  "es": "Conecta Claude, ChatGPT u otra IA que acepte conectores y pídele que organice tus cartas en carpetas. Agregar, quitar y corregir cartas es un permiso aparte, que empieza apagado. Solo toca tu colección, y todo cambio se puede deshacer."
+ },
+ {
+  "d": "2026-12-23",
+  "k": "site",
+  "h": {
+   "pt": "Denunciar e bloquear",
+   "en": "Report and block",
+   "es": "Denunciar y bloquear"
+  },
+  "pt": "Perfis públicos, decks e links compartilhados ganharam uma bandeirinha: por ela você denuncia o conteúdo ou bloqueia a pessoa. Denunciar não pede conta. As regras da comunidade estão nos Termos.",
+  "en": "Public profiles, decks and shared links now have a small flag: use it to report the content or block the person. Reporting doesn't require an account. The community rules are in the Terms.",
+  "es": "Los perfiles públicos, los decks y los enlaces compartidos ahora tienen una banderita: con ella denuncias el contenido o bloqueas a la persona. Denunciar no exige cuenta. Las reglas de la comunidad están en los Términos."
+ },
+ {
+  "d": "2026-12-21",
+  "k": "feature",
+  "u": "/explore",
+  "h": {
+   "pt": "A busca entende erro de digitação",
+   "en": "Search forgives typos",
+   "es": "La búsqueda perdona errores de tipeo"
+  },
+  "pt": "“charzard”, “hooh” e “farfetchd” agora encontram a carta certa. Dá pra misturar jogo, set, idioma e raridade no mesmo texto, como “pokemon 151 charizard” ou “charizard japanese”. Quando o texto é corrigido, a tela avisa.",
+  "en": "“charzard”, “hooh” and “farfetchd” now find the right card. You can mix game, set, language and rarity in the same text, like “pokemon 151 charizard” or “charizard japanese”. When the text is corrected, the page says so.",
+  "es": "“charzard”, “hooh” y “farfetchd” ahora encuentran la carta correcta. Puedes mezclar juego, set, idioma y rareza en el mismo texto, como “pokemon 151 charizard” o “charizard japanese”. Cuando el texto se corrige, la pantalla te avisa."
+ },
+ {
+  "d": "2026-12-21",
+  "k": "site",
+  "h": {
+   "pt": "Sua coleção igual em todos os aparelhos",
+   "en": "Your collection, the same on every device",
+   "es": "Tu colección, igual en todos tus dispositivos"
+  },
+  "pt": "Quem usava o celular e o computador ao mesmo tempo podia perder uma carta marcada. Corrigimos os casos que encontramos. E, se uma mudança não conseguir subir, uma faixa avisa que ela ainda está só naquele aparelho.",
+  "en": "Using a phone and a computer at the same time could lose a card you had marked. We fixed the cases we found. And if a change can't be uploaded, a banner tells you it is still only on that device.",
+  "es": "Usar el teléfono y la computadora al mismo tiempo podía hacer perder una carta marcada. Corregimos los casos que encontramos. Y si un cambio no logra subirse, una franja avisa que todavía está solo en ese dispositivo."
+ },
+ {
+  "d": "2026-12-11",
+  "k": "catalog",
+  "u": "/games/naruto-card-game",
+  "h": {
+   "pt": "Naruto Card Game na impressão original",
+   "en": "Naruto Card Game in its original printing",
+   "es": "Naruto Card Game en su impresión original"
+  },
+  "cards": [
+   "/assets/cards/naruto/nrt-nin-20.webp",
+   "/assets/cards/naruto/nrt-nin-23.webp",
+   "/assets/cards/naruto/nrt-nin-24.webp"
+  ],
+  "pt": "Mais de 600 imagens novas nos 17 volumes do jogo japonês de 2002 a 2006 e nos conjuntos especiais. Muita carta aparecia em miniatura ou na reimpressão, e agora mostra a impressão original. E o segundo desenho de 30 cartas virou uma carta à parte, pra você marcar a que tem.",
+  "en": "More than 600 new images across the 17 volumes of the 2002–2006 Japanese game and its special sets. Many cards used to show a thumbnail or a reprint and now show the original printing. And the second artwork of 30 cards is now a card of its own, so you can mark the one you have.",
+  "es": "Más de 600 imágenes nuevas en los 17 volúmenes del juego japonés de 2002 a 2006 y en los conjuntos especiales. Muchas cartas mostraban una miniatura o la reimpresión, y ahora muestran la impresión original. Y la segunda ilustración de 30 cartas es ahora una carta aparte, para que marques la que tienes."
+ },
+ {
+  "d": "2026-12-10",
+  "k": "catalog",
+  "u": "/vintage",
+  "h": {
+   "pt": "Preço por vendas reais em 1.270 cartas vintage",
+   "en": "Prices from real sales on 1,270 vintage cards",
+   "es": "Precios de ventas reales en 1.270 cartas vintage"
+  },
+  "cards": [
+   "/data/onepiece/vintage-images/c01.webp",
+   "https://wsrv.nl/?url=static.wikia.nocookie.net%2Fhunterxhunter%2Fimages%2F3%2F3d%2FHyper_battle_part_1_card_c10.png&w=440&output=webp",
+   "/assets/cards/naruto/nrt-nin-22.webp"
+  ],
+  "pt": "Muita carta japonesa antiga não tem preço em lugar nenhum. Pra essas, o Sleevu agora mostra uma referência tirada de vendas concluídas no Yahoo! Japan Auctions, no Mercari e, em parte delas, no eBay. Vale pro One Piece Hyper Battle, o Hunter × Hunter Hyper Battle, o Naruto Card Game, a primeira parte do Dragon Ball Carddass e algumas do SD Gundam e do Naruto Data Carddass.",
+  "en": "Many old Japanese cards have no price anywhere. For those, Sleevu now shows a reference taken from completed sales on Yahoo! Japan Auctions, Mercari and, for some of them, eBay. It covers One Piece Hyper Battle, Hunter × Hunter Hyper Battle, the Naruto Card Game, the first part of Dragon Ball Carddass and a few cards from SD Gundam and Naruto Data Carddass.",
+  "es": "Muchas cartas japonesas antiguas no tienen precio en ningún lado. Para esas, Sleevu ahora muestra una referencia tomada de ventas concretadas en Yahoo! Japan Auctions, Mercari y, en parte de ellas, eBay. Cubre One Piece Hyper Battle, Hunter × Hunter Hyper Battle, Naruto Card Game, la primera parte de Dragon Ball Carddass y algunas de SD Gundam y Naruto Data Carddass."
+ },
+ {
+  "d": "2026-12-09",
+  "k": "feature",
+  "u": "/lancamentos",
+  "h": {
+   "pt": "Calendário de lançamentos refeito",
+   "en": "The release calendar, redone",
+   "es": "El calendario de lanzamientos, renovado"
+  },
+  "shot": "assets/news/releases.webp",
+  "pt": "Uma aba pro que vem por aí e outra pro que já saiu. As datas vêm agrupadas por dia, com quantos dias faltam e o logo do jogo. Dá pra filtrar por jogo e assinar no Google Agenda, na Apple ou no Outlook. Fica no menu Mais.",
+  "en": "One tab for what is coming and another for what is already out. Dates are grouped by day, with how many days are left and the game's logo. You can filter by game and subscribe from Google, Apple or Outlook calendars. Find it in the More menu.",
+  "es": "Una pestaña para lo que viene y otra para lo que ya salió. Las fechas van agrupadas por día, con cuántos días faltan y el logo del juego. Puedes filtrar por juego y suscribirte desde Google, Apple u Outlook. Está en el menú Más."
+ },
+ {
+  "d": "2026-12-09",
+  "k": "feature",
+  "u": "/search",
+  "h": {
+   "pt": "Buscar no celular: algo pra ver antes de digitar",
+   "en": "Search on your phone: something to see before you type",
+   "es": "Buscar en el teléfono: algo que ver antes de escribir"
+  },
+  "pt": "A aba Busca agora abre com suas buscas recentes, as cartas mais vistas e os sets que acabaram de sair. As buscas recentes ficam só no seu aparelho.",
+  "en": "The Search tab now opens with your recent searches, the most viewed cards and the sets that just came out. Recent searches stay on your device only.",
+  "es": "La pestaña Búsqueda ahora abre con tus búsquedas recientes, las cartas más vistas y los sets que acaban de salir. Las búsquedas recientes quedan solo en tu dispositivo."
+ },
+ {
+  "d": "2026-12-09",
+  "k": "catalog",
+  "u": "/games/pokemon",
+  "h": {
+   "pt": "Preço em 17 sets japoneses antigos de Pokémon",
+   "en": "Prices for 17 older Japanese Pokémon sets",
+   "es": "Precios en 17 sets japoneses antiguos de Pokémon"
+  },
+  "pt": "Entraram os preços do TCGplayer nos sets VS, web, e-Card (E1 a E5), ADV1 e PCG (1 a 9), de 2001 a 2006. São 1.459 cartas que não mostravam valor em dólar.",
+  "en": "TCGplayer prices are in for the VS, web, e-Card (E1 to E5), ADV1 and PCG (1 to 9) sets, from 2001 to 2006. That is 1,459 cards that showed no value in dollars.",
+  "es": "Llegaron los precios de TCGplayer a los sets VS, web, e-Card (E1 a E5), ADV1 y PCG (1 a 9), de 2001 a 2006. Son 1.459 cartas que no mostraban valor en dólares."
+ },
+ {
+  "d": "2026-12-09",
+  "k": "feature",
+  "u": "/binders",
+  "h": {
+   "pt": "Galeria de binders nova",
+   "en": "A new binder gallery",
+   "es": "Nueva galería de binders"
+  },
+  "pt": "Cada binder aparece aberto na capa, com as duas primeiras páginas, e uma barra mostra quanto dele você já tem.",
+  "en": "Each binder now shows up open on its cover, with its first two pages, and a bar tells how much of it you already own.",
+  "es": "Cada binder aparece abierto en la portada, con sus dos primeras páginas, y una barra muestra cuánto ya tienes."
+ },
+ {
+  "d": "2026-12-08",
+  "k": "feature",
+  "h": {
+   "pt": "Abra cartas em outra aba",
+   "en": "Open cards in a new tab",
+   "es": "Abre cartas en otra pestaña"
+  },
+  "pt": "Nas grades, a imagem e o nome da carta agora são links de verdade: Ctrl+clique, ou Cmd+clique no Mac, abre a carta em outra aba.",
+  "en": "In every grid, the card's image and name are now real links: Ctrl+click, or Cmd+click on a Mac, opens the card in a new tab.",
+  "es": "En las cuadrículas, la imagen y el nombre de la carta ahora son enlaces de verdad: Ctrl+clic, o Cmd+clic en Mac, abre la carta en otra pestaña."
+ },
+ {
+  "d": "2026-12-04",
+  "k": "site",
+  "h": {
+   "pt": "Site inteiro em inglês, português e espanhol",
+   "en": "The whole site in English, Portuguese and Spanish",
+   "es": "Todo el sitio en inglés, portugués y español"
+  },
+  "pt": "As páginas de jogos, artistas, decks e as novidades ainda tinham pedaços só em português. Agora tudo segue o idioma que você escolhe na bandeira do topo.",
+  "en": "The game, artist, deck and news pages still had parts only in Portuguese. Now everything follows the language you pick with the flag at the top.",
+  "es": "Las páginas de juegos, artistas, decks y novedades todavía tenían partes solo en portugués. Ahora todo sigue el idioma que eliges en la bandera de arriba."
+ },
+ {
+  "d": "2026-12-02",
+  "k": "catalog",
+  "u": "/games/naruto-data-carddass",
+  "h": {
+   "pt": "Narutimate Card Battle, volume a volume",
+   "en": "Narutimate Card Battle, volume by volume",
+   "es": "Narutimate Card Battle, volumen a volumen"
+  },
+  "pt": "Entraram 183 cartas no Naruto Data Carddass. São as que voltaram num volume seguinte com desenho, fundo ou brilho diferente e contavam como a carta de estreia, mais dez achadas numa revisão da lista. O Vol. 3, por exemplo, passou de 17 para 41 cartas.",
+  "en": "183 cards joined Naruto Data Carddass. They are the ones that came back in a later volume with a different drawing, background or foil and were counted as the first release, plus ten found in a review of the list. Vol. 3, for instance, went from 17 to 41 cards.",
+  "es": "Se sumaron 183 cartas a Naruto Data Carddass. Son las que volvieron en un volumen posterior con otro dibujo, fondo o brillo y contaban como la carta de estreno, más diez encontradas en una revisión de la lista. El Vol. 3, por ejemplo, pasó de 17 a 41 cartas."
+ },
+ {
+  "d": "2026-11-30",
+  "k": "game",
+  "u": "/games/pokemon-carddass-anime-collection",
+  "h": {
+   "pt": "Pokémon Carddass Anime Collection",
+   "en": "Pokémon Carddass Anime Collection",
+   "es": "Pokémon Carddass Anime Collection"
+  },
+  "cards": [
+   "https://wsrv.nl/?url=https%3A%2F%2Fcdn-ak.f.st-hatena.com%2Fimages%2Ffotolife%2Fc%2Fcotoli_piyohiko%2F20240321%2F20240321042333.jpg&cx=472&cy=7&cw=216&ch=312&precrop&output=webp",
+   "https://wsrv.nl/?url=https%3A%2F%2Fcdn-ak.f.st-hatena.com%2Fimages%2Ffotolife%2Fc%2Fcotoli_piyohiko%2F20240321%2F20240321042350.jpg&cx=11&cy=6&cw=217&ch=315&precrop&output=webp",
+   "https://wsrv.nl/?url=https%3A%2F%2Fcdn-ak.f.st-hatena.com%2Fimages%2Ffotolife%2Fc%2Fcotoli_piyohiko%2F20240321%2F20240321043614.jpg&cx=247&cy=654&cw=219&ch=315&precrop&output=webp"
+  ],
+  "pt": "Bandai, 1998–1999. As oito partes com cenas do anime e dos filmes: 360 cartas, todas com imagem, com as prismas e as prismas escondidas marcadas. Ainda sem preço.",
+  "en": "Bandai, 1998–1999. All eight parts, with scenes from the anime and the films: 360 cards, every one with an image, with prisms and hidden prisms marked. No prices yet.",
+  "es": "Bandai, 1998–1999. Las ocho partes, con escenas del anime y de las películas: 360 cartas, todas con imagen, con las prisma y las prisma ocultas marcadas. Todavía sin precios."
+ },
+ {
+  "d": "2026-11-29",
+  "k": "game",
+  "u": "/games/pokemon-carddass",
+  "h": {
+   "pt": "Pokémon Carddass",
+   "en": "Pokémon Carddass",
+   "es": "Pokémon Carddass"
+  },
+  "cards": [
+   "https://wsrv.nl/?url=www.animecollection.fr%2Fcartes%2F59%2F130%2Fh3000_4943_carte.jpg&w=440&output=webp",
+   "https://wsrv.nl/?url=www.animecollection.fr%2Fcartes%2F59%2F130%2Fh3000_4811_carte.jpg&w=440&output=webp",
+   "https://wsrv.nl/?url=www.animecollection.fr%2Fcartes%2F59%2F130%2Fh3000_4939_carte.jpg&w=440&output=webp"
+  ],
+  "pt": "Bandai, 1996–1997. As cartas que saíam das máquinas de Carddass no Japão. As Partes 1 a 4 têm 462 cartas, todas com imagem e raridade, na versão verde e na vermelha das duas primeiras. Ainda sem preço.",
+  "en": "Bandai, 1996–1997. The cards that came out of Carddass vending machines in Japan. Parts 1 to 4 have 462 cards, every one with image and rarity, in both the green and red versions of the first two. No prices yet.",
+  "es": "Bandai, 1996–1997. Las cartas que salían de las máquinas de Carddass en Japón. Las Partes 1 a 4 tienen 462 cartas, todas con imagen y rareza, en la versión verde y la roja de las dos primeras. Todavía sin precios."
+ },
+ {
+  "d": "2026-11-29",
+  "k": "feature",
+  "h": {
+   "pt": "Ordem do set",
+   "en": "Set order",
+   "es": "Orden del set"
+  },
+  "pt": "O Ordenar ganhou a opção Ordem do set, que segue a numeração oficial, com as séries especiais no fim. É o padrão nos jogos vintage, e a sua escolha fica lembrada no aparelho.",
+  "en": "Sort has a new Set order option, which follows the official numbering, with the special series at the end. It is the default for vintage games, and your choice is remembered on your device.",
+  "es": "Ordenar tiene la nueva opción Orden del set, que sigue la numeración oficial, con las series especiales al final. Es el orden por defecto en los juegos vintage, y tu elección queda guardada en el dispositivo."
+ },
+ {
+  "d": "2026-11-28",
+  "k": "site",
+  "h": {
+   "pt": "Suas telas abrem mais rápido",
+   "en": "Your pages open faster",
+   "es": "Tus pantallas abren más rápido"
+  },
+  "pt": "Coleção, Hub, Portfólio, Lista de Desejo e Binders abrem com a última versão guardada no aparelho e se atualizam em seguida.",
+  "en": "Collection, Hub, Portfolio, Wishlist and Binders open with the last version saved on your device and then update.",
+  "es": "Colección, Hub, Portafolio, Lista de deseos y Binders abren con la última versión guardada en el dispositivo y luego se actualizan."
+ },
+ {
+  "d": "2026-11-23",
+  "k": "feature",
+  "u": "/explore",
+  "h": {
+   "pt": "Raridade na carta e filtro de acabamento",
+   "en": "Rarity on every card and a finish filter",
+   "es": "Rareza en cada carta y filtro de acabado"
+  },
+  "pt": "Toda grade agora mostra a raridade, o nome e o código da carta, sempre no mesmo lugar. E os filtros ganharam Acabamento: Normal, Foil, Holofoil, Prism e os outros de cada jogo.",
+  "en": "Every grid now shows the card's rarity, name and code, always in the same place. And the filters gained Finish: Normal, Foil, Holofoil, Prism and whatever else each game has.",
+  "es": "Todas las cuadrículas ahora muestran la rareza, el nombre y el código de la carta, siempre en el mismo lugar. Y los filtros ganaron Acabado: Normal, Foil, Holofoil, Prism y los demás de cada juego."
+ },
+ {
+  "d": "2026-11-22",
+  "k": "game",
+  "u": "/games/rush-of-ikorr",
+  "h": {
+   "pt": "Rush of Ikorr",
+   "en": "Rush of Ikorr",
+   "es": "Rush of Ikorr"
+  },
+  "cards": [
+   "https://tcgplayer-cdn.tcgplayer.com/product/723981_in_1000x1000.jpg",
+   "https://tcgplayer-cdn.tcgplayer.com/product/729075_in_1000x1000.jpg",
+   "https://tcgplayer-cdn.tcgplayer.com/product/729085_in_1000x1000.jpg"
+  ],
+  "pt": "O TCG de mitologia da Upper Deck, lançado em 2025. Entram mais de 1.200 cartas com preço do TCGplayer. O Fracture Foil e o Rapture Foil ficam como versões da mesma carta, com preço próprio quando já houve venda.",
+  "en": "Upper Deck's mythology TCG, released in 2025. It brings more than 1,200 cards with TCGplayer prices. Fracture Foil and Rapture Foil are versions of the same card, with their own price once there has been a sale.",
+  "es": "El TCG de mitología de Upper Deck, lanzado en 2025. Llegan más de 1.200 cartas con precios de TCGplayer. Fracture Foil y Rapture Foil son versiones de la misma carta, con precio propio cuando ya hubo una venta."
+ },
+ {
+  "d": "2026-11-22",
+  "k": "game",
+  "u": "/games/fullmetal-alchemist-carddass",
+  "h": {
+   "pt": "Fullmetal Alchemist Carddass",
+   "en": "Fullmetal Alchemist Carddass",
+   "es": "Fullmetal Alchemist Carddass"
+  },
+  "cards": [
+   "https://wsrv.nl/?url=www.animecollection.fr%2Fcartes%2F47%2F106%2Fh3000_4392_carte.jpg&w=440&output=webp",
+   "https://wsrv.nl/?url=www.animecollection.fr%2Fcartes%2F47%2F106%2Fh3000_4375_carte.jpg&w=440&output=webp",
+   "https://wsrv.nl/?url=www.animecollection.fr%2Fcartes%2F47%2F106%2Fh3000_6869_carte.jpg&w=440&output=webp"
+  ],
+  "pt": "As cartas da Bandai do anime de 2003. Entram as quatro partes do Alchemic Card Battle e as três do Alchemist Plate Collection, de 2004 e 2005: 326 cartas. O Carddass Masters também ganhou a seção do Fullmetal Alchemist. Ainda sem preço.",
+  "en": "Bandai's cards from the 2003 anime. It brings the four parts of Alchemic Card Battle and the three of Alchemist Plate Collection, from 2004 and 2005: 326 cards. Carddass Masters also got a Fullmetal Alchemist section. No prices yet.",
+  "es": "Las cartas de Bandai del anime de 2003. Llegan las cuatro partes de Alchemic Card Battle y las tres de Alchemist Plate Collection, de 2004 y 2005: 326 cartas. Carddass Masters también ganó la sección de Fullmetal Alchemist. Todavía sin precios."
+ },
+ {
+  "d": "2026-11-19",
+  "k": "game",
+  "u": "/games/marvel-hero-rush",
+  "h": {
+   "pt": "Marvel Hero Rush",
+   "en": "Marvel Hero Rush",
+   "es": "Marvel Hero Rush"
+  },
+  "cards": [
+   "https://wsrv.nl/?url=marvel-tcg.janime.cn%2F6a86a5cf9da74fc0904ed73c&w=440&output=webp",
+   "https://wsrv.nl/?url=marvel-tcg.janime.cn%2F6a86a5e09da74fc0904ed746&w=440&output=webp",
+   "https://wsrv.nl/?url=marvel-tcg.janime.cn%2F6b079f3d478266cb8a30a6a0&w=440&output=webp"
+  ],
+  "pt": "O card game novo da Marvel, na edição em inglês. As cartas vêm do site oficial, e cada raridade é uma carta à parte, porque cada uma tem a própria arte. Já são mais de 850. Ainda sem preço.",
+  "en": "Marvel's new card game, in the English edition. The cards come from the official site, and each rarity is a card of its own, because each has its own art. There are more than 850 so far. No prices yet.",
+  "es": "El nuevo juego de cartas de Marvel, en la edición en inglés. Las cartas vienen del sitio oficial, y cada rareza es una carta aparte, porque cada una tiene su propia ilustración. Ya son más de 850. Todavía sin precios."
+ },
+ {
+  "d": "2026-11-18",
+  "k": "feature",
+  "u": "/binders",
+  "h": {
+   "pt": "A página do binder agora vira",
+   "en": "Binder pages now turn",
+   "es": "Las páginas del binder ahora pasan"
+  },
+  "pt": "No computador, trocar de página no binder aberto vira a folha, como num fichário de verdade.",
+  "en": "On a computer, changing pages in an open binder turns the sheet, like a real binder.",
+  "es": "En la computadora, cambiar de página en un binder abierto pasa la hoja, como en una carpeta de verdad."
+ },
+ {
+  "d": "2026-11-14",
+  "k": "game",
+  "u": "/games/dragon-ball-super-card-game",
+  "h": {
+   "pt": "Dragon Ball Super Card Game Masters",
+   "en": "Dragon Ball Super Card Game Masters",
+   "es": "Dragon Ball Super Card Game Masters"
+  },
+  "cards": [
+   "https://tcgplayer-cdn.tcgplayer.com/product/541033_in_1000x1000.jpg",
+   "https://tcgplayer-cdn.tcgplayer.com/product/557282_in_1000x1000.jpg",
+   "https://tcgplayer-cdn.tcgplayer.com/product/513113_in_1000x1000.jpg"
+  ],
+  "pt": "O jogo da Bandai que veio antes do Fusion World, desde 2017. Entram mais de 11 mil cartas da edição em inglês, com preço do TCGplayer: boosters, starters, decks de expansão e as promos de torneio.",
+  "en": "The Bandai game that came before Fusion World, going back to 2017. It brings more than 11,000 cards from the English edition, with TCGplayer prices: boosters, starters, expansion decks and tournament promos.",
+  "es": "El juego de Bandai anterior a Fusion World, desde 2017. Llegan más de 11 mil cartas de la edición en inglés, con precios de TCGplayer: boosters, starters, mazos de expansión y promos de torneo."
+ },
+ {
+  "d": "2026-11-14",
+  "k": "game",
+  "u": "/games/duel-masters",
+  "h": {
+   "pt": "Duel Masters",
+   "en": "Duel Masters",
+   "es": "Duel Masters"
+  },
+  "cards": [
+   "https://wsrv.nl/?url=dm.takaratomy.co.jp%2Fwp-content%2Fcard%2Fcardimage%2Fdmr17-l01.jpg&w=650&we&output=webp",
+   "https://wsrv.nl/?url=dm.takaratomy.co.jp%2Fwp-content%2Fcard%2Fcardimage%2Fdmr21-l02.jpg&w=650&we&output=webp",
+   "https://wsrv.nl/?url=dm.takaratomy.co.jp%2Fwp-content%2Fcard%2Fcardimage%2Fdmr23-l01.jpg&w=650&we&output=webp"
+  ],
+  "pt": "O jogo japonês da Takara Tomy, completo desde 2002. São mais de 24 mil cartas de quase 400 produtos, com imagem do banco oficial. Os nomes estão em japonês, como na carta. Ainda sem preço.",
+  "en": "Takara Tomy's Japanese game, complete since 2002. That is more than 24,000 cards from almost 400 products, with images from the official database. Names are in Japanese, as printed. No prices yet.",
+  "es": "El juego japonés de Takara Tomy, completo desde 2002. Son más de 24 mil cartas de casi 400 productos, con imagen de la base oficial. Los nombres están en japonés, como en la carta. Todavía sin precios."
+ },
+ {
+  "d": "2026-11-14",
+  "k": "game",
+  "u": "/games/shadowverse-evolve",
+  "h": {
+   "pt": "Shadowverse: Evolve",
+   "en": "Shadowverse: Evolve",
+   "es": "Shadowverse: Evolve"
+  },
+  "cards": [
+   "https://tcgplayer-cdn.tcgplayer.com/product/518767_in_1000x1000.jpg",
+   "https://tcgplayer-cdn.tcgplayer.com/product/502398_in_1000x1000.jpg",
+   "https://tcgplayer-cdn.tcgplayer.com/product/518766_in_1000x1000.jpg"
+  ],
+  "pt": "A versão física do Shadowverse, da Bushiroad com a Cygames, na edição em inglês. Entram mais de 8 mil cartas com preço do TCGplayer. As Premium, as Super Legendary e as Evolved são cartas próprias.",
+  "en": "The physical version of Shadowverse, by Bushiroad and Cygames, in the English edition. It brings more than 8,000 cards with TCGplayer prices. Premium, Super Legendary and Evolved cards are cards of their own.",
+  "es": "La versión física de Shadowverse, de Bushiroad y Cygames, en la edición en inglés. Llegan más de 8 mil cartas con precios de TCGplayer. Las Premium, las Super Legendary y las Evolved son cartas propias."
+ },
+ {
+  "d": "2026-11-14",
+  "k": "game",
+  "u": "/games/saint-seiya-carddass",
+  "h": {
+   "pt": "Saint Seiya em três jogos",
+   "en": "Saint Seiya, as three games",
+   "es": "Saint Seiya, en tres juegos"
+  },
+  "cards": [
+   "https://wsrv.nl/?url=www.animecollection.fr%2Fcartes%2F173%2F695%2Fh3000_28583_carte.jpg&w=440&output=webp",
+   "https://wsrv.nl/?url=www.saint-seiya.it%2Fsito4%2Fpower%2Fspasg6.jpg&w=440&output=webp",
+   "https://wsrv.nl/?url=www.animecollection.fr%2Fcartes%2F115%2F274%2Fh3000_10913_carte.jpg&w=440&output=webp"
+  ],
+  "pt": "Os Cavaleiros do Zodíaco entraram com 1.724 cartas em três jogos: o Saint Seiya Carddass da Bandai (desde 1988), a Trading Collection da Amada (2000–2003) e o Saint Seiya Crusade (2012–2014). Ainda sem preço.",
+  "en": "Knights of the Zodiac arrives with 1,724 cards in three games: Bandai's Saint Seiya Carddass (since 1988), Amada's Trading Collection (2000–2003) and Saint Seiya Crusade (2012–2014). No prices yet.",
+  "es": "Los Caballeros del Zodiaco llegan con 1.724 cartas en tres juegos: Saint Seiya Carddass de Bandai (desde 1988), la Trading Collection de Amada (2000–2003) y Saint Seiya Crusade (2012–2014). Todavía sin precios."
+ },
+ {
+  "d": "2026-11-13",
+  "k": "game",
+  "u": "/games",
+  "h": {
+   "pt": "Vanguard, Grand Archive e hololive",
+   "en": "Vanguard, Grand Archive and hololive",
+   "es": "Vanguard, Grand Archive y hololive"
+  },
+  "cards": [
+   "https://tcgplayer-cdn.tcgplayer.com/product/68642_in_1000x1000.jpg",
+   "https://tcgplayer-cdn.tcgplayer.com/product/494304_in_1000x1000.jpg",
+   "https://tcgplayer-cdn.tcgplayer.com/product/645590_in_1000x1000.jpg"
+  ],
+  "pt": "Três jogos novos de uma vez, na edição em inglês e com preço do TCGplayer: Cardfight!! Vanguard, com mais de 27 mil cartas desde 2011; Grand Archive TCG, com mais de 6 mil; e hololive Official Card Game, com mais de 2.300.",
+  "en": "Three new games at once, in the English edition and with TCGplayer prices: Cardfight!! Vanguard, with more than 27,000 cards since 2011; Grand Archive TCG, with more than 6,000; and hololive Official Card Game, with more than 2,300.",
+  "es": "Tres juegos nuevos a la vez, en la edición en inglés y con precios de TCGplayer: Cardfight!! Vanguard, con más de 27 mil cartas desde 2011; Grand Archive TCG, con más de 6 mil; y hololive Official Card Game, con más de 2.300."
+ },
+ {
+  "d": "2026-11-13",
+  "k": "game",
+  "u": "/vintage",
+  "h": {
+   "pt": "Três jogos de Dragon Ball dos anos 90",
+   "en": "Three Dragon Ball games from the '90s",
+   "es": "Tres juegos de Dragon Ball de los 90"
+  },
+  "cards": [
+   "https://wsrv.nl/?url=www.dbzcollection.fr%2F2v2%2Fcartes%2F43%2F194%2Fh3000_9890_carte.jpg&w=440&output=webp",
+   "https://wsrv.nl/?url=www.dbzcollection.fr%2F2v2%2Fcartes%2F34%2F146%2Fh3000_7562_carte.jpg&w=440&output=webp",
+   "https://wsrv.nl/?url=www.dbzcollection.fr%2F2v2%2Fcartes%2F56%2F249%2Fh3000_13033_carte.jpg&w=440&output=webp"
+  ],
+  "pt": "Dragon Ball Super Battle (1991–1997), Visual Adventure (1991–1995) e Super Barcode Wars (1992–1993), todos da Bandai, agora têm página própria. Juntos são 1.394 cartas. Quem já tinha marcado alguma no Dragon Ball Carddass não perde nada. Ainda sem preço.",
+  "en": "Dragon Ball Super Battle (1991–1997), Visual Adventure (1991–1995) and Super Barcode Wars (1992–1993), all by Bandai, now have their own pages. Together they add up to 1,394 cards. Anything you had marked under Dragon Ball Carddass is still there. No prices yet.",
+  "es": "Dragon Ball Super Battle (1991–1997), Visual Adventure (1991–1995) y Super Barcode Wars (1992–1993), todos de Bandai, ahora tienen su propia página. Juntos suman 1.394 cartas. Lo que ya habías marcado en Dragon Ball Carddass sigue ahí. Todavía sin precios."
+ },
+ {
   "d": "2026-11-13",
   "k": "game",
   "u": "/games/naruto-kayou",
@@ -110,6 +612,24 @@
   "pt": "As cartas do Narutimate Mission ganharam imagem. São as 42 do 第2章, as 44 do 第3章 e a 九尾レア NM-187 do 第4章, recortadas dos folhetos oficiais da Bandai. O 第1章 e o resto do 第4章 seguem sem imagem: os folhetos deles são pequenos ou borrados demais.",
   "en": "The Narutimate Mission cards now have images. That covers the 42 cards of Chapter 2, the 44 of Chapter 3 and the Nine-Tails Rare NM-187 of Chapter 4, cropped from Bandai's official leaflets. Chapter 1 and the rest of Chapter 4 still have no image: their leaflets are too small or too blurry.",
   "es": "Las cartas de Narutimate Mission ahora tienen imagen. Son las 42 cartas del Capítulo 2, las 44 del Capítulo 3 y la Rara del Nueve Colas NM-187 del Capítulo 4, recortadas de los folletos oficiales de Bandai. El Capítulo 1 y el resto del Capítulo 4 siguen sin imagen: sus folletos son demasiado pequeños o borrosos."
+ },
+ {
+  "d": "2026-11-11",
+  "k": "game",
+  "u": "/games",
+  "h": {
+   "pt": "Final Fantasy, Godzilla e Palworld",
+   "en": "Final Fantasy, Godzilla and Palworld",
+   "es": "Final Fantasy, Godzilla y Palworld"
+  },
+  "cards": [
+   "https://tcgplayer-cdn.tcgplayer.com/product/132556_in_1000x1000.jpg",
+   "https://tcgplayer-cdn.tcgplayer.com/product/645981_in_1000x1000.jpg",
+   "https://tcgplayer-cdn.tcgplayer.com/product/713919_in_1000x1000.jpg"
+  ],
+  "pt": "Mais três jogos no catálogo, na edição em inglês e com preço do TCGplayer: Final Fantasy TCG, com mais de 5.700 cartas desde 2016; Godzilla Card Game, com mais de 1.200; e Palworld Official Card Game, com mais de 700.",
+  "en": "Three more games in the catalog, in the English edition and with TCGplayer prices: Final Fantasy TCG, with more than 5,700 cards since 2016; Godzilla Card Game, with more than 1,200; and Palworld Official Card Game, with more than 700.",
+  "es": "Tres juegos más en el catálogo, en la edición en inglés y con precios de TCGplayer: Final Fantasy TCG, con más de 5.700 cartas desde 2016; Godzilla Card Game, con más de 1.200; y Palworld Official Card Game, con más de 700."
  },
  {
   "d": "2026-11-11",
