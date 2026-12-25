@@ -15,7 +15,8 @@
 // que deu, marca o grupo como incompleto e continua na seguinte.
 //
 // Carta sem imagem, ou com a imagem ainda fora do espelho, fica de fora: não há
-// com o que comparar a foto. O log conta quantas e por quê.
+// com o que comparar a foto. A que tem no lugar dela uma figura de aviso da loja
+// ("Image Coming Soon"), também. O log conta quantas e por quê.
 //
 // Quem diz o que vale é o scan/atual.json (sem cache). Os outros arquivos têm o
 // hash no nome e são imutáveis. A versão anterior de cada arquivo fica no bucket
@@ -27,13 +28,13 @@
 // Env: R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, CLOUDFLARE_ACCOUNT_ID (R2_BUCKET
 // opcional), SHARP_DIR e ORT_DIR (pastas dos pacotes instalados fora do repo —
 // o workflow scan-indice.yml instala). --dry só conta, sem calcular nem gravar.
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { RAIZ, lerCatalogo } from "./lib/d1-catalogo.mjs";
 import { chaveBase, chaveDe, hostDe } from "./lib/img-mirror.mjs";
 import { clienteR2 } from "./lib/r2.mjs";
-import { ALTURA, ATUAL, BYTES_COMPACTO, DIM, LARGURA, PASTA, abreGrupo, arquivoLocal, assinaturaDe, assinaturaLocal, compactoEmDia, grupoDe, hashDe, montaCompacto, montaGrupo, paraInt8, planoDoGrupo, poeNoLote } from "./lib/scan-indice.mjs";
+import { ALTURA, ATUAL, BYTES_COMPACTO, DIM, LARGURA, PASTA, REGRA, abreGrupo, arquivoLocal, assinaturaDe, assinaturaLocal, compactoEmDia, ehAviso, grupoDe, hashDe, montaCompacto, montaGrupo, paraInt8, planoDoGrupo, poeNoLote } from "./lib/scan-indice.mjs";
 import { mapLimit } from "./lib/sync-common.mjs";
 
 const arg = (nome, padrao) => { const i = process.argv.indexOf(`--${nome}`); return i > -1 ? process.argv[i + 1] : padrao; };
@@ -47,6 +48,7 @@ const LOTE = 32, DOWNLOADS = 48;
 
 const REDE = JSON.parse(readFileSync(new URL("scripts/scan-rede/rede.json", RAIZ), "utf8"));
 const RAIZ_REDE = `${PASTA}${REDE.versao}/`;
+const PASTA_AVISOS = "scripts/scan-rede/avisos/";
 
 const r2 = clienteR2();
 if (!r2) {
@@ -131,6 +133,10 @@ planos.sort((a, b) => a.plano.calcular.length - b.plano.calcular.length);
 for (const { grupo, cartas, plano } of planos) {
   if (plano.mudou) console.log(`  ${grupo}: ${cartas.length} cartas, ${plano.calcular.length} a calcular, ${plano.sairam.length} saíram`);
 }
+// Publicado com outra regra (o que entra no arquivo): refaz sem recalcular.
+const regraVelha = (grupo) => !!atual.jogos[grupo] && atual.jogos[grupo].regra !== REGRA;
+const refazer = planos.filter((p) => !p.plano.mudou && regraVelha(p.grupo)).length;
+if (refazer) console.log(`scan-indice: a regra do índice mudou, ${refazer} grupo(s) sem carta nova serão refeitos sem recalcular.`);
 if (SECO) { console.log("scan-indice: --dry, nada calculado nem gravado."); process.exit(0); }
 
 // ── 4. A rede e o decodificador, de fora do repositório ─────────────────────
@@ -171,9 +177,20 @@ async function pixels(carta) {
   return pe.flatten({ background: "#fff" }).toColourspace("srgb").removeAlpha().resize(LARGURA, ALTURA, { fit: "fill" }).raw().toBuffer();
 }
 
+// As impressões de um lote de imagens.
+async function impressoes(imagens) {
+  const lote = new Float32Array(imagens.length * LARGURA * ALTURA * 3);
+  imagens.forEach((rgb, k) => poeNoLote(lote, k, rgb));
+  const r = await sessao.run({ [entrada]: new ort.Tensor("float32", lote, [imagens.length, 3, ALTURA, LARGURA]) });
+  return imagens.map((_, k) => paraInt8(r[saida].data.subarray(k * DIM, (k + 1) * DIM)));
+}
+// As figuras de aviso, pela rede de hoje: trocar de rede não pede nada aqui.
+const figuras = readdirSync(new URL(PASTA_AVISOS, RAIZ)).filter((f) => /\.(webp|png|jpe?g)$/i.test(f));
+const avisos = figuras.length ? await impressoes(await Promise.all(figuras.map((f) => pixels({ arquivo: PASTA_AVISOS + f })))) : [];
+
 // ── 5. Calcula e publica, grupo a grupo ─────────────────────────────────────
 const trocas = [];   // arquivos de duas versões atrás, pra apagar no fim
-let calculadas = 0, erros = 0;
+let calculadas = 0, erros = 0, semFoto = 0;
 const chaveIndice = () => (mesmaRede ? ATUAL : `${RAIZ_REDE}parcial.json`);
 
 async function trabalha({ grupo, cartas, estado, plano }) {
@@ -196,7 +213,6 @@ async function trabalha({ grupo, cartas, estado, plano }) {
     if (linhas.has(c.id) && estado[c.id] === c.ass) { novas.set(c.id, linhas.get(c.id)); novoEstado[c.id] = c.ass; }
     else if (!calcular.includes(c)) calcular.push(c);
   }
-  const n = LARGURA * ALTURA * 3;
   let tentadas = 0, feitas = 0;
   for (let i = 0; i < calcular.length && !acabouTempo() && calculadas < LIMITE; i += LOTE * 8) {
     const fatia = calcular.slice(i, Math.min(i + LOTE * 8, i + (LIMITE - calculadas)));
@@ -207,12 +223,8 @@ async function trabalha({ grupo, cartas, estado, plano }) {
       catch (e) { if (++erros <= 5) console.log(`  ${grupo}: ${c.id} — ${String(e && e.message || e).slice(0, 120)}`); }
     });
     for (let j = 0; j < prontas.length; j += LOTE) {
-      const parte = prontas.slice(j, j + LOTE);
-      const lote = new Float32Array(parte.length * n);
-      parte.forEach(([, rgb], k) => poeNoLote(lote, k, rgb));
-      const r = await sessao.run({ [entrada]: new ort.Tensor("float32", lote, [parte.length, 3, ALTURA, LARGURA]) });
-      const e = r[saida].data;
-      parte.forEach(([c], k) => { novas.set(c.id, paraInt8(e.subarray(k * DIM, (k + 1) * DIM))); novoEstado[c.id] = c.ass; });
+      const parte = prontas.slice(j, j + LOTE), linhasDela = await impressoes(parte.map(([, rgb]) => rgb));
+      parte.forEach(([c], k) => { novas.set(c.id, linhasDela[k]); novoEstado[c.id] = c.ass; });
       calculadas += parte.length;
       feitas += parte.length;
     }
@@ -220,6 +232,12 @@ async function trabalha({ grupo, cartas, estado, plano }) {
   // Carta com arte trocada que não deu pra recalcular agora: fica a impressão
   // antiga (melhor que sumir) e, sem assinatura no estado, volta amanhã.
   for (const c of calcular) if (!novas.has(c.id) && linhas.has(c.id)) novas.set(c.id, linhas.get(c.id));
+  // A carta com a figura de aviso sai do arquivo e fica no estado: quando a loja puser a
+  // foto, a assinatura muda e ela entra.
+  const comAviso = [...novas].filter(([, l]) => ehAviso(l, avisos)).map(([id]) => id);
+  comAviso.forEach((id) => novas.delete(id));
+  semFoto += comAviso.length;
+  if (comAviso.length) console.log(`scan-indice: ${grupo} — ${comAviso.length} carta(s) ainda com a figura de aviso da loja, fora do índice (${comAviso.slice(0, 3).join(", ")}${comAviso.length > 3 ? "…" : ""}).`);
   if (!novas.size) return;
   const { ids, bin } = montaGrupo(novas);
   const h = hashDe(Buffer.concat([bin, Buffer.from(ids.join("\n"))]));
@@ -234,14 +252,14 @@ async function trabalha({ grupo, cartas, estado, plano }) {
   const falharam = tentadas - feitas;
   const completo = tentadas === calcular.length && (falharam <= 5 || falharam <= tentadas * 0.02);
   if (antes && antes.bin !== kBin) trocas.push(...(antes.antes || []).filter((k) => k !== kBin && k !== kIds));
-  atual.jogos[grupo] = { n: ids.length, bin: kBin, ids: kIds, bytes: bin.length, completo, ...(antes ? { antes: antes.bin !== kBin ? [antes.bin, antes.ids] : antes.antes } : {}) };
+  atual.jogos[grupo] = { n: ids.length, bin: kBin, ids: kIds, bytes: bin.length, completo, regra: REGRA, ...(antes ? { antes: antes.bin !== kBin ? [antes.bin, antes.ids] : antes.antes } : {}) };
   atual.em = new Date().toISOString();
   await gravaJson(chaveIndice(), atual, "no-store");
   await gravaJson(`${RAIZ_REDE}estado/${grupo}.json`, novoEstado, "no-store");
   console.log(`scan-indice: ${grupo} — ${ids.length} cartas (${(bin.length / 1e6).toFixed(1)} MB)${completo ? "" : ", INCOMPLETO"}; ${Math.round((Date.now() - INICIO) / 1000)}s.`);
 }
 for (const p of planos) {
-  if (!p.plano.mudou) continue;
+  if (!p.plano.mudou && !regraVelha(p.grupo)) continue;
   if (acabouTempo() || calculadas >= LIMITE) { console.log(`scan-indice: ${p.grupo} fica pra próxima rodada (tempo/teto).`); continue; }
   await trabalha(p);
 }
@@ -276,5 +294,5 @@ atual.em = new Date().toISOString();
 if (completos || mesmaRede) await gravaJson(ATUAL, atual, "no-store");
 else await gravaJson(`${RAIZ_REDE}parcial.json`, atual, "no-store");
 for (const k of trocas) await r2.del(k);
-console.log(`scan-indice: ${calculadas} impressões calculadas, ${erros} erros, ${completos ? "tudo completo" : "ainda incompleto (continua na próxima rodada)"}, ${trocas.length} arquivo(s) antigo(s) apagado(s), ${Math.round((Date.now() - INICIO) / 60000)} min.`);
+console.log(`scan-indice: ${calculadas} impressões calculadas, ${erros} erros, ${semFoto} com a figura de aviso, ${completos ? "tudo completo" : "ainda incompleto (continua na próxima rodada)"}, ${trocas.length} arquivo(s) antigo(s) apagado(s), ${Math.round((Date.now() - INICIO) / 60000)} min.`);
 if (erros > 50 && erros > calculadas * 0.05) { console.log("::error::scan-indice: imagens demais falharam — ver o log."); process.exit(1); }

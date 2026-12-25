@@ -298,6 +298,25 @@ Unlimited se der, e de jogos ainda não fotografados.
 de imagens e publica em `img.sleevu.app/scan/` (ver
 [BACKEND.md](BACKEND.md)). Carta e jogo novos entram sozinhos.
 
+### O índice sem buracos (25/12/2026)
+
+Duas coisas erradas no que o job publicava:
+
+- **10.323 cartas não estavam no compacto** (o índice usado em todos os jogos e nos jogos
+  grandes, como Magic e Pokémon chinês). Quem tinha a imagem idêntica à de outra carta do
+  jogo entrava uma vez só, para economizar 370 KB em 15 MB. O scanner não sabia que a outra
+  edição existia e dizia a errada sem perguntar. Agora entram todas.
+- **34 cartas eram a figura "Image Coming Soon"** da loja, posta no lugar da foto que ainda
+  não existe (22 no One Piece, 9 no Digimon, 2 no Dragon Ball Fusion World, 1 no Yu-Gi-Oh!).
+  Saem do índice e voltam sozinhas quando a loja puser a foto. Para tirar outra figura
+  dessas, é só pôr a imagem em `scripts/scan-rede/avisos/`.
+
+Em 450 fotos simuladas de 18 jogos, com a comparação de perto ligada, a edição errada sem
+aviso caiu de 10 para 0; em troca, o scanner pergunta em 113, e não em 95.
+
+O job refaz os arquivos uma vez, sem recalcular imagem (`REGRA`, no
+`scripts/lib/scan-indice.mjs`). **Só vale no site depois que ele rodar.**
+
 ### Fase 3: como medir no aparelho
 
 O motor novo abre sozinho. Para comparar com o antigo, abrir

@@ -6,9 +6,9 @@
 // Roda com: node --test tests/
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import {
-  ALTURA, BYTES_COMPACTO, DESVIO, DIM, LARGURA, MEDIA, abreGrupo, arquivoLocal, assinaturaDe, assinaturaLocal, compactoEmDia, grupoDe, montaCompacto,
+  ALTURA, BYTES_COMPACTO, DESVIO, DIM, LARGURA, MEDIA, REGRA, abreGrupo, arquivoLocal, assinaturaDe, assinaturaLocal, compactoEmDia, ehAviso, grupoDe, montaCompacto,
   montaGrupo, paraBits, paraInt8, planoDoGrupo, poeNoLote, semelhanca
 } from "../scripts/lib/scan-indice.mjs";
 
@@ -112,15 +112,40 @@ test("arquivo do grupo: vai e volta, em ordem estável", () => {
   assert.throws(() => montaGrupo(new Map([["a", new Int8Array(3)]])), /tamanho errado/);
 });
 
-test("compacto: 32 bytes por carta, arte idêntica no mesmo grupo entra uma vez", () => {
+// 25/12/2026: quem tinha os mesmos bits de outra carta do jogo (a reimpressão, a mesma
+// carta em outro idioma) ficava fora, 10.323 cartas. O scanner nem sabia que elas existiam
+// e dizia a edição da vizinha com toda a certeza.
+test("compacto: 32 bytes por carta, e a de arte idêntica também está lá", () => {
   assert.deepEqual([...paraBits(new Int8Array([1, -1, 0, 5, -2, -2, -2, 9]))], [0b10010001]);
   const a = paraInt8(impressao(1)), b = paraInt8(impressao(2));
   const um = montaGrupo(new Map([["1", a], ["2", b], ["3", a]])), dois = montaGrupo(new Map([["9", a]]));
   const c = montaCompacto([["pokemon", "p.1.json", um.ids, um.bin], ["magic", "m.1.json", dois.ids, dois.bin]]);
-  assert.deepEqual(c.grupos, [["pokemon", 2, "p.1.json"], ["magic", 1, "m.1.json"]]);
-  assert.deepEqual(c.linhas, [0, 1, 0]);
-  assert.equal(c.bin.length, 3 * BYTES_COMPACTO);
-  assert.ok(c.bin.subarray(0, 32).equals(Buffer.from(paraBits(a))));
+  assert.deepEqual(c.grupos, [["pokemon", 3, "p.1.json"], ["magic", 1, "m.1.json"]]);
+  assert.deepEqual(c.linhas, [0, 1, 2, 0]);
+  assert.equal(c.bin.length, 4 * BYTES_COMPACTO);
+  [a, b, a, a].forEach((x, k) => assert.ok(c.bin.subarray(k * 32, (k + 1) * 32).equals(Buffer.from(paraBits(x))), `linha ${k}`));
+});
+
+test("a figura de aviso da loja não é carta: sai do índice, e só ela", () => {
+  const aviso = paraInt8(impressao(7)), avisos = [paraInt8(impressao(8)), aviso];
+  assert.equal(ehAviso(aviso, avisos), true);
+  // A mesma figura salva de novo muda um pouco cada número.
+  assert.equal(ehAviso(aviso.map((x, i) => x + (i % 3) - 1), avisos), true);
+  const meia = impressao(7).map((x, i) => x + 0.6 * impressao(3)[i]);
+  assert.ok(semelhanca(paraInt8(meia), aviso) > 0.6, "parecida");
+  assert.equal(ehAviso(paraInt8(meia), avisos), false, "uma carta parecida com ela continua valendo");
+  assert.equal(ehAviso(aviso, []), false);
+});
+
+// O job não roda no CI (precisa do bucket): o que dá pra travar é a ligação.
+test("a regra nova do índice chega em todo grupo, sem carta nova nenhuma", () => {
+  const job = readFileSync(new URL("../scripts/scan-indice.mjs", import.meta.url), "utf8").replace(/\r\n/g, "\n");
+  assert.ok(REGRA >= 2);
+  assert.match(job, /completo, regra: REGRA,/, "o grupo publicado diz com que regra foi feito");
+  assert.match(job, /if \(!p\.plano\.mudou && !regraVelha\(p\.grupo\)\) continue;/);
+  assert.match(job, /ehAviso\(l, avisos\)/);
+  const figuras = readdirSync(new URL("../scripts/scan-rede/avisos/", import.meta.url));
+  assert.ok(figuras.length >= 1 && figuras.every((f) => /\.(webp|png|jpe?g)$/i.test(f)), figuras.join(", "));
 });
 
 test("entrada da rede: planar RGB, normalizada como no treino", () => {
@@ -155,11 +180,12 @@ test("a rede descrita no rede.json existe e cabe no download combinado", () => {
 // regravar o grupo e refazer o compacto deixaria cada posição numa carta vizinha,
 // e o scanner responderia a carta errada com toda a confiança.
 test("compacto: é refeito quando fala de outra versão do índice de um jogo", () => {
-  const jogos = { pokemon: { ids: "p.1.json" }, magic: { ids: "m.1.json" } };
+  const jogos = { pokemon: { n: 2, ids: "p.1.json" }, magic: { n: 1, ids: "m.1.json" } };
   const todos = { grupos: [["magic", 1, "m.1.json"], ["pokemon", 2, "p.1.json"]] };
   assert.equal(compactoEmDia(todos, jogos), true);
-  assert.equal(compactoEmDia(todos, { ...jogos, magic: { ids: "m.2.json" } }), false, "o jogo mudou");
-  assert.equal(compactoEmDia(todos, { ...jogos, novo: { ids: "n.1.json" } }), false, "jogo novo");
+  assert.equal(compactoEmDia(todos, { ...jogos, magic: { n: 1, ids: "m.2.json" } }), false, "o jogo mudou");
+  assert.equal(compactoEmDia(todos, { ...jogos, magic: { n: 4, ids: "m.1.json" } }), false, "faltam cartas do jogo nele");
+  assert.equal(compactoEmDia(todos, { ...jogos, novo: { n: 1, ids: "n.1.json" } }), false, "jogo novo");
   assert.equal(compactoEmDia(todos, { pokemon: jogos.pokemon }), false, "jogo que saiu");
   assert.equal(compactoEmDia(null, jogos), false);
   assert.equal(compactoEmDia({ grupos: [["magic", 1], ["pokemon", 2]] }, jogos), false, "formato sem o arquivo");

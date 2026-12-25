@@ -127,9 +127,23 @@ export const semelhanca = (a, b) => {
   return aa && bb ? ab / Math.sqrt(aa * bb) : 0;
 };
 
-// O compacto de todos os jogos. Cartas de arte idêntica no mesmo jogo (o mesmo
-// Pokémon em português e inglês, a reimpressão) ocupariam uma linha cada e
-// diriam a mesma coisa; quem tem os MESMOS bits entra uma vez só.
+// ── O que NÃO é carta ───────────────────────────────────────────────────────
+// A loja põe uma figura de aviso ("Image Coming Soon") no lugar da foto que ainda não
+// tem. Em 25/12/2026 ela estava no índice como 34 cartas de quatro jogos: apontar a
+// câmera pra um cartão branco com texto achava uma delas. As figuras ficam em
+// scripts/scan-rede/avisos/, e o job passa cada uma pela rede do dia; a mesma figura,
+// recomprimida, dá 0,999, e a carta de verdade mais parecida com ela não chega a 0,7.
+export const SEMELHANCA_AVISO = 0.98;
+export const ehAviso = (linha, avisos) => avisos.some((a) => semelhanca(a, linha) >= SEMELHANCA_AVISO);
+// O que entra no arquivo de um grupo, fora a rede. Mudou aqui, sobe o número: todo grupo
+// publicado com o anterior é refeito uma vez, sem recalcular imagem nenhuma.
+export const REGRA = 2;
+
+// O compacto de todos os jogos: TODAS as cartas de cada grupo. Até 25/12/2026 quem tinha
+// os mesmos bits (a reimpressão, a mesma carta em outro idioma) entrava uma vez só, pra
+// economizar 370 KB em 15 MB. Mas o índice não serve só pra achar a arte: é por ele que o
+// scanner sabe QUE edições existem, e 10.323 cartas nunca apareciam. Quem tinha uma delas
+// na mão via a edição errada, sem pergunta nenhuma.
 //
 // Cada linha diz a POSIÇÃO da carta na lista de ids do grupo, e a posição só vale
 // pra uma versão da lista: carta nova entra no meio e empurra as outras. Por isso
@@ -140,27 +154,20 @@ export const semelhanca = (a, b) => {
 export function montaCompacto(grupos) {
   const partes = [], linhas = [], resumo = [];
   for (const [grupo, arquivo, ids, bin] of grupos) {
-    const vistos = new Set();
-    let n = 0;
     for (let i = 0; i < ids.length; i++) {
-      const b = paraBits(new Int8Array(bin.buffer, bin.byteOffset + i * DIM, DIM));
-      const k = Buffer.from(b).toString("latin1");
-      if (vistos.has(k)) continue;
-      vistos.add(k);
-      partes.push(b);
+      partes.push(paraBits(new Int8Array(bin.buffer, bin.byteOffset + i * DIM, DIM)));
       linhas.push(i);
-      n++;
     }
-    resumo.push([grupo, n, arquivo]);
+    resumo.push([grupo, ids.length, arquivo]);
   }
   return { grupos: resumo, linhas, bin: Buffer.concat(partes) };
 }
-// O compacto publicado ainda fala dos índices de hoje? Uma rodada que cai entre
-// gravar o grupo e refazer o compacto deixa os dois desencontrados; a seguinte
-// não teria carta nova pra calcular e não refaria nada sem esta conferência.
+// O compacto publicado ainda fala dos índices de hoje, e de todas as cartas deles? Uma
+// rodada que cai entre gravar o grupo e refazer o compacto deixa os dois desencontrados;
+// a seguinte não teria carta nova pra calcular e não refaria nada sem esta conferência.
 export function compactoEmDia(todos, jogos) {
   if (!todos || !Array.isArray(todos.grupos)) return false;
-  const de = new Map(todos.grupos.map(([g, , arquivo]) => [g, arquivo]));
+  const de = new Map(todos.grupos.map(([g, n, arquivo]) => [g, `${n} ${arquivo}`]));
   const agora = Object.keys(jogos);
-  return de.size === agora.length && agora.every((g) => de.get(g) === jogos[g].ids);
+  return de.size === agora.length && agora.every((g) => de.get(g) === `${jogos[g].n} ${jogos[g].ids}`);
 }
