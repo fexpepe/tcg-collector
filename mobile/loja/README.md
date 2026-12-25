@@ -170,6 +170,24 @@ Los precios son referencias de mercado y pueden cambiar. Sleevu es un proyecto i
 Dudas o sugerencias: hi@sleevu.app
 ```
 
+### Notas da versão 1.0.0
+
+Até 500 caracteres por idioma. A regra do Google barra promoção e pedido (avaliar,
+escrever, compartilhar). No Play Console, cada texto vai entre as etiquetas do
+idioma: `<pt-BR>`, `<en-US>` e `<es-419>`.
+
+```text pt notas
+Primeira versão do Sleevu para Android. Traz a coleção, o valor das cartas, o progresso de cada set, a lista de desejos, os decks e as vendas, com os mesmos 51 jogos do sleevu.app. A mesma conta vale no celular e no computador.
+```
+
+```text en notas
+First version of Sleevu for Android. It brings your collection, card values, progress in each set, wishlist, decks and sales, with the same 51 games as sleevu.app. One account works on phone and computer.
+```
+
+```text es notas
+Primera versión de Sleevu para Android. Trae la colección, el valor de las cartas, el progreso de cada set, la lista de deseos, los mazos y las ventas, con los mismos 51 juegos de sleevu.app. La misma cuenta sirve en el celular y en la computadora.
+```
+
 ## Imagens
 
 Em [`imagens/`](imagens), por idioma: cinco telas de 1080 × 1920 na ordem do
@@ -270,11 +288,36 @@ página para responsáveis (`/parents`) e a leitura da idade informada pela loja
 estão feitos. Na página **Age signals** do Play Console não mude as faixas: as
 padrão (0 a 12, 13 a 15, 16 a 17, 18 ou mais) são as que o app espera.
 
-## Teste fechado
+## Testes na Play
 
-Doze pessoas inscritas por **14 dias seguidos**. Quem sai e volta recomeça a
+### Primeiro o interno, só com o Fernando
+
+Não exige a ficha completa nem espera revisão, e fica pronto em minutos. É a
+primeira vez que o app assinado pela loja roda num celular. Conferir no S10: abrir,
+entrar na conta, scanner e, com o `assetlinks.json` no ar, o link do `sleevu.app`
+abrindo no app.
+
+Quem está no interno não recebe o fechado. Para contar entre os 12, saia dele antes.
+
+### Depois o fechado
+
+Pede todos os formulários preenchidos, e a primeira versão passa por revisão. São
+doze pessoas inscritas por **14 dias seguidos**. Quem sai e volta recomeça a
 contagem. Ao pedir a produção, o Google pergunta como foi o teste, o que as
 pessoas usaram e o que mudou por causa delas: guarde os comentários.
+
+Mensagem para convidar:
+
+```text
+Oi! O Sleevu vai virar app de Android, e o Google pede 12 pessoas testando por 14 dias seguidos antes de liberar. Topa ajudar? É grátis e leva 2 minutos.
+
+1. Me manda o e-mail Google que você usa na Play Store.
+2. Quando eu avisar, abra este link no celular: [link do teste]
+3. Toque no botão para participar do teste e instale o app pela Play Store.
+4. Continue inscrito por 14 dias. Se sair, a contagem recomeça.
+
+Use como quiser: procure um set, marque umas cartas, aponte a câmera para uma carta. Se algo der errado ou ficar estranho, me conta com um print.
+```
 
 ## Fontes
 
@@ -288,6 +331,8 @@ pessoas usaram e o que mudou por causa delas: guarde os comentários.
 - [Público-alvo](https://support.google.com/googleplay/android-developer/answer/9867159),
   [conteúdo de usuário](https://support.google.com/googleplay/android-developer/answer/9876937) e
   [teste fechado](https://support.google.com/googleplay/android-developer/answer/14151465)
+- [Teste interno e convites](https://support.google.com/googleplay/android-developer/answer/9845334) e
+  [notas da versão](https://support.google.com/googleplay/android-developer/answer/9859348)
 - [Brasil](https://support.google.com/googleplay/android-developer/answer/6223646) e
   [proteções por região](https://developer.android.com/distribute/age-appropriate-experiences/regional-protections)
 

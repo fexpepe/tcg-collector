@@ -9,8 +9,8 @@ import { dirname, join } from "node:path";
 
 const LOJA = join(dirname(fileURLToPath(import.meta.url)), "..", "mobile", "loja");
 const md = readFileSync(join(LOJA, "README.md"), "utf8").replace(/\r\n/g, "\n");
-const textos = Object.fromEntries([...md.matchAll(/```text (pt|en|es) (nome|curta|completa)\n([\s\S]*?)\n```/g)].map((m) => [`${m[1]} ${m[2]}`, m[3]]));
-const IDIOMAS = ["pt", "en", "es"], LIMITE = { nome: 30, curta: 80, completa: 4000 };
+const textos = Object.fromEntries([...md.matchAll(/```text (pt|en|es) (nome|curta|completa|notas)\n([\s\S]*?)\n```/g)].map((m) => [`${m[1]} ${m[2]}`, m[3]]));
+const IDIOMAS = ["pt", "en", "es"], LIMITE = { nome: 30, curta: 80, completa: 4000, notas: 500 };
 
 test("textos da ficha: os três idiomas, dentro do limite e sem o que a loja barra", () => {
   for (const lg of IDIOMAS) for (const [campo, max] of Object.entries(LIMITE)) {
@@ -18,7 +18,7 @@ test("textos da ficha: os três idiomas, dentro do limite e sem o que a loja bar
     assert.ok(x, `${lg}: falta ${campo}`);
     assert.ok([...x].length <= max, `${lg} ${campo}: ${[...x].length} de ${max}`);
     assert.doesNotMatch(x, /\p{Extended_Pictographic}/u, `${lg} ${campo}: emoji`);
-    if (campo !== "completa") {
+    if (campo === "nome" || campo === "curta") {
       assert.doesNotMatch(x, /\n|gr[áa]tis|\bfree\b|#1|melhor|\bbest\b|mejor|!/i, `${lg} ${campo}`);
       assert.doesNotMatch(x, /\b\p{Lu}{3,}\b/u, `${lg} ${campo}: maiúsculas`);
     }
