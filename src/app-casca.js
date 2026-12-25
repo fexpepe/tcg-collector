@@ -178,7 +178,10 @@
   // o do celular pode ser outro. No SystemBars, "DARK" é fundo escuro com ícone
   // claro. WebView anterior ao 140 não desenha a página atrás das barras (o
   // env() dá zero) e ali o fundo é o da casca, escuro nos dois temas.
-  let estiloBarras = "";
+  // O scanner não segue o tema: é sempre escuro e ocupa a tela inteira, barras
+  // inclusive. No tema claro, a hora e a bateria ficavam escuras em cima dele (2026-12-25).
+  let estiloBarras = "", comScanner = false;
+  const scannerAberto = () => !!document.querySelector(".scan-modal");
   function pintaBarras(forca) {
     if (!tem("SystemBars", "setStyle")) return;
     const medida = document.createElement("div");
@@ -186,7 +189,9 @@
     document.documentElement.appendChild(medida);
     const paginaAtras = parseFloat(getComputedStyle(medida).paddingTop) > 0;
     medida.remove();
-    const estilo = paginaAtras && document.documentElement.getAttribute("data-theme") === "light" ? "LIGHT" : "DARK";
+    comScanner = scannerAberto();
+    const fundoClaro = !comScanner && document.documentElement.getAttribute("data-theme") === "light";
+    const estilo = paginaAtras && fundoClaro ? "LIGHT" : "DARK";
     if (estilo === estiloBarras && forca !== true) return;
     estiloBarras = estilo;
     Promise.resolve(plugins.SystemBars.setStyle({ style: estilo })).catch(() => { /* segue como está */ });
@@ -194,6 +199,12 @@
   pintaBarras();
   window.addEventListener("load", () => pintaBarras());
   new MutationObserver(() => pintaBarras()).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  // Quem avisa que o scanner abriu ou fechou, por qualquer caminho, é o .scan-modal
+  // entrando e saindo do <body>. A theme-color que ele troca junto não serve: no tema
+  // automático, o celular que muda de tema com o scanner aberto a apaga (applyTheme,
+  // no shared.js). Aviso, menu e janela também passam pelo <body>, e ali nada é medido.
+  const olhaScanner = () => new MutationObserver(() => { if (scannerAberto() !== comScanner) pintaBarras(); }).observe(document.body, { childList: true });
+  if (document.body) olhaScanner(); else document.addEventListener("DOMContentLoaded", olhaScanner);
 
   // ── Compartilhar e salvar ──────────────────────────────────────────────────
   // O WebView não tem navigator.share nem baixa arquivo: "Compartilhar" caía no
