@@ -35,6 +35,32 @@
                 <data android:scheme="app.sleevu" android:host="login" />
             </intent-filter>
 
+            <!-- Link do site tocado fora daqui (WhatsApp, busca) abre no app. Só
+                 vale quando o sleevu.app publicar o /.well-known/assetlinks.json
+                 com a assinatura da loja; até lá o link segue no navegador. Os
+                 caminhos são os do MainActivity.java. O /login fica de fora: o
+                 login do app abre essa página no navegador, e ela cairia aqui. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="sleevu.app" />
+                <data android:pathPrefix="/games" />
+                <data android:pathPrefix="/set/" />
+                <data android:pathPrefix="/card" />
+                <data android:pathPrefix="/artist" />
+                <data android:pathPrefix="/trainer" />
+                <data android:pathPrefix="/users/" />
+                <data android:pathPrefix="/deck" />
+                <data android:pathPrefix="/collection" />
+                <data android:pathPrefix="/binders" />
+                <data android:pathPrefix="/blog" />
+                <data android:pathPrefix="/explore" />
+                <data android:pathPrefix="/pokedex" />
+                <data android:pathPrefix="/vintage" />
+                <data android:pathPrefix="/hub" />
+            </intent-filter>
+
         </activity>
 
         <provider
