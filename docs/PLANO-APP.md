@@ -93,6 +93,21 @@ Provado também, com um projeto novo em Capacitor 9:
 - scanner aberto com a câmera ao vivo;
 - arquivo de loja (`.aab`) com 1,6 MB, ainda sem ícone e tela de abertura.
 
+### No Galaxy S10 (25/12/2026)
+
+Com o pacote encolhido, como o da loja, e a conta do Fernando:
+
+| O quê | Medida |
+|---|---|
+| Abrir do zero até a tela pronta | 2,1 a 2,6 s |
+| Voltar | 223 ms |
+| Link do `sleevu.app` com o app fechado / aberto | 1,1 s / 1,9 s |
+| Memória | 185 a 299 MB |
+| Temperatura durante o teste | 27,5 a 28,9 °C |
+
+Também passaram: scanner com a câmera a 2880 × 3840, vibração, folha de
+compartilhar, minimizar e a idade segurando o login. Nenhum erro nativo.
+
 O scanner atual leu uma carta de teste do começo ao fim na rodada com o
 Capacitor 8, no pacote e no site ao vivo, em Android 14 e 17 (de 6 a 10 s).
 
@@ -112,6 +127,10 @@ estava guardado no aparelho. Precisa de tratamento próprio (Fase 1).
 A política do Google Play libera JavaScript que chega pela rede em WebView. O
 app aberto recebe a versão nova como o site instalado já faz hoje: baixa por
 trás e troca quando a pessoa não está no meio de algo.
+
+**Provado no Galaxy S10 em 25/12/2026.** Quem usou o app nos últimos 10 minutos
+segue na versão guardada. Passado isso, a próxima abertura já vem na nova, e a
+antiga some do aparelho em segundos (`CONFIRMACAO_VALE_MS` no `sw.js`).
 
 **O outro lado:** um deploy ruim quebra o app na hora, como quebra o site. O que
 protege é o que já existe (CI, varredura, volta de versão no Cloudflare), e a
@@ -226,7 +245,8 @@ mostrarem que a câmera da página é o limite.
 | A documentação do Capacitor diz que abrir site ao vivo não é para produção | A ponte foi provada; a bancada vigia cada versão. Plano B: TWA |
 | Google recusar por "só um site" | A regra barra site de terceiros, não o próprio. Login, câmera, compartilhar e offline dão corpo |
 | Arte das cartas e pedido de prova de direitos | Vale para qualquer opção. Os ~7,3 mil scans sem licença (animecollection e dbzcollection) somam um segundo dono. Decisão D4 |
-| Nome parecido com "Sleevd", que já está na Play | Consultar a marca no INPI antes de publicar |
+| Nome parecido com "Sleevd", que já está na Play | Consultado no INPI em 25/12/2026: nem "Sleevu" nem "Sleevd" têm pedido ou registro no Brasil. A mais próxima é "SLEEV" (processo 501863539, classes 9, 36 e 42), de cartão de pagamento e criptomoeda: não impede publicar, mas pode pesar se um dia o nome for registrado |
+| Exigências técnicas da Play a partir de 15/02/2027 (memória e código) | Longe dos limites. Memória: 2 GB em celular de 4 GB, contra até 299 MB no S10. Código: a regra vale acima de 10 MB, e o pacote inteiro tem 1,7 MB. Acompanhar no Android vitals |
 | Celular com WebView antigo | Versão mínima com aviso claro |
 
 ## 8. iPhone
@@ -248,7 +268,7 @@ equivalente ao do Google, como o "Entrar com Apple" (regra 4.8).
 | Compilação e bancada (GitHub Actions, repositório público) | Zero |
 | Codemagic (assinar e enviar) | Zero até 250 minutos por mês |
 | Push do Android | Zero |
-| Capgo | Sai |
+| Capgo | Zero: o teste grátis acabou, sem assinatura nem cartão (visto em 25/12/2026) |
 | Apple, quando for a hora | US$ 99 por ano |
 
 ## 10. Decisões do Fernando
@@ -281,9 +301,8 @@ Rodam com `gh workflow run app-nativo.yml --ref claude/lab-android-1222`.
 Supabase, medição e anúncios ficam bloqueados por DNS, para não entrar no
 `/admin`.
 
-Não verificado: nada foi medido em celular real; a posição da Play sobre este
-tipo de casca em 2026 vem do texto da regra, não de um caso; e não achei se a
-exigência de abril de 2027 vale para TWA.
+Não verificado: a posição da Play sobre este tipo de casca em 2026 vem do texto da
+regra, não de um caso; e não achei se a exigência de abril de 2027 vale para TWA.
 
 ## Fontes
 
