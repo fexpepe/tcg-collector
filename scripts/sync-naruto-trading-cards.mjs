@@ -21,9 +21,10 @@
 //                                         "variety" (V.01–18) e 9 especiais
 //   トレーディングコレクション 忍術大全 (2005)  56 normais (No.01–56) e 10
 //                                         especiais (SP.01–10)
-// A numeração das normais do Etching é contínua nos três; a fonte numera as 9
-// especiais do 3 como SP.10 e SP.12–SP.19 (pula o SP.11): fica como a fonte
-// escreve, sem renumerar. As Pa.01–18 do 2 repetem, na ordem, os nomes das
+// A numeração das normais do Etching é contínua nos três, e a das especiais
+// também (SP.01–09 no 2, SP.10–18 no 3). A fonte escrevia as do 3 como SP.10 e
+// SP.12–SP.19, pulando o SP.11: corrigido em 2026-12-25, ver NUMERO_CORRIGIDO.
+// As Pa.01–18 do 2 repetem, na ordem, os nomes das
 // No.73–90 (são a versão paralela delas).
 //
 // FONTES (conferidas em 2026-11-13):
@@ -39,10 +40,15 @@
 //           忍術大全), que bate com a lista. E o Card Check Box
 //           (cardcheckbox.com/a01a-amada-3/ecc-naruto.html e
 //           a01d-ensky/trc-naruto-nt.html), que dá data e numeração.
-//   Não há imagem por carta em fonte aberta: TCDB, Mandarake, Suruga-ya,
-//   Coleka e eBay barram acesso automatizado (contrato 4 do CATALOGO.md).
-//   Todas entram sem imagem; assets/cards/narutotc/<id>.* vence, se um dia
-//   houver scan nosso.
+//   IMAGEM — não há por carta em fonte aberta (TCDB, Mandarake, Coleka e eBay
+//   barram acesso automatizado; contrato 4 do CATALOGO.md). Em 2026-12-25
+//   entraram 195 fotos de anúncio do Suruga-ya em assets/cards/narutotc/<id>.webp
+//   (o Fernando viu uma amostra e liberou neste jogo): os Etching 1 e 2
+//   inteiros, o 3 menos a No.123 e 7 da 忍術大全, onde a loja anuncia 53 das 66
+//   mas quase sempre sem foto. São de canto RETO (o Card Check Box diz
+//   "シャープ"), então a imagem não leva o canto transparente das outras linhas.
+//   Carta deitada fica deitada. A procedência está em
+//   data/vintage/imagens-lojas.json (lista naruto-trading-cards-2004-2005).
 //
 // DATAS: o dia quando uma fonte dá e nenhuma contradiz; só o ano quando as
 // fontes não concordam no mês.
@@ -115,12 +121,32 @@ export const numeroDaCarta = (c) => (c.prefixo === "No" ? c.num : `${c.prefixo}.
 // Box "No.01" pra mesma carta; o id não depende de quantos zeros a fonte põe).
 //   No.46 do Etching 2 -> ntc-ecc2-46     Pa.01 -> ntc-ecc2-pa1
 //   V.01 do Etching 3  -> ntc-ecc3-v1     SP.10 -> ntc-ecc3-sp10
+// O número é o que a FONTE escreve, mesmo onde ela errou (NUMERO_CORRIGIDO): o
+// id já estava publicado quando o erro apareceu, e id publicado não muda.
 export const idDaCarta = (key, c) => `ntc-${key}-${c.prefixo === "No" ? "" : c.prefixo.toLowerCase()}${Number(c.num)}`;
 
-// Nome que a fonte digitou errado, por "<set>:<número>". O SP.17 do Etching 3
-// está como "KAKASHU" na página: não existe esse personagem, e a mesma página
-// escreve KAKASHI nas outras sete cartas dele.
-export const NOME_CORRIGIDO = { "ecc3:SP.17": "KAKASHI" };
+// Número que a fonte escreveu errado, por "<set>:<número da fonte>". As
+// especiais do Etching 3 são SP.10–SP.18 em sequência; a fonte pula o SP.11 e
+// por isso vai uma casa além nas oito seguintes, até um SP.19 que é a primeira
+// especial do Etching 4 (2026-12-25). Quem mostra é o Suruga-ya, que cadastra
+// uma a uma: SP-10 a SP-18 neste set e SP-19 a SP-28 no 4. Fecha com o padrão
+// da coleção (a 1ª especial de cada edição é Naruto e a 2ª, Sasuke: SP.01/02,
+// SP.10/11, SP.19/20). A página do 4 na fonte, que começa no SP.20, é da
+// pré-venda, e errou também o total de normais: o Card Check Box dá NO-136 a
+// NO-215, como a loja. Falta ver o número impresso, que fica no verso.
+export const NUMERO_CORRIGIDO = {
+  "ecc3:SP.12": "SP.11", "ecc3:SP.13": "SP.12", "ecc3:SP.14": "SP.13", "ecc3:SP.15": "SP.14",
+  "ecc3:SP.16": "SP.15", "ecc3:SP.17": "SP.16", "ecc3:SP.18": "SP.17", "ecc3:SP.19": "SP.18"
+};
+export const numeroPublicado = (key, c) => NUMERO_CORRIGIDO[`${key}:${numeroDaCarta(c)}`] || numeroDaCarta(c);
+
+// Nome que a fonte digitou errado, por "<set>:<número da fonte>":
+//   - o SP.17 do Etching 3 está como "KAKASHU": não existe esse personagem, e a
+//     mesma página escreve KAKASHI nas outras sete cartas dele;
+//   - a No.18 do Etching 1 está como テンテン, que já é a No.7: a carta traz
+//     TEMARI impresso (2026-12-25, pela foto);
+//   - a No.103 do Etching 3 está como SASUKE, e a carta traz SAKURA impresso.
+export const NOME_CORRIGIDO = { "ecc3:SP.17": "KAKASHI", "ecc1:18": "テマリ", "ecc3:103": "SAKURA" };
 
 // Nome da carta nos dois idiomas: { name, nameJp? }.
 export function nomeDaCarta(def, c) {
@@ -160,7 +186,7 @@ export function montaCatalogo(snap, { imagemCurada = () => "" } = {}) {
         ...nomeDaCarta(def, c),
         set: def.nome,
         setId: `ntc-${def.key}`,
-        number: numeroDaCarta(c),
+        number: numeroPublicado(def.key, c),
         setTotal: cartas.length,
         setReleaseDate: def.data,
         rarity: RARIDADE[c.prefixo] || "",
