@@ -16,6 +16,10 @@ on:
   pull_request:
     paths:
       - "mobile/**"
+      # Texto e imagem da loja não entram no app: sem eles aqui, corrigir uma
+      # frase da ficha ligava dois emuladores e um Mac.
+      - "!mobile/**.md"
+      - "!mobile/loja/**"
       - "src/app-casca.js"
       - "src/theme.js"
       - "sw.js"
@@ -24,6 +28,8 @@ on:
     branches: [main]
     paths:
       - "mobile/**"
+      - "!mobile/**.md"
+      - "!mobile/loja/**"
       - ".github/workflows/app-nativo.yml"
   workflow_dispatch:
     inputs:
