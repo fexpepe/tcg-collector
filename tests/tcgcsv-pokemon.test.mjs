@@ -526,3 +526,117 @@ test("extraNumbers: Mew RGB passa pela guarda só com o pin, e nasce em EN e PT"
   assert.equal(pt.price, undefined);                             // preço do TCGplayer é da impressão EN
   assert.ok(en.price);                                           // e a carta EN segue com o dela
 });
+
+// 24/12/2026: os sets japoneses de 1996–2001 e os Sun & Moon de meio de era
+// estavam com o set inteiro sem imagem, com a foto de todas no TCGplayer.
+import { matchGroupByProduct, jpProductPins, productImage } from "../scripts/lib/tcgcsv-pokemon.mjs";
+
+const GYM_CHUNK = [
+  { id: "PMCG5-017-ja", number: "017", name: "タケシのロコン", pokemonName: "Vulpix" },
+  { id: "PMCG5-018-ja", number: "018", name: "タケシのロコン", pokemonName: "Vulpix" },
+  { id: "PMCG5-089-ja", number: "089", name: "タケシ", pokemonName: "タケシ" }
+];
+const GYM_PRODUTOS = [
+  { productId: 576768, name: "Brock's Vulpix (Lv.10)", imageCount: 1, extendedData: [{ name: "HP", value: "40" }] },
+  { productId: 576769, name: "Brock's Vulpix (Lv.16)", imageCount: 1, extendedData: [{ name: "HP", value: "50" }] },
+  { productId: 999, name: "Booster", imageCount: 1, extendedData: [] }
+];
+
+test("matchGroupByProduct: casa pelo productId gravado, separa as duas do mesmo Pokémon e não inventa carta", () => {
+  const precos = [{ productId: 576769, subTypeName: "Normal", marketPrice: 4.5 }];
+  const m = matchGroupByProduct(GYM_CHUNK, GYM_PRODUTOS, precos, { "017": 576768, "018": 576769, "089": 123 });
+  assert.match(m.entries["PMCG5-017-ja"].img, /\/576768_in_/);
+  assert.match(m.entries["PMCG5-018-ja"].img, /\/576769_in_/);
+  assert.equal(m.entries["PMCG5-018-ja"].u, 4.5);
+  assert.equal(m.entries["PMCG5-089-ja"], undefined); // produto que saiu do grupo: a carta só fica sem
+  assert.deepEqual([m.matched, m.ourCount, m.misses.length], [2, 3, 0]);
+  assert.equal(groupFits(m), true);
+  assert.equal(groupFits(matchGroupByProduct(GYM_CHUNK, [], [], { "017": 576768 })), false);
+});
+
+test("produto cadastrado sem foto não vira endereço de imagem quebrado", () => {
+  assert.equal(productImage({ productId: 1, imageCount: 0 }), "");
+  assert.match(productImage({ productId: 1, imageCount: 2 }), /product\/1_in_400x400\.jpg$/);
+  assert.match(productImage({ productId: 1 }), /product\/1_in_400x400\.jpg$/); // sem o campo: tenta
+  const chunk = [{ id: "SM1p-063-ja", number: "063" }, { id: "SM1p-064-ja", number: "064" }];
+  const num = (n) => [{ name: "Number", value: `${n}/051` }];
+  const m = matchGroup(chunk, [
+    { productId: 10, name: "Toxapex GX", imageCount: 1, extendedData: num("063") },
+    { productId: 11, name: "Sylveon GX", imageCount: 0, extendedData: num("064") }
+  ], [{ productId: 11, subTypeName: "Holofoil", marketPrice: 30 }], { setId: "SM1p", lang: "ja" });
+  assert.equal(m.matched, 2);
+  assert.equal(m.entries["SM1p-064-ja"].img, undefined);
+  assert.equal(m.entries["SM1p-064-ja"].u, 30); // o preço continua valendo
+});
+
+test("jpAmbiguousCodes: apelidar um dos dois sets do código não deixa o outro entrar com o código cru", () => {
+  const groups = [{ groupId: 23904, name: "BW8: Spiral Force" }, { groupId: 23905, name: "BW8: Thunder Knuckle" }];
+  const amb = jpAmbiguousCodes(groups, { codeOf: (g) => jpSetCode(g.name), hasChunk: () => false, alias: { "BW8: Spiral Force": "BW8a" } });
+  assert.deepEqual(amb.get("BW8").map((g) => g.groupId), [23905]);
+});
+
+test("tcgcsv-ja-produtos.json: toda carta do set tem par, sem produto repetido nem número que não existe", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const ler = async (p) => JSON.parse(await readFile(new URL(`../data/${p}`, import.meta.url), "utf8"));
+  const pins = jpProductPins(await ler("tcgcsv-ja-produtos.json"));
+  const alias = (await ler("tcgcsv-set-map.json")).ja.alias;
+  assert.deepEqual([...pins.values()].map((p) => p.setId).sort(), ["PMCG2", "PMCG5", "PMCG6", "neo3"]);
+  const usados = new Set();
+  for (const [grupo, { setId, cartas }] of pins) {
+    assert.equal(alias[grupo], undefined, `${grupo}: ou apelido (por número) ou par por produto, não os dois`);
+    const nossos = (await ler(`sets/ja/${setId}.json`)).map((c) => c.number);
+    for (const [num, prod] of Object.entries(cartas)) {
+      assert.ok(nossos.includes(num), `${setId}: a carta ${num} não existe no chunk`);
+      assert.ok(Number.isInteger(prod) && !usados.has(prod), `${setId} ${num}: produto ${prod} repetido ou inválido`);
+      usados.add(prod);
+    }
+  }
+  assert.equal(usados.size, 299);
+});
+
+// 24/12/2026: Trainer Kits, McDonald's e outros sets em inglês sem imagem
+// nenhuma, porque o nome do set não acha o grupo do TCGplayer.
+import { enProductPins } from "../scripts/lib/tcgcsv-pokemon.mjs";
+
+test("as duas metades de um Trainer Kit dividem o grupo e não trocam de foto entre si", () => {
+  const pins = enProductPins({
+    _: "comentário",
+    latias: { grupos: { "Kit": { 5: 100 } } },
+    latios: { grupos: { "Kit": { 5: 200 } }, semFoto: ["5"] }
+  });
+  assert.deepEqual([...pins.keys()], ["latias", "latios"]);
+  const produtos = [{ productId: 100, name: "Psychic Energy (Latias)", imageCount: 1 }, { productId: 200, name: "Water Energy (Latios)", imageCount: 1 }];
+  const precos = [{ productId: 200, subTypeName: "Normal", marketPrice: 1.25 }];
+  const casa = (set) => { const [p] = pins.get(set); return matchGroupByProduct([{ id: `${set}-5`, number: "5" }], produtos, precos, p.cartas, p.semFoto).entries[`${set}-5`]; };
+  assert.match(casa("latias").img, /\/100_in_/);
+  // semFoto: o cartaz "Image Coming Soon" conta como foto; dele só vale o preço
+  assert.equal(casa("latios").img, undefined);
+  assert.equal(casa("latios").u, 1.25);
+});
+
+test("tcgcsv-en-produtos.json: número que existe, produto sem repetir e nada que a pokemontcg.io já mostre", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const ler = async (p) => JSON.parse(await readFile(new URL(`../data/${p}`, import.meta.url), "utf8"));
+  const pins = enProductPins(await ler("tcgcsv-en-produtos.json"));
+  const usados = new Map();
+  let total = 0;
+  for (const [setId, pares] of pins) {
+    const nossos = new Set((await ler(`sets/en/${setId}.json`)).map((c) => c.number));
+    for (const { grupo, cartas, semFoto } of pares) {
+      for (const n of semFoto) assert.ok(pares.some((p) => p.cartas[n]), `${setId}: semFoto ${n} sem par`);
+      for (const [num, prod] of Object.entries(cartas)) {
+        total++;
+        assert.ok(nossos.has(num), `${setId}: a carta ${num} não existe no chunk (${grupo})`);
+        assert.ok(Number.isInteger(prod), `${setId} ${num}: produto inválido`);
+        // A Umbreon da Classic Collection está nos dois sets (cel25 e cel25cc): é a mesma carta.
+        const antes = usados.get(prod);
+        assert.ok(!antes || (antes === "cel25" && setId === "cel25cc"), `${setId} ${num}: produto ${prod} já é de ${antes}`);
+        usados.set(prod, setId);
+      }
+    }
+  }
+  assert.equal(total, 634);
+  // Esses aparecem inteiros pela pokemontcg.io, em imagem maior.
+  for (const s of ["2012bw", "2016xy", "2019sm", "2021swsh", "2022swsh", "bog", "tk-ex-latia", "tk-ex-latio", "tk-ex-m", "tk-ex-p"]) assert.equal(pins.has(s), false, s);
+  assert.equal(Object.keys(pins.get("sve")[0].cartas).some((n) => Number(n) <= 16), false);
+});

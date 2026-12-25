@@ -1,10 +1,16 @@
-# Builds de LOJA do app (Android e iOS): o Codemagic compila, assina e envia.
+# Builds de LOJA do app: o Codemagic compila e assina.
 #
 # O Codemagic lê este arquivo da raiz do repositório (exigência dele); o app
-# mora em mobile/. Os dois workflows disparam por TAG vX.Y.Z — merge e push na
-# main não geram build de loja. A tag vira a versão (versionName /
-# CFBundleShortVersionString) e o contador de builds do Codemagic vira o número
-# (versionCode / CFBundleVersion), que as lojas exigem sempre maior.
+# mora em mobile/. Só TAG gera build de loja (merge e push na main não geram), e
+# cada loja tem a sua:
+#   - vX.Y.Z      Android
+#   - ios-vX.Y.Z  iPhone, quando houver conta da Apple. Na mesma tag do Android
+#                 ele falharia em toda versão e gastaria os minutos grátis, que
+#                 desde 16/12/2026 são 250 por mês para as duas.
+# A tag vira a versão (versionName / CFBundleShortVersionString). O número do
+# build, que a loja exige sempre maior, sai da própria versão no Android (1.2.3
+# vira 10203): o contador do Codemagic recomeça se o projeto ou o workflow for
+# refeito. Enviou e precisa trocar o arquivo? É versão nova.
 #
 # Build de loja é raro: o app abre o sleevu.app ao vivo, então carta, jogo, tela
 # e correção chegam com o deploy do site. Só mudança nativa (plugin, permissão,
@@ -12,26 +18,27 @@
 #
 # Configuração no painel do Codemagic (uma vez, por quem tem as contas):
 #   - Android: keystore de upload com o nome `sleevu_upload` (Code signing
-#     identities) e o grupo de variáveis `google_play` com
-#     GCLOUD_SERVICE_ACCOUNT_CREDENTIALS (JSON da conta de serviço da Play).
-#     A PRIMEIRA versão vai à mão no Play Console; a API da Play só aceita
-#     envio depois que o app existe lá.
+#     identities). O build entrega o .aab nos artefatos, e o envio é à mão no
+#     Play Console: o primeiro tem de ser (a API da Play só aceita app que já
+#     existe lá), e depois são poucos por ano. Para o Codemagic enviar sozinho:
+#     conta de serviço do Google Cloud convidada no Play Console, o JSON dela em
+#     GCLOUD_SERVICE_ACCOUNT_CREDENTIALS num grupo `google_play`, e aqui o grupo
+#     em `environment` e `publishing: google_play` (track: internal).
 #   - iOS: integração da App Store Connect (chave de API) com o nome
 #     `sleevu_asc`. Com ela o Codemagic gera certificado e perfil sozinho.
-#   - mac_mini_m2: é a máquina dos minutos grátis da conta pessoal (Linux não
-#     tem minuto grátis), por isso o Android também roda nela.
+#   - mac_mini_m2: é a máquina dos minutos grátis da conta pessoal, por isso o
+#     Android também roda nela. O Codemagic promete 250 minutos grátis de Linux
+#     para o começo de 2027: aí o Android passa para lá.
 
 workflows:
   android-loja:
-    name: Android — Play (teste interno)
+    name: Android — pacote da Play
     instance_type: mac_mini_m2
     max_build_duration: 45
     working_directory: mobile
     environment:
       android_signing:
         - sleevu_upload
-      groups:
-        - google_play
       node: 24
       java: 21
     triggering:
@@ -44,11 +51,13 @@ workflows:
       - name: Versão a partir da tag
         script: |
           VERSAO="${CM_TAG#v}"
-          if ! printf '%s' "$VERSAO" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+          # Até 99 em cada parte e sem zero na frente: é o que cabe no número.
+          if ! printf '%s' "$VERSAO" | grep -Eq '^[1-9][0-9]*\.(0|[1-9][0-9]?)\.(0|[1-9][0-9]?)$'; then
             echo "Tag \"$CM_TAG\" fora do formato vX.Y.Z"; exit 1
           fi
+          CODIGO=$(printf '%s' "$VERSAO" | awk -F. '{ print $1 * 10000 + $2 * 100 + $3 }')
           echo "SLEEVU_VERSION_NAME=$VERSAO" >> "$CM_ENV"
-          echo "SLEEVU_VERSION_CODE=$BUILD_NUMBER" >> "$CM_ENV"
+          echo "SLEEVU_VERSION_CODE=$CODIGO" >> "$CM_ENV"
       - name: Dependências + sync
         script: |
           npm ci
@@ -59,11 +68,6 @@ workflows:
           ./gradlew --no-daemon bundleRelease
     artifacts:
       - mobile/android/app/build/outputs/bundle/release/*.aab
-    publishing:
-      google_play:
-        credentials: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
-        track: internal
-        submit_as_draft: true
 
   ios-loja:
     name: iOS — TestFlight
@@ -82,14 +86,14 @@ workflows:
       events:
         - tag
       tag_patterns:
-        - pattern: "v*"
+        - pattern: "ios-v*"
           include: true
     scripts:
       - name: Versão a partir da tag
         script: |
-          VERSAO="${CM_TAG#v}"
+          VERSAO="${CM_TAG#ios-v}"
           if ! printf '%s' "$VERSAO" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
-            echo "Tag \"$CM_TAG\" fora do formato vX.Y.Z"; exit 1
+            echo "Tag \"$CM_TAG\" fora do formato ios-vX.Y.Z"; exit 1
           fi
           echo "SLEEVU_VERSION_NAME=$VERSAO" >> "$CM_ENV"
       - name: Dependências + sync

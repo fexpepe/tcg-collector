@@ -12,7 +12,7 @@ android {
         applicationId "app.sleevu"
         minSdkVersion rootProject.ext.minSdkVersion
         // Número e versão vêm do build da loja (codemagic.yaml): a tag vX.Y.Z vira
-        // o versionName e o contador do Codemagic vira o versionCode, que o Play
+        // o versionName e, em número (1.2.3 = 10203), o versionCode, que o Play
         // exige sempre maior. Fora dele (build local, CI) fica 1 / 1.0.0.
         versionCode((System.getenv("SLEEVU_VERSION_CODE") ?: "1").toInteger())
         versionName(System.getenv("SLEEVU_VERSION_NAME") ?: "1.0.0")

@@ -14,9 +14,10 @@ números estão no `docs/PLANO-APP.md`.
 |---|---|
 | Carta, preço, set, jogo, tela, texto, scanner | Deploy do site. Nada a fazer no app |
 | A cola com o nativo (`src/app-casca.js`) | Deploy do site |
-| Plugin, permissão, ícone, versão do Capacitor ou do Android | **Loja**: tag `vX.Y.Z` → Codemagic compila, assina e envia |
+| Plugin, permissão, ícone, versão do Capacitor ou do Android | **Loja**: tag `vX.Y.Z` → Codemagic compila e assina → o `.aab` vai no Play Console |
 
-A tag vira a versão, e o contador do Codemagic vira o número do build.
+A tag vira a versão e, em número, o build (`v1.2.3` = 10203). O iPhone tem tag
+própria, `ios-vX.Y.Z`, para quando houver conta da Apple.
 
 ## O que mora onde
 
@@ -126,9 +127,9 @@ npx cap open android
 
 ## Configuração fora do repositório
 
-- **Codemagic**: repositório conectado, keystore de upload `sleevu_upload`, grupo
-  `google_play` com `GCLOUD_SERVICE_ACCOUNT_CREDENTIALS` e, para o iPhone, a
-  integração `sleevu_asc`. A primeira versão vai à mão no Play Console.
+- **Codemagic**: repositório conectado (com o webhook, que é o que avisa da tag),
+  keystore de upload `sleevu_upload` e, para o iPhone, a integração `sleevu_asc`.
+  O envio para a Play é à mão; como automatizar está no `codemagic.yaml`.
 - **Google Play, conta pessoal**: teste fechado com 12 testadores por 14 dias
   seguidos antes da produção.
 
