@@ -37,6 +37,7 @@
 import { buscaPagina, comVitrine } from "../_vitrine-csp.js";
 import { jogoDaUrl, urlOficial, urlDaLinha, jogoNovoDoSet, idiomaDoJogo } from "../_lib/jogos.js";
 import { slugify, slugsDasCartas, cartasDoSet, cartaParecida } from "../_lib/slug-carta.js";
+import { cartaDeHoje } from "../_lib/aposentados.js";
 import { pecasDaCarta, precoDeReferencia, escapeHtml, escapeAttr, ORIGEM } from "../_lib/pagina-carta.js";
 import { pecasDoSet } from "../_lib/pagina-set.js";
 import { verLista, nCartas, fixo } from "../_lib/indices.js";
@@ -501,12 +502,13 @@ async function cartaPeloId(context, rota) {
   const achado = mapa && mapa.s
     ? Object.keys(mapa.s).find((slug) => mapa.s[slug].n === nomeDoSet) || setDoDePara(mapa, slugify(nomeDoSet))
     : null;
-  if (!achado) return redireciona(request, `/games/${rota.jogo.url}`, 302);
-  const { cartas } = await cartasDaPagina(env, request, mapa.s[achado]);
+  const cartas = achado ? (await cartasDaPagina(env, request, mapa.s[achado])).cartas : [];
   const slug = slugsDasCartas(cartas).get(rota.id);
-  return slug
-    ? redireciona(request, `/games/${rota.jogo.url}/${achado}/${slug}`, 301)
-    : redireciona(request, `/games/${rota.jogo.url}/${achado}`, 302);
+  if (slug) return redireciona(request, `/games/${rota.jogo.url}/${achado}/${slug}`, 301);
+  // Id aposentado (2026-12-25): a carta existe com outro id, talvez em outro set.
+  const hoje = mapa && await cartaDeHoje(env, request, mapa.s, rota.id, achado);
+  if (hoje) return redireciona(request, `/games/${rota.jogo.url}/${hoje}`, 301);
+  return redireciona(request, `/games/${rota.jogo.url}${achado ? `/${achado}` : ""}`, 302);
 }
 
 // HEAD: a mesma resposta do GET, sem o corpo. Sem isto a Function não

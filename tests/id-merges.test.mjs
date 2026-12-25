@@ -9,6 +9,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { loadShared, makeLocalStorage } from "./lib/shared-sandbox.mjs";
+import { idMergesPayload } from "../scripts/lib/set-supersede.mjs";
 
 const EXPOR = "window.__test = { mergedCardId, mergedSetId, remapIdsDeep, mergeData, ID_MERGES, ID_MERGES_KEY };";
 
@@ -20,6 +21,10 @@ test("a tabela carimbada no núcleo é a do data/card-id-merges.json", () => {
   assert.deepEqual(JSON.parse(JSON.stringify(__test.ID_MERGES.c)), artefato.cards);
   assert.deepEqual(JSON.parse(JSON.stringify(__test.ID_MERGES.s)),
     Object.fromEntries(artefato.sets.map((x) => [x.from, x.to])));
+  // Os sets repetidos (m) e as versões corrigidas (v) entraram com o svpj. O
+  // carimbo inteiro é o que o retire-imported-sets gravaria agora: tabela mexida
+  // à mão sem rodar o script cai aqui.
+  assert.deepEqual(JSON.parse(JSON.stringify(__test.ID_MERGES)), idMergesPayload(artefato));
 });
 
 test("link de set com o id aposentado segue pro set que ficou", () => {

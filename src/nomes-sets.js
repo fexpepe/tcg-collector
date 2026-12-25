@@ -523,7 +523,7 @@
   // não "Team Rocket", "Terastal Fest ex" e não "…Festival ex"): preferir o
   // apelido caso a caso criaria um nome sem procedência, que é justamente o que
   // o comentário acima evita.
-  // Fora do mapa de propósito: MBG e svpj, que a TCGdex já entrega em inglês.
+  // Fora do mapa de propósito: MBG, que a TCGdex já entrega em inglês.
   const JA_SET_EN = {
     // ---- Acrescentados em 21/09/2026 a partir da lista de expansões da Bulbapedia
     // (data/ja-enrich/_set-names.json, coluna "Translated name", verbatim),
@@ -643,6 +643,9 @@
     SVK: "Stellar Miracle Deck Build Box",
     SVLN: "Starter Set Tera Type: Stellar Sylveon ex",
     SVLS: "Starter Set Tera Type: Stellar Ceruledge ex",
+    // A TCGdex só dá o nome em japonês. O inglês é o do TCGplayer, que o site
+    // já mostrava no `svpj`, a cópia deste set que saiu em 25/12/2026.
+    "SV-P": "SV-P Promotional Cards",
     // ---- ポケモンカードゲーム MEGA (2025-2026)
     "M-P": "Mega Promo Card",
     M1S: "Mega Symphonia",
