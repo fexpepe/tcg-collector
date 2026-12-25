@@ -18,6 +18,10 @@ poucos.)
   `admin_pulso` e a `admin_geo` e avisa, e a tela Banco pede a migração. Pode
   aplicar duas vezes. Ensaiada no PGlite (2026-12-25): os números de 3, 7 e 30 dias
   batem com os da `admin_pulso` e da `admin_geo`; conta comum recebe null.
+  **Aplicada em 2026-12-25** pelo Claude no SQL Editor, a pedido do Fernando: a
+  primeira foto levou 2,1 s; de 124 para 128 funções, de 35 para 36 tabelas e de 6
+  para 7 tarefas; `admin_foto` trancada, visitante sem conta não chama nenhuma das
+  duas, e quem não é admin recebe null.
 - `20261224a` — /admin: a **consulta de erros** deixa de classificar todo mundo
   (`20261224a_erros_rapido.sql`). A `admin_erros` descobria o aparelho e se era
   robô de todo navegador com página aberta em 60 dias (147 mil), pra usar só os
