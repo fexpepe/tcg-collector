@@ -36,6 +36,17 @@ test("duas filas: push cancela push, e nada cancela o build completo", () => {
   assert.match(wf, /workflow_dispatch:\n(?:\s*#.*\n)*\s+inputs:\n\s+rapido:\n(?:\s+.*\n)*?\s+type: boolean/);
 });
 
+test("a etiqueta de versão do app não publica o site nem repete o CI", () => {
+  // Push sem `branches` também dispara com etiqueta, e o paths-ignore não vale
+  // pra ela: a v1.0.0 publicaria uma prévia solta do site (2026-12-25).
+  for (const arq of ["deploy.yml", "ci.yml"]) {
+    const y = readFileSync(join(raiz, ".github/workflows", arq), "utf8").replace(/\r\n/g, "\n");
+    const push = /^ {2}push:\n((?: {4}.*\n)+)/m.exec(y);
+    assert.ok(push, `${arq}: sem push`);
+    assert.match(push[1], /^ {4}branches: \["\*\*"\]/m, `${arq}: a etiqueta dispararia`);
+  }
+});
+
 test("o completo só publica se a main não andou, e o republica fecha o ciclo", () => {
   const confere = passo("Confere se a main andou (build completo)");
   assert.match(confere, /id: publica/);
