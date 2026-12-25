@@ -184,7 +184,13 @@ await confere("arquivo gerado na página abre a folha de compartilhar do Android
 await confere("link de fora abre no navegador, e o app fica onde estava", async () => {
   await js("location.assign('https://example.com/')").catch(() => { /* segue */ });
   await ate(() => /chrome|browser/i.test(naFrente()), "não saiu pro navegador");
-  sh(`am start -n ${TELA}`); await ate(() => naFrente().startsWith(PKG), "não voltou pro app");
+  // O Chrome abre em duas etapas. Um pedido só, dado entre uma e outra, punha o app
+  // na frente e a aba passava por cima 17 ms depois (2026-12-25, Android 17).
+  await ate(async () => {
+    if (!naFrente().startsWith(PKG)) sh(`am start -n ${TELA}`);
+    await espera(700);
+    return naFrente().startsWith(PKG);
+  }, "não voltou pro app");
   exige((await caminho()) === "/hub", "o app saiu do site");
 });
 
