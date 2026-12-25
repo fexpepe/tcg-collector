@@ -323,6 +323,13 @@ v1"):
   TCGplayer tem produto cuja "foto" é o cartaz "Image Coming Soon" (vai em
   `semFoto`, que guarda só o preço); e set que já aparece pela pokemontcg.io não
   entra, porque a foto daqui passaria na frente de uma maior.
+- O nome das cartas japonesas de 1996 a 2001 vem traduzido por máquina na TCGdex
+  (奇妙な no lugar de ナゾノクサ). O nome impresso mora em
+  `scripts/data/pokemon-ja-nomes.json`, uma linha por carta, e o `enrich-ja` o
+  aplica por cima da fonte em todo build completo: corrigir no chunk não dura até
+  o dia seguinte. Nome novo só entra conferido na foto da carta ou no título do
+  anúncio dela, com a Pokédex junto. O mesmo arquivo corrige número errado
+  (`numero`). O id da carta não muda nunca.
 
 ### 3.4 A página de Sets: o padrão de todo jogo
 
