@@ -87,7 +87,7 @@ const linhas = admin.split("\n");
 const grupo = (id) => linhas.find((l) => l.trim().startsWith(`["${id}", `)) || "";
 
 test("aba Blog no grupo Conteúdo, ligada à admin_blog", () => {
-  assert.ok(grupo("conteudo").includes('["sets", "Sets"], ["blog", "Blog"]]'), grupo("conteudo"));
+  assert.ok(grupo("conteudo").includes('["precos", "Preços"], ["blog", "Blog"]]'), grupo("conteudo"));
   const ids = [...admin.matchAll(/\["(\w+)", "[^"]+"\]/g)].map((m) => m[1]);
   assert.equal(ids.filter((x) => x === "blog").length, 1, "aba blog em um grupo só");
   assert.ok(admin.includes('    blog: ["blog"],'), "NEEDS da aba");

@@ -799,7 +799,8 @@
     // procurava "qual jogo é mais acessado" não achava. Os ids das abas ficam
     // os mesmos: link salvo (#conteudo, #demanda, #sets) segue abrindo.
     // v6 (2026-11-21): o Blog entra aqui, post por post (admin_blog, 20261121a).
-    ["conteudo", "Conteúdo", [["jogos", "Jogos"], ["conteudo", "Coleções"], ["demanda", "Demanda"], ["sets", "Sets"], ["blog", "Blog"]]],
+    // v7 (2026-12-25): Preços, quando cada jogo foi atualizado (status-precos.json).
+    ["conteudo", "Conteúdo", [["jogos", "Jogos"], ["conteudo", "Coleções"], ["demanda", "Demanda"], ["sets", "Sets"], ["precos", "Preços"], ["blog", "Blog"]]],
     ["engajamento", "Engajamento", [["retencao", "Retenção"], ["funil", "Funil"], ["tempo", "Tempo de uso"], ["produto", "Produto"], ["experimentos", "Experimentos"]]],
     // Denúncias (2026-12-23, admin_denuncias/20261223a): a fila do que a gente
     // reporta em perfil, deck, venda e link público, e o que está fora do ar.
@@ -818,6 +819,9 @@
   const NEEDS = {
     geral: ["dash", "pulso", "notas", "geo", "jogos"], audiencia: ["dash", "pulso", "geo"], conteudo: ["dash"], produto: ["dash"], qualidade: ["dash", "erros"],
     jogos: ["jogos"],
+    // `jogos` na frente: a 1ª consulta da aba é o portão do painel, e o
+    // registro de preços é um arquivo aberto, que não prova quem é admin.
+    precos: ["jogos", "precos"],
     blog: ["blog"],
     crescimento: ["growth", "notas"], parceiros: ["dash", "retention", "stores", "demand", "growth", "engagement", "users", "anuncios", "pulso", "geo", "jogos", "pago"],
     canais: ["retention", "growth", "pago"], retencao: ["retention"], funil: ["funnel", "retention", "engagement"],
@@ -862,6 +866,8 @@
     // O pago (20261208a) também: sem ele, o kit sai sem a linha do anúncio e
     // com o "Como chegam" antigo.
     parceiros: ["users", "anuncios", "pulso", "geo", "jogos", "pago"], qualidade: ["erros"],
+    // Preços: as visitas só ordenam a fila; sem elas, a ordem é a do que falta.
+    precos: ["jogos"],
     geral: ["pulso", "notas", "geo", "jogos"], audiencia: ["pulso", "geo"], crescimento: ["notas"], campanhas: ["anunciosutm"],
     medicao: ["descartes", "geo"],
     // Robôs (20261216b): sem ela, a aba mostra o aviso e o resumo antigo
@@ -2930,6 +2936,93 @@ if (v === "b") { /* versão nova */ }</pre>
           "Contagem de vezes no período. Ativação = a 1ª carta da vida daquele navegador.")}
       </div>`;
   }
+  // ══ v7 (2026-12-25): Conteúdo › Preços ════════════════════════════════════
+  // O pedido: "ter pelo menos um status de quando os preços foram atualizados,
+  // moderno separado de vintage, e escolher o que coletar de novo por quantas
+  // pessoas usam × o mais desatualizado". As datas vêm do status-precos.json
+  // (scripts/status-precos.mjs, o mesmo registro do docs/PRECOS.md); as
+  // visitas, da admin_jogos, no período escolhido em cima.
+  const diaLocal = (iso) => new Date(iso + "T00:00:00").getTime();
+  function diasDesde(iso) {
+    if (!iso) return null;
+    const h = new Date();
+    return Math.max(0, Math.round((new Date(h.getFullYear(), h.getMonth(), h.getDate()).getTime() - diaLocal(iso)) / 864e5));
+  }
+  const haDias = (iso) => { const n = diasDesde(iso); return n == null ? "nunca" : n === 0 ? "hoje" : n === 1 ? "ontem" : `há ${fmt(n)} dias`; };
+  // Moderno: num jogo vivo algum preço muda todo dia (o maior intervalo medido
+  // com o build rodando foi de 4 dias, no menor deles). Até 3 dias é normal.
+  const PRECO_OK = 3, PRECO_PARADO = 7;
+  // Vintage: coleta com mais de 90 dias pede outra; carta procurada há menos
+  // que isso e sem venda não volta pra fila (procurar de novo não ajuda).
+  const COLETA_VALE = 90;
+  // Idade da última venda de cada preço, do mais fresco ao que já passou de um
+  // ano (a régua não aceita, mas o preço antigo fica até a próxima coleta).
+  const IDADES = [[30, "até 1 mês"], [90, "de 1 a 3 meses"], [180, "de 3 a 6 meses"], [365, "de 6 a 12 meses"], [Infinity, "de mais de 1 ano"]];
+  // Visitantes da entrada: o jogo com linhas (Naruto, One Piece) usa o recorte
+  // da linha; o resto, o do jogo. null = a consulta não veio.
+  function visitasDe(jg, game, linha) {
+    if (!jg) return null;
+    const doJogo = proprio(NOME_LINHA, game)
+      ? (jg.linhas || []).find((l) => l.game === game && l.linha === (linha || ""))
+      : (jg.jogos || []).find((x) => x.game === game);
+    return doJogo ? Number(doJogo.visitantes) || 0 : 0;
+  }
+  const somaDe = (o, quais) => Object.keys(o || {}).reduce((s, k) => s + (quais(k) ? o[k] : 0), 0);
+  // Quantas cartas pedem coleta: as que ninguém procurou nos últimos 90 dias.
+  const aProcurar = (v) => (v.build ? 0 : Math.max(0, v.cartas - somaDe(v.procuradas, (d) => diasDesde(d) <= COLETA_VALE)));
+  function barraIdade(v) {
+    if (v.build) return `<small>preço diário do TCGplayer</small>`;
+    if (!v.comPreco) return `<small>sem preço</small>`;
+    let de = -1;
+    const partes = IDADES.map(([ate, nome], i) => {
+      const min = de; de = ate;
+      return { i, nome, n: somaDe(v.vendas, (d) => { const x = diasDesde(d); return x > min && x <= ate; }) };
+    }).filter((p) => p.n);
+    const lido = partes.map((p) => `${fmt(p.n)} ${p.nome}`).join(" · ");
+    return `<span class="adm-idade" role="img" aria-label="${esc(`Última venda: ${lido}`)}" title="${esc(lido)}">${partes.map((p) => `<i class="adm-idade-${p.i}" style="flex-grow:${p.n}"></i>`).join("")}</span><small>${esc(lido)}</small>`;
+  }
+  const precoLinha = (nome, v, extra) => `<td><b>${esc(nome)}</b>${extra || ""}</td><td class="num">${v.vis == null ? "—" : esc(fmt(v.vis))}</td><td class="num adm-com-preco">${esc(pct(v.comPreco, v.cartas))}<br><small>${esc(fmt(v.comPreco))} de ${esc(fmt(v.cartas))}</small></td>`;
+  function situacao(m) {
+    if (!m.comPreco) return { ordem: 3, html: `<small>sem fonte de preço</small>` };
+    const p = diasDesde(m.preco);
+    if (p != null && p <= PRECO_OK) return { ordem: 2, html: `<span class="adm-ok">Em dia</span>` };
+    const build = diasDesde(m.build) > PRECO_OK;
+    return { ordem: p == null || p >= PRECO_PARADO ? 0 : 1, atrasado: true, build,
+      html: `<span class="adm-bad">${p == null || p >= PRECO_PARADO ? "Parado" : "Atrasado"}</span> <small>${build ? "o build não termina" : "a fonte não respondeu"}</small>` };
+  }
+  function tabPrecos(pr, jg) {
+    const modernos = Object.values(pr.modernos || {}).map((m) => Object.assign({}, m, { vis: visitasDe(jg, m.game, ""), sit: situacao(m) }))
+      .sort((a, b) => a.sit.ordem - b.sit.ordem || (b.vis || 0) - (a.vis || 0));
+    const vintage = Object.values(pr.vintage || {}).map((v) => {
+      const falta = aProcurar(v), vis = visitasDe(jg, v.game, v.linha);
+      // Sem as visitas, a fila sai só pelo que falta procurar.
+      return Object.assign({}, v, { vis, falta, peso: (vis == null ? 1 : vis) * (v.cartas ? falta / v.cartas : 0) });
+    }).sort((a, b) => b.peso - a.peso || (b.vis || 0) - (a.vis || 0) || b.falta - a.falta);
+    const comFonte = modernos.filter((m) => m.comPreco), atrasados = comFonte.filter((m) => m.sit.atrasado);
+    const soma = (l, k) => l.reduce((s, x) => s + (Number(x[k]) || 0), 0);
+    const porVenda = vintage.filter((v) => !v.build);
+    const frescos = porVenda.reduce((s, v) => s + somaDe(v.vendas, (d) => diasDesde(d) <= 180), 0), comVenda = soma(porVenda, "comPreco");
+    const prox = vintage.find((v) => v.peso > 0);
+    const nomes = (l) => l.map((m) => m.nome).join(", ");
+    const semBuild = atrasados.filter((m) => m.sit.build), semFonte = atrasados.filter((m) => !m.sit.build);
+    const aviso = (semBuild.length ? `<p class="adm-banner"><strong>O build completo não termina ${esc(haDias(semBuild[0].build))}.</strong> Os preços de ${esc(semBuild.length === comFonte.length ? "todos os jogos modernos" : nomes(semBuild))} são daquele dia. O motivo está no Actions do GitHub, em Deploy.</p>` : "")
+      + (semFonte.length ? `<p class="adm-banner"><strong>Preço parado em ${semFonte.length === 1 ? "1 jogo" : `${esc(fmt(semFonte.length))} jogos`}:</strong> ${esc(semFonte.map((m) => `${m.nome} (${haDias(m.preco)})`).join(", "))}. O build roda, mas a fonte não traz preço novo.</p>` : "");
+    const sets = (v) => (v.sets && v.sets.length && !v.build ? `<details class="adm-sets-preco"><summary>${esc(fmt(v.sets.length))} ${v.sets.length === 1 ? "set" : "sets"}</summary><ul>${v.sets.slice().sort((a, b) => a[3] / a[2] - b[3] / b[2]).map(([, nome, n, com, dia]) => `<li><span>${esc(nome)}</span><small>${esc(fmt(com))} de ${esc(fmt(n))} · ${dia ? `procurado ${esc(haDias(dia))}` : "nunca procurado"}</small></li>`).join("")}</ul></details>` : "");
+    const ultima = (v) => { const d = Object.keys(v.procuradas || {}); return v.build ? v.preco : d[d.length - 1]; };
+    return `${aviso}
+      <div class="admin-stats adm-kpis">
+        ${cartao("Modernos em dia", `${fmt(comFonte.length - atrasados.length)} de ${fmt(comFonte.length)}`, `preço novo nos últimos ${PRECO_OK} dias`)}
+        ${cartao("Vintage com preço", pct(soma(vintage, "comPreco"), soma(vintage, "cartas")), `${fmt(soma(vintage, "comPreco"))} de ${fmt(soma(vintage, "cartas"))} cartas`)}
+        ${cartao("Venda de até 6 meses", pct(frescos, comVenda), `dos ${fmt(comVenda)} preços vintage por vendas`)}
+        ${cartao("Próximo a coletar", prox ? prox.nome : "Nenhum", prox ? `${prox.vis == null ? "" : `${fmt(prox.vis)} visitantes · `}${fmt(prox.falta)} cartas a procurar` : "tudo procurado nos últimos 90 dias", true)}
+      </div>
+      ${section("Vintage", paged("precosVintage", [{ t: "Jogo" }, { t: "Visitantes", num: true }, { t: "Com preço", num: true }, { t: "Idade da última venda" }, { t: "Atualizado" }, { t: "A procurar", num: true }],
+        vintage.map((v) => `<tr>${precoLinha(v.nome, v, sets(v))}<td>${barraIdade(v)}</td><td>${esc(haDias(ultima(v)))}${ultima(v) ? ` <small>${esc(dataBR(ultima(v)))}</small>` : ""}</td><td class="num">${v.falta ? esc(fmt(v.falta)) : "—"}</td></tr>`), 12),
+        `Na ordem de coleta: visitantes do período × parte das cartas a procurar. "A procurar" = as que ninguém procurou nos últimos ${COLETA_VALE} dias; carta procurada e sem venda fica fora da fila até lá. O preço é o da última venda, em média com as de até 30 dias antes dela, e nenhuma venda de mais de um ano entra. A regra inteira e o passo a passo estão em docs/PRECOS.md.`)}
+      ${section("Modernos", paged("precosModernos", [{ t: "Jogo" }, { t: "Visitantes", num: true }, { t: "Com preço", num: true }, { t: "Preço mudou" }, { t: "Último build" }, { t: "Situação" }],
+        modernos.map((m) => `<tr>${precoLinha(m.nome, m)}<td>${m.preco ? `${esc(haDias(m.preco))} <small>${m.mudaram ? `${esc(fmt(m.mudaram))} cartas` : esc(dataBR(m.preco))}</small>` : "—"}</td><td>${m.build ? esc(haDias(m.build)) : "—"}</td><td>${m.sit.html}</td></tr>`), 30),
+        "O preço vem de API no build completo, uma vez por dia. \"Preço mudou\" é o último dia em que alguma carta do jogo mudou de preço, e num jogo vivo isso é todo dia: parado com o build andando é a fonte que caiu; parado junto com o build é o build que não termina.")}`;
+  }
   // ══ v6 (2026-11-21): Conteúdo › Blog ══════════════════════════════════════
   // O pedido: "quantas pessoas abriram cada post, de onde vieram e que tipo
   // de post tem mais acesso — o dado pra decidir o que escrever". O painel não
@@ -3398,7 +3491,7 @@ if (v === "b") { /* versão nova */ }</pre>
 
   const RENDER = {
     geral: (x) => tabResumo(x.dash, x.pulso, x.notas, x.geo, x.jogos),
-    jogos: (x) => tabJogos(x.jogos), blog: (x) => tabBlog(x.blog),
+    jogos: (x) => tabJogos(x.jogos), precos: (x) => tabPrecos(x.precos, x.jogos), blog: (x) => tabBlog(x.blog),
     areas: (x) => tabAreas(x.paginas), paginas: (x) => tabTodasPaginas(x.paginas), caminhos: (x) => tabCaminhos(x.paginas),
     plataformas: (x) => tabPlataformas(x.plataformas), versoes: (x) => tabVersoes(x.plataformas), lojasapp: (x) => tabLojasApp(x.plataformas),
     marcos: (x) => tabMarcos(x.notas),
@@ -3438,13 +3531,21 @@ if (v === "b") { /* versão nova */ }</pre>
   // sem acesso ou falha — esse não fica no cache, tenta de novo na próxima, e
   // o motivo fica em state.falha pra tela dizer qual foi.
   const rpcDe = (k) => (k === "dash" ? "admin_dashboard" : k === "funnel" ? "admin_funnel" : RPC[k]);
+  // O registro de preços é arquivo do site, não consulta do banco. O
+  // `?sleevu_retry=1` faz o service worker buscar na rede (recuperaArquivo):
+  // pela rota comum do /data/ a 1ª abertura do dia mostraria o de ontem.
+  function lePrecos() {
+    return fetch("/data/status-precos.json?sleevu_retry=1")
+      .then((r) => (r.ok ? r.json().then((v) => ({ st: 200, v })) : { st: 500, code: "arquivo" }), () => ({ st: 0, code: "rede" }))
+      .catch(() => ({ st: 500, code: "arquivo" }));
+  }
   function need(key) {
     const ck = `${key}:${state.days}`;
     if (ck in state.cache) return Promise.resolve(state.cache[ck]);
     if (state.inflight[ck]) return state.inflight[ck];
     const days = state.days;
     const body = CORPO[key] ? CORPO[key](days) : SEM_DIAS.indexOf(key) >= 0 ? {} : { days };
-    const p = (key === "health" ? shared.adminChamada(rpcDe(key), body) : comFolga(rpcDe(key), body)).then((r) => {
+    const p = (key === "precos" ? lePrecos() : key === "health" ? shared.adminChamada(rpcDe(key), body) : comFolga(rpcDe(key), body)).then((r) => {
       delete state.inflight[ck];
       const v = r.st === 404 ? undefined : "v" in r ? r.v : null;
       if (v !== null) { state.cache[ck] = v; delete state.falha[key]; }

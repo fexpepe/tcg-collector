@@ -1,0 +1,13 @@
+[
+ { "pasta": "opcd-first-stage-2026-12-03", "prefixo": "opcd-" },
+ { "pasta": "opcd-hyper-battle-2026-12-04", "prefixo": "opcd-" },
+ { "pasta": "dbc-h01-2026-12-08", "prefixo": "dbc-h01-" },
+ { "pasta": "nrt-dc-s03-2026-12-08", "prefixo": "nrt-dc-" },
+ { "pasta": "nrt-s01-2026-12-08", "prefixo": "nrt-" },
+ { "pasta": "gcd-wd01-2026-12-09", "prefixo": "gcd-wd01-" },
+ { "pasta": "hxh-hb-2026-12-09", "prefixo": "hxh-hb-" },
+ { "pasta": "nrt-s02-2026-12-09", "prefixo": "nrt-" },
+ { "pasta": "nrtcg-2026-12-10", "prefixo": "nrt-" },
+ { "pasta": "nrtcg-versoes-2026-12-11", "prefixo": "nrt-", "exclusiva": true },
+ { "pasta": "nrtcg-s13-s14-versoes-2026-12-11", "prefixo": "nrt-", "exclusiva": true }
+]

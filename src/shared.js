@@ -5999,13 +5999,16 @@
     // Preço por vendas reais (`vd`) usa o mesmo bloco em QUALQUER jogo
     // vintage (2026-12-08, Dragon Ball Carddass): os três preços (meio, EUA
     // e Japão) e a data da coleta, como no Hyper Battle do One Piece.
-    const vd = ((window.TCG_PRICING || {})[card.id] || {}).vd;
+    // `vl` = dia da última venda e `vn` = quantas deram o preço (2026-12-25:
+    // uma venda só já vale, então a tela diz qual foi e quando).
+    const ref = (window.TCG_PRICING || {})[card.id] || {}, vd = ref.vd;
     if (cardGame === "lorcana" || cardGame === "onepiece" || vd) {
       const lor = lorcanaMarketHtml(card, fx);
       if (!lor) return "";
-      const srcKey = vd ? "market.salesSource" : cardGame === "lorcana" ? "market.lorcanaSource" : "market.onepieceSource";
+      const dia = (d) => d && new Date(d + "T12:00:00").toLocaleDateString(getLocale());
+      const srcKey = vd ? (ref.vn > 1 ? "market.salesSourceN" : "market.salesSource") : cardGame === "lorcana" ? "market.lorcanaSource" : "market.onepieceSource";
       return `<div class="market-quote-head">${tituloSecao(escapeHtml(t("market.title")))}</div>`
-        + lor + `<p class="market-source">${escapeHtml(t(srcKey, { date: vd && new Date(vd + "T12:00:00").toLocaleDateString(getLocale()) }))}</p>`;
+        + lor + `<p class="market-source">${escapeHtml(t(srcKey, { date: dia(vd), last: dia(ref.vl || vd), n: ref.vn }))}</p>`;
     }
     const data = pricing ? marketQuoteData(pricing, card) : { nonfoil: null, foil: null, updated: "" };
     let tcgdex = marketFinishRow(t("market.nonfoil"), data.nonfoil, fx) + marketFinishRow(t("market.foil"), data.foil, fx);

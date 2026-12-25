@@ -1215,6 +1215,19 @@ jobs:
         if: env.RODA_SYNC == 'true'
         run: node scripts/registra-cartas-movidas.mjs || echo "registra-cartas-movidas falhou; a carta que mudou de set hoje fica sem 301"
 
+      # Quando o preço de cada jogo foi atualizado (2026-12-25): o /admin lê o
+      # data/status-precos.json (Conteúdo › Preços) e o docs/PRECOS.md é a
+      # mesma coisa pra ler no repositório. Um sync que cai não derruba o build
+      # ("mantém o catálogo versionado"), e o preço velho ia ao ar calado: aqui
+      # fica o dia em que algum preço do jogo mudou de verdade. DEPOIS dos syncs
+      # e dos históricos, e ANTES do "Versiona", que guarda os dois arquivos. No
+      # build rápido só o vintage é refeito, das coletas versionadas.
+      - name: Registro de atualização dos preços
+        run: |
+          modo=""
+          if [ "$RODA_SYNC" = "true" ]; then modo="--modernos"; fi
+          node scripts/status-precos.mjs $modo || echo "::warning::status-precos falhou; fica o registro anterior"
+
       # Durabilidade: versiona o catálogo VALIDADO de volta no repo (chunks do
       # Pokémon + cards/indexes/pricing dos outros jogos; o .gitignore filtra
       # caches e .generated). Junto com a união preservadora do sync-tcgdex
@@ -1248,7 +1261,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data src/shared.js
+          git add data src/shared.js docs/PRECOS.md
           if git diff --cached --quiet; then
             echo "Catálogo sem mudanças — nada a versionar."
             exit 0

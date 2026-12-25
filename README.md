@@ -15,7 +15,8 @@ portfólio em [docs/PORTFOLIO.md](docs/PORTFOLIO.md); o SQL do Supabase em
 (sitemaps, IndexNow, Search Console) em [docs/SEO.md](docs/SEO.md); os idiomas
 (quem decide, o que se traduz, idioma novo) em [docs/IDIOMAS.md](docs/IDIOMAS.md); a ficha das
 cartas em grade (o que vai em cada posição do tile) em
-[docs/CAPSULA.md](docs/CAPSULA.md).
+[docs/CAPSULA.md](docs/CAPSULA.md); quando os preços de cada jogo foram
+atualizados, e a regra do preço vintage, em [docs/PRECOS.md](docs/PRECOS.md).
 
 ---
 
@@ -1045,7 +1046,7 @@ scripts/    sync de cada fonte + build (merge, split, prerender, hash, lint, D1)
 functions/  Cloudflare Pages Functions (API na borda).
 supabase/   migrações SQL versionadas + templates de e-mail.
 tests/      node:test (sem framework externo).
-docs/       BACKEND.md, COPIA-BANCO.md, DECKS.md, LISTAS.md, PORTFOLIO.md, COMMUNITY-PRICES.md e BLOG.md.
+docs/       BACKEND.md, COPIA-BANCO.md, DECKS.md, LISTAS.md, PORTFOLIO.md, PRECOS.md, COMMUNITY-PRICES.md e BLOG.md.
 ```
 
 Não há `package.json`: as ferramentas do build (esbuild, wrangler) são chamadas
