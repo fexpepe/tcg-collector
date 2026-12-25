@@ -20,6 +20,11 @@
 /ferramentas   /tools       301
 /condicao      /condition   301
 
+# Novidades com endereço em inglês (2026-12-24, pedido do Fernando), pelo mesmo
+# motivo das ferramentas: a tela aparecia como sleevu.app/novidades pra quem
+# usa o site em inglês.
+/novidades     /whats-new   301
+
 # /favicon.ico: caminho por CONVENÇÃO. O site declara os ícones por <link> (SVG
 # + PNG), mas muito consumidor não lê o HTML e vai direto nesta URL — o robô de
 # favicon do Google, leitores de feed, prévias de link. Antes ela dava 404 e o

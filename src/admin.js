@@ -707,7 +707,7 @@
     // /centering); as chaves antigas ficam pro histórico de antes da troca.
     tools: "Ferramentas", condition: "Guia de condição", centering: "Centering Tool",
     ferramentas: "Ferramentas (antigo)", condicao: "Guia de condição (antigo)",
-    comparar: "Comparar", lancamentos: "Lançamentos", novidades: "Novidades", faq: "FAQ", help: "Ajuda",
+    comparar: "Comparar", lancamentos: "Lançamentos", novidades: "Novidades", "whats-new": "Novidades", faq: "FAQ", help: "Ajuda",
     about: "Sobre", privacy: "Privacidade", terms: "Termos", "delete-account": "Apagar conta", "connect-ai": "Conectar IA", parents: "Pais e responsáveis", users: "Perfil público", card: "Carta (SEO)",
     set: "Set (SEO)", admin: "Admin",
     // v3: as que apareciam com a chave crua.
@@ -730,7 +730,7 @@
     ["catalogo", "Catálogo", "#2563eb", ["cards", "sets", "detail", "search", "explore", "pokedex", "artists", "trainers", "lancamentos", "comparar", "lore", "card", "set"]],
     ["colecao", "Minha coleção", "#16a34a", ["hub", "dashboard", "collection", "wishlist", "portfolio", "binders", "pastas", "listas", "graded", "sales", "badges"]],
     ["decks", "Decks", "#7c3aed", ["decks", "my-decks", "deck"]],
-    ["comunidade", "Comunidade e conteúdo", "#db2777", ["users", "troca", "blog", "novidades"]],
+    ["comunidade", "Comunidade e conteúdo", "#db2777", ["users", "troca", "blog", "novidades", "whats-new"]],
     ["tools", "Ferramentas", "#d97706", ["tools", "condition", "centering", "sleeves"]],
     ["conta", "Conta e login", "#0891b2", ["login", "account", "settings", "profile", "backup"]],
     ["interno", "Interno", "#9aa3ae", ["admin", "parceiro", "blog-editor", "scanner-fotos"]]

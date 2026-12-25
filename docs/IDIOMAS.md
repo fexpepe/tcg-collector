@@ -61,7 +61,7 @@ o texto e depois o `lang` é o `src/estatica-textos.js`.
 |---|---|---|---|
 | Telas do app (home, hub, Sets do jogo, set, carta, coleção…) | sim | sim | O HTML nasce em inglês (`scripts/html-en.mjs`, desde o passo 4) e `src/i18n*.js` + `data-i18n` trocam pro idioma de quem lê. Na tela do jogo e do set, título dos outros idiomas em `data-titulo-pt/-en/-es` (`functions/_lib/decora-app.js`). "Sobre" dos jogos vintage pelo `src/sobre-jogo.js` + `data/sobre/*.json`. Texto de abertura da carta por `<template data-texto-carta="en\|es">` (`functions/_lib/pagina-carta.js`, lido pelo `src/detail.js`). |
 | `/games`, `/artist/<slug>`, `/deck/<slug>` | sim | sim | `src/estatica-textos.js`: o prerender escreve o texto no idioma do HTML (o `IDIOMA_ESTATICA`, inglês desde o passo 3) com marcas `data-tx*`, e o mesmo arquivo, carregado pela página, troca o texto marcado. A descrição, o og e o JSON-LD também saem do dicionário (chaves `*.desc`, `jogos.ldNome`, `deck.headline`), no idioma do HTML. |
-| `/novidades` | sim | sim | `data/changelog.json`: toda nota em pt, en e es (o `tests/changelog-idiomas.test.mjs` cobra). |
+| `/whats-new` (era `/novidades`) | sim | sim | Interface no `src/i18n-novidades.js`. `data/changelog.json`: título e texto de toda nota em pt, en e es (o `tests/changelog-idiomas.test.mjs` cobra). |
 | Blog (`/blog` e `/blog/<slug>`) | sim | uma versão por idioma | Cada post tem uma URL por idioma. O theme.js leva quem lê pra versão do idioma dele (`data-versoes`). A lista (`blog.html`) e a casca do post (`blog-post.html`) seguem em **português**: o blog é a parte do site indexada em pt-BR. |
 | Set em inglês (`/games/<jogo>/<set>-en`) | — | — | Não existe mais: 301 pra raiz, que é a página em inglês (todo jogo desde o passo 3). |
 

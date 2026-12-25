@@ -35,7 +35,7 @@ export const PAGINAS_PRODUCAO = [
   { rotulo: "condition", caminho: "/condition", cls: true },
   { rotulo: "help", caminho: "/help", cls: true },
   { rotulo: "lancamentos", caminho: "/lancamentos", cls: true },
-  { rotulo: "novidades", caminho: "/novidades", cls: true }
+  { rotulo: "novidades", caminho: "/whats-new", cls: true }
 ];
 
 // As mesmas telas no site LOCAL (npx http-server na raiz): sem as Functions da
@@ -51,7 +51,7 @@ export const PAGINAS_LOCAIS = [
   { rotulo: "condition", caminho: "/condition.html", cls: true },
   { rotulo: "help", caminho: "/help.html", cls: true },
   { rotulo: "lancamentos", caminho: "/lancamentos.html", cls: true },
-  { rotulo: "novidades", caminho: "/novidades.html", cls: true }
+  { rotulo: "novidades", caminho: "/whats-new.html", cls: true }
 ];
 
 // O 103 que o S4 pegou com o CSS de levas velhas, nas quatro telas que o plano

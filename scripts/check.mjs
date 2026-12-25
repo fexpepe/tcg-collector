@@ -329,7 +329,7 @@ for (const bundle of I18N_EXTRAS) {
     // conta, ferramentas e conversão
     "index.html", "hub.html", "vintage.html", "login.html", "account.html", "settings.html", "backup.html", "admin.html", "parceiro.html", "scanner-fotos.html", "search.html",
     // institucionais (o revisor do AdSense e quem lê a política não podem ver anúncio aqui)
-    "about.html", "help.html", "faq.html", "privacy.html", "terms.html", "delete-account.html", "connect-ai.html", "parents.html", "novidades.html", "404.html"
+    "about.html", "help.html", "faq.html", "privacy.html", "terms.html", "delete-account.html", "connect-ai.html", "parents.html", "whats-new.html", "404.html"
   ];
   const area = AREAS.find((a) => a.nome === "vitrine");
   if (!area) fail("scripts/lib/css-areas.mjs: sumiu a área \"vitrine\" (o CSS do espaço de anúncio)");

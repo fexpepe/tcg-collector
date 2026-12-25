@@ -8385,16 +8385,193 @@ html[data-sem-carta] .ajuda-mais:has(~ .empty-state:not([hidden])) { display: no
 }
 .ach-strip svg { display: block; width: 22px; height: 22px; }
 
-/* Página de Novidades + bolinha "novo" nos links do changelog. */
-.news-list { max-width: 720px; }
-.news-day { margin-bottom: 22px; }
-/* Sem text-transform: o capitalize virava "1 De Outubro De 2026" (até
-   2026-10-27). A data sai do toLocaleDateString já com a caixa de cada idioma. */
-.news-date { font-size: 15px; color: var(--accent-ink); margin: 0 0 8px; }
-/* max-width: a linha passava de 80 caracteres nos 720px da lista; 60ch dá ~70
-   (mesma conta do .legal, auditoria de 2026-12-08). */
-.news-day ul { max-width: 60ch; margin: 0; padding-left: 20px; display: grid; gap: 7px; color: var(--text); }
-[data-news-link].has-news::after { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-left: 6px; vertical-align: middle; }
+/* Bolinha "novo" nos links das Novidades (shared.js#initNewsBadge). Fica no
+   núcleo: o menu e o rodapé são de todo o site. */
+a.has-news::after { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-left: 6px; vertical-align: middle; }
+
+/* ── Novidades (whats-new.html, src/news.js) ──────────────────────────────
+   Redesenho de 2026-12-24. Folha própria no split-css (área "novidades").
+   A nota mais nova com arte abre a página; depois, um bloco por mês, com o mês
+   preso à esquerda, os cartões ilustrados e, num bolso só, as linhas curtas.
+   A cor vem das cartas e dos prints: o entorno fica neutro. */
+.nov-tabs { display: flex; margin: 0 0 24px; }
+.nov-tabs button {
+  display: inline-flex; align-items: center; gap: 8px; flex: none; min-height: 46px; padding: 0 18px;
+  border: 1px solid var(--line); border-radius: 0; background: var(--panel); color: var(--text);
+  font: inherit; font-size: 14px; font-weight: 700; white-space: nowrap; cursor: pointer;
+}
+.nov-tabs button + button { margin-left: -1px; }
+.nov-tabs button:hover { border-color: var(--text); position: relative; }
+.nov-tabs button[aria-pressed="true"] { position: relative; background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.nov-tab-n { font-variant-numeric: tabular-nums; opacity: .72; }
+
+/* Arte: três cartas em leque, saindo por trás da borda de baixo como de um
+   bolso; o fundo é a carta da frente desfocada. --c-w é a largura da carta. */
+.nov-arte { --c-w: 156px; position: relative; overflow: hidden; height: 232px; background: var(--panel-strong); }
+.nov-fundo { position: absolute; inset: -25%; width: 150%; max-width: none; height: 150%; object-fit: cover; filter: blur(28px); opacity: .5; }
+.nov-carta {
+  position: absolute; left: 50%; top: 26px; width: var(--c-w); aspect-ratio: 245 / 337; margin-left: calc(var(--c-w) / -2);
+  object-fit: cover; border-radius: 4.8% / 3.4%;
+  transform-origin: 50% 100%; transition: transform .28s cubic-bezier(.2, .7, .3, 1);
+}
+.nov-carta.is-esq { transform: translate(-50%, 7%) rotate(-10deg); }
+.nov-carta.is-dir { transform: translate(50%, 7%) rotate(10deg); }
+/* Carddass de máquina é deitado: a carta fica larga e o leque, mais baixo. */
+.nov-arte.is-deitada { --c-w: 214px; }
+.is-deitada .nov-carta { top: 62px; aspect-ratio: 3 / 2; border-radius: 3.4% / 4.8%; }
+.is-deitada .nov-carta.is-esq { transform: translate(-34%, -16%) rotate(-9deg); }
+.is-deitada .nov-carta.is-dir { transform: translate(34%, -16%) rotate(9deg); }
+/* Print da tela: entra deslocado e sai pela direita, pra dar pra ler. */
+.nov-print {
+  position: absolute; left: 22px; top: 22px; width: calc(100% + 40px); max-width: none; min-height: calc(100% - 22px); height: auto;
+  object-fit: cover; object-position: left top; border: 1px solid var(--line); border-radius: 12px;
+  transition: transform .28s cubic-bezier(.2, .7, .3, 1);
+}
+/* Logo em placa BRANCA, como no Hub (metade deles tem letra escura), menor que
+   a área da arte: branca de ponta a ponta ela ofuscava as cartas ao lado. */
+.nov-arte.is-logo { display: flex; align-items: center; justify-content: center; }
+.is-logo img { display: block; box-sizing: border-box; width: 64%; height: 56%; padding: 18px 26px; object-fit: contain; background: #fff; }
+
+.nov-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; font-size: 13px; font-weight: 700; color: var(--text); }
+.nov-meta svg { width: 16px; height: 16px; flex: none; color: var(--accent-ink); }
+.nov-meta time { font-weight: 400; color: var(--muted); }
+.nov-selo { padding: 2px 7px; border: 1px solid var(--accent); font-size: 12px; font-weight: 700; line-height: 1.3; color: var(--accent-ink); }
+.nov-texto { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.nov-texto.is-aberto { display: block; }
+/* z-index: o link da nota se estica por cima do cartão inteiro. */
+.nov-mais {
+  position: relative; z-index: 1; min-height: 44px; margin: 0; padding: 0; border: 0; background: none;
+  font: inherit; font-size: 14px; font-weight: 700; color: var(--text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+.nov-mais:hover { color: var(--accent-ink); }
+.nov-abre { color: inherit; text-decoration: none; }
+.nov-abre::after { content: ""; position: absolute; inset: 0; }
+.nov-ir { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; color: var(--accent-ink); }
+.nov-ir svg, .nov-cta svg { width: 16px; height: 16px; flex: none; transition: transform .2s; }
+
+/* Destaque: a nota mais nova com arte, na largura toda. */
+.nov-topo {
+  position: relative; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--panel);
+}
+.nov-topo .nov-arte { --c-w: 252px; height: auto; min-height: 400px; }
+.nov-topo .nov-carta { top: 44px; }
+.nov-topo .nov-carta.is-esq { transform: translate(-56%, 6%) rotate(-10deg); }
+.nov-topo .nov-carta.is-dir { transform: translate(56%, 6%) rotate(10deg); }
+.nov-topo .is-deitada { --c-w: 330px; }
+.nov-topo .is-deitada .nov-carta { top: 120px; }
+.nov-topo-txt { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 36px 40px; }
+.nov-topo h2 { margin: 12px 0 10px; font-size: 34px; font-weight: 800; line-height: 1.1; letter-spacing: -.6px; text-wrap: balance; }
+.nov-topo .nov-texto { -webkit-line-clamp: 6; max-width: 60ch; font-size: 16px; }
+.nov-cta { position: static; gap: 8px; margin-top: 20px; }
+/* O botão se estica pela capa inteira: a arte é o que chama o clique. */
+.nov-cta::after { content: ""; position: absolute; inset: 0; }
+
+/* Mês: o nome fica preso à esquerda enquanto as notas dele passam. */
+.nov-mes { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 28px; margin-top: 44px; }
+.nov-mes-cab { position: sticky; top: calc(var(--header-h, 56px) + 20px); align-self: start; }
+.nov-mes-cab h2 { margin: 0; font-size: 24px; font-weight: 800; line-height: 1.15; }
+.nov-mes-cab p { margin: 6px 0 0; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.nov-mes-itens { display: grid; gap: 14px; min-width: 0; }
+.nov-mes-itens ul { margin: 0; padding: 0; list-style: none; }
+.nov-mes-itens .nov-cards { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
+.nov-card {
+  position: relative; display: flex; flex-direction: column; grid-column: span 2; min-width: 0; box-sizing: border-box;
+  border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--panel);
+}
+.nov-card-txt { display: flex; flex-direction: column; flex: 1; gap: 8px; padding: 16px 18px 8px; }
+.nov-card h3 { margin: 0; font-size: 18px; font-weight: 800; line-height: 1.25; text-wrap: balance; }
+.nov-pe { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin-top: auto; }
+
+/* Linhas curtas: ajustes e correções, uma por linha, num bolso só. */
+.nov-bolso { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--panel); }
+.nov-tambem { margin: 0; padding: 14px 18px; border-bottom: 1px solid var(--line); font-size: 14px; font-weight: 700; color: var(--muted); }
+.nov-linha {
+  position: relative; display: grid; grid-template-columns: 18px minmax(0, 270px) minmax(0, 1fr) auto; gap: 4px 16px; align-items: start;
+  padding: 14px 18px;
+}
+.nov-linha + .nov-linha { border-top: 1px solid var(--line); }
+.nov-linha > svg { width: 18px; height: 18px; margin-top: 1px; color: var(--muted); }
+.nov-linha h3 { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.35; outline: none; }
+.nov-linha.is-curta h3 { grid-column: 2 / 4; }
+.nov-linha h3 .nov-selo { margin-left: 8px; }
+.nov-linha-txt { display: grid; grid-template-columns: minmax(0, 72ch) auto; justify-content: space-between; align-items: start; gap: 0 20px; }
+.nov-linha-txt .nov-texto { -webkit-line-clamp: 2; line-height: 1.45; }
+/* Ao lado do texto, e não embaixo: embaixo, os 44px de toque deixavam cada
+   linha curta com a altura de um cartão. */
+.nov-linha-txt .nov-mais { margin: -12px 0; }
+.nov-linha time { grid-column: 4; min-width: 44px; text-align: right; font-size: 13px; line-height: 1.55; color: var(--muted); white-space: nowrap; }
+.nov-todas {
+  display: block; width: 100%; min-height: 48px; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; color: var(--text);
+  font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+}
+.nov-todas:hover { background: var(--panel-strong); }
+
+@media (hover: hover) {
+  .nov-card:has(.nov-abre):hover, .nov-topo:has(.nov-cta):hover { border-color: var(--text); }
+  .nov-linha:has(.nov-abre):hover { background: var(--panel-strong); }
+  .nov-card:hover .nov-ir svg, .nov-topo:hover .nov-cta svg { transform: translateX(3px); }
+  .nov-card:hover .nov-carta.is-esq { transform: translate(-60%, 4%) rotate(-13deg); }
+  .nov-card:hover .nov-carta.is-dir { transform: translate(60%, 4%) rotate(13deg); }
+  .nov-card:hover .is-deitada .nov-carta.is-esq { transform: translate(-40%, -20%) rotate(-12deg); }
+  .nov-card:hover .is-deitada .nov-carta.is-dir { transform: translate(40%, -20%) rotate(12deg); }
+  .nov-card:hover .nov-print { transform: translate(-6px, -6px); }
+}
+/* Fim de fileira sem buraco. Três por linha: sobrou uma, a primeira do mês
+   ocupa a linha inteira, deitada; sobraram duas, as duas primeiras dividem a
+   linha. Dois por linha (abaixo): sobrou uma, a primeira deita. */
+@media (min-width: 1181px) {
+  .nov-card:first-child:nth-last-child(3n + 1) { grid-column: 1 / -1; flex-direction: row; }
+  .nov-card:first-child:nth-last-child(3n + 1) .nov-arte { flex: 0 0 52%; height: auto; min-height: 244px; }
+  .nov-card:first-child:nth-last-child(3n + 1) .nov-card-txt { justify-content: center; padding: 18px 28px; }
+  .nov-card:first-child:nth-last-child(3n + 1) .nov-pe { margin-top: 0; }
+  .nov-card:first-child:nth-last-child(3n + 2), .nov-card:first-child:nth-last-child(3n + 2) + .nov-card { grid-column: span 3; }
+}
+@media (min-width: 761px) and (max-width: 1180px) {
+  .nov-mes { grid-template-columns: 132px minmax(0, 1fr); gap: 20px; }
+  .nov-card { grid-column: span 3; }
+  .nov-card:first-child:nth-last-child(2n + 1) { grid-column: 1 / -1; flex-direction: row; }
+  .nov-card:first-child:nth-last-child(2n + 1) .nov-arte { flex: 0 0 50%; height: auto; min-height: 244px; }
+  .nov-card:first-child:nth-last-child(2n + 1) .nov-card-txt { justify-content: center; padding: 18px 28px; }
+  .nov-card:first-child:nth-last-child(2n + 1) .nov-pe { margin-top: 0; }
+  .nov-linha { grid-template-columns: 18px minmax(0, 1fr) auto; }
+  .nov-linha.is-curta h3 { grid-column: 2; }
+  .nov-linha time { grid-column: 3; grid-row: 1; }
+  .nov-linha-txt { display: block; grid-column: 2 / 4; }
+  .nov-linha-txt .nov-mais { margin: 0 0 -10px; }
+}
+@media (max-width: 760px) {
+  /* Celular: as abas rolam de lado até a borda da tela, o destaque empilha e o
+     nome do mês vira o cabeçalho da lista. */
+  .nov-tabs { margin: 0 calc((100vw - 100%) / -2) 16px; padding: 0 calc((100vw - 100%) / 2); overflow-x: auto; scrollbar-width: none; }
+  .nov-tabs::-webkit-scrollbar { display: none; }
+  .nov-tabs button { padding: 0 14px; }
+  .nov-topo { grid-template-columns: minmax(0, 1fr); }
+  .nov-topo .nov-arte { --c-w: 176px; min-height: 0; height: 262px; }
+  .nov-topo .nov-carta { top: 30px; }
+  .nov-topo .is-deitada { --c-w: 230px; }
+  .nov-topo .is-deitada .nov-carta { top: 74px; }
+  .nov-topo-txt { padding: 18px 18px 20px; }
+  .nov-topo h2 { margin: 8px 0; font-size: 24px; letter-spacing: -.3px; }
+  .nov-topo .nov-texto { -webkit-line-clamp: 4; font-size: 15px; }
+  .nov-cta { align-self: stretch; justify-content: center; margin-top: 14px; }
+  .nov-mes { display: block; margin-top: 32px; }
+  .nov-mes-cab { position: static; display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px; }
+  .nov-mes-cab h2 { font-size: 22px; }
+  .nov-mes-cab p { margin: 0; }
+  .nov-mes-itens .nov-cards { grid-template-columns: minmax(0, 1fr); }
+  .nov-card { grid-column: auto; }
+  .nov-arte { height: 200px; }
+  .nov-card-txt { padding: 14px 16px 6px; }
+  .nov-linha { grid-template-columns: 18px minmax(0, 1fr) auto; gap: 4px 12px; padding: 14px 16px; }
+  .nov-linha.is-curta h3 { grid-column: 2; }
+  .nov-linha time { grid-column: 3; grid-row: 1; }
+  .nov-linha-txt { display: block; grid-column: 2 / 4; }
+  .nov-linha-txt .nov-mais { margin: 0 0 -10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nov-carta, .nov-print, .nov-ir svg, .nov-cta svg { transition: none; }
+}
 
 /* ═══ Blog (2026-09-30) — lista (/blog), post (/blog/<slug>) e a prévia do
    editor. Tudo com prefixo blog-: no deploy vai pra styles-blog.css (ver
@@ -9300,7 +9477,7 @@ main.acc-pagina { width: min(640px, var(--content-w)); }
 .acc-bloco strong { font-size: 15px; line-height: 1.25; }
 .acc-bloco span { font-size: 13px; line-height: 1.35; color: var(--muted); }
 .acc-bloco--largo { grid-column: 1 / -1; min-height: 0; }
-/* A bolinha de Novidades (regra [data-news-link].has-news::after do núcleo)
+/* A bolinha de Novidades (regra a.has-news::after do núcleo)
    vai pro canto do bloco. */
 .acc-bloco.has-news::after { position: absolute; top: 16px; right: 16px; margin: 0; }
 

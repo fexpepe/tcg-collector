@@ -4,19 +4,19 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title data-i18n="news.title">What's new - Sleevu</title>
-    <meta name="description" content="What's new on Sleevu: improvements and new features of the TCG collection tracker.">
-    <link rel="canonical" href="https://sleevu.app/novidades">
+    <meta name="description" content="What's new on Sleevu: new card games, new features and catalog updates in the free TCG collection tracker.">
+    <link rel="canonical" href="https://sleevu.app/whats-new">
     <meta property="og:site_name" content="Sleevu">
     <meta property="og:type" content="website">
-    <meta property="og:url" content="https://sleevu.app/novidades">
+    <meta property="og:url" content="https://sleevu.app/whats-new">
     <meta property="og:title" content="What's new — Sleevu">
-    <meta property="og:description" content="What's new on Sleevu: improvements and new features of the TCG collection tracker.">
+    <meta property="og:description" content="What's new on Sleevu: new card games, new features and catalog updates in the free TCG collection tracker.">
     <meta property="og:image" content="https://sleevu.app/og-image.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="What's new — Sleevu">
-    <meta name="twitter:description" content="What's new on Sleevu: improvements and new features of the TCG collection tracker.">
+    <meta name="twitter:description" content="What's new on Sleevu: new card games, new features and catalog updates in the free TCG collection tracker.">
     <meta name="twitter:image" content="https://sleevu.app/og-image.png">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
@@ -52,7 +52,7 @@
     <header class="app-header">
       <div class="app-header-inner">
         <a class="brand" href="/">Sleevu</a>
-        <nav class="page-nav" data-i18n-aria="aria.pages" aria-label="Pages" data-active-page=""></nav>
+        <nav class="page-nav" data-i18n-aria="aria.pages" aria-label="Pages" data-active-page="whats-new"></nav>
         <div class="header-actions">
           <select id="languageSwitcher" class="lang-select"></select>
         </div>
@@ -62,14 +62,24 @@
     <main>
       <div class="page-head">
         <h1 data-i18n="news.heading">What's new</h1>
-        <p class="page-head-sub" data-i18n="news.sub">What's landed on Sleevu, newest first.</p>
+        <p class="page-head-sub" data-i18n="news.sub">New games, new screens and catalog updates, newest first.</p>
       </div>
-      <section id="newsList" class="news-list" aria-live="polite">
+
+      <div id="novTabs" class="nov-tabs" role="group" data-i18n-aria="nov.tabsAria" aria-label="Filter by type">
+        <button type="button" data-nov-tab="" aria-pressed="true"><span data-i18n="nov.tab.all">All</span> <span class="nov-tab-n"></span></button>
+        <button type="button" data-nov-tab="game" aria-pressed="false"><span data-i18n="nov.tab.game">New games</span> <span class="nov-tab-n"></span></button>
+        <button type="button" data-nov-tab="feature" aria-pressed="false"><span data-i18n="nov.tab.feature">Features</span> <span class="nov-tab-n"></span></button>
+        <button type="button" data-nov-tab="catalog" aria-pressed="false"><span data-i18n="nov.tab.catalog">Catalog</span> <span class="nov-tab-n"></span></button>
+        <button type="button" data-nov-tab="site" aria-pressed="false"><span data-i18n="nov.tab.site">Site</span> <span class="nov-tab-n"></span></button>
+      </div>
+
+      <div id="newsList" class="nov-list" aria-busy="true">
         <p class="empty-state" data-i18n="news.loading">Loading…</p>
-      </section>
+      </div>
     </main>
 
     <script defer src="src/i18n.js"></script>
+    <script defer src="src/i18n-novidades.js"></script>
     <script defer src="src/shared.js" fetchpriority="high"></script>
     <script defer src="src/news.js"></script>
   </body>
