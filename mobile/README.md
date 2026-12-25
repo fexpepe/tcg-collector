@@ -19,6 +19,10 @@ números estão no `docs/PLANO-APP.md`.
 A tag vira a versão e, em número, o build (`v1.2.3` = 10203). O iPhone tem tag
 própria, `ios-vX.Y.Z`, para quando houver conta da Apple.
 
+Um deploy do site leva até 10 minutos para aparecer num app em uso: nessa janela ele
+segue na versão guardada, e a tela aberta depois dela já vem na nova. Fechar o app
+não adianta. Testando no celular, espere esse tempo antes de achar que não chegou.
+
 ## O que mora onde
 
 | Caminho | O que é |

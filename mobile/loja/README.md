@@ -13,7 +13,11 @@ imagens.
    do login. A entrada por senha já está no ar.
 2. **Página de apagar conta**: no ar em 23/12/2026. O endereço vai no formulário de
    Segurança dos dados.
-3. **Marca "Sleevu" consultada no INPI.** Já existe "Sleevd" na Play.
+3. **Marca consultada no INPI** em 25/12/2026: "Sleevu" está livre. Detalhes nos
+   riscos do `docs/PLANO-APP.md`.
+4. **Três aceites ao criar o app**, em nome de quem tem a conta: as políticas do
+   programa, os termos da assinatura de apps do Google Play e a lei de exportação
+   dos EUA. O nome do pacote (`app.sleevu`) também é pedido ali.
 
 ## Dados da ficha
 
