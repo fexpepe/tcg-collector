@@ -121,7 +121,7 @@ test("refaz a série só com as funções que existem, e o desfazer está escrit
 // todos os dias do período somando o total, os três tipos, o período anterior.
 const robosBruto = ler("20261216b_admin_robos.sql");
 const robosSql = robosBruto.replace(/--[^\n]*/g, "");
-const admin = readFileSync(join(raiz, "src", "admin.js"), "utf8");
+const admin = readFileSync(join(raiz, "src", "admin.js"), "utf8").replace(/\r\n/g, "\n");
 
 test("admin_robos: só admin, só leitura, 30 s e o execute fechado pro anon", () => {
   const f = corpo(robosSql, "admin_robos");
