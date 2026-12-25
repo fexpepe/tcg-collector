@@ -1689,7 +1689,8 @@ jobs:
       # data/ja-enrich, data/zh-import, data/vintage, data/catalog-baseline.json
       # e data/tcgcsv-set-map.json (2026-11-14): matéria-prima dos syncs (o
       # cache da Bulbapedia do japonês e do chinês, os snapshots das fontes
-      # vintage, a régua do relatório de cobertura e o de-para da TCGCSV).
+      # vintage, a régua do relatório de cobertura e os de-paras da TCGCSV, o
+      # de set e o de carta japonesa).
       # Nenhuma página, Function, o sw.js ou o app pede; eram 339 arquivos na
       # conta do teto abaixo.
       #
@@ -1701,7 +1702,7 @@ jobs:
         run: |
           rm -rf .git .github .claude data/.cache data/cards.generated.js data/magic/cards.js data/ygo/cards.js data/cartas-movidas.json data/sets-renomeados-auto.json scripts out README.md ROADMAP.md CLAUDE.md docs supabase tests .gitattributes .gitignore mobile codemagic.yaml
           rm -rf PRODUCT.md DESIGN.md .impeccable
-          rm -rf data/ja-enrich data/zh-import data/vintage data/catalog-baseline.json data/tcgcsv-set-map.json
+          rm -rf data/ja-enrich data/zh-import data/vintage data/catalog-baseline.json data/tcgcsv-set-map.json data/tcgcsv-ja-produtos.json
           rm -f assets/brand/Flesh_and_Blood_TCG_Logo.png assets/brand/Magic-The-Gathering-logo.png assets/brand/digimon.webp assets/brand/logo_title_dbfwcardgame.webp assets/brand/riftbound.webp assets/brand/yugioh.jpg
           rm -f assets/games/README.md assets/shops/README.md
 

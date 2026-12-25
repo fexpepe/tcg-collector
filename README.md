@@ -1272,7 +1272,10 @@ As fontes, da pior pra melhor (a última a escrever vence no merge):
    (`matchGroupByName`): é o que salva a **Classic Collection**, que a TCGdex
    numera em sequência (001–030) e o TCGplayer pelo número original da carta
    reimpressa ("Blastoise - 2/102"). Só casa nome inequívoco e **nunca**
-   sintetiza carta — o número de lá não serve de id. Em JP o código do grupo ("SV4a: …",
+   sintetiza carta — o número de lá não serve de id. Nos sets japoneses de
+   1996–2001 o TCGplayer nem numera as cartas, e o par carta ↔ produto fica
+   gravado, conferido na foto, em `data/tcgcsv-ja-produtos.json`
+   (`matchGroupByProduct`). Em JP o código do grupo ("SV4a: …",
    "S-P Promotional Cards") é o `setId`; código sem chunk nosso = set que a TCGdex
    não tem e é **importado inteiro** (ids `<CODE>-<número impresso>-ja`, como a
    TCGdex escreve, pinados pelo chunk versionado, série pelo prefixo do código);
