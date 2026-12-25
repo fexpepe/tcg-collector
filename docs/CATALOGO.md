@@ -307,7 +307,12 @@ v1"):
   carta pelo `productId`, em `data/tcgcsv-ja-produtos.json`. Antes de gravar um
   par novo, olhar a foto: o nome impresso tem de ser o da carta, e foto com
   marca d'água sobre a arte não entra (por isso faltam PMCG1, PMCG3, PMCG4,
-  neo1, neo2 e neo4).
+  neo1, neo2 e neo4, que usam a imagem curada, no item seguinte).
+- Carta de Pokémon que nenhuma fonte tem aceita imagem curada, em
+  `assets/cards/pokemon/<id>.webp` (procedência no README de lá). Ela só preenche
+  o vazio: o scan da TCGdex ou da Bulbapedia, quando sair, passa na frente.
+- Carta japonesa não herda a imagem da inglesa pelo número. `neo1` a `neo4` têm o
+  mesmo `setId` nos dois idiomas e numeração própria em cada um.
 - Set em inglês que já temos e não casa pelo nome do grupo (McDonald's, Trainer
   Kits, energias, promos soltas) casa do mesmo jeito, em
   `data/tcgcsv-en-produtos.json`. Três cuidados: as duas metades de um Trainer
