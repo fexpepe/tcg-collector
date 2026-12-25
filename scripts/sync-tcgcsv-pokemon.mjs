@@ -31,7 +31,11 @@
 //       igual sem os números baterem = outro set — aí ainda se tenta pelo NOME
 //       das cartas (matchGroupByName), que é o que salva a Classic Collection,
 //       numerada de um jeito aqui e de outro no TCGplayer. Confirmações ficam
-//       em data/.cache/tcgcsv/set-map.json por 30 dias. Grupo EN moderno,
+//       em data/.cache/tcgcsv/set-map.json por 30 dias. Set cujo nome não
+//       acha grupo (McDonald's, energias, promos soltas) ou que divide o grupo
+//       com outro (as duas metades de um Trainer Kit) tem o par carta ↔ produto
+//       gravado em data/tcgcsv-en-produtos.json, conferido na foto; ele soma ao
+//       que o casamento normal achou e não sintetiza carta. Grupo EN moderno,
 //       recente e sem set nosso entra SOZINHO como set novo (autoImportGroups)
 //       — a rede que segura isso é o retire-imported-sets, que aposenta o id
 //       provisório quando a TCGdex publicar o dela.
@@ -60,7 +64,7 @@ import { dataDoGrupo, fetchRetry, mapLimit, sleep, normNum } from "./lib/sync-co
 import {
   indexGroupsByName, candidateGroups, matchGroup, groupFits, jpSetCode, jpSerieOfCode, jpGroupTarget, jpAmbiguousCodes, synthesizeCard,
   enImportEntries, findImportGroup, importSetFields, importNumberFilter,
-  matchGroupByName, nameFits, matchGroupByProduct, jpProductPins, autoImportGroups, autoImportEntry, isModernEnGroup,
+  matchGroupByName, nameFits, matchGroupByProduct, jpProductPins, enProductPins, autoImportGroups, autoImportEntry, isModernEnGroup,
   extraNumbersOf, mirrorLangsOf, mirrorCard
 } from "./lib/tcgcsv-pokemon.mjs";
 
@@ -161,6 +165,7 @@ if (catEN && !ONLY_JA) {
   const allOurSets = await ourSets("en");
   const sets = allOurSets.filter((s) => !ONLY_SETS.size || ONLY_SETS.has(s.id));
   const importBySet = new Map(enImportEntries(pins).map((e) => [e.setId, e]));
+  const paresEN = enProductPins(await readJson(new URL("tcgcsv-en-produtos.json", DATA), {}));
   const matchedGroupIds = new Set(); // grupos já casados com um set nosso
   console.log(`EN: ${groups.length} grupos no TCGplayer · ${sets.length} sets nossos · ${importBySet.size} pin(s) de import`);
 
@@ -179,7 +184,8 @@ if (catEN && !ONLY_JA) {
       .filter(Boolean);
     else if (cached && Date.now() - (cached.t || 0) < CONFIRM_TTL) candidates = cached.g.map((id) => byId.get(id)).filter(Boolean);
     else candidates = candidateGroups(set, byName);
-    if (!candidates.length) { stats.unmatchedEN.push(`${set.id} "${set.name}"`); return; }
+    const pares = paresEN.get(set.id) || [];
+    if (!candidates.length && !pares.length) { stats.unmatchedEN.push(`${set.id} "${set.name}"`); return; }
 
     const entries = {};
     const misses = new Map(); // key -> miss
@@ -217,8 +223,26 @@ if (catEN && !ONLY_JA) {
       const keep = importNumberFilter(importBySet.get(set.id));
       for (const miss of m.misses) if (keep(miss.product) && !misses.has(miss.key)) misses.set(miss.key, { ...miss, group: g });
     }
-    if (!usedGroups.length) { stats.unmatchedEN.push(`${set.id} "${set.name}" (nome bate, números não)`); return; }
-    if (!pinned) confirmed[`en/${set.id}`] = { g: usedGroups, t: Date.now() };
+    // Pares gravados carta a carta: por último, porque foram conferidos na foto
+    // e valem mais que o número. Não entram na confirmação em cache, que é só
+    // do casamento por conteúdo.
+    const gruposDosPares = [];
+    for (const par of pares) {
+      const g = findImportGroup({ group: par.grupo }, groups);
+      if (!g) { console.warn(`  ${set.id}: grupo "${par.grupo}" de tcgcsv-en-produtos.json não existe mais no TCGplayer`); continue; }
+      let products, prices;
+      try {
+        products = await api(`/${catEN.categoryId}/${g.groupId}/products`);
+        prices = await api(`/${catEN.categoryId}/${g.groupId}/prices`);
+      } catch (e) { console.warn(`  ${set.id}: grupo ${g.groupId} "${g.name}" erro ${e.message}`); continue; }
+      await sleep(80);
+      const m = matchGroupByProduct(set.cards, products, prices, par.cartas, par.semFoto);
+      if (!m.matched) continue;
+      gruposDosPares.push(g.groupId); matchedGroupIds.add(g.groupId);
+      Object.assign(entries, m.entries);
+    }
+    if (!usedGroups.length && !gruposDosPares.length) { stats.unmatchedEN.push(`${set.id} "${set.name}" (nome bate, números não)`); return; }
+    if (!pinned && usedGroups.length) confirmed[`en/${set.id}`] = { g: usedGroups, t: Date.now() };
     Object.assign(out, entries);
     stats.enSets++; stats.enPriced += Object.keys(entries).length;
 
@@ -244,7 +268,7 @@ if (catEN && !ONLY_JA) {
       if (extra && extra.test(card.number)) for (const mr of mirrors) newCards.push(mirrorCard(card, mr.lang, mr.sib));
     }
     stats.enNew += added;
-    console.log(`  ${set.id} "${set.name}": ${Object.keys(entries).length} preços (grupos ${usedGroups.join("+")})${added ? `, ${added} cartas novas` : ""}`);
+    console.log(`  ${set.id} "${set.name}": ${Object.keys(entries).length} preços (grupos ${[...usedGroups, ...gruposDosPares.map((id) => `${id} por produto`)].join("+")})${added ? `, ${added} cartas novas` : ""}`);
   });
   if (!DRY) await writeFile(new URL("set-map.json", CACHE), JSON.stringify(confirmed), "utf8");
 

@@ -308,6 +308,13 @@ v1"):
   par novo, olhar a foto: o nome impresso tem de ser o da carta, e foto com
   marca d'água sobre a arte não entra (por isso faltam PMCG1, PMCG3, PMCG4,
   neo1, neo2 e neo4).
+- Set em inglês que já temos e não casa pelo nome do grupo (McDonald's, Trainer
+  Kits, energias, promos soltas) casa do mesmo jeito, em
+  `data/tcgcsv-en-produtos.json`. Três cuidados: as duas metades de um Trainer
+  Kit dividem o grupo e a numeração, então o produto certo é o da metade; o
+  TCGplayer tem produto cuja "foto" é o cartaz "Image Coming Soon" (vai em
+  `semFoto`, que guarda só o preço); e set que já aparece pela pokemontcg.io não
+  entra, porque a foto daqui passaria na frente de uma maior.
 
 ### 3.4 A página de Sets: o padrão de todo jogo
 

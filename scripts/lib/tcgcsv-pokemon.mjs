@@ -264,7 +264,8 @@ export function nameFits(m) {
   return Boolean(m && m.ourCount && m.matched / m.ourCount >= 0.5);
 }
 
-// Casamento carta a carta pelo productId, pros sets japoneses de 1996–2001.
+// Casamento carta a carta pelo productId, pros sets em que nem o número nem o
+// nome servem: os japoneses de 1996–2001 e os Trainer Kits em inglês.
 //
 // Por que existe (24/12/2026): o TCGplayer não dá número às cartas dessa época,
 // e o nome não substitui o número aqui. O nosso é o japonês (no neo3 a TCGdex
@@ -275,8 +276,15 @@ export function nameFits(m) {
 //
 // Nunca sintetiza carta nova, como o matchGroupByName e pelo mesmo motivo: sem
 // número lá, não há id a dar. Produto que sumiu do grupo só não casa.
-//   cartas: { número nosso: productId } (data/tcgcsv-ja-produtos.json)
-export function matchGroupByProduct(chunk, products, prices, cartas) {
+//
+// Nos Trainer Kits em inglês o motivo é outro: um grupo do TCGplayer vale pelas
+// DUAS metades do kit (Latias e Latios), as duas numeradas de 1 a 30. Por
+// número, a carta 5 de uma metade levaria a foto da 5 da outra.
+//   cartas: { número nosso: productId } (data/tcgcsv-ja-produtos.json e
+//           data/tcgcsv-en-produtos.json)
+//   semFoto: Set de números cujo par só vale pro preço — a imagem de lá não é a
+//            carta (o cartaz "Image Coming Soon" conta como foto na imageCount)
+export function matchGroupByProduct(chunk, products, prices, cartas, semFoto) {
   const byId = new Map((products || []).filter((p) => p && p.productId != null).map((p) => [p.productId, p]));
   const rowsByProduct = new Map();
   for (const r of prices || []) {
@@ -290,11 +298,22 @@ export function matchGroupByProduct(chunk, products, prices, cartas) {
     const prod = byId.get((cartas || {})[c.number]);
     if (!prod) continue;
     matched++;
-    const img = productImage(prod);
+    const img = semFoto && semFoto.has(c.number) ? "" : productImage(prod);
     const compact = compactTcgcsvPrice(rowsByProduct.get(prod.productId));
     if (img || compact) entries[c.id] = { ...(img ? { img } : {}), ...(compact || {}) };
   }
   return { entries, misses: [], matched, total: byId.size, ourCount: (chunk || []).length };
+}
+// setId -> [{ grupo, cartas, semFoto }] a partir do data/tcgcsv-en-produtos.json.
+// O contrário do japonês (grupo -> set): aqui um grupo serve a dois sets nossos.
+export function enProductPins(pins) {
+  const m = new Map();
+  for (const [setId, p] of Object.entries(pins || {})) {
+    if (!p || !p.grupos) continue;
+    const semFoto = new Set(p.semFoto || []);
+    m.set(setId, Object.entries(p.grupos).map(([grupo, cartas]) => ({ grupo, cartas, semFoto })));
+  }
+  return m;
 }
 // { nome do grupo -> { setId, cartas } } a partir do data/tcgcsv-ja-produtos.json
 // (as chaves que não são set, como a "_" do comentário, ficam de fora).
