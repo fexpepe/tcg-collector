@@ -201,8 +201,9 @@ await confere("link do site abre no app, fechado ou aberto, e link estranho não
   await ate(async () => (await js("location.pathname + location.search")) === "/games/pokemon?origem=bancada" && await montou(), "aberto: não foi pro link");
   sh("input keyevent 4");
   await ate(async () => (await caminho()) === "/games/onepiece", "o voltar não devolveu a página de antes");
+  const antes = await js("location.href");
   for (const u of [`${SITE}/games/../login#access_token=x`, "https://example.com/games", `https://example.com\\@${new URL(SITE).host}/games`]) { toca(u); await espera(1200); }
-  exige((await js("location.href")) === `${SITE}/games/onepiece`, `link estranho levou pra ${await js("location.href")}`);
+  exige((await js("location.href")) === antes, `link estranho levou pra ${await js("location.href")}`);
 });
 
 await confere("login: abre no navegador, e a volta pelo app.sleevu:// chega na página", async () => {
