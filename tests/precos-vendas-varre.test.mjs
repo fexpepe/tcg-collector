@@ -84,6 +84,11 @@ test("foto: desmente o código errado e completa o número que o Mercari cortou"
   assert.deepEqual(roda(certo), ["nf-033"]);
   assert.deepEqual(roda(certo, { k: "nf-338", nota: 0.85, folga: 0.3 }), [], "a foto mostra outra carta");
   assert.deepEqual(roda(certo, { k: "nf-338", nota: 0.85, folga: 0.1 }), ["nf-033"], "folga curta não desmente ninguém");
+  assert.deepEqual(roda(certo, { k: "", nota: 0.9, folga: 0.4 }), [], "a foto é de uma carta do jogo fora da lista");
+  assert.deepEqual(roda(certo, { k: "", nota: 0.4, folga: 0.02 }), ["nf-033"], "foto ruim não desmente");
+  const irma = (nota, folga) => ({ k: "nf-033", nota: 0.35, folga: 0.03, irma: { j: "dbsb", nota, folga } });
+  assert.deepEqual(roda(certo, irma(0.85, 0.4)), [], "a foto é de uma linha irmã (Super Battle)");
+  assert.deepEqual(roda(certo, irma(0.44, 0.2)), ["nf-033"], "duas notas baixas: a foto é que é ruim");
   // 40 letras, cortado no meio do número (era a NF-338).
   const cortado = "NARUTO ナルト ナルティメットフォーメーション うちはイタチ NF-33";
   const t40 = [...cortado].length < 40 ? "★".repeat(40 - [...cortado].length) + cortado : cortado;

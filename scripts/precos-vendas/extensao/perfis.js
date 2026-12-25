@@ -149,7 +149,9 @@
       // Outro produto, outra linha ou outro 弾 no título.
       S.outroSet = (t, c) => {
         const carddass = /カードダス|CARDDASS/.test(t);
-        if (/スーパーバトル|SUPER ?BATTLE|ビジュアルアドベンチャー|VISUAL ?ADVENTURE|バーコード|BAR ?CODE|PP ?カード|P\.P\.? ?カード|PP ?CARD|ミニカード|MINI ?CARD|ハーフ|ジャンボ|JUMBO|シール|STICKER|森永|MORINAGA|ウエハース|WAFER|ナガサキヤ|旅カード|エポック|EPOCH|ヒーローズ|HEROES|フュージョンワールド|FUSION ?WORLD|カードゲーム|データカードダス|DATA ?CARDDASS|ICカードダス|IC ?CARDDASS|爆裂|ブースター|BOOSTER/.test(t)) return true;
+        if (/スーパーバトル|SUPER ?BATTLE|ビジュアルアドベンチャー|VISUAL ?ADVENTURE|バーコード|BAR ?CODE|PP ?カード|P\.P\.? ?カード|PP ?CARD|ミニカード|MINI ?CARD|ハーフ|ジャンボ|JUMBO|シール|STICKER|森永|MORINAGA|ウエハース|WAFER|ナガサキヤ|旅カード|エポック|EPOCH|ヒーローズ|HEROES|フュージョンワールド|FUSION ?WORLD|カードゲーム|データカードダス|DATA ?CARDDASS|ICカードダス|IC ?CARDDASS|爆裂|ブースター|BOOSTER|めちゃんこ/.test(t)) return true;
+        // "67 クウラ ... アマダ 551" (Yahoo): junto vem uma PP Card da Amada.
+        if (/アマダ\s*(?:NO\.?\s*)?\d/.test(t)) return true;
         if (/特別弾/.test(t) !== especial(c) && (/特別弾/.test(t) || varios)) return true;
         if (!eGt(c) && /(?<![A-Z])GT(?![A-Z])/.test(t)) return true;
         if (/アマダ|AMADA/.test(t) && !carddass) return true;
@@ -173,13 +175,19 @@
         // "Carddass" ou do ano: "1988 初版 カードダス No.2 孫悟空",
         // "1988年製 当時もの！No.41 カリン様（エラーカード）" (Mercari).
         if (!/DRAGON ?BALL|ドラゴンボール|(?<![A-Z])DBZ?(?![A-Z])/.test(t) && !((/カードダス|CARDDASS/.test(t) || anoNoTitulo) && nome)) return { b: "x", w: "outro-jogo" };
-        if (ns.length > 1) return { b: "x", w: "varios-numeros" };
+        if (ns.length > 1 || /(?:NO|#)\s*\.?\s*1000(?!\d)/.test(t)) return { b: "x", w: "varios-numeros" };
         // Ano, o 弾 do set ou o nome da carta: sem nenhum dos três, o
         // anúncio pode ser de qualquer set que repete o número.
         const ordem = ordemDo(c);
         const doSet = (especial(c) && /特別弾/.test(t)) || [...t.matchAll(/(\d{1,2}|[一二三四五六七八九十]+)\s*弾|初弾|(?:PART|パート|VOL|SERIES)\s*\.?\s*(\d{1,2})(?![0-9])/g)]
           .some((m) => (m[0] === "初弾" ? 1 : kanjiNum(m[1] || m[2])) === ordem);
         // Lista de um set só veio de uma busca com o ano dele: o nome basta.
+        // Do 第26弾 em diante (GT) o ano não basta: "カードダス No.25 フリーザ 1996"
+        // era o Super Battle reeditado. Precisa dizer GT ou 弾 (ou a foto).
+        if (varios && eGt(c) && !doSet && !/(?<![A-Z])GT(?![A-Z])|弾/.test(t)) return { b: "x", w: "sem-contexto" };
+        // "1995年 本弾 No.132 全員集合！" é a do 第4弾 com o ano errado: o nome no
+        // título é o de outra carta de mesmo número, e não o desta.
+        if (varios && !doSet && !nome && porNumero.get(S.pad(c.n)).some((x) => x.s !== c.s && S.temNome(t, x))) return { b: "x", w: "sem-contexto" };
         if (!anoNoTitulo && !doSet && (varios ? !numeroDizOSet(t, c, nome) : !nome)) return { b: "x", w: "sem-contexto" };
         const q = t.match(/(?<![A-Z0-9])(\d+)\s*-?\s*(枚|点|CARDS?\b|PCS\b)/);
         if (/\bLOTS?\b|SET OF|COMPLETE SET|FULL SET|BUNDLE|まとめ|セット|コンプ|全\s*\d*\s*種/.test(t) || (q && +q[1] >= 2 && +q[1] < 1900)
@@ -197,7 +205,9 @@
         if (/PSA|BGS|CGC|SGC|ARS|鑑定|GRADED|SLAB/.test(t)) return { b: "x", w: "graduada-sem-nota" };
         // "折れ・白欠けなし" é o contrário de dano.
         if (/ジャンク|傷あり|キズあり|打痕|DAMAGED|\bPOOR\b|HEAVILY|\bHP\b|CREASE|折れ(?!.{0,6}なし)/.test(t)) return { b: "x", w: "danificada" };
-        if (/ERROR|ERRATA|MISPRINT|エラー|誤植|ミスプリ/.test(t)) return { b: "e" };
+        // "製造線なし": tiragem sem a linha do fabricante no verso. As duas que
+        // saíram foram ¥147 e ¥172 mil, contra ¥10 mil da comum (Mercari, 2026).
+        if (/ERROR|ERRATA|MISPRINT|エラー|誤植|ミスプリ|製造線/.test(t)) return { b: "e" };
         return { b: "r" };
       };
     },

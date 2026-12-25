@@ -49,6 +49,12 @@ export const leJsonl = (texto) => texto.split("\n").filter(Boolean).map((l) => J
 // Jogo em que a foto erra mais pede corte maior, no perfil (S.corteFoto).
 export const FOTO = { folga: 0.08, nota: 0.45, desmente: 0.2, notaDesmente: 0.6 };
 
+// A foto é de uma linha irmã (fotos.mjs --irmas)? Medido em 1.632 vendas do
+// Dragon Ball que a foto não confirmou: as 19 que eram Super Battle ou Visual
+// Adventure ficaram com nota de 0,51 a 0,95, e de 0,15 a 0,62 acima da melhor
+// carta do 本弾. As outras são fotos ruins, com as duas notas baixas e juntas.
+export const deOutraLinha = (foto) => !!(foto && foto.irma && foto.irma.nota >= 0.5 && foto.irma.folga >= 0.15 && foto.irma.nota - foto.nota >= 0.15);
+
 // O título fala do personagem da carta, e só dele? "うずまきナルト うちはサスケ" é
 // quase sempre um lote com uma carta só na foto. Sem personagem nenhum ("NARUTO
 // データカードダス"), não há o que confira a foto.
@@ -75,6 +81,10 @@ export function leituraDaFoto(N, S, v, foto) {
   const porChave = S.porChave || (S.porChave = new Map(S.cards.map((c) => [c.k, c])));
   const c = foto && porChave.get(foto.k), corte = { ...FOTO, ...S.corteFoto };
   const segura = foto && foto.nota >= corte.nota && foto.folga >= corte.folga;
+  if (deOutraLinha(foto)) return { fora: "foto-desmente" };
+  // A foto mostra, com folga, uma carta do jogo que não está na lista: "忍-1
+  // うずまきナルト" era o redesenho de 2004 entrando como a 忍-1 do Vol. 1.
+  if (foto && !foto.k && foto.folga >= corte.desmente && foto.nota >= corte.notaDesmente && S.temCodigo(v.t)) return { fora: "foto-desmente" };
   if (!c) return { titulo: v.t };
   const cortado = N.cortadoNoNumero(v.t);
   const titulo = cortado ? v.t.replace(/\S*[0-9０-９]{1,2}$/, "") : v.t;
@@ -95,14 +105,28 @@ export function leituraDaFoto(N, S, v, foto) {
   return { titulo: S.escreve(c) + " " + titulo, porFoto: true };
 }
 
-// { loja: [venda, …] } → { S, dbs, textos: { loja: "linha\nlinha" } }
-export function exportaVarredura(N, lista, lojas, agora, { jpy = N.JPY, fotos = new Map() } = {}) {
+// O perfil do jogo com o que a leitura da foto precisa.
+export function preparaColeta(N, lista) {
   const S = N.criaColeta(lista.cartas, lista.perfil);
   // A que set a carta pertence, quando o número sozinho não diz (dbc).
   S.serie ||= () => "";
   // Carta que a foto não pode decidir sozinha (reedição de mesma arte).
   S.fotoServe ||= () => true;
   S.personagensDo ||= personagensDaLista(S);
+  return S;
+}
+
+// As leituras da foto de uma pasta: { id → { k, nota, folga, …, irma } }.
+export async function leFotos(bruto) {
+  const le = async (f) => leJsonl(await readFile(path.join(bruto, f), "utf8").catch(() => ""));
+  const fotos = new Map((await le("fotos.jsonl")).map((f) => [f.id, f]));
+  for (const x of await le("irmas.jsonl")) if (fotos.has(x.id)) fotos.get(x.id).irma = x;
+  return fotos;
+}
+
+// { loja: [venda, …] } → { S, dbs, textos: { loja: "linha\nlinha" } }
+export function exportaVarredura(N, lista, lojas, agora, { jpy = N.JPY, fotos = new Map() } = {}) {
+  const S = preparaColeta(N, lista);
   const dbs = {}, conta = { porFoto: 0, "foto-desmente": 0, "foto-preco": 0 };
   // Quanto a carta vale nas vendas que dizem o código, pra pesar as da foto.
   const comCodigo = new Map();
@@ -148,7 +172,7 @@ async function roda(args) {
   }
   if (!Object.keys(lojas).length) throw new Error("sem yahoo.jsonl nem mercari.jsonl em " + bruto);
   const agora = horaDaColeta(data);
-  const fotos = new Map(leJsonl(await readFile(path.join(bruto, "fotos.jsonl"), "utf8").catch(() => "")).map((f) => [f.id, f]));
+  const fotos = await leFotos(bruto);
   const { S, dbs, textos, conta } = exportaVarredura(N, lista, lojas, agora, { jpy: +iene || undefined, fotos });
   if (fotos.size) console.log(`${fotos.size} fotos lidas: ${conta.porFoto} vendas sem número ganharam a carta pela foto, ${conta["foto-desmente"]} saíram porque a foto mostra outra carta, ${conta["foto-preco"]} pelo preço fora da curva`);
 

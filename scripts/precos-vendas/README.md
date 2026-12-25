@@ -29,6 +29,8 @@ node scripts/precos-vendas/varre.mjs --loja mercari --termo "ナルティメッ�
 
 # 3. A carta de cada foto (o scanner do site; 5 fotos por segundo)
 node scripts/precos-vendas/fotos.mjs $B --jogo naruto
+# Jogo com linhas irmãs que os vendedores confundem: segunda passada contra elas
+# (no Dragon Ball Carddass: --jogo dbc --irmas dbsb,dbva,dbbw)
 
 # 4. Conferir e exportar (--iene: o câmbio do dia, ienes por dólar)
 node scripts/precos-vendas/exporta.mjs $B --iene 161.95 --confere
@@ -61,6 +63,9 @@ decide sozinha:
 - lote, graduada, danificada e réplica continuam saindo pelo título;
 - cartas de números diferentes com a mesma arte ficam sem dono;
 - se o título diz um número e a foto mostra outra carta, a venda sai;
+- se a foto é de uma linha irmã, ou de uma carta do jogo que não está na lista,
+  a venda sai: "カードダス No.25 フリーザ 1996" era o Super Battle, a US$ 185, no
+  lugar da No.25 do 第26弾;
 - venda 5 vezes acima (ou 8 abaixo) das que têm código não entra pela foto.
 
 Acerto medido em 500 vendas de cada jogo que têm o número no título
@@ -70,6 +75,7 @@ Acerto medido em 500 vendas de cada jogo que têm o número no título
 | --- | --- | --- |
 | Data Carddass (folga 0,08) | 94% | 98% |
 | Dragon Ball Carddass (nota 0,5, folga 0,13) | 73% | 98% |
+| Naruto Card Game 2002 (folga 0,08) | 90% | 97% |
 
 Jogo novo: rodar com `--mede 500` antes de confiar, e pôr o corte dele no perfil
 (`S.corteFoto`) se o padrão errar demais.

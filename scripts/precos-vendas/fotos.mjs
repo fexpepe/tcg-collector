@@ -23,6 +23,12 @@
 //   { id, k, mesma, nota, folga, k2 }; k = a chave da carta na lista, mesma = as
 //   de mesma arte. Retoma sozinho.
 //
+//   node scripts/precos-vendas/fotos.mjs <bruto> --jogo dbc --irmas dbsb,dbva,dbbw
+//     Segunda passada, depois da primeira: a venda que o título aceitou e a foto
+//     não confirmou é comparada também com as linhas irmãs. "カードダス No.25
+//     フリーザ 1996" era o Super Battle (US$ 185) entrando como a No.25 do 第26弾.
+//   Saída: <bruto>/irmas.jsonl, { id, j, k, nota, folga }: a melhor carta de fora.
+//
 // As fotos vêm do servidor de imagens das lojas (a miniatura que a própria
 // busca mostra), poucas por vez, e não são guardadas.
 //
@@ -32,7 +38,7 @@ import http from "node:http";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { carregaPlaywright } from "./varre.mjs";
-import { carregaNucleo, leJsonl } from "./exporta.mjs";
+import { carregaNucleo, leJsonl, leituraDaFoto, preparaColeta } from "./exporta.mjs";
 
 const RAIZ = fileURLToPath(new URL("../../", import.meta.url));
 
@@ -61,7 +67,7 @@ async function abreLeitor(ctx, base, jogo) {
     let n = 0;
     w.onmessage = (e) => { const p = espera.get(e.data.id); if (!p || e.data.prog) return; espera.delete(e.data.id); e.data.erro ? p[1](new Error(e.data.erro)) : p[0](e.data.ok); };
     const pede = (m) => new Promise((a, b) => { m.id = ++n; espera.set(m.id, [a, b]); w.postMessage(m); });
-    window.le = async (url) => {
+    window.le = async (url, de = jogo) => {
       const r = await fetch(url);
       if (!r.ok) return { erro: "foto " + r.status };
       const bmp = await createImageBitmap(await r.blob());
@@ -75,7 +81,7 @@ async function abreLeitor(ctx, base, jogo) {
         if (giro) { g.translate(W, 0); g.rotate(Math.PI / 2); }
         g.drawImage(bmp, 0, 0);
         const h = Math.min(H * f, W * f * 1.4), w2 = h / 1.4;
-        const x = await pede({ op: "le", jogo, rgba: g.getImageData(0, 0, W, H).data.buffer, w: W, h: H, guia: [(W - w2) / 2, (H - h) / 2, w2, h] });
+        const x = await pede({ op: "le", jogo: de, rgba: g.getImageData(0, 0, W, H).data.buffer, w: W, h: H, guia: [(W - w2) / 2, (H - h) / 2, w2, h] });
         if (!melhor || x.folga > melhor.folga) melhor = x;
         if (melhor.folga >= 0.13) break;
       }
@@ -88,20 +94,28 @@ async function abreLeitor(ctx, base, jogo) {
 
 async function roda(args) {
   const tira = (nome) => { const i = args.indexOf(nome); return i < 0 ? "" : args.splice(i, 2)[1]; };
-  const jogo = tira("--jogo"), mede = +tira("--mede") || 0, limite = +tira("--limite") || Infinity, leitores = +tira("--leitores") || 4;
+  const jogo = tira("--jogo"), mede = +tira("--mede") || 0, limite = +tira("--limite") || Infinity, irmas = tira("--irmas").split(",").filter(Boolean), leitores = +tira("--leitores") || 4;
   const bruto = args[0];
   if (!bruto || !jogo) throw new Error("uso: node scripts/precos-vendas/fotos.mjs <bruto> --jogo <slug> [--mede N] [--limite N]");
   const N = await carregaNucleo();
   const lista = N.leLista(await readFile(path.join(bruto, "lista.json"), "utf8"));
-  const S = N.criaColeta(lista.cartas, lista.perfil);
+  const S = preparaColeta(N, lista);
   const chave = new Map(S.cards.map((c) => [lista.prefixo + c.k, c.k]));
   const vendas = [];
   for (const loja of ["yahoo", "mercari"]) vendas.push(...leJsonl(await readFile(path.join(bruto, loja + ".jsonl"), "utf8").catch(() => "")));
-  const saida = path.join(bruto, mede ? "fotos-mede.jsonl" : "fotos.jsonl");
+  const saida = path.join(bruto, irmas.length ? "irmas.jsonl" : mede ? "fotos-mede.jsonl" : "fotos.jsonl");
   const feitas = new Set(leJsonl(await readFile(saida, "utf8").catch(() => "")).map((x) => x.id));
   const ano = Date.now() - 370 * 864e5;
   let fila = vendas.filter((v) => v.img && v.ms > ano && !feitas.has(v.id));
-  if (mede) {
+  if (irmas.length) {
+    const lidas = new Map(leJsonl(await readFile(path.join(bruto, "fotos.jsonl"), "utf8")).map((x) => [x.id, x]));
+    fila = fila.filter((v) => {
+      const foto = lidas.get(v.id), f = leituraDaFoto(N, S, v, foto);
+      if (!foto || f.fora || f.porFoto) return false;
+      const c = S.cartasDo(f.titulo).filter((x) => S.classifica(f.titulo, x).b === "r");
+      return c.length && !(c.some((x) => x.k === foto.k || foto.mesma.includes(x.k)) && foto.folga >= 0.05);
+    }).slice(0, limite);
+  } else if (mede) {
     fila = fila.filter((v) => S.cartasDo(v.t).some((c) => S.classifica(v.t, c).b === "r"));
     const passo = Math.max(1, Math.floor(fila.length / mede));
     fila = fila.filter((_, i) => i % passo === 0).slice(0, mede);
@@ -143,14 +157,21 @@ async function roda(args) {
       for (let v; (v = fila[i++]); ) {
         const n = i;
         let r;
-        try { r = await pag.evaluate((u) => window.le(u), v.img); } catch (e) { r = { erro: e.message.split("\n")[0] }; }
+        try {
+          r = irmas.length ? await pag.evaluate(async ([u, js]) => {
+            let m = null;
+            for (const j of js) { const x = await window.le(u, j); if (x.erro) return x; if (!m || x.nota > m.nota) m = { ...x, j }; }
+            return m;
+          }, [v.img, irmas]) : await pag.evaluate((u) => window.le(u), v.img);
+        } catch (e) { r = { erro: e.message.split("\n")[0] }; }
         if (r.erro) {
           if (++erros > 30 && erros > ok) throw new Error("fotos demais sem ler: " + r.erro);
           continue;
         }
         ok++;
         const ks = r.ids.map((id) => chave.get(id)).filter(Boolean);
-        const x = { id: v.id, k: ks[0] || "", mesma: ks.slice(1, 4), nota: +r.nota.toFixed(3), folga: +r.folga.toFixed(3), k2: chave.get(r.k2) || "" };
+        const x = irmas.length ? { id: v.id, j: r.j, k: r.ids[0] || "", nota: +r.nota.toFixed(3), folga: +r.folga.toFixed(3) }
+          : { id: v.id, k: ks[0] || "", mesma: ks.slice(1, 4), nota: +r.nota.toFixed(3), folga: +r.folga.toFixed(3), k2: chave.get(r.k2) || "" };
         if (mede) {
           const alvo = S.cartasDo(v.t).filter((c) => S.classifica(v.t, c).b === "r").map((c) => c.k);
           Object.assign(x, { certo: ks.some((k) => alvo.includes(k)), primeira: alvo.includes(ks[0]), t: v.t });

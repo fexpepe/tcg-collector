@@ -200,6 +200,11 @@ test("dbc inteiro: o 弾 ou o ano dizem o set; sem os dois, ninguém leva a vend
   assert.deepEqual(setsDe("[B98-A9 ] ドラゴンボール 本弾 454 人造人間16号 当時物 カードダス キラ プリズム BANDAI CR"), ["h11-454"]);
   assert.deepEqual(setsDe("ドラゴンボールZ カードダス No.454"), [], "sem nome e sem 本弾, pode ser de outra linha");
   assert.deepEqual(setsDe("ドラゴンボールZ カードダス 本弾 No.43 悟空＆悟飯＆悟天 キラ").includes("h02-43"), false, "a No.43 悟空 é outra carta");
+  assert.deepEqual(setsDe("1993年製 ドラゴンボール カードダス めちゃんこプロジェクト No.1 孫悟空&悟飯"), []);
+  assert.deepEqual(setsDe("製造線なし　ドラゴンボールカードダス　本弾　第3弾　90 ベジータ　1989年"), []);
+  assert.deepEqual(setsDe("1995年 ドラゴンボールカードダス #354 & No.1000"), []);
+  // GT pede GT ou 弾: "1996" sozinho pode ser o Super Battle reeditado.
+  assert.deepEqual(setsDe("ドラゴンボール カードダス No.6 1996年"), []);
   assert.deepEqual(setsDe("【香港版】ドラゴンボールZ カードダス No.294 孫悟空 萬變咭"), []);
   assert.deepEqual(setsDe("ドラゴンボール カードダス 1995年 No.35 ブルマ"), [], "reedição de 1995, e não o GT de 1996");
   assert.deepEqual(setsDe("ドラゴンボールGT カードダス 本弾 1988年 No.3"), [], "GT não é de 1988");
