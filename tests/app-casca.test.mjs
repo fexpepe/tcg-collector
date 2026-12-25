@@ -326,12 +326,15 @@ test("Android: sessão fora do backup, sem acesso a arquivos do aparelho, e a qu
   assert.match(ler("mobile/android/app/src/main/java/app/sleevu/MainActivity.java"), /void onPause\(\) \{\s*super\.onPause\(\);\s*CookieManager\.getInstance\(\)\.flush\(\);/, "a sessão recém-criada vai pro disco");
 });
 
-test("codemagic.yaml: build de loja só por tag vX.Y.Z", () => {
+test("codemagic.yaml: build de loja só por tag, e cada loja tem a sua", () => {
   const cm = ler("codemagic.yaml");
   const eventos = [...cm.matchAll(/events:\n((?:\s+- \w+\n)+)/g)].map((m) => m[1].trim().split(/\s*- /).filter(Boolean).map((s) => s.trim()));
   assert.ok(eventos.length >= 2, "workflows sem gatilho");
   for (const e of eventos) assert.deepEqual(e, ["tag"]);
-  assert.match(cm, /pattern: "v\*"/);
+  // Na mesma tag, o build do iPhone (sem conta da Apple) falhava em toda versão
+  // do Android e levava os minutos grátis junto.
+  assert.deepEqual([...cm.matchAll(/- pattern: "([^"]+)"/g)].map((m) => m[1]), ["v*", "ios-v*"]);
+  assert.match(cm, /VERSAO="\$\{CM_TAG#v\}"[\s\S]*VERSAO="\$\{CM_TAG#ios-v\}"/);
 });
 
 test("bancada: abre a prévia do commit mais novo que gerou deploy; PR só de mobile/ usa o sleevu.app", async () => {
