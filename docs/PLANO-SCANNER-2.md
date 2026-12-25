@@ -391,6 +391,36 @@ O que se aprendeu, e está escrito no código:
 As que ainda perguntam são reimpressões em que só o número muda (`M2a-057` × `MC-274`,
 `me02.5-159` × `sv06-129`) e reflexo em cima do texto.
 
+#### Olhar de novo antes de perguntar
+
+Nas 10 fotos em que o scanner perguntou **qual carta** era, havia reflexo em cima da arte,
+carta torta ou pouca luz, e qualquer outra foto da mesma carta resolvia (10 de 10). A mesma
+foto, só com a mão tremendo, resolvia 10 vezes em 60. Então, na dúvida, o scanner pede
+"incline um pouco a carta" e olha outra vez quando a imagem muda e para (`DE_NOVO` e
+`horaDeOlhar`, no `src/scan.js`). Vale também para "não reconheci a carta". Sem jeito em uns
+3 segundos, pergunta como antes.
+
+Na tela real com câmera falsa, partindo dessas 10 fotos e passando para uma foto normal da
+mesma carta depois do aviso:
+
+| | Jogo escolhido |
+|---|---|
+| Inclinando devagar: vira certeza sozinho | 10 de 10 |
+| Inclinando depressa | 9 de 10 |
+| Trocando de carta no meio: lê a nova | 10 de 10 |
+| Trocando de carta no meio: a dúvida continua na lista | 6 de 6 |
+
+São fotos trocadas na frente da câmera, não uma mão de verdade: **falta conferir no celular**.
+
+- **Inclinar depressa e trocar de carta mudam a imagem do mesmo jeito.** Quem separa é o
+  motor: se a carta de agora já estava entre as 2% do jogo mais parecidas com a foto em
+  dúvida, é a mesma (36 de 40; outra carta do jogo, 11 de 308). Se não estava, a dúvida fica
+  na lista e a nova entra como outro item.
+- **A dúvida de edição fica de fora.** Outro quadro só separou duas edições em 1 de 72
+  leituras, e em 2 decidiu errado. Essas dependem de ler o número.
+- **O uso real fica medido:** `denovo` e `denovoOk` no evento `scan_done` dizem quantas
+  leituras olharam de novo e quantas saíram da dúvida.
+
 ### Android
 
 O app é uma casca em Capacitor que abre o `sleevu.app` ao vivo (PR #524). Como o
@@ -430,7 +460,9 @@ percorre a tela com câmera falsa.
 
 **A edição (Fase 5):** em `precisao-2026-12-25/`, `mede2.cjs` mede as 273 fotos com o worker
 do site (a Fase 3 e a comparação, lado a lado), `av2.cjs` faz a mesma conta sem navegador e
-aceita as fotos simuladas, e `tela.cjs` com `r10.cjs` percorre a tela. Duas etiquetas das
+aceita as fotos simuladas, e `tela.cjs` com `r10.cjs` percorre a tela. O segundo olhar:
+`r15.cjs` faz as inclinadas e as trocas de carta na tela, `tremida.cjs` mede a mesma foto
+tremida, `posto.cjs` a posição da carta certa e `longe.py` quanto a imagem muda. Duas etiquetas das
 fotos estavam erradas e foram corrigidas: a do Curiel é a `op-695988`, e a do Lorcana
 marcada `10-164` é a `10-219`.
 

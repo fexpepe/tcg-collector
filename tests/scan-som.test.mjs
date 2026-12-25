@@ -83,7 +83,8 @@ test("os avisos sobem com o valor, e a wishlist é o maior", () => {
 });
 
 test("o aviso sai da leitura, e o áudio é liberado no toque", () => {
-  assert.match(scanSrc, /if \(achados\.length\) \{ avisar\(achados\[0\], !!emDuvida\); return; \}/);
+  // Menos na releitura da carta que acabou de ser inclinada: não entrou cópia nenhuma.
+  assert.match(scanSrc, /if \(achados\.length\) \{ if \(!mesma\) avisar\(achados\[0\], !!emDuvida\); return; \}/);
   // Leitura em dúvida (a foto não confirmou) tem aviso próprio, DESCENDO —
   // o contrário de todo aviso de preço —, no lugar do da faixa.
   assert.match(scanSrc, /const sinal = duvida \? "duvida" : sinalDe\(h\);/);

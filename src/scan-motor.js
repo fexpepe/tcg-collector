@@ -234,6 +234,21 @@
     }
     return p;
   }
+  // Onde uma carta fica entre todas as do jogo dela: a fração das que pontuaram mais (0: a
+  // 1ª; 1: não está lá). Só o jogo dela, mesmo na busca em todos: cartas do mesmo jogo se
+  // parecem, e no meio de 420 mil qualquer uma ficaria entre as primeiras. `grupos`:
+  // [{ jogo, n, ids, pos, nota }], com `pos` só no compacto (posição -> linha dos ids).
+  function postoDaCarta(grupos, jogo, id) {
+    const dele = grupos.filter((g) => g.jogo === jogo);
+    let dela = -9, n = 0, acima = 0;
+    dele.forEach((g) => {
+      const linha = g.ids.indexOf(id), i = linha < 0 || !g.pos ? linha : g.pos.indexOf(linha);
+      if (i >= 0) dela = Math.max(dela, g.nota(i));
+    });
+    if (dela <= -9) return 1;
+    dele.forEach((g) => { for (let i = 0; i < g.n; i++) if (g.nota(i) > dela) acima++; n += g.n; });
+    return acima / n;
+  }
   // Das candidatas já em ordem ([{ nota, linha }], linha = int8 ou null), a folga da
   // 1ª e quais são a mesma arte que ela. Sem as linhas (só o compacto, sem rede) vale
   // a distância pra 2ª, e nenhuma é dada como a mesma arte.
@@ -327,7 +342,7 @@
   const API = {
     LARG, ALT, DIM, ETAPAS, FOLGA_CERTA, FOLGA_COMPACTO, NOTA_CERTA, FOLGA_ALTA, NOTA_MINIMA,
     quadDaGuia, ampliaQuad, voltaDoQuad, perspectiva, ponto, cantosDaRede, recorta,
-    vetores, nota8, semelhanca8, notasInteiro, notasCompacto, acumulador, maiores, folgaDe, veredito, aConferir, conclui,
+    vetores, nota8, semelhanca8, notasInteiro, notasCompacto, acumulador, maiores, postoDaCarta, folgaDe, veredito, aConferir, conclui,
     gruposDoJogo, jogoDoGrupo, trechosDoCompacto, planoDoJogo, trechosDeLinhas
   };
   const noWorker = typeof WorkerGlobalScope !== "undefined" && self instanceof WorkerGlobalScope;
@@ -572,8 +587,10 @@
     return { cands: cands.slice(0, 30), porSentido, soCompacto };
   }
 
-  // Uma leitura. `m`: { jogo, rgba, w, h, guia: [x,y,w,h], so: ids do set travado }.
+  // Uma leitura. `m`: { jogo, rgba, w, h, guia: [x,y,w,h], so: ids do set travado, antes:
+  // a leitura em dúvida que esta tenta resolver, que fica guardada pro `posto` }.
   async function le(m) {
+    duvida = !m.antes ? null : ultima && ultima.n === m.antes ? { n: ultima.n, gs: ultima.gs, ac: ultima.ac, vivos: ultima.vivos } : duvida;
     const t0 = performance.now(), ms = {}, marca = (k, t) => { ms[k] = Math.round((ms[k] || 0) + performance.now() - t); };
     const a = await atual(), R = await redes(a, () => {});
     const plano = planoDoJogo(a, m.jogo);
@@ -624,7 +641,7 @@
     // cheios (rede fora) não há como achar as edições nem baixar as imagens.
     const virado = vivos.length === 2 ? r.porSentido[1] > r.porSentido[0] : vivos[0] === 1;
     ultima = r.cands.length && !r.soCompacto && self.TCGScanEdicao
-      ? { n: ++leituras, im, quad: virado ? [q2[4], q2[5], q2[6], q2[7], q2[0], q2[1], q2[2], q2[3]] : q2, certo: estado === "certo", folga: f.folga, achados, cands: r.cands, gs, so }
+      ? { n: ++leituras, im, quad: virado ? [q2[4], q2[5], q2[6], q2[7], q2[0], q2[1], q2[2], q2[3]] : q2, certo: estado === "certo", folga: f.folga, achados, cands: r.cands, gs, so, ac, vivos }
       : null;
     ms.total = Math.round(performance.now() - t0);
     return { estado, nota, folga: f.folga, passadas, ms, soCompacto: r.soCompacto, quad: q2, achados, n: ultima ? ultima.n : 0 };
@@ -632,6 +649,17 @@
 
   // ── A conferência de perto ─────────────────────────────────────────────────
   let ultima = null, leituras = 0;
+  let duvida = null; // as notas da leitura que ficou em dúvida, enquanto a câmera olha de novo
+  // O posto da carta (`m.jogo`, `m.carta`) na leitura em dúvida `m.antes` (ver
+  // postoDaCarta). O `m.id` é o número do pedido, como em toda mensagem.
+  function posto(m) {
+    const u = duvida;
+    if (!u || u.n !== m.antes) return 1;
+    return postoDaCarta(u.gs.map((g) => {
+      const as = u.vivos.map((s) => u.ac[g.grupo + s]).filter(Boolean);
+      return { jogo: g.jogo, n: g.n, ids: g.ids, pos: g.pos, nota: (i) => as.reduce((x, a) => Math.max(x, a.nota(i)), -9) };
+    }), m.jogo, m.carta);
+  }
   const prontas = new Map(); // endereço -> imagem oficial pronta pra comparar
   const memos = new Map();   // endereços comparados -> o que já se sabe entre eles
   // Guarda como o mais recente e larga o mais velho.
@@ -722,7 +750,7 @@
       parente: (i, j) => parece(num(i), num(j)), sobra: !!u.sobra && r.i >= 0 && parece(u.sobra, num(porUrl.get(unicas[r.i])[0]))
     });
     ms.total = Math.round(performance.now() - t0);
-    return { ...fim, comparadas: refs.length, pontos: r.base < 0 ? 0 : r.pontos[r.base], cob: r.base < 0 ? 0 : r.cob[r.base], margem: r.margem, bate: r.bate, ms };
+    return { ...fim, comparadas: refs.length, pontos: r.base < 0 ? 0 : r.pontos[r.base], cob: r.base < 0 ? 0 : r.cob[r.base], margem: r.margem, bate: r.bate, peso: r.peso, ms };
   }
 
   // Uma mensagem de cada vez: duas leituras juntas só dividiriam o processador.
@@ -733,7 +761,7 @@
       try {
         const r = m.op === "prepara" ? await prepara(m, (prog) => self.postMessage({ id: m.id, prog }))
           : m.op === "plano" ? planoDoJogo(await atual(), m.jogo) : m.op === "irmas" ? await irmas(m)
-            : m.op === "perto" ? await conferePerto(m) : await le(m);
+            : m.op === "perto" ? await conferePerto(m) : m.op === "posto" ? posto(m) : await le(m);
         self.postMessage({ id: m.id, ok: r });
       } catch (e) { self.postMessage({ id: m.id, erro: String((e && e.message) || e) }); }
     };
