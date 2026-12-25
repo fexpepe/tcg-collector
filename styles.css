@@ -7477,14 +7477,23 @@ body[data-pnl="hub"] main { margin: 16px auto 32px; }
 .pnl-grande b { color: var(--text); font-size: 24px; }
 
 @media (max-width: 1240px) {
-  .pnl-meio { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
-  .pnl-serie { order: 3; grid-column: 1 / -1; }
+  /* O mapa (mais alto, com a lista embaixo) ocupa as duas linhas; avisos e gráfico, um
+     embaixo do outro, ao lado dele. */
+  .pnl-meio { grid-template: auto minmax(0, 1fr) / minmax(0, 1.3fr) minmax(0, 1fr); }
+  .pnl-mapa { grid-row: 1 / span 2; }
+  .pnl-serie { order: 3; }
   .pnl-cats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+/* Entre um e outro a lista de países vai pra baixo do mapa, em duas colunas: ao lado dele
+   sobrava um vão da altura do gráfico (prévia de 25/12/2026, em 1.200 px). */
+@media (min-width: 901px) and (max-width: 1240px) {
+  .pnl-mapa-corpo { grid-template-columns: minmax(0, 1fr); }
+  .pnl-paises { display: grid; grid-template: repeat(4, auto) / repeat(2, minmax(0, 1fr)); grid-auto-flow: column; gap: 7px 24px; }
 }
 @media (max-width: 900px) {
   .pnl-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .pnl-meio { grid-template-columns: minmax(0, 1fr); }
-  .pnl-serie { grid-column: auto; }
+  .pnl-meio { grid-template: none / minmax(0, 1fr); }
+  .pnl-mapa { grid-row: auto; }
 }
 /* Celular: as categorias sobem pra logo depois dos números e dos avisos; o mapa e o
    gráfico ficam embaixo (display: contents solta os blocos pra ordem valer). */

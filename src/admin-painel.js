@@ -491,6 +491,9 @@
   function desenhaGrafico() {
     const alvo = elHub.querySelector("[data-grafico]");
     if (!alvo || !est.foto) return;
+    // Esvazia antes de medir: com o desenho antigo dentro, a caixa nunca encolhia, e o
+    // gráfico só crescia a cada mudança de tamanho da janela.
+    alvo.textContent = "";
     const dias = diasDoPainel(), w = Math.max(280, Math.round(alvo.clientWidth || 600)), estreito = w < 460;
     const pts = pontosDaFoto(est.foto, dias);
     // No estreito só cabe a data; as horas ficam na dica.

@@ -169,6 +169,12 @@ test("3 dias são 72 horas em Brasília; 7 dias comparam dia a dia com os 7 ante
 });
 
 // ── A migração ──────────────────────────────────────────────────────────────
+test("o gráfico mede a caixa vazia: com o desenho antigo dentro ele só crescia", () => {
+  const corpo = fonte.slice(fonte.indexOf("function desenhaGrafico()"));
+  const esvazia = corpo.indexOf("alvo.textContent = \"\""), mede = corpo.indexOf("alvo.clientWidth");
+  assert.ok(esvazia > 0 && esvazia < mede);
+});
+
 test("20261225a: portão, trancada, sem cifrão solto, e o painel vive sem ela", () => {
   const bruto = ler("supabase/migrations/20261225a_admin_painel.sql"), sql = bruto.replace(/--[^\n]*/g, "");
   for (const f of ["admin_painel", "admin_banco"]) {
