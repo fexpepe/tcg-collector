@@ -1544,6 +1544,10 @@ input::placeholder {
      reticências) até caber. Antes o select tomava uma faixa inteira e os
      botões outra — duas linhas pro que cabe numa. */
   .results-actions { min-width: 0; max-width: 100%; }
+  /* Quem encolhe é o Ordenar (o texto dele tem reticências). A Visualização
+     também cedia, e em 360px (o Galaxy S10) a moldura cortava o botão do
+     fichário (2026-12-25). */
+  .results-actions .view-toggle { flex: none; }
   /* Base de 150px (não `auto`): com auto o item media pelo max-content do
      <select> — "Valor (maior → menor)" inteiro — e a linha estourava. */
   .results-actions .results-sort,
@@ -3026,6 +3030,16 @@ input::placeholder {
 /* Nos dois que já são flex, o gap faz o respiro. */
 .detail-back-link::before,
 .coll-back-btn::before { margin-right: 0; }
+/* No toque, 44px de área pro dedo sem mexer no desenho: o link tem a altura
+   do texto (16px), e no app ele é o voltar que está à vista (2026-12-25). */
+@media (pointer: coarse) {
+  .serie-back,
+  .detail-back-link,
+  .login-back { position: relative; }
+  .serie-back::after,
+  .detail-back-link::after,
+  .login-back::after { content: ""; position: absolute; inset: -14px -10px; }
+}
 
 .set-card {
   background: var(--panel);

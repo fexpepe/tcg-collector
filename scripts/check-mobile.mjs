@@ -38,6 +38,8 @@ const invariantes = [
   [/@media\s*\(pointer:\s*coarse\),\s*\(max-width:\s*700px\)\s*\{[\s\S]{0,400}?font-size:\s*16px/, "fonte de 16px nos inputs em toque (anti-zoom do iOS)"],
   [/\.login-turnstile\s*>\s*iframe\s*\{[^}]*zoom:\s*var\(--ts-scale/, "zoom do widget do Turnstile (--ts-scale) — sem ele a caixa vaza no celular"],
   [/--tabbar-lift:\s*max\(env\(safe-area-inset-bottom/, "piso do --tabbar-lift (a bottom-bar tem que subir mesmo com env() = 0 no PWA do iOS)"],
+  [/\.results-actions \.view-toggle\s*\{\s*flex:\s*none/, "Visualização que não encolhe na linha do Ordenar (em 360px o botão do fichário era cortado)"],
+  [/@media\s*\(pointer:\s*coarse\)\s*\{[^@]*\.serie-back::after,[^@]*inset:\s*-14px/, "área de 44px no toque dos links de voltar (o texto tem 16px)"],
   [/\.mobile-tabbar\s*\{[^}]*bottom:\s*var\(--tabbar-lift\)/, "bottom-bar levantada do chão (bottom: var(--tabbar-lift))"],
   // O site deu retorno só por :hover durante muito tempo — que no dedo não
   // existe, e fazia o app parecer lento sem ser. Um refactor de CSS que leve
