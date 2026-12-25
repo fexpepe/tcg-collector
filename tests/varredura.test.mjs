@@ -78,7 +78,7 @@ test("CLS: maior janela de sessão, sem o que veio de toque", () => {
 test("CLS: o limite é o 'ruim' do Core Web Vitals e as telas do S3 são medidas", () => {
   assert.equal(LIMITE_CLS, 0.25);
   const medidas = PAGINAS_PRODUCAO.filter((p) => p.cls).map((p) => p.caminho);
-  for (const c of ["/games/pokemon", "/games/pokemon/base-set", "/condition", "/help", "/lancamentos", "/novidades"]) {
+  for (const c of ["/games/pokemon", "/games/pokemon/base-set", "/condition", "/help", "/lancamentos", "/whats-new"]) {
     assert.ok(medidas.includes(c), `${c} fora da medição de CLS`);
   }
   assert.ok(medidas.some((c) => /^\/games\/pokemon\/base-set\/[a-z0-9-]+$/.test(c)), "sem a tela de carta");

@@ -68,6 +68,8 @@ export const AREAS = [
   // rel- (área própria desde 2026-12-23): o calendário de lançamentos. Só o
   // src/lancamentos.js e o lancamentos.html desenham.
   { nome: "lancamentos", prefixos: ["rel-"],                       paginas: ["lancamentos.html"] },
+  // nov- (2026-12-24): as Novidades. Só o src/news.js e o whats-new.html desenham.
+  { nome: "novidades", prefixos: ["nov-"],                         paginas: ["whats-new.html"] },
   { nome: "conta",     prefixos: ["setting-", "profile-", "admin-", "adm-", "ach-", "sw-"], paginas: ["settings.html", "profile.html", "admin.html", "parceiro.html"] },
   { nome: "wishlist",  prefixos: ["wish-"],                        paginas: ["wishlist.html"] },
   // vnd- entrou em 2026-09-27 com as pastas de venda (galeria, cartão-herói e

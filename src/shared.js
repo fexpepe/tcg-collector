@@ -3320,7 +3320,7 @@
     // O Blog acendia o "Mais" enquanto morou no painel dele; desde 2026-11-19
     // tem item próprio no topo e acende o seu.
     // Os Lançamentos e o conector de IA entraram em 2026-12-23 (ver o moreMega).
-    const moreActive = ["tools", "condition", "centering", "sleeves", "troca", "lancamentos", "connect-ai"].includes(active);
+    const moreActive = ["tools", "condition", "centering", "sleeves", "troca", "lancamentos", "whats-new", "connect-ai"].includes(active);
 
     // O selo "beta" que Decks e Portfólio levavam desde 2026-08-25 saiu: Decks
     // em 2026-10-08 (redesign da PR #163) e Portfólio em 2026-10-10 (Portfólio
@@ -3372,10 +3372,12 @@
     // O conector de IA (mesmo dia, pedido dele) só tinha a linha das
     // Configurações. Fica em Colecionar porque é isso que a IA faz: organizar
     // as cartas da pessoa. Público como a página: quem não entrou lê o que é.
+    // As Novidades (2026-12-24, pedido dele) entraram embaixo dos Lançamentos
+    // pelo mesmo motivo: só o rodapé e o menu da conta levavam a elas.
     const moreMega = mega("tools", "nav.more", moreActive, "dash.tools", "nav.toolsHint",
       megaCol("nav.colCollect", link("condition", "nav.condicao") + link("centering", "ctr.title") + link("sleeves", "nav.sleeves") + link("connect-ai", "nav.connectAi")) +
       megaCol("nav.colTrade", link("troca", "trade.title")) +
-      megaCol("nav.colFollow", link("lancamentos", "rel.heading")));
+      megaCol("nav.colFollow", link("lancamentos", "rel.heading") + link("whats-new", "news.heading")));
     // Decks fica FORA da Coleção e aparece deslogado de propósito: a galeria da
     // comunidade é conteúdo público (e indexável) — é a porta de entrada de quem
     // ainda não tem conta. Criar/salvar deck é que exige login, dentro da página.
@@ -3735,17 +3737,17 @@
 
   // Bolinha "novo" nos links de Novidades quando o changelog tem entrada mais
   // nova que a última vista (tcg-news-seen-v1, gravada ao visitar a página).
-  // Busca preguiçosa e única por sessão; o SW cacheia o JSON como dado.
+  // Lê só a data (2026-12-24): o changelog inteiro, 23 KB comprimidos, descia em
+  // toda página do site só pra isto. O SW cacheia o JSON como dado.
   function initNewsBadge() {
-    const links = document.querySelectorAll("[data-news-link]");
-    if (!links.length) return;
-    fetch("data/changelog.json").then((r) => (r.ok ? r.json() : null)).then((items) => {
-      if (!Array.isArray(items) || !items.length) return;
-      const latest = items.map((i) => i && i.d).filter(Boolean).sort().pop() || "";
+    const links = () => document.querySelectorAll('[href="whats-new"]');
+    if (!links().length) return;
+    fetch("data/changelog-ultima.json").then((r) => (r.ok ? r.json() : null)).then((ultima) => {
+      const latest = (ultima && ultima.d) || "";
       let seen = "";
       try { seen = localStorage.getItem("tcg-news-seen-v1") || ""; } catch (e) { /* ignora */ }
       if (latest && latest > seen) {
-        document.querySelectorAll("[data-news-link]").forEach((a) => a.classList.add("has-news"));
+        links().forEach((a) => a.classList.add("has-news"));
         // A bolinha vivia SÓ dentro do menu de conta e no rodapé — ou seja,
         // atrás de dois toques, e o rodapé nem existe nas telas de uso
         // contínuo. No celular ninguém via. O botão do menu recebe o mesmo
@@ -3772,7 +3774,7 @@
     // fontes de dados saíram daqui em 2026-08-05 — as duas já viviam, mais
     // completas e nos três idiomas, em Termos § Marcas e Sobre § De onde vêm os
     // dados. Repetidas no rodapé viravam um paredão de texto no pé da Início.
-    const FOOTER_PAGES = ["", "index", "about", "novidades", "blog", "tools", "condition", "centering", "troca", "lancamentos", "comparar", "faq", "help", "settings", "backup", "privacy", "terms", "login", "404"];
+    const FOOTER_PAGES = ["", "index", "about", "whats-new", "blog", "tools", "condition", "centering", "troca", "lancamentos", "comparar", "faq", "help", "settings", "backup", "privacy", "terms", "login", "404"];
     const page = (window.location.pathname.split("/").pop() || "").replace(/\.html$/, "");
     if (!FOOTER_PAGES.includes(page)) return;
     if (document.querySelector(".site-footer")) return;
@@ -3800,7 +3802,7 @@
           <a href="about">${escapeHtml(t("footer.about"))}</a>
           <a href="blog">${escapeHtml(t("nav.blog"))}</a>
           <a href="tools">${escapeHtml(t("dash.tools"))}</a>
-          <a href="novidades" data-news-link>${escapeHtml(t("news.heading"))}</a>
+          <a href="whats-new">${escapeHtml(t("news.heading"))}</a>
           <a href="lancamentos">${escapeHtml(t("footer.releases"))}</a>
           <a href="faq">${escapeHtml(t("footer.faq"))}</a>
           <a href="help">${escapeHtml(t("footer.help"))}</a>
@@ -12743,7 +12745,7 @@
     const aboutItems = `<li class="auth-sep" aria-hidden="true"></li>
       <a class="lang-dd-option auth-link" role="menuitem" href="tools">${escapeHtml(t("dash.tools"))}</a>
       <a class="lang-dd-option auth-link" role="menuitem" href="blog">${escapeHtml(t("nav.blog"))}</a>
-      <a class="lang-dd-option auth-link" role="menuitem" href="novidades" data-news-link>${escapeHtml(t("news.heading"))}</a>
+      <a class="lang-dd-option auth-link" role="menuitem" href="whats-new">${escapeHtml(t("news.heading"))}</a>
       <a class="lang-dd-option auth-link" role="menuitem" href="settings">${escapeHtml(t("footer.settings"))}</a>
       <a class="lang-dd-option auth-link" role="menuitem" href="help">${escapeHtml(t("footer.help"))}</a>
       <li class="lang-dd-option" role="menuitem" tabindex="0" data-troubleshoot>${escapeHtml(t("ts.title"))}</li>

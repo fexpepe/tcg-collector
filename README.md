@@ -1005,8 +1005,9 @@ avulsa — ver [docs/LISTAS.md](docs/LISTAS.md); `/listas` redireciona pra cá),
 
 Conteúdo/institucional: `about`, `help`, `faq`, `privacy`, `terms`, `delete-account`
 (exigida pelas lojas de app: não mudar o endereço), `parents` (para pais e
-responsáveis; muda junto com o [docs/RISCOS-MENORES.md](docs/RISCOS-MENORES.md)), `novidades`
-(renderiza `data/changelog.json`), `admin` (só o dono).
+responsáveis; muda junto com o [docs/RISCOS-MENORES.md](docs/RISCOS-MENORES.md)), `whats-new`
+(as Novidades; renderiza `data/changelog.json`, e toda nota nova acerta também a
+data do `data/changelog-ultima.json`, que acende a bolinha do menu), `admin` (só o dono).
 
 Blog: `blog` (lista) e `/blog/<endereço>` (post), montados na borda por
 `functions/blog/` a partir da tabela `posts` do Supabase, e `blog-editor`
