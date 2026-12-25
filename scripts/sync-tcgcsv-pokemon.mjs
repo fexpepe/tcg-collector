@@ -48,9 +48,9 @@
 //       Grupo SEM código (os sets de 2001–2006: "Flight of Legends", "Split
 //       Earth"…) só entra por apelido de nome em ja.alias, pra um set que já
 //       temos, e passa pela mesma conferência de números (jpGroupTarget).
-//       Sets de 1996–2001 em que o TCGplayer nem numera as cartas (Jungle, os
-//       de ginásio, Neo 3 e o fim do Neo 4): par carta ↔ produto gravado e
-//       conferido na foto, em data/tcgcsv-ja-produtos.json (matchGroupByProduct).
+//       Sets de 1996–2001 em que o TCGplayer nem numera as cartas (do
+//       Expansion Pack ao Neo 4): par carta ↔ produto gravado e conferido na
+//       foto, em data/tcgcsv-ja-produtos.json (matchGroupByProduct).
 //
 // Uso:
 //   node scripts/sync-tcgcsv-pokemon.mjs                 # tudo (EN + JP)

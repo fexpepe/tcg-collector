@@ -601,7 +601,7 @@ test("tcgcsv-ja-produtos.json: toda carta do set tem par, sem produto repetido n
   const ler = async (p) => JSON.parse(await readFile(new URL(`../data/${p}`, import.meta.url), "utf8"));
   const pins = jpProductPins(await ler("tcgcsv-ja-produtos.json"));
   const alias = (await ler("tcgcsv-set-map.json")).ja.alias;
-  assert.deepEqual([...pins.values()].map((p) => p.setId).sort(), ["PMCG2", "PMCG5", "PMCG6", "neo3", "neo4"]);
+  assert.deepEqual([...pins.values()].map((p) => p.setId).sort(), ["PMCG1", "PMCG2", "PMCG3", "PMCG4", "PMCG5", "PMCG6", "neo1", "neo2", "neo3", "neo4"]);
   const usados = new Set();
   for (const [grupo, { setId, cartas, semFoto }] of pins) {
     for (const n of semFoto) assert.ok(cartas[n], `${setId}: semFoto ${n} sem par`);
@@ -613,10 +613,15 @@ test("tcgcsv-ja-produtos.json: toda carta do set tem par, sem produto repetido n
       usados.add(prod);
     }
   }
-  assert.equal(usados.size, 299 + 14);
-  // Marca d'água sobre a arte: nenhuma foto do neo4 pode entrar.
-  const neo4 = pins.get("Darkness, and to Light...");
-  assert.deepEqual([...neo4.semFoto].sort(), Object.keys(neo4.cartas).sort());
+  assert.equal(usados.size, 299 + 481); // com a foto de lá + só o preço
+  // Tiragem sem símbolo de raridade: outro produto, outro preço.
+  assert.equal(pins.has("Expansion Pack (No Rarity)"), false);
+  // Marca d'água sobre a arte: nenhuma foto destes seis sets pode entrar.
+  const soPreco = [...pins.values()].filter((p) => p.semFoto.size);
+  assert.deepEqual(soPreco.map((p) => p.setId).sort(), ["PMCG1", "PMCG3", "PMCG4", "neo1", "neo2", "neo4"]);
+  for (const { setId, cartas, semFoto } of soPreco) {
+    assert.deepEqual([...semFoto].sort(), Object.keys(cartas).sort(), `${setId}: carta com a foto marcada`);
+  }
 });
 
 // 24/12/2026: Trainer Kits, McDonald's e outros sets em inglês sem imagem
