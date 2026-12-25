@@ -6907,19 +6907,6 @@ a.setting-open {
 .adm-sub-nome { display: block; padding-left: 10px; border-left: 2px solid var(--line); color: var(--muted); white-space: nowrap; }
 .admin-table tr.adm-sub-resto td, .adm-sub-resto .adm-sub-nome { color: var(--subtle); }
 .adm-linhas-aviso { margin: 0 0 12px; }
-/* Preços por jogo (Conteúdo › Preços, 2026-12-25): a barra divide os preços do
-   jogo pela idade da última venda, do mais fresco (cor cheia) ao mais velho. A
-   lista de sets abre dentro da célula do jogo. */
-.adm-idade { display: flex; gap: 2px; min-width: 140px; height: 8px; margin: 2px 0 4px; }
-.adm-idade i { min-width: 3px; background: var(--accent); }
-.adm-idade .adm-idade-1 { opacity: 0.72; }
-.adm-idade .adm-idade-2 { opacity: 0.46; }
-.adm-idade .adm-idade-3 { opacity: 0.26; }
-.adm-idade .adm-idade-4 { background: var(--down); }
-.adm-com-preco { white-space: nowrap; }
-.adm-sets-preco summary { padding: 13px 0; font-size: 12px; line-height: 18px; color: var(--muted); cursor: pointer; }
-.adm-sets-preco ul { list-style: none; margin: 0 0 8px; padding: 0; max-height: 260px; overflow-y: auto; }
-.adm-sets-preco li { display: flex; flex-direction: column; padding: 4px 0; border-top: 1px solid var(--line); font-size: 13px; }
 /* Post por post (Conteúdo › Blog, 2026-11-21): a coluna do post leva o título
    inteiro e é a que a tabela espreme primeiro — em 390px o título quebrava
    numa palavra por linha e cada post ocupava meia tela. Largura mínima (a

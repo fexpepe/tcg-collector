@@ -7,17 +7,24 @@ respostas daqui antes de mandar versão nova: declaração errada tira app do ar
 O `tests/ficha-loja.test.mjs` cobra os limites de tamanho dos textos e das
 imagens.
 
-## Antes de enviar
+## O que falta no Play Console (25/12/2026)
 
-1. **Conta de revisão criada** (`mobile/README.md`). Sem ela o revisor não passa
-   do login. A entrada por senha já está no ar.
-2. **Página de apagar conta**: no ar em 23/12/2026. O endereço vai no formulário de
-   Segurança dos dados.
-3. **Marca consultada no INPI** em 25/12/2026: "Sleevu" está livre. Detalhes nos
-   riscos do `docs/PLANO-APP.md`.
-4. **Três aceites ao criar o app**, em nome de quem tem a conta: as políticas do
-   programa, os termos da assinatura de apps do Google Play e a lei de exportação
-   dos EUA. O nome do pacote (`app.sleevu`) também é pedido ali.
+O app está criado, com a 1.0.0 no teste interno. A ficha nas três línguas, os dados
+da loja, a política, anúncios, ID de publicidade, governo, finanças e saúde estão
+preenchidos. Nada foi enviado para revisão. Faltam:
+
+1. **Detalhes do login**, com a conta de revisão criada (`mobile/README.md`). A
+   entrada por senha já está no ar.
+2. **Público-alvo**, que só libera depois do login.
+3. **Segurança dos dados**: respondido por inteiro, em rascunho. Só deixa enviar
+   depois do público-alvo.
+4. **Classificação do conteúdo**: responder já é aceitar os termos da IARC, a
+   entidade que dá a classificação. Quem tem a conta precisa concordar antes.
+5. **Os 12 e-mails** do teste fechado.
+
+Já resolvidos: a página de apagar conta (23/12), a marca no INPI (livre em 25/12,
+detalhes nos riscos do `docs/PLANO-APP.md`) e os três aceites de criar o app
+(políticas do programa, assinatura de apps e lei de exportação dos EUA).
 
 ## Dados da ficha
 
@@ -26,6 +33,8 @@ imagens.
 | Idioma padrão | Português (Brasil), com inglês e espanhol |
 | Tipo e preço | App, gratuito |
 | Categoria | Entretenimento |
+| Tag | Entretenimento (não há tag de coleção nem de cartas) |
+| Desenvolvedor | Sleevu. Em conta pessoal a loja também mostra o nome civil e o país, mais abaixo na página |
 | E-mail de contato | hi@sleevu.app |
 | Site | https://sleevu.app |
 | Política de privacidade | https://sleevu.app/privacy |
@@ -200,6 +209,11 @@ Para refazer as telas depois de mudar o visual do site:
 node mobile/loja/imagens.mjs <pasta do playwright>
 ```
 
+No Play Console, mande uma tela por vez: juntas, entram fora de ordem. Num idioma
+novo aparecem as do português, e a primeira que você manda tira todas elas. À
+pergunta sobre IA, na última etapa, a resposta é **Não rotular recursos**: são
+telas de verdade, com moldura e legenda feitas por código.
+
 **Risco conhecido:** as telas mostram arte de cartas, como todo app do gênero, e a
 regra de metadados barra logo de marca sem permissão. Por isso não há tela com
 logo de jogo nem marca de terceiro no recurso gráfico. Se o Google reclamar da
@@ -253,9 +267,11 @@ O app abre o nosso site, então o que o site coleta conta como coleta do app.
 
 - **Coleta ou compartilha dados?** Sim.
 - **Tudo criptografado em trânsito?** Sim (HTTPS).
-- **Como a pessoa cria conta?** Link por e-mail e conta Google.
+- **Como a pessoa cria conta?** "Nome de usuário e outras autenticações" (o link
+  por e-mail) e "OAuth" (a conta Google).
 - **Endereço para apagar a conta:** https://sleevu.app/delete-account
-- **Dá para pedir que os dados sejam apagados?** Sim.
+- **Dá para pedir que parte dos dados seja apagada, sem fechar a conta?** Opcional,
+  deixada em branco.
 - **Compartilhado com terceiros:** nada. Supabase e Cloudflare processam por
   nossa conta, e o perfil público é ação da própria pessoa.
 
@@ -263,17 +279,18 @@ O app abre o nosso site, então o que o site coleta conta como coleta do app.
 |---|---|---|---|
 | Endereço de e-mail | Opcional | Funções do app, gestão da conta | Só de quem cria conta |
 | Nome | Opcional | Funções do app | O nome do perfil |
-| IDs de usuário | Opcional | Funções do app, gestão da conta, análise | O `@` e o código da conta |
+| IDs de usuário | Opcional | Funções do app, gestão da conta, análise, segurança | O `@` e o código da conta |
 | Histórico de compras | Opcional | Funções do app | Quanto pagou e o que vendeu, se a pessoa anotar |
-| Outro conteúdo gerado pelo usuário | Opcional | Funções do app | Coleção, listas, decks, vendas e denúncias |
+| Outro conteúdo gerado pelo usuário | Opcional | Funções do app, segurança | Coleção, listas, decks, vendas e denúncias |
 | Interações com o app | Opcional | Análise | Páginas e funções usadas; desliga em Configurações |
-| Histórico de pesquisa no app | Opcional | Análise | O termo buscado; desliga junto |
+| Histórico de pesquisa no app | Opcional | Funções do app, análise | O termo buscado; a medição desliga junto |
 | IDs do dispositivo ou outros | Opcional | Análise | Um código aleatório da instalação; desliga junto |
-| Registros de falhas | Obrigatório | Análise | A mensagem do erro, sem conta nem código |
+| Registros de falhas | Obrigatório | Análise | A mensagem do erro. Com a medição desligada, vai sem conta nem código |
 
 **Não coletamos** localização (o país da visita não é gravado no app), fotos (o
 scanner e a medição de centralização rodam no aparelho), contatos, telefone nem
-dados de pagamento.
+dados de pagamento. O medidor de visitas do Cloudflare, que existe no site, fica
+fora do app: ele conta visita por país.
 
 ### Outras declarações
 
@@ -296,6 +313,11 @@ Não exige a ficha completa nem espera revisão, e fica pronto em minutos. É a
 primeira vez que o app assinado pela loja roda num celular. Conferir no S10: abrir,
 entrar na conta, scanner e, com o `assetlinks.json` no ar, o link do `sleevu.app`
 abrindo no app.
+
+A Play Store do celular tem de estar na conta Google convidada: com outra, o
+convite diz "O item não foi encontrado". Até a primeira revisão, o app aparece lá
+como `app.sleevu (unreviewed)`. Se o APK de teste estiver no mesmo celular,
+desinstale: os dois atendem a volta do login.
 
 Quem está no interno não recebe o fechado. Para contar entre os 12, saia dele antes.
 
@@ -322,6 +344,7 @@ Use como quiser: procure um set, marque umas cartas, aponte a câmera para uma c
 ## Fontes
 
 - [Imagens](https://support.google.com/googleplay/android-developer/answer/9866151),
+  [recursos feitos com IA](https://support.google.com/googleplay/android-developer/answer/17262077),
   [textos](https://support.google.com/googleplay/android-developer/answer/9859152) e
   [regra de metadados](https://support.google.com/googleplay/android-developer/answer/9898842)
 - [Detalhes de login](https://support.google.com/googleplay/android-developer/answer/15748846) e

@@ -310,6 +310,22 @@ test("no app: sem anúncio, sem link de pagamento e sem convite de instalar", ()
   assert.equal(sb.window.TCGShared.isStandalonePWA(), true);
 });
 
+// O painel do Cloudflare conta visita por país. A política e a declaração de
+// dados da Play dizem que o app não registra de onde a pessoa vem.
+test("o medidor do Cloudflare entra no site e fica fora do app", () => {
+  const sb = loadShared("window.__test = { injectCfBeacon };");
+  const pede = (nativo) => {
+    let entrou = 0;
+    sb.location = { hostname: "sleevu.app", pathname: "/", search: "", hash: "", href: "https://sleevu.app/" };
+    sb.Capacitor = nativo ? { isNativePlatform: () => true, getPlatform: () => "android" } : undefined;
+    sb.document.head.appendChild = () => { entrou++; };
+    sb.window.__test.injectCfBeacon();
+    return entrou;
+  };
+  assert.equal(pede(false), 1, "no site continua");
+  assert.equal(pede(true), 0, "no app não");
+});
+
 test("a cola usa o mesmo Supabase do site, e o precache dela é só do app", () => {
   const url = (s) => /SUPABASE_URL = "([^"]+)"/.exec(s)[1], chave = (s) => /SUPABASE_KEY = "([^"]+)"/.exec(s)[1];
   const site = ler("src/shared.js"), cola = ler("src/app-casca.js");
@@ -372,6 +388,23 @@ test("link do site abre no app: os mesmos caminhos no manifesto e no Java, e nun
   // O login do app usa o /login no navegador. As páginas que a loja pede e as de
   // servidor também ficam lá.
   for (const c of ["/", "/login", "/delete-account", "/privacy", "/terms", "/parents", "/oauth/x", "/mcp", "/connect-ai", "/admin", "/api/x"]) assert.ok(!abre(c), `${c} não pode abrir no app`);
+});
+
+// O Android só abre o link no app se este arquivo disser, com a assinatura do app
+// instalado. A Play assina com três chaves (a do Android até o 16, a nova e a
+// pós-quântica do 17): faltando uma, os links param de abrir só naqueles celulares.
+test("assetlinks.json: só o app da loja, com as três assinaturas da Play", () => {
+  const lista = JSON.parse(ler(".well-known/assetlinks.json"));
+  assert.equal(lista.length, 1);
+  assert.deepEqual(lista[0].relation, ["delegate_permission/common.handle_all_urls"]);
+  const { namespace, package_name, sha256_cert_fingerprints: chaves } = lista[0].target;
+  // O app.sleevu.teste fica de fora: a chave dele é pública no repositório, e
+  // qualquer um assinaria um app que abre os nossos links.
+  assert.deepEqual([namespace, package_name], ["android_app", "app.sleevu"]);
+  assert.equal(new Set(chaves).size, 3);
+  for (const c of chaves) assert.match(c, /^[0-9A-F]{2}(:[0-9A-F]{2}){31}$/);
+  // A chave de ENVIO (Codemagic) nunca chega ao celular: a Play troca pela dela.
+  assert.ok(!chaves.some((c) => c.startsWith("A1:71:0E:")), "chave de envio não é a do app instalado");
 });
 
 test("codemagic.yaml: build de loja só por tag, e cada loja tem a sua", () => {

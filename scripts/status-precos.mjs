@@ -1,6 +1,7 @@
 // Registro de quando o preço de cada jogo foi atualizado pela última vez
 // (2026-12-25, pedido do Fernando): data/status-precos.json, que o /admin lê
-// (Conteúdo › Preços), e docs/PRECOS.md, a mesma coisa pra ler no repositório.
+// (tela de coletas do vintage), e docs/PRECOS.md, a mesma coisa pra ler no
+// repositório.
 //
 // MODERNOS (e os vintage que a TCGCSV cobre, como o World of Warcraft): o
 // build completo busca os preços todo dia. O que falha em silêncio é a fonte
@@ -155,7 +156,7 @@ export function escreveJson(status) {
   const bloco = (o) => Object.entries(o).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(",\n");
   return `{\n "_sobre": ${JSON.stringify(SOBRE)},\n "modernos": {\n${bloco(status.modernos)}\n },\n "vintage": {\n${bloco(status.vintage)}\n }\n}\n`;
 }
-const SOBRE = "Última atualização de preço de cada jogo. Gerado por scripts/status-precos.mjs (não editar à mão); a leitura está em docs/PRECOS.md e no /admin, em Conteúdo › Preços.";
+const SOBRE = "Última atualização de preço de cada jogo. Gerado por scripts/status-precos.mjs (não editar à mão); a leitura está em docs/PRECOS.md e no /admin, em Preços.";
 
 const br = (iso) => (iso ? iso.split("-").reverse().join("/") : "—");
 const mil = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, ".");

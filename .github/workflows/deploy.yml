@@ -1216,7 +1216,7 @@ jobs:
         run: node scripts/registra-cartas-movidas.mjs || echo "registra-cartas-movidas falhou; a carta que mudou de set hoje fica sem 301"
 
       # Quando o preço de cada jogo foi atualizado (2026-12-25): o /admin lê o
-      # data/status-precos.json (Conteúdo › Preços) e o docs/PRECOS.md é a
+      # data/status-precos.json (em Preços) e o docs/PRECOS.md é a
       # mesma coisa pra ler no repositório. Um sync que cai não derruba o build
       # ("mantém o catálogo versionado"), e o preço velho ia ao ar calado: aqui
       # fica o dia em que algum preço do jogo mudou de verdade. DEPOIS dos syncs

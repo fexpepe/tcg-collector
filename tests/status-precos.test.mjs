@@ -1,8 +1,7 @@
 // Registro de atualização dos preços (scripts/status-precos.mjs, 2026-12-25):
-// o data/status-precos.json que o /admin lê em Conteúdo › Preços e o
-// docs/PRECOS.md. O que se trava: a data do moderno é a do último preço que
-// MUDOU (fonte caída não pode parecer em dia), a contagem do vintage, a aba do
-// admin e o passo do deploy que grava os dois.
+// o data/status-precos.json, que o /admin lê, e o docs/PRECOS.md. O que se
+// trava: a data do moderno é a do último preço que MUDOU (fonte caída não pode
+// parecer em dia), a contagem do vintage e o passo do deploy que grava os dois.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -66,14 +65,6 @@ test("status-precos.json: cada jogo está do lado certo, com conta que fecha", (
 test("docs/PRECOS.md: as duas tabelas são as do registro", () => {
   const md = ler("docs/PRECOS.md");
   assert.equal(escreveMd(md, status), md, "rode node scripts/status-precos.mjs");
-});
-
-test("admin: a aba Preços lê o arquivo pela rede, e as visitas são opcionais", () => {
-  const admin = ler("src/admin.js");
-  assert.ok(admin.includes('precos: ["jogos", "precos"]'), "a 1ª chave é o portão do painel: tem de ser consulta do banco, não o arquivo aberto");
-  assert.ok(admin.includes('precos: ["jogos"],'), "sem a admin_jogos a aba pinta");
-  assert.ok(admin.includes('"/data/status-precos.json?sleevu_retry=1"'), "pela rota comum do /data/ viria o arquivo de ontem");
-  assert.ok(admin.includes("precos: (x) => tabPrecos(x.precos, x.jogos)"), "RENDER");
 });
 
 test("deploy.yml: o registro vem depois dos históricos e antes do snapshot, que guarda o documento", () => {
