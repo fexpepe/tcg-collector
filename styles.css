@@ -16981,6 +16981,14 @@ a.lore-card:hover, a.lore-card:focus-visible { border-color: var(--accent); }
 .den-linha + .den-linha { border-top: 0; }
 .den-linha > div { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
 .den-linha span { color: var(--muted); font-size: 13px; }
-/* a[href]: em produção o a.setting-open (42 px) vem numa folha depois desta. */
-.den-linha button, .den-linha a[href] { flex: none; min-height: 44px; }
+/* > a: o botão da linha, e não o nome do link. [href] porque em produção o
+   a.setting-open (42 px) vem numa folha depois desta. */
+.den-linha button, .den-linha > a[href] { flex: none; min-height: 44px; }
+/* Links compartilhados (src/meus-links.js), na mesma página e no mesmo desenho. */
+#settingsLinks { scroll-margin-top: calc(var(--header-h, 56px) + 12px); } /* o topo é fixo */
+#settingsLinks .setting-field-hint { margin: 0 0 12px; }
+#settingsLinks .setting-field-hint a { color: inherit; }
+.den-linha a { color: var(--text); font-weight: 700; }
+.den-pe { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.den-pe button { min-height: 44px; }
 .den-vazio { margin: 0; color: var(--muted); font-size: 14px; }

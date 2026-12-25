@@ -49,7 +49,7 @@ maior dúvida deste estudo.
 |---|---|---|
 | Privacidade máxima por padrão (art. 7º) | Feito em 23/12/2026 (D6): perfil de conta nova nasce em "Só eu" | Nada |
 | Denúncia e retirada de conteúdo (arts. 28 a 30) | Feito em 23/12/2026: denúncia, retirada, aviso com o motivo no site e revisão por e-mail (30 dias para pedir, 15 para responder) | Nada |
-| Informação para responsáveis (art. 16) | Feito: página `/parents` | Botão para apagar link de binder, coleção e pasta |
+| Informação para responsáveis (art. 16) | Feito: página `/parents`, e cada um apaga os próprios links em Configurações | Nada |
 | Dizer a idade indicada no acesso (art. 8º, V) | Na tela de entrar | Repetir na ficha da loja, que já mostra a classificação |
 | Avaliar e registrar os riscos (art. 8º, I; decreto, art. 47) | Feito: `docs/RISCOS-MENORES.md` | Rever a cada função nova que mostre algo a outros |
 | Receber a idade informada pela loja (art. 14) | Não | Plugin no app, ver abaixo |
@@ -87,8 +87,7 @@ tela do `@`, a pessoa escolhe entre "Só eu" e "Público", começando em "Só eu
 já tinha conta não mudou. O custo é ter menos perfis públicos novos, e a troca
 desfaz a escolha de 02/08/2026.
 
-Falta, no site, o aviso do motivo na moderação e o botão para apagar links; no
-app, a idade informada pela loja.
+Falta só a idade informada pela loja, no app.
 
 ## Fontes
 
