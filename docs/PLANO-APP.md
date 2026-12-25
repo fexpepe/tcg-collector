@@ -197,7 +197,10 @@ Na ordem do que mais pesa, medido na bancada e no S10:
 2. **Imagem principal dos Sets** (1,5 s para perto de 0,7 s).
 3. **Login por código:** seis números do e-mail digitados no app, sem sair dele.
    Depois, Google pelo seletor do Android.
-4. Vibração na leitura do scanner e tela acesa durante a sessão.
+4. Vibração na leitura do scanner e tela acesa durante a sessão. **Feito em
+   24/12/2026:** o site já vibrava, e no app faltava só a permissão. A tela já
+   ficava acesa: medido no S10, o vídeo da câmera a segura (sem o scanner ela
+   apaga em 27 s, com ele passou de 60 s).
 5. Aviso de queda de preço pelo push do Android (gratuito).
 
 ### Fase 5. Login que se restaura (prazo: abril de 2027)

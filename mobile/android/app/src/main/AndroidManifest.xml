@@ -85,4 +85,8 @@
          required="false": aparelho sem câmera instala e só fica sem o scanner. -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <!-- Sem pergunta à pessoa. O site vibra quando a carta entra na coleção e
+         quando o scanner acha uma (shared.vibrar). Sem ela o WebView aceita o
+         pedido, devolve "ok" e não vibra. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
 </manifest>
