@@ -1,4 +1,4270 @@
 {
+  "PMCG1-001-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304114",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304114.jpg",
+    "titulo": "No.001[●]：フシギダネ LV.13",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-002-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304116",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304116.jpg",
+    "titulo": "No.010[●]：キャタピー LV.13",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-003-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304117",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304117.jpg",
+    "titulo": "No.011[●]：トランセル LV.21",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-004-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304118",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304118.jpg",
+    "titulo": "No.013[●]：ビードル LV.12",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-005-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304120",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304120.jpg",
+    "titulo": "No.032[●]：ニドラン♂ LV.20",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-006-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304122",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304122.jpg",
+    "titulo": "No.109[●]：ドガース LV.13",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-007-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304123",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304123.jpg",
+    "titulo": "No.114[●]：モンジャラ LV.8",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-008-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304115",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304115.jpg",
+    "titulo": "No.002[◆]：フシギソウ LV.20",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-009-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304119",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304119.jpg",
+    "titulo": "No.014[◆]：コクーン LV.23",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-010-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304121",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304121.jpg",
+    "titulo": "No.033[◆]：ニドリーノ LV.25",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-011-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660790",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660790.jpg",
+    "titulo": "No.003[★]：(キラ)フシギバナ LV.67",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-012-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660791",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660791.jpg",
+    "titulo": "No.015[★]：スピアー LV.32",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-013-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660792",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660792.jpg",
+    "titulo": "No.034[★]：(キラ)ニドキング LV.48",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-014-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304124",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304124.jpg",
+    "titulo": "No.004[●]：ヒトカゲ LV.10",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-015-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304126",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304126.jpg",
+    "titulo": "No.037[●]：ロコン LV.11",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-016-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304129",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304129.jpg",
+    "titulo": "No.077[●]：ポニータ LV.10",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-017-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304125",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304125.jpg",
+    "titulo": "No.005[◆]：リザード LV.32",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-018-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304127",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304127.jpg",
+    "titulo": "No.058[◆]：ガーディ LV.18",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-019-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304128",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304128.jpg",
+    "titulo": "No.059[◆]：ウィンディ LV.45",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-020-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304130",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304130.jpg",
+    "titulo": "No.126[◆]：ブーバー LV.24",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-021-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL373218",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl373218.jpg",
+    "titulo": "No.006[★]：(キラ)リザードン LV.76",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-022-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660794",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660794.jpg",
+    "titulo": "No.038[★]：(キラ)キュウコン LV.32",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-023-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304131",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304131.jpg",
+    "titulo": "No.007[●]：ゼニガメ LV.8",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-024-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304133",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304133.jpg",
+    "titulo": "No.060[●]：ニョロモ LV.13",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-025-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304137",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304137.jpg",
+    "titulo": "No.120[●]：ヒトデマン LV.15",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-026-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304138",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304138.jpg",
+    "titulo": "No.121[●]：スターミー LV.28",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-027-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304132",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304132.jpg",
+    "titulo": "No.008[◆]：カメール LV.22",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-028-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304134",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304134.jpg",
+    "titulo": "No.061[◆]：ニョロゾ LV.28",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-029-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304135",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304135.jpg",
+    "titulo": "No.086[◆]：パウワウ LV.12",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-030-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304136",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304136.jpg",
+    "titulo": "No.087[◆]：ジュゴン LV.42",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-031-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304139",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304139.jpg",
+    "titulo": "No.129[◆]：コイキング LV.8",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-032-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660795",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660795.jpg",
+    "titulo": "No.009[★]：(キラ)カメックス LV.52",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-033-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660796",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660796.jpg",
+    "titulo": "No.062[★]：ニョロボン LV.48",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-034-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660797",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660797.jpg",
+    "titulo": "No.130[★]：(キラ)ギャラドス LV.41",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-035-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304140",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304140.jpg",
+    "titulo": "No.025[●]：ピカチュウ LV.12",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-036-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G5324298",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g5324298.jpg",
+    "titulo": "No.081[●]：コイル LV.13",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-037-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304141",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304141.jpg",
+    "titulo": "No.100[●]：ビリリダマ LV.10",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-038-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660798",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660798.jpg",
+    "titulo": "No.026[★]：(キラ)ライチュウ LV.40",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-039-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660799",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660799.jpg",
+    "titulo": "No.082[★]：(キラ)レアコイル LV.28",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-040-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660800",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660800.jpg",
+    "titulo": "No.101[★]：マルマイン LV.40",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-041-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660801",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660801.jpg",
+    "titulo": "No.125[★]：エレブー LV.35",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-042-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660802",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660802.jpg",
+    "titulo": "No.145[★]：(キラ)サンダー LV.64",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-043-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304142",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304142.jpg",
+    "titulo": "No.063[●]：ケーシィ LV.10",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-044-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304144",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304144.jpg",
+    "titulo": "No.092[●]：ゴース LV.8",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-045-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304146",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304146.jpg",
+    "titulo": "No.096[●]：スリープ LV.12",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-046-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304143",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304143.jpg",
+    "titulo": "No.064[◆]：ユンゲラー LV.38",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-047-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304145",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304145.jpg",
+    "titulo": "No.093[◆]：ゴースト LV.22",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-048-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304147",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304147.jpg",
+    "titulo": "No.124[◆]：ルージュラ LV.23",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-049-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660803",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660803.jpg",
+    "titulo": "No.065[★]：(キラ)フーディン LV.42",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-050-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660804",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660804.jpg",
+    "titulo": "No.150[★]：(キラ)ミュウツー LV.53",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-051-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304148",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304148.jpg",
+    "titulo": "No.027[●]：サンド LV.12",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-052-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304149",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304149.jpg",
+    "titulo": "No.050[●]：ディグダ LV.8",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-053-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304150",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304150.jpg",
+    "titulo": "No.066[●]：ワンリキー LV.20",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-054-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304152",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304152.jpg",
+    "titulo": "No.095[●]：イワーク LV.12",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-055-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304151",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304151.jpg",
+    "titulo": "No.067[◆]：ゴーリキー LV.40",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-056-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660805",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660805.jpg",
+    "titulo": "No.051[★]：ダグトリオ LV.36",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-057-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660806",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660806.jpg",
+    "titulo": "No.068[★]：(キラ)カイリキー LV.67",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-058-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660807",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660807.jpg",
+    "titulo": "No.107[★]：(キラ)エビワラー LV.33",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-059-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304153",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304153.jpg",
+    "titulo": "No.016[●]：ポッポ LV.8",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-060-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304154",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304154.jpg",
+    "titulo": "No.019[●]：コラッタ LV.9",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-061-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304157",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304157.jpg",
+    "titulo": "No.084[●]：ドードー LV.10",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-062-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304155",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304155.jpg",
+    "titulo": "No.020[◆]：ラッタ LV.41",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-063-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304156",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304156.jpg",
+    "titulo": "No.083[◆]：カモネギ LV.20",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-064-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304158",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304158.jpg",
+    "titulo": "No.137[◆]：ポリゴン LV.12",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-065-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304159",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304159.jpg",
+    "titulo": "No.147[◆]：ミニリュウ LV.10",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-066-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660808",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660808.jpg",
+    "titulo": "No.017[★]：ピジョン LV.36",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-067-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660809",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660809.jpg",
+    "titulo": "No.035[★]：ピッピ LV.14",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-068-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660810",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660810.jpg",
+    "titulo": "No.113[★]：ラッキー LV.55",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-069-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660811",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660811.jpg",
+    "titulo": "No.148[★]：ハクリュウ LV.33",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-070-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304162",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304162.jpg",
+    "titulo": "[●]：エネルギー・リムーブ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-071-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304164",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304164.jpg",
+    "titulo": "[●]：きずぐすり",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-072-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304167",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304167.jpg",
+    "titulo": "[●]：突風",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-073-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304170",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304170.jpg",
+    "titulo": "[●]：ポケモンいれかえ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-074-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304174",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304174.jpg",
+    "titulo": "[●]：マサキ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-075-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304160",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304160.jpg",
+    "titulo": "[◆]：いいきずぐすり",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-076-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304161",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304161.jpg",
+    "titulo": "[◆]：エネルギー回収",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-077-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304163",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304163.jpg",
+    "titulo": "[◆]：オーキドはかせ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-078-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304165",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304165.jpg",
+    "titulo": "[◆]：元気のかけら",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-079-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304166",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304166.jpg",
+    "titulo": "[◆]：ディフェンダー",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-080-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304168",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304168.jpg",
+    "titulo": "[◆]：なんでもなおし",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-081-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304169",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304169.jpg",
+    "titulo": "[◆]：プラスパワー",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-082-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304171",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304171.jpg",
+    "titulo": "[◆]：ポケモン図鑑HANDY505",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-083-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304172",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304172.jpg",
+    "titulo": "[◆]：ポケモンセンター",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-084-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304173",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304173.jpg",
+    "titulo": "[◆]：ポケモンの笛",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-085-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304175",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304175.jpg",
+    "titulo": "[◆]：メンテナンス",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-086-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660812",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660812.jpg",
+    "titulo": "[★]：退化スプレー",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-087-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660813",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660813.jpg",
+    "titulo": "[★]：ダウジングマシーン",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-088-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660814",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660814.jpg",
+    "titulo": "[★]：超エネルギーリムーブ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-089-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660815",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660815.jpg",
+    "titulo": "[★]：にせオーキドはかせ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-090-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660816",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660816.jpg",
+    "titulo": "[★]：パソコン通信",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-091-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660817",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660817.jpg",
+    "titulo": "[★]：ピッピ人形",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-092-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660818",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660818.jpg",
+    "titulo": "[★]：ポケモン回収",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-093-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660819",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660819.jpg",
+    "titulo": "[★]：ポケモン交換おじさん",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-094-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660820",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660820.jpg",
+    "titulo": "[★]：ポケモン育て屋さん",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-095-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660821",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660821.jpg",
+    "titulo": "[★]：ミニスカート",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG1-096-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304176",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304176.jpg",
+    "titulo": "[◆]：無色2個エネルギー",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG3-001-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304208",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304208.jpg",
+    "titulo": "No.023[●]：アーボ LV.10",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG3-002-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304210",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304210.jpg",
+    "titulo": "No.041[●]：ズバット LV.10",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG3-003-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304212",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304212.jpg",
+    "titulo": "No.088[●]：ベトベター LV.17",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG3-004-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304209",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304209.jpg",
+    "titulo": "No.024[◆]：アーボック LV.27",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG3-005-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304211",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304211.jpg",
+    "titulo": "No.042[◆]：ゴルバット LV.29",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG3-006-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304213",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304213.jpg",
+    "titulo": "No.110[◆]：マタドガス LV.27",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG3-007-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660838",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660838.jpg",
+    "titulo": "No.089[★]：ベトベトン LV.34",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG3-008-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304214",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304214.jpg",
+    "titulo": "No.126[◆]：ブーバー LV.31",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG3-009-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660839",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660839.jpg",
+    "titulo": "No.146[★]：(キラ)ファイヤー LV.35",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG3-010-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304215",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304215.jpg",
+    "titulo": "No.054[●]：コダック LV.15",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG3-011-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304217",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304217.jpg",
+    "titulo": "No.072[●]：メノクラゲ LV.10",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG3-012-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304219",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304219.jpg",
+    "titulo": "No.090[●]：シェルダー LV.8",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG3-013-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304221",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304221.jpg",
+    "titulo": "No.098[●]：クラブ LV.20",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG3-014-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304223",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304223.jpg",
+    "titulo": "No.116[●]：タッツー LV.19",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG3-015-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304225",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304225.jpg",
+    "titulo": "No.138[●]：オムナイト LV.19",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG3-016-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304216",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304216.jpg",
+    "titulo": "No.055[◆]：ゴルダック LV.27",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG3-017-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304218",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304218.jpg",
+    "titulo": "No.073[◆]：ドククラゲ LV.21",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG3-018-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304220",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304220.jpg",
+    "titulo": "No.091[◆]：パルシェン LV.25",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG3-019-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304222",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304222.jpg",
+    "titulo": "No.099[◆]：キングラー LV.27",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG3-020-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304224",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304224.jpg",
+    "titulo": "No.117[◆]：シードラ LV.23",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG3-021-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304226",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304226.jpg",
+    "titulo": "No.139[◆]：オムスター LV.32",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG3-022-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660840",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660840.jpg",
+    "titulo": "No.131[★]：(キラ)ラプラス LV.31",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG3-023-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660841",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660841.jpg",
+    "titulo": "No.144[★]：フリーザー LV.35",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG3-024-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660842",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660842.jpg",
+    "titulo": "No.026[★]：(キラ)ライチュウ LV.45",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG3-025-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660843",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660843.jpg",
+    "titulo": "No.082[★]：(キラ)レアコイル LV.35",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG3-026-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660844",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660844.jpg",
+    "titulo": "No.145[★]：(キラ)サンダー LV.40",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG3-027-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304227",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304227.jpg",
+    "titulo": "No.079[●]：ヤドン LV.18",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG3-028-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304228",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304228.jpg",
+    "titulo": "No.080[◆]：ヤドラン LV.26",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG3-029-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304229",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304229.jpg",
+    "titulo": "No.092[◆]：ゴース LV.17",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG3-030-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660845",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660845.jpg",
+    "titulo": "No.093[★]：(キラ)ゴースト LV.17",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG3-031-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660846",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660846.jpg",
+    "titulo": "No.094[★]：(キラ)ゲンガー LV.38",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG3-032-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660847",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660847.jpg",
+    "titulo": "No.097[★]：(キラ)スリーパー LV.36",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG3-033-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660848",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660848.jpg",
+    "titulo": "No.151[★]：(キラ)ミュウ LV.23",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG3-034-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304231",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304231.jpg",
+    "titulo": "No.074[●]：イシツブテ LV.16",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG3-035-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304234",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304234.jpg",
+    "titulo": "No.140[●]：カブト LV.9",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG3-036-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304230",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304230.jpg",
+    "titulo": "No.028[◆]：サンドパン LV.33",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG3-037-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304232",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304232.jpg",
+    "titulo": "No.075[◆]：ゴローン LV.29",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG3-038-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304233",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304233.jpg",
+    "titulo": "No.076[◆]：ゴローニャ LV.36",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG3-039-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660849",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660849.jpg",
+    "titulo": "No.106[★]：(キラ)サワムラー LV.30",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG3-040-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660850",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660850.jpg",
+    "titulo": "No.141[★]：(キラ)カブトプス LV.30",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG3-041-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660851",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660851.jpg",
+    "titulo": "No.142[★]：(キラ)プテラ LV.28",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG3-042-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660852",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660852.jpg",
+    "titulo": "No.132[★]：(キラ)メタモン LV.20",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG3-043-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660853",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660853.jpg",
+    "titulo": "No.149[★]：(キラ)カイリュー LV.45",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG3-044-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304235",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304235.jpg",
+    "titulo": "[●]：エネルギー転送",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG3-045-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304236",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304236.jpg",
+    "titulo": "[●]：ギャンブラー",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG3-046-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304237",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304237.jpg",
+    "titulo": "[●]：なにかの化石",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG3-047-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304239",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304239.jpg",
+    "titulo": "[●]：リサイクル",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG3-048-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304238",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304238.jpg",
+    "titulo": "[◆]：フジろうじん",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-001-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304240",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304240.jpg",
+    "titulo": "No.023[●]：アーボ LV.15",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-002-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304241",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304241.jpg",
+    "titulo": "No.041[●]：ズバット LV.9",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-003-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304242",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304242.jpg",
+    "titulo": "No.043[●]：ナゾノクサ LV.21",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-004-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304244",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304244.jpg",
+    "titulo": "No.088[●]：ベトベター LV.10",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-005-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304246",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304246.jpg",
+    "titulo": "No.109[●]：ドガース LV.12",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-006-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304243",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304243.jpg",
+    "titulo": "No.044[◆]：わるいクサイハナ LV.21",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-007-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304245",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304245.jpg",
+    "titulo": "No.089[◆]：わるいベトベトン LV.25",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-008-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660854",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660854.jpg",
+    "titulo": "No.024[★]：(キラ)わるいアーボック LV.25",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-009-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660855",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660855.jpg",
+    "titulo": "No.042[★]：わるいゴルバット LV.25",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-010-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660856",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660856.jpg",
+    "titulo": "No.045[★]：(キラ)わるいラフレシア LV.29",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-011-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660857",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660857.jpg",
+    "titulo": "No.110[★]：わるいマタドガス LV.24",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-012-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304247",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304247.jpg",
+    "titulo": "No.004[●]：ヒトカゲ LV.9",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-013-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304249",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304249.jpg",
+    "titulo": "No.077[●]：ポニータ LV.15",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-014-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304250",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304250.jpg",
+    "titulo": "No.078[●]：わるいギャロップ LV.24",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-015-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304248",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304248.jpg",
+    "titulo": "No.005[◆]：わるいリザード LV.23",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-016-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304251",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304251.jpg",
+    "titulo": "No.136[◆]：わるいブースター LV.23",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-017-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660858",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660858.jpg",
+    "titulo": "No.006[★]：(キラ)わるいリザードン LV.38",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-018-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304252",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304252.jpg",
+    "titulo": "No.007[●]：ゼニガメ LV.16",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-019-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304254",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304254.jpg",
+    "titulo": "No.054[●]：コダック LV.16",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-020-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304256",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304256.jpg",
+    "titulo": "No.129[●]：コイキング LV.6",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-021-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304253",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304253.jpg",
+    "titulo": "No.008[◆]：わるいカメール LV.21",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-022-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304255",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304255.jpg",
+    "titulo": "No.055[◆]：わるいゴルダック LV.23",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-023-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304257",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304257.jpg",
+    "titulo": "No.134[◆]：わるいシャワーズ LV.28",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-024-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660859",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660859.jpg",
+    "titulo": "No.009[★]：(キラ)わるいカメックス LV.28",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-025-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660860",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660860.jpg",
+    "titulo": "No.130[★]：(キラ)わるいギャラドス LV.31",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-026-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304258",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304258.jpg",
+    "titulo": "No.081[●]：コイル LV.12",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-027-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304259",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304259.jpg",
+    "titulo": "No.100[●]：ビリリダマ LV.13",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-028-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304260",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304260.jpg",
+    "titulo": "No.101[◆]：わるいマルマイン LV.24",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-029-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304261",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304261.jpg",
+    "titulo": "No.135[◆]：わるいサンダース LV.23",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-030-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660861",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660861.jpg",
+    "titulo": "No.082[★]：(キラ)わるいレアコイル LV.26",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-031-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304262",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304262.jpg",
+    "titulo": "No.063[●]：ケーシィ LV.14",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-032-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304264",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304264.jpg",
+    "titulo": "No.079[●]：ヤドン LV.16",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-033-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304265",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304265.jpg",
+    "titulo": "No.096[●]：スリープ LV.10",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-034-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304263",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304263.jpg",
+    "titulo": "No.064[◆]：わるいユンゲラー LV.24",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-035-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660862",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660862.jpg",
+    "titulo": "No.065[★]：(キラ)わるいフーディン LV.30",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-036-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660863",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660863.jpg",
+    "titulo": "No.080[★]：わるいヤドラン LV.27",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-037-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660864",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660864.jpg",
+    "titulo": "No.097[★]：(キラ)わるいスリーパー LV.26",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-038-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304266",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304266.jpg",
+    "titulo": "No.050[●]：ディグダ LV.15",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-039-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304267",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304267.jpg",
+    "titulo": "No.056[●]：マンキー LV.14",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-040-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304269",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304269.jpg",
+    "titulo": "No.066[●]：ワンリキー LV.24",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-041-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304268",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304268.jpg",
+    "titulo": "No.057[◆]：わるいオコリザル LV.23",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-042-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304270",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304270.jpg",
+    "titulo": "No.067[◆]：わるいゴーリキー LV.28",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-043-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660865",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660865.jpg",
+    "titulo": "No.051[★]：(キラ)わるいダグトリオ LV.18",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-044-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660866",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660866.jpg",
+    "titulo": "No.068[★]：(キラ)わるいカイリキー LV.30",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-045-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304271",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304271.jpg",
+    "titulo": "No.019[●]：コラッタ LV.12",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-046-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304272",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304272.jpg",
+    "titulo": "No.020[●]：わるいラッタ LV.25",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-047-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304273",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304273.jpg",
+    "titulo": "No.052[●]：ニャース LV.10",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-048-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304274",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304274.jpg",
+    "titulo": "No.053[●]：わるいペルシアン LV.28",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-049-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304275",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304275.jpg",
+    "titulo": "No.133[●]：イーブイ LV.9",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-050-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304276",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304276.jpg",
+    "titulo": "No.137[●]：ポリゴン LV.20",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-051-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304277",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304277.jpg",
+    "titulo": "No.147[●]：ミニリュウ LV.12",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-052-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304278",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304278.jpg",
+    "titulo": "No.148[◆]：わるいハクリュー LV.28",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-053-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660867",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660867.jpg",
+    "titulo": "No.149[★]：(キラ)わるいカイリュー LV.33",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-054-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304281",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304281.jpg",
+    "titulo": "[●]：ねむれ!ねむれ!",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-055-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304282",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304282.jpg",
+    "titulo": "[●]：バトル場は穴だらけ!",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-056-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304284",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304284.jpg",
+    "titulo": "[●]：まきちらせ!ベトベトガス",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-057-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304285",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304285.jpg",
+    "titulo": "[●]：夜の廃品回収",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-058-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304279",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304279.jpg",
+    "titulo": "[◆]：たたきつけろ!挑戦状",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-059-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304280",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304280.jpg",
+    "titulo": "[◆]：にせオーキドの逆襲",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-060-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304283",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304283.jpg",
+    "titulo": "[◆]：ボスのやりかた",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-061-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660868",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660868.jpg",
+    "titulo": "[★]：(キラ)ロケット団のおねーさん",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-062-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660869",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660869.jpg",
+    "titulo": "[☆]：ロケット団参上!",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-064-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304287",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304287.jpg",
+    "titulo": "[●]：なんでもなおし配合エネルギー",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "PMCG4-065-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660870",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660870.jpg",
+    "titulo": "[★]：(キラ)レインボーエネルギー",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-001-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304688",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304688.jpg",
+    "titulo": "No.043[●]：ナゾノクサ LV.7",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-002-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304689",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304689.jpg",
+    "titulo": "No.152[●]：チコリータ LV.12",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-003-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304690",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304690.jpg",
+    "titulo": "No.165[●]：レディバ LV.19",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-004-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304691",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304691.jpg",
+    "titulo": "No.167[●]：イトマル LV.15",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-005-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304692",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304692.jpg",
+    "titulo": "No.187[●]：ハネッコ LV.21",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-006-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304693",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304693.jpg",
+    "titulo": "No.191[●]：ヒマナッツ LV.16",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-007-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304694",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304694.jpg",
+    "titulo": "No.213[●]：ツボツボ LV.32",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-008-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304695",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304695.jpg",
+    "titulo": "No.044[◆]：クサイハナ LV.26",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-009-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304696",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304696.jpg",
+    "titulo": "No.153[◆]：ベイリーフ LV.39",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-010-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304697",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304697.jpg",
+    "titulo": "No.166[◆]：レディアン LV.32",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-011-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304698",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304698.jpg",
+    "titulo": "No.168[◆]：アリアドス LV.29",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-012-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304699",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304699.jpg",
+    "titulo": "No.188[◆]：ポポッコ LV.28",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-013-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304700",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304700.jpg",
+    "titulo": "No.192[◆]：キマワリ LV.36",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-014-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660967",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660967.jpg",
+    "titulo": "No.154[★]：メガニウム LV.57",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-015-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660968",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660968.jpg",
+    "titulo": "No.182[★]：キレイハナ LV.36",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-016-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660969",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660969.jpg",
+    "titulo": "No.189[★]：ワタッコ LV.35",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-017-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660970",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660970.jpg",
+    "titulo": "No.214[★]：ヘラクロス LV.28",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-018-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304701",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304701.jpg",
+    "titulo": "No.155[●]：ヒノアラシ LV.21",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-019-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304702",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304702.jpg",
+    "titulo": "No.126[◆]：ブーバー LV.37",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-020-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304703",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304703.jpg",
+    "titulo": "No.156[◆]：マグマラシ LV.35(エラー版)",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-021-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL447999",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl447999.jpg",
+    "titulo": "No.157[★]：(キラ)バクフーン LV.55(修正版)",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-022-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660972",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660972.jpg",
+    "titulo": "No.240[★]：ブビィ LV.5",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-023-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304704",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304704.jpg",
+    "titulo": "No.116[●]：タッツー LV.22",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-024-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304705",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304705.jpg",
+    "titulo": "No.158[●]：ワニノコ LV.20",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-025-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304706",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304706.jpg",
+    "titulo": "No.183[●]：マリル LV.9",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-026-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304707",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304707.jpg",
+    "titulo": "No.194[●]：ウパー LV.18",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-027-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304708",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304708.jpg",
+    "titulo": "No.220[●]：ウリムー LV.8",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-028-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304709",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304709.jpg",
+    "titulo": "No.226[●]：マンタイン LV.31",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-029-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304710",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304710.jpg",
+    "titulo": "No.117[◆]：シードラ LV.36",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-030-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304711",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304711.jpg",
+    "titulo": "No.159[◆]：アリゲイツ LV.34",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-031-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304712",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304712.jpg",
+    "titulo": "No.195[◆]：ヌオー LV.33",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-032-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304713",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304713.jpg",
+    "titulo": "No.221[◆]：イノムー LV.36",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-033-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660973",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660973.jpg",
+    "titulo": "No.160[★]：オーダイル LV.56",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-034-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660974",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660974.jpg",
+    "titulo": "No.184[★]：(キラ)マリルリ LV.29",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-035-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660975",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660975.jpg",
+    "titulo": "No.230[★]：(キラ)キングドラ LV.50",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-036-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304714",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304714.jpg",
+    "titulo": "No.025[●]：ピカチュウ LV.15",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-037-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304715",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304715.jpg",
+    "titulo": "No.170[●]：チョンチー LV.12",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-038-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304716",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304716.jpg",
+    "titulo": "No.179[●]：メリープ LV.12",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-039-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304717",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304717.jpg",
+    "titulo": "No.125[◆]：エレブー LV.38",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-040-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304718",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304718.jpg",
+    "titulo": "No.171[◆]：ランターン LV.26",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-041-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304719",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304719.jpg",
+    "titulo": "No.180[◆]：モココ LV.26",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-042-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL448000",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl448000.jpg",
+    "titulo": "No.172[★]：(キラ)ピチュー LV.5(修正版)",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-043-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660977",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660977.jpg",
+    "titulo": "No.181[★]：デンリュウ LV.40",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-044-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660978",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660978.jpg",
+    "titulo": "No.239[★]：エレキッド LV.6",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-045-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304720",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304720.jpg",
+    "titulo": "No.079[●]：ヤドン LV.20",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-046-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304721",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304721.jpg",
+    "titulo": "No.177[●]：ネイティ LV.10",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-047-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304722",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304722.jpg",
+    "titulo": "No.203[●]：キリンリキ LV.30",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-048-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304723",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304723.jpg",
+    "titulo": "No.178[◆]：ネイティオ LV.45",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-049-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660979",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660979.jpg",
+    "titulo": "No.199[★]：ヤドキング LV.39",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-050-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304724",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304724.jpg",
+    "titulo": "No.095[●]：イワーク LV.22",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-051-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304725",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304725.jpg",
+    "titulo": "No.185[●]：ウソッキー LV.29",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-052-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304726",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304726.jpg",
+    "titulo": "No.207[●]：グライガー LV.31",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-053-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304727",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304727.jpg",
+    "titulo": "No.231[◆]：ゴマゾウ LV.11",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-054-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660980",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660980.jpg",
+    "titulo": "No.232[★]：ドンファン LV.34(エラー版)",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-055-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660981",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660981.jpg",
+    "titulo": "No.198[★]：ヤミカラス LV.25",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-056-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660982",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660982.jpg",
+    "titulo": "No.215[★]：ニューラ LV.34",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-057-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660983",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660983.jpg",
+    "titulo": "No.208[★]：ハガネール LV.64",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-058-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660984",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660984.jpg",
+    "titulo": "No.227[★]：(キラ)エアームド LV.30",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-059-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304728",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304728.jpg",
+    "titulo": "No.161[●]：オタチ LV.13",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-060-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304729",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304729.jpg",
+    "titulo": "No.163[●]：ホーホー LV.17",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-061-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304731",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304731.jpg",
+    "titulo": "No.209[●]：ブルー LV.19",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-062-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304732",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304732.jpg",
+    "titulo": "No.234[●]：オドシシ LV.29",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-063-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304733",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304733.jpg",
+    "titulo": "No.035[◆]：ピッピ LV.19",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-064-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304734",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304734.jpg",
+    "titulo": "No.162[◆]：オオタチ LV.27",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-065-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304735",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304735.jpg",
+    "titulo": "No.164[◆]：ヨルノズク LV.23",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-066-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304736",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304736.jpg",
+    "titulo": "No.175[◆]：トゲピー LV.14",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-067-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304730",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304730.jpg",
+    "titulo": "No.190[◆]：エイパム LV.18",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-068-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304737",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304737.jpg",
+    "titulo": "No.210[◆]：グランブル LV.33",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-069-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304738",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304738.jpg",
+    "titulo": "No.241[◆]：ミルタンク LV.32",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-070-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660985",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660985.jpg",
+    "titulo": "No.173[★]：ピィ LV.6",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-071-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660986",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660986.jpg",
+    "titulo": "No.176[★]：トゲチック LV.31",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-072-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL760166",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl760166.jpg",
+    "titulo": "No.249[★]：(キラ)ルギア LV.45",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-073-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304739",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304739.jpg",
+    "titulo": "[●]：きのみ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-074-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304740",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304740.jpg",
+    "titulo": "[●]：すごいつりざお",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-075-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304741",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304741.jpg",
+    "titulo": "[●]：ポケモンぎゃくしめい",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-076-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304742",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304742.jpg",
+    "titulo": "[●]：ポケモンマーチ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-077-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304743",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304743.jpg",
+    "titulo": "[●]：モーモーミルク",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-078-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304744",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304744.jpg",
+    "titulo": "[◆]：ウツギはかせ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-079-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304745",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304745.jpg",
+    "titulo": "[◆]：おうごんのみ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-080-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304746",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304746.jpg",
+    "titulo": "[◆]：カードめくりゲーム",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-081-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304747",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304747.jpg",
+    "titulo": "[◆]：きせきのみ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-082-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304748",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304748.jpg",
+    "titulo": "[◆]：新ポケモン図鑑HANDY808",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-083-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304749",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304749.jpg",
+    "titulo": "[◆]：スーパーポケモン回収",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-084-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304750",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304750.jpg",
+    "titulo": "[◆]：マサキの転送装置",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-085-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304751",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304751.jpg",
+    "titulo": "[◆]：マダツボミのとう",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-086-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660988",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660988.jpg",
+    "titulo": "[★]：エコロジム",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-087-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660989",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660989.jpg",
+    "titulo": "[★]：エネルギーチャージ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-088-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660990",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660990.jpg",
+    "titulo": "[★]：きあいのハチマキ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-089-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660991",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660991.jpg",
+    "titulo": "[★]：クルミ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-090-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660992",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660992.jpg",
+    "titulo": "[★]：スロットゲーム",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-091-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660993",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660993.jpg",
+    "titulo": "[★]：タイムカプセル",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-092-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660994",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660994.jpg",
+    "titulo": "[★]：超エネルギー回収",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-093-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660995",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660995.jpg",
+    "titulo": "[★]：ポケモンギア",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-094-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660996",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660996.jpg",
+    "titulo": "[★]：悪エネルギー(エラー版)",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-095-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660997",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660997.jpg",
+    "titulo": "[★]：鋼エネルギー",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo1-096-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660998",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660998.jpg",
+    "titulo": "[★]：リサイクルエネルギー",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo2-001-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304752",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304752.jpg",
+    "titulo": "No.010[●]：キャタピー LV.16",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo2-002-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304753",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304753.jpg",
+    "titulo": "No.013[●]：ビードル LV.14",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo2-003-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304754",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304754.jpg",
+    "titulo": "No.167[●]：イトマル LV.19",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo2-004-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304755",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304755.jpg",
+    "titulo": "No.187[●]：ハネッコ LV.8",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo2-005-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304756",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304756.jpg",
+    "titulo": "No.204[●]：クヌギダマ LV.15",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo2-006-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304757",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304757.jpg",
+    "titulo": "No.011[◆]：トランセル LV.23",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo2-007-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304758",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304758.jpg",
+    "titulo": "No.014[◆]：コクーン LV.22",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo2-008-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304759",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304759.jpg",
+    "titulo": "No.123[◆]：ストライク LV.24",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo2-009-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6660999",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6660999.jpg",
+    "titulo": "No.012[★]：バタフリー LV.38",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo2-010-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6661000",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6661000.jpg",
+    "titulo": "No.015[★]：スピアー LV.36",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo2-011-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6661001",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6661001.jpg",
+    "titulo": "No.193[★]：ヤンヤンマ LV.32",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo2-012-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6661002",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6661002.jpg",
+    "titulo": "No.228[★]：デルビル LV.22",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo2-013-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304760",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304760.jpg",
+    "titulo": "No.060[●]：ニョロモ LV.14",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo2-014-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304761",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304761.jpg",
+    "titulo": "No.140[●]：カブト LV.21",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo2-015-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304762",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304762.jpg",
+    "titulo": "No.194[●]：ウパー LV.17",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo2-016-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304763",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304763.jpg",
+    "titulo": "No.061[◆]：ニョロゾ LV.35",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo2-017-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304764",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304764.jpg",
+    "titulo": "No.222[◆]：サニーゴ LV.27",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo2-018-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6661003",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6661003.jpg",
+    "titulo": "No.141[★]：カブトプス LV.42",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo2-019-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6661004",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6661004.jpg",
+    "titulo": "No.186[★]：ニョロトノ LV.53",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo2-020-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304765",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304765.jpg",
+    "titulo": "No.179[●]：メリープ LV.18",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo2-021-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6661005",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6661005.jpg",
+    "titulo": "No.026[☆]：(キラ)わるいライチュウ LV.31",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo2-022-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304766",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304766.jpg",
+    "titulo": "No.177[●]：ネイティ LV.13",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo2-023-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304767",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304767.jpg",
+    "titulo": "No.201[●]：アンノーンI LV.10",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo2-024-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304768",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304768.jpg",
+    "titulo": "No.178[◆]：ネイティオ LV.38",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo2-025-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304770",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304770.jpg",
+    "titulo": "No.201[◆]：アンノーンD LV.14",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo2-026-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304769",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304769.jpg",
+    "titulo": "No.201[◆]：アンノーンF LV.16",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo2-027-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304771",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304771.jpg",
+    "titulo": "No.201[◆]：アンノーンM LV.14",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo2-028-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304772",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304772.jpg",
+    "titulo": "No.201[◆]：アンノーンU LV.16",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo2-029-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6661006",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6661006.jpg",
+    "titulo": "No.196[★]：(キラ)エーフィ LV.45",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo2-030-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6661007",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6661007.jpg",
+    "titulo": "No.201[★]：(キラ)アンノーンA LV.15",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo2-031-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6661008",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6661008.jpg",
+    "titulo": "No.202[★]：ソーナンス LV.46",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo2-032-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304773",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304773.jpg",
+    "titulo": "No.138[●]：オムナイト LV.21",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo2-033-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304774",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304774.jpg",
+    "titulo": "No.236[●]：バルキー LV.7",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo2-034-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304775",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304775.jpg",
+    "titulo": "No.246[●]：ヨーギラス LV.10",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo2-035-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304776",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304776.jpg",
+    "titulo": "No.139[◆]：オムスター LV.39",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo2-036-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304777",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304777.jpg",
+    "titulo": "No.247[◆]：サナギラス LV.32",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo2-037-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6661009",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6661009.jpg",
+    "titulo": "No.062[★]：ニョロボン LV.45",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo2-038-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6661010",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6661010.jpg",
+    "titulo": "No.237[★]：カポエラー LV.31",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo2-039-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304778",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304778.jpg",
+    "titulo": "No.228[◆]：デルビル LV.15",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo2-040-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6661011",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6661011.jpg",
+    "titulo": "No.197[★]：(キラ)ブラッキー LV.40",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo2-041-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6661012",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6661012.jpg",
+    "titulo": "No.229[★]：ヘルガー LV.37",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo2-042-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6661013",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6661013.jpg",
+    "titulo": "No.248[★]：バンギラス LV.54",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo2-043-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6661014",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6661014.jpg",
+    "titulo": "No.081[★]：コイル LV.16",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo2-044-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6661015",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6661015.jpg",
+    "titulo": "No.205[★]：フォレトス LV.40",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo2-045-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6661016",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6661016.jpg",
+    "titulo": "No.212[★]：ハッサム LV.43",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo2-046-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304779",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304779.jpg",
+    "titulo": "No.161[●]：オタチ LV.18",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo2-047-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304780",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304780.jpg",
+    "titulo": "No.206[●]：ノコッチ LV.9",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo2-048-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304781",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304781.jpg",
+    "titulo": "No.216[●]：ヒメグマ LV.12",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo2-049-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304782",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304782.jpg",
+    "titulo": "No.133[◆]：イーブイ LV.14",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo2-050-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304783",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304783.jpg",
+    "titulo": "No.174[◆]：ププリン LV.6",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo2-051-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6661017",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6661017.jpg",
+    "titulo": "No.217[★]：リングマ LV.42",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo2-052-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6661018",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6661018.jpg",
+    "titulo": "No.235[★]：ドーブル LV.27",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo2-053-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304784",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304784.jpg",
+    "titulo": "[●]：エネルギーアーク",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo2-054-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304785",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304785.jpg",
+    "titulo": "[◆]：遺跡の石版(カブトの石版)",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo2-055-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304786",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304786.jpg",
+    "titulo": "[◆]：たまごの化石",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo2-056-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304787",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304787.jpg",
+    "titulo": "[◆]：退化スプレーHYPER",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo2-057-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3540572",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3540572.jpg",
+    "titulo": "[◆]：遺跡の石版(プテラの石版)",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-001-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304826",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304826.jpg",
+    "titulo": "No.048[●]：コンパン LV.11",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-002-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304827",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304827.jpg",
+    "titulo": "No.165[●]：レディバ LV.18",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-003-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304828",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304828.jpg",
+    "titulo": "No.191[●]：ヒマナッツ LV.14",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-004-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304829",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304829.jpg",
+    "titulo": "No.192[●]：やさしいキマワリ LV.42",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-005-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304830",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304830.jpg",
+    "titulo": "No.204[●]：クヌギダマ LV.13",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-006-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304831",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304831.jpg",
+    "titulo": "No.049[◆]：やさしいモルフォン LV.36",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-007-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304832",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304832.jpg",
+    "titulo": "No.123[◆]：ストライク LV.21",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-008-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304833",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304833.jpg",
+    "titulo": "No.205[◆]：わるいフォレトス LV.30",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-009-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304834",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304834.jpg",
+    "titulo": "No.214[◆]：ヘラクロス LV.27",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-010-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6661038",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6661038.jpg",
+    "titulo": "No.166[★]：やさしいレディアン LV.37",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-011-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6661039",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6661039.jpg",
+    "titulo": "No.168[★]：わるいアリアドス LV.28",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-012-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6661040",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6661040.jpg",
+    "titulo": "No.169[★]：わるいクロバット LV.39",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-013-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL611426",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl611426.jpg",
+    "titulo": "No.251[★★★]：ひかるセレビィ LV.18",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-014-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304835",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304835.jpg",
+    "titulo": "No.037[●]：ロコン LV.15",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-015-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304836",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304836.jpg",
+    "titulo": "No.058[●]：ガーディ LV.14",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-016-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304837",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304837.jpg",
+    "titulo": "No.155[●]：ヒノアラシ LV.15",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-017-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304838",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304838.jpg",
+    "titulo": "No.218[●]：マグマッグ LV.28",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-018-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304839",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304839.jpg",
+    "titulo": "No.038[◆]：やさしいキュウコン LV.39",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-019-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304840",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304840.jpg",
+    "titulo": "No.136[◆]：やさしいブースター LV.37",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-020-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304841",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304841.jpg",
+    "titulo": "No.156[◆]：わるいマグマラシ LV.27",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-021-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6661042",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6661042.jpg",
+    "titulo": "No.059[★]：やさしいウインディ LV.47",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-022-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6661043",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6661043.jpg",
+    "titulo": "No.157[★]：わるいバクフーン LV.45",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-023-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6661044",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6661044.jpg",
+    "titulo": "No.219[★]：わるいマグカルゴ LV.36",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-025-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL229566",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl229566.jpg",
+    "titulo": "No.006[★★★]：ひかるリザードン LV.61",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-026-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304842",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304842.jpg",
+    "titulo": "No.054[●]：コダック LV.14",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-027-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304843",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304843.jpg",
+    "titulo": "No.086[●]：パウワウ LV.11",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-028-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304844",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304844.jpg",
+    "titulo": "No.158[●]：ワニノコ LV.18",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-029-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304845",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304845.jpg",
+    "titulo": "No.220[●]：ウリムー LV.13",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-030-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304846",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304846.jpg",
+    "titulo": "No.223[●]：テッポウオ LV.16",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-031-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304847",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304847.jpg",
+    "titulo": "No.226[●]：マンタイン LV.33",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-032-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304848",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304848.jpg",
+    "titulo": "No.055[◆]：やさしいゴルダック LV.36",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-033-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304849",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304849.jpg",
+    "titulo": "No.087[◆]：やさしいジュゴン LV.40",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-034-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304850",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304850.jpg",
+    "titulo": "No.134[◆]：やさしいシャワーズ LV.41",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-035-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304851",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304851.jpg",
+    "titulo": "No.138[◆]：わるいオムナイト LV.18",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-036-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304852",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304852.jpg",
+    "titulo": "No.159[◆]：わるいアリゲイツ LV.28",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-037-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304853",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304853.jpg",
+    "titulo": "No.224[◆]：わるいオクタン LV.30",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-038-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6661047",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6661047.jpg",
+    "titulo": "No.139[★]：わるいオムスター LV.33",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-039-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6661048",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6661048.jpg",
+    "titulo": "No.160[★]：わるいオーダイル LV.44",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-040-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6661049",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6661049.jpg",
+    "titulo": "No.184[★]：やさしいマリルリ LV.37",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-041-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6661050",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6661050.jpg",
+    "titulo": "No.221[★]：やさしいイノムー LV.43",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-042-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304854",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304854.jpg",
+    "titulo": "No.179[●]：メリープ LV.16",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-043-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304855",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304855.jpg",
+    "titulo": "No.135[◆]：やさしいサンダース LV.31",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-044-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304856",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304856.jpg",
+    "titulo": "No.180[◆]：わるいモココ LV.25",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-045-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6661051",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6661051.jpg",
+    "titulo": "No.171[★]：やさしいランターン LV.33",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-046-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6661052",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6661052.jpg",
+    "titulo": "No.181[★]：わるいデンリュウ LV.36",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-047-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL229556",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl229556.jpg",
+    "titulo": "No.026[★★★]：ひかるライチュウ LV.30",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-048-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304857",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304857.jpg",
+    "titulo": "No.092[●]：ゴース LV.12",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-049-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304858",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304858.jpg",
+    "titulo": "No.102[●]：タマタマ LV.12",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-050-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304859",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304859.jpg",
+    "titulo": "No.201[●]：アンノーンL LV.19",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-051-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304860",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304860.jpg",
+    "titulo": "No.201[●]：アンノーンS LV.19",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-052-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304861",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304861.jpg",
+    "titulo": "No.201[●]：アンノーンT LV.12",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-053-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304862",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304862.jpg",
+    "titulo": "No.201[●]：アンノーンV LV.10",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-054-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304863",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304863.jpg",
+    "titulo": "No.080[◆]：やさしいヤドラン LV.33",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-055-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304864",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304864.jpg",
+    "titulo": "No.093[◆]：わるいゴースト LV.18",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-056-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304865",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304865.jpg",
+    "titulo": "No.103[◆]：わるいナッシー LV.25",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-057-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304866",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304866.jpg",
+    "titulo": "No.201[◆]：アンノーンC LV.11",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-058-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304867",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304867.jpg",
+    "titulo": "No.201[◆]：アンノーンP LV.13",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-059-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304868",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304868.jpg",
+    "titulo": "No.201[◆]：アンノーンQ LV.12",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-060-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304869",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304869.jpg",
+    "titulo": "No.201[◆]：アンノーンZ LV.9",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-061-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6661054",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6661054.jpg",
+    "titulo": "No.199[★]：わるいヤドキング LV.27",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-062-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6661055",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6661055.jpg",
+    "titulo": "No.201[★]：アンノーンG LV.16",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-063-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6661056",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6661056.jpg",
+    "titulo": "No.201[★]：アンノーンH LV.16",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-064-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6661057",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6661057.jpg",
+    "titulo": "No.201[★]：アンノーンW LV.16",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-065-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6661058",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6661058.jpg",
+    "titulo": "No.201[★]：アンノーンX LV.22",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-066-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6661059",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6661059.jpg",
+    "titulo": "No.094[★]：(キラ)わるいゲンガー LV.32",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-067-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6661060",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6661060.jpg",
+    "titulo": "No.196[★]：(キラ)わるいエーフィ LV.32",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-068-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL229562",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl229562.jpg",
+    "titulo": "No.150[★★★]：ひかるミュウツー LV.63",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-069-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304870",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304870.jpg",
+    "titulo": "No.066[●]：ワンリキー LV.16",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-070-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304871",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304871.jpg",
+    "titulo": "No.107[●]：エビワラー LV.31",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-071-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304872",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304872.jpg",
+    "titulo": "No.207[●]：グライガー LV.26",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-072-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304873",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304873.jpg",
+    "titulo": "No.231[●]：ゴマゾウ LV.14",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-073-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304874",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304874.jpg",
+    "titulo": "No.246[●]：ヨーギラス LV.12",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-074-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304875",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304875.jpg",
+    "titulo": "No.067[◆]：やさしいゴーリキー LV.37",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-075-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304876",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304876.jpg",
+    "titulo": "No.106[◆]：サワムラー LV.31",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-076-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304877",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304877.jpg",
+    "titulo": "No.247[◆]：わるいサナギラス LV.26",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-077-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6661062",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6661062.jpg",
+    "titulo": "No.068[★]：やさしいカイリキー LV.65",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-078-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6661063",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6661063.jpg",
+    "titulo": "No.232[★]：わるいドンファン LV.29",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-079-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6661064",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6661064.jpg",
+    "titulo": "No.248[★]：(キラ)わるいバンギラス LV.47",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-080-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL611425",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl611425.jpg",
+    "titulo": "No.141[★★★]：(キラ)ひかるカブトプス LV.40",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-081-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304878",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304878.jpg",
+    "titulo": "No.228[●]：デルビル LV.16",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-082-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL229555",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl229555.jpg",
+    "titulo": "No.248[★★★]：(キラ)ひかるバンギラス LV.41",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-083-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6661067",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6661067.jpg",
+    "titulo": "No.212[★]：(キラ)わるいハッサム LV.35",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-084-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL611424",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl611424.jpg",
+    "titulo": "No.208[★★★]：ひかるハガネール LV.53",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-085-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304879",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304879.jpg",
+    "titulo": "No.039[●]：プリン LV.11",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-086-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304880",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304880.jpg",
+    "titulo": "No.137[●]：ポリゴン LV.24",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-087-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304881",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304881.jpg",
+    "titulo": "No.147[●]：ミニリュウ LV.14",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-088-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304882",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304882.jpg",
+    "titulo": "No.175[●]：トゲピー LV.13",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-089-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304883",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304883.jpg",
+    "titulo": "No.203[●]：キリンリキ LV.29",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-090-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304884",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304884.jpg",
+    "titulo": "No.040[◆]：やさしいプクリン LV.33",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-091-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304885",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304885.jpg",
+    "titulo": "No.040[◆]：わるいプクリン LV.24",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-092-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304886",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304886.jpg",
+    "titulo": "No.113[◆]：ラッキー LV.38",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-093-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6661069",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6661069.jpg",
+    "titulo": "No.148[★]：やさしいハクリュー LV.35",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-094-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6661070",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6661070.jpg",
+    "titulo": "No.149[★]：(キラ)やさしいカイリュー LV.47",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-095-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6661071",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6661071.jpg",
+    "titulo": "No.176[★]：やさしいトゲチック LV.32",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-096-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6661072",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6661072.jpg",
+    "titulo": "No.217[★]：わるいリングマ LV.28",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-097-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6661073",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6661073.jpg",
+    "titulo": "No.233[★]：(キラ)わるいポリゴン2 LV.28",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-098-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL585647",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl585647.jpg",
+    "titulo": "No.164[★★★]：ひかるヨルノズク LV.24",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-099-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304887",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304887.jpg",
+    "titulo": "[●]：ばんのうごな",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-100-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304888",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304888.jpg",
+    "titulo": "[●]：マサキのメール",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-101-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304889",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304889.jpg",
+    "titulo": "[◆]：エネルギースタジアム",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-102-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304890",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304890.jpg",
+    "titulo": "[◆]：エネルギー増幅装置",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-103-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304891",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304891.jpg",
+    "titulo": "[◆]：はんげきのツメ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-104-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304892",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304892.jpg",
+    "titulo": "[◆]：ピントレンズ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-105-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304893",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304893.jpg",
+    "titulo": "[◆]：ポケモン性格判定",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-106-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304894",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304894.jpg",
+    "titulo": "[◆]：ラッキースタジアム(イマクニ)",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-107-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3304895",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3304895.jpg",
+    "titulo": "[◆]：ロケット団の暗躍",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-108-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6661075",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6661075.jpg",
+    "titulo": "[★]：怪電波マシーン",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-109-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6661076",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6661076.jpg",
+    "titulo": "[★]：学習装置",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-110-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6661077",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6661077.jpg",
+    "titulo": "[★]：でこぼこジム",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-111-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6661078",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6661078.jpg",
+    "titulo": "[★]：にせオーキドの発明",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-112-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6661079",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6661079.jpg",
+    "titulo": "[★]：ラジオとう",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-113-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6661080",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6661080.jpg",
+    "titulo": "[★]：ミラクルエネルギー",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
+  "neo4-229-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6661045",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6661045.jpg",
+    "titulo": "No.229[★]：わるいヘルガー LV.32",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-1996-2001"
+  },
   "nrt-CAN-001": {
     "loja": "mercari",
     "anuncio": "https://jp.mercari.com/item/m84305505841",

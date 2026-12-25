@@ -11,6 +11,8 @@ import { isRetiredChunk, resolveMergedId, stampIdMerges } from "./lib/set-supers
 import { extraNumbersOf } from "./lib/tcgcsv-pokemon.mjs";
 import { fillFromEn, learnLabels, findTwins } from "./lib/provisional-ids.mjs";
 import { semImagemUtil } from "./lib/tcgdex-sem-arte.mjs";
+import { indiceDeCuradas } from "./lib/naruto-vintage-fontes.mjs";
+import { PASTA_CURADAS, imagemDoMerge } from "./lib/imagem-curada-pokemon.mjs";
 import { carimbaApelido } from "../functions/_lib/apelidos-jp.js";
 
 const langs = process.argv.slice(2).filter((arg) => !arg.startsWith("-"));
@@ -152,6 +154,10 @@ try { csvData = JSON.parse(await readFile(new URL("tcgcsv-prices.generated.json"
 let tcgdexSemArte = new Set();
 try { tcgdexSemArte = new Set(JSON.parse(await readFile(new URL("tcgdex-sem-arte.generated.json", dataDir), "utf8")).urls || []); } catch { /* sem a lista */ }
 let imgSemArteTrocadas = 0;
+// Imagem curada, só pra carta que nenhuma fonte tem (lib/imagem-curada-pokemon.mjs).
+let curadas = new Map();
+try { curadas = indiceDeCuradas(await readdir(new URL(`..${PASTA_CURADAS}`, import.meta.url))); } catch { /* sem curadas */ }
+let imgCuradas = 0;
 let injectedNew = 0;
 let rejectedNew = 0;
 // Sets que TÊM chunk (existem na TCGdex): marcados no loop. O que sobrar em
@@ -286,11 +292,13 @@ for (const lang of langs) {
       // "Não tem" inclui a URL que a TCGdex dá e que responde 404 (os Mew RGB do
       // 30th, 2026-12-09 — ver lib/tcgdex-sem-arte.mjs).
       const pp = pptData[card.id], cp = csvData[card.id];
-      const img = (cp && cp.img) || (pp && pp.img) || mergeImgs[card.id];
-      if (img && img !== card.image && semImagemUtil(card.image, tcgdexSemArte)) {
+      const outra = (cp && cp.img) || (pp && pp.img) || mergeImgs[card.id];
+      const img = imagemDoMerge(card.image, { lang, curada: curadas.get(card.id), outra, semArte: tcgdexSemArte });
+      if (img !== (card.image || "")) {
         if (card.image) imgSemArteTrocadas++;
         card.image = img; changed = true;
       }
+      if (img.startsWith(PASTA_CURADAS)) imgCuradas++;
       // Coleta as imagens EN (já com o fill da PPT) por id, pra usar como fallback
       // nas cartas localizadas (PT/JA/ZH) que não têm imagem própria.
       if (lang === "en" && card.image) enImageById.set(card.id, card.image);
@@ -364,9 +372,12 @@ for (const [key, news] of Object.entries(newBySet)) {
 // "mep-12"). Texto/nome/bandeira seguem no idioma da carta — só a imagem é EN.
 // Roda DEPOIS do loop (enImageById já completo, com o fill da PPT). Os objetos
 // são os mesmos de allCards, então a alteração entra no catálogo unificado.
+// O japonês fica de fora (25/12/2026): neo1 a neo4 têm o MESMO setId do inglês e
+// numeração própria. A 107 japonesa do Neo 4 (ロケット団の暗躍, comum) aparecia
+// com a imagem da 107 inglesa, o Shining Charizard, e assim da 100 à 113.
 let imgFallbacks = 0;
 for (const lang of langs) {
-  if (lang === "en") continue;
+  if (lang === "en" || lang === "ja") continue;
   for (const chunk of chunksByLang[lang] || []) {
     let changed = false;
     for (const card of chunk.cards) {
@@ -381,6 +392,7 @@ for (const lang of langs) {
     if (changed) await writeFile(new URL(`sets/${lang}/${chunk.file}`, dataDir), JSON.stringify(chunk.cards), "utf8");
   }
 }
+if (imgCuradas) console.log(`Imagem curada (assets/cards/pokemon) em cartas que nenhuma fonte tem: ${imgCuradas}`);
 if (imgFallbacks) console.log(`Imagem EN herdada por cartas localizadas sem imagem própria: ${imgFallbacks}`);
 if (tcgdexSemArte.size) console.log(`URLs da TCGdex sem arquivo (404): ${tcgdexSemArte.size}; trocadas por outra imagem: ${imgSemArteTrocadas}`);
 
