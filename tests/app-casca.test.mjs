@@ -383,6 +383,11 @@ test("codemagic.yaml: build de loja só por tag, e cada loja tem a sua", () => {
   // do Android e levava os minutos grátis junto.
   assert.deepEqual([...cm.matchAll(/- pattern: "([^"]+)"/g)].map((m) => m[1]), ["v*", "ios-v*"]);
   assert.match(cm, /VERSAO="\$\{CM_TAG#v\}"[\s\S]*VERSAO="\$\{CM_TAG#ios-v\}"/);
+  // Com `working_directory`, caminho relativo não acha o arquivo e o build passa
+  // sem entregar nada (1ª tentativa da 1.0.0, 25/12/2026).
+  const arquivos = [...cm.matchAll(/artifacts:\n((?:\s+- \S+\n)+)/g)].flatMap((m) => m[1].trim().split(/\s*\n?\s*- /).filter(Boolean));
+  assert.ok(arquivos.length >= 2, "workflows sem arquivo pra entregar");
+  for (const a of arquivos) assert.match(a, /^(\$CM_BUILD_DIR)?\//, `${a}: caminho relativo`);
 });
 
 test("bancada: abre a prévia do commit mais novo que gerou deploy; PR só de mobile/ usa o sleevu.app", async () => {

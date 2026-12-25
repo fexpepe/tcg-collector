@@ -66,8 +66,12 @@ workflows:
         script: |
           cd android
           ./gradlew --no-daemon bundleRelease
+          ls -l app/build/outputs/bundle/release/*.aab
+    # Caminho absoluto: com `working_directory`, o relativo à raiz não acha nada, e
+    # o build fica verde do mesmo jeito. A 1ª tentativa da 1.0.0 (25/12/2026)
+    # compilou, assinou e terminou sem o arquivo.
     artifacts:
-      - mobile/android/app/build/outputs/bundle/release/*.aab
+      - $CM_BUILD_DIR/mobile/android/app/build/outputs/bundle/release/*.aab
 
   ios-loja:
     name: iOS — TestFlight
@@ -109,7 +113,7 @@ workflows:
             --scheme App \
             --archive-xcargs "COMPILER_INDEX_STORE_ENABLE=NO MARKETING_VERSION=$SLEEVU_VERSION_NAME CURRENT_PROJECT_VERSION=$BUILD_NUMBER"
     artifacts:
-      - mobile/build/ios/ipa/*.ipa
+      - $CM_BUILD_DIR/mobile/build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
     publishing:
       app_store_connect:
