@@ -87,7 +87,7 @@ da mais recente.
 | Naruto Card Game | 627 de 1.314 (47%) | 1.275 | 11/12/2026 | 02/2026 a 12/2026 |
 | One Piece Carddass Hyper Battle | 674 de 788 (85%) | 786 | 04/12/2026 | 01/2026 a 12/2026 |
 | Hunter × Hunter Carddass Hyper Battle | 257 de 291 (88%) | 291 | 09/12/2026 | 02/2026 a 12/2026 |
-| World of Warcraft TCG | 4.452 de 4.672 (95%) | todo dia (TCGplayer) | 24/12/2026 | — |
+| World of Warcraft TCG | 4.446 de 4.672 (95%) | todo dia (TCGplayer) | 24/12/2026 | — |
 <!-- /VINTAGE -->
 
 ## A regra do preço vintage

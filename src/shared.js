@@ -4723,10 +4723,12 @@
   // Pages não injeta sozinho, então plugamos o beacon aqui. SÓ em produção
   // (sleevu.app) pra não contar localhost/preview. CSP já libera o host.
   // Respeita a chave "Contar minhas visitas" (2026-10-09): a política diz que,
-  // desligada, o site para de contar o uso, Cloudflare incluído. No app nativo
-  // não entra: o beacon é do site (o host do app é localhost).
+  // desligada, o site para de contar o uso, Cloudflare incluído. No app das
+  // lojas não entra: ele abre este mesmo endereço (até 2026-12-25 entrava), e o
+  // painel do Cloudflare conta visita por país, o que a política e a declaração
+  // de dados da Play dizem que o app não faz.
   function injectCfBeacon() {
-    if (!/(^|\.)sleevu\.app$/i.test(location.hostname) || !hasConsent("analytics")) return;
+    if (!/(^|\.)sleevu\.app$/i.test(location.hostname) || appNativo() || !hasConsent("analytics")) return;
     if (document.querySelector("script[data-cf-beacon]")) return;
     const s = document.createElement("script");
     s.defer = true;

@@ -170,8 +170,8 @@ rede e guarda as telas. **Só avança se** a bancada pegar um defeito plantado.
    `navigator.share`, então usa o plugin.
 4. Anúncio, Pix/Ko-fi e convite de instalar desligados no app.
 5. Login pelo navegador, como está pronto hoje, adaptado à casca.
-6. Link do `sleevu.app` abrindo no app. Pronto no app em 24/12/2026; falta o
-   `assetlinks.json`, que pede a assinatura da loja.
+6. Link do `sleevu.app` abrindo no app. Pronto no app em 24/12/2026; no dia
+   seguinte entrou o `assetlinks.json`, com a assinatura da loja.
 7. Sessão fora do backup do Android (hoje o `allowBackup` leva tudo).
 8. Remoção da ponte, do empacotador e do Capgo, se a D2 for aceita.
 
@@ -205,6 +205,10 @@ real, login completo, e uma mudança do site aparecendo sem instalar nada.
 Conta pessoal exige **12 testadores inscritos por 14 dias seguidos** antes da
 produção. O relógio só começa com o app na loja, então vale entrar cedo e
 melhorar durante. O primeiro envio é à mão.
+
+**25/12/2026:** a 1.0.0 está no teste interno, só com o Fernando. Instalada pela
+Play no S10, abre do zero em 0,75 s. Para o fechado faltam a conta de revisão, os
+formulários que dependem dela e os 12 e-mails (`mobile/loja/README.md`).
 
 ### Fase 4. Melhor que a web
 
