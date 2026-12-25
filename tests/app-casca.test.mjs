@@ -350,6 +350,17 @@ test("Android: sessão fora do backup, sem acesso a arquivos do aparelho, e a qu
   assert.match(ler("mobile/android/app/src/main/java/app/sleevu/MainActivity.java"), /void onPause\(\) \{\s*super\.onPause\(\);\s*CookieManager\.getInstance\(\)\.flush\(\);/, "a sessão recém-criada vai pro disco");
 });
 
+// O @capacitor/assets reescreve os dois arquivos quando gera os ícones de novo.
+test("ícone do Android: fundo em cor, frente sem recuo, e a versão de uma cor (tema do Android 13)", () => {
+  for (const f of ["ic_launcher", "ic_launcher_round"]) {
+    const x = ler(`mobile/android/app/src/main/res/mipmap-anydpi-v26/${f}.xml`);
+    assert.match(x, /<background android:drawable="@color\/ic_launcher_background"\/>/, f);
+    assert.match(x, /<foreground android:drawable="@mipmap\/ic_launcher_foreground"\/>/, f);
+    assert.match(x, /<monochrome android:drawable="@mipmap\/ic_launcher_foreground"\/>/, f);
+    assert.ok(!/inset/.test(x), f);
+  }
+});
+
 test("link do site abre no app: os mesmos caminhos no manifesto e no Java, e nunca o /login", () => {
   const filtro = /<intent-filter android:autoVerify="true">([\s\S]*?)<\/intent-filter>/.exec(ler("mobile/android/app/src/main/AndroidManifest.xml"))[1];
   assert.match(filtro, /android:scheme="https" android:host="sleevu\.app"/);

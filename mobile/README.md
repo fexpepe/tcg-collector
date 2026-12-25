@@ -156,4 +156,5 @@ npx cap open android
 As fontes ficam em `assets/`, geradas do `icon.svg`, com fundo `#0d0e12`. O
 `@capacitor/assets` reescreve `mipmap-anydpi-v26/ic_launcher*.xml` com inset de
 16,7%, o que deixa o "S" pequeno: depois de rodar, volte esses dois arquivos ao
-fundo em cor (`@color/ic_launcher_background`) com a frente sem inset.
+fundo em cor (`@color/ic_launcher_background`) com a frente sem inset e o
+`<monochrome>`, que é o ícone com a cor do tema do Android 13.
