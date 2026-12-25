@@ -9,9 +9,11 @@
 //   2. a carta sai endireitada em 160×224, de pé e de ponta-cabeça;
 //   3. a rede da CARTA devolve 256 números (a "impressão") de cada recorte;
 //   4. as impressões do jogo, publicadas pelo scripts/scan-indice.mjs, dizem quais
-//      são as mais parecidas.
-// A foto não sai do aparelho: o que desce são as redes e o índice, e o que sobe é o
-// pedido dos números das cartas candidatas.
+//      são as mais parecidas;
+//   5. a EDIÇÃO (inglesa, japonesa, reimpressão: a mesma arte) sai de comparar a foto
+//      de perto com a imagem oficial de cada uma (src/scan-edicao.js, 2026-12-25).
+// A foto não sai do aparelho: o que desce são as redes, o índice e as imagens das
+// cartas, e o que sobe é o pedido dos números das candidatas.
 //
 // O MESMO arquivo é o worker e a biblioteca das contas: fora de um worker (os
 // testes, em tests/scan-motor.test.mjs) ele só publica as funções.
@@ -58,6 +60,14 @@
   // da rede. Maior que isto, desce o compacto (1/7 do tamanho) e só os números das
   // candidatas são pedidos a cada leitura: o Magic inteiro seriam 26 MB.
   const TETO_INTEIRO = 1300000;
+  // Cartas a comparar de perto. IRMA: semelhança com a 1ª pra ser talvez outra edição
+  // dela; mais baixa que a MESMA_ARTE porque a de moldura diferente fica em volta de
+  // 0,7, e quem resolve é a comparação. Dezesseis bastam: só 2 a 3 % das cartas do
+  // Magic, do Pokémon e do Yu-Gi-Oh têm mais edições que isso, e nelas a pessoa escolhe.
+  const IRMA = 0.65, TETO_IRMAS = 12, PRIMEIRAS = 8;
+  // Prazo das imagens da conferência, e quantas já prontas ficam na memória (0,5 MB
+  // cada): quem abre um booster vê as mesmas cartas de novo.
+  const PRAZO_IMAGENS = 3000, TETO_PRONTAS = 40, TETO_MEMOS = 8;
   // Pedidos de trecho: linhas vizinhas (até este vão) saem juntas, e o conjunto tem
   // prazo — rede ruim não segura a leitura, que segue só com o compacto.
   const VAO_TRECHO = 12, PRAZO_TRECHOS = 2500;
@@ -239,6 +249,21 @@
     return nota < NOTA_MINIMA ? "nada" : "duvida";
   }
 
+  // Quais cartas comparar de perto. `achados`: as da leitura, em ordem ([{ jogo, id,
+  // mesma }]); `irmas`: as do índice parecidas com a 1ª ([{ jogo, id, sim }]), que a
+  // foto pode ter deixado fora da leitura. Arte certa: só as edições dela. Em dúvida: as
+  // primeiras e as edições da 1ª. `sobra`: há mais edições do que as que vão comparadas,
+  // e aí a comparação não pode decidir sozinha. Uma edição só e folga de sobra não têm
+  // o que conferir: lista vazia, e nada é baixado.
+  function aConferir(certo, folga, achados, irmas) {
+    const quais = [], tem = new Set(), chave = (x) => x.jogo + ":" + x.id;
+    const poe = (x) => { if (!tem.has(chave(x))) { tem.add(chave(x)); quais.push({ jogo: x.jogo, id: x.id }); } };
+    achados.filter((a) => !certo || a.mesma).slice(0, PRIMEIRAS).forEach(poe);
+    irmas.filter((x) => x.sim >= IRMA).sort((a, b) => b.sim - a.sim).slice(0, TETO_IRMAS).forEach(poe);
+    const sobra = irmas.some((x) => x.sim >= MESMA_ARTE && !tem.has(chave(x)));
+    return certo && quais.length < 2 && folga >= FOLGA_ALTA ? { quais: [], sobra: false } : { quais, sobra };
+  }
+
   // ── Índice publicado ───────────────────────────────────────────────────────
   // Grupos de um jogo: o próprio e os por idioma ("pokemon", "pokemon-ja"…).
   function gruposDoJogo(atual, jogo) {
@@ -279,13 +304,16 @@
   const API = {
     LARG, ALT, DIM, ETAPAS, FOLGA_CERTA, FOLGA_COMPACTO, NOTA_CERTA, FOLGA_ALTA, NOTA_MINIMA,
     quadDaGuia, ampliaQuad, voltaDoQuad, perspectiva, ponto, cantosDaRede, recorta,
-    vetores, nota8, semelhanca8, notasInteiro, notasCompacto, acumulador, maiores, folgaDe, veredito,
+    vetores, nota8, semelhanca8, notasInteiro, notasCompacto, acumulador, maiores, folgaDe, veredito, aConferir,
     gruposDoJogo, jogoDoGrupo, trechosDoCompacto, planoDoJogo, trechosDeLinhas
   };
   const noWorker = typeof WorkerGlobalScope !== "undefined" && self instanceof WorkerGlobalScope;
   if (!noWorker) { (typeof window !== "undefined" ? window : globalThis).TCGScanMotor = API; return; }
 
   // ═══ Daqui pra baixo só o worker ═══════════════════════════════════════════
+
+  // As contas da edição. Sem elas (rede que falhou) vale a leitura da rede, como antes.
+  try { importScripts("/src/scan-edicao.js"); } catch (e) { /* segue sem conferir */ }
 
   // Arquivos com o hash no nome nunca mudam: ficam no Cache Storage do scanner, e a
   // segunda abertura não baixa nada. O sw.js não toca neles (uma cópia só) e não
@@ -567,11 +595,125 @@
       if (f.folga >= corte) break;
     }
     const nota = r.cands.length ? r.cands[0].nota : 0;
+    const estado = r.cands.length ? veredito(nota, f.folga, r.soCompacto) : "nada";
+    const achados = r.cands.map((c, i) => ({ jogo: c.g.jogo, id: c.g.ids[c.linha], nota: c.nota, mesma: f.mesma[i] }));
+    // O quadro fica guardado até a próxima leitura, pra conferência. Sem os números
+    // cheios (rede fora) não há como achar as edições nem baixar as imagens.
+    const virado = vivos.length === 2 ? r.porSentido[1] > r.porSentido[0] : vivos[0] === 1;
+    ultima = r.cands.length && !r.soCompacto && self.TCGScanEdicao
+      ? { n: ++leituras, im, quad: virado ? [q2[4], q2[5], q2[6], q2[7], q2[0], q2[1], q2[2], q2[3]] : q2, certo: estado === "certo", folga: f.folga, achados, cands: r.cands, gs, so }
+      : null;
     ms.total = Math.round(performance.now() - t0);
-    return {
-      estado: r.cands.length ? veredito(nota, f.folga, r.soCompacto) : "nada", nota, folga: f.folga, passadas, ms, soCompacto: r.soCompacto, quad: q2,
-      achados: r.cands.map((c, i) => ({ jogo: c.g.jogo, id: c.g.ids[c.linha], nota: c.nota, mesma: f.mesma[i] }))
-    };
+    return { estado, nota, folga: f.folga, passadas, ms, soCompacto: r.soCompacto, quad: q2, achados, n: ultima ? ultima.n : 0 };
+  }
+
+  // ── A conferência de perto ─────────────────────────────────────────────────
+  let ultima = null, leituras = 0;
+  const prontas = new Map(); // endereço -> imagem oficial pronta pra comparar
+  const memos = new Map();   // endereços comparados -> o que já se sabe entre eles
+  // Guarda como o mais recente e larga o mais velho.
+  const guarda = (m, k, v, teto) => { m.delete(k); m.set(k, v); if (m.size > teto) m.delete(m.keys().next().value); return v; };
+
+  // As edições de uma carta: os números dela procurados no índice do jogo (só nas do
+  // set, com ele travado). A carta é a 1ª da última leitura ou, nas voltas seguintes, a
+  // `de` ({ jogo, id }), que a comparação escolheu e é de outra arte. `tudo`: o texto não
+  // bateu com nenhuma, então entram também as outras primeiras da leitura. Devolve quais
+  // comparar.
+  async function irmas(m) {
+    const u = ultima, nome = (c) => c.jogo + ":" + c.id;
+    if (!u || u.n !== m.n) return [];
+    u.nums = u.nums || new Map(u.achados.map((a, i) => [nome(a), u.cands[i].num]));
+    const alvo = m.de || u.achados[0], dela = u.nums.get(nome(alvo)), l = [];
+    if (!dela) return [];
+    const v = Float32Array.from(dela), q = Math.sqrt(v.reduce((s, x) => s + x * x, 0)) || 1;
+    for (let j = 0; j < DIM; j++) v[j] /= q;
+    for (const g of u.gs) {
+      if (g.jogo !== alvo.jogo || (u.so && !u.so.has(g.grupo))) continue;
+      if (u.so) { u.so.get(g.grupo).forEach((i) => l.push({ g, linha: i })); continue; }
+      const notas = g.bin ? notasInteiro(v, g.bin, g.n) : notasCompacto(v, g.bits, g.n);
+      maiores(g.n, (i) => notas[i], CANDIDATAS).forEach((i) => l.push({ g, linha: g.bin ? i : g.pos[i] }));
+    }
+    await pedeLinhas(l.filter((c) => !c.g.bin));
+    const parecidas = [];
+    l.forEach(({ g, linha }) => {
+      const num = g.bin ? g.bin.subarray(linha * DIM, (linha + 1) * DIM) : g.linhas.get(linha);
+      if (!num) return;
+      const x = { jogo: g.jogo, id: g.ids[linha], sim: semelhanca8(dela, num) };
+      u.nums.set(nome(x), num);
+      parecidas.push(x);
+    });
+    const a = m.de ? aConferir(true, 0, [Object.assign({ mesma: true }, m.de)], parecidas) : aConferir(u.certo && !m.tudo, u.folga, u.achados, parecidas);
+    if (a.sobra) u.sobra = dela; // tem mais edições do que as que vão comparadas
+    return a.quais;
+  }
+  // A imagem oficial, do primeiro endereço que responder, pronta pra comparar.
+  async function imagemOficial(urls, sinal) {
+    const E = self.TCGScanEdicao, k = urls[0];
+    if (prontas.has(k)) return guarda(prontas, k, prontas.get(k), TETO_PRONTAS);
+    for (const url of urls) {
+      try {
+        const r = await fetch(url, { signal: sinal });
+        if (!r.ok) continue;
+        const im = await createImageBitmap(await r.blob()), w = im.width, h = im.height;
+        const x = new OffscreenCanvas(w, h).getContext("2d", { willReadFrequently: true });
+        x.drawImage(im, 0, 0);
+        im.close();
+        return guarda(prontas, k, E.preparaRef({ g: E.cinza(x.getImageData(0, 0, w, h).data, w * h), w, h }), TETO_PRONTAS);
+      } catch (e) { if (sinal.aborted) return null; }
+    }
+    return null;
+  }
+  // Compara a última foto com as cartas pedidas ([{ jogo, id, urls, emprestada }], a
+  // última quando a imagem é de uma edição em outra escrita). Devolve o que dizer (ver
+  // TCGScanEdicao.decide) e as edições da carta em ordem ([{ i, atras, empate }]: a
+  // posição em `cartas` e o quanto ficou atrás da escolhida); `outra`: a escolhida não é
+  // a arte da 1ª da leitura, e as edições dela ainda não foram procuradas; `nenhuma`: o
+  // texto da foto não é o de nenhuma delas. null se não deu pra comparar. `livre`: não se
+  // prende à arte da 1ª (as voltas seguintes).
+  async function conferePerto(m) {
+    const E = self.TCGScanEdicao, u = ultima, ms = {}, t0 = performance.now();
+    if (!u || u.n !== m.n || !u.nums) return null;
+    const nome = (c) => c.jogo + ":" + c.id, porUrl = new Map();
+    // Cartas com o mesmo endereço de imagem são uma comparação só, e saem empatadas.
+    m.cartas.forEach((c, i) => { const k = c.urls[0]; if (!k) return; if (!porUrl.has(k)) porUrl.set(k, []); porUrl.get(k).push(i); });
+    const corta = new AbortController(), relogio = setTimeout(() => corta.abort(), PRAZO_IMAGENS);
+    const chegou = await Promise.all(Array.from(porUrl.values(), (l) => imagemOficial(m.cartas[l[0]].urls, corta.signal)));
+    clearTimeout(relogio);
+    ms.imagens = Math.round(performance.now() - t0);
+    const unicas = Array.from(porUrl.keys()).filter((k, i) => chegou[i]), refs = chegou.filter(Boolean);
+    // Motor seguro: só vale edição da carta dele, então sem a imagem dela não há medida.
+    const seguro = u.certo && !m.livre, certa = seguro ? unicas.findIndex((k) => porUrl.get(k).some((i) => nome(m.cartas[i]) === nome(u.achados[0]))) : null;
+    if (!refs.length || certa === -1) return null;
+    let t = performance.now();
+    if (!u.foto) {
+      u.foto = E.preparaFoto({ g: E.cinza(u.im.data, u.im.w * u.im.h), w: u.im.w, h: u.im.h }, u.quad, perspectiva);
+      u.im = null;
+    }
+    ms.foto = Math.round(performance.now() - t); t = performance.now();
+    const k = unicas.join("|"), memo = guarda(memos, k, memos.get(k) || new Map(), TETO_MEMOS), r = E.confere(u.foto, refs, certa, memo);
+    ms.conta = Math.round(performance.now() - t);
+    let diz = E.decide(r, seguro, u.folga);
+    // A chinesa sem imagem própria usa a da inglesa (9,5 mil cartas do Pokémon): as duas
+    // empatariam sempre. Se o TEXTO da foto bate com o da escolhida, não é ela.
+    const c = r.grupo.indexOf(r.i), mesmaLingua = r.bate >= E.BATE_CERTO && r.peso >= E.PESO_CERTO, ordem = [];
+    r.grupo.forEach((x, j) => porUrl.get(unicas[x]).forEach((i) => {
+      const atras = j === c ? 0 : r.G[c][j], fora = !!m.cartas[i].emprestada;
+      ordem.push({ i, atras, fora, empate: atras < E.MARGEM_EDICAO && !(fora && mesmaLingua) });
+    }));
+    ordem.sort((a, b) => a.atras - b.atras || a.fora - b.fora);
+    let outra = false;
+    if (ordem.length) {
+      const dela = u.nums.get(nome(m.cartas[ordem[0].i])), irma = (num) => !num || !dela || semelhanca8(dela, num) >= IRMA;
+      outra = !irma(u.nums.get(nome(u.achados[0])));
+      // Pode ser a certa: a edição cuja imagem não veio; a que nem coube na comparação; a
+      // de imagem emprestada, se o texto não desmentiu; e a que divide o arquivo de
+      // imagem com a escolhida (o empate).
+      const faltou = m.cartas.some((x) => !unicas.includes(x.urls[0]) && irma(u.nums.get(nome(x))));
+      const cega = faltou || (u.sobra && irma(u.sobra)) || (!mesmaLingua && ordem.some((x) => x.fora));
+      if (diz === "certo" && (cega || ordem.filter((x) => x.empate).length > 1)) diz = "edicao";
+    }
+    ms.total = Math.round(performance.now() - t0);
+    return { diz, ordem, outra, nenhuma: E.nenhuma(r), comparadas: refs.length, pontos: r.base < 0 ? 0 : r.pontos[r.base], cob: r.base < 0 ? 0 : r.cob[r.base], margem: r.margem, bate: r.bate, ms };
   }
 
   // Uma mensagem de cada vez: duas leituras juntas só dividiriam o processador.
@@ -581,7 +723,8 @@
     const faz = async () => {
       try {
         const r = m.op === "prepara" ? await prepara(m, (prog) => self.postMessage({ id: m.id, prog }))
-          : m.op === "plano" ? planoDoJogo(await atual(), m.jogo) : await le(m);
+          : m.op === "plano" ? planoDoJogo(await atual(), m.jogo) : m.op === "irmas" ? await irmas(m)
+            : m.op === "perto" ? await conferePerto(m) : await le(m);
         self.postMessage({ id: m.id, ok: r });
       } catch (e) { self.postMessage({ id: m.id, erro: String((e && e.message) || e) }); }
     };
