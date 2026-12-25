@@ -86,6 +86,25 @@ if (!ESCREVER) { console.log("(simulação — rode com --write pra gravar)"); p
   writeFileSync(p, antes.replace(marcador, `var I18N = ${JSON.stringify(mapa)};`), "utf8");
 }
 
+// ── Pacote pedido por um SCRIPT, e não por uma tag ─────────────────────────
+// O aviso de moderação (src/aviso-moderacao.js) pode aparecer em qualquer
+// página e só baixa os textos quando há o que mostrar, então nenhum HTML o
+// lista. O endereço do monólito, apagado no fim deste passo, viraria 404 (o
+// hash-assets barrou o build da PR em 2026-12-24). Aqui ele vira a escolha do
+// arquivo do idioma, com os três nomes por extenso, que é o que o hash-assets
+// reescreve.
+for (const arquivo of readdirSync("src")) {
+  if (!arquivo.endsWith(".js") || arquivo.startsWith("i18n")) continue;
+  const p = `src/${arquivo}`;
+  const antes = readFileSync(p, "utf8");
+  const depois = antes.replace(/(["'])(\/?)src\/(i18n[\w-]*)\.js\1/g, (literal, aspas, barra, base) => {
+    if (!mapa[base]) return literal;
+    const urls = Object.fromEntries(LANGS.map((l) => [l, barra + mapa[base][l]]));
+    return `((u) => u[window.SLEEVU_LANG] || u.en)(${JSON.stringify(urls)})`;
+  });
+  if (depois !== antes) writeFileSync(p, depois, "utf8");
+}
+
 // ── HTML: tags dos monólitos viram o atributo data-i18n-packs no <html> ──────────
 const IGNORAR = new Set([".git", ".github", ".claude", "node_modules", "data", "assets", "scripts", "src"]);
 function htmls(dir, acc = []) {

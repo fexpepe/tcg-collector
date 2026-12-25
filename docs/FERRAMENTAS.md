@@ -141,6 +141,12 @@ celular chega pelo Perfil (lá não existe menu de topo). O link do rodapé fico
 como o do Blog e o das Ferramentas. Nos atalhos do HUB não entrou: a grade tem
 quatro e fecha a fileira.
 
+**2026-12-23, "Conectar sua IA" no "Mais":** pedido do Fernando — a tela
+`/connect-ai` ([CONECTOR-IA.md](CONECTOR-IA.md)) só tinha a linha das
+Configurações. Entrou na coluna Colecionar e ganhou cartão na `/tools`, pelo
+mesmo motivo dos Lançamentos. A nota do fim da página dizia que tudo é feito no
+navegador; com a IA ali, ela passou a dizer também o que sai dele.
+
 ## 7. Endereços em inglês e o Centering Tool em página própria (2026-10-01, 3ª rodada)
 
 Pedido do Fernando junto com o Centering Tool v2: **todos os links das

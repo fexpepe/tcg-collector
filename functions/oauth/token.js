@@ -1,7 +1,7 @@
 // POST /oauth/token: o código (ou a chave de renovar) vira um par novo de
 // chaves. Quem decide é o banco (ia_troca e ia_renova, 20261223d); aqui se
 // confere a forma do pedido e se fala a língua do OAuth.
-import { comTeto, ESCOPO, json, origem, preflight, recurso } from "../_lib/ia-oauth.js";
+import { comTeto, ESCOPO, ESCOPOS, json, origem, preflight, recurso } from "../_lib/ia-oauth.js";
 import { rpc } from "../_lib/ia-banco.js";
 
 export const onRequestOptions = preflight;
@@ -28,5 +28,5 @@ export async function onRequestPost({ request }) {
     return json({ error: "temporarily_unavailable", error_description: "try again in a moment" }, 503, { "Retry-After": "30" });
   }
   if (!par) return erro("invalid_grant", "expired, already used or revoked");
-  return json({ access_token: par.acesso, token_type: "Bearer", expires_in: par.expira, refresh_token: par.renova, scope: ESCOPO }, 200, { Pragma: "no-cache" });
+  return json({ access_token: par.acesso, token_type: "Bearer", expires_in: par.expira, refresh_token: par.renova, scope: par.colecao ? ESCOPOS : ESCOPO }, 200, { Pragma: "no-cache" });
 }

@@ -5,6 +5,9 @@
 //     traz client_id, redirect_uri…: é o authorization_endpoint do OAuth);
 //   - mostra as IAs ligadas e o que elas mudaram, com desligar e desfazer.
 //
+// Mudar a coleção é uma permissão à parte, desligada até a pessoa ligar: ao
+// permitir, ou depois, ao lado do nome da IA (20261223e).
+//
 // Quem confere de quem é o pedido é a borda (/oauth/client); a chave nasce no
 // banco (ia_autoriza, 20261223d) e nunca passa por aqui: daqui só sai o código
 // de uso único, pro endereço que a borda confirmou ser daquela IA.
@@ -64,6 +67,11 @@
     // Programa instalado abre por fora e a página continua aqui.
     if (ficha.local) caixa.innerHTML = `<p class="cia-recado" role="status">${esc(t("cia.done"))}</p>`;
   }
+  // A chavinha liga e desliga. `dados` diz de quem ela é.
+  const chavinha = (ligada, rotulo, dados) => `<button type="button" class="cia-chave" role="switch" aria-checked="${ligada}" aria-label="${escA(rotulo)}" ${dados}><span></span></button>`;
+  // Só oferece se a IA não pediu menos que isso.
+  const ofereceColecao = !q.has("scope") || q.get("scope").split(" ").includes("collection:write");
+  let mudaColecao = false;
   const recado = (chave, botao) => {
     caixa.innerHTML = `<p class="cia-recado" role="status">${esc(t(chave))}</p>${botao || ""}`;
   };
@@ -79,6 +87,10 @@
       ${alerta}
       ${erro ? `<p class="cia-erro" role="alert">${esc(t(erro))}</p>` : ""}
       ${sessao ? "" : `<p>${esc(t("cia.signInAsk"))}</p>`}
+      ${sessao && ofereceColecao ? `<div class="cia-extra">
+        <div class="cia-texto"><strong>${esc(t("cia.collection"))}</strong><span>${esc(t("cia.collectionHint"))}</span></div>
+        ${chavinha(mudaColecao, t("cia.collection"), "data-cia-extra")}
+      </div>` : ""}
       <div class="cia-botoes">
         ${sessao ? `<button type="button" class="primary" data-cia-permite>${esc(t("cia.allow"))}</button>` : `<button type="button" class="primary" data-cia-entra>${esc(t("cia.signIn"))}</button>`}
         <button type="button" class="secondary" data-cia-nega>${esc(t("cia.deny"))}</button>
@@ -107,12 +119,15 @@
     if (ev.target.closest("[data-cia-entra]")) { entra(); return; }
     if (ev.target.closest("[data-cia-denovo]")) { abrePedido(); return; }
     if (ev.target.closest("[data-cia-nega]")) { volta({ error: "access_denied" }); return; }
+    const extra = ev.target.closest("[data-cia-extra]");
+    if (extra) { mudaColecao = !mudaColecao; extra.setAttribute("aria-checked", String(mudaColecao)); return; }
     const b = ev.target.closest("[data-cia-permite]");
     if (!b) return;
     caixa.querySelectorAll("button").forEach((x) => { x.disabled = true; });
     const r = await rpc("ia_autoriza", {
       p_cliente: q.get("client_id"), p_nome: ficha.nome, p_destino: ficha.destino,
-      p_volta: q.get("redirect_uri"), p_desafio: q.get("code_challenge")
+      p_volta: q.get("redirect_uri"), p_desafio: q.get("code_challenge"),
+      ...(mudaColecao ? { p_colecao: true } : {})
     });
     if (r.ok && r.v) { volta({ code: r.v }); return; }
     if (r.motivo === "conta") { entra(); return; }
@@ -125,8 +140,16 @@
   const vazio = (texto) => `<p class="cia-vazio">${esc(texto)}</p>`;
 
   const NOME_DA_ACAO = { cria: "cia.created", apaga: "cia.deleted", muda: "cia.changed" };
+  const NA_COLECAO = { poe: "cia.colAdded", tira: "cia.colRemoved", acerta: "cia.colFixed" };
   function linhaDaMudanca(h) {
     const partes = (h.resumo || []).map((r) => {
+      if (r.jogo) {
+        return {
+          titulo: t(NA_COLECAO[r.acao] || "cia.colFixed"), nomes: r,
+          // Corrigir versão ou condição não muda a conta: "de 2 para 2" só confundiria.
+          cartas: shared.gameLabel(r.jogo) + (r.antes === r.depois ? "" : ` · ${t("cia.copiesFromTo", { a: r.antes, b: r.depois })}`)
+        };
+      }
       const renomeou = r.acao === "muda" && r.nomeAntes && r.nomeAntes !== r.pasta;
       return {
         titulo: renomeou ? t("cia.renamed", { antes: r.nomeAntes, pasta: r.pasta }) : t(NOME_DA_ACAO[r.acao] || "cia.changed", { pasta: r.pasta }),
@@ -135,16 +158,37 @@
     });
     const o = partes.map((p) => p.titulo).join(". ");
     return `<li class="cia-linha">
-      <div class="cia-texto">${partes.map((p) => `<strong>${esc(p.titulo)}</strong>${p.cartas ? `<span>${esc(p.cartas)}</span>` : ""}`).join("")}
+      <div class="cia-texto">${partes.map((p) => `<strong>${esc(p.titulo)}</strong>${p.nomes ? `<span data-cia-nomes="${escA(JSON.stringify(p.nomes))}" hidden></span>` : ""}${p.cartas ? `<span>${esc(p.cartas)}</span>` : ""}`).join("")}
         <span>${esc(h.nome)} · ${esc(quando(h.quando))}</span></div>
       ${h.desfeita ? `<span class="cia-feito">${esc(t("cia.undone"))}</span>`
         : `<button type="button" class="secondary" data-cia-desfaz="${escA(h.id)}" aria-label="${escA(t("cia.undoAria", { o }))}">${esc(t("cia.undo"))}</button>`}
     </li>`;
   }
-  const linhaDaConexao = (c) => `<li class="cia-linha">
+  // Os nomes das cartas saem do catálogo, pelo id que o banco guardou, e não do
+  // que a IA disse que mudou.
+  async function poeNomes() {
+    const vagas = [...painel.querySelectorAll("[data-cia-nomes]")].map((el) => ({ el, r: JSON.parse(el.dataset.ciaNomes) }));
+    if (!vagas.length) return;
+    const pedido = {};
+    vagas.forEach(({ r }) => { pedido[r.jogo] = [...new Set((pedido[r.jogo] || []).concat(r.ids || []))]; });
+    let c;
+    try { c = (await (await fetch("/api/collection", { method: "POST", body: JSON.stringify(pedido) })).json()).c || {}; } catch (e) { return; }
+    vagas.forEach(({ el, r }) => {
+      const nomes = (r.ids || []).map((id) => ((c[r.jogo] || []).find((x) => x.id === id) || {}).name).filter(Boolean);
+      if (!nomes.length) return;
+      const resto = r.cartas - nomes.length;
+      el.textContent = resto > 0 ? t("cia.andMore", { nomes: nomes.join(", "), n: resto }) : nomes.join(", ");
+      el.hidden = false;
+    });
+  }
+  const linhaDaConexao = (c) => `<li class="cia-linha cia-conexao">
       <div class="cia-texto"><strong>${esc(c.nome)}</strong>
         <span>${esc(c.destino)} · ${esc(t("cia.since", { data: data(c.criada) }))}${c.usada ? ` · ${esc(t("cia.used", { data: data(c.usada) }))}` : ""}</span></div>
       <button type="button" class="secondary" data-cia-desliga="${escA(c.id)}" data-nome="${escA(c.nome)}" aria-label="${escA(t("cia.disconnectAria", { nome: c.nome }))}">${esc(t("cia.disconnect"))}</button>
+      ${typeof c.colecao === "boolean" ? `<div class="cia-extra">
+        <div class="cia-texto"><strong>${esc(t("cia.collection"))}</strong><span>${esc(t("cia.collectionHint"))}</span></div>
+        ${chavinha(c.colecao, t("cia.collectionAria", { nome: c.nome }), `data-cia-colecao="${escA(c.id)}"`)}
+      </div>` : ""}
     </li>`;
 
   async function desenhaPainel() {
@@ -167,12 +211,13 @@
       + (conexoes.length || mudancas.length
         ? secao(t("cia.changes"), t("cia.changesHint"), mudancas.length ? `<ul class="cia-lista">${mudancas.map(linhaDaMudanca).join("")}</ul>` : vazio(t("cia.noChanges")))
         : "");
+    poeNomes();
   }
 
   if (painel) painel.addEventListener("click", async (ev) => {
     if (ev.target.closest("[data-cia-entra]")) { entra(); return; }
     if (ev.target.closest("[data-cia-recarrega]")) { painel.innerHTML = ""; desenhaPainel(); return; }
-    const desliga = ev.target.closest("[data-cia-desliga]"), desfaz = ev.target.closest("[data-cia-desfaz]");
+    const desliga = ev.target.closest("[data-cia-desliga]"), desfaz = ev.target.closest("[data-cia-desfaz]"), colecao = ev.target.closest("[data-cia-colecao]");
     if (desliga) {
       if (!window.confirm(t("cia.disconnectAsk", { nome: desliga.dataset.nome }))) return;
       desliga.disabled = true;
@@ -182,8 +227,16 @@
     } else if (desfaz) {
       desfaz.disabled = true;
       const r = await rpc("ia_desfaz", { p_id: Number(desfaz.dataset.ciaDesfaz) });
-      shared.toastSimples(t(r.ok && r.v && r.v.ok ? "cia.undoOk" : (r.ok && r.v && r.v.erro === "mudou" ? "cia.undoNewer" : "cia.fail")));
+      const v = (r.ok && r.v) || {};
+      shared.toastSimples(v.ok ? (v.ficaram ? t("cia.undoPart", { n: v.ficaram }) : t("cia.undoOk")) : t(v.erro === "mudou" ? "cia.undoNewer" : "cia.fail"));
       desenhaPainel();
+    } else if (colecao) {
+      const liga = colecao.getAttribute("aria-checked") !== "true";
+      colecao.disabled = true;
+      const r = await rpc("ia_permite", { p_id: colecao.dataset.ciaColecao, p_colecao: liga });
+      colecao.disabled = false;
+      if (r.ok && r.v) colecao.setAttribute("aria-checked", String(liga));
+      else shared.toastSimples(t("cia.fail"));
     }
   });
 

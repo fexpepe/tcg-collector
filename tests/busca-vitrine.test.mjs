@@ -96,3 +96,13 @@ test("fiação: área de CSS, service worker e ordem dos scripts", async () => {
   assert.ok(pos("shared.js") < pos("colecao-guardada.js") && pos("colecao-guardada.js") < pos("busca.js"), "ordem: shared → colecao-guardada → busca");
   assert.match(html, /id="buscaVitrine"/);
 });
+
+// Coluna automática de grid cresce até o texto que não quebra: um nome de set
+// comprido deixou a página com 504px num celular de 411 (Galaxy S10, 2026-12-23).
+test("nome comprido não alarga a página: toda coluna da Busca tem teto", () => {
+  const regras = [...ler("styles.css").matchAll(/^\s*\.bsc-pagina \{([^}]*)\}/gm)].map((m) => m[1]);
+  assert.match(regras[0] || "", /grid-template-columns: minmax\(0, 1fr\)/, "a regra base precisa do minmax(0, …)");
+  for (const r of regras) for (const [, colunas] of r.matchAll(/grid-template-columns:([^;]*)/g)) {
+    assert.doesNotMatch(colunas.replace(/minmax\(0, [^)]*\)/g, ""), /fr|auto|max-content/, `coluna sem teto: ${colunas}`);
+  }
+});

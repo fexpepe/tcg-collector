@@ -33,6 +33,8 @@
     "fer.trade.cta": "Analisar uma troca",
     "fer.rel.d": "As datas dos sets que ainda vão sair e dos que acabaram de sair, jogo por jogo, com um arquivo pra pôr tudo no seu calendário.",
     "fer.rel.cta": "Ver as datas",
+    "fer.ai.d": "Ligue o Claude, o ChatGPT ou outra IA à sua conta e peça pra ela organizar suas cartas em pastas ou pôr cartas novas na coleção. Você desconecta e desfaz quando quiser.",
+    "fer.ai.cta": "Ver como conectar",
     "fer.tag.allGames": "Todos os jogos",
     "fer.tag.open": "Sem conta",
     "fer.tag.account": "Com conta",
@@ -40,7 +42,7 @@
     "fer.tag.collection": "Usa a sua coleção",
     "fer.tag.market": "Cotação de mercado",
     "fer.tag.scale": "Escala M · NM · SP · MP · HP · D",
-    "fer.note": "As ferramentas são grátis e fazem a conta no seu navegador.",
+    "fer.note": "As ferramentas são grátis e fazem a conta no seu navegador. Só a IA que você conectar recebe suas cartas e pastas.",
 
     // ── Guia de condição ──────────────────────────────────────────────────
     "gc.subtitle": "Cinco perguntas sobre a carta e a condição dela na escala que as lojas usam (M, NM, SP, MP, HP, D). Tire a carta do sleeve e use uma luz forte.",
@@ -238,6 +240,8 @@
     "fer.trade.cta": "Analyze a trade",
     "fer.rel.d": "Release dates for the sets still to come and the ones just out, game by game, with a file that puts them all in your calendar.",
     "fer.rel.cta": "See the dates",
+    "fer.ai.d": "Link Claude, ChatGPT or another AI to your account and ask it to sort your cards into folders or add new ones to your collection. Disconnect it or undo its changes whenever you like.",
+    "fer.ai.cta": "See how to connect",
     "fer.tag.allGames": "All games",
     "fer.tag.open": "No account",
     "fer.tag.account": "Account needed",
@@ -245,7 +249,7 @@
     "fer.tag.collection": "Uses your collection",
     "fer.tag.market": "Market prices",
     "fer.tag.scale": "M · NM · SP · MP · HP · D scale",
-    "fer.note": "The tools are free and do the math in your browser.",
+    "fer.note": "The tools are free and do the math in your browser. Only an AI you connect receives your cards and folders.",
 
     "gc.subtitle": "Five questions about the card and its condition on the scale stores use (M, NM, SP, MP, HP, D). Take the card out of its sleeve and use a strong light.",
     "gc.counter": "{n} of {total}",
@@ -441,6 +445,8 @@
     "fer.trade.cta": "Analizar un intercambio",
     "fer.rel.d": "Las fechas de los sets que todavía van a salir y de los que acaban de salir, juego por juego, con un archivo para ponerlas en tu calendario.",
     "fer.rel.cta": "Ver las fechas",
+    "fer.ai.d": "Conecta Claude, ChatGPT u otra IA a tu cuenta y pídele que organice tus cartas en carpetas o que agregue cartas nuevas a tu colección. La desconectas y deshaces sus cambios cuando quieras.",
+    "fer.ai.cta": "Ver cómo conectarla",
     "fer.tag.allGames": "Todos los juegos",
     "fer.tag.open": "Sin cuenta",
     "fer.tag.account": "Con cuenta",
@@ -448,7 +454,7 @@
     "fer.tag.collection": "Usa tu colección",
     "fer.tag.market": "Precios de mercado",
     "fer.tag.scale": "Escala M · NM · SP · MP · HP · D",
-    "fer.note": "Las herramientas son gratis y hacen el cálculo en tu navegador.",
+    "fer.note": "Las herramientas son gratis y hacen el cálculo en tu navegador. Solo la IA que conectes recibe tus cartas y carpetas.",
 
     "gc.subtitle": "Cinco preguntas sobre la carta y su estado en la escala que usan las tiendas (M, NM, SP, MP, HP, D). Saca la carta de la funda y usa una luz fuerte.",
     "gc.counter": "{n} de {total}",

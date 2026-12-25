@@ -1733,16 +1733,17 @@
   // ── Motor da IMAGEM (src/scan-motor.js, num worker) ─────────────────────────
   // Fase 3 do docs/PLANO-SCANNER-2.md (2026-12-23): em vez de ler o código impresso,
   // compara a foto com a arte de todas as cartas do jogo. Nas 273 fotos reais acerta
-  // 96 % onde o leitor de código acerta 25 %. Por enquanto só com ?scanimg=1 no
-  // endereço (=0 desliga; a escolha fica no aparelho): o leitor de código continua
-  // sendo o de todo mundo, e a reserva de quem não consegue rodar este.
+  // 96 % onde o leitor de código acerta 25 %. É o de todo mundo desde 2026-12-23 (o
+  // Fernando mandou ligar); o leitor de código ficou de reserva de quem não consegue
+  // rodar este e dos jogos sem índice. ?scanimg=0 no endereço volta a ele neste
+  // aparelho, e =1 desfaz.
   const CHAVE_IMG = "tcg-scan-img-v1";
   function imagemLigada() {
-    let on = false;
+    let on = true;
     try {
       const q = /[?&]scanimg=([01])\b/.exec(location.search);
       if (q) localStorage.setItem(CHAVE_IMG, q[1]);
-      on = q ? q[1] === "1" : localStorage.getItem(CHAVE_IMG) === "1";
+      on = (q ? q[1] : localStorage.getItem(CHAVE_IMG)) !== "0";
     } catch (e) { /* sem storage: vale o que o endereço disse */ }
     // O WASM vem comprimido e quem abre é o navegador; quem não sabe abrir também não
     // tem o SIMD que ele exige.
@@ -4430,6 +4431,6 @@
     medirQuadro, passoAuto, dicaDoQuadro, varianteDe, AUTO,
     cinzaDe, nitidez, relatorio,
     motivoSemCamera, acharCarta, realcarLocal, planoDasPassadas,
-    molduraDaImagem, idiomaNaFrente, resultadoDaImagem, quaisDaImagem
+    imagemLigada, molduraDaImagem, idiomaNaFrente, resultadoDaImagem, quaisDaImagem
   };
 })();

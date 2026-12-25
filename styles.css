@@ -6001,6 +6001,12 @@ a.vt-marca-hoje:active { box-shadow: 0 0 0 2px var(--accent); }
     bottom: calc(var(--tabbar-lift, 10px) + var(--tabbar-h, 60px) + 8px);
   }
 }
+/* Na página da carta quem mora logo acima da tabbar é a barra de ação (66 px),
+   e o aviso caía em cima dela: até a pessoa responder, o toque no "Adicionar"
+   ia parar num botão do aviso (2026-12-23). Ali ele sobe a altura da barra. */
+@media (max-width: 720px) {
+  body.carta-pagina .vtr-aviso { bottom: calc(var(--tabbar-lift, 10px) + var(--tabbar-h, 60px) + 82px); }
+}
 
 /* Texto que o JS traduz e escreve (data-i18n-html: Ajuda, FAQ, Sobre…)
    nasce vazio no HTML. Vazio, a seção ainda tinha caixa (17px de margem) e
@@ -6575,10 +6581,17 @@ html[data-login-app="ios"] .login-sep { display: none; }
 .gp-history { margin-top: 10px; }
 .gp-history .market-finish-label { display: block; margin-bottom: 6px; }
 
-/* Onboarding do @ (primeiro login, shared.js): reusa o modal ts-* e os campos
-   do settings. */
+/* Onboarding do @ (primeiro login, src/escolha-do-arroba.js): reusa o modal
+   ts-* e os campos do settings. */
 #handleOnboardModal .setting-handle { margin: 4px 0 6px; }
 #handleOnboardModal .setting-input { flex: 1; min-width: 0; }
+/* Quem vê o perfil (2026-12-23). Fica no núcleo: o login não carrega a folha
+   de conta. A linha inteira é o alvo do toque. */
+.onboard-quem { margin: 16px 0 12px; padding: 0; border: 0; }
+.onboard-quem legend { padding: 0; font-weight: 600; }
+.onboard-op { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 10px 0; border-bottom: 1px solid var(--line); color: var(--text); font-size: 15px; font-weight: 400; cursor: pointer; }
+.onboard-op input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+.onboard-op small { display: block; color: var(--muted); font-size: 13px; line-height: 1.4; }
 .onboard-actions { display: flex; gap: 10px; margin-top: 16px; }
 .onboard-actions button { flex: 1; justify-content: center; min-height: 44px; }
 
@@ -6898,6 +6911,9 @@ a.setting-open {
 .adm-den a { color: var(--accent-ink); }
 .adm-den-fala { padding-left: 10px; border-left: 2px solid var(--line); color: var(--muted); font-size: 14px; }
 .adm-den p + small { display: block; margin-top: 6px; }
+/* O motivo que vai no aviso (20261223f): fica em cima dos botões que o usam. */
+.adm-den-motivo { display: grid; gap: 4px; margin-bottom: 10px; color: var(--muted); font-size: 13px; }
+.adm-den-motivo select { min-height: 44px; padding: 0 10px; border: 1px solid var(--line); border-radius: 0; background: var(--panel); color: var(--text); font-size: 16px; }
 .adm-actions .chip, .adm-kit-head .chip { display: inline-flex; align-items: center; gap: 8px; }
 /* Coortes: a intensidade da cor é a fração que voltou (--p vem do JS, já
    dobrada: 50% de retorno já é cor cheia — retenção semanal passa pouco disso). */
@@ -8230,6 +8246,15 @@ a.cap-set:hover { color: var(--text); text-decoration: underline; }
    Fechado, as duas partes viram ouro. */
 .completion-bar.complete .completion-fill { background: var(--gold); }
 .completion-bar.complete .completion-fill-alt { background: var(--gold); }
+/* "Toque no + das cartas que você tem" (2026-12-24, pacote D do plano da
+   primeira carta): só pra quem não marcou nenhuma (o theme.js carimba o <html>
+   antes de pintar). O quadradinho imita o botão do cartão. No fichário o cartão
+   não tem o +, então a frase sai. */
+.ajuda-mais { display: none; }
+html[data-sem-carta] .ajuda-mais { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; font-size: 15px; font-weight: 600; line-height: 1.35; text-wrap: balance; color: var(--text); }
+html[data-sem-carta] .ajuda-mais:has(+ .is-binder),
+html[data-sem-carta] .ajuda-mais:has(~ .empty-state:not([hidden])) { display: none; }
+.ajuda-mais-icone { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border: 1px solid var(--line); background: var(--panel); color: var(--accent-ink); }
 .alt-lang-note { margin: 4px 0 0; font-size: 12px; font-weight: 700; color: var(--alt-lang); }
 /* Pulso único no instante em que o set fecha (a classe é re-aplicada pelo
    detail.js com reflow no meio, pra animação reiniciar). */
@@ -8995,14 +9020,23 @@ select.bed-input { padding: 0 10px; }
 
 /* Quick-add na paleta Ctrl+K: linha de carta com thumb e botões inline. */
 .cmdk-carditem { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; cursor: pointer; }
-.cmdk-thumb { flex: none; width: 34px; }
-.cmdk-thumb img { width: 34px; height: auto; display: block; }
+.cmdk-thumb { flex: none; width: 44px; aspect-ratio: 63/88; }
+.cmdk-thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .cmdk-carditem .cmdk-item-name { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+/* O nome quebra em duas linhas: "(Alternate Art)" no fim é o que distingue. */
+.cmdk-card-nome { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; white-space: normal; line-height: 1.25; }
 .cmdk-card-sub { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cmdk-actions { display: flex; gap: 6px; flex: none; }
-.cmdk-add { min-height: 0; padding: 5px 9px; font-size: 12px; font-weight: 700; border: 1px solid var(--line); background: var(--panel); color: var(--text); cursor: pointer; white-space: nowrap; }
+/* Só ícone (2026-12-24): "+ Coleção" e "+ Desejos" por extenso comiam metade da
+   linha no celular e cortavam o nome da carta. 44px = alvo de toque. */
+.cmdk-add { display: inline-flex; align-items: center; justify-content: center; width: 44px; min-height: 44px; padding: 0; font-size: 14px; font-weight: 800; border: 1px solid var(--line); background: var(--panel); color: var(--text); cursor: pointer; white-space: nowrap; }
 .cmdk-add:hover { border-color: var(--accent); color: var(--accent-ink); }
 .cmdk-add.done { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.cmdk-item.is-active .cmdk-card-sub { color: inherit; }
+.cmdk-item.is-active .cmdk-add.done { border-color: var(--on-accent); }
+/* Lugar das cartas enquanto a busca responde. */
+.cmdk-espera { display: grid; gap: 8px; padding: 8px 10px; }
+.cmdk-espera .skel { height: 62px; }
 
 /* Bottom-bar mobile (feel de app/PWA): CÁPSULA FLUTUANTE, 6 destinos, ativa na
    cor accent. Fica ABAIXO dos overlays (modais/cmdk/toast usam z-index 50–70).
@@ -10333,7 +10367,11 @@ html:not([lang^="en"]) .sx-sobre[data-idioma="en"] { visibility: hidden; }
    src/busca.js, na área "busca" (só esta página carrega a folha). No desktop
    largo a vitrine vira a coluna da direita, ao lado do painel; no celular,
    uma coluna só, com as mais vistas numa fileira que rola de lado. */
-.bsc-pagina { display: grid; gap: 32px; }
+/* A coluna tem teto (minmax 0): sem ele, nome comprido de set numa linha só
+   ("Charizard VSTAR vs Rayquaza VMAX Special Deck Set") alargava a página pra
+   504px num celular de 411, e o campo saía da tela. Visto no Galaxy S10 em
+   2026-12-23. */
+.bsc-pagina { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
 .bsc { display: grid; gap: 32px; max-width: 640px; min-width: 0; }
 .bsc[hidden], .bsc-bloco[hidden] { display: none; }
 .bsc-bloco { min-width: 0; }
@@ -13610,6 +13648,22 @@ select,
 .cia-texto strong { color: var(--text); font-size: 15px; }
 .cia-texto span, .cia-feito { font-size: 13px; color: var(--muted); }
 .cia-linha button, .cia-feito { flex: none; }
+/* A permissão da coleção, na tela de permissão e embaixo de cada IA ligada. A
+   chavinha é igual à .setting-switch, mas aquela mora na folha "conta", que
+   traria o CSS do /admin inteiro pra cá. */
+.cia-extra { display: flex; align-items: center; justify-content: space-between; gap: 14px; line-height: 1.45; }
+.cia-caixa .cia-extra { margin-top: 14px; padding: 14px 0; border: solid var(--line); border-width: 1px 0; }
+.cia-corpo .cia-chave { position: relative; flex: none; width: 44px; height: 26px; min-height: 0; padding: 0; border: none; border-radius: 999px; background: #3a3f48; cursor: pointer; transition: background .15s; }
+[data-theme="light"] .cia-chave { background: #cbd2dc; }
+.cia-chave span { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.cia-corpo .cia-chave[aria-checked="true"] { background: var(--switch-on); }
+.cia-chave[aria-checked="true"] span { transform: translateX(18px); }
+.cia-chave:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cia-chave::after { content: ""; position: absolute; inset: -9px 0; } /* 44 px de toque */
+.cia-conexao { flex-wrap: wrap; }
+.cia-conexao > .cia-texto { flex: 1 1 0; }
+.cia-conexao > .cia-extra { flex: 1 0 100%; }
+.cia-conexao .cia-extra strong { font-size: 14px; font-weight: 600; }
 
 /* ============================================================================
    LANDING (index.html) — home nova (proposta de 2026-10-06). A anterior era
@@ -15021,6 +15075,12 @@ select,
 .list-modal-foot { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
 .list-modal-foot .cta { min-height: 40px; padding: 0 26px; font-size: 14px; }
 .list-modal-foot .lst-mini { min-height: 40px; padding: 0 18px; }
+/* O aviso do que saiu do ar (src/aviso-moderacao.js) abre em qualquer página, por
+   isso mora no núcleo. "Pedir revisão" é um link de e-mail com cara de botão. */
+.mod-aviso:focus { outline: none; }
+.mod-aviso p { margin: 0 0 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.mod-aviso p a { color: var(--accent-ink); }
+.mod-aviso .list-modal-foot > * { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
 .list-type-pick { display: grid; gap: 8px; margin-bottom: 18px; }
 .list-type { display: flex; flex-direction: column; gap: 3px; padding: 12px 14px; border: 1px solid var(--line); background: var(--panel); color: var(--text); text-align: left; cursor: pointer; }
 .list-type strong { font-size: 14px; }
@@ -15717,6 +15777,13 @@ html[data-iab="app"] [data-binder-tab-btn="print"] { display: none; }
    não são Pokémon É o próprio accent, e o botão saía com texto da cor do
    fundo (1.24:1 — no neutro, cinza sobre cinza). Hallmark, 2026-12-07. */
 .pwa-invite-yes { background: var(--accent); color: var(--on-accent); border: 0; border-radius: 999px; font-size: 13px; font-weight: 700; padding: 9px 16px; }
+/* Aviso da primeira carta (src/convite-conta.js): no celular desce do cabeçalho,
+   porque o pé da tela é do botão que a pessoa acabou de tocar e da tabbar. */
+.pwa-invite.is-conta { top: calc(var(--header-h, 56px) + 8px); bottom: auto; }
+.is-conta .pwa-invite-no, .is-conta .pwa-invite-yes { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+@media (min-width: 721px) {
+  .pwa-invite.is-conta { top: auto; bottom: 20px; left: auto; right: 20px; width: 380px; }
+}
 
 /* Folha de instalação do iOS: dois passos ilustrados no lugar do alert nativo
    (que some em webview de Instagram/Facebook — o tráfego que vem de grupo). */
@@ -16914,5 +16981,14 @@ a.lore-card:hover, a.lore-card:focus-visible { border-color: var(--accent); }
 .den-linha + .den-linha { border-top: 0; }
 .den-linha > div { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
 .den-linha span { color: var(--muted); font-size: 13px; }
-.den-linha button { flex: none; min-height: 44px; }
+/* > a: o botão da linha, e não o nome do link. [href] porque em produção o
+   a.setting-open (42 px) vem numa folha depois desta. */
+.den-linha button, .den-linha > a[href] { flex: none; min-height: 44px; }
+/* Links compartilhados (src/meus-links.js), na mesma página e no mesmo desenho. */
+#settingsLinks { scroll-margin-top: calc(var(--header-h, 56px) + 12px); } /* o topo é fixo */
+#settingsLinks .setting-field-hint { margin: 0 0 12px; }
+#settingsLinks .setting-field-hint a { color: inherit; }
+.den-linha a { color: var(--text); font-weight: 700; }
+.den-pe { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.den-pe button { min-height: 44px; }
 .den-vazio { margin: 0; color: var(--muted); font-size: 14px; }

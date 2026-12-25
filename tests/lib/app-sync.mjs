@@ -18,7 +18,7 @@ export const PENDENCIA = "tcg-sync-pendente-v1";
 export const SESSAO = "tcg-supabase-session-v1";
 export const UID = "u-teste";
 
-export function montaApp({ seed = {}, hash = "", pullOk = true, linhas = [], pushOk = true, tokenStatus = 200, marcas401 = 0, cota = Infinity, store: storeDeFora = null, nuvem: nuvemDeFora = null, uid = UID } = {}) {
+export function montaApp({ seed = {}, hash = "", pullOk = true, linhas = [], pushOk = true, tokenStatus = 200, marcas401 = 0, cota = Infinity, store: storeDeFora = null, nuvem: nuvemDeFora = null, uid = UID, perfil = undefined } = {}) {
   const noop = () => {};
   const makeEl = (extra = {}) => new Proxy(
     Object.assign({ dataset: {}, style: {}, classList: { add: noop, remove: noop, toggle: noop, contains: () => false }, children: [], childNodes: [], options: [], attributes: [] }, extra),
@@ -50,7 +50,17 @@ export function montaApp({ seed = {}, hash = "", pullOk = true, linhas = [], pus
   // O "juntar as cartas?" (src/troca-de-conta.js) roda de verdade; `responde`
   // aperta um dos dois botões. rede.semScript = o arquivo não baixou.
   const perguntas = [];
+  // A escolha do @ (src/escolha-do-arroba.js) só conta quantas vezes abriu.
+  // `perfil`: a linha da conta em `profiles` (null = conta sem perfil; sem o
+  // parâmetro, a leitura falha, que é a rede fora no meio do login).
+  const arroba = { abriu: 0 };
+  const publicados = [];
   const injeta = (el) => {
+    if (/escolha-do-arroba/.test(el.src || "")) {
+      sandbox.TCGEscolheArroba = async () => { arroba.abriu++; };
+      el.onload();
+      return el;
+    }
     if (!/troca-de-conta/.test(el.src || "")) return el;
     if (rede.semScript) { el.onerror(); return el; }
     vm.runInContext(TROCA, sandbox, { filename: "troca-de-conta.js" });
@@ -87,6 +97,8 @@ export function montaApp({ seed = {}, hash = "", pullOk = true, linhas = [], pus
     const u = String(url);
     if (rede.cai) throw new TypeError("Failed to fetch");
     if (rede.aoPedir) await rede.aoPedir(u, init);
+    if (u.includes("/rest/v1/profiles") && perfil !== undefined) return resposta(true, perfil ? [perfil] : []);
+    if (u.includes("/rest/v1/public_profiles")) { publicados.push(init.method); return resposta(true, null); }
     if (u.includes("/auth/v1/user")) return resposta(true, { id: uid, email: "a@b.c" });
     if (u.includes("/auth/v1/token")) {
       tokens.push(u);
@@ -166,7 +178,7 @@ export function montaApp({ seed = {}, hash = "", pullOk = true, linhas = [], pus
   const espera = async () => { for (let i = 0; i < 60; i++) await new Promise((r) => setImmediate(r)); };
   const dispara = (tipo, evento = {}) => (ouvintes[tipo] || []).forEach((fn) => fn({ type: tipo, ...evento }));
   const pendencia = () => { const p = ls.getItem(PENDENCIA); return p ? JSON.parse(p) : null; };
-  return { rede, faixas, perguntas, responde, sandbox, t: sandbox.__t, ls, pushes, gets, tokens, nuvem, store, reloads, intervalos, espera, dispara, pendencia };
+  return { arroba, publicados, rede, faixas, perguntas, responde, sandbox, t: sandbox.__t, ls, pushes, gets, tokens, nuvem, store, reloads, intervalos, espera, dispara, pendencia };
 }
 
 export const comSessao = (extra = {}, uid = UID) => ({

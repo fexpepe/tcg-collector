@@ -66,7 +66,20 @@
       refreshProfile();
       scheduleSync();
     });
-    publicToggle.addEventListener("click", () => { shared.setProfile({ isPublic: !shared.getProfile().isPublic }); refreshProfile(); scheduleSync(); });
+    publicToggle.addEventListener("click", () => {
+      const liga = !shared.getProfile().isPublic;
+      // Ligar diz ANTES o que fica à vista (2026-12-23, docs/RISCOS-MENORES.md):
+      // a tela do @ já explica isso no primeiro login, e aqui era um toque só.
+      if (liga && !confirm(shared.t("settings.publicWarn"))) return;
+      const p = shared.setProfile({ isPublic: liga });
+      refreshProfile();
+      scheduleSync();
+      // Desligar tira a página do ar NA HORA (2026-12-23). Só a Coleção e as
+      // Vendas chamavam o publishProfile: quem desligava aqui e não voltava lá
+      // seguia com o perfil aberto pra qualquer um. Privado não monta conteúdo,
+      // por isso a lista vazia. Falhando a rede, a Coleção repete.
+      if (!p.isPublic) shared.publishProfile([], {}, null, true);
+    });
     showValuesToggle.addEventListener("click", () => { shared.setProfile({ showValues: !shared.getProfile().showValues }); refreshProfile(); scheduleSync(); });
     if (urlCopy) urlCopy.addEventListener("click", async () => {
       try {
@@ -235,6 +248,20 @@
     sync();
     sensitive.addEventListener("click", () => { shared.setSensitive(!shared.sensitiveEnabled()); sync(); });
   }
+  // O que a moderação tirou do ar, com o motivo e o pedido de revisão. O aviso
+  // (src/aviso-moderacao.js) aparece uma vez; aqui fica enquanto durar.
+  const mod = window.TCGModeracao;
+  if (mod && shared.getSession()) mod.fora().then((itens) => {
+    if (!itens || !itens.length) return;
+    const esc = shared.escapeHtml;
+    const maiuscula = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+    const sec = document.getElementById("settingsModeracao");
+    sec.querySelector("[data-mod-lista]").innerHTML = itens.map((x) => `<div class="den-linha">
+        <div><strong>${esc(mod.nome(x))}</strong><span>${esc(shared.t("mod.desde", { data: mod.data(x), motivo: maiuscula(mod.motivo(x)) }))}</span></div>
+        <a class="secondary setting-open" href="${shared.escapeAttribute(mod.revisao([x]))}">${esc(shared.t("mod.pedir"))}</a>
+      </div>`).join("");
+    sec.hidden = false;
+  });
   // Pessoas bloqueadas (src/denuncia.js): a seção só aparece com conta.
   if (window.TCGDenuncia) window.TCGDenuncia.lista(document.getElementById("settingsBlocked"));
 

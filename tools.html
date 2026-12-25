@@ -138,9 +138,24 @@
             <a class="primary fer-btn" href="lancamentos" data-i18n="fer.rel.cta">See the dates</a>
           </div>
         </article>
+
+        <!-- Conector de IA (2026-12-23): o mesmo caso dos Lançamentos, no
+             celular só se achava pelas Configurações. -->
+        <article class="fer-card fer-tool" id="connect-ai">
+          <span class="fer-tool-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v5M15 3v5"/><path d="M6 8h12v3a6 6 0 0 1-12 0z"/><path d="M12 17v4"/></svg></span>
+          <div class="fer-tool-b">
+            <h2><a href="connect-ai" data-i18n="nav.connectAi">Connect your AI</a></h2>
+            <p data-i18n="fer.ai.d">Link Claude, ChatGPT or another AI to your account and ask it to sort your cards into folders or add new ones to your collection. Disconnect it or undo its changes whenever you like.</p>
+            <ul class="fer-tags">
+              <li data-i18n="fer.tag.account">Account needed</li>
+              <li data-i18n="fer.tag.collection">Uses your collection</li>
+            </ul>
+            <a class="primary fer-btn" href="connect-ai" data-i18n="fer.ai.cta">See how to connect</a>
+          </div>
+        </article>
       </section>
 
-      <p class="fer-fine" data-i18n="fer.note">The tools are free and do the math in your browser.</p>
+      <p class="fer-fine" data-i18n="fer.note">The tools are free and do the math in your browser. Only an AI you connect receives your cards and folders.</p>
     </main>
 
     <script defer src="src/i18n.js"></script>

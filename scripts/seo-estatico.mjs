@@ -35,7 +35,7 @@ const RAIZ = fileURLToPath(new URL("../", import.meta.url));
 const ORIGEM = "https://sleevu.app";
 
 // As páginas cujo texto mora no i18n (i18n-docs.js e i18n.js).
-export const PAGINAS_DE_TEXTO = ["about.html", "faq.html", "help.html", "privacy.html", "terms.html", "comparar.html", "delete-account.html"];
+export const PAGINAS_DE_TEXTO = ["about.html", "faq.html", "help.html", "privacy.html", "terms.html", "comparar.html", "delete-account.html", "parents.html"];
 
 // As mensagens em inglês dos dois arquivos de tradução, como o navegador as
 // monta (os dois mesclam em window.TCG_MESSAGES).

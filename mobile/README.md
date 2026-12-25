@@ -137,8 +137,8 @@ npx cap open android
 1. **Link do `sleevu.app` abrir no app.** Precisa do `assetlinks.json` com a
    assinatura da loja, que só existe depois de criar o app no Play Console. Deixe
    o `/login` fora do filtro: o login do app abre essa página no navegador.
-2. **Exigências de loja**: denunciar e bloquear usuário, pedido de exclusão de
-   conta pela web, `delete_account` versionado.
+2. **Idade informada pela loja** (Play Age Signals), antes de liberar para todos:
+   `docs/ECA-DIGITAL.md`. As outras exigências de loja foram feitas em 23/12/2026.
 3. **Sessão restaurada em celular novo** (Restore Credentials): exigida pelo
    Google Play a partir de abril de 2027.
 4. **Push nativo** para a queda de preço.

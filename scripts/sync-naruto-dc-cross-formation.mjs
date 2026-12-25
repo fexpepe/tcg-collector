@@ -16,13 +16,15 @@
 //   3. data/vintage/naruto-dc-complemento.json: as cartas que as duas não têm
 //      e que a auditoria confirmou por foto com o código legível (a campanha
 //      NX-CAM001–003, a NX-191, a NX-SPII, as promos NXP-CD1, JF-2010 e
-//      NFP-021). Cada entrada traz a evidência; sem imagem (as fotos são de
-//      anúncio do Mercari e serviram só de prova).
+//      NFP-021). Cada entrada traz a evidência. A imagem delas é curada, como
+//      a das outras (abaixo).
 //
 // Formato do item do Suruga-ya: { t: "NX-003[NR]：うずまきナルト(...)", s: "<série/capítulo>", d: "2009/01/25" }
 // ANEXA ao catálogo do Naruto (ids nrt-nx-*/nrt-nf-*); roda DEPOIS dos outros
-// syncs do Naruto no CI. Imagens: placeholder (fotos de loja não são fonte
-// limpa); imagens curadas do dono entram por assets/cards/naruto/<id>.*.
+// syncs do Naruto no CI. Nenhuma lista daqui tem scan: a imagem é sempre a
+// curada, de assets/cards/naruto/<id>.* (checklists da Bandai, scans do dono e,
+// onde não há mais nada, foto de anúncio: ver o README da pasta e a
+// procedência em data/vintage/imagens-lojas.json).
 // No site, Formation e Cross são SEÇÕES da linha nrt-dc (o arcade Data
 // Carddass inteiro), não linhas próprias — ver GAME_LINES no shared.js. O
 // `vintageLine` das cartas continua dizendo o título (nrt-nf/nrt-nx).

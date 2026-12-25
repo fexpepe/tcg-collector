@@ -96,6 +96,13 @@
           </div>
         </section>
 
+        <!-- Só com conta: o src/meus-links.js mostra e preenche. -->
+        <section class="settings-group" id="settingsLinks" aria-labelledby="settingsLinksH" hidden>
+          <h2 id="settingsLinksH" data-i18n="lnk.titulo">Shared links</h2>
+          <p class="setting-field-hint" data-i18n-html="lnk.nota"></p>
+          <div data-links></div>
+        </section>
+
         <section class="settings-group" aria-labelledby="settingsAppearance">
           <h2 id="settingsAppearance" data-i18n="settings.appearance">Appearance</h2>
 
@@ -212,7 +219,7 @@
           <h2 id="settingsAi" data-i18n="cia.settings">Connect your AI</h2>
           <div class="setting-row">
             <div class="setting-info">
-              <span data-i18n="cia.settingsDesc">Let Claude, ChatGPT or another AI organize your cards into folders. You can also disconnect it and undo changes there.</span>
+              <span data-i18n="cia.settingsDesc">Let Claude, ChatGPT or another AI organize your cards into folders and, if you want, change your collection. You can also disconnect it and undo changes there.</span>
             </div>
             <a class="secondary setting-abre" href="connect-ai" data-i18n="cia.settingsOpen">Open</a>
           </div>
@@ -287,6 +294,12 @@
           </div>
         </section>
 
+        <!-- Só com algo fora do ar: o src/settings.js mostra e preenche. -->
+        <section class="settings-group" id="settingsModeracao" aria-labelledby="settingsModeracaoH" hidden>
+          <h2 id="settingsModeracaoH" data-i18n="mod.secao">Taken down</h2>
+          <div data-mod-lista></div>
+        </section>
+
         <!-- Só com conta: o src/denuncia.js mostra e preenche. -->
         <section class="settings-group" id="settingsBlocked" aria-labelledby="settingsBlockedH" hidden>
           <h2 id="settingsBlockedH" data-i18n="den.lista">Blocked people</h2>
@@ -309,9 +322,13 @@
 
     <script defer src="src/i18n.js"></script>
     <script defer src="src/i18n-denuncia.js"></script>
+    <script defer src="src/i18n-moderacao.js"></script>
     <script defer src="src/i18n-conecta.js"></script>
+    <script defer src="src/i18n-links.js"></script>
     <script defer src="src/shared.js" fetchpriority="high"></script>
     <script defer src="src/denuncia.js"></script>
+    <script defer src="src/meus-links.js"></script>
+    <script defer src="src/aviso-moderacao.js"></script>
     <script defer src="src/settings.js"></script>
   </body>
 </html>

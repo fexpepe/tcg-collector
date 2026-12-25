@@ -599,6 +599,7 @@
       // tile é o outro caminho por onde carta entra, e os dois passam por aqui.
       marcarCadastro();
       marcarPrimeiraCarta();
+      convidaConta();
     }
     let collection = load();
     let initialized = collection !== null;
@@ -1986,12 +1987,10 @@
   const CMDK_EXAMPLES = ["Charizard", "Mitsuhiro Arita", "op05-119"];
   function initCommandPalette() {
     let overlay = null, items = [], active = 0;
-    let cardHits = [], cardHitsQuery = "";
     // Chip "jogo": "" = site inteiro (padrão de sempre); um slug restringe os
     // resultados àquele jogo. Vive só na memória — a paleta é um atalho, não
     // uma preferência.
     let cmdkGame = "";
-    const cmdkStores = { col: {}, wl: {} };
     // Página de busca (search.html, 2026-09-13): a MESMA tela da paleta,
     // montada DENTRO da página em vez de num overlay. Nasceu pro celular: a
     // aba Busca da tabbar abria a paleta como popup em tela cheia, que cobria
@@ -2005,13 +2004,6 @@
       const nq = normalize(q);
       const inScope = (x) => !cmdkGame || x.game === cmdkGame;
       const junta = (s) => normalize(s).replace(/[\s'’.-]/g, ""); // "hooh" acha Ho-Oh
-      // Cartas resolvidas por código (assíncrono; ver maybeFetchCards).
-      if (String(q).trim() === cardHitsQuery && cardHits.length) {
-        cardHits.filter(inScope).forEach((h) => out.push({
-          group: t("cmdk.cards"), card: h.card, game: h.game,
-          name: h.card.name, url: detailUrl("set", h.card.set, "", h.game)
-        }));
-      }
       if (nq && cmdkIndex) {
         const match = (x) => inScope(x) && (normalize(x.name).includes(nq) || junta(x.name).includes(junta(nq)));
         const rank = (x) => (normalize(x.name).startsWith(nq) ? 0 : 1);
@@ -2019,61 +2011,27 @@
         // O jogo vai pelo detailUrl: anexado depois, o ?game= saía duas vezes
         // (o da sessão primeiro, e é o primeiro que vale) e o resultado de
         // outro jogo abria vazio no jogo da página.
-        const push = (group, type, x) => out.push({ group, name: x.name, game: x.game, url: detailUrl(type, x.name, "", x.game) });
+        const push = (group, type, x) => out.push({ group, tipo: type, name: x.name, game: x.game, url: detailUrl(type, x.name, "", x.game) });
         top(cmdkIndex.species).forEach((x) => push(t("toolbar.pokemon"), "pokemon", x));
         top(cmdkIndex.sets).forEach((x) => push(t("nav.sets"), "set", x));
         top(cmdkIndex.artists).forEach((x) => push(t("nav.artists"), "artist", x));
       }
-      if (nq) {
-        for (const g of GAME_SLUGS) {
-          if (cmdkGame && g !== cmdkGame) continue;
-          out.push({ group: "", name: `${t("cmdk.explore", { q })} · ${gameLabel(g)}`, url: `cards?game=${g}&q=${encodeURIComponent(q)}`, explore: true });
-        }
-      }
-      return out;
-    }
-    // Busca por código roda assíncrona (baixa chunk); re-renderiza quando chega
-    // e a query não mudou. cardHitsQuery marca o "em voo"/resolvido.
-    function maybeFetchCards(q) {
-      const qq = String(q).trim();
-      if (!CMDK_CODE_RE.test(qq)) { cardHits = []; cardHitsQuery = ""; return; }
-      if (qq === cardHitsQuery) return;
-      cardHitsQuery = qq;
-      cardHits = [];
-      cmdkCardsByCode(qq).then((hits) => {
-        if (!overlay || cardHitsQuery !== qq) return;
-        cardHits = hits;
-        const input = overlay.querySelector(".cmdk-input");
-        if (input && input.value.trim() === qq) renderList(qq);
-      });
-    }
-    // Adiciona à Coleção (+1 NM na variante padrão, clique repetido soma) ou
-    // liga/desliga na Wishlist — sem sair da paleta (abrir booster = vários adds).
-    function doCmdkAdd(btn) {
-      const parts = String(btn.dataset.cmdkAdd).split(":");
-      const it = items[Number(parts[1])];
-      if (!it || !it.card) return;
-      const g = it.game || currentGame();
-      const v = defaultVariant(it.card);
-      if (parts[0] === "wl") {
-        const st = cmdkStores.wl[g] || (cmdkStores.wl[g] = createWishlistStore(g));
-        const on = st.toggle(it.card.id, v);
-        btn.textContent = on ? "✓ " + t("cmdk.wl") : t("cmdk.addWl");
-        btn.classList.toggle("done", on);
-      } else {
-        const st = cmdkStores.col[g] || (cmdkStores.col[g] = createCollectionStore(g));
-        st.add(it.card.id, v, DEFAULT_CONDITION, 1);
-        btn.textContent = `✓ ×${st.variantTotal(it.card.id, v)}`;
-        btn.classList.add("done");
-      }
+      const atalhos = !nq ? [] : GAME_SLUGS.filter((g) => !cmdkGame || g === cmdkGame).map((g) => (
+        { group: "", game: g, semSelo: true, name: `${t("cmdk.explore", { q })} · ${gameLabel(g)}`, url: `cards?game=${g}&q=${encodeURIComponent(q)}`, explore: true }));
+      // As cartas (src/busca-cartas.js) entram na frente e podam os atalhos.
+      if (!nq || !window.TCGBuscaCartas) return out.concat(atalhos);
+      return window.TCGBuscaCartas.monta({ q, game: cmdkGame, indice: out, atalhos, pronto: () => {
+        const input = overlay && overlay.querySelector(".cmdk-input");
+        if (input && input.value.trim() === q) renderList(q);
+      } });
     }
     // BUSCA SEM RESULTADO (search_empty): nenhuma carta, set, Pokémon ou
     // ilustrador casou — só sobraram os atalhos "explorar em cada jogo". É o
     // buraco do catálogo visto de fora e, ao mesmo tempo, demanda: alguém
     // procurou aquilo. Só depois de 1,5s sem digitar (senão cada letra de
     // "chariz" viraria um termo), uma vez por termo por aba, e nada que pareça
-    // e-mail ou telefone colado por engano. Busca por CÓDIGO fica de fora: ela
-    // resolve assíncrona e "ainda não chegou" não é "não existe".
+    // e-mail ou telefone colado por engano. Enquanto as cartas não chegam não conta:
+    // "ainda não chegou" não é "não existe".
     let buscaVaziaTimer = null;
     // Desde a 2.1 a busca QUE ACHOU também é registrada (search_hit, com o
     // número de resultados): "o que mais se procura" é demanda tanto quanto
@@ -2083,6 +2041,7 @@
       const nq = normalize(q).trim();
       if (nq.length < 3 || CMDK_CODE_RE.test(String(q).trim())) return;
       const achados = items.filter((it) => !it.explore).length;
+      if (items.carregando) return; // as cartas ainda vêm
       if (/@|\d{5,}/.test(nq)) return;
       buscaVaziaTimer = setTimeout(() => {
         const input = overlay && overlay.querySelector(".cmdk-input");
@@ -2097,9 +2056,10 @@
       }, 1500);
     }
     function renderList(q) {
-      maybeFetchCards(q);
       items = results(q);
-      active = 0;
+      // No toque ninguém navega por seta: sem linha marcada, e o "Buscar" do
+      // teclado só o fecha, em vez de abrir uma carta que a pessoa não escolheu.
+      active = window.matchMedia("(pointer: coarse)").matches ? -1 : 0;
       const list = overlay.querySelector(".cmdk-results");
       // Campo vazio = tela de boas-vindas (dicas + scanner), não uma lista
       // vazia. A lista só aparece quando há algo digitado.
@@ -2107,29 +2067,20 @@
       intro.hidden = !!normalize(q);
       list.hidden = !normalize(q);
       if (!normalize(q)) { list.innerHTML = ""; return; }
-      if (!cmdkIndex) { // índice dos jogos ainda baixando (1º uso)
+      if (!cmdkIndex && !window.TCGBuscaCartas) { // índice dos jogos ainda baixando (1º uso); as cartas não esperam por ele
         list.innerHTML = `<p class="cmdk-empty">${escapeHtml(t("cmdk.loading"))}</p>`;
         return;
       }
-      talvezBuscaVazia(q);
+      if (cmdkIndex) talvezBuscaVazia(q);
       let lastGroup = null;
-      list.innerHTML = items.map((it, i) => {
+      list.innerHTML = (items.antes || "") + items.map((it, i) => {
         const head = it.group && it.group !== lastGroup ? `<div class="cmdk-group">${escapeHtml(it.group)}</div>` : "";
         lastGroup = it.group;
-        const badge = it.game ? `<span class="cmdk-game">${escapeHtml(gameLabel(it.game))}</span>` : "";
-        if (it.card) {
-          const src = cardImageSources(it.card);
-          const img = localizedImg(src.url, { alt: "", fallback: src.fallback, loading: "lazy", thumb: true });
-          return `${head}<div class="cmdk-item cmdk-carditem${i === active ? " is-active" : ""}" data-cmdk-i="${i}">
-            <span class="cmdk-thumb">${img}</span>
-            <span class="cmdk-item-name">${escapeHtml(it.card.name)} <small class="cmdk-card-sub">${escapeHtml(dotJoin(it.card.set, it.card.number))}</small></span>
-            <span class="cmdk-actions">
-              <button type="button" class="cmdk-add" data-cmdk-add="col:${i}">${escapeHtml(t("cmdk.addCol"))}</button>
-              <button type="button" class="cmdk-add" data-cmdk-add="wl:${i}">${escapeHtml(t("cmdk.addWl"))}</button>
-            </span>${badge}</div>`;
-        }
+        const badge = it.game && !it.semSelo ? `<span class="cmdk-game">${escapeHtml(gameLabel(it.game))}</span>` : "";
+        if (it.card) return `${head}<div class="cmdk-item cmdk-carditem${i === active ? " is-active" : ""}" data-cmdk-i="${i}">${it.html()}</div>`;
         return `${head}<button type="button" class="cmdk-item${i === active ? " is-active" : ""}${it.explore ? " cmdk-explore" : ""}" data-cmdk-i="${i}"><span class="cmdk-item-name">${escapeHtml(it.name)}</span>${badge}</button>`;
       }).join("");
+      if (window.TCGBuscaCartas) window.TCGBuscaCartas.acende(list, items);
     }
     function setActive(i) {
       if (!items.length) return;
@@ -2189,7 +2140,9 @@
       const input = overlay.querySelector(".cmdk-input");
       renderList("");
       // Baixa o índice dos jogos no 1º uso; quando chegar, re-renderiza a busca atual.
-      loadCmdkIndex().then(() => { if (overlay && overlay.isConnected) renderList(input.value.trim()); });
+      const refaz = () => { if (overlay && overlay.isConnected) renderList(input.value.trim()); };
+      loadCmdkIndex().then(refaz);
+      if (!window.TCGBuscaCartas) injectScript("/src/busca-cartas.js").then(refaz);
       overlay.querySelector("[data-cmdk-game]").addEventListener("change", (e) => {
         cmdkGame = e.target.value;
         overlay.querySelector("[data-cmdk-game-label]").textContent = cmdkGame ? gameLabel(cmdkGame) : t("cmdk.allGames");
@@ -2207,7 +2160,7 @@
         const ex = e.target.closest("[data-cmdk-example]");
         if (ex) { input.value = ex.dataset.cmdkExample; renderList(input.value.trim()); input.focus(); return; }
         const add = e.target.closest("[data-cmdk-add]");
-        if (add) { doCmdkAdd(add); return; } // add inline: NÃO navega nem fecha
+        if (add) { window.TCGBuscaCartas.marca(add, items[Number(add.closest("[data-cmdk-i]").dataset.cmdkI)]); return; } // add inline: NÃO navega nem fecha
         const item = e.target.closest("[data-cmdk-i]");
         if (item) { go(Number(item.dataset.cmdkI)); return; }
         if (!e.target.closest(".cmdk-panel")) close(); // clique fora fecha
@@ -3366,13 +3319,15 @@
     // /condition e /centering; os antigos têm 301 no _redirects.
     // O Blog acendia o "Mais" enquanto morou no painel dele; desde 2026-11-19
     // tem item próprio no topo e acende o seu.
-    // Os Lançamentos entraram em 2026-12-23 (ver o moreMega).
-    const moreActive = ["tools", "condition", "centering", "sleeves", "troca", "lancamentos"].includes(active);
+    // Os Lançamentos e o conector de IA entraram em 2026-12-23 (ver o moreMega).
+    const moreActive = ["tools", "condition", "centering", "sleeves", "troca", "lancamentos", "connect-ai"].includes(active);
 
     // O selo "beta" que Decks e Portfólio levavam desde 2026-08-25 saiu: Decks
     // em 2026-10-08 (redesign da PR #163) e Portfólio em 2026-10-10 (Portfólio
     // 3.0, PR #179, já é a v1). Sem item em construção, o link perdeu o parâmetro.
-    const link = (href, key, page) => `<a href="${escapeAttribute(href)}"${page === active ? ' class="active"' : ""}>${escapeHtml(t(key))}</a>`;
+    // O nome da página (data-active-page) quase sempre é o próprio endereço; só
+    // passa o terceiro quem foge disso (2026-12-23, pra caber no check-size).
+    const link = (href, key, page = href) => `<a href="${escapeAttribute(href)}"${page === active ? ' class="active"' : ""}>${escapeHtml(t(key))}</a>`;
     // Site único (sleevu.app): tudo é relativo. Menu ÚNICO e idêntico em todas as
     // páginas (sem ramo hub-vs-jogo). O jogo é a sessão do site; os links de
     // Explorar carregam ?game= pra ENTRAR no jogo escolhido.
@@ -3405,19 +3360,22 @@
         </div>
       </div>`;
     const collectionMega = mega("dashboard", "nav.collection", collectionActive, "nav.hubItem", "nav.hubHint",
-      megaCol("nav.colCards", link("collection", "nav.collectionMine", "collection") + link("pastas", "nav.lists", "pastas") + link("wishlist", "nav.wishlist", "wishlist") + link("collection?tab=graded", "nav.graded", "graded")) +
-      megaCol("nav.colOrganize", link("binders", "nav.binders", "binders") + link("my-decks", "nav.myDecks", "mydecks")) +
-      megaCol("nav.colMore", link("portfolio", "nav.portfolio", "portfolio") + link("sales", "nav.sales", "sales") + link("troca", "trade.title", "troca") + link("badges", "dash.badges", "badges")));
+      megaCol("nav.colCards", link("collection", "nav.collectionMine") + link("pastas", "nav.lists") + link("wishlist", "nav.wishlist") + link("collection?tab=graded", "nav.graded", "graded")) +
+      megaCol("nav.colOrganize", link("binders", "nav.binders") + link("my-decks", "nav.myDecks", "mydecks")) +
+      megaCol("nav.colMore", link("portfolio", "nav.portfolio") + link("sales", "nav.sales") + link("troca", "trade.title") + link("badges", "dash.badges")));
     // Mais (2026-10-01, pedido do Fernando): o ÚLTIMO item do menu, logado ou
     // não. O clique leva à página Ferramentas; o painel lista as ferramentas.
     // O Centering Tool é página própria (/centering) desde a v2; o modal da
     // v1 saiu. O Blog morou aqui de 2026-10-01 a 2026-11-19 (ver abaixo).
     // Os Lançamentos (2026-12-23, pedido do Fernando) só tinham o link do
     // rodapé, que quase ninguém vê; ganharam a 3ª coluna, que estava vazia.
+    // O conector de IA (mesmo dia, pedido dele) só tinha a linha das
+    // Configurações. Fica em Colecionar porque é isso que a IA faz: organizar
+    // as cartas da pessoa. Público como a página: quem não entrou lê o que é.
     const moreMega = mega("tools", "nav.more", moreActive, "dash.tools", "nav.toolsHint",
-      megaCol("nav.colCollect", link("condition", "nav.condicao", "condition") + link("centering", "ctr.title", "centering") + link("sleeves", "nav.sleeves", "sleeves")) +
-      megaCol("nav.colTrade", link("troca", "trade.title", "troca")) +
-      megaCol("nav.colFollow", link("lancamentos", "rel.heading", "lancamentos")));
+      megaCol("nav.colCollect", link("condition", "nav.condicao") + link("centering", "ctr.title") + link("sleeves", "nav.sleeves") + link("connect-ai", "nav.connectAi")) +
+      megaCol("nav.colTrade", link("troca", "trade.title")) +
+      megaCol("nav.colFollow", link("lancamentos", "rel.heading")));
     // Decks fica FORA da Coleção e aparece deslogado de propósito: a galeria da
     // comunidade é conteúdo público (e indexável) — é a porta de entrada de quem
     // ainda não tem conta. Criar/salvar deck é que exige login, dentro da página.
@@ -3434,9 +3392,9 @@
     nav.innerHTML = `
       ${link(apexUrl, "nav.home", "home")}
       ${exploreMega}
-      ${link("decks", "nav.decks", "decks")}
+      ${link("decks", "nav.decks")}
       ${loggedIn ? collectionMega : ""}
-      ${link("blog", "nav.blog", "blog")}
+      ${link("blog", "nav.blog")}
       ${moreMega}
     `;
 
@@ -4040,12 +3998,13 @@
   // backend (unicidade do @ + leitura pública da coleção) entra na etapa 2.
   // updatedAt já carimbado pra futuro sync LWW.
   const PROFILE_KEY = "tcg-collector-profile-v1";
-  // isPublic nasce LIGADO (decisão de produto, 2026-08-02): quem cria conta já
-  // sai com perfil público; desligar fica nas Configurações. Seguro pras contas
-  // existentes: sem @ nada é publicado (publishProfile exige handle), e quem já
-  // salvou o perfil alguma vez tem isPublic explícito no localStorage/nuvem —
-  // o default só alcança perfil virgem.
-  const PROFILE_DEFAULTS = { displayName: "", handle: "", isPublic: true, showValues: false };
+  // isPublic nasce DESLIGADO (decisão do Fernando, 2026-12-23, que desfaz a de
+  // 2026-08-02): quem cria conta escolhe quem vê o perfil junto com o @, e a
+  // escolha começa em "Só eu" (src/escolha-do-arroba.js). Quem já salvou o
+  // perfil alguma vez tem isPublic explícito no localStorage e na nuvem e não
+  // muda: o padrão só alcança perfil virgem, e o virgem não publica nem apaga
+  // nada (ver o publishProfile).
+  const PROFILE_DEFAULTS = { displayName: "", handle: "", isPublic: false, showValues: false };
   function getProfile() {
     try { return Object.assign({}, PROFILE_DEFAULTS, JSON.parse(localStorage.getItem(PROFILE_KEY) || "{}")); }
     catch (e) { return Object.assign({}, PROFILE_DEFAULTS); }
@@ -4402,6 +4361,13 @@
       localStorage.setItem(ATIVADO_KEY, "1");
     } catch (e) { return; }  // sem localStorage não dá pra garantir "uma vez só"
     logEvento("collection_first");
+  }
+
+  // Sem conta, a carta fica só neste aparelho: o aviso diz isso e convida a
+  // criar uma (src/convite-conta.js, que decide se é hora). "2" = já viu os dois.
+  function convidaConta() {
+    try { if (getSession() || localStorage.getItem("tcg-convite-conta-v1") === "2") return; } catch (e) { return; }
+    if (window.TCGConviteConta) window.TCGConviteConta(); else injectScript("/src/convite-conta.js");
   }
 
   // CLIQUE DE SAÍDA PRA LOJA (store_click). É o número que se leva pra uma
@@ -7391,8 +7357,10 @@
       if (!activeCard) return 0;
       return activeVariant ? store.variantTotal(activeCard.id, activeVariant) : store.totalForCard(activeCard.id);
     }
+    // Sem cópia, o botão diz a AÇÃO. Até 2026-12-23 dizia o estado ("Não tenho"),
+    // e quem tinha a carta precisava tocar em "Não tenho" pra marcá-la.
     function ownedLabel(n) {
-      return n > 0 ? t("card.haveN", { n }) : t("card.notOwned");
+      return n > 0 ? t("card.haveN", { n }) : t("card.add");
     }
 
     function close(opts) {
@@ -10406,11 +10374,11 @@
   // resposta sem o modo completo) — quem chama cai no caminho estático.
   // Cada carta sai com `game` e `_x` (quantos termos casaram como palavra
   // inteira, o sinal de relevância da borda — ver searchRelevance).
-  async function searchApiFull(game, consulta, exata) {
+  async function searchApiFull(game, consulta, exata, limite) {
     if (Date.now() < searchApiPausaAte) return null;
     try {
       const r = await fetch("/api/search?game=" + encodeURIComponent(game)
-        + "&q=" + encodeURIComponent(consulta) + "&full=1" + (exata ? "&ex=1" : ""));
+        + "&q=" + encodeURIComponent(consulta) + "&full=1" + (exata ? "&ex=1" : "") + (limite ? "&limit=" + limite : ""));
       if (!r.ok) {
         let off = 0;
         try { off = (await r.json()).off; } catch (e) { /* corpo não-JSON (ex.: 404 do dev) */ }
@@ -12039,6 +12007,7 @@
     } catch (e) { return { error: "net" }; }
   }
   // Puxa o próprio perfil da nuvem e mescla no local (LWW por updated_at). Boot.
+  // true = a nuvem respondeu, com ou sem perfil.
   async function pullProfile() {
     const s = getSession();
     if (!s) return;
@@ -12047,13 +12016,14 @@
       if (!r.ok) return;
       const rows = await r.json();
       const remote = rows && rows[0];
-      if (!remote) return;
+      if (!remote) return true;
       const rt = Date.parse(remote.updated_at) || 0;
       if (rt > (getProfile().updatedAt || 0)) {
         setProfile({ handle: remote.handle || "", displayName: remote.display_name || "", isPublic: !!remote.is_public, showValues: !!remote.show_values });
         const merged = getProfile(); merged.updatedAt = rt; // mantém o ts remoto p/ LWW
         try { localStorage.setItem(PROFILE_KEY, JSON.stringify(merged)); } catch (e) { /* ignora */ }
       }
+      return true;
     } catch (e) { /* ignora */ }
   }
   // @ disponível? (rpc security definer; ignora o próprio @). true/false | null=erro.
@@ -12067,89 +12037,6 @@
       return await r.json();
     } catch (e) { return null; }
   }
-  // --- Onboarding do @ (primeiro login) ---
-  // Aparece na volta do login, POR CIMA da tela "Entrando…", quando o perfil
-  // ainda não tem @: cadastro novo, ou conta antiga que nunca escolheu um. O
-  // perfil já nasce público (PROFILE_DEFAULTS), mas sem @ nada é publicado —
-  // é aqui que a conta ganha o endereço público dela. "Agora não" segue sem @
-  // (na prática, perfil privado); a pergunta volta no próximo login.
-  // Resolve sempre (salvou, pulou ou Escape) — o boot do login espera por ela.
-  function promptHandleOnboarding() {
-    return new Promise((resolve) => {
-      let modal = document.getElementById("handleOnboardModal");
-      if (!modal) { modal = document.createElement("div"); modal.id = "handleOnboardModal"; modal.className = "ts-modal"; document.body.appendChild(modal); }
-      modal.innerHTML = `
-        <div class="ts-backdrop"></div>
-        <section class="ts-panel" role="dialog" aria-modal="true" aria-labelledby="obTitle">
-          <h2 id="obTitle">${escapeHtml(t("onboard.title"))}</h2>
-          <p class="ts-intro">${escapeHtml(t("onboard.intro"))}</p>
-          <span class="setting-handle"><span class="setting-handle-at" aria-hidden="true">@</span><input type="text" id="obHandle" class="setting-input" maxlength="24" autocomplete="off" spellcheck="false" aria-label="${escapeAttribute(t("settings.handle"))}"></span>
-          <span class="setting-field-status" id="obStatus" aria-live="polite"></span>
-          <p class="ts-hint">${escapeHtml(t("onboard.publicNote"))}</p>
-          <div class="onboard-actions">
-            <button type="button" data-ob-save disabled>${escapeHtml(t("onboard.save"))}</button>
-            <button type="button" class="secondary" data-ob-skip>${escapeHtml(t("onboard.skip"))}</button>
-          </div>
-        </section>`;
-      document.body.classList.add("preview-open");
-      const input = modal.querySelector("#obHandle");
-      const status = modal.querySelector("#obStatus");
-      const saveBtn = modal.querySelector("[data-ob-save]");
-      function setStatus(key, kind) {
-        status.textContent = key ? t(key) : "";
-        status.className = "setting-field-status" + (kind ? " is-" + kind : "");
-      }
-      const esc = (e) => { if (e.key === "Escape") close(); };
-      const close = () => {
-        document.removeEventListener("keydown", esc);
-        modal.remove();
-        document.body.classList.remove("preview-open");
-        resolve();
-      };
-      document.addEventListener("keydown", esc);
-
-      // Mesma dança do settings.js: normaliza no input, checa no servidor com
-      // debounce, e só habilita o salvar com o veredito do valor ATUAL.
-      let checkT = null;
-      let usable = false;
-      input.addEventListener("input", () => {
-        const norm = normalizeHandle(input.value);
-        if (input.value !== norm) input.value = norm;
-        usable = false; saveBtn.disabled = true;
-        clearTimeout(checkT);
-        if (!norm) { setStatus("", ""); return; }
-        if (norm.length < 3) { setStatus("settings.handleShort", "warn"); return; }
-        setStatus("settings.handleChecking", "");
-        checkT = setTimeout(async () => {
-          const avail = await handleAvailable(norm);
-          if (input.value !== norm) return; // já digitou outra coisa
-          if (avail === false) { setStatus("settings.handleTaken", "bad"); return; }
-          // null = erro de rede na checagem: deixa tentar — o 409 do push decide.
-          usable = true; saveBtn.disabled = false;
-          setStatus(avail === true ? "settings.handleAvailable" : "", avail === true ? "good" : "");
-        }, 500);
-      });
-      input.addEventListener("keydown", (e) => { if (e.key === "Enter" && !saveBtn.disabled) saveBtn.click(); });
-
-      saveBtn.addEventListener("click", async () => {
-        if (!usable) return;
-        const h = normalizeHandle(input.value);
-        if (h.length < 3) return;
-        saveBtn.disabled = true;
-        setProfile({ handle: h, isPublic: true });
-        const res = await pushProfile();
-        if (res && res.ok) { close(); return; }
-        // Falhou: desfaz o @ local — senão fica um @ NÃO reservado no aparelho,
-        // aparentando salvo (e o dono de verdade dele ficaria bloqueado aqui).
-        setProfile({ handle: "" });
-        if (res && res.error === "taken") { usable = false; setStatus("settings.handleTaken", "bad"); }
-        else { saveBtn.disabled = false; setStatus("onboard.error", "warn"); }
-      });
-      modal.querySelector("[data-ob-skip]").addEventListener("click", close);
-      input.focus();
-    });
-  }
-
   // Lê um perfil público pelo handle (anon). {handle,display_name,show_values,data}|null.
   // Via RPC get_public_profile (leitura PONTUAL — a tabela não é mais paginável
   // por anon, anti-scraping). Fallback pro SELECT direto enquanto a RPC não
@@ -12261,6 +12148,11 @@
     // tentativa idêntica. Voltar a privado independe da carga do catálogo.
     const publica = async () => {
       if (!uid || getSession()?.user.id !== uid) return;
+      // Nada guardado = este aparelho ainda não leu o perfil da conta, e NÃO que
+      // ela seja privada. Privado APAGA o perfil publicado, então espera saber
+      // (2026-12-23): é o caso de quem tem perfil público e entrou num aparelho
+      // novo com a leitura do perfil falhando.
+      if (!localStorage.getItem(PROFILE_KEY)) return;
       const p = getProfile();
       if (p.isPublic && (catalogoIncompleto || !p.handle || p.handle.length < 3 || !window.TCGPublicacao)) return;
       if (p.isPublic) await window.TCGPublicacao.completa(cards, owned);
@@ -12977,12 +12869,19 @@
           // da próxima página faz o merge e sobe quando a nuvem responder.
           gravaPendencia(fresh.user.id, GAME_SLUGS);
         }
-        await pullProfile();
+        const respondeu = await pullProfile();
         // Sem @ depois de puxar o perfil = primeiro login (ou conta antiga que
         // nunca escolheu um): pergunta AQUI, em cima da tela "Entrando…" — o
         // único ponto em que todo usuário passa, uma vez por login. O timeout
         // do login.js não atropela: com sessão gravada, ele deixa a tela quieta.
-        if (!getProfile().handle) await promptHandleOnboarding();
+        // Só com a nuvem respondendo: numa falha, quem já tem @ e perfil público
+        // cairia na pergunta, e o "Só eu" marcado de saída fecharia o perfil.
+        if (respondeu && !getProfile().handle) {
+          // O aparelho pode ter guardado o padrão antigo, de quando era público.
+          setProfile({ isPublic: false });
+          pageLoading(false); // em tela baixa o aviso caía em cima dos botões
+          if (await injectScript("/src/escolha-do-arroba.js") && window.TCGEscolheArroba) await window.TCGEscolheArroba();
+        }
         // O reload abaixo chega SEM o #access_token, então a página de login
         // não teria como saber que ainda é uma volta de login e mostraria o
         // formulário por um instante. A marca mantém a tela de "entrando" de
@@ -13012,6 +12911,8 @@
       if (trocouDeConta(session.user.id)) { await resolveTroca(session.user.id); window.location.reload(); return; }
       if (session.user.lang !== currentLanguage) gravaIdiomaDoEmail(session);
       const uid = session.user.id;
+      // O que a moderação tirou do ar, e por quê: pergunta uma vez por dia.
+      if (Date.now() - (parseInt(localStorage.getItem("sleevu-mod-" + uid)) || 0) > 864e5) setTimeout(injectScript, 3000, "/src/aviso-moderacao.js");
       let changed = false;
       const aSubir = {};
       pageLoading(true); // puxando a coleção da nuvem (1º acesso pode demorar)
