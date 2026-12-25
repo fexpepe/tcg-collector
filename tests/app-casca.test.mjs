@@ -18,7 +18,7 @@ const ler = (rel) => readFileSync(join(RAIZ, rel), "utf8").replace(/\r\n/g, "\n"
 const espera = (ms = 20) => new Promise((r) => setTimeout(r, ms));
 
 // A página dentro do app: só o que a cola toca. `reg` guarda o que ela pediu.
-function abre({ nativo = true, href = "https://sleevu.app/hub", local = makeLocalStorage(), sessao = makeLocalStorage(), tema = "dark", topo = "24px", lancamento, sem = [], token = { ok: true, corpo: { access_token: "at", refresh_token: "rt", expires_in: 3600 } } } = {}) {
+function abre({ nativo = true, href = "https://sleevu.app/hub", local = makeLocalStorage(), sessao = makeLocalStorage(), tema = "dark", topo = "24px", lancamento, sem = [], idade, tempo = setTimeout, token = { ok: true, corpo: { access_token: "at", refresh_token: "rt", expires_in: 3600 } } } = {}) {
   const reg = { ouvintes: {}, lista: {}, navegador: [], barras: [], share: [], gravou: [], token: [], foi: null, recarregou: 0, minimizou: 0, voltou: 0, click: null, pageshow: [], baixou: 0, tema: null };
   const u = new URL(href);
   const plugins = {
@@ -28,6 +28,7 @@ function abre({ nativo = true, href = "https://sleevu.app/hub", local = makeLoca
     Share: { share: async (o) => { if (reg.cancela) throw new Error("Share canceled"); reg.share.push(o); } },
     Filesystem: { writeFile: async (o) => { reg.gravou.push(o); return { uri: `file:///cache/${o.path}` }; } }
   };
+  if (idade) plugins.Idade = { faixa: () => { reg.idade = (reg.idade || 0) + 1; return idade(); } };
   for (const n of sem) delete plugins[n];
   class Ancora {
     constructor(attrs = {}, naPagina = true) { this.attrs = attrs; this.isConnected = naPagina; }
@@ -43,7 +44,7 @@ function abre({ nativo = true, href = "https://sleevu.app/hub", local = makeLoca
   UrlFalsa.createObjectURL = (b) => { const x = `blob:https://sleevu.app/${++n}`; urls.set(x, b); return x; };
   UrlFalsa.revokeObjectURL = (x) => { urls.delete(x); };
   const ctx = {
-    console, URL: UrlFalsa, URLSearchParams, Blob, TextEncoder, Uint8Array, atob, btoa, crypto: webcrypto, setTimeout, HTMLAnchorElement: Ancora,
+    console, URL: UrlFalsa, URLSearchParams, Blob, TextEncoder, Uint8Array, atob, btoa, crypto: webcrypto, setTimeout: tempo, HTMLAnchorElement: Ancora,
     FileReader: class { readAsDataURL(b) { b.arrayBuffer().then((a) => { this.result = `data:${b.type};base64,${Buffer.from(a).toString("base64")}`; this.onload(); }); } },
     MutationObserver: class { constructor(fn) { reg.tema = fn; } observe() {} },
     navigator: {}, localStorage: local, sessionStorage: sessao,
@@ -112,6 +113,29 @@ test("login: sem segredo, vencido, recusado, sem rede ou com erro, volta pra pá
   const d = abre({ lancamento: "app.sleevu://login?code=z", local: pkce(Date.now()) });
   await espera();
   assert.equal(hashDe(d.reg.foi).get("access_token"), "at");
+});
+
+// Onde a lei manda, a Google Play informa a faixa de idade (docs/ECA-DIGITAL.md).
+test("idade da loja: menos de 13 não abre o login, sem resposta vale o de todos, e nada é guardado", async () => {
+  const toca = async (idade, op = {}) => { const a = abre({ href: "https://sleevu.app/login", idade, ...op }); return { a, abriu: await a.ctx.SLEEVU_APP.entrar() }; };
+  const menor = await toca(async () => ({ min: 0, max: 12 }));
+  assert.equal(menor.abriu, "idade");
+  assert.deepEqual(menor.a.reg.navegador, []);
+  assert.equal(menor.a.reg.idade, 1, "perguntou ao abrir a tela, e o toque usou a mesma resposta");
+  assert.equal(menor.a.local.length + menor.a.sessao.length, 0, "a idade não fica gravada");
+
+  const casos = { "app mais velho": undefined, "sem lei no lugar": async () => ({}), "13 a 15": async () => ({ min: 13, max: 15 }), "18 ou mais": async () => ({ min: 18 }), "teto nulo": async () => ({ min: 18, max: null }), "erro da loja": async () => { throw new Error("APP_NOT_OWNED"); } };
+  for (const [nome, idade] of Object.entries(casos)) {
+    const { a, abriu } = await toca(idade);
+    assert.equal(abriu, true, nome);
+    assert.deepEqual([...new URL(a.reg.navegador[0]).searchParams.keys()], ["app", "m", "p"], `${nome}: a idade não vai no endereço`);
+  }
+  assert.equal((await toca(() => new Promise(() => {}), { tempo: (fn) => setTimeout(fn, 1) })).abriu, true, "a loja que não responde não prende o login");
+  const fora = abre({ href: "https://sleevu.app/games", idade: async () => ({ min: 0, max: 12 }) });
+  assert.equal(fora.reg.idade, undefined, "só a tela de entrar pergunta");
+
+  assert.match(ler("src/login.js"), /abriu === "idade"\) \{ showMsg\(t\("login\.app\.age"\)\); return; \}/);
+  assert.match(ler("mobile/android/app/src/main/java/app/sleevu/MainActivity.java"), /registerPlugin\(Idade\.class\);\s*super\.onCreate/, "depois do super.onCreate o Capacitor já não vê o plugin");
 });
 
 // As lojas pedem um login que o revisor repita, sem código nem link de e-mail.

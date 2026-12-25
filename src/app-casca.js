@@ -32,8 +32,26 @@
   const VALIDADE_PKCE = 30 * 60 * 1000;
   const base64url = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 
+  // Idade informada pela loja (docs/ECA-DIGITAL.md). Onde a lei obriga a Google
+  // Play a informar (Brasil e Califórnia, a partir de janeiro de 2027), quem tem
+  // menos de 13 anos não abre o login: os termos já dizem isso. É o único uso do
+  // dado, que não é guardado nem enviado (o Google proíbe usá-lo em anúncio, perfil
+  // e medição). Sem resposta, com demora ou no app mais velho, vale o de todos.
+  let faixa = null;
+  function menorDe13() {
+    if (!tem("Idade", "faixa")) return Promise.resolve(false);
+    if (!faixa) faixa = Promise.resolve(plugins.Idade.faixa()).catch(() => null);
+    const demora = new Promise((ok) => setTimeout(ok, 3000));
+    // "18 ou mais" vem sem max, e null < 13 é verdadeiro: só número conta.
+    return Promise.race([faixa, demora]).then((f) => !!f && typeof f.max === "number" && f.max < 13);
+  }
+  // Pergunta na abertura da tela de entrar, pra a resposta já estar aqui no toque.
+  const noLogin = () => /^\/login(\.html)?\/?$/.test(location.pathname);
+  if (noLogin()) menorDe13();
+
   async function entrar() {
     if (!tem("Browser", "open")) return false;
+    if (await menorDe13()) return "idade";
     const segredo = base64url(crypto.getRandomValues(new Uint8Array(32)));
     const desafio = base64url(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(segredo))));
     // localStorage (e não sessionStorage): o Android pode fechar o app enquanto
@@ -46,7 +64,7 @@
   // Já na página de login, trocar só o #hash não recarrega nada: força.
   function vaiProLogin(campos) {
     const hash = `#${new URLSearchParams(campos)}`;
-    const aqui = /^\/login(\.html)?\/?$/.test(location.pathname);
+    const aqui = noLogin();
     location.replace(`/login${hash}`);
     if (aqui) location.reload();
   }

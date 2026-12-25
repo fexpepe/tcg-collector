@@ -23,6 +23,8 @@ test("a página existe nos três idiomas, com os mesmos blocos e links", () => {
     // Os termos e a política levam até aqui: é por onde um responsável chega.
     assert.match(w.TCG_MESSAGES[lg]["terms.s.intro"], /href="parents"/, lg);
     assert.match(w.TCG_MESSAGES[lg]["privacy.s.minors"], /href="parents"/, lg);
+    // O app lê a faixa de idade que a loja informa: a política e esta página dizem.
+    for (const k of ["privacy.s.minors", "par.s.intro"]) assert.match(w.TCG_MESSAGES[lg][k], /Google Play/, `${lg}: ${k}`);
   }
 });
 
