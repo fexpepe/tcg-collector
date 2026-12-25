@@ -284,7 +284,7 @@ export function nameFits(m) {
 //           data/tcgcsv-en-produtos.json)
 //   semFoto: Set de números cujo par só vale pro preço — a imagem de lá não é a
 //            carta (o cartaz "Image Coming Soon" conta como foto na imageCount)
-//            ou tem marca d'água sobre a arte (o neo4 japonês)
+//            ou tem marca d'água sobre a arte (PMCG1, 3, 4 e neo1, 2, 4)
 export function matchGroupByProduct(chunk, products, prices, cartas, semFoto) {
   const byId = new Map((products || []).filter((p) => p && p.productId != null).map((p) => [p.productId, p]));
   const rowsByProduct = new Map();
