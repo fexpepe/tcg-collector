@@ -46,6 +46,8 @@ os plugins do app, então plugin novo aumenta o alcance de um JavaScript estranh
 - **Sem anúncio, Pix e Ko-fi:** reprovam a revisão da loja.
 - **Sem imprimir fichário** nem aviso de preço por Web Push: o WebView não tem.
 - **Link de fora** abre no navegador do aparelho.
+- **Link do `sleevu.app`** tocado em outro app (carta, set, perfil, deck, coleção,
+  blog) abre aqui. O `/login` não: o login do app usa essa página no navegador.
 
 O CSS e o JS sabem do app por `html[data-iab="app"]`. **O app instalado pode ser
 mais velho que o site:** confira o plugin antes de usar (`tem(...)` na cola).
@@ -135,9 +137,10 @@ npx cap open android
 
 ## Falta
 
-1. **Link do `sleevu.app` abrir no app.** Precisa do `assetlinks.json` com a
-   assinatura da loja, que só existe depois de criar o app no Play Console. Deixe
-   o `/login` fora do filtro: o login do app abre essa página no navegador.
+1. **Publicar o `/.well-known/assetlinks.json`** com a assinatura da loja, que só
+   existe depois de criar o app no Play Console. O app já atende os links; sem o
+   arquivo, o Android os deixa no navegador. Para testar antes, com o APK de
+   teste: `adb shell pm set-app-links --package app.sleevu.teste 2 sleevu.app`.
 2. **Idade informada pela loja** (Play Age Signals), antes de liberar para todos:
    `docs/ECA-DIGITAL.md`. As outras exigências de loja foram feitas em 23/12/2026.
 3. **Sessão restaurada em celular novo** (Restore Credentials): exigida pelo

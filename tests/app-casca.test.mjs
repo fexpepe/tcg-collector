@@ -326,6 +326,19 @@ test("Android: sessão fora do backup, sem acesso a arquivos do aparelho, e a qu
   assert.match(ler("mobile/android/app/src/main/java/app/sleevu/MainActivity.java"), /void onPause\(\) \{\s*super\.onPause\(\);\s*CookieManager\.getInstance\(\)\.flush\(\);/, "a sessão recém-criada vai pro disco");
 });
 
+test("link do site abre no app: os mesmos caminhos no manifesto e no Java, e nunca o /login", () => {
+  const filtro = /<intent-filter android:autoVerify="true">([\s\S]*?)<\/intent-filter>/.exec(ler("mobile/android/app/src/main/AndroidManifest.xml"))[1];
+  assert.match(filtro, /android:scheme="https" android:host="sleevu\.app"/);
+  const manifesto = [...filtro.matchAll(/android:pathPrefix="([^"]+)"/g)].map((m) => m[1]);
+  const java = [...(/String\[\] LINKS = \{([\s\S]*?)\};/.exec(ler("mobile/android/app/src/main/java/app/sleevu/MainActivity.java"))[1]).matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(manifesto, java);
+  const abre = (c) => manifesto.some((p) => c.startsWith(p));
+  for (const c of ["/games/pokemon/black-bolt/zekrom-ex-172-86", "/users/fulano", "/deck/x", "/decks", "/collection", "/binders", "/blog/pt/x", "/artist/x"]) assert.ok(abre(c), `${c} devia abrir no app`);
+  // O login do app usa o /login no navegador. As páginas que a loja pede e as de
+  // servidor também ficam lá.
+  for (const c of ["/", "/login", "/delete-account", "/privacy", "/terms", "/parents", "/oauth/x", "/mcp", "/connect-ai", "/admin", "/api/x"]) assert.ok(!abre(c), `${c} não pode abrir no app`);
+});
+
 test("codemagic.yaml: build de loja só por tag, e cada loja tem a sua", () => {
   const cm = ler("codemagic.yaml");
   const eventos = [...cm.matchAll(/events:\n((?:\s+- \w+\n)+)/g)].map((m) => m[1].trim().split(/\s*- /).filter(Boolean).map((s) => s.trim()));
