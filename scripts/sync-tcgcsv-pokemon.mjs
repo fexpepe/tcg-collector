@@ -49,8 +49,8 @@
 //       Earth"…) só entra por apelido de nome em ja.alias, pra um set que já
 //       temos, e passa pela mesma conferência de números (jpGroupTarget).
 //       Sets de 1996–2001 em que o TCGplayer nem numera as cartas (Jungle, os
-//       de ginásio, Neo 3): par carta ↔ produto gravado e conferido na foto,
-//       em data/tcgcsv-ja-produtos.json (matchGroupByProduct).
+//       de ginásio, Neo 3 e o fim do Neo 4): par carta ↔ produto gravado e
+//       conferido na foto, em data/tcgcsv-ja-produtos.json (matchGroupByProduct).
 //
 // Uso:
 //   node scripts/sync-tcgcsv-pokemon.mjs                 # tudo (EN + JP)
@@ -408,9 +408,11 @@ if (catJA && !ONLY_EN) {
     await sleep(80);
 
     if (set) {
-      const m = fixo ? matchGroupByProduct(set.cards, products, prices, fixo.cartas)
+      const m = fixo ? matchGroupByProduct(set.cards, products, prices, fixo.cartas, fixo.semFoto)
         : matchGroup(set.cards, products, prices, { setId: set.id, lang: "ja" });
-      if (!groupFits(m)) { console.log(`  JP ${rotulo}: grupo ${g.groupId} "${g.name}" não confere com ${set.id} (${m.matched}/${m.ourCount}) — ignorado`); return; }
+      // Par gravado já foi conferido carta a carta e pode cobrir só um pedaço do
+      // set (no neo4, 14 de 113): a régua da metade é pra casamento por número.
+      if (fixo ? !m.matched : !groupFits(m)) { console.log(`  JP ${rotulo}: grupo ${g.groupId} "${g.name}" não confere com ${set.id} (${m.matched}/${m.ourCount}) — ignorado`); return; }
       Object.assign(out, m.entries);
       stats.jaSets++; stats.jaPriced += Object.keys(m.entries).length;
       const pinsById = pinnedIds(set.cards, set.id);

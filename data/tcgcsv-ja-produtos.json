@@ -1,5 +1,5 @@
 {
-  "_": "Carta nossa ↔ produto do TCGplayer Japan, uma a uma, pros sets japoneses de 1996–2001 (scripts/sync-tcgcsv-pokemon.mjs → matchGroupByProduct). O TCGplayer não dá número a essas cartas, e o nome sozinho não resolve: o nosso é o japonês (e no neo3 a TCGdex traz tradução automática, 航海 no lugar de アズマオウ), e os sets de ginásio têm duas cartas do mesmo Pokémon do mesmo dono. Conferido em 24/12/2026: HP e raridade contra a TCGdex e as 299 fotos olhadas com o nome impresso. O par do タケシのロコン (PMCG5 017/018) segue o símbolo de raridade IMPRESSO na carta, porque na TCGdex os ataques dos dois estão trocados. Formato: setId -> { grupo: nome exato do grupo, cartas: { número nosso: productId } }. PMCG1, PMCG3, PMCG4, neo1, neo2 e neo4 ficam de fora de propósito: as fotos de lá têm a marca d'água viper.fox sobre a arte.",
+  "_": "Carta nossa ↔ produto do TCGplayer Japan, uma a uma, pros sets japoneses de 1996–2001 (scripts/sync-tcgcsv-pokemon.mjs → matchGroupByProduct). O TCGplayer não dá número a essas cartas, e o nome sozinho não resolve: o nosso é o japonês (e no neo3 a TCGdex traz tradução automática, 航海 no lugar de アズマオウ), e os sets de ginásio têm duas cartas do mesmo Pokémon do mesmo dono. Conferido em 24/12/2026: HP e raridade contra a TCGdex e as 299 fotos olhadas com o nome impresso. O par do タケシのロコン (PMCG5 017/018) segue o símbolo de raridade IMPRESSO na carta, porque na TCGdex os ataques dos dois estão trocados. Formato: setId -> { grupo: nome exato do grupo, cartas: { número nosso: productId }, semFoto?: [números] }. PMCG1, PMCG3, PMCG4, neo1 e neo2 ficam de fora de propósito: as fotos de lá têm a marca d'água viper.fox sobre a arte. O neo4 tem a mesma marca e entra só pelo preço (semFoto), e só da 100 à 113: eram as que mostravam a cotação da inglesa de mesmo número. Conferidas em 25/12/2026, nome impresso e raridade, contra as fotos do Suruga-ya; a 110 (でこぼこジム) está sem cotação no TCGplayer.",
   "PMCG2": {
     "grupo": "Pokemon Jungle",
     "cartas": {
@@ -58,5 +58,13 @@
       "049": 575259, "050": 575229, "051": 575237, "052": 575226, "053": 575211, "054": 575247, "055": 575243, "056": 575254,
       "057": 575256
     }
+  },
+  "neo4": {
+    "grupo": "Darkness, and to Light...",
+    "cartas": {
+      "100": 575470, "101": 575545, "102": 575544, "103": 575533, "104": 575559, "105": 575560, "106": 575558, "107": 575562,
+      "108": 575519, "109": 575511, "110": 575505, "111": 575512, "112": 575518, "113": 575504
+    },
+    "semFoto": ["100", "101", "102", "103", "104", "105", "106", "107", "108", "109", "110", "111", "112", "113"]
   }
 }
