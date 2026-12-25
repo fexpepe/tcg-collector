@@ -313,6 +313,13 @@ v1"):
   o vazio: o scan da TCGdex ou da Bulbapedia, quando sair, passa na frente.
 - Carta japonesa não herda a imagem da inglesa pelo número. `neo1` a `neo4` têm o
   mesmo `setId` nos dois idiomas e numeração própria em cada um.
+- O nome das cartas japonesas de 1996 a 2001 vem traduzido por máquina na TCGdex
+  (奇妙な no lugar de ナゾノクサ). O nome impresso mora em
+  `scripts/data/pokemon-ja-nomes.json`, uma linha por carta, e o `enrich-ja` o
+  aplica por cima da fonte em todo build completo: corrigir no chunk não dura até
+  o dia seguinte. Nome novo só entra conferido na foto da carta ou no título do
+  anúncio dela, com a Pokédex junto. O mesmo arquivo corrige número errado
+  (`numero`). O id da carta não muda nunca.
 - Set em inglês que já temos e não casa pelo nome do grupo (McDonald's, Trainer
   Kits, energias, promos soltas) casa do mesmo jeito, em
   `data/tcgcsv-en-produtos.json`. Três cuidados: as duas metades de um Trainer

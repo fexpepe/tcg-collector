@@ -1451,6 +1451,13 @@ dos dois syncs e antes do merge; regra pura em `scripts/lib/enrich-ja.mjs`):
    categoria, tipo, estágio, tipo de treinador e de energia. Artista nunca —
    a arte japonesa pode ser outra.
 
+A exceção ao "só campo vazio" é o nome dos sets de 1996 a 2001 (PMCG e neo), que
+a TCGdex traduziu por máquina: `scripts/data/pokemon-ja-nomes.json` guarda o
+nome impresso de cada carta e **vence** a fonte (`scripts/lib/nomes-ja.mjs`,
+aplicado no começo do `enrich-ja.mjs`). A linha só vale enquanto a Pokédex da
+carta bate; se a TCGdex trocar a carta daquele id, o log do build avisa e o nome
+fica como veio.
+
 `nameEn` é o campo novo: o nome em inglês de toda carta japonesa (o `name`
 delas é o japonês). Entra na busca do cliente, nas palavras extras do D1 e no
 popup ("Nome em inglês"). Resultado só com os itens 1 e 3 (sem cache da
