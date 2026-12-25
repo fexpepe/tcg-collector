@@ -96,6 +96,13 @@
           </div>
         </section>
 
+        <!-- Só com conta: o src/meus-links.js mostra e preenche. -->
+        <section class="settings-group" id="settingsLinks" aria-labelledby="settingsLinksH" hidden>
+          <h2 id="settingsLinksH" data-i18n="lnk.titulo">Shared links</h2>
+          <p class="setting-field-hint" data-i18n-html="lnk.nota"></p>
+          <div data-links></div>
+        </section>
+
         <section class="settings-group" aria-labelledby="settingsAppearance">
           <h2 id="settingsAppearance" data-i18n="settings.appearance">Appearance</h2>
 
@@ -310,8 +317,10 @@
     <script defer src="src/i18n.js"></script>
     <script defer src="src/i18n-denuncia.js"></script>
     <script defer src="src/i18n-conecta.js"></script>
+    <script defer src="src/i18n-links.js"></script>
     <script defer src="src/shared.js" fetchpriority="high"></script>
     <script defer src="src/denuncia.js"></script>
+    <script defer src="src/meus-links.js"></script>
     <script defer src="src/settings.js"></script>
   </body>
 </html>
