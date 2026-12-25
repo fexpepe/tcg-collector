@@ -16981,5 +16981,6 @@ a.lore-card:hover, a.lore-card:focus-visible { border-color: var(--accent); }
 .den-linha + .den-linha { border-top: 0; }
 .den-linha > div { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
 .den-linha span { color: var(--muted); font-size: 13px; }
-.den-linha button, .den-linha a { flex: none; min-height: 44px; }
+/* a[href]: em produção o a.setting-open (42 px) vem numa folha depois desta. */
+.den-linha button, .den-linha a[href] { flex: none; min-height: 44px; }
 .den-vazio { margin: 0; color: var(--muted); font-size: 14px; }
