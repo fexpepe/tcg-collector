@@ -1521,6 +1521,14 @@ jobs:
       - name: Tendência por set (chip de variação)
         run: node scripts/build-set-trends.mjs
 
+      # Retrato do catálogo pro /admin (2026-12-25): cartas, imagens e preços por
+      # jogo, o último dia em que algum preço mudou e onde falta mais. É a tela que
+      # mostra a busca de preço que falhou calada (o build segue verde com o preço de
+      # ontem). Depois dos passos que mexem em catálogo e preço, em TODO deploy. Só o
+      # admin lê: falhar aqui não segura o site.
+      - name: Retrato do catálogo para o /admin
+        run: node scripts/build-admin-catalogo.mjs || echo "::warning::sem o retrato do catálogo neste deploy; as telas Catálogo e Preços do /admin avisam"
+
       # "Em destaque" da galeria de decks, com DECAIMENTO. A visita acumulada so
       # cresce, entao o primeiro deck que viralizou ficava no topo pra sempre.
       # Le shares + deck_views (leitura publica, conferido na migration 20260804a)
@@ -1752,6 +1760,8 @@ jobs:
           if [ "$total" -gt 16000 ]; then
             echo "::warning::$total arquivos — 80% do teto de 20.000 do Pages. Hora de planejar o corte."
           fi
+          # O mesmo número no /admin (Saúde técnica › Rotinas), sem abrir o log.
+          printf '{"arquivos":%d,"teto":20000,"quando":"%s","commit":"%s"}\n' "$((total + 1))" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "${GITHUB_SHA::8}" > data/admin-deploy.generated.json
 
       # Deploy no Cloudflare Pages. main = produção; outras branches = preview
       # (URL única <hash>.tcg-collector.pages.dev). Pulado se o secret faltar.

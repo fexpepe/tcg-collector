@@ -22,19 +22,14 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import vm from "node:vm";
 import { loadShared, makeLocalStorage } from "./lib/shared-sandbox.mjs";
+import { graficos, categorias } from "./lib/admin-sandbox.mjs";
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ler = (p) => readFileSync(join(raiz, p), "utf8").replace(/\r\n/g, "\n");
 const admin = ler("src/admin.js");
 const sql = ler("supabase/migrations/20261009a_admin_v3.sql");
 
-function charts() {
-  const window = { document: { getElementById: () => null }, location: { hash: "" } };
-  const sandbox = { window, document: window.document, location: window.location, history: {}, console };
-  vm.runInNewContext(admin, sandbox);
-  return sandbox.window.TCGAdminCharts;
-}
-const C = charts();
+const C = graficos();
 
 // ── gráficos e régua ────────────────────────────────────────────────────────
 test("variação: sem base é null (não '+∞%'), e é fração", () => {
@@ -141,9 +136,9 @@ test("toda página com nome no painel tem área (fora 'Interno', só o que é do
 });
 
 test("toda aba dos grupos tem o que buscar e o que desenhar", () => {
-  const ids = [...admin.matchAll(/\["(\w+)", "[^"]+"\]/g)].map((m) => m[1]);
+  const ids = categorias().flatMap((c) => c[2]);
   for (const id of ["areas", "paginas", "caminhos", "plataformas", "versoes", "lojasapp", "marcos"]) {
-    assert.ok(ids.includes(id), `aba ${id} fora dos GROUPS`);
+    assert.ok(ids.includes(id), `aba ${id} fora das CATEGORIAS`);
     assert.match(admin, new RegExp(`\\b${id}: \\[`), `aba ${id} sem NEEDS`);
     assert.match(admin, new RegExp(`\\b${id}: \\(x\\) =>`), `aba ${id} sem RENDER`);
   }

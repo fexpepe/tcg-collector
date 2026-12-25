@@ -1,28 +1,19 @@
-// Gráficos do /admin (src/admin.js): o arquivo desenha SVG na mão, sem
+// Gráficos do /admin (src/admin-graficos.js): o arquivo desenha SVG na mão, sem
 // biblioteca, e o treemap "squarified" é o único pedaço com matemática de
 // verdade — um erro nele não quebra a página, só mostra um mosaico mentiroso
 // (área desproporcional ao valor, retângulo saindo da caixa). Este teste
-// carrega o admin.js sem o shared.js (ele expõe window.TCGAdminCharts antes do
-// guard e sai) e confere as invariantes que valem pra qualquer entrada.
+// carrega o arquivo sozinho (ele não toca na página) e confere as invariantes que valem pra qualquer entrada.
 // Roda com: node --test tests/
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import vm from "node:vm";
+import { graficos } from "./lib/admin-sandbox.mjs";
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), "..");
 
-function carrega() {
-  const src = readFileSync(join(raiz, "src", "admin.js"), "utf8");
-  const window = { document: { getElementById: () => null }, location: { hash: "" } };
-  const sandbox = { window, document: window.document, location: window.location, history: {}, console };
-  vm.runInNewContext(src, sandbox);
-  assert.ok(sandbox.window.TCGAdminCharts, "admin.js não expôs TCGAdminCharts");
-  return sandbox.window.TCGAdminCharts;
-}
-const C = carrega();
+const C = graficos();
 
 test("squarify: área proporcional ao valor, tudo dentro da caixa, sem sobreposição", () => {
   const vals = [50, 25, 12, 8, 3, 2];

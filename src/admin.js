@@ -1,21 +1,18 @@
-// Painel de admin (admin.html): números agregados/anônimos do site, com
-// período de 7/30/90 dias. Só o dono lê: todas as RPCs admin_* só respondem se
+// A ANÁLISE DE USO do /admin: tudo que fala de quem usa o site (acessos,
+// divulgação, usuários, jogos, lojas, app) e a saúde medida pelos eventos (erros,
+// robôs, medição, marcos). Só o dono lê: as RPCs admin_* só respondem se
 // is_admin; senão devolvem null.
 //
-// v2 (2026-09-23, migração 20260923a): cinco GRUPOS com sub-abas — Visão geral
-// (Resumo, Crescimento, Para parceiros), Aquisição (Audiência, Canais),
-// Engajamento (Retenção, Funil, Produto), Mercado (Lojas, Demanda, Conteúdo) e
-// Técnico (Qualidade) — e tabelas longas paginadas. Cada aba busca só as RPCs
-// de que precisa (NEEDS), uma vez por período.
+// Desde 2026-12-25 (/admin 2.0) este arquivo não é mais a porta de entrada: quem
+// abre a página é o painel, que cuida do endereço, das categorias, do período e dos
+// avisos, e só baixa este motor quando uma tela dele é aberta. Cada tela busca só as
+// RPCs de que precisa (NEEDS), uma vez por período. O registro no fim do arquivo
+// (SleevuAdminTelas.uso) é o contrato entre os dois.
 //
-// v3 (2026-10-09, migração 20261009a, docs/PLANO-ANALYTICS-3.md): oito
-// grupos numa barra LATERAL (no celular, um seletor nativo) — entram Páginas
-// (as páginas do site agrupadas em ÁREAS: catálogo, coleção, decks…) e App e
-// plataformas (web × app instalado × Android × iOS, a soma, versões e os
-// números das lojas). Todo número do Resumo vem com a RÉGUA do período
-// anterior (mesmo tamanho, cortado na mesma hora do dia), e os gráficos de
-// tempo ganharam média de 7 dias, a linha fantasma do período anterior e os
-// MARCOS (campanha, deploy, lançamento) desenhados em cima.
+// Todo número do Resumo vem com a RÉGUA do período anterior (mesmo tamanho, cortado
+// na mesma hora do dia), e os gráficos de tempo têm média de 7 dias, a linha
+// fantasma do período anterior e os MARCOS (campanha, deploy, lançamento).
+// O desenho da v3 está em docs/PLANO-ANALYTICS-3.md.
 //
 // Gráficos em SVG inline, desenhados aqui mesmo — sem biblioteca, como o resto
 // do site (sem build, sem bundler). São quatro formas: barras por dia (gente ×
@@ -38,649 +35,19 @@
 (function () {
   "use strict";
 
-  // ── Gráficos (puros: entram números, sai string SVG/HTML) ─────────────────
-  // Ficam ANTES do guard do TCGShared de propósito: os testes
-  // (tests/admin-charts.test.mjs) carregam este arquivo sem o shared.js e
-  // exercitam só isto via window.TCGAdminCharts.
-  function esc(s) {
-    return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  }
-  function fmt(n) { return n == null ? "—" : Number(n).toLocaleString("pt-BR"); }
-  function pct(n, d) { return d ? `${(100 * n / d).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%` : "—"; }
-  // Paleta neutra pra categorias que não são jogo (dispositivo, idioma…).
-  const PALETTE = ["#dc2626", "#2563eb", "#16a34a", "#d97706", "#7c3aed", "#0891b2", "#db2777", "#65a30d", "#9aa3ae", "#7a4a2b"];
-  const colorAt = (i) => PALETTE[i % PALETTE.length];
-
-  // Treemap "squarified" (Bruls, Huizing & van Wijk): cada retângulo tem área
-  // proporcional ao valor e a razão de aspecto fica perto de 1. Devolve
-  // [{i, x, y, w, h}] no mesmo índice dos valores de entrada (zeros somem).
-  function squarify(values, x, y, w, h) {
-    const total = values.reduce((s, v) => s + (v > 0 ? v : 0), 0);
-    const out = [];
-    if (!(total > 0) || !(w > 0) || !(h > 0)) return out;
-    const items = values.map((v, i) => ({ i, a: v > 0 ? (v / total) * w * h : 0 })).filter((o) => o.a > 0);
-    items.sort((a, b) => b.a - a.a);
-    let rx = x, ry = y, rw = w, rh = h;
-    const worst = (row, len) => {
-      const s = row.reduce((t, o) => t + o.a, 0);
-      const mx = Math.max(...row.map((o) => o.a)), mn = Math.min(...row.map((o) => o.a));
-      return Math.max((len * len * mx) / (s * s), (s * s) / (len * len * mn));
-    };
-    const layoutRow = (row) => {
-      const s = row.reduce((t, o) => t + o.a, 0);
-      if (rw >= rh) {
-        const cw = s / rh; let cy = ry;
-        row.forEach((o) => { const ch = o.a / cw; out.push({ i: o.i, x: rx, y: cy, w: cw, h: ch }); cy += ch; });
-        rx += cw; rw -= cw;
-      } else {
-        const ch = s / rw; let cx = rx;
-        row.forEach((o) => { const cw = o.a / ch; out.push({ i: o.i, x: cx, y: ry, w: cw, h: ch }); cx += cw; });
-        ry += ch; rh -= ch;
-      }
-    };
-    let row = [];
-    items.forEach((o) => {
-      const len = Math.max(1e-9, Math.min(rw, rh));
-      if (row.length && worst(row, len) < worst(row.concat(o), len)) { layoutRow(row); row = [o]; }
-      else row.push(o);
-    });
-    if (row.length) layoutRow(row);
-    return out;
-  }
-
-  // Mosaico: items = [{label, value, color, hint}]. Rótulo só cabe quando o
-  // retângulo é grande o bastante; o resto fica no <title> (hover) e na legenda.
-  function treemap(items, opts) {
-    const o = Object.assign({ w: 640, h: 320, gap: 3 }, opts || {});
-    const rects = squarify(items.map((it) => Number(it.value) || 0), 0, 0, o.w, o.h);
-    if (!rects.length) return `<p class="admin-empty">Sem dados no período.</p>`;
-    const total = items.reduce((s, it) => s + (Number(it.value) || 0), 0);
-    const cells = rects.map((r) => {
-      const it = items[r.i];
-      const g = o.gap / 2;
-      const w = Math.max(0, r.w - o.gap), h = Math.max(0, r.h - o.gap);
-      const fill = it.color || colorAt(r.i);
-      const ink = it.text || "#fff";
-      const cabe = w > Math.max(56, String(it.label).length * 7.2 + 12);
-      const label = cabe && h > 26 ? `<text x="${(r.x + g + 6).toFixed(1)}" y="${(r.y + g + 16).toFixed(1)}" class="adm-tm-label" fill="${esc(ink)}">${esc(it.label)}</text>` : "";
-      const val = cabe && h > 42 ? `<text x="${(r.x + g + 6).toFixed(1)}" y="${(r.y + g + 32).toFixed(1)}" class="adm-tm-val" fill="${esc(ink)}">${esc(fmt(it.value))} · ${esc(pct(it.value, total))}</text>` : "";
-      return `<g><rect x="${(r.x + g).toFixed(1)}" y="${(r.y + g).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="6" fill="${esc(fill)}"><title>${esc(it.label)}: ${esc(fmt(it.value))} (${esc(pct(it.value, total))})${it.hint ? " · " + esc(it.hint) : ""}</title></rect>${label}${val}</g>`;
-    }).join("");
-    return `<div class="adm-treemap"><svg viewBox="0 0 ${o.w} ${o.h}" role="img" aria-label="${esc(o.aria || "Mosaico")}">${cells}</svg></div>`;
-  }
-
-  // Um todo dividido em partes (2026-11-10, no lugar da rosca): uma barra fina
-  // segmentada em cima e a lista embaixo, com o nome INTEIRO, o número e a %.
-  // A rosca cortava o rótulo ("Toque (…", "Portug…") pra caber ao lado do
-  // círculo, e fatia de 2% contra fatia de 3% não se compara em arco. A lista
-  // é a legenda e a tabela ao mesmo tempo. items = [{label, value, color}].
-  function segmentos(items, opts) {
-    const o = Object.assign({ aria: "Proporção" }, opts || {});
-    const its = (items || []).map((it, i) => ({ label: it.label, v: Number(it.value) || 0, color: it.color || colorAt(i) })).filter((it) => it.v > 0);
-    const total = its.reduce((t, it) => t + it.v, 0);
-    if (!(total > 0)) return `<p class="admin-empty">Sem dados no período.</p>`;
-    const barra = its.map((it) => `<span style="flex-grow:${it.v};background:${esc(it.color)}" title="${esc(`${it.label}: ${fmt(it.v)} (${pct(it.v, total)})`)}"></span>`).join("");
-    const lista = its.map((it) => `<li><span class="adm-swatch" style="background:${esc(it.color)}"></span><span class="adm-legend-label">${esc(it.label)}</span><span class="adm-legend-val">${esc(fmt(it.v))}</span><span class="adm-legend-pct">${esc(pct(it.v, total))}</span></li>`).join("");
-    return `<div class="adm-partes"><div class="adm-seg-bar" role="img" aria-label="${esc(o.aria)}">${barra}</div><ul class="adm-legend">${lista}</ul></div>`;
-  }
-  // Até 6 partes, a barra segmentada; acima disso as fatias viram lascas e o
-  // que se quer é comparar — aí é ranking em barras, da maior pra menor.
-  function partes(items, opts) {
-    const its = (items || []).filter((it) => Number(it.value) > 0);
-    if (its.length <= 6) return segmentos(its, opts);
-    const total = its.reduce((t, it) => t + Number(it.value), 0);
-    return hbars(its.slice().sort((x, y) => y.value - x.value).map((it, i) => ({ label: it.label, value: it.value, color: it.color || colorAt(i), sub: pct(it.value, total) })));
-  }
-
-  // Barras por dia, empilhadas: gente (accent) embaixo, robô (cinza) em cima.
-  function dailyBars(daily, opts) {
-    const o = Object.assign({ w: 720, h: 200, keyA: "views", keyB: "bots", labelA: "Gente", labelB: "Robôs", classA: "adm-bar-a", swatchA: "adm-swatch-a" }, opts || {});
-    if (!daily || !daily.length) return `<p class="admin-empty">Sem pageviews registrados ainda.</p>`;
-    const P = { l: 40, r: 8, t: 10, b: 22 };
-    const iw = o.w - P.l - P.r, ih = o.h - P.t - P.b, n = daily.length;
-    const max = Math.max(1, ...daily.map((d) => (Number(d[o.keyA]) || 0) + (Number(d[o.keyB]) || 0)));
-    const bw = iw / n;
-    const y = (v) => P.t + ih - (v / max) * ih;
-    const grid = [0.5, 1].map((f) => {
-      const v = Math.round(max * f);
-      return `<line x1="${P.l}" x2="${o.w - P.r}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" class="adm-grid"/><text x="${P.l - 6}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end" class="adm-axis">${esc(fmt(v))}</text>`;
-    }).join("");
-    const step = n > 45 ? 14 : n > 14 ? 7 : 1;
-    const bars = daily.map((d, i) => {
-      const a = Number(d[o.keyA]) || 0, b = Number(d[o.keyB]) || 0;
-      const x = P.l + i * bw + 1, w = Math.max(1, bw - 2);
-      const ya = y(a), yb = y(a + b);
-      const t = `<title>${esc(d.day)}: ${esc(fmt(a))} ${esc(o.labelA.toLowerCase())} · ${esc(fmt(b))} ${esc(o.labelB.toLowerCase())}${d.visitors != null ? ` · ${esc(fmt(d.visitors))} visitantes` : ""}</title>`;
-      const lab = (i % step === 0 || i === n - 1) && (n <= 14 || i % step === 0)
-        ? `<text x="${(x + w / 2).toFixed(1)}" y="${o.h - 6}" text-anchor="middle" class="adm-axis">${esc(String(d.day).slice(5))}</text>` : "";
-      return `<g>${t}<rect x="${x.toFixed(1)}" y="${ya.toFixed(1)}" width="${w.toFixed(1)}" height="${(P.t + ih - ya).toFixed(1)}" rx="2" class="${esc(o.classA)}"/>${b > 0 ? `<rect x="${x.toFixed(1)}" y="${yb.toFixed(1)}" width="${w.toFixed(1)}" height="${(ya - yb).toFixed(1)}" rx="2" class="adm-bar-b"/>` : ""}${lab}</g>`;
-    }).join("");
-    return `<div class="admin-chart adm-chart-tall"><svg viewBox="0 0 ${o.w} ${o.h}" role="img" aria-label="${esc(o.aria || "Por dia")}">${grid}${bars}</svg></div>
-      <ul class="adm-legend adm-legend-row"><li><span class="adm-swatch ${esc(o.swatchA)}"></span>${esc(o.labelA)}</li>${o.keyB && o.keyB !== "__none" ? `<li><span class="adm-swatch adm-swatch-b"></span>${esc(o.labelB)}</li>` : ""}</ul>`;
-  }
-
-  // Linhas: series = [{key, label, color}] sobre a mesma série diária.
-  // v3: `marcos` (os mesmos do serieTempo) desenha as linhas verticais.
-  function lines(daily, series, opts) {
-    const o = Object.assign({ w: 720, h: 160, marcos: null }, opts || {});
-    if (!daily || !daily.length) return `<p class="admin-empty">Sem dados no período.</p>`;
-    const P = { l: 40, r: 8, t: o.marcos && o.marcos.length ? 24 : 10, b: 22 };
-    const iw = o.w - P.l - P.r, ih = o.h - P.t - P.b, n = daily.length;
-    const max = Math.max(1, ...daily.map((d) => Math.max(...series.map((s) => Number(d[s.key]) || 0))));
-    const x = (i) => P.l + (n === 1 ? iw / 2 : (i / (n - 1)) * iw);
-    const y = (v) => P.t + ih - (v / max) * ih;
-    const grid = [0.5, 1].map((f) => {
-      const v = Math.round(max * f);
-      return `<line x1="${P.l}" x2="${o.w - P.r}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" class="adm-grid"/><text x="${P.l - 6}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end" class="adm-axis">${esc(fmt(v))}</text>`;
-    }).join("");
-    const paths = series.map((s, si) => {
-      const pts = daily.map((d, i) => `${x(i).toFixed(1)},${y(Number(d[s.key]) || 0).toFixed(1)}`).join(" ");
-      const dots = daily.map((d, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(Number(d[s.key]) || 0).toFixed(1)}" r="2.5" fill="${esc(s.color || colorAt(si))}"><title>${esc(d.day)}: ${esc(fmt(d[s.key]))} ${esc(s.label.toLowerCase())}</title></circle>`).join("");
-      return `<polyline points="${pts}" fill="none" stroke="${esc(s.color || colorAt(si))}" stroke-width="2" stroke-linejoin="round"/>${dots}`;
-    }).join("");
-    const step = n > 45 ? 14 : n > 14 ? 7 : 1;
-    const labs = daily.map((d, i) => (i % step === 0 || (n <= 14 && i === n - 1)) ? `<text x="${x(i).toFixed(1)}" y="${o.h - 6}" text-anchor="middle" class="adm-axis">${esc(String(d.day).slice(5))}</text>` : "").join("");
-    const legend = series.map((s, si) => `<li><span class="adm-swatch" style="background:${esc(s.color || colorAt(si))}"></span>${esc(s.label)}</li>`).join("");
-    const mk = marcosSvg(o.marcos, daily.map((d) => d.day), x, P.t, P.t + ih);
-    return `<div class="admin-chart adm-chart-tall"><svg viewBox="0 0 ${o.w} ${o.h}" role="img" aria-label="${esc(o.aria || "Linhas")}">${grid}${paths}${mk.svg}${labs}</svg></div><ul class="adm-legend adm-legend-row">${legend}</ul>${mk.lista}`;
-  }
-  // Marcos num gráfico de tempo: linha vertical tracejada no dia, um número
-  // num círculo em cima e a lista numerada embaixo (texto no SVG embolaria
-  // com dois marcos perto). Marco fora dos dias do gráfico não aparece.
-  function marcosSvg(marcos, dias, cx, topo, chao) {
-    const idx = new Map((dias || []).map((d, i) => [String(d).slice(0, 10), i]));
-    const ms = (marcos || []).map((m) => ({ m, i: idx.get(String(m.day).slice(0, 10)) })).filter((x) => x.i != null)
-      .map((x, k) => Object.assign(x, { k: k + 1 }));
-    if (!ms.length) return { svg: "", lista: "" };
-    const svg = ms.map(({ m, i, k }) => {
-      const xx = cx(i).toFixed(1);
-      return `<g class="adm-st-marco" data-tipo="${esc(m.tipo || "outro")}"><title>${esc(diaCurto(m.day))} · ${esc(m.texto)}</title><line x1="${xx}" x2="${xx}" y1="${topo - 2}" y2="${chao}"/><circle cx="${xx}" cy="${topo - 11}" r="8.5"/><text x="${xx}" y="${(topo - 7.5).toFixed(1)}" text-anchor="middle">${k}</text></g>`;
-    }).join("");
-    const lista = `<ol class="adm-marcos">${ms.map(({ m, k }) => `<li data-tipo="${esc(m.tipo || "outro")}"><b>${k}</b><span>${esc(diaCurto(m.day))}</span>${esc(m.texto)}</li>`).join("")}</ol>`;
-    return { svg, lista };
-  }
-
-  // Colunas simples (hora do dia, dia da semana): items = [{label, value}].
-  function columns(items, opts) {
-    const o = Object.assign({ w: 480, h: 120 }, opts || {});
-    if (!items || !items.length) return `<p class="admin-empty">Sem dados no período.</p>`;
-    const P = { l: 6, r: 6, t: 8, b: 18 };
-    const iw = o.w - P.l - P.r, ih = o.h - P.t - P.b, n = items.length;
-    const max = Math.max(1, ...items.map((it) => Number(it.value) || 0));
-    const bw = iw / n;
-    const cols = items.map((it, i) => {
-      const v = Number(it.value) || 0, hh = (v / max) * ih;
-      // Teto de 24 na largura: com 7 colunas (dia da semana) cada barra
-      // enchia a faixa e o gráfico virava sete blocos pretos.
-      const w = Math.min(24, Math.max(1, bw - 2)), x = P.l + i * bw + (bw - w) / 2;
-      const lab = (n <= 8 || i % 3 === 0) ? `<text x="${(x + w / 2).toFixed(1)}" y="${o.h - 5}" text-anchor="middle" class="adm-axis">${esc(it.label)}</text>` : "";
-      return `<g><title>${esc(it.title || it.label)}: ${esc(fmt(v))}</title><rect x="${x.toFixed(1)}" y="${(P.t + ih - hh).toFixed(1)}" width="${w.toFixed(1)}" height="${hh.toFixed(1)}" rx="2" class="adm-bar-a"/>${lab}</g>`;
-    }).join("");
-    return `<div class="admin-chart adm-chart-short"><svg viewBox="0 0 ${o.w} ${o.h}" role="img" aria-label="${esc(o.aria || "Colunas")}">${cols}</svg></div>`;
-  }
-
-  // Barras horizontais em HTML (ranking): items = [{label, value, color, href, sub}].
-  function hbars(items, opts) {
-    const o = Object.assign({ max: null, suffix: "" }, opts || {});
-    if (!items || !items.length) return `<p class="admin-empty">Sem dados no período.</p>`;
-    const max = o.max || Math.max(1, ...items.map((it) => Number(it.value) || 0));
-    return `<ul class="adm-hbars">${items.map((it, i) => {
-      const v = Number(it.value) || 0;
-      const label = it.href ? `<a href="${esc(it.href)}">${esc(it.label)}</a>` : esc(it.label);
-      return `<li><span class="adm-hbar-label">${label}${it.sub ? `<small>${esc(it.sub)}</small>` : ""}</span><span class="adm-hbar-track"><span class="adm-hbar-fill" style="width:${((100 * v) / max).toFixed(1)}%;background:${esc(it.color || "var(--accent)")}"></span></span><span class="adm-hbar-val">${esc(fmt(v))}${esc(o.suffix)}</span></li>`;
-    }).join("")}</ul>`;
-  }
-
-  // Funil: cada passo mostra o valor e a % em relação ao primeiro.
-  function funnel(steps) {
-    if (!steps || !steps.length) return "";
-    const base = Number(steps[0].value) || 0;
-    return `<ol class="adm-funnel">${steps.map((s, i) => {
-      const v = Number(s.value) || 0;
-      const w = base ? Math.max(4, (100 * v) / base) : 0;
-      return `<li><span class="adm-funnel-bar" style="width:${w.toFixed(1)}%;background:${esc(s.color || colorAt(i))}"></span><span class="adm-funnel-txt"><strong>${esc(fmt(v))}</strong> ${esc(s.label)} <em>${esc(pct(v, base))}</em>${s.hint ? `<small>${esc(s.hint)}</small>` : ""}</span></li>`;
-    }).join("")}</ol>`;
-  }
-
-  // ── Helpers puros do v2 (testados em tests/admin-charts.test.mjs) ─────────
-  // Página de uma lista: nunca devolve página fora do intervalo, mesmo quando
-  // a lista encolheu (troca de período) e a página guardada ficou grande.
-  function pageSlice(rows, page, per) {
-    const n = (rows || []).length, p = Math.max(1, per || 10);
-    const pages = Math.max(1, Math.ceil(n / p));
-    const pg = Math.min(Math.max(1, Math.floor(page) || 1), pages);
-    const from = n ? (pg - 1) * p : 0, to = Math.min(n, pg * p);
-    return { rows: (rows || []).slice(from, to), page: pg, pages, from: n ? from + 1 : 0, to, total: n };
-  }
-
-  // CSV com separador ";" e BOM: é o que o Excel em pt-BR abre certo com um
-  // duplo clique (com "," e sem BOM, vira uma coluna só e acento quebra).
-  function toCsv(rows, cols) {
-    const cel = (v) => {
-      const t = v == null ? "" : String(v);
-      return /[";\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
-    };
-    const head = cols.map((c) => cel(c.t)).join(";");
-    const body = (rows || []).map((r) => cols.map((c) => cel(typeof c.k === "function" ? c.k(r) : r[c.k])).join(";"));
-    return "\ufeff" + [head].concat(body).join("\r\n");
-  }
-
-  // Série diária (metrics_daily) → um ponto por MÊS. Estoques (MAU, contas,
-  // colecionadores, cópias) valem o ÚLTIMO dia do mês com dado; fluxos
-  // (ativações, cliques, contas novas) somam. Crescimento é mês contra mês
-  // anterior, no estoque — é a conta que investidor faz.
-  function monthly(serie) {
-    const ESTOQUE = ["mau", "mau_users", "contas", "colecionadores", "copias", "valor_catalogado"];
-    const FLUXO = ["novos", "contas_novas", "ativacoes", "cliques_loja", "cartas_add", "scans", "shares_criados", "valor_encaminhado"];
-    const meses = new Map();
-    (serie || []).forEach((d) => {
-      const m = String(d.day || "").slice(0, 7);
-      if (!/^\d{4}-\d{2}$/.test(m)) return;
-      const o = meses.get(m) || { mes: m, dias: 0 };
-      o.dias += 1;
-      ESTOQUE.forEach((k) => { if (d[k] != null) o[k] = Number(d[k]) || 0; });
-      FLUXO.forEach((k) => { o[k] = (o[k] || 0) + (Number(d[k]) || 0); });
-      meses.set(m, o);
-    });
-    const out = Array.from(meses.values()).sort((a, b) => (a.mes < b.mes ? -1 : 1));
-    out.forEach((o, i) => {
-      const ant = out[i - 1];
-      o.cresc_mau = ant && ant.mau ? (o.mau - ant.mau) / ant.mau : null;
-    });
-    return out;
-  }
-
-  // ── Kit para parceiros (2026-09-29) ───────────────────────────────────────
-  // Teto "redondo" pro eixo Y: 5.214 → 6.000, não 10.000 (com passos 1-2-5 o
-  // gráfico ficava com metade da altura vazia) nem 5.214 (a grade do meio
-  // cairia em 2.607, número que ninguém lê).
-  function niceMax(v) {
-    if (!(v > 0)) return 1;
-    const mag = Math.pow(10, Math.floor(Math.log10(v)));
-    const passo = [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find((f) => f * mag >= v - 1e-9);
-    return passo * mag;
-  }
-
-  // Número curto pra cartão de destaque: "4,36 mi", "612 mil" (três dígitos
-  // significativos). Abaixo de 100 mil fica exato (5.214 visitantes convence
-  // mais que "5,21 mil"). `moeda` prefixa R$ — e aí o corte é em 10 mil:
-  // "R$ 98,2 mil" lê melhor que "R$ 98.200" num cartão estreito.
-  function compacto(n, moeda) {
-    if (n == null || !isFinite(n)) return "—";
-    const v = Number(n);
-    const corte = moeda ? 1e4 : 1e5;
-    const txt = Math.abs(v) < corte ? fmt(Math.round(v))
-      : new Intl.NumberFormat("pt-BR", { notation: "compact", maximumSignificantDigits: 3 }).format(v);
-    return (moeda ? "R$ " : "") + txt.replace(/\s/g, " ");
-  }
-
-  // Área (kit): série diária [{day, v}] → SVG com a área clara, a linha por
-  // cima e o último ponto marcado com o valor. X rotulado no dia 1 de cada
-  // mês; Y com três linhas de grade no teto redondo. Pontos sem valor saem.
-  function area(pontos, opts) {
-    const o = Object.assign({ w: 680, h: 190, cor: "#dc2626", aria: "Série no tempo" }, opts || {});
-    const pts = (pontos || []).filter((p) => p && p.v != null && isFinite(p.v));
-    if (pts.length < 2) return "";
-    const P = { l: 40, r: 16, t: 16, b: 24 };
-    const iw = o.w - P.l - P.r, ih = o.h - P.t - P.b, n = pts.length;
-    const max = niceMax(Math.max(...pts.map((p) => Number(p.v))));
-    const x = (i) => P.l + (i / (n - 1)) * iw;
-    const y = (v) => P.t + ih - (Math.max(0, Number(v)) / max) * ih;
-    const chao = (P.t + ih).toFixed(1);
-    const linha = pts.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(p.v).toFixed(1)}`).join("");
-    const grade = [0, 0.5, 1].map((f) => {
-      const yy = y(max * f).toFixed(1);
-      return `<line x1="${P.l}" x2="${o.w - P.r}" y1="${yy}" y2="${yy}" class="adm-grid"/><text x="${P.l - 8}" y="${(Number(yy) + 3.5).toFixed(1)}" text-anchor="end" class="adm-axis">${esc(compacto(max * f))}</text>`;
-    }).join("");
-    const meses = pts.map((p, i) => [p, i]).filter(([p]) => String(p.day).slice(8, 10) === "01").map(([p, i]) => {
-      const nome = new Date(`${String(p.day).slice(0, 10)}T12:00:00`).toLocaleDateString("pt-BR", { month: "short" }).replace(".", "");
-      return `<line x1="${x(i).toFixed(1)}" x2="${x(i).toFixed(1)}" y1="${chao}" y2="${(P.t + ih + 4).toFixed(1)}" class="adm-grid"/><text x="${x(i).toFixed(1)}" y="${o.h - 6}" text-anchor="middle" class="adm-axis">${esc(nome)}</text>`;
-    }).join("");
-    const ult = pts[n - 1], ux = x(n - 1), uy = y(ult.v);
-    // Último valor em cima do ponto; se o ponto está no teto do eixo, embaixo
-    // (em cima ele sairia da caixa e o PDF cortaria o número).
-    const ly = uy - 10 < 14 ? uy + 20 : uy - 10;
-    return `<svg class="adm-kit-area" viewBox="0 0 ${o.w} ${o.h}" role="img" aria-label="${esc(o.aria)}">${grade}${meses}`
-      + `<path d="${linha}L${ux.toFixed(1)} ${chao}L${x(0).toFixed(1)} ${chao}Z" fill="${esc(o.cor)}" fill-opacity="0.1"/>`
-      + `<path d="${linha}" fill="none" stroke="${esc(o.cor)}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`
-      + `<circle cx="${ux.toFixed(1)}" cy="${uy.toFixed(1)}" r="4.5" fill="${esc(o.cor)}" stroke="#fff" stroke-width="2"/>`
-      + `<text x="${(ux - 8).toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="end" class="adm-kit-area-ult">${esc(fmt(ult.v))}</text></svg>`;
-  }
-
-  // ── v3: régua, média, marcos, calor, caminhos (2026-10-09) ───────────────
-  // Variação de b pra a, em fração. Sem base (b = 0) é null: "+∞%" não diz
-  // nada; quem desenha mostra "novo" quando a > 0.
-  function variacao(a, b) {
-    const x = Number(a) || 0, y = Number(b) || 0;
-    return y > 0 ? (x - y) / y : null;
-  }
-  // Média móvel de k dias olhando pra TRÁS (o ponto de hoje não espera o
-  // futuro). Os primeiros k−1 pontos usam o que há, senão a linha começaria
-  // uma semana depois das barras. É o que tira o serrilhado de dia útil ×
-  // fim de semana e deixa a tendência à vista.
-  function mediaMovel(vals, k) {
-    const n = Math.max(1, Math.floor(k) || 7), v = (vals || []).map((x) => Number(x) || 0), out = [];
-    let soma = 0;
-    v.forEach((x, i) => {
-      soma += x;
-      if (i >= n) soma -= v[i - n];
-      out.push(soma / Math.min(i + 1, n));
-    });
-    return out;
-  }
-  // O que mais mudou entre os dois períodos, pelo IMPACTO (a − b), não pela
-  // porcentagem: 1 → 4 é "+300%" e não muda nada; 400 → 520 muda. `min` corta
-  // o recorte pequeno demais pra conclusão (o maior dos dois tem de passar);
-  // e a mudança tem de ser de 10%+ e 3+ unidades — 39 → 38 é ruído.
-  function movimentos(lista, opts) {
-    const o = Object.assign({ min: 10, n: 3, rel: 0.1, abs: 3 }, opts || {});
-    const xs = (lista || []).map((x) => ({ k: x.k, a: Number(x.a) || 0, b: Number(x.b) || 0 }))
-      .filter((x) => x.k != null && Math.max(x.a, x.b) >= o.min && Math.abs(x.a - x.b) >= o.abs
-        && Math.abs(x.a - x.b) >= o.rel * Math.max(x.a, x.b))
-      .map((x) => Object.assign(x, { d: x.a - x.b, v: variacao(x.a, x.b) }));
-    return {
-      sobe: xs.filter((x) => x.d > 0).sort((p, q) => q.d - p.d).slice(0, o.n),
-      desce: xs.filter((x) => x.d < 0).sort((p, q) => p.d - q.d).slice(0, o.n)
-    };
-  }
-  // Data curta pt-BR de "2026-10-09" (sem fuso: meio-dia não vira ontem).
-  function diaCurto(day) {
-    const s = String(day || "").slice(0, 10);
-    return /^\d{4}-\d{2}-\d{2}$/.test(s) ? `${s.slice(8, 10)}/${s.slice(5, 7)}` : s;
-  }
-  // Mini-gráfico do cartão: a linha do período e, tracejada atrás, a do
-  // anterior. Sem eixo nem número — é forma, o número está no cartão.
-  function sparkline(vals, opts) {
-    const o = Object.assign({ w: 160, h: 36, cor: "var(--accent)", fantasma: null }, opts || {});
-    const v = (vals || []).map((x) => Number(x) || 0);
-    if (v.length < 2) return "";
-    const fz = Array.isArray(o.fantasma) && o.fantasma.length === v.length ? o.fantasma.map((x) => Number(x) || 0) : null;
-    const max = Math.max(1, ...v, ...(fz || []));
-    const x = (i) => 2 + (i / (v.length - 1)) * (o.w - 4);
-    const y = (val) => o.h - 3 - (val / max) * (o.h - 6);
-    const linha = (arr) => arr.map((val, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(val).toFixed(1)}`).join("");
-    const u = v.length - 1;
-    return `<svg class="adm-spark" viewBox="0 0 ${o.w} ${o.h}" aria-hidden="true" focusable="false">${fz ? `<path d="${linha(fz)}" class="adm-spark-ant"/>` : ""}<path d="${linha(v)}" fill="none" stroke="${esc(o.cor)}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${x(u).toFixed(1)}" cy="${y(v[u]).toFixed(1)}" r="2.6" fill="${esc(o.cor)}"/></svg>`;
-  }
-  // Série no tempo COM RÉGUA: barras do período, a média de 7 dias por cima,
-  // o período anterior como linha tracejada alinhada dia a dia e os marcos
-  // (campanha, deploy…) numerados em cima, com a lista embaixo. pontos =
-  // [{day, v}]; fantasma = [v] do mesmo tamanho; marcos = [{day, texto, tipo}].
-  function serieTempo(pontos, opts) {
-    const o = Object.assign({ w: 960, h: 240, media: true, fantasma: null, marcos: [], fmtv: fmt, aria: "Série no tempo", rotulo: "Período" }, opts || {});
-    const pts = (pontos || []).filter((p) => p && p.day);
-    if (!pts.length) return `<p class="admin-empty">Sem dados no período.</p>`;
-    const P = { l: 46, r: 10, t: 24, b: 24 };
-    const iw = o.w - P.l - P.r, ih = o.h - P.t - P.b, n = pts.length;
-    const vals = pts.map((p) => Number(p.v) || 0);
-    const fz = Array.isArray(o.fantasma) && o.fantasma.length === n ? o.fantasma.map((x) => Number(x) || 0) : null;
-    const mm = o.media && n >= 7 ? mediaMovel(vals, 7) : null;
-    const max = niceMax(Math.max(1, ...vals, ...(fz || [])));
-    const bw = iw / n;
-    const cx = (i) => P.l + i * bw + bw / 2;
-    const y = (v) => P.t + ih - (Math.max(0, v) / max) * ih;
-    const grade = [0, 0.5, 1].map((f) => {
-      const yy = y(max * f).toFixed(1);
-      return `<line x1="${P.l}" x2="${o.w - P.r}" y1="${yy}" y2="${yy}" class="adm-grid"/><text x="${P.l - 6}" y="${(Number(yy) + 3.5).toFixed(1)}" text-anchor="end" class="adm-axis">${esc(compacto(max * f))}</text>`;
-    }).join("");
-    const barras = pts.map((p, i) => {
-      const yy = y(vals[i]), w = Math.max(1, bw - (n > 60 ? 1 : 2));
-      return `<rect x="${(P.l + i * bw + (bw - w) / 2).toFixed(1)}" y="${yy.toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(0, P.t + ih - yy).toFixed(1)}" rx="2" class="adm-st-bar${mm ? " adm-st-fraca" : ""}"><title>${esc(diaCurto(p.day))}: ${esc(o.fmtv(vals[i]))}${mm ? ` · média 7d ${esc(o.fmtv(Math.round(mm[i] * 10) / 10))}` : ""}${fz ? ` · período anterior ${esc(o.fmtv(fz[i]))}` : ""}</title></rect>`;
-    }).join("");
-    const caminho = (arr) => arr.map((v, i) => `${i ? "L" : "M"}${cx(i).toFixed(1)} ${y(v).toFixed(1)}`).join("");
-    const mk = marcosSvg(o.marcos, pts.map((p) => p.day), cx, P.t, P.t + ih);
-    const passo = n > 60 ? 14 : n > 20 ? 7 : n > 10 ? 2 : 1;
-    const eixo = pts.map((p, i) => ((n - 1 - i) % passo === 0 ? `<text x="${cx(i).toFixed(1)}" y="${o.h - 6}" text-anchor="middle" class="adm-axis">${esc(diaCurto(p.day))}</text>` : "")).join("");
-    const leg = [`<li><span class="adm-swatch adm-swatch-a"></span>${esc(o.rotulo)}</li>`]
-      .concat(mm ? [`<li><span class="adm-leg-linha"></span>Média de 7 dias</li>`] : [])
-      .concat(fz ? [`<li><span class="adm-leg-linha adm-leg-ant"></span>Período anterior</li>`] : []).join("");
-    return `<div class="admin-chart adm-chart-tall"><svg viewBox="0 0 ${o.w} ${o.h}" role="img" aria-label="${esc(o.aria)}">${grade}${barras}${fz ? `<path d="${caminho(fz)}" class="adm-st-ant"/>` : ""}${mm ? `<path d="${caminho(mm)}" class="adm-st-media"/>` : ""}${mk.svg}${eixo}</svg></div><ul class="adm-legend adm-legend-row">${leg}</ul>${mk.lista}`;
-  }
-  // Mapa de calor hora × dia da semana: [{dow, h, n}] → grade 7 × 24 com a
-  // semana começando na segunda. A intensidade é n ÷ o maior; o número
-  // exato fica no title (passar o dedo/mouse).
-  function mapaCalor(celulas, opts) {
-    const o = Object.assign({ unidade: "páginas" }, opts || {});
-    const NOMES = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
-    const m = new Map();
-    let max = 0;
-    (celulas || []).forEach((c) => {
-      const k = (Number(c.dow) || 0) * 24 + (Number(c.h) || 0);
-      m.set(k, (m.get(k) || 0) + (Number(c.n) || 0));
-      max = Math.max(max, m.get(k));
-    });
-    if (!max) return `<p class="admin-empty">Sem dados no período.</p>`;
-    const cab = `<span></span>${Array.from({ length: 24 }, (_, h) => `<span class="adm-calor-h">${h % 3 === 0 ? `${h}h` : ""}</span>`).join("")}`;
-    const linhas = [1, 2, 3, 4, 5, 6, 0].map((d) => `<span class="adm-calor-d">${NOMES[d]}</span>${Array.from({ length: 24 }, (_, h) => {
-      const n = m.get(d * 24 + h) || 0;
-      return `<span class="adm-calor-c" style="--p:${Math.round((100 * n) / max)}%" title="${esc(`${NOMES[d]} ${h}h–${h + 1}h: ${fmt(n)} ${o.unidade}`)}"></span>`;
-    }).join("")}`).join("");
-    return `<div class="adm-calor" role="img" aria-label="${esc(`Mapa de calor de ${o.unidade} por hora e dia da semana`)}">${cab}${linhas}</div>`;
-  }
-  // Matriz linha × coluna (caminhos de área pra área, entrada × canal): a
-  // cor é a fração da LINHA (de onde a pessoa vem), o número é absoluto.
-  function matriz(linhas, colunas, valor, opts) {
-    const o = Object.assign({ canto: "" }, opts || {});
-    if (!linhas.length || !colunas.length) return `<p class="admin-empty">Sem dados no período.</p>`;
-    const head = `<tr><th>${esc(o.canto)}</th>${colunas.map((c) => `<th class="num">${esc(c.label)}</th>`).join("")}</tr>`;
-    const body = linhas.map((l) => {
-      const vs = colunas.map((c) => Number(valor(l.k, c.k)) || 0);
-      const tot = vs.reduce((s, v) => s + v, 0);
-      return `<tr><th scope="row">${esc(l.label)}</th>${vs.map((v, i) => v
-        ? `<td class="num adm-heat" style="--p:${Math.round(Math.min(0.6, tot ? v / tot : 0) * 100)}%" title="${esc(`${l.label} → ${colunas[i].label}: ${fmt(v)} (${pct(v, tot)} da linha)`)}">${esc(fmt(v))}</td>`
-        : `<td class="num adm-zero">·</td>`).join("")}</tr>`;
-    }).join("");
-    return `<div class="adm-scroll"><table class="admin-table adm-matriz"><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
-  }
-  // Barras empilhadas por dia (plataforma, área): dias = [{day, <k>: v}],
-  // series = [{key, label, color}]. `pct` empilha em 100% — é a leitura de
-  // PARTICIPAÇÃO (o app cresce mesmo se o total cair?), que o número absoluto
-  // esconde quando o tráfego oscila.
-  function barrasEmpilhadas(dias, series, opts) {
-    const o = Object.assign({ w: 960, h: 220, pct: false, aria: "Barras empilhadas por dia" }, opts || {});
-    if (!dias || !dias.length || !series || !series.length) return `<p class="admin-empty">Sem dados no período.</p>`;
-    const P = { l: 46, r: 10, t: 10, b: 24 };
-    const iw = o.w - P.l - P.r, ih = o.h - P.t - P.b, n = dias.length, bw = iw / n;
-    const tot = dias.map((d) => series.reduce((s, se) => s + (Number(d[se.key]) || 0), 0));
-    const max = o.pct ? 1 : niceMax(Math.max(1, ...tot));
-    const grade = [0, 0.5, 1].map((f) => {
-      const yy = (P.t + ih - f * ih).toFixed(1);
-      return `<line x1="${P.l}" x2="${o.w - P.r}" y1="${yy}" y2="${yy}" class="adm-grid"/><text x="${P.l - 6}" y="${(Number(yy) + 3.5).toFixed(1)}" text-anchor="end" class="adm-axis">${esc(o.pct ? `${Math.round(f * 100)}%` : compacto(max * f))}</text>`;
-    }).join("");
-    const col = dias.map((d, i) => {
-      let acc = 0;
-      const w = Math.max(1, bw - (n > 60 ? 1 : 2)), x = P.l + i * bw + (bw - w) / 2;
-      const partes = series.map((se) => {
-        const v = Number(d[se.key]) || 0;
-        if (!v) return "";
-        const f = o.pct ? (tot[i] ? v / tot[i] : 0) : v / max;
-        const hh = f * ih, yy = P.t + ih - acc - hh;
-        acc += hh;
-        return `<rect x="${x.toFixed(1)}" y="${yy.toFixed(1)}" width="${w.toFixed(1)}" height="${hh.toFixed(1)}" fill="${esc(se.color)}"><title>${esc(diaCurto(d.day))} · ${esc(se.label)}: ${esc(fmt(v))} (${esc(pct(v, tot[i]))})</title></rect>`;
-      }).join("");
-      return `<g>${partes}</g>`;
-    }).join("");
-    const passo = n > 60 ? 14 : n > 20 ? 7 : n > 10 ? 2 : 1;
-    const eixo = dias.map((d, i) => ((n - 1 - i) % passo === 0 ? `<text x="${(P.l + i * bw + bw / 2).toFixed(1)}" y="${o.h - 6}" text-anchor="middle" class="adm-axis">${esc(diaCurto(d.day))}</text>` : "")).join("");
-    const leg = series.map((se) => `<li><span class="adm-swatch" style="background:${esc(se.color)}"></span>${esc(se.label)}</li>`).join("");
-    return `<div class="admin-chart adm-chart-tall"><svg viewBox="0 0 ${o.w} ${o.h}" role="img" aria-label="${esc(o.aria)}">${grade}${col}${eixo}</svg></div><ul class="adm-legend adm-legend-row">${leg}</ul>`;
-  }
-
-  // ── v4: de onde vêm os visitantes (2026-11-10, migração 20261110a) ───────
-  // Nome do país em português pela sigla ISO de 2 letras (a que o Cloudflare
-  // põe no cf-ipcountry). O Intl.DisplayNames já vem no navegador: nenhuma
-  // tabela de nomes no repo.
-  let nomesDePais = null;
-  function nomePais(co) {
-    const c = String(co || "").toUpperCase();
-    if (c === "(OUTROS)") return "Outros países";
-    if (!/^[A-Z]{2}$/.test(c)) return c || "—";
-    try {
-      nomesDePais = nomesDePais || new Intl.DisplayNames(["pt-BR"], { type: "region" });
-      const n = nomesDePais.of(c);
-      return n && n !== c ? n : c;
-    } catch (e) { return c; }
-  }
-  // Faixas de cor do mapa. Com o Brasil em 60% do tráfego, a escala linear
-  // pintava o Brasil e deixava o resto do mundo quase em branco — e o resto
-  // é justamente o que o mapa veio mostrar. As faixas são frações do MAIOR
-  // país (2%, 8%, 25%, 60%, 100%: cada degrau ~3× o anterior). Faixa que
-  // cairia no mesmo número inteiro some: com 5 visitantes no líder não
-  // existem 5 faixas. Devolve os tetos, do menor pro maior.
-  function faixasMapa(max) {
-    const m = Math.max(0, Math.round(Number(max) || 0));
-    const tetos = [];
-    if (!m) return tetos;
-    [0.02, 0.08, 0.25, 0.6, 1].forEach((f) => {
-      const t = Math.max(1, Math.round(m * f));
-      if (!tetos.length || t > tetos[tetos.length - 1]) tetos.push(t);
-    });
-    return tetos;
-  }
-  // Mapa-múndi: paises = [{co, value, hint}], geo = window.TCGMundo
-  // ({w, h, formas: {BR: "M…"}, pontos: {SG: [x, y]}}, gerado pelo
-  // scripts/build-mapa-mundo.mjs). Um tom só, mais forte = mais gente (a
-  // classe adm-geo-1…5; a cor é do CSS, que inverte o sentido no tema
-  // escuro). País pequeno demais pro contorno vira um círculo, só quando tem
-  // visitante. O número exato está na dica de cada país e na lista ao lado —
-  // o mapa mostra ONDE, a lista mostra QUANTO.
-  function mapaMundo(paises, geo, opts) {
-    const o = Object.assign({ unidade: "visitantes", aria: "Mapa-múndi por país", ponto: 11 }, opts || {});
-    if (!geo || !geo.formas) return `<p class="admin-empty">O contorno do mapa não carregou.</p>`;
-    const val = {};
-    let total = 0, max = 0;
-    (paises || []).forEach((p) => {
-      const v = Number(p.value) || 0;
-      if (!(v > 0) || !p.co) return;
-      val[p.co] = { v, hint: p.hint };
-      total += v;
-      max = Math.max(max, v);
-    });
-    const tetos = faixasMapa(max);
-    const degrau = (i) => 5 - (tetos.length - 1 - i);
-    const nivel = (v) => { const i = tetos.findIndex((t) => v <= t); return degrau(i < 0 ? tetos.length - 1 : i); };
-    const dica = (co) => (val[co]
-      ? `${nomePais(co)}: ${fmt(val[co].v)} ${o.unidade} (${pct(val[co].v, total)})${val[co].hint ? ` · ${val[co].hint}` : ""}`
-      : `${nomePais(co)}: nenhum no período`);
-    const formas = Object.keys(geo.formas).map((co) => `<path d="${esc(geo.formas[co])}" class="adm-geo${val[co] ? ` adm-geo-${nivel(val[co].v)}` : ""}" data-co="${esc(co)}"><title>${esc(dica(co))}</title></path>`).join("");
-    const pontos = Object.keys(geo.pontos || {}).filter((co) => val[co]).map((co) => `<circle cx="${Number(geo.pontos[co][0])}" cy="${Number(geo.pontos[co][1])}" r="${Number(o.ponto)}" class="adm-geo adm-geo-ponto adm-geo-${nivel(val[co].v)}" data-co="${esc(co)}"><title>${esc(dica(co))}</title></circle>`).join("");
-    const faixa = (i) => { const de = i ? tetos[i - 1] + 1 : 1; return de === tetos[i] ? fmt(de) : `${fmt(de)}–${fmt(tetos[i])}`; };
-    const escala = `<ul class="adm-mapa-escala" aria-label="${esc(`Escala de cor: ${o.unidade} por país`)}"><li><span class="adm-geo-cor"></span>nenhum</li>${tetos.map((t, i) => `<li><span class="adm-geo-cor adm-geo-${degrau(i)}"></span>${esc(faixa(i))}</li>`).join("")}</ul>`;
-    return `<div class="adm-mapa"><svg viewBox="0 0 ${Number(geo.w)} ${Number(geo.h)}" role="img" aria-label="${esc(o.aria)}">${formas}${pontos}</svg>${escala}</div>`;
-  }
-
-  // ── Kit para parceiros: o que vai pro papel (2026-12-13) ─────────────────
-  // Três escolhas do kit que eram feitas no meio do HTML e saíam erradas no
-  // PDF sem nenhum aviso. Puras pra serem testadas (tests/admin-kit.test.mjs).
-  //
-  // Termos de busca. O cartão "O que mais se busca" lia só o search_hit, e a
-  // paleta (o único lugar que mandava busca até aqui) só conhece nome de
-  // Pokémon, set e ilustrador: "luffy", com 588 cartas de One Piece, caía em
-  // search_empty — e o cartão do kit saía "Sem dados no período". Pro
-  // parceiro, as duas listas são o MESMO dado: o que as pessoas digitam. Um
-  // termo por linha (somando jogos e as duas listas) e só termo de `min`
-  // pessoas ou mais, a regra do CSV da loja: o que sai daqui não pode deixar
-  // adivinhar o que uma pessoa procurou. `pessoas` fica com o MAIOR recorte
-  // (somar contaria duas vezes quem fez as duas buscas), então o corte erra
-  // pro lado de esconder.
-  function buscasDoKit(dm, min, max) {
-    const por = new Map();
-    [].concat((dm && dm.buscas_top) || [], (dm && dm.buscas) || []).forEach((x) => {
-      const q = String((x && x.q) || "").trim().toLowerCase();
-      if (!q) return;
-      const a = por.get(q) || { q, n: 0, pessoas: 0 };
-      a.n += Number(x.n) || 0;
-      a.pessoas = Math.max(a.pessoas, Number(x.pessoas) || 0);
-      por.set(q, a);
-    });
-    return Array.from(por.values())
-      .filter((x) => x.pessoas >= min)
-      .sort((a, b) => b.n - a.n || b.pessoas - a.pessoas || a.q.localeCompare(b.q))
-      .slice(0, max);
-  }
-  // Logos da capa. Os 51 jogos em até 3 fileiras davam logos de 21 × 11 px —
-  // no papel, borrões de 5 mm. Vão `max` logos num tamanho que se lê: os
-  // jogos com mais público no período primeiro (é o que a loja quer ver),
-  // completando na ordem do mapa, e cada ARQUIVO uma vez só (Naruto e Naruto
-  // Trading Cards usam o mesmo logo). `resto` = jogos que ficaram de fora,
-  // pro "+N jogos" no fim da grade.
-  function logosDoKit(mapa, ordem, max, total) {
-    const vistos = new Set(), lista = [];
-    (ordem || []).concat(Object.keys(mapa || {})).forEach((g) => {
-      const arq = mapa && Object.prototype.hasOwnProperty.call(mapa, g) ? mapa[g] : "";
-      if (!arq || vistos.has(arq) || lista.length >= max) return;
-      vistos.add(arq);
-      lista.push(g);
-    });
-    return { lista, resto: Math.max(0, (total || 0) - lista.length) };
-  }
-  // Quanto do período veio de anúncio pago: visitas cuja 1ª página chegou
-  // por link de anúncio (admin_pago, 20261208a). Desde 08/12 a campanha do
-  // Meta põe centenas de visitas por dia, e o kit somava tudo na audiência
-  // e no crescimento sem dizer. Sem a RPC ou sem visita paga, null: o kit
-  // não fala de anúncio que não houve.
-  function fatiaPaga(pg) {
-    const canais = pg && Array.isArray(pg.canais) ? pg.canais : [];
-    const soma = (lista) => lista.reduce((n, x) => n + (Number(x && x.a) || 0), 0);
-    const total = soma(canais), pagas = soma(canais.filter((x) => x && x.k === "pago"));
-    return pagas > 0 && total > 0 ? { pagas, total } : null;
-  }
-
-  // A RPC de Qualidade agrupa por tipo, mensagem e primeiro quadro.
-  // O navegador onde a página abriu não identifica o autor de um erro.
-  // Uma exceção do site dentro do Instagram continua sendo do site.
-  const GRUPOS_ERRO = {
-    site: "Código do site", app: "Apps externos", terceiro: "Outros terceiros",
-    recuperado: "Recuperados", persistente: "Persistentes", incerto: "Sem conclusão"
-  };
-  function grupoErro(a) {
-    if (a.k === "recuperado" || a.k === "persistente") return a.k;
-    if (/^iabjs:\/\//i.test(a.quadro || "") || /^iabjs:\/\//i.test(a.fonte || "")) return "app";
-    // O preenchimento automático que o Instagram e o Facebook injetam no
-    // iPhone chama um _AutofillCallbackHandler que o próprio app não definiu.
-    // A pilha aponta para a página (":1:25", "hub:1:25"), não para iabjs://,
-    // e caía em Sem conclusão como "investigar": ~135 em 30 dias, todos no
-    // app do Instagram (lido em 18/12/2026). Nenhum código nosso usa o nome.
-    if ((a.k === "js" || a.k === "promise") && /\b_AutofillCallbackHandler\b/.test(a.msg || "")) return "app";
-    if (a.k === "csp" && /^script-src(?:-elem)? https:\/\/connect\.facebook\.net\/?$/i.test(a.msg)) {
-      return (a.apps || []).some((x) => x.iab === "instagram" || x.iab === "facebook") || a.quadro === "iabjs" ? "app" : "terceiro";
-    }
-    if (a.classe === "terceiro" || a.classe === "extensao") return "terceiro";
-    if (a.classe === "falha" || a.classe === "leva velha" ||
-        ((a.k === "js" || a.k === "promise") && /^(?:https:\/\/(?:www\.)?sleevu\.app\/|\/?src\/)/.test(a.quadro || a.fonte || ""))) return "site";
-    // Um recurso antigo sem informação da nova tentativa não comprova
-    // falha persistente. Não reclassifique todos os bloqueios de CSP.
-    return "incerto";
-  }
-
-  function diagnostico(er, aparelho) {
-    const campo = aparelho === "m" ? "celular" : aparelho === "d" ? "desktop" : "vezes";
-    const totais = er.totais || {};
-    const corte = aparelho === "todos" ? Object.values(totais) : [totais[aparelho] || {}];
-    const total = corte.reduce((n, t) => n + (Number(t.erros) || 0), 0);
-    const views = corte.reduce((n, t) => n + (Number(t.views) || 0), 0);
-    const grupos = Object.fromEntries(Object.keys(GRUPOS_ERRO).map((k) => [k, 0]));
-    const linhas = (er.assinaturas || []).filter((a) => a[campo] > 0).sort((a, b) => b[campo] - a[campo]);
-    let exibidos = 0;
-    for (const a of linhas) {
-      const n = Number(a[campo]);
-      grupos[grupoErro(a)] += n;
-      exibidos += n;
-    }
-    // A RPC limita a lista a 200 assinaturas. Não atribua o restante ao site.
-    return { grupos, linhas, total, views, fora: Math.max(0, total - exibidos) };
-  }
-
-  window.TCGAdminCharts = { grupoErro, diagnostico, squarify, treemap, segmentos, partes, nomePais, faixasMapa, mapaMundo, dailyBars, lines, columns, hbars, funnel, esc, fmt, pct, pageSlice, toCsv, monthly, niceMax, compacto, area,
-    variacao, mediaMovel, movimentos, diaCurto, sparkline, serieTempo, mapaCalor, matriz, barrasEmpilhadas, marcosSvg,
-    buscasDoKit, logosDoKit, fatiaPaga };
+  // Os gráficos moram no arquivo próprio, carregado antes deste (2026-12-25).
+  const G = window.TCGAdminCharts;
+  const shared = window.TCGShared;
+  const root = document.getElementById("adminRoot");
+  const painel = window.SleevuAdmin;
+  if (!G || !shared || !root || !painel) return;
+  const {
+    esc, fmt, pct, colorAt, treemap, segmentos, partes, dailyBars, lines, columns, hbars, funnel, pageSlice, toCsv, monthly, compacto, area, variacao,
+    movimentos, diaCurto, sparkline, serieTempo, mapaCalor, matriz, barrasEmpilhadas, nomePais, mapaMundo, buscasDoKit, logosDoKit, fatiaPaga, GRUPOS_ERRO,
+    grupoErro, diagnostico, sinal, SETA, deltaChip, ligaDica
+  } = G;
 
   // ── Página ────────────────────────────────────────────────────────────────
-  const shared = window.TCGShared;
-  if (!shared) return;
-  const root = document.getElementById("adminRoot");
-  if (!root) return;
-
   // viewBox dos gráficos de linha/barra segue a largura real: com 720 fixos, no
   // desktop o SVG sobrava margem dos dois lados (preserva a proporção) e no
   // celular encolhia até o texto do eixo virar 5px.
@@ -777,41 +144,6 @@
   };
   const SHARE_KIND = { collection: "Coleção", binder: "Fichário", deck: "Deck", "?": "—" };
 
-  // Navegação em DOIS níveis (2026-09-23). Com o v2 o painel passou de 5 pra
-  // 12 telas, e uma fileira de 12 chips quebrava em três linhas no celular sem
-  // ordem nenhuma. Os GRUPOS são as perguntas (quanta gente? de onde vem?
-  // fica? o que procura? está tudo bem?); as ABAS são os recortes de cada uma.
-  // 2.1 (2026-09-28): grupo Usuários (quem são, maiores coleções, segmentos)
-  // e as abas Campanhas, Tempo de uso, Experimentos, Portal, Sets e Medição.
-  // v3 (2026-10-09): os grupos viram uma barra LATERAL no desktop (todas as
-  // abas à vista, um clique) e um seletor nativo no celular — 30 telas em
-  // chips não cabiam em nenhum dos dois. Entram Páginas (áreas do site) e
-  // App e plataformas, e a ordem segue o caminho da pessoa: chega
-  // (Aquisição), navega (Páginas), fica (Engajamento), quem é (Usuários), o
-  // que procura e compra (Mercado), em que aparelho (App) — e se a medição
-  // está de pé (Técnico).
-  const GROUPS = [
-    ["visao", "Visão geral", [["geral", "Resumo"], ["crescimento", "Crescimento"], ["parceiros", "Para parceiros"]]],
-    ["aquisicao", "Aquisição", [["audiencia", "Audiência"], ["canais", "Canais"], ["campanhas", "Campanhas"]]],
-    ["paginas", "Páginas", [["areas", "Áreas do site"], ["paginas", "Todas as páginas"], ["caminhos", "Caminhos"]]],
-    // v5 (2026-11-11): o que se faz com CADA JOGO ganhou grupo próprio. Coleções
-    // (a antiga aba Conteúdo), Demanda e Sets moravam em Mercado — e quem
-    // procurava "qual jogo é mais acessado" não achava. Os ids das abas ficam
-    // os mesmos: link salvo (#conteudo, #demanda, #sets) segue abrindo.
-    // v6 (2026-11-21): o Blog entra aqui, post por post (admin_blog, 20261121a).
-    ["conteudo", "Conteúdo", [["jogos", "Jogos"], ["conteudo", "Coleções"], ["demanda", "Demanda"], ["sets", "Sets"], ["blog", "Blog"]]],
-    ["engajamento", "Engajamento", [["retencao", "Retenção"], ["funil", "Funil"], ["tempo", "Tempo de uso"], ["produto", "Produto"], ["experimentos", "Experimentos"]]],
-    // Denúncias (2026-12-23, admin_denuncias/20261223a): a fila do que a gente
-    // reporta em perfil, deck, venda e link público, e o que está fora do ar.
-    ["usuarios", "Usuários", [["usuarios", "Perfil"], ["colecoes", "Maiores coleções"], ["segmentos", "Segmentos"], ["denuncias", "Denúncias"]]],
-    ["mercado", "Mercado", [["lojas", "Lojas"], ["portal", "Portal da loja"], ["anuncios", "Vitrine"]]],
-    ["app", "App e plataformas", [["plataformas", "Web × app"], ["versoes", "Versões do app"], ["lojasapp", "Lojas de apps"]]],
-    // Robôs (2026-12-16, admin_robos/20261216b): quantos, de que tipo, de onde
-    // e o que abrem — saiu de dentro da Qualidade depois do raspador SG/CN.
-    ["tecnico", "Técnico", [["qualidade", "Qualidade"], ["robos", "Robôs"], ["medicao", "Medição"], ["marcos", "Marcos"]]]
-  ];
-  const TAB_GROUP = {}, TAB_NOME = {};
-  GROUPS.forEach(([g, , tabs]) => tabs.forEach(([t, nome]) => { TAB_GROUP[t] = g; TAB_NOME[t] = nome; }));
   // Quais RPCs cada aba precisa. `dash` = admin_dashboard (20260914a),
   // `funnel` = admin_funnel (20260919a, recriada na 20260923a); o resto é da
   // 20260923a. Cada uma é buscada só quando uma aba que a usa abre.
@@ -871,43 +203,18 @@
     // Canais pinta o resto como sempre.
     canais: ["pago"]
   };
-  const PERIODS = [7, 30, 90];
   // metrica = a série do gráfico principal do Resumo; pct = barras
   // empilhadas em % (participação) em vez de número; areaFiltro = a área
   // escolhida em Todas as páginas.
-  const state = { tab: "geral", days: 30, cache: {}, inflight: {}, falha: {}, errors: undefined, pages: {}, names: {}, meta: {}, metaPendente: false, marca: null, aparelho: "todos", grupoErro: "todos",
+  const state = { tab: "geral", days: painel.dias(), cache: {}, inflight: {}, falha: {}, errors: undefined, pages: {}, names: {}, meta: {}, metaPendente: false, marca: null, aparelho: "todos", grupoErro: "todos",
     metrica: "visitantes", pct: false, areaFiltro: "todas" };
-  // Hash antigo (#produto, #qualidade…) continua valendo: link salvo não quebra.
-  const abaDoEndereco = () => {
-    const t = (location.hash || "").replace(/^#/, "");
-    return Object.prototype.hasOwnProperty.call(TAB_GROUP, t) ? t : null;
-  };
-  state.tab = abaDoEndereco() || state.tab;
-
   const ICON = {
     prev: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>`,
     next: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>`,
     down: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>`,
     print: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="6" y="14" width="12" height="7" rx="1"/><path d="M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2"/></svg>`,
-    sobe: `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></svg>`,
-    desce: `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M6 13l6 6 6-6"/></svg>`,
-    atualiza: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>`,
     lixo: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13"/><path d="M9 7V4h6v3"/></svg>`
   };
-  // Ícone de cada grupo na barra lateral (traço, currentColor).
-  const ICON_GRUPO = {
-    visao: `<path d="M3 13h4v8H3zM10 8h4v13h-4zM17 3h4v18h-4z"/>`,
-    aquisicao: `<path d="M3 12h13"/><path d="M11 6l6 6-6 6"/><path d="M21 4v16"/>`,
-    paginas: `<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>`,
-    engajamento: `<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>`,
-    usuarios: `<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/>`,
-    conteudo: `<rect x="3" y="7" width="12" height="15" rx="2"/><path d="M8 7V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2h-4"/>`,
-    mercado: `<path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/>`,
-    app: `<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/>`,
-    tecnico: `<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>`
-  };
-  const iconeGrupo = (g) => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICON_GRUPO[g] || ""}</svg>`;
-
   // Um desenho só de cartão (2026-11-10): o rótulo em cima, o número, a nota.
   // O Resumo já era assim (kpi/cartao) e as outras 20 abas punham o número em
   // cima do rótulo — o mesmo painel lia de dois jeitos.
@@ -941,7 +248,6 @@
       : "";
     return table(tb.heads, pg.rows) + nav;
   }
-  const sinal = (x) => (x == null ? "—" : `${x >= 0 ? "+" : "−"}${Math.abs(100 * x).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`);
   const lastDef = (serie, k) => { for (let i = (serie || []).length - 1; i >= 0; i--) if (serie[i][k] != null) return serie[i][k]; return null; };
   // Nome da carta quando o catálogo já resolveu (resolveNames), senão o id.
   const nameOf = (g, id) => state.names[`${g}:${id}`];
@@ -954,15 +260,6 @@
   const cardRow = (c, cols) => `<tr><td>${gameChip(c.game)}</td><td>${cardCell(c.game, c.card_id)}</td>${cols.map((k) => `<td class="num">${esc(fmt(c[k]))}</td>`).join("")}</tr>`;
 
   // ── v3: cartão com régua, marcos e janela de dias ────────────────────────
-  // Selo da variação contra o período anterior. `ruim` inverte a cor (erro
-  // que sobe é vermelho). Abaixo de 2% é "igual": oscilação, não notícia.
-  function deltaChip(a, b, ruim) {
-    const v = variacao(a, b);
-    if (v == null) return Number(a) > 0 ? `<span class="adm-delta adm-delta-novo">novo</span>` : "";
-    const igual = Math.abs(v) < 0.02;
-    const cls = igual ? "adm-delta-igual" : (v > 0) !== !!ruim ? "adm-delta-bom" : "adm-delta-ruim";
-    return `<span class="adm-delta ${cls}">${igual ? "" : v > 0 ? ICON.sobe : ICON.desce}${esc(sinal(v))}</span>`;
-  }
   // Cartão do Resumo: o número, a variação, o valor de antes e a forma da
   // série (o período tracejado atrás). `o.antes` troca o texto do "antes".
   function kpi(rotulo, valor, a, b, o) {
@@ -1245,7 +542,7 @@
       </div>`;
   }
 
-  // ── Técnico › Qualidade ───────────────────────────────────────────────
+  // ── Saúde técnica › Erros ───────────────────────────────────────────────
   // v2 (2026-10-03, migração 20261003a, docs/PLANO-TECNICO.md D0/D3): os
   // erros separados em celular × desktop — a pergunta da campanha paga. A
   // admin_erros tira robô, junta o mesmo bug entre levas (o hash do arquivo
@@ -1293,7 +590,7 @@
       `<p class="admin-note">Selecione um grupo para ver os registros. O total acima usa dias de calendário e filtros diferentes.</p>`;
   }
 
-  // ── Técnico › Robôs (2026-12-16, admin_robos/20261216b) ──────────────────
+  // ── Saúde técnica › Robôs (2026-12-16, admin_robos/20261216b) ──────────────────
   // O motivo de cada página ter virado robô. Desde a 20261217a o guard grava
   // o motivo (props.bt) e o user-agent manda: em 16/12 os "Automatizados"
   // eram quase todos a busca do ChatGPT, que diz quem é no user-agent mas
@@ -1368,11 +665,11 @@
   function linhaRobos(o) {
     const bot = Number(o.pageviews_bot) || 0, tudo = bot + (Number(o.pageviews) || 0);
     if (!tudo) return "";
-    return `<p class="admin-note">Robôs no período: <b>${esc(fmt(bot))}</b> páginas abertas (${esc(pct(bot, tudo))} de tudo que foi aberto), fora dos números acima. <button type="button" class="chip adm-mini" data-tab="robos">Ver em Técnico › Robôs</button></p>`;
+    return `<p class="admin-note">Robôs no período: <b>${esc(fmt(bot))}</b> páginas abertas (${esc(pct(bot, tudo))} de tudo que foi aberto), fora dos números acima. <button type="button" class="chip adm-mini" data-tab="robos">Ver em Saúde técnica › Robôs</button></p>`;
   }
 
   function tabQualidade(d, er) {
-    const robos = `<p class="admin-note">Gente × robôs, robôs por dia e de onde vêm ficam em <button type="button" class="chip adm-mini" data-tab="robos">Técnico › Robôs</button></p>`;
+    const robos = `<p class="admin-note">Gente × robôs, robôs por dia e de onde vêm ficam em <button type="button" class="chip adm-mini" data-tab="robos">Saúde técnica › Robôs</button></p>`;
     if (!er) return qualidadeV1(d) + robos;
 
     const tot = er.totais || {}, m = tot.m || {}, dk = tot.d || {};
@@ -2575,7 +1872,7 @@ if (v === "b") { /* versão nova */ }</pre>
           <li>Último resumo diário dos eventos: <strong>${esc(dataBR(h.rollup_ultimo))}</strong></li>
           <li>Evento bruto mais antigo guardado: <strong>${esc(dataBR(h.eventos_mais_antigo))}</strong></li>
         </ul>`,
-        "O evento bruto (com o id anônimo do navegador) fica 13 meses; depois sobra só o resumo por dia e a série de crescimento. Já a página aberta por robô fica 30 dias, e a conta dela por dia continua em Técnico › Robôs. O pg_cron faz as duas limpezas: a de robô toda madrugada, a outra no dia 1 de cada mês. Efeito colateral: quem volta depois de 13+ meses sem visitar conta como visitante novo.")}
+        "O evento bruto (com o id anônimo do navegador) fica 13 meses; depois sobra só o resumo por dia e a série de crescimento. Já a página aberta por robô fica 30 dias, e a conta dela por dia continua em Saúde técnica › Robôs. O pg_cron faz as duas limpezas: a de robô toda madrugada, a outra no dia 1 de cada mês. Efeito colateral: quem volta depois de 13+ meses sem visitar conta como visitante novo.")}
       ${secaoPais(geo)}
       ${secaoDescartes(ds)}
       ${secaoEquipe()}`;
@@ -2583,7 +1880,7 @@ if (v === "b") { /* versão nova */ }</pre>
 
   // ══ v3 (2026-10-09) ═══════════════════════════════════════════════════════
 
-  // ── Visão geral › Resumo ──────────────────────────────────────────────────
+  // ── Acessos › Resumo ──────────────────────────────────────────────────
   // Antes, 12 cartões de número solto. Agora cada um traz a régua (período
   // anterior do mesmo tamanho, cortado na mesma hora) e a forma da série; o
   // gráfico principal troca de métrica sem recarregar e traz a média de 7
@@ -2650,7 +1947,7 @@ if (v === "b") { /* versão nova */ }</pre>
           <div class="adm-seg adm-seg-metrica" role="group" aria-label="Métrica do gráfico">${METRICAS.map(([k, l]) => `<button type="button" class="chip" data-metrica="${k}" aria-pressed="${met[0] === k}">${esc(l)}</button>`).join("")}</div>
           <label class="adm-metrica-sel"><span class="sr-only">Métrica do gráfico</span><select class="adm-select" data-metrica-sel>${METRICAS.map(([k, l]) => `<option value="${k}"${met[0] === k ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></label></div>
         ${serieTempo(atual.map((x) => ({ day: x.day, v: x[met[0]] })), Object.assign(CW(), { fantasma: colAnt(met[0]), marcos, rotulo: `${met[1]} (${n} dias)`, aria: `${met[1]} por dia, com a média de 7 dias e o período anterior` }))}
-        <p class="admin-note">Barras = o período; linha cheia = média dos últimos 7 dias (tira o vaivém de dia útil × fim de semana); tracejada = os ${esc(cmp)}, dia a dia. Os números nos círculos são os marcos (Técnico › Marcos), e campanha nova entra sozinha.</p>
+        <p class="admin-note">Barras = o período; linha cheia = média dos últimos 7 dias (tira o vaivém de dia útil × fim de semana); tracejada = os ${esc(cmp)}, dia a dia. Os números nos círculos são os marcos (Saúde técnica › Marcos), e campanha nova entra sozinha.</p>
       </section>
       ${secaoJogosResumo(jg, pu)}
       ${secaoMapa(geo, 8)}
@@ -2658,7 +1955,7 @@ if (v === "b") { /* versão nova */ }</pre>
         ${section("Plataforma (visitantes)", barrasMov(plats, platNome, platCor), "Navegador, app da web instalado e os apps das lojas. Detalhe em App e plataformas.")}
         ${section("Canal de entrada (visitas)", barrasMov(canais, (k) => CANAL[k] || k, () => "var(--accent)"), "De onde veio a 1ª página de cada visita.")}
       </div>
-      ${section("Páginas mais vistas", barrasMov(paginas, (k) => pageName(k), (k) => areaCor(areaDe(k))), "A cor é a área do site (Páginas › Áreas do site).")}`;
+      ${section("Páginas mais vistas", barrasMov(paginas, (k) => pageName(k), (k) => areaCor(areaDe(k))), "A cor é a área do site (Acessos › Áreas do site).")}`;
   }
   // ── De onde vêm os visitantes (v4, admin_geo) ────────────────────────────
   const pedeGeo = (oque) => `<p class="adm-banner">${esc(oque)} precisa da migração <code>supabase/migrations/20261110a_admin_geo.sql</code> — aplique no SQL Editor. O país começa a ser gravado quando ela entra: não há histórico, o mapa enche a partir daí.</p>`;
@@ -2685,7 +1982,7 @@ if (v === "b") { /* versão nova */ }</pre>
     const mapa = (lista) => mapaMundo(lista.map((x) => ({ co: x.co, value: x.visitantes, hint: geoCompara(geo) ? `antes ${fmt(x.visitantes_ant)}` : "" })), MUNDO,
       { ponto: NARROW() ? 26 : 12, aria: "Mapa-múndi: visitantes por país" });
     if (!ps.length) {
-      return section(titulo, `${mapa([])}<p class="adm-banner adm-banner-info">Nenhuma página vista deste período tem país ainda. O país começa a ser gravado quando a migração <code>20261110a</code> é aplicada, e o mapa enche a partir daí. Se ela já está no banco há mais de um dia, o cabeçalho do país não está chegando: veja Técnico › Medição › País do visitante.</p>`);
+      return section(titulo, `${mapa([])}<p class="adm-banner adm-banner-info">Nenhuma página vista deste período tem país ainda. O país começa a ser gravado quando a migração <code>20261110a</code> é aplicada, e o mapa enche a partir daí. Se ela já está no banco há mais de um dia, o cabeçalho do país não está chegando: veja Saúde técnica › Medição › País do visitante.</p>`);
     }
     const tot = ps.reduce((t, x) => t + x.visitantes, 0), max = ps[0].visitantes;
     const cmp = geoCompara(geo);
@@ -2741,7 +2038,7 @@ if (v === "b") { /* versão nova */ }</pre>
         todos.map(linha), 12),
         `Páginas por visitante diz se quem vem de lá fica (uma página só é quem bateu e saiu). Ativaram = puseram a 1ª carta na coleção no período, sobre os visitantes do país.${cmp ? " País com zero visitantes é quem aparecia no período anterior e sumiu." : " A variação contra o período anterior aparece quando ele inteiro já tiver país gravado."}`)}`;
   }
-  // Técnico › Medição: o país está chegando?
+  // Saúde técnica › Medição: o país está chegando?
   function secaoPais(geo) {
     if (geo === undefined) return section("País do visitante", pedeGeo("O país do visitante"));
     if (!geo) return "";
@@ -2778,11 +2075,11 @@ if (v === "b") { /* versão nova */ }</pre>
     const sobe = itens.filter((i) => i.d > 0).sort((p, q) => q.d - p.d).slice(0, 4);
     const desce = itens.filter((i) => i.d < 0).sort((p, q) => p.d - q.d).slice(0, 4);
     if (!sobe.length && !desce.length) return `<p class="admin-empty">Nada mudou o bastante pra virar notícia — com pouco tráfego, o recorte pequeno não entra.</p>`;
-    const li = (x) => `<li class="adm-mov ${x.d > 0 ? "adm-mov-sobe" : "adm-mov-desce"}"><span class="adm-mov-ico">${x.d > 0 ? ICON.sobe : ICON.desce}</span><span class="adm-mov-txt"><b>${esc(x.nome)}</b> <small>${esc(x.tipo)}</small></span><span class="adm-mov-num">${esc(fmt(x.a))} <small>${esc(x.unidade)} · antes ${esc(fmt(x.b))}</small></span>${deltaChip(x.a, x.b)}</li>`;
+    const li = (x) => `<li class="adm-mov ${x.d > 0 ? "adm-mov-sobe" : "adm-mov-desce"}"><span class="adm-mov-ico">${x.d > 0 ? SETA.sobe : SETA.desce}</span><span class="adm-mov-txt"><b>${esc(x.nome)}</b> <small>${esc(x.tipo)}</small></span><span class="adm-mov-num">${esc(fmt(x.a))} <small>${esc(x.unidade)} · antes ${esc(fmt(x.b))}</small></span>${deltaChip(x.a, x.b)}</li>`;
     return `<div class="adm-grid-2 adm-mov-cols"><div><h3 class="adm-mov-h">Subiu</h3>${sobe.length ? `<ul class="adm-movs">${sobe.map(li).join("")}</ul>` : `<p class="admin-empty">Nada subiu com volume.</p>`}</div><div><h3 class="adm-mov-h">Caiu</h3>${desce.length ? `<ul class="adm-movs">${desce.map(li).join("")}</ul>` : `<p class="admin-empty">Nada caiu com volume.</p>`}</div></div>`;
   }
 
-  // ══ v5 (2026-11-11): Conteúdo › Jogos ═════════════════════════════════════
+  // ══ v5 (2026-11-11): Jogos e procura › Jogos ═════════════════════════════════════
   // O pedido: "quais jogos estão sendo mais acessados, mais interações, mais
   // adições nas coleções". A admin_jogos (20261111g) lê por jogo o que já
   // chegava — todo evento leva o jogo da página aberta: quem olhou, quem fez
@@ -2930,7 +2227,7 @@ if (v === "b") { /* versão nova */ }</pre>
           "Contagem de vezes no período. Ativação = a 1ª carta da vida daquele navegador.")}
       </div>`;
   }
-  // ══ v6 (2026-11-21): Conteúdo › Blog ══════════════════════════════════════
+  // ══ v6 (2026-11-21): Divulgação › Blog ══════════════════════════════════════
   // O pedido: "quantas pessoas abriram cada post, de onde vieram e que tipo
   // de post tem mais acesso — o dado pra decidir o que escrever". O painel não
   // sabia: o `path` de /blog (a lista) e de /blog/<post> é o mesmo "blog".
@@ -3050,7 +2347,7 @@ if (v === "b") { /* versão nova */ }</pre>
   // coleção. Sem a 20261111g, o recorte antigo (páginas vistas por jogo, da
   // admin_pulso) e o aviso no lugar dos cadastros.
   function secaoJogosResumo(jg, pu) {
-    const ver = `<div class="adm-actions"><button type="button" class="chip adm-mini" data-tab="jogos">Ver tudo em Conteúdo › Jogos</button></div>`;
+    const ver = `<div class="adm-actions"><button type="button" class="chip adm-mini" data-tab="jogos">Ver tudo em Jogos e procura › Jogos</button></div>`;
     if (jg && jg.jogos) {
       const reais = jg.jogos.filter((x) => x.game !== "hub");
       const vis = reais.filter((x) => x.visitantes || x.visitantes_ant).slice().sort((p, q) => q.visitantes - p.visitantes).slice(0, 8)
@@ -3079,7 +2376,7 @@ if (v === "b") { /* versão nova */ }</pre>
     </div>`;
   }
 
-  // ── Páginas › Áreas do site ───────────────────────────────────────────────
+  // ── Acessos › Áreas do site ───────────────────────────────────────────────
   const taxaTxt = (a, b) => (b ? pct(a, b) : "—");
   function tabAreas(pg) {
     const areas = pg.areas || [];
@@ -3114,7 +2411,7 @@ if (v === "b") { /* versão nova */ }</pre>
       ${section("Cada área no tempo", `<div class="adm-mults">${multiplos}</div>`, `Páginas vistas por dia nos ${pg.days} dias, uma área por quadro — a escala é de cada quadro, então compare a FORMA (cresce, cai, pico), não a altura.`)}`;
   }
 
-  // ── Páginas › Todas as páginas ────────────────────────────────────────────
+  // ── Acessos › Todas as páginas ────────────────────────────────────────────
   function tabTodasPaginas(pg) {
     const todas = pg.paginas || [];
     const presentes = Array.from(new Set(todas.map((p) => p.area)));
@@ -3129,7 +2426,7 @@ if (v === "b") { /* versão nova */ }</pre>
         `"detail" é a tela do set e a da carta juntas (os endereços /games/<jogo>/<set>[/<carta>] viram a mesma chave no envio). Páginas estáticas da borda (índice /games, sets em inglês, artistas) não mandam evento nenhum — essas só o Cloudflare Web Analytics vê.${semArea.length ? ` Sem área ainda: ${semArea.join(", ")} — ganham área numa linha do AREAS no admin.js.` : ""}`)}`;
   }
 
-  // ── Páginas › Caminhos ────────────────────────────────────────────────────
+  // ── Acessos › Caminhos ────────────────────────────────────────────────────
   function tabCaminhos(pg) {
     const fluxo = pg.fluxo || [];
     const ec = pg.entradas_canal || [];
@@ -3279,7 +2576,7 @@ if (v === "b") { /* versão nova */ }</pre>
         rows.slice().reverse().map((x) => `<tr><td>${esc(dataBR(x.day))}</td><td>${esc(LOJA_APP[x.loja] || x.loja)}</td><td>${esc(nome[x.metrica] || x.metrica)}</td><td class="num">${esc(val(x.valor, x.metrica))}</td><td><small>${esc(x.fonte === "robo" ? "robô" : "painel")}</small></td><td><button type="button" class="chip adm-mini adm-icone" data-loja-del="${esc(`${x.day}|${x.loja}|${x.metrica}`)}" aria-label="Apagar este número">${ICON.lixo}</button></td></tr>`), 10))}`;
   }
 
-  // ── Técnico › Marcos ──────────────────────────────────────────────────────
+  // ── Saúde técnica › Marcos ──────────────────────────────────────────────────────
   const TIPO_MARCO = { campanha: "Campanha", deploy: "Deploy / mudança no site", lancamento: "Lançamento (set, jogo)", imprensa: "Imprensa / post viral", problema: "Problema / queda", outro: "Outro" };
   function tabMarcos(notas) {
     const lista = Array.isArray(notas) ? notas : [];
@@ -3344,7 +2641,7 @@ if (v === "b") { /* versão nova */ }</pre>
         fe.map((x) => `<tr><td>${esc(nomeDenuncia(x.rotulo, x.alvo))}</td><td>${esc(ACAO_DEN[x.acao] || x.estado)}</td><td class="num">${esc(fmt(x.n))}</td><td><small>${esc(horaBR(x.quando))}</small></td></tr>`), 10)) : ""}`;
   }
 
-  // ── Aquisição › Campanhas: por anúncio (utm_content) ─────────────────────
+  // ── Divulgação › Campanhas: por anúncio (utm_content) ─────────────────────
   const CLIQUE = { gclid: "Google Ads (gclid)", gbraid: "Google Ads no iOS (gbraid)", wbraid: "Google Ads web→app (wbraid)", fbclid: "Meta: Instagram/Facebook (fbclid)" };
   function secaoAnuncios(an) {
     if (an === undefined) return pedeV3("A comparação por anúncio (utm_content)");
@@ -3359,7 +2656,7 @@ if (v === "b") { /* versão nova */ }</pre>
         "O nome do parâmetro de clique que o anúncio carimbou (o id nunca é gravado). O fbclid aparece em QUALQUER link do Instagram/Facebook, até de post orgânico — não é prova de anúncio pago.") : ""}`;
   }
 
-  // ── Técnico › Medição: descartes e o que nunca chegou ────────────────────
+  // ── Saúde técnica › Medição: descartes e o que nunca chegou ────────────────────
   // O que o site manda (a lista EVENTOS do shared.js, mais os que não passam
   // por ela). Os raros podem passar dias sem chegar; os de toda visita, não.
   const ENVIADOS = {
@@ -3535,52 +2832,15 @@ if (v === "b") { /* versão nova */ }</pre>
     return `<p class="adm-banner">${rpcs.map((r) => `A RPC <code>${esc(r)}</code> ainda não existe no banco`).join("; ")}: aplique <code>supabase/migrations/${arqs.map(esc).join("</code>, <code>supabase/migrations/")}</code> no SQL Editor. <strong>${descartados}</strong> — aplique o SQL ANTES de subir o JS.</p>`;
   }
 
-  // Barra do topo (v3): onde estou (grupo › aba) e o período. No celular, o
-  // "onde estou" é um <select> nativo com os grupos em <optgroup> — o
-  // seletor do sistema é a lista de 30 telas que cabe no dedo.
-  function nav() {
-    const grupo = GROUPS.find((g) => g[0] === TAB_GROUP[state.tab]) || GROUPS[0];
-    return `<div class="adm-onde">
-        <label class="adm-select-rot"><span class="sr-only">Painel</span><select class="adm-select" data-nav>${GROUPS.map(([id, label, abas]) => `<optgroup label="${esc(label)}">${abas.map(([t, l]) => `<option value="${t}"${state.tab === t ? " selected" : ""}>${esc(l)}</option>`).join("")}</optgroup>`).join("")}</select></label>
-        <p class="adm-titulo"><span>${esc(grupo[1])}</span>${esc(TAB_NOME[state.tab] || "")}</p>
-      </div>
-      <div class="adm-controles"><div class="adm-period" role="group" aria-label="Período">${PERIODS.map((p) => `<button type="button" class="chip" data-days="${p}" aria-pressed="${state.days === p}">${p} dias</button>`).join("")}</div><button type="button" class="chip adm-icone adm-atualiza" data-atualiza aria-label="Atualizar os números" title="Atualizar os números">${ICON.atualiza}</button></div>`;
-  }
-  // Barra lateral (desktop): todos os grupos e abas à vista.
-  function lateral() {
-    const atual = TAB_GROUP[state.tab];
-    return GROUPS.map(([id, label, abas]) => `<div class="adm-side-grupo${atual === id ? " is-atual" : ""}">
-        <p class="adm-side-titulo">${iconeGrupo(id)}<span>${esc(label)}</span></p>
-        <ul>${abas.map(([t, l]) => `<li><button type="button" data-tab="${t}"${state.tab === t ? ' aria-current="page"' : ""}>${esc(l)}</button></li>`).join("")}</ul>
-      </div>`).join("");
-  }
-
   function onClick(e) {
     const t = e.target.closest("button, a");
     if (!t || !root.contains(t)) return;
-    if (t.hasAttribute("data-entrar")) {
-      // O login volta pra cá depois de entrar (o login.js lê a chave).
-      try { localStorage.setItem("tcg-login-return", "/admin"); } catch (err) { /* sem storage: volta pro início */ }
-      return;
-    }
     if (t.hasAttribute("data-retry")) {
       (document.getElementById("admBody") || root).innerHTML = `<p class="empty-state">Carregando…</p>`;
       render();
       return;
     }
-    if (t.hasAttribute("data-atualiza")) {
-      // Cada RPC fica em cache enquanto o painel está aberto; sem isto, ver o
-      // número de agora era recarregar a página (e perder a aba e o período).
-      state.cache = {};
-      state.falha = {};
-      state.errors = undefined;
-      render();
-      return;
-    }
-    if (t.dataset.group) {
-      const g = GROUPS.find((x) => x[0] === t.dataset.group);
-      if (g && TAB_GROUP[state.tab] !== g[0]) go(g[2][0][0]);
-    } else if (t.dataset.tab) {
+    if (t.dataset.tab) {
       if (t.dataset.tab !== state.tab) go(t.dataset.tab);
     } else if (t.dataset.grupoErro) {
       state.grupoErro = t.dataset.grupoErro;
@@ -3615,17 +2875,13 @@ if (v === "b") { /* versão nova */ }</pre>
         suspender: `Suspender a conta${denDono ? ` ${denDono}` : ""}? O perfil e todos os links dela saem do ar. Dá para liberar depois.${aviso}` }[denAcao];
       if (!window.confirm(pergunta)) return;
       escreve("admin_denuncia_decide", Object.assign({ p_tipo: denTipo, p_alvo: denAlvo, p_acao: denAcao }, motivo ? { p_motivo: motivo } : {}), ["denuncias"])
-        .then((ok) => { if (ok !== true) window.alert("Não gravou. A denúncia já foi decidida, a conta é de admin ou o banco não respondeu."); });
+        .then((ok) => { painel.renova(); if (ok !== true) window.alert("Não gravou. A denúncia já foi decidida, a conta é de admin ou o banco não respondeu."); });
     } else if (t.dataset.denVolta) {
-      escreve("admin_denuncia_desfaz", { p_que: t.dataset.denVolta, p_id: t.dataset.denId }, ["denuncias"]);
+      escreve("admin_denuncia_desfaz", { p_que: t.dataset.denVolta, p_id: t.dataset.denId }, ["denuncias"]).then(painel.renova);
     } else if (t.dataset.lojaDel) {
       const [dia, loja, metrica] = t.dataset.lojaDel.split("|");
       if (!window.confirm("Apagar este número?")) return;
       escreve("admin_app_loja_save", { p_dia: dia, p_loja: loja, p_metrica: metrica, p_valor: null }, ["plataformas"]);
-    } else if (t.dataset.days) {
-      state.days = Number(t.dataset.days) || 30;
-      state.pages = {};
-      render();
     } else if (t.dataset.page) {
       const id = t.dataset.page;
       state.pages[id] = (state.pages[id] || 1) + Number(t.dataset.dir || 0);
@@ -3696,30 +2952,19 @@ if (v === "b") { /* versão nova */ }</pre>
       });
     }
   }
-  // O retrato diário parou de 16 a 21/12/2026 sem ninguém ver, e a foto da
-  // coleção de um dia perdido não volta. 48 h de folga: a tarefa tenta às
-  // 00h05 e às 12h05, e um tropeço só não é parada.
-  function retratoParado(saude, agora = Date.now()) {
-    const dia = saude && saude.metrics_ultimo;
-    if (!dia || agora - new Date(`${dia}T00:00:00-03:00`).getTime() < 48 * 3600e3) return "";
-    return `<p class="adm-banner"><strong>O retrato diário parou em ${esc(dataBR(dia))}.</strong> A curva de crescimento fica sem os dias seguintes. Abrir Visão geral › Crescimento refaz as visitas; se voltar a parar, o motivo está em <code>cron.job_run_details</code>, no Supabase.</p>`;
-  }
-  function go(tab) {
-    state.tab = tab;
-    try { history.replaceState(null, "", `#${tab}`); } catch (err) { /* ignora */ }
-    render();
-  }
+  // Trocar de tela é trocar de endereço: quem cuida é o arquivo do painel, que
+  // chama abre() de volta.
+  function go(tab) { painel.vai(tab); }
 
   function onChange(e) {
     const s = e.target;
-    if (s.matches && s.matches("select[data-nav]") && s.value && s.value !== state.tab) go(s.value);
-    else if (s.matches && s.matches("select[data-metrica-sel]")) { state.metrica = s.value; render(true); }
+    if (s.matches && s.matches("select[data-metrica-sel]")) { state.metrica = s.value; render(true); }
   }
 
   // `suave` = repinta a aba com o que já está em cache (trocar a métrica do
   // gráfico, o filtro de área, Número | %), sem o "Carregando…" piscar e a
   // página pular.
-  let seq = 0, avisoEquipe = false;
+  let seq = 0;
   async function render(suave) {
     const my = ++seq;
     if (!document.getElementById("admBody")) {
@@ -3741,24 +2986,9 @@ if (v === "b") { /* versão nova */ }</pre>
         root.innerHTML = barrado(state.falha.dash);
         return;
       }
-      root.innerHTML = `<div class="adm-shell"><nav class="adm-side" id="admSide" aria-label="Painéis do admin"></nav><div class="adm-main"><div class="adm-toolbar" id="admToolbar"></div><div id="admBody" class="adm-body"></div><p class="admin-note" id="admNote"></p></div></div>`;
+      root.innerHTML = `<div class="adm-shell"><div class="adm-main"><div id="admBody" class="adm-body"></div><p class="admin-note" id="admNote"></p></div></div>`;
       let quadro = 0;
       window.addEventListener("resize", () => { cancelAnimationFrame(quadro); quadro = requestAnimationFrame(ajustaKit); });
-      // O navegador em que o painel abre é do dono: a 1ª vez, ele deixa de
-      // contar nas estatísticas sozinho (Técnico › Medição desfaz).
-      try {
-        if (localStorage.getItem(EQUIPE) == null) { localStorage.setItem(EQUIPE, "1"); avisoEquipe = true; }
-      } catch (err) { /* sem storage, segue contando */ }
-    }
-    document.getElementById("admToolbar").innerHTML = nav();
-    const lado = document.getElementById("admSide");
-    lado.innerHTML = lateral();
-    // 30 abas não cabem na altura da tela: a lateral rola sozinha até a aba
-    // aberta quando ela está fora de vista (a lateral é a referência do
-    // offsetTop, por ser sticky).
-    const aberta = lado.querySelector("[aria-current]");
-    if (aberta && (aberta.offsetTop < lado.scrollTop || aberta.offsetTop + aberta.offsetHeight > lado.scrollTop + lado.clientHeight)) {
-      lado.scrollTop = Math.max(0, aberta.offsetTop - lado.clientHeight / 3);
     }
     const body = document.getElementById("admBody");
     // Mesma aba, outros números (trocou o período, clicou em atualizar): o
@@ -3777,11 +3007,6 @@ if (v === "b") { /* versão nova */ }</pre>
       shared.adminRpc("error_summary", 7).then((errs) => { state.errors = errs || null; if (state.tab === "qualidade") render(); });
     }
     const keys = NEEDS[state.tab] || ["dash"];
-    // A saúde da medição vem junto em toda aba: alarme (evento que parou de
-    // chegar) aparece em cima de qualquer tela, não só em Técnico › Medição.
-    // Ela não segura a aba (2026-12-21): a frio leva quase 5 s, e o alarme
-    // entra em cima quando chega.
-    const pedeSaude = need("health");
     // O kit de parceiros espera também o wordmark (um SVG pequeno, em cache).
     const [vals] = await Promise.all([Promise.all(keys.map(need)), state.tab === "parceiros" ? carregaMarca() : null]);
     if (my !== seq) return;           // trocou de aba/período no meio
@@ -3801,25 +3026,7 @@ if (v === "b") { /* versão nova */ }</pre>
     if (faltam.length) body.innerHTML = pendente(faltam);
     else if (falhou.length) body.innerHTML = `<p class="empty-state">Não consegui carregar esta aba — ${esc(falhou.map((k) => `${k}: ${motivo(state.falha[k])}`).join("; "))}. ${deNovo}</p>`;
     else {
-      let saude = state.cache[`health:${state.days}`];
-      const aviso = (tab) => {
-        const alarmes = saude && Array.isArray(saude.alvos) ? saude.alvos.filter((a) => a.alerta) : [];
-        return (alarmes.length && tab !== "medicao"
-          ? `<p class="adm-banner"><strong>${alarmes.length === 1 ? "Um evento parou" : `${alarmes.length} eventos pararam`} de chegar</strong> nas últimas 48h — normalmente é medição quebrada, não falta de uso. <button type="button" class="chip adm-mini" data-tab="medicao">Ver em Medição</button></p>`
-          : "") + retratoParado(saude);
-      };
-      // Denúncia aberta também: as lojas de app pedem resposta, e ninguém abre
-      // Usuários › Denúncias por acaso.
-      const avisoDen = (den, tab) => {
-        const n = tab !== "denuncias" && den && den.abertas ? den.abertas.length : 0;
-        return n ? `<p class="adm-banner"><strong>${n === 1 ? "Há 1 denúncia aberta." : `Há ${esc(fmt(n))} denúncias abertas.`}</strong> <button type="button" class="chip adm-mini" data-tab="denuncias">Ver as denúncias</button></p>` : "";
-      };
-      let den = state.cache[`denuncias:${state.days}`];
-      const daEquipe = avisoEquipe
-        ? `<p class="adm-banner adm-banner-info">Este navegador deixou de contar nas estatísticas — é o seu, e com o tráfego de hoje o dono navegando aparecia nos números. Pra voltar a contar (testar um evento em produção): Técnico › Medição › Este navegador.</p>`
-        : "";
-      avisoEquipe = false;
-      const pinta = (tab) => daEquipe + aviso(tab) + avisoDen(den, tab) + RENDER[tab](data);
+      const pinta = (tab) => RENDER[tab](data);
       const tab = state.tab;
       if (tab === "sets") state.metaPendente = true;
       // Aba que quebra ao desenhar (dado num formato que ela não espera) não
@@ -3830,16 +3037,6 @@ if (v === "b") { /* versão nova */ }</pre>
         return;
       }
       ajustaKit();
-      if (!saude) pedeSaude.then((s) => {
-        if (!s || my !== seq) return;
-        saude = s;                    // o próximo desenho da aba já sai com ele
-        body.insertAdjacentHTML("afterbegin", aviso(tab));
-      });
-      if (den === undefined && tab !== "denuncias") need("denuncias").then((x) => {
-        if (!x || my !== seq) return;
-        den = x;
-        body.insertAdjacentHTML("afterbegin", avisoDen(den, tab));
-      });
       // A consulta de assinaturas é mais lenta. Deixe o painel navegável
       // e compartilhe a consulta e o cache com a aba Qualidade.
       if (tab === "geral" && data.pulso && !state.cache[`erros:${state.days}`]) {
@@ -3858,91 +3055,48 @@ if (v === "b") { /* versão nova */ }</pre>
     }
     const d = state.cache[`dash:${state.days}`];
     document.getElementById("admNote").textContent = d
-      ? `Atualizado em ${new Date(d.generated_at).toLocaleString("pt-BR")} · janela de ${d.days} dias desde ${new Date(d.since).toLocaleDateString("pt-BR")}. "Gente" = pageview com JS executado, user-agent de navegador e sem webdriver; visitantes contam uuid anônimo first-party (só com consentimento de medição), logados contam a conta pelo JWT. O Cloudflare Web Analytics mede o resto: navegador, Core Web Vitals e o tráfego que nem chega a rodar JS.${equipe() ? " Este navegador não conta nas estatísticas (Técnico › Medição)." : ""}`
+      ? `Atualizado em ${new Date(d.generated_at).toLocaleString("pt-BR")} · janela de ${d.days} dias desde ${new Date(d.since).toLocaleDateString("pt-BR")}. "Gente" = pageview com JS executado, user-agent de navegador e sem webdriver; visitantes contam uuid anônimo first-party (só com consentimento de medição), logados contam a conta pelo JWT. O Cloudflare Web Analytics mede o resto: navegador, Core Web Vitals e o tráfego que nem chega a rodar JS.${equipe() ? " Este navegador não conta nas estatísticas (Saúde técnica › Medição)." : ""}`
       : "";
   }
-  // ── Dica dos gráficos (2026-11-10) ───────────────────────────────────────
-  // Todo gráfico já escrevia o número exato num <title> — que o navegador
-  // mostra depois de um segundo parado no mouse e NUNCA no toque: no
-  // celular, nenhum gráfico do painel dizia quanto valia uma barra. Aqui o
-  // mesmo texto vira uma dica própria, na hora, no mouse e no dedo. Um
-  // ouvinte só, delegado: gráfico novo ganha a dica sem mexer aqui. O texto
-  // entra por textContent (vem de dado: nome de campanha, origem, país).
-  const ONDE_DICA = ".admin-chart, .adm-treemap, .adm-mapa, .adm-calor, .adm-matriz, .adm-seg-bar, .adm-spark, .adm-kit-area";
-  let dicaEl = null, dicaAlvo = null;
-  function alvoDaDica(el) {
-    for (let x = el, i = 0; x && x !== root && i < 4; x = x.parentNode, i++) {
-      if (x.nodeType !== 1) continue;
-      if (x.hasAttribute("data-dica")) return x;
-      if (!x.closest(ONDE_DICA)) return null;
-      // O <title> (SVG) e o title (HTML) viram data-dica na 1ª passada: sem
-      // tirar, a dica do navegador apareceria por cima da nossa. O nome
-      // acessível fica no aria-label.
-      const t = x.namespaceURI === "http://www.w3.org/2000/svg" ? Array.prototype.find.call(x.children, (c) => c.tagName === "title") : null;
-      const txt = t ? t.textContent : x.getAttribute("title");
-      if (!txt) continue;
-      x.setAttribute("data-dica", txt);
-      if (!x.hasAttribute("aria-label")) x.setAttribute("aria-label", txt);
-      if (t) t.remove(); else x.removeAttribute("title");
-      return x;
-    }
-    return null;
-  }
-  function poeDica(e) {
-    if (!dicaEl || dicaEl.hidden) return;
-    const w = dicaEl.offsetWidth, h = dicaEl.offsetHeight;
-    const x = Math.max(8, Math.min(e.clientX + 14, window.innerWidth - w - 8));
-    const y = e.clientY + 18 + h > window.innerHeight - 8 ? e.clientY - h - 12 : e.clientY + 18;
-    dicaEl.style.left = `${x}px`;
-    dicaEl.style.top = `${Math.max(8, y)}px`;
-  }
-  function escondeDica() {
-    if (dicaAlvo) dicaAlvo.classList.remove("is-dica");
-    dicaAlvo = null;
-    if (dicaEl) dicaEl.hidden = true;
-  }
-  function mostraDica(e) {
-    const alvo = alvoDaDica(e.target);
-    if (alvo === dicaAlvo) return;
-    escondeDica();
-    if (!alvo) return;
-    if (!dicaEl) {
-      dicaEl = document.createElement("div");
-      dicaEl.className = "adm-dica";
-      dicaEl.setAttribute("role", "tooltip");
-      document.body.appendChild(dicaEl);
-    }
-    // "Brasil: 2.310 visitantes (62%) · antes 2.100" → a 1ª parte em
-    // destaque, o resto uma linha cada.
-    dicaEl.textContent = "";
-    alvo.getAttribute("data-dica").split(" · ").forEach((parte, i) => {
-      const linha = document.createElement(i ? "span" : "b");
-      linha.textContent = parte;
-      dicaEl.appendChild(linha);
-    });
-    dicaAlvo = alvo;
-    alvo.classList.add("is-dica");
-    dicaEl.hidden = false;
-    poeDica(e);
-  }
-  root.addEventListener("pointerover", mostraDica);
-  // No mouse a dica acompanha o ponteiro (e volta sozinha depois de uma
-  // rolagem). No toque o navegador avisa "saiu" assim que o dedo levanta:
-  // se a gente ouvisse, a dica piscava e sumia.
-  root.addEventListener("pointermove", (e) => { if (e.pointerType !== "mouse") return; mostraDica(e); poeDica(e); });
-  root.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") escondeDica(); });
-  // No toque não há "sair de cima": a dica some ao rolar ou tocar fora.
-  window.addEventListener("scroll", escondeDica, { passive: true });
-  document.addEventListener("pointerdown", (e) => { if (dicaAlvo && !dicaAlvo.contains(e.target)) escondeDica(); });
-
-  // Ouvintes desde o início (antes só depois do portão): o "Tentar de novo" e
-  // o "entre" do barrado também são cliques no root.
+  // Ouvintes desde o início (antes só depois do portão): o "Tentar de novo" do
+  // barrado também é um clique no root.
   root.addEventListener("click", onClick);
   root.addEventListener("submit", onSubmit);
   root.addEventListener("change", onChange);
-  // Trocar o #aba no endereço (colar um link, voltar) com o painel já aberto
-  // não recarrega a página: sem isto a tela ficava na aba de antes. O go()
-  // usa replaceState, que não dispara este evento.
-  window.addEventListener("hashchange", () => { const t = abaDoEndereco(); if (t && t !== state.tab) go(t); });
-  render();
+  const escondeDica = ligaDica(root);
+
+  // O que o painel (endereço, cabeçalho, período, Atualizar) pede a este motor.
+  (window.SleevuAdminTelas = window.SleevuAdminTelas || {}).uso = {
+    abre(tab) {
+      if (state.days !== painel.dias()) { state.days = painel.dias(); state.pages = {}; }
+      state.tab = tab;
+      return render();
+    },
+    // Cada RPC fica em cache enquanto o painel está aberto; sem isto, ver o
+    // número de agora era recarregar a página (e perder a aba e o período).
+    atualiza() {
+      state.cache = {};
+      state.falha = {};
+      state.errors = undefined;
+      return render();
+    },
+    // Saiu pra outra página: resposta que chegar atrasada não pinta nada, e o
+    // papel A4 do kit não fica valendo pra impressão das outras telas.
+    sai() {
+      seq++;
+      paginaDoKit(false);
+      const body = document.getElementById("admBody");
+      if (body) { body.innerHTML = ""; delete body.dataset.aba; }
+    },
+    // As respostas cruas das consultas da tela (pra IA).
+    async dados(tab, days) {
+      const antes = state.days;
+      state.days = days;
+      const chaves = NEEDS[tab] || [];
+      const pedidos = chaves.map(need);
+      state.days = antes;
+      const vals = await Promise.all(pedidos);
+      return Object.fromEntries(chaves.map((k, i) => [rpcDe(k), vals[i] === undefined ? "a migração desta consulta não foi aplicada" : vals[i]]));
+    }
+  };
 })();

@@ -20,6 +20,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
+import { categorias } from "./lib/admin-sandbox.mjs";
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ler = (f) => readFileSync(join(raiz, "supabase", "migrations", f), "utf8").replace(/\r\n/g, "\n");
@@ -120,7 +121,7 @@ test("refaz a série só com as funções que existem, e o desfazer está escrit
 // todos os dias do período somando o total, os três tipos, o período anterior.
 const robosBruto = ler("20261216b_admin_robos.sql");
 const robosSql = robosBruto.replace(/--[^\n]*/g, "");
-const admin = readFileSync(join(raiz, "src", "admin.js"), "utf8");
+const admin = readFileSync(join(raiz, "src", "admin.js"), "utf8").replace(/\r\n/g, "\n");
 
 test("admin_robos: só admin, só leitura, 30 s e o execute fechado pro anon", () => {
   const f = corpo(robosSql, "admin_robos");
@@ -150,8 +151,8 @@ test("admin_robos: o tipo usa a MESMA regra do guard, e o painel conhece os trê
   for (const t of tiposSql) assert.match(f, new RegExp(`'${t}',\\s*coalesce\\(s\\.${t},\\s*0\\)`), `série sem a coluna ${t}`);
 });
 
-test("a aba Robôs está no Técnico, abre pela admin_robos, e cai no resumo antigo sem a migração", () => {
-  assert.match(admin, /\["tecnico", "Técnico", \[\["qualidade", "Qualidade"\], \["robos", "Robôs"\]/);
+test("a tela Robôs está na Saúde técnica, abre pela admin_robos, e cai no resumo antigo sem a migração", () => {
+  assert.ok(categorias().find((c) => c[0] === "saude")[2].includes("robos"));
   // O dashboard saiu da espera em 21/12 (27 s a frio): é só o plano B.
   assert.match(admin, /\n    robos: \["robos"\]\n/, "NEEDS da aba");
   assert.match(admin, /const RESERVA = \{ robos: "dash" \};/, "sem a admin_robos, o resumo antigo ainda tem de onde sair");

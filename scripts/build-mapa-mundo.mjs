@@ -1,12 +1,12 @@
 // Gera o src/admin-mundo.js: o contorno dos países pro mapa do /admin
-// (Aquisição › Audiência e Visão geral › Resumo, src/admin.js › mapaMundo).
+// (o Painel, e Acessos › Resumo e Audiência; src/admin-graficos.js › mapaMundo).
 //
 // POR QUE GERADO: o painel desenha tudo em SVG inline, sem biblioteca. Um mapa
 // precisa da geometria, e a do Natural Earth 1:110m (domínio público) pesa
 // ~100 KB em TopoJSON, que ainda pediria um decodificador e uma projeção no
 // navegador. Aqui ela já sai PROJETADA (Equal Earth: área proporcional, o
 // Brasil não encolhe diante da Europa como no Mercator), em coordenadas
-// inteiras numa grade de 2000 de largura e em caminhos relativos — o admin.js
+// inteiras numa grade de 2000 de largura e em caminhos relativos — a tela
 // só põe o `d` no <path>. Sem a Antártida (ninguém visita de lá, e ela come
 // um quinto da altura).
 //

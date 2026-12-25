@@ -1108,14 +1108,15 @@ condições diferentes e baixa um ZIP. As fotos ficam no IndexedDB do aparelho e
 não vão pra servidor. No computador, `node scripts/scanner-fotos.mjs <zip>`
 confere e junta em `data/.cache/scan-fotos/`. Tudo em `src/scanner-fotos.js`.
 
-### Painel `/admin` (v3)
+### Painel `/admin` (2.0)
 
-Oito grupos numa barra lateral (no celular, um seletor): Visão geral,
-Aquisição, Páginas (o site agrupado em áreas), Engajamento, Usuários,
-Mercado, App e plataformas (navegador × app instalado × Android × iOS, e a
-soma) e Técnico. Os números do Resumo vêm com o período anterior; os gráficos
-de tempo, com média de 7 dias e marcos. A análise da medição, o que cada
-gráfico quer dizer e o plano do app estão em
+A entrada é um painel leve: acessos em 3, 7 e 30 dias, mapa dos países, o que
+precisa de atenção e um cartão por categoria. Cada categoria tem endereço próprio
+(`/admin/precos`, `/admin/saude/robos`), de dois tipos: o uso (Acessos,
+Divulgação, Usuários, Engajamento, Jogos e procura) e o site (Catálogo, Preços,
+Lojas, App, Saúde técnica). O [docs/ADMIN.md](docs/ADMIN.md) diz o que cada tela
+mostra, de onde vem e como uma IA lê os mesmos dados. A análise da medição, o
+que cada gráfico quer dizer e o plano do app estão em
 [docs/PLANO-ANALYTICS-3.md](docs/PLANO-ANALYTICS-3.md). Área nova do site =
 uma linha no `AREAS` do `src/admin.js`.
 
@@ -1124,7 +1125,7 @@ uma linha no `AREAS` do `src/admin.js`.
 O cartão do Resumo e a linha diária usam registros por mil páginas. O
 total histórico de `admin_pulso` inclui eventos externos e recuperações.
 O quadro de Qualidade carrega depois do Resumo e usa a mesma consulta
-`admin_erros` da aba técnica. São dias corridos com filtros próprios.
+`admin_erros` de Saúde técnica › Erros. São dias corridos com filtros próprios.
 A lista de até 200 assinaturas pode cobrir só parte do total. O painel
 mostra quantos registros ficaram fora. Não é preciso migrar o banco.
 
@@ -1139,12 +1140,12 @@ e resultado na página, respeitando os limites de envio. `recuperado`
 indica sucesso na segunda tentativa e `persistente` indica nova falha.
 Os lotes de cartas usam a segunda tentativa que já tinham. Recursos
 antigos sem resultado ficam em “Sem conclusão”. O detalhe por aparelho
-e os filtros ficam em Técnico → Qualidade.
+e os filtros ficam em Saúde técnica › Erros.
 
 ### Kit para parceiros (PDF)
 
-O material que vai pra loja, anunciante e investidor sai do `/admin` › Visão
-geral › Para parceiros: um documento A4 de 4 páginas (capa com o wordmark e o
+O material que vai pra loja, anunciante e investidor sai do `/admin` ›
+Divulgação › Para parceiros: um documento A4 de 4 páginas (capa com o wordmark e o
 que é o Sleevu, público, intenção de compra, como trabalhar junto, metodologia
 e contato), com os números do período escolhido. A aba mostra a prévia fiel e
 o botão abre a impressão ("Salvar como PDF"). Tudo em `src/admin.js`
@@ -1881,7 +1882,7 @@ continua vendo só a casa e os parceiros.
   parceiro (imagem em `/assets/partners/`, segmentação por jogo, idioma e
   data). Formato errado é descartado, nunca quebra a página.
 - **Medição**: um `ad_view` por página (servidos e vistos — metade na tela por
-  1 s) e `ad_click`, na aba Mercado › Vitrine do `/admin` (migração
+  1 s) e `ad_click`, em Lojas e parceiros › Vitrine do `/admin` (migração
   `20260927a`).
 - **CSS** na folha por área `vitrine` (prefixo `vtr-`, não "vitrine": essa
   palavra já é a aba de coleções em cards da Coleção).
