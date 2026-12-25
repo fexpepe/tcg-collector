@@ -1617,16 +1617,23 @@
   // (em R$) se houver; senão a referência de mercado da TCGdex (window.TCG_PRICING,
   // por id, em USD do TCGplayer / EUR do Cardmarket), convertida. `estimated` =
   // veio de referência ou de estimativa por condição. Retorna value 0 se nada.
-  // ID base da carta sem o sufixo de idioma (-pt/-ja/-zh-tw/-zh), para buscar
-  // o preço de referência internacional quando a versão localizada não tem.
+  // De que carta esta herda a cotação quando não tem a própria. SÓ a em
+  // português herda: ela é a inglesa traduzida, com o mesmo set e o mesmo
+  // número. A japonesa e a chinesa devolvem o próprio id (25/12/2026): neo1 a
+  // neo4 têm o MESMO setId em inglês e em japonês, com numeração própria em
+  // cada um, e a neo4-107-ja (comum) aparecia por US$ 4.899,98, que é o Shining
+  // Charizard. No catálogo inteiro só 14 cartas asiáticas usavam essa queda, e
+  // as 14 erravam. Pra juntar a mesma carta entre idiomas, use a sameCardKey.
+  // Cópias desta régua, travadas pelo tests/preco-herdado.test.mjs: a borda
+  // (functions/api/_search-sql.js) e o build (scripts/lib/sync-common.mjs).
   function basePricingId(cardId) {
-    return String(cardId || "").replace(/-(pt|ja|zh-cn|zh-tw|zh)$/, "");
+    return String(cardId || "").replace(/-pt$/, "");
   }
 
   // ── A MESMA carta em outra língua (progresso de set, 2026-09-29) ─────────
   // Quem coleciona o 151 metade em PT e metade em EN quer ver o set fechar.
   // A ligação carta a carta já existe no id: `sv03.5-001` e `sv03.5-001-pt`
-  // são a mesma carta (mesmo set, mesmo número). Só que o id base sozinho
+  // são a mesma carta (mesmo set, mesmo número). Só que o id sem o idioma
   // junta demais: neo1..neo4 existem em EN e em JA com o MESMO setId e são
   // coleções diferentes (numeração japonesa própria). A chave separa as duas
   // famílias que de fato são traduções uma da outra: ocidental (EN/PT) e
@@ -1634,7 +1641,7 @@
   // S12a… existem em JA, ZH-TW e ZH-CN com a mesma numeração).
   function sameCardKey(cardId) {
     const lang = cardLanguageFromId(cardId);
-    return basePricingId(cardId) + (lang === "ja" || lang === "zh" ? "|asia" : "");
+    return String(cardId || "").replace(BONUS_LANG_RE, "") + (lang === "ja" || lang === "zh" ? "|asia" : "");
   }
 
   // Índice chave→ids POSSUÍDOS, todas as línguas. Percorre só a coleção (não
@@ -1716,9 +1723,8 @@
         if (v != null) return { value: v, currency: cur, source: "manual", estimated: manual.estimated };
       }
     }
-    // Referência de mercado (USD/EUR → moeda atual). Cartas localizadas (-pt,
-    // -ja, -zh-tw) reaproveitam o preço da carta base — é a mesma "conversão do
-    // preço americano/europeu" que vale para as brasileiras — e entre a entrada
+    // Referência de mercado (USD/EUR → moeda atual). A carta em português
+    // reaproveita o preço da inglesa (basePricingId), e entre a entrada
     // própria e a base vale a de MELHOR fonte (pickPricingRef): antes a PT do
     // Van Gogh Pikachu mostrava o EUR do Cardmarket e a EN o USD do TCGplayer,
     // dois valores pra mesma impressão conforme a bandeira.
@@ -1763,8 +1769,8 @@
     const cardId = card && card.id;
     const table = window.TCG_PRICING;
     // Graded (g) só existe na entrada da carta BASE (o join da PPT é no chunk EN/JP).
-    // Cartas localizadas (-pt etc.) têm entrada própria de preço raw que SOMBREIA a
-    // base no "||" — por isso o g cai pra base explicitamente.
+    // A carta -pt tem entrada própria de preço raw que SOMBREIA a base no "||" —
+    // por isso o g cai pra base explicitamente.
     const own = cardId && table && table[cardId];
     const base = cardId && table && table[basePricingId(cardId)];
     const g = (own && own.g) || (base && base.g);
@@ -6522,15 +6528,15 @@
       rows = ((await r.json()).c || []).filter((x) => x.n === card.name);
     } catch (e) { return; }
     if (!box.isConnected) return; // o usuário já abriu outra carta
-    // Uma linha por IMPRESSÃO: a versão localizada (-pt/-ja…) compartilha o id
-    // base com a EN — mostrar as duas duplicaria cada set do Pokémon. Fica a
-    // base (referência) quando existe; a localizada só se for a única.
-    const porBase = new Map();
+    // Uma linha por IMPRESSÃO: a versão -pt é a mesma carta da EN (e a chinesa,
+    // a da japonesa) — mostrar as duas duplicaria cada set do Pokémon. Fica a
+    // EN (referência) quando existe; a localizada só se for a única.
+    const porCarta = new Map();
     rows.forEach((x) => {
-      const b = basePricingId(x.i);
-      if (!porBase.has(b) || x.i === b) porBase.set(b, x);
+      const k = sameCardKey(x.i);
+      if (!porCarta.has(k) || x.i === k) porCarta.set(k, x);
     });
-    rows = [...porBase.values()];
+    rows = [...porCarta.values()];
     if (rows.length < 2) return; // só a própria carta: seção viraria ruído
     // Mais recente primeiro (como o "all prints" do Scryfall); sem data (cache
     // de resposta antiga, sem &img=1), cai pra set e número.
@@ -6549,13 +6555,10 @@
     // popup tem (cardImageSources): a TCGdex não tem scan de toda carta (as
     // illustration rares do 151, por exemplo), e só com a URL crua do banco a
     // miniatura saía quebrada. A linha da busca não é uma carta do catálogo —
-    // language/setId saem do id (base sem -pt = EN).
+    // language/setId saem do id (JA e ZH não têm espelho: numeração própria).
     const printFallback = (x) => {
       if ((x.g || game) !== "pokemon") return "";
-      const id = String(x.i || "");
-      const base = basePricingId(id);
-      const language = id === base ? "en" : (/-pt$/.test(id) ? "pt" : "");
-      return pokemontcgImageUrl({ language, setId: setIdForCard(base, setIds || []), number: x.u }, false);
+      return pokemontcgImageUrl({ language: cardLanguageFromId(x.i), setId: setIdForCard(basePricingId(x.i), setIds || []), number: x.u }, false);
     };
     list.innerHTML = rows.map((x) => {
       const yr = /^\d{4}/.test(String(x.d || "")) ? String(x.d).slice(0, 4) : "";
@@ -6567,10 +6570,10 @@
       const inner = `<span class="print-art">${capa}</span>${dentro}`;
       // A impressão ABERTA entra na lista (situa a carta entre as irmãs), mas
       // como texto marcado, não link — navegar pra si mesma é um não-clique.
-      // Comparação por id BASE: com a carta -pt aberta, a linha (deduplicada
-      // pra base EN) é a MESMA impressão e tem que aparecer marcada, não como
-      // link pra edição inglesa do próprio set.
-      if (basePricingId(x.i) === basePricingId(card.id)) return `<span class="preview-print is-current">${inner}</span>`;
+      // Comparação pela mesma chave: com a carta -pt aberta, a linha
+      // (deduplicada pra EN) é a MESMA impressão e tem que aparecer marcada,
+      // não como link pra edição inglesa do próprio set.
+      if (sameCardKey(x.i) === sameCardKey(card.id)) return `<span class="preview-print is-current">${inner}</span>`;
       const extra = { card: x.i };
       const sid = setIds ? setIdForCard(x.i, setIds) : "";
       if (sid) extra.setId = sid;

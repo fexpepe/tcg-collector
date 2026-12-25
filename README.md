@@ -1278,7 +1278,8 @@ As fontes, da pior pra melhor (a última a escrever vence no merge):
    gravado, conferido na foto, em `data/tcgcsv-ja-produtos.json`
    (`matchGroupByProduct`). Seis deles (Base, Fossil, Rocket, Neo 1, 2 e 4) têm
    marca d'água na foto de lá e usam a imagem curada de `assets/cards/pokemon/`,
-   que o merge põe só em carta sem imagem. Em EN o mesmo vale, em `data/tcgcsv-en-produtos.json`,
+   que o merge põe só em carta sem imagem; do Neo 4, as cartas 100 a 113 entram
+   só pelo preço (`semFoto`). Em EN o mesmo vale, em `data/tcgcsv-en-produtos.json`,
    pros sets que o nome não acha (McDonald's, energias, promos soltas) e pros
    Trainer Kits, em que um grupo do TCGplayer vale pelas duas metades. Em JP o código do grupo ("SV4a: …",
    "S-P Promotional Cards") é o `setId`; código sem chunk nosso = set que a TCGdex

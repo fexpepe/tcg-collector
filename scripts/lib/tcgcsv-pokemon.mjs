@@ -284,6 +284,7 @@ export function nameFits(m) {
 //           data/tcgcsv-en-produtos.json)
 //   semFoto: Set de números cujo par só vale pro preço — a imagem de lá não é a
 //            carta (o cartaz "Image Coming Soon" conta como foto na imageCount)
+//            ou tem marca d'água sobre a arte (o neo4 japonês)
 export function matchGroupByProduct(chunk, products, prices, cartas, semFoto) {
   const byId = new Map((products || []).filter((p) => p && p.productId != null).map((p) => [p.productId, p]));
   const rowsByProduct = new Map();
@@ -315,12 +316,12 @@ export function enProductPins(pins) {
   }
   return m;
 }
-// { nome do grupo -> { setId, cartas } } a partir do data/tcgcsv-ja-produtos.json
+// { nome do grupo -> { setId, cartas, semFoto } } a partir do data/tcgcsv-ja-produtos.json
 // (as chaves que não são set, como a "_" do comentário, ficam de fora).
 export function jpProductPins(pins) {
   const m = new Map();
   for (const [setId, p] of Object.entries(pins || {})) {
-    if (p && p.grupo && p.cartas) m.set(p.grupo, { setId, cartas: p.cartas });
+    if (p && p.grupo && p.cartas) m.set(p.grupo, { setId, cartas: p.cartas, semFoto: new Set(p.semFoto || []) });
   }
   return m;
 }

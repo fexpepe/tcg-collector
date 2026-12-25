@@ -60,10 +60,10 @@ test("sumCardsValue: soma variante padrão e conta as sem preço (piso ≥)", ()
   assert.equal(r.unpriced, 2);
 });
 
-test("basePricingId: tira só sufixo de idioma localizado", () => {
+test("basePricingId: tira só o -pt (a japonesa e a chinesa não herdam cotação)", () => {
   const { api } = fresh();
   assert.equal(api.basePricingId("sv03.5-198-pt"), "sv03.5-198");
-  assert.equal(api.basePricingId("MBG-003-ja"), "MBG-003");
+  assert.equal(api.basePricingId("MBG-003-ja"), "MBG-003-ja");
   assert.equal(api.basePricingId("cel25-5"), "cel25-5");
   assert.equal(api.basePricingId("op-544523"), "op-544523");
 });

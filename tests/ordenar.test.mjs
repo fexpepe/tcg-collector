@@ -35,7 +35,7 @@ function load({ deltas = {}, views = [], guardado = {} } = {}) {
     escapeAttribute: String,
     getLocale: () => "pt-BR",
     normalizeGame: (g) => g,
-    basePricingId: (id) => String(id).replace(/-(pt|ja)$/, ""),
+    basePricingId: (id) => String(id).replace(/-pt$/, ""),
     compareCardNumbers: (a, b) => (parseInt(a, 10) || 0) - (parseInt(b, 10) || 0),
     // A régua de verdade (série principal, depois as de letra) mora no
     // shared.js e tem teste próprio (ordem-oficial.test.mjs); aqui basta o

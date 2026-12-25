@@ -42,7 +42,7 @@ export function fragmentosPara(bytes) {
 }
 
 // Monta os N fragmentos. `idsPorSet`: Map setId -> Set dos ids das cartas do
-// set (o id base de cada localizada entra aqui, por basePricingId). Devolve
+// set (o id da inglesa de cada -pt entra aqui, por basePricingId). Devolve
 // { n, fragmentos: [objeto…] }, ou null sem histórico de preço (a flag `hs`
 // não liga e o cliente segue nos arquivos inteiros).
 export function montaFragmentos({ hist, deltas, graded, idsPorSet, basePricingId }) {

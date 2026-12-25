@@ -575,14 +575,36 @@ test("jpAmbiguousCodes: apelidar um dos dois sets do código não deixa o outro 
   assert.deepEqual(amb.get("BW8").map((g) => g.groupId), [23905]);
 });
 
+// 25/12/2026: o fim do Neo 4 japonês (14 de 113) entrou só pelo preço. A foto de
+// lá tem marca d'água, e a régua da metade do set barraria o grupo.
+test("par gravado de um pedaço do set japonês vale pelo preço, sem levar a foto", () => {
+  const pins = jpProductPins({ _: "comentário", neo4: { grupo: "Darkness, and to Light...", cartas: { 107: 575562 }, semFoto: ["107"] } });
+  const { setId, cartas, semFoto } = pins.get("Darkness, and to Light...");
+  const set = ["105", "106", "107"].map((n) => ({ id: `${setId}-${n}-ja`, number: n }));
+  const produtos = [{ productId: 575562, name: "Team Rocket's Evil Deeds", imageCount: 1 }, { productId: 575462, name: "Heal Powder", imageCount: 1 }, { productId: 575560, name: "Pokemon Personality Test", imageCount: 1 }];
+  const m = matchGroupByProduct(set, produtos, [{ productId: 575562, subTypeName: "Normal", marketPrice: 4.4 }], cartas, semFoto);
+  assert.deepEqual(Object.keys(m.entries), ["neo4-107-ja"]);
+  assert.equal(m.entries["neo4-107-ja"].u, 4.4);
+  assert.equal(m.entries["neo4-107-ja"].img, undefined);
+  assert.equal(groupFits(m), false); // por isso o sync não aplica a régua da metade ao par gravado
+});
+
+test("o sync aceita par gravado que cobre só parte do set", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const sync = await readFile(new URL("../scripts/sync-tcgcsv-pokemon.mjs", import.meta.url), "utf8");
+  assert.ok(sync.includes("fixo ? !m.matched : !groupFits(m)"));
+  assert.ok(sync.includes("matchGroupByProduct(set.cards, products, prices, fixo.cartas, fixo.semFoto)"));
+});
+
 test("tcgcsv-ja-produtos.json: toda carta do set tem par, sem produto repetido nem número que não existe", async () => {
   const { readFile } = await import("node:fs/promises");
   const ler = async (p) => JSON.parse(await readFile(new URL(`../data/${p}`, import.meta.url), "utf8"));
   const pins = jpProductPins(await ler("tcgcsv-ja-produtos.json"));
   const alias = (await ler("tcgcsv-set-map.json")).ja.alias;
-  assert.deepEqual([...pins.values()].map((p) => p.setId).sort(), ["PMCG2", "PMCG5", "PMCG6", "neo3"]);
+  assert.deepEqual([...pins.values()].map((p) => p.setId).sort(), ["PMCG2", "PMCG5", "PMCG6", "neo3", "neo4"]);
   const usados = new Set();
-  for (const [grupo, { setId, cartas }] of pins) {
+  for (const [grupo, { setId, cartas, semFoto }] of pins) {
+    for (const n of semFoto) assert.ok(cartas[n], `${setId}: semFoto ${n} sem par`);
     assert.equal(alias[grupo], undefined, `${grupo}: ou apelido (por número) ou par por produto, não os dois`);
     const nossos = (await ler(`sets/ja/${setId}.json`)).map((c) => c.number);
     for (const [num, prod] of Object.entries(cartas)) {
@@ -591,7 +613,10 @@ test("tcgcsv-ja-produtos.json: toda carta do set tem par, sem produto repetido n
       usados.add(prod);
     }
   }
-  assert.equal(usados.size, 299);
+  assert.equal(usados.size, 299 + 14);
+  // Marca d'água sobre a arte: nenhuma foto do neo4 pode entrar.
+  const neo4 = pins.get("Darkness, and to Light...");
+  assert.deepEqual([...neo4.semFoto].sort(), Object.keys(neo4.cartas).sort());
 });
 
 // 24/12/2026: Trainer Kits, McDonald's e outros sets em inglês sem imagem

@@ -209,7 +209,11 @@ export async function writeSplitIndexes(outDirUrl, idx, { only } = {}) {
 // precedência do cardValue (BR > USD > EUR em real; USD > EUR > BR em dólar e
 // euro, no `vx` — ver setValueBuckets) e o câmbio entra depois, na moeda que a
 // pessoa escolheu. `vn` = quantas cartas do set ficaram sem preço nenhum.
-export const basePricingId = (id) => String(id || "").replace(/-(pt|ja|zh-cn|zh-tw|zh)$/, "");
+//
+// basePricingId é cópia da do shared.js (o porquê está lá): só a carta em
+// português herda a cotação da inglesa. Com a japonesa junto, o valor do set
+// 闇、そして光へ... somava os Shining do Neo Destiny (25/12/2026).
+export const basePricingId = (id) => String(id || "").replace(/-pt$/, "");
 
 // ── Número de carta: chave de casamento e número que vai no ID ───────────────
 // Chave PRESERVANDO o prefixo alfabético: "TG08/TG30" -> "tg8", "077/071" ->
