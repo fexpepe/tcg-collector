@@ -318,7 +318,7 @@ test("Android: sessão fora do backup, sem acesso a arquivos do aparelho, e a qu
   assert.match(m, /android:allowBackup="false"/);
   assert.match(m, /android:dataExtractionRules="@xml\/sem_backup"/);
   assert.match(m, /android:scheme="app\.sleevu" android:host="login"/);
-  assert.deepEqual([...m.matchAll(/uses-permission android:name="([^"]+)"/g)].map((x) => x[1]), ["android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE", "android.permission.CAMERA"]);
+  assert.deepEqual([...m.matchAll(/uses-permission android:name="([^"]+)"/g)].map((x) => x[1]), ["android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE", "android.permission.CAMERA", "android.permission.VIBRATE"]);
   assert.doesNotMatch(ler("mobile/android/app/src/main/res/xml/file_paths.xml"), /<external-path/);
   const cliente = ler("mobile/android/app/src/main/java/app/sleevu/ClienteDoApp.java");
   assert.match(cliente, /onRenderProcessGone[\s\S]*recreate\(\);\s*return true;/);
