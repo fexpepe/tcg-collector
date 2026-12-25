@@ -50,6 +50,8 @@ android {
         debug {
             // Instala ao lado do app da loja, sem trocar um pelo outro.
             applicationIdSuffix ".teste"
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             versionNameSuffix "-teste"
         }
         release {

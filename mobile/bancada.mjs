@@ -188,6 +188,41 @@ await confere("link de fora abre no navegador, e o app fica onde estava", async 
   exige((await caminho()) === "/hub", "o app saiu do site");
 });
 
+await confere("link do site abre no app, fechado ou aberto, e link estranho não mexe em nada", async () => {
+  // O filtro do Android vale pro domínio de verdade; na PR, o app abre a prévia.
+  const atende = (u) => sh(`cmd package query-activities --brief -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d '${u}' -p ${PKG}`).includes(PKG);
+  exige(atende("https://sleevu.app/games/pokemon/black-bolt"), "o app não atende o link de um set");
+  exige(!atende("https://sleevu.app/login?app=x"), "o app atende o /login, que tem de abrir no navegador");
+  const toca = (u) => sh(`am start -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -n ${TELA} -d '${u}'`);
+  sh(`am force-stop ${PKG}`); await espera(800);
+  toca(`${SITE}/games/onepiece`); await conecta();
+  await ate(async () => (await caminho()) === "/games/onepiece" && await montou(), "fechado: não abriu no link", 30000);
+  toca(`${SITE}/games/pokemon?origem=bancada`);
+  await ate(async () => (await js("location.pathname + location.search")) === "/games/pokemon?origem=bancada" && await montou(), "aberto: não foi pro link");
+  sh("input keyevent 4");
+  await ate(async () => (await caminho()) === "/games/onepiece", "o voltar não devolveu a página de antes");
+  const antes = await js("location.href");
+  for (const u of [`${SITE}/games/../login#access_token=x`, "https://example.com/games", `https://example.com\\@${new URL(SITE).host}/games`]) { toca(u); await espera(1200); }
+  exige((await js("location.href")) === antes, `link estranho levou pra ${await js("location.href")}`);
+});
+
+await confere("LAB: a idade da loja, caso a caso, pelo código nativo", async () => {
+  const s = await js("Capacitor.Plugins.Idade.erro()");
+  const pede = async (c) => { await js(`Capacitor.Plugins.Idade.finge(${JSON.stringify(c)})`); return JSON.stringify(await js("Capacitor.Plugins.Idade.faixa()")); };
+  const casos = [["sem lei", { lei: false, status: s.compartilhada, min: 0, max: 12 }, "{}"], ["negada", { lei: true, status: s.negada, min: 0, max: 12 }, "{}"], ["verificar", { lei: true, status: s.verificar, min: 0, max: 12 }, "{}"], ["0 a 12", { lei: true, status: s.compartilhada, min: 0, max: 12 }, '{"min":0,"max":12}'], ["13 a 15", { lei: true, status: s.compartilhada, min: 13, max: 15 }, '{"min":13,"max":15}'], ["18 ou mais", { lei: true, status: s.compartilhada, min: 18 }, '{"min":18}'], ["sem faixa", { lei: true, status: s.compartilhada }, "{}"]];
+  const saiu = {};
+  for (const [nome, c, certo] of casos) { saiu[nome] = await pede(c); exige(saiu[nome] === certo, `${nome}: ${saiu[nome]}`); }
+  await js(`Capacitor.Plugins.Idade.finge({ lei: true, status: ${s.compartilhada}, min: 0, max: 12 })`);
+  await vai("/login");
+  await ate(() => js("!!window.SLEEVU_APP"), "sem cola");
+  await js("document.getElementById('loginApp').click()"); await espera(1500);
+  const aviso = await js("document.getElementById('loginMsg').textContent");
+  exige(/13/.test(aviso) && naFrente().startsWith(PKG), `não segurou o login: ${aviso} | ${naFrente()}`);
+  foto("lab-idade");
+  await js("Capacitor.Plugins.Idade.finge({})");
+  return { loja: s, saiu, aviso };
+});
+
 await confere("login: abre no navegador, e a volta pelo app.sleevu:// chega na página", async () => {
   // App que não veio da loja nunca recebe a idade: a resposta é vazia, e não um erro.
   const faixa = JSON.stringify(await js("Capacitor.Plugins.Idade.faixa()"));

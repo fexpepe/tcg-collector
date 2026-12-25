@@ -151,7 +151,8 @@ rede e guarda as telas. **Só avança se** a bancada pegar um defeito plantado.
    `navigator.share`, então usa o plugin.
 4. Anúncio, Pix/Ko-fi e convite de instalar desligados no app.
 5. Login pelo navegador, como está pronto hoje, adaptado à casca.
-6. Link do `sleevu.app` abrindo no app (`assetlinks.json`).
+6. Link do `sleevu.app` abrindo no app. Pronto no app em 24/12/2026; falta o
+   `assetlinks.json`, que pede a assinatura da loja.
 7. Sessão fora do backup do Android (hoje o `allowBackup` leva tudo).
 8. Remoção da ponte, do empacotador e do Capgo, se a D2 for aceita.
 
