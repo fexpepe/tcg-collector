@@ -44,6 +44,9 @@
 //       Grupo SEM código (os sets de 2001–2006: "Flight of Legends", "Split
 //       Earth"…) só entra por apelido de nome em ja.alias, pra um set que já
 //       temos, e passa pela mesma conferência de números (jpGroupTarget).
+//       Sets de 1996–2001 em que o TCGplayer nem numera as cartas (Jungle, os
+//       de ginásio, Neo 3): par carta ↔ produto gravado e conferido na foto,
+//       em data/tcgcsv-ja-produtos.json (matchGroupByProduct).
 //
 // Uso:
 //   node scripts/sync-tcgcsv-pokemon.mjs                 # tudo (EN + JP)
@@ -57,7 +60,7 @@ import { dataDoGrupo, fetchRetry, mapLimit, sleep, normNum } from "./lib/sync-co
 import {
   indexGroupsByName, candidateGroups, matchGroup, groupFits, jpSetCode, jpSerieOfCode, jpGroupTarget, jpAmbiguousCodes, synthesizeCard,
   enImportEntries, findImportGroup, importSetFields, importNumberFilter,
-  matchGroupByName, nameFits, autoImportGroups, autoImportEntry, isModernEnGroup,
+  matchGroupByName, nameFits, matchGroupByProduct, jpProductPins, autoImportGroups, autoImportEntry, isModernEnGroup,
   extraNumbersOf, mirrorLangsOf, mirrorCard
 } from "./lib/tcgcsv-pokemon.mjs";
 
@@ -349,6 +352,8 @@ if (catJA && !ONLY_EN) {
   // Miracle Deck Build Box"). Ficam em data/tcgcsv-set-map.json (ja.alias).
   const alias = (pins.ja && pins.ja.alias) || {};
   const skip = new Set(((pins.ja && pins.ja.skip) || []).map((s) => String(s).toUpperCase()));
+  // Sets em que o TCGplayer não numera as cartas: par carta ↔ produto gravado.
+  const porProduto = jpProductPins(await readJson(new URL("tcgcsv-ja-produtos.json", DATA), {}));
   // Código repetido em vários grupos SEM chunk nosso = ambíguo: não dá pra
   // importar sem fundir decks diferentes num set só (ver jpAmbiguousCodes).
   const ambiguos = jpAmbiguousCodes(groups, { codeOf: (g) => jpSetCode(g.name), hasChunk: (c) => byCode.has(c.toUpperCase()), alias });
@@ -360,7 +365,8 @@ if (catJA && !ONLY_EN) {
   await mapLimit(groups, CONCURRENCY, async (g) => {
     // Código, apelido (que vale também pra grupo SEM código: os sets de
     // 2001–2006) e ambiguidade: a régua está no jpGroupTarget.
-    const alvo = jpGroupTarget(g, { alias, skip, ambiguous: ambiguos, ourIdOfCode: (k) => (byCode.has(k) ? byCode.get(k).id : null) });
+    const fixo = porProduto.get(String(g.name || "").trim());
+    const alvo = fixo ? { code: null, ourId: fixo.setId } : jpGroupTarget(g, { alias, skip, ambiguous: ambiguos, ourIdOfCode: (k) => (byCode.has(k) ? byCode.get(k).id : null) });
     if (alvo.semCodigo) { stats.unmatchedJA.push(`${g.groupId} "${g.name}" (sem código)`); return; }
     if (alvo.pular) return;
     const { code, ourId } = alvo;
@@ -378,7 +384,8 @@ if (catJA && !ONLY_EN) {
     await sleep(80);
 
     if (set) {
-      const m = matchGroup(set.cards, products, prices, { setId: set.id, lang: "ja" });
+      const m = fixo ? matchGroupByProduct(set.cards, products, prices, fixo.cartas)
+        : matchGroup(set.cards, products, prices, { setId: set.id, lang: "ja" });
       if (!groupFits(m)) { console.log(`  JP ${rotulo}: grupo ${g.groupId} "${g.name}" não confere com ${set.id} (${m.matched}/${m.ourCount}) — ignorado`); return; }
       Object.assign(out, m.entries);
       stats.jaSets++; stats.jaPriced += Object.keys(m.entries).length;

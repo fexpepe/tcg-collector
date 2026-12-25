@@ -526,3 +526,70 @@ test("extraNumbers: Mew RGB passa pela guarda só com o pin, e nasce em EN e PT"
   assert.equal(pt.price, undefined);                             // preço do TCGplayer é da impressão EN
   assert.ok(en.price);                                           // e a carta EN segue com o dela
 });
+
+// 24/12/2026: os sets japoneses de 1996–2001 e os Sun & Moon de meio de era
+// estavam com o set inteiro sem imagem, com a foto de todas no TCGplayer.
+import { matchGroupByProduct, jpProductPins, productImage } from "../scripts/lib/tcgcsv-pokemon.mjs";
+
+const GYM_CHUNK = [
+  { id: "PMCG5-017-ja", number: "017", name: "タケシのロコン", pokemonName: "Vulpix" },
+  { id: "PMCG5-018-ja", number: "018", name: "タケシのロコン", pokemonName: "Vulpix" },
+  { id: "PMCG5-089-ja", number: "089", name: "タケシ", pokemonName: "タケシ" }
+];
+const GYM_PRODUTOS = [
+  { productId: 576768, name: "Brock's Vulpix (Lv.10)", imageCount: 1, extendedData: [{ name: "HP", value: "40" }] },
+  { productId: 576769, name: "Brock's Vulpix (Lv.16)", imageCount: 1, extendedData: [{ name: "HP", value: "50" }] },
+  { productId: 999, name: "Booster", imageCount: 1, extendedData: [] }
+];
+
+test("matchGroupByProduct: casa pelo productId gravado, separa as duas do mesmo Pokémon e não inventa carta", () => {
+  const precos = [{ productId: 576769, subTypeName: "Normal", marketPrice: 4.5 }];
+  const m = matchGroupByProduct(GYM_CHUNK, GYM_PRODUTOS, precos, { "017": 576768, "018": 576769, "089": 123 });
+  assert.match(m.entries["PMCG5-017-ja"].img, /\/576768_in_/);
+  assert.match(m.entries["PMCG5-018-ja"].img, /\/576769_in_/);
+  assert.equal(m.entries["PMCG5-018-ja"].u, 4.5);
+  assert.equal(m.entries["PMCG5-089-ja"], undefined); // produto que saiu do grupo: a carta só fica sem
+  assert.deepEqual([m.matched, m.ourCount, m.misses.length], [2, 3, 0]);
+  assert.equal(groupFits(m), true);
+  assert.equal(groupFits(matchGroupByProduct(GYM_CHUNK, [], [], { "017": 576768 })), false);
+});
+
+test("produto cadastrado sem foto não vira endereço de imagem quebrado", () => {
+  assert.equal(productImage({ productId: 1, imageCount: 0 }), "");
+  assert.match(productImage({ productId: 1, imageCount: 2 }), /product\/1_in_400x400\.jpg$/);
+  assert.match(productImage({ productId: 1 }), /product\/1_in_400x400\.jpg$/); // sem o campo: tenta
+  const chunk = [{ id: "SM1p-063-ja", number: "063" }, { id: "SM1p-064-ja", number: "064" }];
+  const num = (n) => [{ name: "Number", value: `${n}/051` }];
+  const m = matchGroup(chunk, [
+    { productId: 10, name: "Toxapex GX", imageCount: 1, extendedData: num("063") },
+    { productId: 11, name: "Sylveon GX", imageCount: 0, extendedData: num("064") }
+  ], [{ productId: 11, subTypeName: "Holofoil", marketPrice: 30 }], { setId: "SM1p", lang: "ja" });
+  assert.equal(m.matched, 2);
+  assert.equal(m.entries["SM1p-064-ja"].img, undefined);
+  assert.equal(m.entries["SM1p-064-ja"].u, 30); // o preço continua valendo
+});
+
+test("jpAmbiguousCodes: apelidar um dos dois sets do código não deixa o outro entrar com o código cru", () => {
+  const groups = [{ groupId: 23904, name: "BW8: Spiral Force" }, { groupId: 23905, name: "BW8: Thunder Knuckle" }];
+  const amb = jpAmbiguousCodes(groups, { codeOf: (g) => jpSetCode(g.name), hasChunk: () => false, alias: { "BW8: Spiral Force": "BW8a" } });
+  assert.deepEqual(amb.get("BW8").map((g) => g.groupId), [23905]);
+});
+
+test("tcgcsv-ja-produtos.json: toda carta do set tem par, sem produto repetido nem número que não existe", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const ler = async (p) => JSON.parse(await readFile(new URL(`../data/${p}`, import.meta.url), "utf8"));
+  const pins = jpProductPins(await ler("tcgcsv-ja-produtos.json"));
+  const alias = (await ler("tcgcsv-set-map.json")).ja.alias;
+  assert.deepEqual([...pins.values()].map((p) => p.setId).sort(), ["PMCG2", "PMCG5", "PMCG6", "neo3"]);
+  const usados = new Set();
+  for (const [grupo, { setId, cartas }] of pins) {
+    assert.equal(alias[grupo], undefined, `${grupo}: ou apelido (por número) ou par por produto, não os dois`);
+    const nossos = (await ler(`sets/ja/${setId}.json`)).map((c) => c.number);
+    for (const [num, prod] of Object.entries(cartas)) {
+      assert.ok(nossos.includes(num), `${setId}: a carta ${num} não existe no chunk`);
+      assert.ok(Number.isInteger(prod) && !usados.has(prod), `${setId} ${num}: produto ${prod} repetido ou inválido`);
+      usados.add(prod);
+    }
+  }
+  assert.equal(usados.size, 299);
+});

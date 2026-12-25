@@ -90,6 +90,15 @@ export function productKey(product) {
   return n ? normNum(n) : "";
 }
 
+// Foto do produto no CDN do TCGplayer. Produto cadastrado sem foto (imageCount
+// 0) responde 403 nessa URL, e a carta ficava com endereço de imagem quebrado em
+// vez de sem imagem — conferido em 58 de 58 (24/12/2026). Sem o campo, vale
+// tentar a URL, como sempre foi.
+export function productImage(product) {
+  if (!product || product.productId == null || product.imageCount === 0) return "";
+  return `https://tcgplayer-cdn.tcgplayer.com/product/${product.productId}_in_400x400.jpg`;
+}
+
 // "Charizard ex - 199/165" / "Pikachu (025/165) (Poke Ball Pattern)" → nome
 // limpo. O número já vai no campo próprio; sufixos de padrão ("Master Ball
 // Pattern", "Poke Ball Pattern") são impressões separadas do MESMO número e
@@ -161,13 +170,13 @@ export function matchGroup(chunk, products, prices, { setId, lang, extraNumbers 
     buckets.forEach((b, i) => {
       const main = pickMainProduct(b.list, priceOf);
       const compact = compactTcgcsvPrice(rowsByProduct.get(main.productId));
-      const img = `https://tcgplayer-cdn.tcgplayer.com/product/${main.productId}_in_400x400.jpg`;
+      const img = productImage(main);
       const ourId = byKey.get(k);
       if (ourId) {
         matched++;
-        const e = { img };
+        const e = img ? { img } : {};
         if (compact) Object.assign(e, compact);
-        entries[ourId] = e;
+        if (img || compact) entries[ourId] = e;
       } else if (missAllowed(productNumber(main), prefixes, extraNumbers)) {
         // Impressões que o TCGplayer vende deste produto, na ordem canônica: é a
         // lista de variantes da carta sintetizada (uma promo só-Holo tem que
@@ -241,9 +250,10 @@ export function matchGroupByName(chunk, products, prices) {
     if (!seus || minhas.length !== 1 || seus.length !== 1) continue; // ambíguo: fica de fora
     const prod = seus[0];
     const compact = compactTcgcsvPrice(rowsByProduct.get(prod.productId));
-    const e = { img: `https://tcgplayer-cdn.tcgplayer.com/product/${prod.productId}_in_400x400.jpg` };
+    const img = productImage(prod);
+    const e = img ? { img } : {};
     if (compact) Object.assign(e, compact);
-    entries[minhas[0].id] = e;
+    if (img || compact) entries[minhas[0].id] = e;
     matched++;
   }
   return { entries, matched, ourCount: cards.length };
@@ -252,6 +262,48 @@ export function matchGroupByName(chunk, products, prices) {
 // groupFits, pra um punhado de homônimos não confirmar um grupo que não é o set.
 export function nameFits(m) {
   return Boolean(m && m.ourCount && m.matched / m.ourCount >= 0.5);
+}
+
+// Casamento carta a carta pelo productId, pros sets japoneses de 1996–2001.
+//
+// Por que existe (24/12/2026): o TCGplayer não dá número às cartas dessa época,
+// e o nome não substitui o número aqui. O nosso é o japonês (no neo3 a TCGdex
+// ainda traz tradução automática, "航海" no lugar de アズマオウ) e os sets de
+// ginásio têm duas cartas do mesmo Pokémon do mesmo dono, que só o nível separa.
+// Então o par foi conferido uma vez, na foto, e gravado: o productId é estável
+// (é a chave do TCGplayer) e o número da TCGdex também.
+//
+// Nunca sintetiza carta nova, como o matchGroupByName e pelo mesmo motivo: sem
+// número lá, não há id a dar. Produto que sumiu do grupo só não casa.
+//   cartas: { número nosso: productId } (data/tcgcsv-ja-produtos.json)
+export function matchGroupByProduct(chunk, products, prices, cartas) {
+  const byId = new Map((products || []).filter((p) => p && p.productId != null).map((p) => [p.productId, p]));
+  const rowsByProduct = new Map();
+  for (const r of prices || []) {
+    if (!r || r.productId == null) continue;
+    if (!rowsByProduct.has(r.productId)) rowsByProduct.set(r.productId, []);
+    rowsByProduct.get(r.productId).push(r);
+  }
+  const entries = {};
+  let matched = 0;
+  for (const c of chunk || []) {
+    const prod = byId.get((cartas || {})[c.number]);
+    if (!prod) continue;
+    matched++;
+    const img = productImage(prod);
+    const compact = compactTcgcsvPrice(rowsByProduct.get(prod.productId));
+    if (img || compact) entries[c.id] = { ...(img ? { img } : {}), ...(compact || {}) };
+  }
+  return { entries, misses: [], matched, total: byId.size, ourCount: (chunk || []).length };
+}
+// { nome do grupo -> { setId, cartas } } a partir do data/tcgcsv-ja-produtos.json
+// (as chaves que não são set, como a "_" do comentário, ficam de fora).
+export function jpProductPins(pins) {
+  const m = new Map();
+  for (const [setId, p] of Object.entries(pins || {})) {
+    if (p && p.grupo && p.cartas) m.set(p.grupo, { setId, cartas: p.cartas });
+  }
+  return m;
 }
 
 // Um grupo do TCGplayer É o set nosso quando os números batem: metade das
@@ -320,16 +372,22 @@ export function jpGroupTarget(group, { alias, skip, ambiguous, ourIdOfCode }) {
 // em ja.alias; o sync lista os grupos no log pra facilitar o pin.
 //   groups: grupos do TCGplayer Japan; codeOf: grupo -> código (jpSetCode);
 //   hasChunk: código -> bool; alias: ja.alias
-// Devolve Map código -> [grupos] só dos ambíguos.
+// O grupo com apelido CONTA pra ambiguidade, só não entra na lista do que é
+// pulado: o "BW8" é Spiral Force e Thunder Knuckle, e com o primeiro apelidado
+// (BW8a) o outro sobraria sozinho e entraria como um set "BW8" — o código de
+// dois sets com as cartas de um só (24/12/2026).
+// Devolve Map código -> [grupos sem apelido] só dos ambíguos.
 export function jpAmbiguousCodes(groups, { codeOf, hasChunk, alias }) {
   const byCode = new Map();
   for (const g of groups || []) {
     const code = codeOf(g);
-    if (!code || hasChunk(code) || jpAliasOf(g, code, alias)) continue;
-    if (!byCode.has(code)) byCode.set(code, []);
-    byCode.get(code).push(g);
+    if (!code || hasChunk(code)) continue;
+    if (!byCode.has(code)) byCode.set(code, { total: 0, list: [] });
+    const c = byCode.get(code);
+    c.total++;
+    if (!jpAliasOf(g, code, alias)) c.list.push(g);
   }
-  return new Map([...byCode].filter(([, list]) => list.length > 1));
+  return new Map([...byCode].filter(([, c]) => c.total > 1 && c.list.length).map(([code, c]) => [code, c.list]));
 }
 
 // Série de um set JP importado inteiro, pelo código — os MESMOS valores que a

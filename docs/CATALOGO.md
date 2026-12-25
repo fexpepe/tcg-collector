@@ -303,6 +303,11 @@ v1"):
   grava o de-para, e a conta de quem marcou migra sozinha. Não há passo manual.
 - Set japonês que a TCGdex não tem entra inteiro pela TCGCSV (ids
   `<CÓDIGO>-<número>-ja`). Código ambíguo precisa de apelido em `ja.alias`.
+- Set japonês que já temos e o TCGplayer não numera (1996–2001) casa carta a
+  carta pelo `productId`, em `data/tcgcsv-ja-produtos.json`. Antes de gravar um
+  par novo, olhar a foto: o nome impresso tem de ser o da carta, e foto com
+  marca d'água sobre a arte não entra (por isso faltam PMCG1, PMCG3, PMCG4,
+  neo1, neo2 e neo4).
 
 ### 3.4 A página de Sets: o padrão de todo jogo
 
