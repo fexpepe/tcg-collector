@@ -93,6 +93,10 @@ export function leituraDaFoto(N, S, v, foto) {
   if (S.temCodigo(titulo)) {
     const doTitulo = S.cartasDo(titulo);
     const outra = doTitulo.length && !doTitulo.some((x) => x.k === c.k || (foto.mesma || []).includes(x.k));
+    // O título traz o nome da carta da foto com o número de outra ("決着の時
+    // 忍-267": a foto é a 作-267, que se chama assim): o número está errado.
+    const nome = (x) => S.N(x || "").replace(/[\s・･]/g, "").replace(/\(.*$/, "");
+    if (outra && segura && nome(c.jp).length > 2 && nome(titulo).includes(nome(c.jp)) && !doTitulo.some((x) => nome(titulo).includes(nome(x.jp)))) return { fora: "foto-desmente" };
     if (outra) return foto.folga >= corte.desmente && foto.nota >= corte.notaDesmente ? { fora: "foto-desmente" } : { titulo: v.t };
     // O título diz o número e não o set (dbc, "No.12 ピッコロ"): se a foto mostra
     // a carta desse número, o set é o dela.
@@ -101,7 +105,7 @@ export function leituraDaFoto(N, S, v, foto) {
   }
   if (!S.fotoServe(c, titulo) || outras.length || !segura) return { titulo: v.t };
   if (N.cortadaNaNota(v.t)) return { titulo: v.t };
-  if (!soEstePersonagem(S, titulo, c)) return { titulo: v.t };
+  if (S.citaOutra(titulo, c) || (!soEstePersonagem(S, titulo, c) && !S.citaACarta(titulo, c))) return { titulo: v.t };
   return { titulo: S.escreve(c) + " " + titulo, porFoto: true };
 }
 
@@ -113,6 +117,10 @@ export function preparaColeta(N, lista) {
   // Carta que a foto não pode decidir sozinha (reedição de mesma arte).
   S.fotoServe ||= () => true;
   S.personagensDo ||= personagensDaLista(S);
+  // O título diz o nome da carta por inteiro, e nenhum outro; ou diz o de outra
+  // carta também (nrtcg).
+  S.citaACarta ||= () => false;
+  S.citaOutra ||= () => false;
   return S;
 }
 

@@ -246,6 +246,22 @@ test("nrtcg jogo inteiro: PR忍-1 não vira o 忍-1 do Vol. 1, nem o contrário"
   assert.deepEqual(clTodo("NARUTO ナルト カードゲーム 最初期 PR忍-1 うずまきナルト プロモ", "忍-1"), { b: "x", w: "sem-numero" });
   assert.deepEqual(clTodo("NARUTO カードゲーム 忍-1 うずまきナルト 最初期 当時品", "PR忍-1"), { b: "x", w: "sem-numero" });
   assert.deepEqual(clTodo("NARUTO ナルト カードゲーム PR忍-1-R うずまきナルト　箔押し　初期プロモ", "PR忍-1"), { b: "x", w: "sem-numero" });
+  // Folha (箔押し) sem o "-R" no título é a de prêmio; "箔なし" é a comum
+  // (Mercari e Yahoo, 2026-12-25).
+  assert.deepEqual(clTodo("NARUTO ナルト うずまきナルト　初期　プロモ　 PR忍-1 箔押", "PR忍-1"), { b: "x", w: "outra-carta" });
+  assert.deepEqual(clTodo("NARUTO カードゲーム うずまきナルト PR忍-1 プロモ 初期 箔なし", "PR忍-1"), { b: "r" });
+  assert.deepEqual(clTodo("NARUTO ナルト カードゲーム PR忍-1 うずまきナルト プロモ 2002年 箔無し", "PR忍-1"), { b: "r" });
+  // Edição de fora do Japão: a italiana de 2007 saiu a ¥49.800 no Yahoo.
+  assert.deepEqual(clTodo("【希少海外製】NARUTO ナルト カードゲーム うずまきナルト PR忍-1 イタリア語版 BANDAI 2007", "PR忍-1"), { b: "x", w: "outro-set" });
+  // Promo do 疾風伝 com o mesmo número, e sem o nome do jogo (Yahoo).
+  assert.deepEqual(clTodo("NARUTO ナルト カードゲーム PR作-4 死の予知 プロモ 非売品", "PR作-4"), { b: "x", w: "outro-set" });
+  assert.deepEqual(clTodo("NARUTO ナルト カードゲーム うちはイタチ PR忍-7 非売品 プロモ", "PR忍-7"), { b: "x", w: "outra-carta" });
+  assert.deepEqual(clTodo("超希少極美品NARUTO カードゲーム イタチ カカシ COIN-1 5-8", "COIN-1"), { b: "x", w: "outra-carta" });
+  assert.deepEqual(clTodo("NARUTO カードゲーム コイン+ COIN-4 シカマル", "COIN-4"), { b: "r" });
+  assert.deepEqual(clTodo("s*k様 NARUTO カードゲーム　プロモ　PR作14.15.16.17 計4", "PR作-14"), { b: "x", w: "varios-numeros" });
+  // Pacote lacrado com o título cortado, e o suporte da CAN-6 (Mercari).
+  assert.deepEqual(clTodo("く*ら様 NARUTOカード ウエハース サクラ＆いの 遠い約束 作-83 未開", "作-83"), { b: "x", w: "outro-produto" });
+  assert.deepEqual(clTodo("NARUTO カードスタンド ナルト木ノ葉絵巻 CAN-6ナルト＆火影岩", "CAN-6"), { b: "x", w: "outro-produto" });
   // "R" solto depois do número de volume é a raridade, não a folha.
   assert.deepEqual(doJogo("NARUTO カードゲーム 忍-1 R うずまきナルト"), ["忍-1"]);
 });

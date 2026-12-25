@@ -80,6 +80,13 @@ Acerto medido em 500 vendas de cada jogo que têm o número no título
 Jogo novo: rodar com `--mede 500` antes de confiar, e pôr o corte dele no perfil
 (`S.corteFoto`) se o padrão errar demais.
 
+E olhar quantas vendas a foto resgatou (a primeira linha do `exporta.mjs`). No
+Naruto Card Game saíram 178 em 12 mil fotos, e era defeito: a carta 作-227 se
+chama "ゲーム", todo título com "カードゲーム" parecia citar duas cartas, e a trava
+do lote barrava. Sem o nome do produto no texto, foram 1.413. Depois, conferir
+com a foto os preços altos que saem de uma ou duas vendas: é ali que aparece a
+promo de outro jogo com o mesmo número, o pacote lacrado e o suporte de carta.
+
 ## O que cada loja permite
 
 Conferido em 25/12/2026. Reler antes de uma coleta grande.

@@ -431,6 +431,27 @@
     },
     ajusta(S) {
       S.personagensDo = personagensNaruto(S);
+      // O nome da carta por inteiro no título, pra foto (exporta.mjs): "月読 うち
+      // はイタチ" é a 術-177, e o nome dela é curto demais pra lista de
+      // personagens. Nas 術/作 vale citar um personagem (quem usa a técnica);
+      // o nome de outra carta junto ("螺旋丸 千鳥") é lote, e não vale.
+      const semProduto = (s) => S.N(s || "").replace(/\s/g, "").replace(/カードゲーム|CARDGAME|[・･]/g, "").replace(/\(.*$/, "");
+      const nomesCurtos = [...new Set(S.cards.map((x) => semProduto(x.jp)))].filter((n) => n.length > 1);
+      const ehNinja = (c) => /^(?:PR|OP)?忍|^CAN|^COIN/.test(c.n);
+      const tituloLimpo = (s) => S.N(s || "").replace(/[\s・･]/g, "").replace(/カードゲーム|CARDGAME/g, "");
+      // Outra técnica ou missão no título da 術/作 (¥5.200 por "螺旋丸 千鳥").
+      // Na carta de ninja vale: "うちはイタチ 月読" é ele usando a técnica.
+      S.citaOutra = (titulo, c) => {
+        const t = tituloLimpo(titulo), nome = semProduto(c.jp);
+        return !ehNinja(c) && nomesCurtos.some((n) => /^[\p{Script=Han}]{2,}$/u.test(n) && t.includes(n) && !nome.includes(n));
+      };
+      S.citaACarta = (titulo, c) => {
+        const t = tituloLimpo(titulo), nome = semProduto(c.jp);
+        if (nome.length < 2 || !t.includes(nome)) return false;
+        const gente = S.personagensDo(titulo).filter((p) => curtos.some((k) => p.includes(k)) && !nome.includes(p));
+        const outras = nomesCurtos.filter((n) => t.includes(n) && !nome.includes(n) && !curtos.some((k) => n.includes(k)));
+        return !outras.length && gente.length <= (ehNinja(c) ? 0 : 1);
+      };
       // NFKC + maiúsculas; o traço de katakana (ー) ou o tipográfico entre a
       // categoria e o número vira hífen ("忍ー1" é o 忍-1).
       S.N = (s) => (s || "").normalize("NFKC").toUpperCase()
@@ -444,7 +465,10 @@
         return [...new Set(out)];
       };
       S.alvo = (n) => ({ test: (t) => S.nums(t).includes(S.pad(n)) });
-      S.outroSet = (t) => /疾風伝|SHIPPUDEN|データカードダス|DATA ?CARDDASS|ナルティメット|NARUTIMATE|カードバトル|CARD ?BATTLE|フォーメーション|FORMATION|クロス|ミッション|MISSION|ミラクルバトル|MIRACLE ?BATTLE|BORUTO|ボルト|COLLECTIBLE|CCG|英語版|ENGLISH|海外版|韓国版|台湾版|中国版|忍伝/.test(t)
+      S.outroSet = (t) => /疾風伝|SHIPPUDEN|データカードダス|DATA ?CARDDASS|ナルティメット|NARUTIMATE|カードバトル|CARD ?BATTLE|フォーメーション|FORMATION|クロス|ミッション|MISSION|ミラクルバトル|MIRACLE ?BATTLE|BORUTO|ボルト|COLLECTIBLE|CCG|語版|ENGLISH|海外(?:版|製|限定)|韓国版|台湾版|香港版|中国版|忍伝|作伝/.test(t)
+        // As promos do 疾風伝 repetem o número destas, e o título nem sempre diz
+        // o jogo: "PR作-4 死の予知" (¥110.000, Yahoo, 2026-12-25) é a PR作伝-4.
+        || /壮烈なる疾風|暴虐なる凶風|交差する宿命|死の予知|究極連係/.test(t)
         || /(?:忍|術|作戦?|依|騎)\s*-?\s*0\d\d(?![0-9])/.test(t)
         // "CAN-001" com três dígitos é a うずまきナルト 3D da Data Carddass
         // (nrt-dc-s16, ¥30–46 mil na Mercari); a deste jogo é "CAN-1".
@@ -462,6 +486,12 @@
       const nomeNrt = (s) => S.N(s).replace(/砂漠/g, "砂瀑");
       const ninjas = [...new Set(S.cards.filter((x) => /^忍-/.test(x.n) && (x.jp || "").length >= 3).map((x) => nomeNrt(x.jp)))];
       S.outroNinja = (t, c) => {
+        // Promo e COIN: título com ninja, e nenhum é o da carta ("うちはイタチ
+        // PR忍-7" é a PR忍伝-7 do 疾風伝; "イタチ カカシ COIN-1 5-8" é lote).
+        if (/^(?:PR|OP)忍|^COIN/.test(c.n)) {
+          const meus = S.personagensDo(c.jp), dele = S.personagensDo(t);
+          return meus.length > 0 && dele.length > 0 && !dele.some((d) => meus.some((m) => d.includes(m) || m.includes(d)));
+        }
         if (!/^忍-/.test(c.n)) return false;
         const tt = t.replace(/砂漠/g, "砂瀑"), proprio = nomeNrt(c.jp);
         if (proprio.split(/[&・]/).every((p) => tt.includes(p.trim()))) return false;
@@ -494,15 +524,22 @@
         if (!/NARUTO|ナルト/.test(t)) return { b: "x", w: "outro-jogo" };
         // "忍-19,20,21,22,23" e "忍-16・17": os números seguintes vêm sem a
         // categoria (Yahoo, ¥202.000 pelos cinco UR).
-        if (ns.length > 1 || /(?:忍|術|作)-?\d{1,3}\s*[,、・〜~]\s*\d/.test(t)) return { b: "x", w: "varios-numeros" };
+        if (ns.length > 1 || /(?:忍|術|作)-?\d{1,3}\s*[.,、・〜~]\s*\d/.test(t)) return { b: "x", w: "varios-numeros" };
         const q = t.match(/(?<![A-Z0-9])(\d+)\s*-?\s*(枚|点|CARDS?\b|PCS\b)/);
-        if (/\bLOTS?\b|SET OF|COMPLETE SET|FULL SET|BUNDLE|まとめ|セット|コンプ|全\s*\d*\s*種/.test(t) || (q && +q[1] >= 2 && +q[1] < 1900)) return { b: "x", w: "lote" };
+        if (/\bLOTS?\b|SET OF|COMPLETE SET|FULL SET|BUNDLE|まとめ|セット|コンプ|全\s*\d*\s*種|(?<![0-9])[2-9]\s*種/.test(t) || (q && +q[1] >= 2 && +q[1] < 1900)) return { b: "x", w: "lote" };
         if (S.outroSet(t, c)) return { b: "x", w: "outro-set" };
         if (S.outroNinja(t, c)) return { b: "x", w: "outra-carta" };
+        // "PR忍-1 箔押し" sem o "-R" é a de prêmio (o 忍 em folha), e não a
+        // comum: ¥360.000 e ¥300.100 contra ¥50 mil (Mercari, 2026-12-25). O
+        // "箔なし"/"箔無し" é o vendedor da comum dizendo que ela não é a -R.
+        if (/箔(?!\s*(?:な|ナ|無))/.test(t) && S.cards.some((x) => x.n === c.n + "-R")) return { b: "x", w: "outra-carta" };
         // Produto lacrado, folha de expansão, starter e 台紙 (a cartela de
         // brinde) não são a carta avulsa. "パック" sozinho fica: "パックから
         // 出したばかり" é carta avulsa.
-        if (/未開封|BOX|ボックス|台紙|シート|SHEET|ファイル|スターター|STARTER|デッキ|DECK/.test(t)) return { b: "x", w: "outro-produto" };
+        // O Mercari corta o título na 40ª letra: "作-83 未開" é 未開封 (¥15.000
+        // pelo pacote de wafer, contra ¥1.000 da carta). E a cartela de apoio
+        // ("カードスタンド … CAN-6") não é a carta.
+        if (/未開封|未開$|BOX|ボックス|台紙|シート|SHEET|ファイル|スターター|STARTER|デッキ|DECK|カードスタンド/.test(t)) return { b: "x", w: "outro-produto" };
         // A promo de verdade (PR/OP/CAN/COIN no número) é anunciada como
         // プロモ/非売品; nela isso não tira a venda.
         if (!/^(?:PR|OP|CAN|COIN)/.test(c.n) && /プロモ|PROMO|非売品|NOT FOR SALE|景品|大会/.test(t)) return { b: "x", w: "promo" };
@@ -579,7 +616,10 @@
     const limpo = (s) => S.N(s || "").replace(/[・･\s]/g, "");
     const chave = (n) => (n === "九尾" ? "うずまきナルト" : n);
     const longos = [...new Set(S.cards.map((c) => limpo(c.jp).replace(/\(.*$/, "")))].filter((n) => n.length > 2 && !curtos.some((k) => n.includes(k)));
-    return (texto) => { const t = limpo(texto); return [...new Set([...curtos, ...longos].filter((n) => t.includes(n)).map(chave))]; };
+    // "カードゲーム" é o nome do produto, e não a carta 作-227 "ゲーム": com ele no
+    // texto, todo título do Naruto Card Game parecia citar duas cartas, e 1.700
+    // vendas que a foto reconheceu ficavam de fora (2026-12-25).
+    return (texto) => { const t = limpo(texto).replace(/カードゲーム|CARDGAME/g, ""); return [...new Set([...curtos, ...longos].filter((n) => t.includes(n)).map(chave))]; };
   };
   // Outra marca de versão no título: fundo, arte, holo, foil ou cor trocados,
   // "Ver違い" e a ロケテ (cartas de teste de máquina). "背景違い" na DN-081T é a

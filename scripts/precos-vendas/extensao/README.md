@@ -221,8 +221,8 @@ resto da extensão segue igual. Lista sem perfil é o Hyper Battle de sempre.
     - A cor do título pode enganar: um 忍-370 "赤SR" tem folha azul em todas
       as fotos. Vale a foto.
     - O preço antigo do 術-356 e do 作-286 era todo da `-alt`. A original de
-      cada um fica sem preço até aparecerem 2 vendas dela; a `-alt` da 作-299
-      também.
+      cada um fica sem preço até aparecer uma venda dela (a régua pedia 2 até
+      25/12/2026); a `-alt` da 作-299 também.
     - **Os 20 pares dos Vols. 13 e 14** (11/12/2026,
       `nrtcg-s13-s14-versoes-2026-12-11`), todos 2º desenho, pela mesma
       receita: 157 vendas com o número, 92 avulsas. 13 das 40 cartas têm

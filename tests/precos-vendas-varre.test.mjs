@@ -72,6 +72,25 @@ test("foto: dá a carta à venda sem número, com folga e com o nome batendo", a
   assert.deepEqual(roda(itachi, { k: "dn-139", mesma: ["nf-338"], nota: 0.9, folga: 0.4 }), []);
 });
 
+test("foto no Naruto Card Game: o nome do produto não é carta, e o nome curto vale", async () => {
+  const N = await carregaNucleo();
+  // A 作-227 se chama "ゲーム": sem tirar "カードゲーム" do título, toda venda do
+  // jogo parecia citar duas cartas (1.700 de fora, 2026-12-25).
+  const lista = { perfil: "nrtcg", cartas: [["S-227", "作-227", "Game", "ゲーム", "s11", 2005], ["N-052", "忍-52", "Ibiki Morino", "森乃イビキ", "s03", 2003], ["J-177", "術-177", "Tsukuyomi", "月読", "s09", 2004], ["J-210", "術-210", "Rasengan", "螺旋丸", "s10", 2004], ["J-104", "術-104", "Chidori", "千鳥", "s06", 2003]] };
+  const agora = horaDaColeta("2026-12-25"), ms = agora - 5 * 864e5;
+  const roda = (t, k) => {
+    const r = exportaVarredura(N, lista, { mercari: [{ id: "a", t, jpy: 1600, ms }] }, agora, { jpy: 160, fotos: new Map([["a", { id: "a", mesma: [], k, nota: 0.9, folga: 0.4 }]]) });
+    return Object.entries(lerExportacao(r.textos.mercari)).filter(([, v]) => v.length).map(([x]) => x);
+  };
+  assert.deepEqual(roda("NARUTO ナルトカードゲーム 森乃イビキ 箔押し", "N-052"), ["N-052"]);
+  assert.deepEqual(roda("ナルトカードゲーム　Naruto 月読　うちはイタチ", "J-177"), ["J-177"], "a técnica e quem usa");
+  assert.deepEqual(roda("ナルト カードゲーム 螺旋丸 千鳥", "J-210"), [], "duas técnicas: lote");
+  assert.deepEqual(roda("NARUTO カードゲーム 月読 うちはイタチ はたけカカシ", "J-177"), [], "dois personagens");
+  assert.deepEqual(roda("NARUTO カードゲーム 森乃イビキ カード 2種セ", "N-052"), [], "lote com o título cortado pelo Mercari");
+  assert.deepEqual(roda("ナルトカードゲーム", "J-177"), [], "o título não confere nada");
+  assert.deepEqual(roda("NARUTO カードゲーム 森乃イビキ 術-210", "N-052"), [], "o nome é da carta da foto, o número é de outra");
+});
+
 test("foto: desmente o código errado e completa o número que o Mercari cortou", async () => {
   const N = await carregaNucleo();
   const lista = { perfil: "nrtdc", cartas: [["nf-338", "NF-338", "Itachi Uchiha", "うちはイタチ", "nf-s05", 2008], ["nf-033", "NF-033", "Itachi Uchiha", "うちはイタチ", "nf-s01", 2007]] };

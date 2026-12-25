@@ -83,7 +83,7 @@ da mais recente.
 | Naruto Boruto Card Game | 0 de 97 (0%) | nunca | — | — |
 | Gundam Carddass | 6 de 1.477 (0%) | 41 | 09/12/2026 | 07/2026 a 12/2026 |
 | Dragon Ball Carddass | 537 de 1.343 (39%) | 1.300 | 25/12/2026 | 01/2026 a 12/2026 |
-| Naruto Card Game | 627 de 1.314 (47%) | 1.275 | 11/12/2026 | 02/2026 a 12/2026 |
+| Naruto Card Game | 654 de 1.314 (49%) | 1.275 | 25/12/2026 | 02/2026 a 12/2026 |
 | Naruto Data Carddass | 928 de 1.550 (59%) | 1.550 | 25/12/2026 | 12/2025 a 12/2026 |
 | One Piece Carddass Hyper Battle | 674 de 788 (85%) | 786 | 04/12/2026 | 01/2026 a 12/2026 |
 | Hunter × Hunter Carddass Hyper Battle | 257 de 291 (88%) | 291 | 09/12/2026 | 02/2026 a 12/2026 |
