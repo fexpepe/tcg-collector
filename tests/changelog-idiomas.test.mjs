@@ -7,7 +7,7 @@
 // Roda com: node --test tests/
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import vm from "node:vm";
@@ -24,6 +24,37 @@ test("toda nota do changelog tem data e texto em pt, en e es", () => {
       assert.ok(typeof n[l] === "string" && n[l].trim(), `nota de ${n.d} sem texto em ${l}`);
     }
   }
+});
+
+// Os campos que a tela de 2026-12-24 passou a usar (ver o cabeçalho do news.js).
+test("toda nota diz de que tipo é, e a que tem arte ou texto longo tem título nos três idiomas", () => {
+  const notas = JSON.parse(ler("data/changelog.json"));
+  for (const n of notas) {
+    const quem = `nota de ${n.d} ("${n.en.slice(0, 40)}")`;
+    assert.ok(["game", "feature", "catalog", "site"].includes(n.k), `${quem}: k inválido: ${n.k}`);
+    const arte = n.cards || n.shot || n.logo;
+    if (arte || n.en.length > 120) {
+      for (const l of ["pt", "en", "es"]) assert.ok(n.h && n.h[l] && n.h[l].trim(), `${quem}: sem título em ${l}`);
+    }
+    if (n.cards) {
+      assert.equal(n.cards.length, 3, `${quem}: o leque pede três cartas`);
+      for (const c of n.cards) assert.ok(/^https:\/\//.test(c) || existsSync(join(raiz, c)), `${quem}: ${c} não existe`);
+      // O espelho entra na hora de desenhar (localizedImg); URL dele no JSON
+      // ficaria presa numa geração velha.
+      for (const c of n.cards) assert.doesNotMatch(c, /img\.sleevu\.app/, `${quem}: use a URL de origem`);
+    }
+    for (const arq of [n.shot, n.logo].filter(Boolean)) assert.ok(existsSync(join(raiz, arq)), `${quem}: ${arq} não existe`);
+    if (n.u) assert.match(n.u, /^\/($|[a-z0-9])/, `${quem}: link tem de ser um endereço do site`);
+    assert.doesNotMatch(JSON.stringify([n.h, n.pt, n.en, n.es]), /\p{Extended_Pictographic}/u, `${quem}: emoji no texto`);
+  }
+});
+
+// A bolinha "novo" do menu lê só este arquivo, em toda página do site: nota nova
+// sem a data aqui não acende nada.
+test("data/changelog-ultima.json tem a data da nota mais nova", () => {
+  const notas = JSON.parse(ler("data/changelog.json"));
+  const ultima = JSON.parse(ler("data/changelog-ultima.json"));
+  assert.equal(ultima.d, notas.map((n) => n.d).sort().pop());
 });
 
 test("as Novidades mostram o idioma da interface e caem no inglês, não no português", () => {

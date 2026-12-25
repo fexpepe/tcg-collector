@@ -7,7 +7,7 @@ const csp = /Content-Security-Policy: (.+)/.exec(readFileSync(new URL("../_heade
 
 test("as cinco páginas permitem o script da Cloudflare por nonce e mantêm o resto da política", async () => {
   const vistos = new Set();
-  for (const rota of ["index", "hub", "help", "condition", "novidades"]) {
+  for (const rota of ["index", "hub", "help", "condition", "whats-new"]) {
     const fn = await import("../functions/" + rota + ".js");
     const url = "https://sleevu.app/" + (rota === "index" ? "" : rota) + "?utm_source=teste";
     const headers = { "if-none-match": "antigo", "if-modified-since": "ontem", range: "bytes=0-1" };

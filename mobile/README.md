@@ -26,6 +26,7 @@ própria, `ios-vX.Y.Z`, para quando houver conta da Apple.
 | `capacitor.config.json` | Id **`app.sleevu`** (permanente nas lojas) e o endereço que o app abre |
 | `android/.../MainActivity.java` | Tela de abertura, "voltar" instantâneo, download, versão mínima do WebView |
 | `android/.../ClienteDoApp.java` | O que fazer sem rede e quando a página cai |
+| `android/.../Idade.java` | A faixa de idade que a Google Play informa |
 | `android/.../res/raw/aviso.html` | A tela "sem internet" e a "atualize o WebView" |
 | `ios/` | Projeto do iPhone. Compila no CI, ainda sem a tela de "sem rede" |
 | `web/index.html` | Exigido pelo Capacitor; não aparece |
@@ -34,8 +35,9 @@ própria, `ios-vX.Y.Z`, para quando houver conta da Apple.
 | `../src/app-casca.js` | A cola, do lado do site |
 | `../src/theme.js` | Reconhece o app, carrega a cola e escolhe a tela de entrada |
 
-Só entram plugins oficiais do Capacitor, com versão fixa. A página enxerga todos
-os plugins do app, então plugin novo aumenta o alcance de um JavaScript estranho.
+Fora o `Idade.java`, só entram plugins oficiais do Capacitor, com versão fixa. A
+página enxerga todos os plugins do app, então plugin novo aumenta o alcance de um
+JavaScript estranho.
 
 ## O que o app faz diferente do site
 
@@ -44,6 +46,8 @@ os plugins do app, então plugin novo aumenta o alcance de um JavaScript estranh
   o WebView não tem `navigator.share` nem download.
 - **Botão voltar do Android** volta no histórico; na primeira tela, minimiza.
 - **Sem anúncio, Pix e Ko-fi:** reprovam a revisão da loja.
+- **Com menos de 13 anos, o login não abre**, quando a Google Play informa a idade
+  (`docs/ECA-DIGITAL.md`). O APK de teste nunca recebe a resposta.
 - **Sem imprimir fichário** nem aviso de preço por Web Push: o WebView não tem.
 - **Link de fora** abre no navegador do aparelho.
 - **Link do `sleevu.app`** tocado em outro app (carta, set, perfil, deck, coleção,
@@ -141,12 +145,11 @@ npx cap open android
    existe depois de criar o app no Play Console. O app já atende os links; sem o
    arquivo, o Android os deixa no navegador. Para testar antes, com o APK de
    teste: `adb shell pm set-app-links --package app.sleevu.teste 2 sleevu.app`.
-2. **Idade informada pela loja** (Play Age Signals), antes de liberar para todos:
-   `docs/ECA-DIGITAL.md`. As outras exigências de loja foram feitas em 23/12/2026.
-3. **Sessão restaurada em celular novo** (Restore Credentials): exigida pelo
+2. **Sessão restaurada em celular novo** (Restore Credentials): exigida pelo
    Google Play a partir de abril de 2027.
-4. **Push nativo** para a queda de preço.
-5. **iPhone**: tela de "sem rede", login equivalente ao do Google e conta Apple.
+3. **Push nativo** para a queda de preço.
+4. **iPhone**: tela de "sem rede", login equivalente ao do Google, idade informada
+   pela Apple e conta Apple.
 
 ## Ícone
 

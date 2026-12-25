@@ -138,6 +138,8 @@
       let abriu = false;
       try { abriu = await window.SLEEVU_APP.entrar(); } catch (e) { /* cai no aviso de falha */ }
       appBtn.disabled = false;
+      // Menos de 13 anos, pela idade que a loja informou: não é erro, é a regra.
+      if (abriu === "idade") { showMsg(t("login.app.age")); return; }
       showMsg(t(abriu ? "login.app.waiting" : "login.app.failed"), abriu ? "ok" : "err");
     });
   }
