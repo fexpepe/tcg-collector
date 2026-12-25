@@ -9,8 +9,8 @@ node scripts/status-precos.mjs --producao   # e os modernos, pelo que está no a
 ```
 
 O build completo de todo dia atualiza as duas e commita junto do catálogo. O
-mesmo registro, com visitas e prioridade, está no `/admin`, em Conteúdo ›
-Preços (`data/status-precos.json`).
+mesmo registro está em `data/status-precos.json`, que o `/admin` cruza com as
+visitas pra dizer o que coletar em seguida.
 
 ## Modernos
 
@@ -107,8 +107,8 @@ A tela da carta mostra quantas vendas deram o preço e o dia da última.
 
 ## Como atualizar um jogo vintage
 
-1. Escolher pelo `/admin`, Conteúdo › Preços: a lista já vem na ordem de
-   visitas × cartas sem preço recente.
+1. Escolher pelo `/admin`, em Preços: a lista já vem na ordem de visitas ×
+   cartas sem preço recente.
 2. Coletar as vendas: `scripts/precos-vendas/extensao/README.md`.
 3. `node scripts/precos-vendas.mjs <pasta> --prefixo <prefixo>` refaz a tabela
    de preços e lista os que merecem conferência.

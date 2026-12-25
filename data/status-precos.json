@@ -1,5 +1,5 @@
 {
- "_sobre": "Última atualização de preço de cada jogo. Gerado por scripts/status-precos.mjs (não editar à mão); a leitura está em docs/PRECOS.md e no /admin, em Conteúdo › Preços.",
+ "_sobre": "Última atualização de preço de cada jogo. Gerado por scripts/status-precos.mjs (não editar à mão); a leitura está em docs/PRECOS.md e no /admin, em Preços.",
  "modernos": {
   "pokemon": {"nome":"Pokémon TCG","game":"pokemon","cartas":78934,"comPreco":60390,"build":"2026-12-24","preco":"2026-12-24","mudaram":11537},
   "magic-the-gathering": {"nome":"Magic: The Gathering","game":"magic","cartas":101718,"comPreco":100143,"build":"2026-12-24","preco":"2026-12-24","mudaram":9762},
