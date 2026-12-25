@@ -1795,9 +1795,12 @@ demanda no primeiro toque — o shared.js está no teto do orçamento de peso.
 **Desde 2026-12-23 ele reconhece a carta pela imagem**
 ([src/scan-motor.js](src/scan-motor.js), num worker): duas redes pequenas acham a
 carta no quadro e comparam a arte com o índice de todas as cartas do jogo, que o job
-`scan-indice` publica em `img.sleevu.app/scan/`. A pessoa escolhe o jogo antes (vale o
-da página ou o último), e a primeira vez baixa de 13 a 16 MB, guardados no cache
-`tcg-scan-v1`. Medidas, regras e o que falta em
+`scan-indice` publica em `img.sleevu.app/scan/`. A arte se repete entre idiomas e
+reimpressões, então depois ele compara a foto com a imagem de cada edição
+([src/scan-edicao.js](src/scan-edicao.js)) e, se só o número muda, lê o número
+([src/scan-numero.js](src/scan-numero.js)); sem certeza, pergunta. A pessoa escolhe o jogo
+antes (vale o da página ou o último), e a primeira vez baixa de 13 a 16 MB, guardados no
+cache `tcg-scan-v1`. Medidas, regras e o que falta em
 [docs/PLANO-SCANNER-2.md](docs/PLANO-SCANNER-2.md). Jogo novo entra sozinho com o
 índice.
 

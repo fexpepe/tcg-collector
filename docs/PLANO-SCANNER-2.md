@@ -388,8 +388,9 @@ O que se aprendeu, e está escrito no código:
 - **Cerca de 25 mil cartas usam o mesmo arquivo de imagem que outra.** Nessas não há o que
   comparar, e o cartão pergunta "Qual edição?".
 
-As que ainda perguntam são reimpressões em que só o número muda (`M2a-057` × `MC-274`,
-`me02.5-159` × `sv06-129`) e reflexo em cima do texto.
+As que ainda perguntavam eram reflexo em cima do texto e reimpressões em que só o número
+muda (`M2a-057` × `MC-274`, `me02.5-159` × `sv06-129`). Dessas cuida a leitura do número,
+mais abaixo.
 
 #### Olhar de novo antes de perguntar
 
@@ -417,9 +418,40 @@ São fotos trocadas na frente da câmera, não uma mão de verdade: **falta conf
   dúvida, é a mesma (36 de 40; outra carta do jogo, 11 de 308). Se não estava, a dúvida fica
   na lista e a nova entra como outro item.
 - **A dúvida de edição fica de fora.** Outro quadro só separou duas edições em 1 de 72
-  leituras, e em 2 decidiu errado. Essas dependem de ler o número.
+  leituras, e em 2 decidiu errado. Quem resolve essas é o número, a seguir.
 - **O uso real fica medido:** `denovo` e `denovoOk` no evento `scan_done` dizem quantas
   leituras olharam de novo e quantas saíram da dúvida.
+
+#### Ler o número quando só ele muda
+
+O número tem uns 10 px na imagem oficial, e a comparação de perto empatava quando era só ele
+que mudava. Agora, nesse caso, o scanner volta à foto na resolução da câmera e lê só aquele
+pedaço da carta (`src/scan-numero.js`). Não é um leitor de texto: a rede responde **qual dos
+números em disputa** está impresso. Se nenhum sair claro, pergunta, como antes.
+
+| | De perto | Com o número |
+|---|---|---|
+| Edição certa sem perguntar, jogo escolhido (273 fotos) | 91,9% | **96,0%** |
+| Edição certa sem perguntar, todos os jogos | 89,4% | **93,4%** |
+| Pergunta qual edição (jogo escolhido) | 12 fotos | **1** |
+| Edição errada sem aviso | 0 | 0 |
+| As mesmas fotos tremidas, 5 vezes cada: edição certa sem perguntar | 91,0% | **95,2%** |
+| Tremidas: edição errada sem aviso | 1 de 1.365 | **0** |
+
+Das 273, sobram 10 em que a pergunta é **qual carta**, e delas cuida o segundo olhar.
+
+- **O número escolhe só entre as edições que a imagem deixou de pé.** Se os dois discordam,
+  o scanner pergunta. Aconteceu 1 vez nas 1.365, e quem estava certo era o número.
+- **Na dúvida, não lê.** "57" não sai de "157" nem do total do set, um algarismo sozinho não
+  vale, e o segundo colocado tem de ficar longe. Em 253 tentativas, leu 211 e não errou
+  nenhuma.
+- **34 jogos têm o lugar do número medido** nas imagens oficiais (`LUGARES`). Ficaram de fora
+  o Sorcery, que não tem número no catálogo, e jogos antigos em que ele muda de lugar.
+- **Não separa edições de mesmo número:** foil e comum, ou a promoção de lançamento. Essas o
+  scanner segue perguntando.
+- **Custa uns 60 ms no computador**, em 1 de cada 12 leituras, e uma rede de 0,5 MB baixada
+  em segundo plano. **No celular não foi medido.** Sem a rede do número, pergunta.
+- **O uso real fica medido:** `numero` e `numeroOk` no evento `scan_done`.
 
 ### Android
 
@@ -465,6 +497,10 @@ aceita as fotos simuladas, e `tela.cjs` com `r10.cjs` percorre a tela. O segundo
 tremida, `posto.cjs` a posição da carta certa e `longe.py` quanto a imagem muda. Duas etiquetas das
 fotos estavam erradas e foram corrigidas: a do Curiel é a `op-695988`, e a do Lorcana
 marcada `10-164` é a `10-219`.
+
+**O número (Fase 5):** na mesma pasta, `roda4.sh` mede as fotos com o worker do site, com e
+sem o número (`TREM=5` treme cada uma), `r17.cjs` percorre a tela, e em `num/` estão o treino
+da rede (`gera.py`, `treina.py`) e a busca dos lugares (`lugar2.py`, `mapa3.py`).
 
 Scripts, modelo do protótipo e resultados em `data/.cache/scan-lab-2026-12/`
 (fora do git, na checkout principal). As fotos reais são do conjunto de

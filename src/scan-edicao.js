@@ -609,10 +609,11 @@
   // tem certeza, null se ele está em dúvida. Devolve:
   //   pontos, cob: por referência; base: a mais confirmada (-1 = nenhuma alinhou);
   //   grupo: as edições da mesma arte; i: a escolhida; margem: a vantagem dela;
-  //   bate, peso: a semelhança da foto com ela em si, e em quanto texto foi medida.
+  //   bate, peso: a semelhança da foto com ela em si, e em quanto texto foi medida;
+  //   M: da base (560 × 784) pra foto preparada, e com ela se acha qualquer pedaço da carta.
   function confere(foto, refs, certa, memo, ms) {
     const t0 = agora(), e = refs.map((r) => encaixa(r.p, foto.p, MX, MY, RAIO_FOTO, TOL_FOTO));
-    const r = { pontos: e.map((x) => x.n), cob: e.map((x) => x.cob), base: -1, grupo: [], i: -1, margem: 0, G: [], bate: 0, peso: 0 };
+    const r = { pontos: e.map((x) => x.n), cob: e.map((x) => x.cob), base: -1, grupo: [], i: -1, margem: 0, G: [], bate: 0, peso: 0, M: null };
     if (ms) ms.pontos = agora() - t0;
     const da = certa === null ? null : irmas(refs, certa, memo).grupo;
     let mb = 0;
@@ -621,11 +622,12 @@
     const t1 = agora(), b = r.base, g = irmas(refs, b, memo);
     r.grupo = g.grupo;
     if (ms) ms.irmas = agora() - t1;
+    r.M = e[b].M;
     if (g.grupo.length < 2) { r.i = b; r.margem = 1; return r; }
     const t2 = agora();
-    let M = afina(refs[b], foto, e[b].M, 6).M;
-    M = afina(refs[b], foto, M, 4).M;
-    const fo = naFoto(foto, M).g;
+    r.M = afina(refs[b], foto, r.M, 6).M;
+    r.M = afina(refs[b], foto, r.M, 4).M;
+    const fo = naFoto(foto, r.M).g;
     if (ms) ms.fino = agora() - t2;
     const t3 = agora(), difs = (i, j) => { const k = i * 100 + j; if (!g.difs.has(k)) g.difs.set(k, diferencas(g.As[i], g.As[j])); return g.difs.get(k); };
     const v = torneio(fo, g.As, difs);

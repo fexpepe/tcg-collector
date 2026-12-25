@@ -114,7 +114,7 @@ test("o set travado aprende as artes e a leitura as consulta antes do OCR", () =
   // A foto continua sem sair do aparelho: o que desce são miniaturas do catálogo.
   assert.match(scanSrc, /assinaturaDaCarta\(\{ card, game: tr\.game \}, Date\.now\(\) \+ 20000\)/);
   // scan_done conta as leituras resolvidas pela arte.
-  const m = /logEvento\("scan_done",\s*\{([\s\S]{0,520}?)\}\)/.exec(scanSrc);
+  const m = /logEvento\("scan_done",\s*\{([\s\S]{0,640}?)\}\)/.exec(scanSrc);
   assert.ok(m && /\barte: funil\.arte/.test(m[1]), "scan_done sem arte");
 });
 
