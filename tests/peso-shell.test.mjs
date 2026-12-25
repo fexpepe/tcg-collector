@@ -32,6 +32,26 @@ test("a divisão tira os monólitos sem antecipar idioma e mantém os três no S
   }
 });
 
+// O aviso de moderação pede os textos dele só quando há o que mostrar. O
+// monólito some no deploy: sem esta troca o pedido seria um 404 (2026-12-24).
+test("texto pedido por um script vira o arquivo do idioma de quem lê", (t) => {
+  const dir = pasta(t);
+  writeFileSync(join(dir, "src/theme.js"), "var I18N = null; /* SLEEVU_I18N */");
+  for (const nome of ["i18n", "i18n-extra"]) writeFileSync(join(dir, "src", nome + ".js"), "window.TCG_MESSAGES = { pt: {}, en: {}, es: {} };");
+  writeFileSync(join(dir, "src/aviso.js"), 'pede("/src/i18n-extra.js");');
+  writeFileSync(join(dir, "sw.js"), 'const SHELL_ASSETS = ["src/i18n.js", "src/i18n-extra.js"];');
+  writeFileSync(join(dir, "index.html"), '<html><script src="src/theme.js"></script><script defer src="src/i18n.js"></script></html>');
+  const split = fileURLToPath(new URL("../scripts/split-i18n.mjs", import.meta.url));
+  execFileSync(process.execPath, [split, "--write"], { cwd: dir });
+  const js = readFileSync(join(dir, "src/aviso.js"), "utf8");
+  for (const [lido, arquivo] of [["pt", "pt"], ["en", "en"], ["es", "es"], [undefined, "en"]]) {
+    const pedidos = [];
+    new Function("window", "pede", js)({ SLEEVU_LANG: lido }, (u) => pedidos.push(u));
+    assert.deepEqual(pedidos, ["/src/i18n-extra." + arquivo + ".js"]);
+    assert.ok(readFileSync(join(dir, pedidos[0]), "utf8").includes("TCG_MESSAGES"));
+  }
+});
+
 test("peso por página inclui referências finais, uma cópia por URL e só o idioma ativo", (t) => {
   const dir = pasta(t);
   const arquivos = ["src/shared.11223344.js", "styles.aabbccdd.css", "styles-area.1234cdef.css",

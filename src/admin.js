@@ -3317,6 +3317,12 @@ if (v === "b") { /* versão nova */ }</pre>
   function tabDenuncias(d) {
     const ab = d.abertas || [], fe = d.fechadas || [], su = d.suspensas || [], fo = d.fora || [];
     const alvoTxt = (x) => `<a href="${esc(linkDenuncia(x))}" target="_blank" rel="noopener">${esc(nomeDenuncia(x.rotulo, x.alvo))}</a>`;
+    // O mais denunciado vem marcado; quem decide confirma ou troca. "Não avisar"
+    // é para quando o aviso atrapalharia uma investigação.
+    const motivos = (x) => {
+      const topo = Object.entries(x.motivos || {}).sort((a, b) => b[1] - a[1]).map(([m]) => m)[0];
+      return Object.keys(MOTIVO_DEN).map((m) => `<option value="${m}"${m === topo ? " selected" : ""}>${esc(MOTIVO_DEN[m])}</option>`).join("") + `<option value="">não avisar</option>`;
+    };
     const acao = (x, a, txt) => `<button type="button" class="chip adm-mini" data-den-acao="${a}" data-den-tipo="${esc(x.tipo)}" data-den-alvo="${esc(x.alvo)}" data-den-dono="${esc(x.dono || "")}">${txt}</button>`;
     return `
       ${section(`Abertas (${fmt(ab.length)})`, ab.length ? ab.map((x) => `<div class="adm-den">
@@ -3324,10 +3330,11 @@ if (v === "b") { /* versão nova */ }</pre>
             <p>${Object.entries(x.motivos || {}).sort((a, b) => b[1] - a[1]).map(([m, n]) => `${esc(MOTIVO_DEN[m] || m)}${n > 1 ? ` (${esc(fmt(n))})` : ""}`).join(", ")}</p>
             ${(x.detalhes || []).map((t) => `<p class="adm-den-fala">${esc(t)}</p>`).join("")}
             <small>${x.n === 1 ? "1 denúncia" : `${esc(fmt(x.n))} denúncias`}, ${esc(fmt(x.com_conta))} com conta. Última: ${esc(horaBR(x.ultima))}</small></div>
-          <div class="adm-actions">${x.tipo === "link" ? acao(x, "tirar", "Tirar o link") : ""}${acao(x, "suspender", "Suspender a conta")}${acao(x, "recusar", "Recusar")}</div>
+          <div><label class="adm-den-motivo">Motivo que a pessoa vê<select data-den-motivo>${motivos(x)}</select></label>
+            <div class="adm-actions">${x.tipo === "link" ? acao(x, "tirar", "Tirar o link") : ""}${acao(x, "suspender", "Suspender a conta")}${acao(x, "recusar", "Recusar")}</div></div>
         </div>`).join("")
         : `<p class="admin-empty">Nenhuma denúncia aberta.</p>`,
-        "Tirar o link derruba só aquele deck, coleção ou binder. Suspender derruba o perfil e todos os links da conta e impede de publicar; a coleção particular da pessoa continua funcionando. Recusar fecha sem mudar nada. Risco para menor e conteúdo sexual vêm primeiro. A página /deck/ do Google só sai no próximo build.")}
+        "Tirar o link derruba só aquele deck, coleção ou binder. Suspender derruba o perfil e todos os links da conta e impede de publicar; a coleção particular da pessoa continua funcionando. Recusar fecha sem mudar nada. Ao tirar ou suspender, a pessoa recebe um aviso no site com o motivo escolhido e o caminho para pedir revisão por e-mail: 30 dias para pedir, 15 para responder. Risco para menor e conteúdo sexual vêm primeiro. A página /deck/ do Google só sai no próximo build.")}
       ${su.length ? section(`Contas suspensas (${fmt(su.length)})`, table([{ t: "Conta" }, { t: "Desde" }, { t: "" }],
         su.map((x) => `<tr><td>${esc(x.rotulo || "sem @")}</td><td><small>${esc(horaBR(x.desde))}</small></td><td><button type="button" class="chip adm-mini" data-den-volta="conta" data-den-id="${esc(x.id)}">Liberar</button></td></tr>`)),
         "Liberada, a conta volta a publicar; o perfil reaparece quando a pessoa abrir o site.") : ""}
@@ -3601,10 +3608,13 @@ if (v === "b") { /* versão nova */ }</pre>
       escreve("admin_nota_delete", { p_id: Number(t.dataset.notaDel) }, ["notas"]);
     } else if (t.dataset.denAcao) {
       const { denAcao, denTipo, denAlvo, denDono } = t.dataset;
-      const pergunta = { recusar: "Recusar? As denúncias abertas deste alvo se fecham e nada muda.", tirar: "Tirar este link do ar? Dá para devolver depois.",
-        suspender: `Suspender a conta${denDono ? ` ${denDono}` : ""}? O perfil e todos os links dela saem do ar. Dá para liberar depois.` }[denAcao];
+      const sel = t.closest(".adm-den").querySelector("[data-den-motivo]");
+      const motivo = denAcao !== "recusar" && sel.value;
+      const aviso = motivo ? ` A pessoa vai ver o motivo: ${MOTIVO_DEN[motivo]}.` : " A pessoa não vai ser avisada.";
+      const pergunta = { recusar: "Recusar? As denúncias abertas deste alvo se fecham e nada muda.", tirar: `Tirar este link do ar? Dá para devolver depois.${aviso}`,
+        suspender: `Suspender a conta${denDono ? ` ${denDono}` : ""}? O perfil e todos os links dela saem do ar. Dá para liberar depois.${aviso}` }[denAcao];
       if (!window.confirm(pergunta)) return;
-      escreve("admin_denuncia_decide", { p_tipo: denTipo, p_alvo: denAlvo, p_acao: denAcao }, ["denuncias"])
+      escreve("admin_denuncia_decide", Object.assign({ p_tipo: denTipo, p_alvo: denAlvo, p_acao: denAcao }, motivo ? { p_motivo: motivo } : {}), ["denuncias"])
         .then((ok) => { if (ok !== true) window.alert("Não gravou. A denúncia já foi decidida, a conta é de admin ou o banco não respondeu."); });
     } else if (t.dataset.denVolta) {
       escreve("admin_denuncia_desfaz", { p_que: t.dataset.denVolta, p_id: t.dataset.denId }, ["denuncias"]);
