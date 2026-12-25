@@ -53,16 +53,26 @@ algumas horas de máquina ligada, sem ninguém na frente.
 ## Por que ler a foto
 
 Metade dos anúncios do Naruto no Japão não escreve o número da carta. O
-`fotos.mjs` usa a mesma rede do scanner do site pra dizer qual é. Medido em 500
-vendas que têm o número no título (25/12/2026): com a folga exigida, a foto diz
-a mesma carta em 98 % delas. A foto nunca decide sozinha:
+`fotos.mjs` usa a mesma rede do scanner do site pra dizer qual é. A foto nunca
+decide sozinha:
 
-- o nome do personagem no título tem que bater com o da carta;
+- o título tem que falar do personagem da carta, e só dele (dois personagens é
+  quase sempre um lote com uma carta na foto);
 - lote, graduada, danificada e réplica continuam saindo pelo título;
 - cartas de números diferentes com a mesma arte ficam sem dono;
-- se o título diz um número e a foto mostra outra carta, a venda sai.
+- se o título diz um número e a foto mostra outra carta, a venda sai;
+- venda 5 vezes acima (ou 8 abaixo) das que têm código não entra pela foto.
 
-Confira o acerto num jogo novo antes de confiar: `--mede 500`.
+Acerto medido em 500 vendas de cada jogo que têm o número no título
+(25/12/2026). O corte é a nota e a folga mínimas pra segunda colocada:
+
+| Jogo | Sem corte | Com o corte |
+| --- | --- | --- |
+| Data Carddass (folga 0,08) | 94% | 98% |
+| Dragon Ball Carddass (nota 0,5, folga 0,13) | 73% | 98% |
+
+Jogo novo: rodar com `--mede 500` antes de confiar, e pôr o corte dele no perfil
+(`S.corteFoto`) se o padrão errar demais.
 
 ## O que cada loja permite
 
