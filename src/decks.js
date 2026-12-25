@@ -1692,15 +1692,19 @@
       </div>`;
     document.body.appendChild(wrap);
     document.body.classList.add("preview-open"); // trava a rolagem do fundo (body+html)
+    // Escape fecha, como nas outras janelas; no app, é também o "voltar" do Android.
+    const fechar = () => { wrap.remove(); document.body.classList.remove("preview-open"); document.removeEventListener("keydown", noEsc); };
+    const noEsc = (ev) => { if (ev.key === "Escape") fechar(); };
+    document.addEventListener("keydown", noEsc);
     wrap.addEventListener("click", async (ev) => {
-      if (ev.target === wrap || ev.target.closest("[data-deck-cancel]")) { wrap.remove(); document.body.classList.remove("preview-open"); return; }
+      if (ev.target === wrap || ev.target.closest("[data-deck-cancel]")) { fechar(); return; }
       if (!ev.target.closest("[data-import-go]")) return;
       const msg = wrap.querySelector("#deckImportMsg");
       msg.textContent = t("decks.loading");
       try {
         const res = await importText(current, wrap.querySelector("#deckImportText").value);
         if (!res.added && !res.missing.length) { msg.textContent = t("decks.importEmpty"); return; }
-        wrap.remove(); document.body.classList.remove("preview-open");
+        fechar();
         renderEditor();
         if (res.missing.length) {
           alert(t("decks.importMissing", { n: res.missing.length }) + "\n\n" + res.missing.slice(0, 20).join("\n"));
@@ -1740,16 +1744,19 @@
           <button type="button" class="deck-mini" data-deck-cancel>${esc(t("decks.cancel"))}</button>
         </div>`;
     }
+    const fechar = () => { wrap.remove(); document.body.classList.remove("preview-open"); document.removeEventListener("keydown", noEsc); };
+    const noEsc = (ev) => { if (ev.key === "Escape") fechar(); };
+    document.addEventListener("keydown", noEsc);
     function go(game, format) {
       const deck = createDeck(game, format, "");
-      wrap.remove(); document.body.classList.remove("preview-open");
+      fechar();
       location.href = `my-decks?id=${encodeURIComponent(deck.id)}`;
     }
 
     let chosenGame = null;
     stepGame();
     wrap.addEventListener("click", (ev) => {
-      if (ev.target === wrap || ev.target.closest("[data-deck-cancel]")) { wrap.remove(); document.body.classList.remove("preview-open"); return; }
+      if (ev.target === wrap || ev.target.closest("[data-deck-cancel]")) { fechar(); return; }
       const g = ev.target.closest("[data-pick-game]");
       if (g) {
         chosenGame = g.dataset.pickGame;
