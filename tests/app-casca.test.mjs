@@ -310,6 +310,22 @@ test("no app: sem anúncio, sem link de pagamento e sem convite de instalar", ()
   assert.equal(sb.window.TCGShared.isStandalonePWA(), true);
 });
 
+// O painel do Cloudflare conta visita por país. A política e a declaração de
+// dados da Play dizem que o app não registra de onde a pessoa vem.
+test("o medidor do Cloudflare entra no site e fica fora do app", () => {
+  const sb = loadShared("window.__test = { injectCfBeacon };");
+  const pede = (nativo) => {
+    let entrou = 0;
+    sb.location = { hostname: "sleevu.app", pathname: "/", search: "", hash: "", href: "https://sleevu.app/" };
+    sb.Capacitor = nativo ? { isNativePlatform: () => true, getPlatform: () => "android" } : undefined;
+    sb.document.head.appendChild = () => { entrou++; };
+    sb.window.__test.injectCfBeacon();
+    return entrou;
+  };
+  assert.equal(pede(false), 1, "no site continua");
+  assert.equal(pede(true), 0, "no app não");
+});
+
 test("a cola usa o mesmo Supabase do site, e o precache dela é só do app", () => {
   const url = (s) => /SUPABASE_URL = "([^"]+)"/.exec(s)[1], chave = (s) => /SUPABASE_KEY = "([^"]+)"/.exec(s)[1];
   const site = ler("src/shared.js"), cola = ler("src/app-casca.js");
