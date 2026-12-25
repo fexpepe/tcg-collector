@@ -111,6 +111,22 @@
         const d = Math.abs(y - c.ano);
         return d <= 1 && !S.cards.some((x) => x !== c && S.pad(x.n) === S.pad(c.n) && x.s !== c.s && Math.abs(x.ano - y) <= d);
       };
+      // Sem 弾 nem ano, o número ainda pode dizer o set: do 1 ao 650 a contagem é
+      // corrida, e o 454 só existe no 第11弾. Número que se repete precisa do
+      // "本弾" e do nome desta carta, sem o nome de nenhuma das homônimas. Vale
+      // fora do 第1弾, que tem reedição.
+      const porNumero = new Map();
+      for (const c of S.cards) porNumero.set(S.pad(c.n), [...(porNumero.get(S.pad(c.n)) || []), c]);
+      // Medido contra a foto (2026-12-25): 867 de 890 vendas batem, e os erros
+      // eram a dupla pelo solo ("No.43 悟空＆悟飯＆悟天" pela No.43 悟空); por isso
+      // o título não pode citar personagem que a carta não tem.
+      const citados = [...new Set(S.cards.flatMap((c) => S.N(c.jp || "").split(/[&・\s]|VS/)))].filter((n) => n.length > 1);
+      const soOsDela = (t, c) => citados.every((n) => !t.includes(n) || S.N(c.jp).includes(n) || n.includes(S.N(c.jp)));
+      const numeroDizOSet = (t, c, nome) => {
+        if (!varios || ordemDo(c) === 1) return false;
+        const outras = porNumero.get(S.pad(c.n)).filter((x) => x.s !== c.s), hondan = /本弾/.test(t);
+        return outras.length ? hondan && nome && soOsDela(t, c) && !outras.some((x) => S.temNome(t, x)) : hondan || nome;
+      };
       const nomeRe = nomes.length ? nomes.join("|") : "(?!)";
       S.temNome = (t, c) => reNome(c.jp, c.en).some((r) => new RegExp(r).test(t));
       // Número solto ANTES do nome: sem dígito, letra ou ponto colado na
@@ -164,7 +180,7 @@
         const doSet = (especial(c) && /特別弾/.test(t)) || [...t.matchAll(/(\d{1,2}|[一二三四五六七八九十]+)\s*弾|初弾|(?:PART|パート|VOL|SERIES)\s*\.?\s*(\d{1,2})(?![0-9])/g)]
           .some((m) => (m[0] === "初弾" ? 1 : kanjiNum(m[1] || m[2])) === ordem);
         // Lista de um set só veio de uma busca com o ano dele: o nome basta.
-        if (!anoNoTitulo && !doSet && (varios || !nome)) return { b: "x", w: "sem-contexto" };
+        if (!anoNoTitulo && !doSet && (varios ? !numeroDizOSet(t, c, nome) : !nome)) return { b: "x", w: "sem-contexto" };
         const q = t.match(/(?<![A-Z0-9])(\d+)\s*-?\s*(枚|点|CARDS?\b|PCS\b)/);
         if (/\bLOTS?\b|SET OF|COMPLETE SET|FULL SET|BUNDLE|まとめ|セット|コンプ|全\s*\d*\s*種/.test(t) || (q && +q[1] >= 2 && +q[1] < 1900)
           || /(?:NO|#)\s*\.?\s*\d{1,3}\s*[〜~-]\s*(?:NO\s*\.?\s*)?\d{1,3}/.test(t)) return { b: "x", w: "lote" };
@@ -174,7 +190,7 @@
         // 究極博版 (Ultimate Expo): as Prism do 第1弾 tiradas de novo pro evento,
         // com "1988" impresso. Outra tiragem com valor próprio, fora do preço
         // da original (decisão de 2026-12-08; saíram No.2 $934, No.3 $187 e $234).
-        if (/リメイク|REMAKE|復刻|REPRINT|REMIX|リミックス|COMPLETE ?BOX|コンプリート ?ボックス|PREMIUM|プレミアム|30TH|ミニ台紙|ベスト ?セレクション|BEST ?SELECTION|リバイバル|REVIVAL|再販|究極博|ULTIMATE ?EXPO/.test(t)) return { b: "x", w: "reedicao" };
+        if (/リメイク|REMAKE|復刻|REPRINT|REMIX|リミックス|COMPLETE ?BOX|コンプリート ?ボックス|PREMIUM|プレミアム|30TH|ミニ台紙|ベスト ?セレクション|BEST ?SELECTION|リバイバル|REVIVAL|再販|香港|萬變咭|台湾版|韓国版|究極博|ULTIMATE ?EXPO/.test(t)) return { b: "x", w: "reedicao" };
         if (/PROXY|FAKE|REPLICA|オリカ|レプリカ|CUSTOM|複製/.test(t)) return { b: "x", w: "replica" };
         const g = t.match(/(PSA|BGS|CGC|SGC|TAG|ARS|AGS|BECKETT)\s*-?\s*(10|[1-9](?:\.5)?)(?![0-9])/);
         if (g) return { b: "g", g: (g[1] === "BECKETT" ? "BGS" : g[1]) + g[2] };
