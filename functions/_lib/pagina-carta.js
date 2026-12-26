@@ -66,6 +66,21 @@ export function precoDeReferencia(entrada) {
   if (entrada.e > 0) return { valor: Number(entrada.e), moeda: "EUR" };
   return null;
 }
+// De que mercado é esse preço. O vintage com preço por vendas reais (`vd`) guarda
+// a mediana de cada país que contou: `vu` (EUA) e `vj` (Japão). Até 2026-12-26 o
+// texto dizia "no mercado americano" pra todo `u`, e 7.035 das 7.536 cartas
+// vintage com preço só têm venda no Japão.
+function mercadoDoPreco(entrada, moeda) {
+  if (moeda === "EUR") return "eu";
+  if (!entrada.vd || !(entrada.vj > 0)) return "us";
+  return entrada.vu > 0 ? "us-jp" : "jp";
+}
+const NO_MERCADO = {
+  us: { pt: "no mercado americano", en: "on the US market", es: "en el mercado estadounidense" },
+  eu: { pt: "no mercado europeu (Cardmarket)", en: "on the European market (Cardmarket)", es: "en el mercado europeo (Cardmarket)" },
+  jp: { pt: "no mercado japonês (Yahoo! e Mercari)", en: "on the Japanese market (Yahoo! and Mercari)", es: "en el mercado japonés (Yahoo! y Mercari)" },
+  "us-jp": { pt: "na média dos mercados americano e japonês", en: "averaging the US and Japanese markets", es: "promedio de los mercados estadounidense y japonés" }
+};
 const SIMBOLO = { USD: "US$", EUR: "€" };
 // "US$ 1.234,50": o texto da página é em português (o JSON-LD segue com ponto).
 function precoPtBr(valor, moeda) {
@@ -353,8 +368,9 @@ function edicaoNoPlural(ed, lang) {
   return EDICAO[ed] ? EDICAO[ed][lang] : "";
 }
 
-// { valor, moeda, posicao, comPreco, edicaoDoRanking, topo, variantes, psa }
-// precoDe(carta) devolve a entrada do chunk de preço ({ u, e, v, g }) ou null.
+// { valor, moeda, onde, posicao, comPreco, edicaoDoRanking, topo, variantes, psa }
+// precoDe(carta) devolve a entrada do chunk de preço ({ u, e, v, g, vd, vu, vj })
+// ou null. onde: a chave do NO_MERCADO.
 export function mercadoDaCarta(card, cartas, precoDe, nomeDaCarta) {
   if (typeof precoDe !== "function") return null;
   const entrada = precoDe(card);
@@ -382,6 +398,7 @@ export function mercadoDaCarta(card, cartas, precoDe, nomeDaCarta) {
   return {
     valor: ref.valor,
     moeda: ref.moeda,
+    onde: mercadoDoPreco(entrada, ref.moeda),
     posicao: i >= 0 && comPreco.length > 1 ? i + 1 : 0,
     comPreco: comPreco.length,
     edicaoDoRanking: multiIdioma ? ed : null,
@@ -403,23 +420,23 @@ function frasesDoMercado(lang, m) {
   if (!m) return [];
   const frases = [];
   const p = (v, moeda) => precoNaLingua(v, moeda, lang);
-  const eur = m.moeda === "EUR";
+  const onde = NO_MERCADO[m.onde][lang === "en" || lang === "es" ? lang : "pt"];
   const quantas = m.comPreco;
   const deQuem = m.edicaoDoRanking == null ? "" : edicaoNoPlural(m.edicaoDoRanking, lang);
   if (lang === "en") {
-    frases.push(`Its reference price is ${p(m.valor, m.moeda)} on the ${eur ? "European market (Cardmarket)" : "US market"}.`);
+    frases.push(`Its reference price is ${p(m.valor, m.moeda)}${m.onde === "us-jp" ? "," : ""} ${onde}.`);
     if (m.posicao === 1) frases.push(`It is the most valuable of the ${quantas}${deQuem ? ` ${deQuem}` : ""} cards in the set with a price.`);
     else if (m.posicao > 1) frases.push(`Among the ${quantas}${deQuem ? ` ${deQuem}` : ""} cards in the set with a price, it ranks ${ordinalEn(m.posicao)}; the most valuable is ${m.topo.nome} (${p(m.topo.valor, m.topo.moeda)}).`);
     if (m.variantes.length) frases.push(`By finish: ${listaNaLingua(m.variantes.map(([k, v]) => `${ACABAMENTO[k].en} ${p(v, "USD")}`), "en")}.`);
     if (m.psa.length) frases.push(`Graded by PSA, its last recorded eBay sale was ${listaNaLingua(m.psa.map((g) => `${p(g.valor, "USD")} in grade ${g.nota}${g.vendas ? ` (${g.vendas} ${g.vendas === 1 ? "sale" : "sales"})` : ""}`), "en")}.`);
   } else if (lang === "es") {
-    frases.push(`Su precio de referencia es ${p(m.valor, m.moeda)}, en el mercado ${eur ? "europeo (Cardmarket)" : "estadounidense"}.`);
+    frases.push(`Su precio de referencia es ${p(m.valor, m.moeda)}, ${onde}.`);
     if (m.posicao === 1) frases.push(`Es la más valiosa de las ${quantas} cartas${deQuem ? ` ${deQuem}` : ""} del set con precio.`);
     else if (m.posicao > 1) frases.push(`Entre las ${quantas} cartas${deQuem ? ` ${deQuem}` : ""} del set con precio, es la ${m.posicao}.ª más valiosa; la primera es ${m.topo.nome} (${p(m.topo.valor, m.topo.moeda)}).`);
     if (m.variantes.length) frases.push(`Por acabado: ${listaNaLingua(m.variantes.map(([k, v]) => `${ACABAMENTO[k].es} ${p(v, "USD")}`), "es")}.`);
     if (m.psa.length) frases.push(`Graduada por PSA, su última venta registrada en eBay fue de ${listaNaLingua(m.psa.map((g) => `${p(g.valor, "USD")} con nota ${g.nota}${g.vendas ? ` (${g.vendas} ${g.vendas === 1 ? "venta" : "ventas"})` : ""}`), "es")}.`);
   } else {
-    frases.push(`O preço de referência dela é ${p(m.valor, m.moeda)}, no mercado ${eur ? "europeu (Cardmarket)" : "americano"}.`);
+    frases.push(`O preço de referência dela é ${p(m.valor, m.moeda)}, ${onde}.`);
     if (m.posicao === 1) frases.push(`É a mais valiosa das ${quantas} cartas${deQuem ? ` ${deQuem}` : ""} do set com preço.`);
     else if (m.posicao > 1) frases.push(`Entre as ${quantas} cartas${deQuem ? ` ${deQuem}` : ""} do set com preço, é a ${m.posicao}ª mais valiosa; a primeira é ${m.topo.nome} (${p(m.topo.valor, m.topo.moeda)}).`);
     if (m.variantes.length) frases.push(`Por acabamento: ${listaNaLingua(m.variantes.map(([k, v]) => `${ACABAMENTO[k].pt} ${p(v, "USD")}`), "pt")}.`);
