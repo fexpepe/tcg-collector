@@ -555,6 +555,41 @@ troca de carta, segunda cópia e mesa vazia, em 40 passos de 4 jogos: 40 certos 
 - Tremor, troca e reflexo são simulados em cima de fotos de verdade. **Falta conferir na mão,
   no Android e no iPhone**, com a pilha de 50 cartas que é o critério desta fase.
 
+#### A mesma carta contava duas vezes (26/12/2026)
+
+Com a carta parada na frente, a leitura automática às vezes somava outra cópia na lista sem
+ninguém ter trocado nada. Nas mesmas 273 fotos, com a luz e a mão simuladas em cima:
+
+| A carta é a mesma, e | Somava outra | Agora |
+|---|---|---|
+| leva um tranco, e até 4 s depois passa um reflexo | 29 a 53 | **0 ou 1** |
+| a lanterna acende, ou acende e apaga | 23 a 60 | **0** |
+| um reflexo passa, aparece ou some durante a leitura | 28 a 57 | **1 ou 2** |
+| um reflexo atravessa a carta em menos de 1 s | 34 a 60 | **1 a 7** |
+
+Voltar de outro app com a carta ainda na frente também somava, nos 4 jogos testados na tela, e
+não soma mais. No site, em 88 passos no celular e 88 no computador, só sobrou errado o da pilha
+de cartas iguais (7 vezes), que já errava antes (6).
+
+- **O que a cena andou vale até ela parar com a carta ali.** O tranco ficava guardado, e o
+  reflexo de segundos depois passava por troca.
+- **Outra cópia pede duas coisas:** a cena andou muito, e mais de 23% da carta virou outra
+  coisa. O reflexo anda tanto quanto uma troca, mas não põe nada no lugar dela.
+- **A lanterna avisa o laço,** e ele espera a luz assentar. Durante uma leitura, só é saída o
+  pulo grande ou o quadro sem carta.
+- **Dez segundos depois de voltar de outro app,** a mesma carta ainda é a de antes de sair.
+- **O preço é na pilha de repetidas:** com a de cima saindo em 0,7 s, a igual que estava logo
+  embaixo conta em 208 das 273 (eram 214). Na tela, com 41 cartas, a regra nova perdeu 2 de 82.
+  Com a mesa aparecendo entre as duas, nada mudou.
+- **A pilha de repetidas é o que mais falta:** na tela a segunda só conta em metade das vezes,
+  antes e agora. A igual aparece no lugar exato da outra, e a cena quase não muda.
+- **Ainda soma à toa:** girar a carta 15° e voltar (96 das 273), aproximar o celular 30% e
+  voltar (144), a luz da sala que apaga e volta (38), tranco muito forte (16, eram 28) e reflexo
+  largo e rápido bem no fim da leitura (18 a 25, eram 55 a 77).
+- **Ainda deixa de contar** a segunda cópia igual trocada toda durante a leitura da primeira.
+- **O laço pesa o mesmo:** a conta nova só roda com a cena mexendo, e custa 1,6 ms com o
+  processador freado seis vezes.
+
 ### Android
 
 O app é uma casca em Capacitor que abre o `sleevu.app` ao vivo (PR #524). Como o

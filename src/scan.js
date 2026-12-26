@@ -1365,7 +1365,8 @@
     penumbra: { contraste: 8, brilho: 20 }, // os mesmos, com a carta achada e o motor da imagem
     parece: 0.5, quase: 0.75,               // semelhança com a foto lida: abaixo de 0,5, a carta não está mais ali; abaixo de 0,75, talvez
     mudou: 0.45,                            // diferença pra foto lida, quando a foto não tinha carta
-    vaza: 0.9, saiu: 0.1, pulou: 0.25, trocou: 0.6 // quanto a cena andou (ver passoAuto)
+    vaza: 0.9, saiu: 0.1, pulou: 0.25, trocou: 0.6, // quanto a cena andou (ver passoAuto)
+    outra: 0.23                             // quanto da carta virou outra coisa (ver outraCoisa)
   };
   // `semCarta` (2026-11-10): sem CARTA achada no quadro, o disparo espera esse tanto de
   // amostras paradas em vez de três. O "tem conteúdo" de antes era só contraste, e
@@ -1455,6 +1456,37 @@
     }
     return maior;
   }
+  // Quanto da carta da cena `a` virou OUTRA COISA em `b`, de 0 a 1: os quadradinhos de 4×4
+  // pontos em que o desenho dela sumiu. Ela pode ter andado até cinco pontos, e cada quadradinho
+  // tem mais um de folga, que a mão gira. Lavado de luz não conta: é um reflexo na mesma carta.
+  function outraCoisa(a, b) {
+    const w = CENA_L, n = 4, N = n * n, S = 5, P = 2 * S + 3, blocos = [], sumiu = new Uint8Array(P * P);
+    for (let y0 = 2; y0 + n < CENA_A; y0 += n) {
+      for (let x0 = 2; x0 + n < w; x0 += n) {
+        let s = 0, s2 = 0, ga = 0, gb = 0;
+        for (let y = y0; y < y0 + n; y++) for (let i = y * w + x0, f = i + n; i < f; i++) { s += a.tracos[i]; s2 += a.tracos[i] * a.tracos[i]; ga += a.g[i]; gb += b.g[i]; }
+        blocos.push({ x0, y0, media: s / N, varia: s2 / N - (s / N) * (s / N), luz: gb > 200 * N && gb > ga + 20 * N });
+      }
+    }
+    // Parte lisa da carta não diz nada: só contam os que têm desenho.
+    const meio = blocos.map((q) => q.varia).sort((p, q) => p - q)[blocos.length >> 1], uteis = blocos.filter((q) => q.varia > Math.max(1, meio * 0.1));
+    for (const q of uteis) {
+      if (q.luz) continue;
+      const bate = new Uint8Array(P * P); // os deslocamentos em que ele bate, com a folga
+      for (let dy = Math.max(-S, -q.y0); dy <= Math.min(S, CENA_A - n - q.y0); dy++) {
+        for (let dx = Math.max(-S, -q.x0); dx <= Math.min(S, w - n - q.x0); dx++) {
+          let s = 0, s2 = 0, sab = 0;
+          for (let y = q.y0; y < q.y0 + n; y++) for (let i = y * w + q.x0, j = i + dy * w + dx, f = i + n; i < f; i++, j++) { const v = b.tracos[j]; s += v; s2 += v * v; sab += a.tracos[i] * v; }
+          if ((sab - q.media * s) / N <= 0.6 * Math.sqrt(q.varia * Math.max(0.5, s2 / N - (s / N) * (s / N)))) continue;
+          for (let v = 0; v < 3; v++) bate.fill(1, (dy + S + v) * P + dx + S, (dy + S + v) * P + dx + S + 3);
+        }
+      }
+      for (let i = 0; i < P * P; i++) if (!bate[i]) sumiu[i]++;
+    }
+    let menor = uteis.length;
+    for (let y = 1; y < P - 1; y++) for (let x = 1; x < P - 1; x++) menor = Math.min(menor, sumiu[y * P + x]);
+    return uteis.length ? menor / uteis.length : 0;
+  }
   // Tem CARTA na amostra de 192×264? No escuro a borda dela fica abaixo da força mínima do
   // acharCarta: antes de procurar, a amostra é clareada até a luz de uma sala (4× no máximo).
   function temCarta(q, brilho) {
@@ -1463,10 +1495,12 @@
     return !!acharCarta(g, 96, 132, 0.22);
   }
 
-  // O ESTADO do laço: { armado, parados, lida, vazia, andou, pico, talvez, cega }.
+  // O ESTADO do laço: { armado, parados, lida, vazia, andou, pico, outra, talvez, cega }.
   //   lida: a cena da última foto lida; `vazia`: a leitura dela não achou carta;
   //   andou: quanto a cena se mexeu há pouco: soma o que passa da mão parada e perde um
-  //     décimo a cada amostra; `pico`: o maior `andou` desde aquela foto;
+  //     décimo a cada amostra; `pico`: o maior `andou` desde aquela foto; `outra`: nesse meio
+  //     tempo apareceu outra coisa no lugar da carta. Zeram os três quando a cena para com ela
+  //     ainda ali;
   //   talvez: rearmou sem ter certeza de que a carta saiu;
   //   cega: o último disparo saiu sem ver carta no quadro.
   // A carta lida SAIU do quadro (ou trocou)? Não basta a cena de agora não se parecer com a
@@ -1490,11 +1524,18 @@
   function passoAuto(st, m, cfg) {
     const c = cfg || AUTO, andou = (st.andou || 0) * c.vaza + Math.max(0, (m.movimento || 0) - c.parada);
     const s = Object.assign({}, st, { andou, pico: Math.max(st.pico || 0, andou) });
+    if (s.lida && !s.vazia && !s.outra && andou > c.saiu) s.outra = outraCoisa(s.lida, m.cena) > c.outra;
     if (!st.armado || st.talvez) {
       const saiu = s.lida ? saiuDoQuadro(s, m.cena, c) : "";
       if (!s.lida) s.lida = m.cena; // leu uma foto da galeria: a cena da câmera começa a contar daqui
       if (saiu) s.talvez = saiu === "talvez";
-      if (!st.armado) return { st: Object.assign(s, { armado: !!saiu, parados: 0 }), disparar: false };
+      if (!st.armado) {
+        // Parou, e a carta não saiu: o tranco acabou ali. Guardado, ele fazia o reflexo de
+        // segundos depois passar por outra cópia, em até 53 das 273 fotos de teste (2026-12-26).
+        s.parados = !saiu && m.movimento < c.parada ? (st.parados || 0) + 1 : 0;
+        if (s.parados >= c.quadros) Object.assign(s, { andou: 0, pico: 0, outra: false });
+        return { st: Object.assign(s, { armado: !!saiu }), disparar: false };
+      }
     }
     const luz = (m.contraste > c.contraste && m.brilho > c.brilho)
       || (!!m.imagem && m.carta === true && m.contraste > c.penumbra.contraste && m.brilho > c.penumbra.brilho);
@@ -1504,8 +1545,19 @@
   }
   // A leitura que vai começar é da mesma cópia que a anterior? A cena andou pouco demais pra
   // alguém ter tirado uma carta e posto outra (foi um reflexo que passou, ou ela inclinada),
-  // ou nunca deixou de lembrar a foto.
-  const mesmaCopia = (st) => !!st.lida && !st.vazia && (!!st.talvez || (st.pico || 0) <= AUTO.trocou);
+  // ou nunca deixou de lembrar a foto. E o reflexo que passa depressa anda tanto quanto uma
+  // troca, mas não põe nada no lugar da carta: sem olhar isso ele contava mais uma em até 60
+  // das 273 fotos (2026-12-26).
+  const mesmaCopia = (st) => !!st.lida && !st.vazia && (!!st.talvez || (st.pico || 0) <= AUTO.trocou || !st.outra);
+  // A LANTERNA acendeu ou apagou com a carta já lida: a cena dá um pulo, e a carta é a mesma.
+  // Vale a cena que vier, sem reler à toa nem contar outra cópia (até 60 das 273, 2026-12-26). Só
+  // lê de novo com a tela em `duvida`, que a luz nova pode tirar. Esperando carta, ou depois de
+  // uma foto sem nenhuma, nada muda: a cena nova já faz ler.
+  function outraLuz(st, duvida) {
+    if (!st.lida || st.vazia || (st.armado && !st.talvez)) return st;
+    const le = st.armado || !!duvida;
+    return Object.assign({}, st, { armado: le, talvez: le, parados: 0, lida: null, andou: 0, pico: 0, outra: false });
+  }
   // O estado depois de uma leitura. `foto`, `agora`: as cenas da foto lida e deste momento;
   // `pulou`: a carta da foto saiu do quadro durante a leitura. Se ela continua ali, vale a
   // cena de agora, e o que se mexer conta daqui. Se saiu, vale a foto: a próxima amostra já
@@ -1513,7 +1565,7 @@
   function depoisDeLer(foto, agora, pulou, vazia, talvez) {
     const st = { armado: false, parados: 0, lida: foto || agora || null, vazia: !!vazia, andou: 0, pico: 0 };
     if (!foto || !agora) return st;
-    if (pulou || (vazia && saiuDoQuadro(st, agora, AUTO))) { st.andou = st.pico = AUTO.trocou + 0.01; return st; }
+    if (pulou || (vazia && saiuDoQuadro(st, agora, AUTO))) return Object.assign(st, { andou: AUTO.trocou + 0.01, pico: AUTO.trocou + 0.01, outra: true });
     st.lida = agora;
     if (talvez && !vazia && semelhancaDeCena(foto, agora) < AUTO.quase) st.armado = st.talvez = true;
     return st;
@@ -3380,20 +3432,29 @@
     // A CENA vigiada durante uma leitura, quando o laço está parado: conta os PULOS (a carta
     // da `foto`, uma amostra, saiu do quadro, trocou ou foi mexida depressa) com a régua dele.
     // A cada pulo a conta recomeça da cena nova. Inclinar devagar não é pulo, e o "talvez" do
-    // laço fica pro fim da leitura.
+    // laço fica pro fim da leitura. SAÍDAS são os pulos que andaram o bastante pra vir outra
+    // cópia (ver mesmaCopia); os menores também ficam em "talvez": o reflexo que some no meio
+    // da leitura contava mais uma em até 57 das 273 (2026-12-26). A lanterna idem, e a dica
+    // de pouca luz manda acendê-la bem nessa hora (ver outraLuz).
     function vigiarCena(rec, foto) {
-      let a = foto, pulos = 0, tm = 0, st = { armado: false, lida: foto && foto.cena };
+      let a = foto, pulos = 0, saidas = 0, tm = 0, st = { armado: false, lida: foto && foto.cena };
       const mede = () => {
         try {
           a = amostrar(rec, a && a.g);
-          st = passoAuto(st, Object.assign(a.m, { cena: a.cena })).st;
-          if (st.armado && !st.talvez) { pulos += 1; st = { armado: false, lida: a.cena }; }
+          st = Date.now() < calmaAte ? { armado: false, lida: a.cena, talvez: true } : passoAuto(st, Object.assign(a.m, { cena: a.cena })).st;
+          if (st.armado && !st.talvez) {
+            // Pulo pequeno, mas sem carta no quadro: ela foi tirada, e a que vier é outra.
+            const mesma = mesmaCopia(st) && temCarta(a.q, a.m.brilho);
+            pulos += 1;
+            if (!mesma) saidas += 1;
+            st = { armado: false, lida: a.cena, talvez: mesma };
+          }
         } catch (e) { /* o vídeo caiu: fica a última medida */ }
         tm = setTimeout(mede, AUTO.intervalo);
       };
       mede();
       return {
-        pulos: () => pulos, talvez: () => !!st.talvez, mexendo: () => !!a && a.m.movimento > AUTO.parada, amostra: () => a, para: () => clearTimeout(tm),
+        pulos: () => pulos, saidas: () => saidas, talvez: () => !!st.talvez, mexendo: () => !!a && a.m.movimento > AUTO.parada, amostra: () => a, para: () => clearTimeout(tm),
         longe: (f) => (a && f ? diferenca(a.cena.g, f.cena.g, CENA_L, CENA_A) : NaN) // quanto a cena está diferente da daquela foto
       };
     }
@@ -3429,6 +3490,8 @@
             // A cena mudou (carta trocada): a dica da leitura que falhou sai.
             if (!estAuto.armado && r.st.armado && dicaFalha) { dicaFalha = ""; if (!dq) pronto(); }
             estAuto = r.st;
+            // Voltou, e a carta de antes está no lugar: a próxima já é outra cópia.
+            if (!estAuto.armado && !estAuto.vazia && estAuto.parados >= AUTO.quadros) voltaAte = 0;
           }
           if (dq !== dicaQuadro) { dicaQuadro = dq; pronto(); }
           if (r && r.disparar) lerAgora(true);
@@ -3706,7 +3769,7 @@
         cedo = ha() + DE_NOVO.parado;
         // Um pulo no meio da rajada conta contra os dois lados: pode ser outra carta na foto,
         // e pode ser outra depois dela.
-        const antes = cena.pulos(), cap = await rajada(rec, RAJADA.auto, tela), pulos = cena.pulos();
+        const antes = cena.saidas(), cap = await rajada(rec, RAJADA.auto, tela), pulos = cena.pulos();
         const n = cap && segue() ? await olhar(tela, rec, auto, tr, so, o) : null;
         if (!n) break;
         foto = cap.amostra;
@@ -3750,7 +3813,7 @@
           // mesma carta outra vez. A releitura que não reconheceu nada, com o contorno ali, não
           // é quadro vazio: a carta já lida continua no lugar.
           const foto = captura && captura.amostra, agora = cena.amostra(), vazia = !o.res.achados.length && !(repete && o.r.contorno);
-          estAuto = depoisDeLer(foto && foto.cena, agora && agora.cena, cena.pulos() !== o.antes, vazia, cena.talvez());
+          estAuto = depoisDeLer(foto && foto.cena, agora && agora.cena, cena.saidas() !== o.antes, vazia, cena.talvez());
           amostraAnt = agora && agora.g;
         }
         if (dg) dg.imagem = Object.assign({}, o.r, { jogo: imgJogo, quadro: o.quadro, cartas: o.cartas, achados: o.r.achados.slice(0, 6), perto: o.perto, olhares: o.olhares });
@@ -4024,7 +4087,11 @@
     // <camera-fora>
     let voltaCamera = false; // saiu com a câmera ligada: reabre na volta
     let abertaEm = 0;        // quando a câmera atual abriu
-    let calmaAte = 0;        // a leitura automática espera a imagem assentar
+    let calmaAte = 0;        // até quando a leitura automática espera a imagem assentar
+    // Quem foi a outro app e voltou com a carta ainda na frente mexeu o celular, e a mesma
+    // carta contava outra vez. Até `voltaAte`, ela ainda é a de antes de sair.
+    const FOLGA_VOLTA = 10000;
+    let voltaAte = 0;
     // No iPhone quem pausa e retoma a câmera é o sistema, e pedir de novo pode
     // reabrir a pergunta de permissão: lá só se reabre se ela tiver morrido.
     const sistemaPausa = /iP(hone|ad|od)/.test(navigator.userAgent)
@@ -4037,10 +4104,10 @@
     function aoMudarVista() {
       if (document.hidden) {
         if (stream && !sistemaPausa) { voltaCamera = true; desligarCamera(); }
-      } else if (voltaCamera) {
-        voltaCamera = false;
-        abrirCamera();
+        return;
       }
+      voltaAte = Date.now() + FOLGA_VOLTA;
+      if (voltaCamera) { voltaCamera = false; abrirCamera(); }
     }
     // A câmera caiu sem ninguém pedir (outro app tomou, ou o aparelho cortou).
     // Tenta de novo uma vez; se a que caiu mal tinha aberto, insistir viraria
@@ -4104,10 +4171,19 @@
     btnTorch.addEventListener("click", async () => {
       if (!stream) return;
       const on = btnTorch.getAttribute("aria-pressed") !== "true";
+      calmaAte = Date.now() + 3000; // o laço não olha enquanto a luz muda
       try {
         await stream.getVideoTracks()[0].applyConstraints({ advanced: [{ torch: on }] });
         btnTorch.setAttribute("aria-pressed", on ? "true" : "false");
+        amostraAnt = null;
+        sugerirLanterna(false);
+        // No meio de uma leitura, quem vê a luz mudar é a vigia da cena (vigiarCena).
+        if (!ocupado && !disparando) {
+          estAuto = outraLuz(estAuto, emDuvida);
+          if (dicaQuadro) { dicaQuadro = ""; pronto(); } // a dica era da luz de antes
+        }
       } catch (e) { /* aparelho recusou */ }
+      calmaAte = Date.now() + 700; // e a câmera ainda acerta a exposição
     });
 
     // ── Resultado e folha ────────────────────────────────────────────────────
@@ -4257,7 +4333,8 @@
       const incerta = duvida ? "carta" : r.imagem && achados.length > 1 && !(foto && foto.claro) ? "edicao" : "";
       // A mesma cópia, lida de novo. O que está na tela só muda se ela estava em dúvida e agora
       // não está mais.
-      const denovo = repete && achados.some(ehDaUltima);
+      const denovo = (repete || (auto && Date.now() < voltaAte)) && achados.some(ehDaUltima);
+      if (achados.length) voltaAte = 0;
       if (quieta && (!achados.length || (denovo && (!emDuvida || incerta)))) return;
       if (achados.length) tocou = false; // é a carta que ele queria
       const mesma = auto && (denovo || (Date.now() < inclinadaAte && !!achados.length && ehDaUltima(achados[0])));
@@ -5048,7 +5125,7 @@
     numeroDe, noSet,
     casaCodigo, chaveDoSet, filtrarPorIndice, orfaosDoIndice, escolherPelaArte, filtrarSets, vizinhosDoNumero, vizinhosDoSet, estadoDaFoto, cartasPelasPalavras, montarIndice,
     faixaDePreco, configSom, SONS, VIBRA,
-    reduz, diferenca, medirQuadro, cenaDe, semelhancaDeCena, temCarta, passoAuto, mesmaCopia, depoisDeLer, dicaDoQuadro, varianteDe, AUTO,
+    reduz, diferenca, medirQuadro, cenaDe, semelhancaDeCena, outraCoisa, temCarta, passoAuto, mesmaCopia, outraLuz, depoisDeLer, dicaDoQuadro, varianteDe, AUTO,
     cinzaDe, nitidez, relatorio,
     motivoSemCamera, acharCarta, realcarLocal, planoDasPassadas,
     casasDoTotal, medidaDaGuia, topoDaDica, pilhaDoVoltar, voltou: voltar.voltou, CORES_DO_JOGO, coresDoEscuro,

@@ -4,6 +4,7 @@
 //   - sair da tela desliga a câmera, e voltar reabre UMA vez;
 //   - sair enquanto ela ainda abria também desliga;
 //   - câmera que cai sozinha reabre, sem virar laço;
+//   - na volta, a carta que ainda está na frente é a de antes, e não outra cópia;
 //   - o iPhone fica com o comportamento do sistema.
 // Roda com: node --test tests/
 import { test } from "node:test";
@@ -27,7 +28,7 @@ function monta(navigator = ANDROID) {
     let stream = null;
     ${bloco}
     return { sai: () => { document.hidden = true; aoMudarVista(); }, volta: () => { document.hidden = false; aoMudarVista(); },
-      cai: aoCairCamera, desliga: desligarCamera, liga: (s) => { stream = s; abertaEm = Date.now(); }, get stream() { return stream; } };`)(
+      cai: aoCairCamera, desliga: desligarCamera, liga: (s) => { stream = s; abertaEm = Date.now(); }, get stream() { return stream; }, get voltaAte() { return voltaAte; } };`)(
     doc, navigator, { setAttribute: (k, v) => { feito.luz = v; } }, () => { feito.abriu++; }, (m) => feito.semCamera.push(m), { now: () => relogio.agora });
   return { api, feito, doc, relogio, novo };
 }
@@ -75,6 +76,17 @@ test("no iPhone quem pausa é o sistema: sair não desliga nem pede a permissão
   const s = novo(); api.liga(s); api.sai(); api.volta();
   assert.equal(s.tr.parada, false);
   assert.equal(feito.abriu, 0);
+});
+
+test("voltou: por uns segundos, a mesma carta na frente é a de antes de sair", () => {
+  for (const aparelho of [ANDROID, IPHONE]) {
+    const { api, relogio, novo } = monta(aparelho);
+    api.liga(novo()); api.sai();
+    assert.equal(api.voltaAte, 0);
+    relogio.agora += 60000; api.volta();
+    assert.ok(api.voltaAte >= relogio.agora + 5000, "tempo de a câmera abrir e a pessoa mirar de novo");
+    assert.ok(api.voltaAte <= relogio.agora + 15000);
+  }
 });
 
 test("fiação: escuta, solta ao fechar, e confere a tela depois de a câmera abrir", () => {
