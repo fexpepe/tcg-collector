@@ -23,8 +23,10 @@
 // coberto pelo espelho R2. 1.370 das 11.734 cartas vêm sem foto (imageCount 0,
 // medido em 14/11/2026), quase todas Pre-Release, Release Event e 2nd Edition:
 // a carta do set com um selo ou reimpressa. Essas pegam a foto da irmã do
-// mesmo set (scripts/lib/imagem-da-irma.mjs, REGRAS_DBS abaixo). As promos de
-// torneio e de judge sem foto ficam sem: têm arte própria.
+// mesmo set (scripts/lib/imagem-da-irma.mjs, REGRAS_DBS abaixo). Nas promos de
+// torneio e de juiz a regra não entra, porque parte delas tem arte própria e o
+// nome não avisa. As que só mudam o carimbo foram ligadas uma a uma em
+// scripts/data/dbs-foto-de-outra-tiragem.json (26/12/2026).
 //
 // O que NÃO vem daqui: o ilustrador (a TCGCSV não publica).
 //
@@ -32,6 +34,7 @@
 // (política única do site).
 //
 //   node scripts/sync-dbs.mjs
+import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dataDoGrupo, writeGameCatalog, readGlobalVar, preserveMissingCards, fetchJsonRetry, sleep } from "./lib/sync-common.mjs";
 import { nomeDoSet } from "./lib/nome-do-set.mjs";
@@ -53,8 +56,10 @@ export const SET_FIXO = {
 // versão base com versão base. O carimbo é o sufixo que o grupo ganha na
 // edição com selo ou reimpressa do mesmo set: "Rise of the Unison Warrior
 // (2nd Edition)", "Fearsome Rivals Release Event", "Cross Spirits Pre-Release
-// Cards".
+// Cards". `pares`: a mesma arte com outro carimbo, conferida na imagem.
+const { pares } = JSON.parse(await readFile(new URL("scripts/data/dbs-foto-de-outra-tiragem.json", ROOT), "utf8"));
 export const REGRAS_DBS = {
+  pares,
   soArteBase: true,
   carimbo: /\s*(?:Release Event(?: Cards)?|Pre-Release Cards|\(2nd Edition\))\s*$/i
 };

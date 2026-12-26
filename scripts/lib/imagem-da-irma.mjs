@@ -53,11 +53,12 @@
 //     imagem, pra carta que a regra não alcança. Só vale quando a regra não
 //     achou irmã e a foto do par existe. No Yu-Gi-Oh o número muda de set pra
 //     set, e o nome sozinho erra: a Raigeki do Rarity Collection 5 tem texto
-//     japonês sobre o desenho e o nome não avisa (26/12/2026).
+//     japonês sobre o desenho e o nome não avisa. No Dragon Ball Super Masters
+//     é a promo que só muda o carimbo (26/12/2026).
 //
-// Quem usa: Riftbound (regra pura), Yu-Gi-Oh (`arte` e `pares`), Weiß (`arte`), FFTCG (`arte`:
-// a Noir), Palworld (regra pura), One Piece e DBFW (REGRAS_BANDAI), Digimon
-// (REGRAS_DIGIMON).
+// Quem usa: Riftbound (regra pura), Yu-Gi-Oh (`arte` e `pares`), Weiß (`arte`),
+// FFTCG (`arte`: a Noir), Palworld (regra pura), One Piece e DBFW
+// (REGRAS_BANDAI), Digimon (REGRAS_DIGIMON), DBS Masters (REGRAS_DBS).
 // Ficaram de fora, medido no mesmo dia: Union Arena (as sem foto são as
 // paralelas "(SR*)", outra arte), Sorcery (sem número, e a promo tem arte
 // própria), Godzilla (o "+" do Promotion Pack é outra arte em 38 de 102
@@ -158,7 +159,14 @@ export function irmasComFoto(produtos, regras = {}) {
   for (const p of produtos) {
     if (!semFoto(p)) continue;
     const minhaArte = qualificadoresDeArte(p.name, regras);
-    if (soArteBase && minhaArte) continue;
+    const conferida = (pares[p.productId] || {}).foto;
+    const doPar = temFoto.has(conferida) ? conferida : null;
+    // O par vale também pra carta com qualificador ("(Level 2)"), que a regra
+    // da arte base pula: foi conferido na imagem, não deduzido do nome.
+    if (soArteBase && minhaArte) {
+      if (doPar) irmas.set(p.productId, doPar);
+      continue;
+    }
     // Sem número a chave é só o nome, e o nome não diz a arte: o "Soul (SSS)"
     // do Palworld BP01 não é o "Soul" das Prototype Cards. Só o mesmo set.
     const outroSetVale = !!numeroBase(p.number) && !temLetraDeVariante(p.number);
@@ -168,9 +176,8 @@ export function irmasComFoto(produtos, regras = {}) {
       .filter((q) => qualificadoresDeArte(q.name, regras) === minhaArte)
       .map((q) => ({ q, d: distancia(meus, qualificadores(q.name)), outroSet: q.groupId === p.groupId ? 0 : 1 }))
       .sort((x, y) => x.d - y.d || x.outroSet - y.outroSet || x.q.productId - y.q.productId);
-    const conferida = (pares[p.productId] || {}).foto;
     if (candidatas.length) irmas.set(p.productId, candidatas[0].q.productId);
-    else if (temFoto.has(conferida)) irmas.set(p.productId, conferida);
+    else if (doPar) irmas.set(p.productId, doPar);
   }
   return irmas;
 }
