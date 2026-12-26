@@ -327,8 +327,8 @@ informação sobre cartas, não serviço financeiro. ID de publicidade: não usa
 
 Estudada em 23/12/2026: [`docs/ECA-DIGITAL.md`](../../docs/ECA-DIGITAL.md). O mais
 seguro é contar que ela vale para o Sleevu. O perfil fechado por padrão (D6), a
-página para responsáveis (`/parents`) e a leitura da idade informada pela loja já
-estão feitos. Na página **Age signals** do Play Console não mude as faixas: as
+página para responsáveis (`/parents`), a leitura da idade informada pela loja e o
+controle dos pais (Configurações, 25/12/2026) já estão feitos. Na página **Age signals** do Play Console não mude as faixas: as
 padrão (0 a 12, 13 a 15, 16 a 17, 18 ou mais) são as que o app espera.
 
 ## Testes na Play

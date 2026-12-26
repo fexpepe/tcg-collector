@@ -864,8 +864,10 @@ function deckPageHtml(dp) {
     return `${rotulo}<ul class="dk-list">${itens.map(linhaDe).join("")}</ul>`;
   }).join("\n      ");
   const banner = absUrl(capa || image);
+  // data-jogo: é por ele que o controle dos pais (src/escondidos.js) sabe de
+  // que jogo é a página.
   return `<!doctype html>
-<html lang="${LANG_ESTATICA}" data-idioma-fixo data-traduzivel>
+<html lang="${LANG_ESTATICA}" data-idioma-fixo data-traduzivel data-jogo="${escapeAttr(deck.game)}">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">

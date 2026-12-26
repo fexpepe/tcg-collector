@@ -107,7 +107,7 @@ test("o prerender marca como idioma fixo as páginas que carregam o theme.js", (
     if (!t.includes("/src/theme.js")) continue;
     // data-traduzivel (2026-12-03): /games, artista e deck, traduzidas no
     // cliente pelo src/estatica-textos.js (tests/estatica-textos.test.mjs).
-    assert.match(t, /^\s*<html lang="[^"]+" data-idioma-fixo( data-traduzivel)?>/, "template com theme.js sem data-idioma-fixo");
+    assert.match(t, /^\s*<html lang="[^"]+" data-idioma-fixo( data-traduzivel( data-jogo="[^"]+")?)?>/, "template com theme.js sem data-idioma-fixo");
   }
 });
 

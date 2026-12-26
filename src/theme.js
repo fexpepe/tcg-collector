@@ -471,6 +471,25 @@
     }
   } catch (e) { /* i18n quebrado é melhor que página quebrada: t() devolve a chave */ }
 
+  // --- Controle dos pais (2026-12-25) -------------------------------------
+  // Jogo que o responsável escondeu neste aparelho não pode nem piscar na
+  // tela: o src/escondidos.js entra aqui, SÍNCRONO, antes do corpo da página.
+  // Só existe pra quem ligou (Configurações): sem a chave, nada é baixado.
+  // A chave não começa com "tcg-" de propósito: "Excluir conta e dados" apaga
+  // tudo que começa assim, e não pode ser o jeito de desligar o controle.
+  // Em produção este arquivo e o game.js são um só (boot.js), então o script
+  // escrito aqui roda DEPOIS do game.js; em dev, antes. Ele não depende disso.
+  try {
+    var CONTROLE = "sleevu-responsavel-v1";
+    var controle = localStorage.getItem(CONTROLE);
+    if (controle) document.write('<script src="/src/escondidos.js"' + (nonce ? ' nonce="' + nonce + '"' : "") + '><\/script>');
+    // Página de antes da mudança: outra aba aberta, ou a que o "voltar" devolve
+    // pronta, sem rodar script nenhum de novo.
+    var confereControle = function () { if (localStorage.getItem(CONTROLE) !== controle) location.reload(); };
+    window.addEventListener("pageshow", function (e) { if (e.persisted) confereControle(); });
+    window.addEventListener("storage", function (e) { if (e.key === CONTROLE) confereControle(); });
+  } catch (e) { /* sem armazenamento não há controle pra ligar */ }
+
   function soltaTexto() { document.documentElement.removeAttribute("data-i18n-espera"); }
 
   // Tradução do HTML estático assim que a tabela do idioma existe. É o mesmo

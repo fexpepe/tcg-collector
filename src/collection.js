@@ -475,7 +475,9 @@
         // Chip "Vintage": só com o catálogo na mão dá pra saber se alguma carta
         // sua é vintage (flag/prefixo/ano). Reconstrói a fileira com o chip no
         // fim e remarca o ativo (que pode ser o próprio vintage, vindo da URL).
-        if (cards.some((card) => owned.has(card.id) && shared.isVintageCard(card))) {
+        // cardMatchesGameFilter e não isVintageCard: com o controle dos pais
+        // ligado, o vintage de um jogo escondido não acende o chip.
+        if (cards.some((card) => owned.has(card.id) && shared.cardMatchesGameFilter(card, shared.VINTAGE_FILTER))) {
           shared.setGameFilterScope(gamesComCarta, { vintage: true });
           shared.markGameFilterChip(gameFilter);
         }

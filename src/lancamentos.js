@@ -206,7 +206,9 @@
   fetch("data/releases.generated.json", { cache: "no-cache" })
     .then((r) => (r.ok ? r.json() : null))
     .then((dados) => {
-      porAba = separa((dados && dados.sets) || [], hojeISO());
+      // Sem os jogos do controle dos pais (src/escondidos.js), quando ligado:
+      // a contagem das abas e o filtro saem certos.
+      porAba = separa(((dados && dados.sets) || []).filter((s) => !window.TCGEscondidos?.fora(s.g)), hojeISO());
       logos = (dados && dados.logos) || {};
       // Sem nada marcado pela frente, a página abre direto nos que saíram.
       if (!porAba.breve.length && porAba.saiu.length) aba = "saiu";

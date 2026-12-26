@@ -203,7 +203,7 @@ test("a espera do texto marcado é a mesma regra do styles.css", () => {
 test("o prerender: as três páginas traduzíveis carregam o tradutor logo depois do theme.js", () => {
   const prerender = ler("scripts/prerender-catalog.mjs");
   const templates = prerender.split("<!doctype html>").slice(1).map((t) => t.split("</html>")[0]);
-  const traduziveis = templates.filter((t) => /<html lang="[^"]+" data-idioma-fixo data-traduzivel>/.test(t));
+  const traduziveis = templates.filter((t) => /<html lang="[^"]+" data-idioma-fixo data-traduzivel[^>]*>/.test(t));
   assert.equal(traduziveis.length, 3, "esperava /games, artista e deck");
   for (const t of traduziveis) {
     assert.match(t, /<script src="\/src\/theme\.js"><\/script>\n\s*\$\{SCRIPT_ESTATICA\}/);

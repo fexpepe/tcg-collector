@@ -684,6 +684,11 @@
   let cargaParcial = false;    // borda devolveu menos carta do que se pediu
   function limpaMemo() { memoLinhas = new Map(); memoSlabs = null; cartasPorJogo = null; }
 
+  // Controle dos pais: as listas daqui só mostram os jogos liberados. O
+  // patrimônio, o gráfico e o CSV seguem com a coleção inteira (o porquê está
+  // no alto do src/escondidos.js). Vale pra carta, pasta e fatia: tudo com .game.
+  const aparece = (x) => !window.TCGEscondidos?.fora(x.game);
+
   // Cada linha é um lote carta×variante×condição da coleção, com valor unitário.
   // A conta vive no shared (collectionValueLines): é a MESMA da Coleção e do Hub.
   function collectionLines(gf) {
@@ -914,7 +919,7 @@
     let efeito = 0, subiram = 0, cairam = 0;
     lotes.forEach(({ card, lote, qtd }) => {
       const g = card.game || "pokemon";
-      if (!deltasByGame[g] || !(lote > 0)) return;
+      if (!deltasByGame[g] || !(lote > 0) || !aparece(card)) return;
       const p = Number(deltasByGame[g].c[card.id]);
       if (!p) return;
       const chg = (lote * p) / (100 + p);
@@ -962,7 +967,7 @@
       if (!inG(e.cardId)) return;
       const card = cardsById.get(e.cardId);
       const qty = owned.variantTotal(e.cardId, e.variant);
-      if (!card || qty <= 0) return;
+      if (!card || qty <= 0 || !aparece(card)) return;
       const paidUnit = shared.moneyToCurrent(e.v, e.cur);
       let now = 0;
       owned.conditionBreakdown(e.cardId, e.variant).forEach(({ condition, quantity }) => {
@@ -1063,7 +1068,7 @@
       if (vs.comCusto) itens.push({ rotulo: t("portfolio.sales.realized"), valor: escapeHtml(signedMoney(vs.realizado)), extra: escapeHtml(t("portfolio.sales.roi", { pct: `${sign(vs.roi)}${Math.abs(vs.roi).toFixed(0)}` })), klass: cls(vs.realizado) });
       if (vs.melhor) {
         const card = cardsById.get(vs.melhor.it.cardId);
-        itens.push({ rotulo: t("portfolio.sales.best"), valor: `+${escapeHtml(money(vs.melhor.pnl))}`, extra: escapeHtml(card ? card.name : ""), klass: "is-up" });
+        itens.push({ rotulo: t("portfolio.sales.best"), valor: `+${escapeHtml(money(vs.melhor.pnl))}`, extra: escapeHtml(card && aparece(card) ? card.name : ""), klass: "is-up" });
       }
       corpo += numeros(itens);
       // COBERTURA: dizer quantas vendas entram no resultado, e dar o caminho pra
@@ -1126,7 +1131,7 @@
   function linhasDeDesejo() {
     const linhas = [];
     cards.forEach((card) => {
-      if (gameFilter !== "all" && card.game !== gameFilter) return;
+      if ((gameFilter !== "all" && card.game !== gameFilter) || !aparece(card)) return;
       wishlist.variants(card.id).forEach((variante) => {
         const valor = shared.cardValue(card, variante, prices).value || 0;
         const alvo = wishTargets.get(card.id);
@@ -1139,7 +1144,7 @@
     const linhas = [];
     listStore.list().forEach((l) => {
       const { total, itens, semPreco } = valorDaLista(l, gameFilter);
-      if (!itens) return; // lista vazia, ou toda de outro jogo que o filtro cortou
+      if (!itens || !aparece(l)) return; // lista vazia, ou toda de outro jogo que o filtro cortou
       linhas.push({
         nome: l.name || t("lists.untitled"), cor: l.color || "var(--accent)",
         // Abre a PASTA (a página é pastas?id=).
@@ -1361,8 +1366,8 @@
   function fatiasPor(lines, slabs, keyFn) {
     const map = new Map();
     const soma = (k, v, n) => { const f = map.get(k) || { label: k, value: 0, n: 0 }; f.value += v; f.n += n; map.set(k, f); };
-    lines.forEach((l) => { const k = keyFn(l.card); if (k) soma(k, l.total, l.quantity); });
-    slabs.forEach((s) => { const c = cardsById.get(s.cardId); if (!c || !(s.value > 0)) return; const k = keyFn(c); if (k) soma(k, s.value, 1); });
+    lines.forEach((l) => { const k = aparece(l.card) && keyFn(l.card); if (k) soma(k, l.total, l.quantity); });
+    slabs.forEach((s) => { const c = cardsById.get(s.cardId); if (!c || !(s.value > 0) || !aparece(c)) return; const k = keyFn(c); if (k) soma(k, s.value, 1); });
     return Array.from(map.values()).filter((f) => f.value > 0).sort((a, b) => b.value - a.value);
   }
   function fatiasPorJogo() {
@@ -1373,7 +1378,7 @@
         value: l.total + sl.reduce((s, x) => s + (x.value || 0), 0),
         n: l.totalCopies + sl.length
       };
-    }).filter((f) => f.value > 0).sort((a, b) => b.value - a.value);
+    }).filter((f) => f.value > 0 && aparece(f)).sort((a, b) => b.value - a.value);
   }
   function renderAlloc() {
     const sec = elements.alloc;
@@ -1475,7 +1480,7 @@
         estimated: false, qty: 1, unit: s.value, total: s.value
       });
     });
-    return rows.filter((r) => r.total > 0).sort((a, b) => b.total - a.total);
+    return rows.filter((r) => r.total > 0 && aparece(r.card)).sort((a, b) => b.total - a.total);
   }
   function renderTop() {
     const sec = elements.top;
