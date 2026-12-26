@@ -2194,10 +2194,12 @@
   // glifos do código crescem junto antes do OCR. O disparador fica embaixo, onde o polegar já está; o resultado
   // aparece entre ele e a moldura, sem tirar o olho da carta; a correção
   // (código, jogo, candidatos) mora numa folha que só sobe quando precisa.
-  // Tudo em cores FIXAS (escuro sobre vídeo), independentes do tema do site;
-  // só os acentos (--accent) seguem o tema.
+  // Tudo em cores FIXAS (escuro sobre vídeo), independentes do tema do site. A
+  // cor do jogo (--accent) é a única que vem da página, e sempre a do tema
+  // escuro (coresDoEscuro). O color-scheme é o dos controles do navegador: no tema
+  // claro, a lista de jogos abria com texto branco sobre branco.
   const ESTILO = `
-.scan-modal { position: fixed; inset: 0; z-index: 75; overflow: hidden; background: #0b0d12; color: #f3f5f7; --scan-top: max(env(safe-area-inset-top, 0px), 12px); --scan-bot: max(env(safe-area-inset-bottom, 0px), 16px); }
+.scan-modal { position: fixed; inset: 0; z-index: 75; overflow: hidden; color-scheme: dark; background: #0b0d12; color: #f3f5f7; --scan-top: max(env(safe-area-inset-top, 0px), 12px); --scan-bot: max(env(safe-area-inset-bottom, 0px), 16px); }
 .scan-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .scan-guia { position: absolute; left: 50%; transform: translateX(-50%); border: 2px solid rgba(255,255,255,.9); border-radius: 14px; box-shadow: 0 0 0 200vmax rgba(6,8,12,.45); pointer-events: none; }
 .scan-guia i { position: absolute; width: 34px; height: 34px; border: 0 solid #fff; }
@@ -2271,7 +2273,7 @@
 .scan-res-add { height: 34px; min-height: 0; padding: 0 12px; border: 0; border-radius: 9px; background: var(--accent, #dc2626); color: var(--on-accent, #fff); font: inherit; font-size: 12.5px; font-weight: 800; white-space: nowrap; cursor: pointer; }
 .scan-res-add.done { background: #262b36; color: #7ee2b8; }
 .scan-res-alt { height: 30px; min-height: 0; padding: 0 12px; border: 1px solid #2d333f; border-radius: 9px; background: #1d212b; color: #f3f5f7; font: inherit; font-size: 11.5px; font-weight: 700; white-space: nowrap; cursor: pointer; }
-.scan-bottom { position: absolute; left: 0; right: 0; bottom: var(--scan-bot); height: 96px; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; padding: 0 20px; }
+.scan-bottom { position: absolute; left: 0; right: 0; bottom: var(--scan-bot); height: 96px; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); column-gap: 6px; align-items: center; padding: 0 12px; }
 .scan-bottom > :first-child { justify-self: start; }
 .scan-bottom > :last-child { justify-self: end; }
 .scan-round { width: 52px; height: 52px; min-height: 0; flex: none; padding: 0; border: 1px solid rgba(255,255,255,.14); border-radius: 999px; background: rgba(13,14,18,.62); color: #f3f5f7; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
@@ -2282,7 +2284,10 @@
 .scan-shutter[hidden] { display: none; }
 /* Segurar o disparador liga o diagnóstico (2026-11-01): sem o menu do toque longo nem seleção. */
 .scan-shutter { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
-.scan-lote { height: 44px; min-height: 0; flex: none; padding: 0 14px 0 12px; border: 1px solid rgba(255,255,255,.14); border-radius: 999px; background: rgba(13,14,18,.62); color: #f3f5f7; font: inherit; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+/* O botão nunca passa da coluna dele, que tem 115 px num celular de 360: o que não
+   couber desce pra segunda linha, e ela fica cortada (2026-12-25). Some primeiro a
+   seta, depois o total; a contagem fica. Por isso cada parte ocupa a altura toda. */
+.scan-lote { height: 44px; min-height: 0; max-width: 100%; padding: 0 10px; border: 1px solid rgba(255,255,255,.14); border-radius: 999px; background: rgba(13,14,18,.62); color: #f3f5f7; font: inherit; font-size: 13px; font-weight: 700; display: inline-flex; flex-wrap: wrap; align-items: center; align-content: flex-start; justify-content: center; gap: 0 6px; overflow: hidden; cursor: pointer; }
 .scan-lote.is-vazio { visibility: hidden; }
 /* Leitura automática e lista da sessão (2026-09-28) — o "modo ManaBox": a
    carta entra no quadro, é lida sozinha e vai pra lista; a pessoa revisa e
@@ -2290,7 +2295,7 @@
    galeria; a lista abre pelo botão da direita, com contagem e total. */
 .scan-bottom-esq { display: flex; align-items: center; gap: 6px; }
 .scan-round[aria-pressed="true"] { background: rgba(255,255,255,.2); border-color: rgba(255,255,255,.45); }
-.scan-lote-t { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.scan-lote-t { line-height: 42px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .scan-lista-prefs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
 .scan-field select { flex: 1; min-width: 0; height: 40px; padding: 0; border: 0; background: none; color: #f3f5f7; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; }
 .scan-field select option { background: #1d212b; color: #f3f5f7; }
@@ -2319,17 +2324,19 @@
 .scan-lista-limpar.is-confirma { border-color: #f87171; color: #fca5a5; }
 .scan-lista-col { align-self: center; min-height: 44px; display: inline-flex; align-items: center; color: var(--accent-ink, #ef4444); font-weight: 800; }
 .scan-lista-col[hidden] { display: none; }
-/* Por último, pra vencer as regras de cima. Até 359 px (iPhone SE de 320): os dois botões da esquerda em 44 px, a
+.scan-lote svg { width: 16px; height: 16px; margin: 13px 0; }
+/* Por último, pra vencer as regras de cima. Até 379 px a seta do botão da lista dá o
+   lugar aos centavos. Até 359 px (iPhone SE de 320): os dois botões da esquerda em 44 px, a
    lista só com a contagem (o total está no topo da folha) e as duas
    preferências da lista uma embaixo da outra. */
+@media (max-width: 379px) { .scan-lote svg { display: none; } }
 @media (max-width: 359px) {
-  .scan-bottom { padding: 0 12px; }
+  .scan-lote svg { display: block; }
   .scan-bottom-esq .scan-round { width: 44px; height: 44px; }
   .scan-lote-t { display: none; }
   .scan-lista-prefs { grid-template-columns: minmax(0, 1fr); }
 }
-.scan-lote svg { width: 16px; height: 16px; }
-.scan-lote-n { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--accent, #dc2626); color: var(--on-accent, #fff); font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+.scan-lote-n { min-width: 22px; height: 22px; margin: 10px 0; padding: 0 5px; border-radius: 999px; background: var(--accent, #dc2626); color: var(--on-accent, #fff); font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
 .scan-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.35); }
 .scan-backdrop[hidden] { display: none; }
 .scan-sheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: 84%; overflow-y: auto; overscroll-behavior: contain; padding: 12px 12px calc(var(--scan-bot) + 8px); border-radius: 18px 18px 0 0; background: rgba(19,21,27,.96); border-top: 1px solid rgba(255,255,255,.1); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); display: flex; flex-direction: column; gap: 12px; }
@@ -2358,6 +2365,7 @@
 .scan-field { flex: 1; min-width: 0; height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border: 1px solid #2d333f; border-radius: 9px; background: #1d212b; }
 .scan-field span { flex: none; font-size: 12px; font-weight: 700; color: #8891a1; }
 .scan-field input { flex: 1; min-width: 0; height: 40px; padding: 0; border: 0; background: none; color: #f3f5f7; font: inherit; font-size: 16px; font-weight: 800; text-transform: uppercase; outline: none; }
+.scan-field input::placeholder { color: #8891a1; } /* a da página, no tema claro, some no escuro */
 .scan-form .lst-mini { min-height: 44px; border-radius: 9px; background: #1d212b; border-color: #2d333f; color: #f3f5f7; }
 .scan-sheet-acoes { display: flex; gap: 8px; }
 .scan-sheet-acoes[hidden] { display: none; }
@@ -2523,6 +2531,125 @@
     return shared.localizedImg(src.url, { alt: "", fallback: src.fallback, loading: "lazy", thumb: true });
   }
 
+  // Casas do total no botão da lista: com centavos abaixo de 10. Sem eles, uma
+  // carta de R$ 0,45 virava "R$ 0" (visto no S10, 2026-12-25). A conta é sobre o
+  // valor já arredondado: 9,996 vira "10", e não "10,00".
+  function casasDoTotal(valor) { return Math.round(valor * 100) < 1000 ? 2 : 0; }
+
+  // Embaixo da moldura ficam, nesta ordem, a dica, o cartão do resultado e os
+  // controles. `chao` é a distância do pé do cartão até o fim da tela: os controles
+  // mais a faixa do sistema, que no Android chega a 48 px. A folga era fixa (244) e
+  // não contava nem a dica nem essa faixa: o cartão cobria a dica (S10, 2026-12-25).
+  const ALTURA_CARTAO = 92, FAIXA_DICA = 48; // a dica de uma linha com respiro, ou a de duas justa
+  function medidaDaGuia(W, H, y, chao) {
+    const altMax = Math.max(200, H - y - chao - ALTURA_CARTAO - FAIXA_DICA);
+    let w = Math.min(W * 0.86, 440), h = w * 88 / 63;
+    if (h > altMax) { h = altMax; w = h * 63 / 88; }
+    return { w, h };
+  }
+  // A dica mora logo abaixo da moldura. Com o cartão na tela e a dica mais alta que a
+  // faixa dela (letra grande do Android), sobe até ficar inteira em cima dele.
+  function topoDaDica(fimDaMoldura, altura, topoDoCartao) {
+    return Math.min(fimDaMoldura + 10, topoDoCartao - altura - 2);
+  }
+
+  // O scanner é escuro nos dois temas, então a cor do jogo também é a do tema escuro
+  // nos dois (2026-12-25). A do tema claro é calibrada pra fundo branco: nas páginas
+  // sem jogo, no Star Wars e no Cyberpunk ela é quase preta, e "+ Coleção" e o contador
+  // da lista sumiam; como texto, reprovava em todos os jogos. Tirar o data-theme por um
+  // instante lê a cor direto do styles.css, sem uma segunda tabela aqui. Nada chega a
+  // pintar: ele volta antes do quadro seguinte.
+  const CORES_DO_JOGO = ["--accent", "--accent-dark", "--accent-rgb", "--accent-ink", "--accent-soft", "--on-accent"];
+  function coresDoEscuro(el) {
+    const raiz = document.documentElement, tema = raiz.getAttribute("data-theme");
+    let cores = [];
+    if (tema) raiz.removeAttribute("data-theme");
+    try {
+      const cs = getComputedStyle(el);
+      cores = CORES_DO_JOGO.map((nome) => cs.getPropertyValue(nome).trim());
+    } finally { if (tema) raiz.setAttribute("data-theme", tema); }
+    CORES_DO_JOGO.forEach((nome, i) => { if (cores[i]) el.style.setProperty(nome, cores[i]); });
+  }
+
+  // ── O botão VOLTAR do aparelho (tests/scan-voltar.test.mjs) ─────────────────
+  // Só a carta tinha entrada no histórico: com o scanner aberto, o voltar do Chrome no
+  // Android trocava a página por baixo da câmera (S10, 2026-12-25). Agora o scanner
+  // empilha UMA entrada ao abrir. O voltar sai dela e fecha a camada de cima; se ainda
+  // sobrou scanner, a gente volta pra dentro dela, e o próximo voltar fecha a seguinte.
+  //
+  // Uma entrada por folha seria mais direto, mas folha também abre sozinha (leitura sem
+  // carta, escolha do jogo), e o Chrome pula no voltar a entrada criada sem toque: aí
+  // ele sairia da página (medido no Chrome 151 e no 159).
+  //
+  // No app da loja o voltar chega como um Escape (app-casca.js) e nem passa por aqui.
+  // Quem fecha pelo Escape, pelo × ou por uma folha só mexe no histórico no fim, pra
+  // tirar a entrada, e esse popstate é nosso: não conta como mais um voltar.
+  const PRAZO_VOLTAR = 800; // o popstate chega em ~20 ms; sem ele, segue a vida
+  function pilhaDoVoltar(w) {
+    let camada = null;     // com o scanner aberto: fecha a de cima e diz se ele segue aberto
+    let dentro = false;    // a página está na entrada do scanner
+    let indo = 0;          // +1 ou -1: viagem nossa pelo histórico, ainda não chegou
+    let prazo = 0, base = "", espera = null;
+    const nossa = (estado) => !!(estado && estado.sleevuScan);
+    const noToque = () => { try { return w.matchMedia("(pointer: coarse)").matches; } catch (e) { return false; } };
+    function vai(passo) {
+      indo = passo;
+      prazo = w.setTimeout(() => chegou(false), PRAZO_VOLTAR);
+      w.history.go(passo);
+    }
+    // O scanner pode ter fechado (ou aberto de novo) durante a viagem: confere na chegada.
+    function chegou(deVerdade) {
+      w.clearTimeout(prazo);
+      dentro = deVerdade && indo > 0;
+      indo = 0;
+      if (deVerdade && dentro !== !!camada) vai(camada ? 1 : -1);
+      else if (!camada) acabou();
+    }
+    function acabou() {
+      const f = espera;
+      espera = null;
+      if (f) f();
+    }
+    // O popstate é do scanner? Quem pergunta é o ouvinte ao lado do openScanner, no
+    // shared.js: ele se registra antes dos da página e segura o evento. Pra ela, nada andou.
+    function voltou(ev) {
+      if (indo) { chegou(true); return true; }
+      if (!camada) return false;
+      dentro = nossa(ev.state);
+      if (dentro) return true; // chegou depois do prazo
+      // Pulou mais de uma tela (o histórico do voltar segurado): fecha tudo, e a página trata.
+      if (w.location.href !== base) { while (camada && camada()) { /* folha por folha */ } return false; }
+      if (camada()) vai(1);
+      return true;
+    }
+    // Ao abrir e a cada toque no scanner: se a entrada se perdeu, um toque a refaz.
+    function arma() {
+      if (!camada || dentro || indo || !noToque()) return;
+      base = w.location.href;
+      try {
+        // Página recarregada com o scanner aberto já está numa entrada dele.
+        if (!nossa(w.history.state)) w.history.pushState(Object.assign({}, w.history.state, { sleevuScan: 1 }), "");
+        dentro = true;
+      } catch (e) { /* histórico bloqueado: o voltar segue como o da página */ }
+    }
+    return {
+      arma, voltou,
+      abre(fechaCamada) {
+        camada = fechaCamada;
+        espera = null;
+        arma();
+      },
+      fecha() {
+        camada = null;
+        if (indo) return;
+        if (dentro) vai(-1); else acabou();
+      },
+      // Roda `f` com a entrada já fora do histórico; sem entrada, na hora.
+      depois(f) { if (indo) espera = f; else f(); }
+    };
+  }
+  const voltar = pilhaDoVoltar(window);
+
   // Por que o getUserMedia recusou, em poucas palavras fixas pro funil. "negada"
   // é a única que a pessoa resolve (permissão); o resto é o aparelho.
   function motivoSemCamera(e) {
@@ -2593,7 +2720,7 @@
     wrap.setAttribute("aria-modal", "true");
     wrap.setAttribute("aria-label", t("scan.title"));
     wrap.innerHTML = `
-      <video class="scan-video" autoplay playsinline muted data-scan-video></video>
+      <video class="scan-video" autoplay playsinline muted aria-hidden="true" data-scan-video></video>
       <div class="scan-guia" data-scan-guia aria-hidden="true"><i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i><div class="scan-guia-int"></div></div>
       <button type="button" class="scan-diag-btn" data-scan-diag-abrir hidden>${escapeHtml(t("scan.diag.chip"))}</button>
       <section class="scan-semcam" data-scan-semcam hidden>
@@ -2700,6 +2827,7 @@
         <a class="scan-lista-col" href="collection" data-scan-lista-col hidden>${escapeHtml(t("scan.listSeeCollection"))}</a>
       </div>`;
     document.body.appendChild(wrap);
+    coresDoEscuro(wrap);
     document.body.classList.add("preview-open");
     // A barra do Safari (e a faixa do gesto de home) se pinta com a meta
     // theme-color do site — clara, no tema claro. Com a câmera em tela cheia
@@ -3058,7 +3186,7 @@
       const total = totalLista();
       btnLote.classList.toggle("is-vazio", !n);
       $("[data-scan-lote-n]").textContent = String(n);
-      $("[data-scan-lote-t]").textContent = total ? fmtPreco(total, 0) : t("scan.list");
+      $("[data-scan-lote-t]").textContent = total ? fmtPreco(total, casasDoTotal(total.value)) : t("scan.list");
       if (!folhaLista.hidden) pintarLista();
     }
     // Soma `qtd` cópias de `h` na lista, na variante da sessão (junta com o
@@ -3798,22 +3926,29 @@
     // Moldura: 86 % da largura (teto de 440 px), limitada pela altura que sobra
     // entre a barra de cima e a área do resultado + disparador. Em JS porque
     // width + aspect-ratio + max-height não fecham em CSS puro.
+    let fimDaMoldura = 0;
     function posicionaGuia() {
       const W = wrap.clientWidth, H = wrap.clientHeight;
       const y = topo.getBoundingClientRect().bottom + 12;
-      const reserva = 244; // resultado + controles + folgas
-      const altMax = Math.max(200, H - y - reserva);
-      let w = Math.min(W * 0.86, 440), h = w * 88 / 63;
-      if (h > altMax) { h = altMax; w = h * 63 / 88; }
+      const { w, h } = medidaDaGuia(W, H, y, parseFloat(getComputedStyle(resCard).bottom) || 126);
+      fimDaMoldura = y + h;
       guia.style.width = `${Math.round(w)}px`;
       guia.style.height = `${Math.round(h)}px`;
       guia.style.top = `${Math.round(y)}px`;
-      dica.style.top = `${Math.round(y + h + 10)}px`;
       btnDiag.style.top = `${Math.round(y + 8)}px`;
       btnDiag.style.left = `${Math.round((W - w) / 2 + 8)}px`;
+      posicionaDica();
+    }
+    // A moldura não muda de tamanho quando o cartão aparece; quem cede é a dica.
+    function posicionaDica() {
+      dica.style.top = `${Math.round(topoDaDica(fimDaMoldura, dica.offsetHeight, resCard.hidden ? Infinity : resCard.offsetTop))}px`;
     }
     posicionaGuia();
     window.addEventListener("resize", posicionaGuia);
+    // O cartão entra, sai e muda de altura em vários pontos, e a dica troca de texto: em
+    // vez de lembrar de chamar em cada um, quem avisa é o tamanho dos dois.
+    const olhoNaDica = window.ResizeObserver ? new ResizeObserver(posicionaDica) : null;
+    if (olhoNaDica) { olhoNaDica.observe(resCard); olhoNaDica.observe(dica); }
 
     function fechar() {
       shared.setOrigemCadastro("ui");
@@ -3837,14 +3972,35 @@
       wrap.remove();
       document.body.classList.remove("preview-open");
       if (temaAntes == null) metaScan.remove(); else metaScan.setAttribute("content", temaAntes);
-      document.removeEventListener("keydown", tecla);
+      document.removeEventListener("keydown", tecla, true);
       window.removeEventListener("resize", posicionaGuia);
+      if (olhoNaDica) olhoNaDica.disconnect();
+      voltar.fecha();
     }
+    // Sair pra outra página: a entrada do voltar sai do histórico antes. Senão o voltar
+    // de lá cairia nela, e a pessoa teria de apertar duas vezes.
+    const sair = (url) => { fechar(); voltar.depois(() => { window.location.href = url; }); };
+    // Fecha a folha aberta (só uma por vez) e diz se havia: a mesma conta pro Escape, pro
+    // voltar e pro toque fora.
+    function fecharFolhaDeCima() {
+      if (!folhaJogos.hidden) fecharJogos();
+      else if (!folhaSets.hidden) fecharSets();
+      else if (!folhaLista.hidden) fecharLista();
+      else if (!folhaSom.hidden) fecharSom();
+      else if (!folha.hidden) fecharFolha();
+      else return false;
+      return true;
+    }
+    // Na captura e sem passar adiante: com uma carta aberta por baixo (Ctrl+K no
+    // computador), o mesmo Escape fechava a folha daqui e a carta de lá.
     const tecla = (ev) => {
       if (ev.key !== "Escape") return;
-      if (!folhaJogos.hidden) fecharJogos(); else if (!folhaSets.hidden) fecharSets(); else if (!folhaLista.hidden) fecharLista(); else if (!folhaSom.hidden) fecharSom(); else if (!folha.hidden) fecharFolha(); else fechar();
+      ev.stopPropagation();
+      if (!fecharFolhaDeCima()) fechar();
     };
-    document.addEventListener("keydown", tecla);
+    document.addEventListener("keydown", tecla, true);
+    voltar.abre(() => fecharFolhaDeCima() || (fechar(), false));
+    wrap.addEventListener("click", voltar.arma, true);
 
     function semCamera(motivo) {
       // "app" é o NOSSO aplicativo (theme.js): lá a permissão é do aparelho.
@@ -4751,8 +4907,7 @@
       const q = ev.target.querySelector("input").value.trim();
       if (!q) return;
       funil.nome = 1;
-      fechar();
-      window.location.href = `/explore?q=${encodeURIComponent(q)}`;
+      sair(`/explore?q=${encodeURIComponent(q)}`);
     });
     $("[data-scan-denovo]").addEventListener("click", abrirCamera);
     inSomOn.addEventListener("change", () => { som.on = inSomOn.checked; salvarSom(); pintarSom(); if (som.on) contextoAudio(); });
@@ -4769,7 +4924,16 @@
       const copiar = ev.target.closest("[data-scan-diag-copiar]");
       if (copiar) { copiarDiag(copiar); return; }
       if (ev.target.closest("[data-scan-backdrop]") || ev.target.closest(".scan-sheet-handle")) {
-        if (!folhaJogos.hidden) fecharJogos(); else if (!folhaSets.hidden) fecharSets(); else if (!folhaLista.hidden) fecharLista(); else if (!folhaSom.hidden) fecharSom(); else fecharFolha();
+        fecharFolhaDeCima();
+        return;
+      }
+      // Os links das folhas ("Ver coleção", "Buscar no Explorar"). Com Ctrl ou Shift é
+      // outra aba: segue sozinho.
+      const link = ev.target.closest("a[href]");
+      if (link) {
+        if (ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return;
+        ev.preventDefault();
+        sair(link.href);
         return;
       }
       const qtd = ev.target.closest("[data-scan-mais], [data-scan-menos]");
@@ -4855,8 +5019,7 @@
       if (ev.target.closest("[data-scan-open]")) {
         const h = resultados[primario];
         if (!h) return;
-        fechar();
-        window.location.href = shared.detailUrl("set", h.card.set, null, h.game, { setId: h.card.setId });
+        sair(shared.detailUrl("set", h.card.set, null, h.game, { setId: h.card.setId }));
       }
     });
 
@@ -4888,6 +5051,7 @@
     reduz, diferenca, medirQuadro, cenaDe, semelhancaDeCena, temCarta, passoAuto, mesmaCopia, depoisDeLer, dicaDoQuadro, varianteDe, AUTO,
     cinzaDe, nitidez, relatorio,
     motivoSemCamera, acharCarta, realcarLocal, planoDasPassadas,
+    casasDoTotal, medidaDaGuia, topoDaDica, pilhaDoVoltar, voltou: voltar.voltou, CORES_DO_JOGO, coresDoEscuro,
     imagemLigada, molduraDaImagem, quadroDaImagem, pedacoDoQuadro, comNumero, idiomaNaFrente, resultadoDaImagem, quaisDaImagem, urlsDaEdicao, imagemEmprestada, DE_NOVO, horaDeOlhar, mesmaCarta, olharMelhor
   };
 })();

@@ -2031,6 +2031,10 @@
     if (!scanCarregando) scanCarregando = injectScript("/src/scan.js").then((ok) => { if (!ok) scanCarregando = null; return ok; });
     scanCarregando.then(() => { if (window.TCGScan) window.TCGScan.abrir(); });
   }
+  // Com o scanner aberto, o voltar fecha uma camada dele (pilhaDoVoltar, no scan.js) e a
+  // página de baixo não pode ouvir: a da carta se refaz inteira no popstate (2026-12-25).
+  // No window a captura não passa na frente; segura o evento quem se registra primeiro.
+  window.addEventListener("popstate", (ev) => { if (window.TCGScan && window.TCGScan.voltou(ev)) ev.stopImmediatePropagation(); });
   // Câmera ao lado de TODA busca de página (.page-search): achar carta é o
   // trabalho da busca, então é onde o scanner tem que estar.
   function initPageSearchScan() {
