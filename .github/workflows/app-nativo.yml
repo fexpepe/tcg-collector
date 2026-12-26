@@ -42,21 +42,39 @@ jobs:
           node -e 'const f=require("fs"),p="capacitor.config.json",c=JSON.parse(f.readFileSync(p));delete c.server;f.writeFileSync(p,JSON.stringify(c))'
           node -e 'const f=require("fs"),p="android/app/build.gradle";let t=f.readFileSync(p,"utf8");const a="        debug {\n            // Instala";if(t.split(a).length!==2)throw new Error("build.gradle mudou");t=t.replace(a,"        debug {\n            minifyEnabled true\n            proguardFiles getDefaultProguardFile(\"proguard-android-optimize.txt\"), \"proguard-rules.pro\"\n            // Instala");f.writeFileSync(p,t)'
           npx cap sync android
-          (cd android && ./gradlew --no-daemon assembleDebug && ls -la app/build/outputs/apk/debug/*.apk)
+          # E um igual ao da loja, só que assinado com a chave de teste e com o DevTools ligado.
+          node -e 'const f=require("fs"),p="capacitor.config.json",c=JSON.parse(f.readFileSync(p));c.android.webContentsDebuggingEnabled=true;f.writeFileSync(p,JSON.stringify(c))'
+          npx cap sync android
+          (cd android && CM_KEYSTORE_PATH="$PWD/app/teste.keystore" CM_KEYSTORE_PASSWORD=android CM_KEY_ALIAS=androiddebugkey CM_KEY_PASSWORD=android ./gradlew --no-daemon assembleDebug assembleRelease && ls -la app/build/outputs/apk/*/*.apk)
+          mkdir ../apk && cp android/app/build/outputs/apk/*/*.apk ../apk/
+          # O mesmo de teste com o allowBackup ligado: só para o modo de teste do Android 17.
+          sed -i 's/android:allowBackup="false"/android:allowBackup="true"/' android/app/src/main/AndroidManifest.xml && grep -c 'allowBackup="true"' android/app/src/main/AndroidManifest.xml
+          (cd android && ./gradlew --no-daemon assembleDebug) && cp android/app/build/outputs/apk/debug/app-debug.apk ../apk/app-copia.apk
+          sed -i 's/android:allowBackup="true"/android:allowBackup="false"/' android/app/src/main/AndroidManifest.xml
+          # E um com outro nome, para provar num celular de verdade sem encostar no app da loja.
+          sed -i 's/applicationIdSuffix ".teste"/applicationIdSuffix ".lab"/' android/app/build.gradle && grep -c '".lab"' android/app/build.gradle
+          (cd android && ./gradlew --no-daemon assembleDebug) && cp android/app/build/outputs/apk/debug/app-debug.apk ../apk/app-lab.apk && ls -la ../apk
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: chave-apk
-          path: mobile/android/app/build/outputs/apk/debug/*.apk
+          path: apk/*.apk
           retention-days: 3
 
   chave:
     needs: android
+    name: chave (${{ matrix.nome }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      LOJA: ${{ matrix.loja }}
     strategy:
       fail-fast: false
       matrix:
-        api: ["36.1", "37.0", "37.2"]
+        include:
+          - { api: "36.1", nome: "36.1" }
+          - { api: "37.0", nome: "37.0" }
+          - { api: "37.2", nome: "37.2" }
+          - { api: "37.2", nome: "loja", loja: "1" }
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
@@ -123,13 +141,13 @@ jobs:
           ram-size: 6144M
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
-          script: adb install -r apk/app-debug.apk && node lab/chave.mjs chave
+          script: adb install -r apk/${{ matrix.loja && 'app-release.apk' || 'app-debug.apk' }} && node lab/chave.mjs chave
       - name: Registro do servidor
         if: always()
         run: mkdir -p chave && docker logs auth > chave/servidor.txt 2>&1 || true
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
         with:
-          name: chave-android-${{ matrix.api }}
+          name: chave-android-${{ matrix.nome }}
           path: chave
           retention-days: 7

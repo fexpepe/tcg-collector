@@ -11,7 +11,10 @@ import { createHash, generateKeyPairSync, randomBytes, randomUUID } from "node:c
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const saida = process.argv[2] || "chave";
-const AUTH = "http://127.0.0.1:9999", PKG = "app.sleevu.teste", TELA = `${PKG}/app.sleevu.MainActivity`, APK = "apk/app-debug.apk";
+const AUTH = "http://127.0.0.1:9999", 
+  // LOJA=1: o pacote igual ao da loja (encolhido de verdade, sem depuração). A cópia do
+  // aparelho em modo de teste só aceita app de depuração, então a parte 3 fica de fora.
+  LOJA = !!process.env.LOJA, PKG = LOJA ? "app.sleevu" : "app.sleevu.teste", TELA = `${PKG}/app.sleevu.MainActivity`, APK = LOJA ? "apk/app-release.apk" : "apk/app-debug.apk";
 // Chaves públicas de teste do Turnstile (developers.cloudflare.com/turnstile/troubleshooting/testing).
 const TS_PASSA = "1x00000000000000000000AA", TS_TOKEN = "XXXX.DUMMY.TOKEN.XXXX";
 mkdirSync(saida, { recursive: true });
@@ -162,6 +165,7 @@ async function ponto(nome, faz) {
 }
 
 const ambiente = {
+  pacote: PKG,
   android: sh("getprop ro.build.version.release"), api: sh("getprop ro.build.version.sdk_full") || sh("getprop ro.build.version.sdk"),
   gms: (sh("dumpsys package com.google.android.gms | grep -m1 versionName").match(/versionName=(\S+)/) || [])[1],
   webview: (sh("dumpsys webviewupdate | grep -m1 'Current WebView package'").match(/, ([^)]+)\)/) || [])[1],
@@ -266,6 +270,7 @@ async function modoDeTeste() {
   await escolhe(D2D); d.inicio = sh(`bmgr --user 0 init ${D2D[1]}`).split("\n").pop(); d.depoisDoInicio = transporte(); return d;
 }
 const bolsa = {};
+if (!LOJA) {
 await ponto("cópia do aparelho leva a chave", async () => {
   await js("localStorage.clear(), 0"); const a = await pagina(ana.sessao); exige(a.fim === "fim", a);
   sh("input keyevent 3"); await espera(1500); // app parado à força não entra na cópia; no fundo, entra
@@ -289,13 +294,21 @@ await ponto("aparelho novo, sem a cópia: abre fora da conta, como hoje", async 
 });
 await ponto("aparelho novo, com a cópia: o app abre e a conta volta sozinha", async () => {
   exige(bolsa.auth_backup, "sem a cópia do passo anterior");
-  sh(`pm uninstall ${PKG}`); const inst = String(adb(["install", "-r", APK])).trim().split("\n").pop(); exige(/Success/.test(inst), inst);
-  const d = await modoDeTeste(); await escolhe(NUVEM);
+  let d = {}, s = "";
+  const volta = async (apk) => {
+  sh(`pm uninstall ${PKG}`); const inst = String(adb(["install", "-r", apk])).trim().split("\n").pop(); exige(/Success/.test(inst), inst);
+  d = await modoDeTeste(); await escolhe(NUVEM);
   for (const n of ARQUIVOS) if (bolsa[n]) d[n] = String(adb(["shell", `content write --user 0 --uri ${URI}${n}`], { input: bolsa[n] })).trim() || "ok";
   const cru = bolsa.restore_token_file.toString("utf8").trim(), token = /^\d+$/.test(cru) ? BigInt(cru).toString(16) : cru; d.token = cru.length;
   sh("settings put --user 0 secure backup_testing_flows_type 0");
-  const s = sh(`bmgr --user 0 restore ${token} ${PKG} --monitor-verbose`); writeFileSync(`${saida}/volta.txt`, s); d.volta = s.split("\n").slice(-1)[0];
+  s = sh(`bmgr --user 0 restore ${token} ${PKG} --monitor-verbose`); writeFileSync(`${saida}/volta-${apk.replace(/\W+/g, "-")}.txt`, s); d.volta = (s.match(/restoreStarting.*|restoreFinished.*/g) || []).join(", ");
   sh("settings put --user 0 secure backup_enable_testing_flows 0");
+  };
+  await volta(APK);
+  // O modo de teste pede Play Services 26.33.30 neste Android, e a imagem traz um mais velho:
+  // ele trata a volta como cópia de nuvem e pula app com allowBackup="false". Aí, e só aí, a
+  // volta é no mesmo app com ele ligado. Numa troca de verdade o valor não importa.
+  if (/restoreStarting: 0 /.test(s)) { const antes = d.volta; await volta("apk/app-copia.apk"); d.semBackupLigado = antes; }
   const antes = (await chavesDe(ana)).map((k) => k.id);
   const a = await pagina(null, { abertura: true }); Object.assign(d, { fim: a.fim, rede: a.rede, ms: a.ms }); exige(a.fim === "entrou", d);
   const eu = await api("/user", undefined, new URLSearchParams(a.url.split("#")[1]).get("access_token"), "GET"); exige(eu.corpo.id === ana.id, "conta errada");
@@ -303,6 +316,7 @@ await ponto("aparelho novo, com a cópia: o app abre e a conta volta sozinha", a
   const b = await pagina(ana.sessao); const depois = (await chavesDe(ana)).map((k) => k.id); exige(b.fim === "fim" && antes.every((k) => depois.includes(k)) && depois.length === antes.length + 1, { b, antes: antes.length, depois: depois.length });
   return d;
 });
+}
 await foto("fim");
 
 writeFileSync(`${saida}/logcat.txt`, String(adb(["logcat", "-d", "-v", "time"])).split("\n").filter((l) => /sleevu|credential|blockstore|restore|Restaura|AndroidRuntime|Transport|BackupManager|PFTBT|Backup  /i.test(l)).slice(-9000).join("\n"));
