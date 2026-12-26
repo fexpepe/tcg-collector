@@ -133,8 +133,8 @@ emuladores. Ela abre a prévia da branch e confere: primeira abertura sem rede, 
 sem pulo, navegação, voltar, câmera, salvar arquivo, link externo, ida e volta do login e
 uso sem rede. Nas telas do site que fotografa, confere também se a hora e os botões do
 Android leem por cima, inclusive no scanner, na carta ampliada e no editor de
-centralização, que são escuros nos dois temas. As fotos ficam no artefato
-`bancada-android-*`.
+centralização, que são escuros nos dois temas. Na carta ampliada, em pé e deitada, o X e
+a carta têm de ficar fora das barras. As fotos ficam no artefato `bancada-android-*`.
 
 **À mão**, contra a produção ou uma prévia:
 
