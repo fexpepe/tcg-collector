@@ -178,12 +178,13 @@
   // o do celular pode ser outro. No SystemBars, "DARK" é fundo escuro com ícone
   // claro. WebView anterior ao 140 não desenha a página atrás das barras (o
   // env() dá zero) e ali o fundo é o da casca, escuro nos dois temas.
-  // Três telas não seguem o tema: são sempre escuras e ocupam a tela inteira, barras
+  // Quatro telas não seguem o tema: são sempre escuras e ocupam a tela inteira, barras
   // inclusive. No tema claro, a hora e a bateria ficavam escuras em cima delas (2026-12-25).
-  // São o scanner, a câmera do /scanner-fotos e, no celular, o editor de centralização.
-  // Fechado, o editor continua na página e com a classe da tela cheia: o que diz que
-  // ele está aberto é o aria-modal (imersivo, no centering.js).
-  const TELA_ESCURA = '.scan-modal, .sfo-cam, .ctr-editor[aria-modal="true"]';
+  // São o scanner, a câmera do /scanner-fotos, a carta ampliada (abreZoom, no shared.js)
+  // e, no celular, o editor de centralização. Fechado, o editor continua na página e com
+  // a classe da tela cheia: o que diz que ele está aberto é o aria-modal (imersivo, no
+  // centering.js).
+  const TELA_ESCURA = '.scan-modal, .sfo-cam, .cs-lightbox, .ctr-editor[aria-modal="true"]';
   let estiloBarras = "", noEscuro = false;
   const telaEscura = () => !!document.querySelector(TELA_ESCURA);
   function pintaBarras(forca) {
@@ -208,10 +209,18 @@
   // perde o aria-modal. A theme-color não serve de sinal: a câmera não mexe nela, e a do
   // scanner some se o celular muda de tema com ele aberto (applyTheme, no shared.js).
   // Aviso, menu e janela também passam pelo <body>, e ali nada é medido.
-  const olhaTelas = new MutationObserver(() => { if (telaEscura() !== noEscuro) pintaBarras(); });
+  // A carta ampliada entra e sai de DENTRO da tela da carta, que é filha do <main> (a
+  // carta como página) ou do <body> (a folha por cima da lista) e nasce de novo a cada
+  // abertura: por isso cada aviso confere outra vez quem olhar (repetir não duplica).
+  // São só os filhos diretos dos três: olhar a árvore toda acordaria a cola a cada leva
+  // de cartas da grade.
+  const olhaTelas = new MutationObserver(() => { olhaFilhos(); if (telaEscura() !== noEscuro) pintaBarras(); });
+  function olhaFilhos() {
+    for (const el of [document.body, document.querySelector("main"), document.getElementById("cardPreviewModal")]) if (el) olhaTelas.observe(el, { childList: true });
+  }
   olhaTelas.observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ["aria-modal"] });
-  const olhaCorpo = () => olhaTelas.observe(document.body, { childList: true });
-  if (document.body) olhaCorpo(); else document.addEventListener("DOMContentLoaded", olhaCorpo);
+  olhaFilhos();
+  document.addEventListener("DOMContentLoaded", olhaFilhos);
 
   // ── Compartilhar e salvar ──────────────────────────────────────────────────
   // O WebView não tem navigator.share nem baixa arquivo: "Compartilhar" caía no
