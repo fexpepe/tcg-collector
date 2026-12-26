@@ -1645,15 +1645,19 @@ sem incluir credenciais ou o corpo da resposta do provedor.
 O build gera a reserva `/data/fx.generated.json` com a AwesomeAPI (se
 houver chave), o Banco Central, o BCE ou uma cópia recente de produção.
 O HTML do site traz o carimbo e as duas taxas validadas na meta
-`sleevu-fx`. Isso cobre a primeira visita se a conexão cair depois que a
-página chegar. O câmbio ao vivo continua tendo prioridade. Se falhar,
-a página usa a reserva embutida de até 24 horas. Sem ela ou com uma
-página mais antiga, tenta o JSON da raiz, inclusive pelo cache offline.
-A consulta ao vivo tem prazo de 2,5 s e a do arquivo, de 1,2 s. As duas
-incluem a leitura do corpo. A cotação mais nova disponível é preservada
-com o carimbo original. A ficha aberta logo depois da grade reaproveita
-a resposta por cinco segundos mesmo se a reserva já tiver mais de cinco
-minutos.
+`sleevu-fx`. A tela abre com a mais nova entre a guardada no aparelho e a
+da página, se ela tiver até 24 horas, e a consulta ao vivo corre por trás
+para a próxima tela. Até 26/12/2026 a da página só valia quando a rede
+falhava, e a primeira visita esperava a consulta para desenhar. A ficha da
+carta usa a cotação que a tela já usou, para o preço do topo e a tabela de
+mercado baterem.
+
+A tela só espera a consulta quando não há cotação guardada de até 48 horas
+nem página do dia. Se ela falhar, tenta o JSON da raiz, inclusive pelo
+cache offline. A consulta ao vivo tem prazo de 2,5 s e a do arquivo, de
+1,2 s. As duas incluem a leitura do corpo. A cotação mais nova disponível
+é preservada com o carimbo original. A ficha aberta logo depois da grade
+reaproveita a resposta por cinco segundos.
 
 Se faltarem as duas fontes e a reserva da página, o cliente repete a
 consulta uma vez após 1,5 s, sem bloquear a grade. Se faltava câmbio,
