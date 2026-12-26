@@ -9553,6 +9553,25 @@ select.bed-input { padding: 0 10px; }
 @media (max-width: 700px) {
   :root[data-iab="app"] { --tabbar-lift: max(env(safe-area-inset-bottom, 0px), 16px); }
 }
+/* App no Android com os três botões: eles ficam por cima da página, e o fundo translúcido
+   que o sistema poria atrás deles não aparece (o Capacitor cuida dessa área no lugar do
+   Android). Sobre uma carta ou um botão da mesma cor, sumiam (2026-12-26). Só na barra
+   alta dos três botões (48px): a do gesto e a do iPhone, de até 34px, seguem com a página
+   por baixo. Fica logo atrás da cápsula, e abaixo de toda janela. */
+:root[data-iab="app"] body::after {
+  --pe: env(safe-area-inset-bottom, 0px);
+  content: ""; position: fixed; inset: auto 0 0; z-index: 39;
+  height: min(var(--pe) + 24px, max(0px, (var(--pe) - 36px) * 99));
+  background: linear-gradient(to top, var(--bg) var(--pe), transparent);
+  opacity: 0.94; pointer-events: none;
+}
+/* Tela larga (tablet, dobrável) não tem cápsula nem a reserva dela: a última linha do
+   rodapé e os avisos presos no pé paravam atrás dos botões. */
+@media (min-width: 701px) {
+  :root[data-iab="app"] { --tabbar-lift: env(safe-area-inset-bottom, 0px); }
+  :root[data-iab="app"] body { padding-bottom: var(--tabbar-lift); }
+  :root[data-iab="app"] :is(.bulk-bar, .undo-toast, .page-loading) { margin-bottom: var(--tabbar-lift); }
+}
 /* Celular estreito (≤360px): as 6 abas ficam com menos de 50px cada e o
    rótulo mais comprido ("Portfólio", até 2026-11-19; hoje "Coleção") nascia
    cortado. A cápsula encosta um pouco mais nas bordas e o

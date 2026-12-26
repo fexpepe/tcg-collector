@@ -9,5 +9,11 @@
   },
   "android": {
     "minWebViewVersion": 111
+  },
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK",
+      "initialViewportFitValueHint": "cover"
+    }
   }
 }

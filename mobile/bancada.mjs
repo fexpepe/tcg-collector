@@ -20,6 +20,12 @@ const adb = (...a) => { try { return execFileSync("adb", a, { encoding: "utf8", 
 const sh = (c) => adb("shell", c);
 const foto = (nome) => writeFileSync(`${saida}/${nome}.png`, execFileSync("adb", ["exec-out", "screencap", "-p"], { maxBuffer: 64e6, timeout: 30000 }));
 const naFrente = () => (sh("dumpsys activity activities | grep -E 'topResumedActivity|mResumedActivity' | head -1").match(/ ([\w.]+)\/([\w.$]+)/) || []).slice(1).join("/");
+// A cor da hora, da bateria e dos botões, lida da janela do Android: o plugin não conta.
+const iconesEscuros = () => {
+  const t = sh("dumpsys window windows"), i = t.indexOf(TELA);
+  if (i < 0) throw new Error("a janela do app não está aberta");
+  return /apr=[A-Z_ ]*LIGHT_STATUS_BARS/.test(t.slice(i, i + 3000));
+};
 const rede = (liga) => { for (const r of ["wifi", "data"]) sh(`svc ${r} ${liga ? "enable" : "disable"}`); };
 
 // O launcher do emulador às vezes trava, e o "não está respondendo" dele abre por
@@ -110,7 +116,9 @@ writeFileSync(`${saida}/flags-chrome.txt`, `_ --disable-fre --no-first-run --hos
 adb("push", `${saida}/flags-chrome.txt`, "/data/local/tmp/chrome-command-line"); sh("chmod 644 /data/local/tmp/chrome-command-line");
 sh("am set-debug-app --persistent com.android.chrome");
 sh("settings put global hide_error_dialogs 1");
-sh("cmd overlay enable com.android.internal.systemui.navbar.threebutton");
+// Exclusivo: com o modo de gestos ligado junto, o Android 14 desenha os três botões e
+// informa a altura da barra de gestos, e a página cobre metade deles.
+sh("cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton");
 // Emulador recém-ligado engasga: espera a carga baixar.
 for (let i = 0; i < 12 && parseFloat(sh("cat /proc/loadavg")) > 4; i++) await espera(5000);
 const webview = parseInt((sh("dumpsys webviewupdate | grep -i 'Current WebView package'").match(/, (\d+)\./) || [])[1], 10);
@@ -124,9 +132,35 @@ await confere("primeira abertura sem rede mostra o aviso, e a volta da rede abre
   await abre();
   await ate(() => js("!!document.getElementById('acao')"), "o aviso não apareceu", 20000);
   exige(await js("document.getElementById('titulo').textContent.length > 5"), "aviso sem texto");
-  foto("1-sem-rede");
+  await espera(800); foto("1-sem-rede"); // o texto existe antes de estar pintado
+  const pretos = iconesEscuros();
   rede(true);
   await ate(async () => (await caminho()) === "/hub" && await montou(), "não voltou sozinho quando a rede voltou", 40000);
+  exige(!pretos, "hora e botões pretos sobre o aviso, que é escuro");
+});
+
+// Android 15+ com WebView 140+: a página fica atrás das barras. O Android só informava o
+// tamanho delas depois da página pintada, e em toda abertura no tema claro a tela pulava
+// 49 px e a hora terminava branca sobre branco (2026-12-26). No WebView antigo o recuo é
+// zero, e atrás das barras fica o fundo escuro da casca.
+await confere("na abertura a tela não pula, e a hora e os botões do Android leem em cima dela", async () => {
+  await espera(3000); await abre(); await ate(montou, "não montou", 25000);
+  const mede = () => js(`new Promise((ok) => {
+    const el = document.createElement('div'), saltos = [];
+    el.style.cssText = 'position:fixed;visibility:hidden;width:env(safe-area-inset-top,0px);height:env(safe-area-inset-bottom,0px)';
+    document.body.append(el);
+    new PerformanceObserver((l) => l.getEntries().forEach((e) => (e.sources || []).forEach((s) => s.node && s.node.matches && s.node.matches('main, .mobile-tabbar') && saltos.push(s.node.nodeName + ' ' + Math.round(s.previousRect.top) + '>' + Math.round(s.currentRect.top))))).observe({ type: 'layout-shift', buffered: true });
+    setTimeout(() => { ok({ topo: el.offsetWidth, base: el.offsetHeight, saltos, tema: document.documentElement.getAttribute('data-theme'), faixa: Math.round(parseFloat(getComputedStyle(document.body, '::after').height)) || 0 }); el.remove(); }, 300);
+  })`);
+  if (webview >= 140) await ate(async () => (await mede()).topo > 0, "a página não foi pra trás das barras");
+  await espera(2500);
+  const r = await mede(), claro = r.tema === "light" && r.topo > 0;
+  await ate(() => iconesEscuros() === claro, `hora e botões ${claro ? "brancos sobre a página clara" : "pretos sobre fundo escuro"}`, 8000);
+  foto("10-abertura");
+  exige(!r.saltos.length, `a tela pulou: ${r.saltos.join(", ")}`);
+  // Os três botões (48 px) pedem fundo, senão somem em cima das cartas.
+  exige(r.faixa === (r.base > 36 ? r.base + 24 : 0), `faixa de ${r.faixa}px com a barra de baixo em ${r.base}px`);
+  return r;
 });
 
 await confere("o site sabe que está no app, e o app fala com o nativo", async () => {
@@ -205,12 +239,13 @@ await confere("link do site abre no app, fechado ou aberto, e link estranho não
   exige(!atende("https://sleevu.app/login?app=x"), "o app atende o /login, que tem de abrir no navegador");
   const toca = (u) => sh(`am start -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -n ${TELA} -d '${u}'`);
   sh(`am force-stop ${PKG}`); await espera(800);
+  // O endereço curto, que está em link já compartilhado: o site leva ao oficial.
   toca(`${SITE}/games/onepiece`); await conecta();
-  await ate(async () => (await caminho()) === "/games/onepiece" && await montou(), "fechado: não abriu no link", 30000);
+  await ate(async () => (await caminho()) === "/games/one-piece-card-game" && await montou(), "fechado: não abriu no link", 30000);
   toca(`${SITE}/games/pokemon?origem=bancada`);
   await ate(async () => (await js("location.pathname + location.search")) === "/games/pokemon?origem=bancada" && await montou(), "aberto: não foi pro link");
   sh("input keyevent 4");
-  await ate(async () => (await caminho()) === "/games/onepiece", "o voltar não devolveu a página de antes");
+  await ate(async () => (await caminho()) === "/games/one-piece-card-game", "o voltar não devolveu a página de antes");
   const antes = await js("location.href");
   for (const u of [`${SITE}/games/../login#access_token=x`, "https://example.com/games", `https://example.com\\@${new URL(SITE).host}/games`]) { toca(u); await espera(1200); }
   exige((await js("location.href")) === antes, `link estranho levou pra ${await js("location.href")}`);

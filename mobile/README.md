@@ -27,7 +27,7 @@ não adianta. Testando no celular, espere esse tempo antes de achar que não che
 
 | Caminho | O que é |
 |---|---|
-| `capacitor.config.json` | Id **`app.sleevu`** (permanente nas lojas) e o endereço que o app abre |
+| `capacitor.config.json` | Id **`app.sleevu`** (permanente nas lojas), o endereço que o app abre e como ele nasce no Android: com a página atrás das barras do sistema e a hora clara, porque a abertura é escura |
 | `android/.../MainActivity.java` | Tela de abertura, "voltar" instantâneo, download, versão mínima do WebView |
 | `android/.../ClienteDoApp.java` | O que fazer sem rede e quando a página cai |
 | `android/.../Idade.java` | A faixa de idade que a Google Play informa |
@@ -51,6 +51,10 @@ JavaScript estranho.
 - **Botão voltar do Android** fecha primeiro a janela ou o menu que estiver aberto.
   Sem nada aberto, volta no histórico; na primeira tela, minimiza. Ele vale como um
   Escape, então janela nova tem de fechar com essa tecla (o teste cobra).
+- **Hora, bateria e botões do Android:** do Android 15 em diante, com WebView 140 ou mais
+  novo, a página fica atrás deles. A cola troca a cor dos ícones conforme o que está por
+  baixo, e os três botões ganham um fundo (`styles.css`). Nos outros, atrás das barras
+  fica o fundo da casca, sempre escuro.
 - **Sem anúncio, Pix e Ko-fi:** reprovam a revisão da loja.
 - **Com menos de 13 anos, o login não abre**, quando a Google Play informa a idade
   (`docs/ECA-DIGITAL.md`). O APK de teste nunca recebe a resposta.
@@ -125,9 +129,10 @@ A assinatura dele (`android/app/teste.keystore`) fica no repositório de propós
 é uma chave de teste, sem valor. A chave da loja nunca entra aqui.
 
 **Na PR:** o workflow compila Android e iOS e roda a **bancada** em dois
-emuladores. Ela abre a prévia da branch e confere: primeira abertura sem rede,
-navegação, voltar, câmera, salvar arquivo, link externo, ida e volta do login e
-uso sem rede. As telas ficam no artefato `bancada-android-*`.
+emuladores. Ela abre a prévia da branch e confere: primeira abertura sem rede, abertura
+sem pulo com a hora e os botões legíveis, navegação, voltar, câmera, salvar arquivo, link
+externo, ida e volta do login e uso sem rede. As telas ficam no artefato
+`bancada-android-*`.
 
 **À mão**, contra a produção ou uma prévia:
 
@@ -156,7 +161,7 @@ npx cap open android
 ## Falta
 
 1. **Sessão restaurada em celular novo** (Restore Credentials): exigida pelo
-   Google Play a partir de abril de 2027.
+   Google Play a partir de abril de 2027. O caminho está em `docs/PLANO-APP.md`, Fase 5.
 2. **Push nativo** para a queda de preço.
 3. **iPhone**: tela de "sem rede", login equivalente ao do Google, idade informada
    pela Apple e conta Apple.

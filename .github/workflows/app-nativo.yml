@@ -32,14 +32,13 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      # Pacote da loja, só pra pesar. Depois o de teste, encolhido como o da loja e
+      # O de teste, encolhido como o da loja e
       # abrindo a página vazia que vai dentro dele (sem server.url).
       - name: Compila
         working-directory: mobile
         run: |
           npm ci
           npx cap sync android
-          (cd android && ./gradlew --no-daemon bundleRelease && ls -la app/build/outputs/bundle/release/*.aab)
           node -e 'const f=require("fs"),p="capacitor.config.json",c=JSON.parse(f.readFileSync(p));delete c.server;f.writeFileSync(p,JSON.stringify(c))'
           node -e 'const f=require("fs"),p="android/app/build.gradle";let t=f.readFileSync(p,"utf8");const a="        debug {\n            // Instala";if(t.split(a).length!==2)throw new Error("build.gradle mudou");t=t.replace(a,"        debug {\n            minifyEnabled true\n            proguardFiles getDefaultProguardFile(\"proguard-android-optimize.txt\"), \"proguard-rules.pro\"\n            // Instala");f.writeFileSync(p,t)'
           npx cap sync android
@@ -57,7 +56,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: ["34", "36", "37.2"]
+        api: ["36.1", "37.0", "37.2"]
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
@@ -97,6 +96,9 @@ jobs:
           GOTRUE_EXTERNAL_EMAIL_ENABLED=true
           GOTRUE_MAILER_AUTOCONFIRM=true
           GOTRUE_PASSKEY_ENABLED=true
+          GOTRUE_SECURITY_CAPTCHA_ENABLED=true
+          GOTRUE_SECURITY_CAPTCHA_PROVIDER=turnstile
+          GOTRUE_SECURITY_CAPTCHA_SECRET=1x0000000000000000000000000000000AA
           GOTRUE_WEBAUTHN_RP_ID=sleevu.app
           GOTRUE_WEBAUTHN_RP_DISPLAY_NAME=Sleevu
           GOTRUE_WEBAUTHN_RP_ORIGINS=https://sleevu.app,android:apk-key-hash:$HASH
