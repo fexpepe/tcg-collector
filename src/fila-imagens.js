@@ -15,21 +15,29 @@
   "use strict";
   if (window.TCGFilaImagens || !("IntersectionObserver" in window)) return;
 
-  // Até onde olhar, em px a partir da borda da tela. O paginador recebe o mesmo número
-  // (o guarda devolve) pra pedir o próximo lote: a lista cresce antes de o dedo chegar
-  // no fim dela, e o embalo não morre no meio.
+  // Até onde olhar, em px a partir da borda da tela.
   const ALCANCE = 2500;
-  // Quantas de uma vez. Ajusta sozinho pelo tempo que cada uma leva: chegando rápido,
-  // abre mais vagas (imagem que vem de longe demora pela distância, não pela banda);
-  // demorando, fecha, porque o que já saiu na frente atrasa a carta que está na tela.
-  const MINIMO = 6;
+  // A que distância do fim o paginador põe o próximo lote (o guarda devolve). Bem antes
+  // das imagens, porque lote guardado não gasta internet: com 2.500 o S10 no Wi-Fi ainda
+  // alcançava o fim da lista, e o embalo morria ali (50 mil px em vez de 74 mil).
+  const FOLGA = 5000;
+  // Quantas de uma vez. Cada imagem que chega a tempo abre mais uma vaga, então numa
+  // internet boa a conta dobra a cada volta; a que passa do tempo fecha uma NA HORA, sem
+  // esperar chegar (numa internet ruim, isso é 5 segundos depois). Começa no mínimo de
+  // propósito: com 12 de saída, um gesto só numa internet ruim deixava a tela cinza por
+  // mais tempo que o lazy do navegador (6,3 s contra 5,0; com 4, 1,8). No 4G e no Wi-Fi
+  // começar pequeno empatou, até em set que ninguém tinha aberto.
+  const MINIMO = 4;
   const MAXIMO = 24;
-  const RAPIDA_MS = 350;
-  const LENTA_MS = 700;
+  const DEMOROU_MS = 700;
   // Pedido que não responde devolve a vaga depois disto (a imagem segue tentando).
-  const DESISTE_MS = 8000;
+  const DESISTE_MS = 20000;
+  // Até onde o navegador já pode ter pedido sozinho, em px: o lazy do Chrome olha 1.250
+  // pra frente, ou 2.500 em rede de 3G pra baixo; o do Safari, uma tela.
+  const lenta = /[23]g/.test((navigator.connection || {}).effectiveType);
+  const DO_NAVEGADOR = Math.max(lenta ? 2500 : 1300, window.innerHeight);
 
-  let vagas = 12;
+  let vagas = MINIMO;
   let emVoo = 0;
   let rumo = 1;
   let ultimoY = window.scrollY;
@@ -49,11 +57,10 @@
   function guarda(raiz) {
     const cartoes = Array.from(raiz ? raiz.children : []).filter((el) => el.classList.contains("card-tile"));
     if (!cartoes.length) return undefined;
-    // Perto da tela o navegador já pode ter pedido sozinho (o lazy do Chrome olha de
-    // 1.250 a 2.500 px, conforme a rede): tirar o endereço agora seria baixar de novo.
+    // Tirar o endereço de quem o navegador já pediu seria baixar de novo.
     const jaPedido = (cartao) => {
       const caixa = cartao.getBoundingClientRect();
-      return caixa.top < window.innerHeight + ALCANCE && caixa.bottom > -ALCANCE;
+      return caixa.top < window.innerHeight + DO_NAVEGADOR && caixa.bottom > -DO_NAVEGADOR;
     };
     cartoes.filter((cartao) => !(cartao.isConnected && jaPedido(cartao))).forEach((cartao) => {
       const imgs = cartao.querySelectorAll('img[loading="lazy"][src]:not(.is-loaded):not([src^="data:"])');
@@ -66,23 +73,28 @@
       });
       if (imgs.length) olheiro.observe(cartao);
     });
-    return ALCANCE;
+    return FOLGA;
   }
 
   function pede(img) {
-    const inicio = performance.now();
     let naVaga = true;
+    let aTempo = true;
+    setTimeout(() => {
+      if (!naVaga) return;
+      aTempo = false;
+      vagas = Math.max(MINIMO, vagas - 1);
+    }, DEMOROU_MS);
     const solta = () => {
       if (!naVaga) return;
       naVaga = false;
       emVoo--;
-      const levou = performance.now() - inicio;
-      if (levou < RAPIDA_MS) vagas = Math.min(MAXIMO, vagas + 1);
-      else if (levou > LENTA_MS) vagas = Math.max(MINIMO, vagas - 1);
       puxa();
     };
     emVoo++;
-    img.addEventListener("load", solta, { once: true });
+    img.addEventListener("load", () => {
+      if (naVaga && aTempo) vagas = Math.min(MAXIMO, vagas + 1);
+      solta();
+    }, { once: true });
     img.addEventListener("error", solta, { once: true });
     setTimeout(solta, DESISTE_MS);
     // Sem o lazy, ela baixa mesmo com o cartão ainda pulado pelo content-visibility.

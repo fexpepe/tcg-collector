@@ -33,13 +33,13 @@ function imagem(src, extra = {}) {
 
 // Um navegador do tamanho do que a fila usa: tela que rola, cartões empilhados e o
 // IntersectionObserver com a margem que o arquivo pediu.
-function monta() {
+function monta({ rede } = {}) {
   let relogio = 0;
   const timers = [];
   const observadores = [];
   const janela = {
     innerHeight: TELA, scrollY: 0,
-    performance: { now: () => relogio },
+    navigator: rede ? { connection: { effectiveType: rede } } : {}, // o Safari não tem connection
     setTimeout: (fn, ms) => { timers.push({ fn, em: relogio + ms }); return timers.length; },
     IntersectionObserver: class {
       constructor(cb, opcoes) { this.cb = cb; this.margem = parseInt(opcoes.rootMargin, 10); this.alvos = new Map(); observadores.push(this); }
@@ -118,17 +118,23 @@ test("guarda o endereço do lote novo e devolve o srcset antes do src, sem o laz
   assert.deepEqual(img.ordem, ["srcset", "src"]);
 });
 
-test("na primeira rolagem, quem está perto da tela fica com o navegador", () => {
-  const m = monta();
-  const cartoes = m.lote(0, 60);
-  m.poe(cartoes);
-  cartoes[40].imgs[0].classes.add("is-loaded");
-  m.fila.guarda(m.grade);
-  const guardados = cartoes.filter((c) => c.imgs[0].hasAttribute("data-fila-src")).map((c) => c.n);
-  // 800 de tela + 2.500 de alcance = até o cartão 8 (3.200 px).
-  assert.equal(guardados[0], 9);
-  assert.ok(!guardados.includes(40), "a que já apareceu não se mexe");
-  assert.equal(guardados.length, 50);
+test("na primeira rolagem, só fica com o navegador o que ele já pode ter pedido", () => {
+  const guardados = (rede) => {
+    const m = monta({ rede });
+    const cartoes = m.lote(0, 60);
+    m.poe(cartoes);
+    cartoes[40].imgs[0].classes.add("is-loaded");
+    m.fila.guarda(m.grade);
+    return cartoes.filter((c) => c.imgs[0].hasAttribute("data-fila-src")).map((c) => c.n);
+  };
+  // 800 de tela + 1.300 = até o cartão 5 (2.000 px). O lazy do Chrome olha 1.250.
+  [undefined, "4g"].forEach((rede) => {
+    assert.equal(guardados(rede)[0], 6);
+    assert.ok(!guardados(rede).includes(40), "a que já apareceu não se mexe");
+    assert.equal(guardados(rede).length, 53);
+  });
+  // De 3G pra baixo o Chrome olha 2.500: até o cartão 8 (3.200 px).
+  ["3g", "slow-2g"].forEach((rede) => assert.equal(guardados(rede)[0], 9));
 });
 
 test("só mexe em imagem de carta que vai à rede", () => {
@@ -138,7 +144,7 @@ test("só mexe em imagem de carta que vai à rede", () => {
   const semSrcset = imagem("/simples.webp", { srcset: null });
   const carta = m.cartao(0, { imgs: [bandeira, primeiraDobra, semSrcset] });
   const outro = m.cartao(1, { classe: "sx-card" });
-  assert.equal(m.fila.guarda({ children: [carta, outro] }), 2500, "devolve a folga do próximo lote");
+  assert.equal(m.fila.guarda({ children: [carta, outro] }), 5000, "devolve a folga do próximo lote");
   assert.equal(bandeira.getAttribute("src"), "data:image/svg+xml,x");
   assert.equal(primeiraDobra.getAttribute("src"), "/dobra.webp");
   assert.equal(outro.imgs[0].getAttribute("src"), "/carta-1.webp");
@@ -151,10 +157,14 @@ test("só mexe em imagem de carta que vai à rede", () => {
   assert.equal(m.fila.guarda(null), undefined);
 });
 
-test("poucas por vez, a mais perto da tela primeiro", () => {
+test("começa com quatro, a mais perto da tela primeiro", () => {
   const { m } = comLote();
-  // No alcance (3.300 px) cabem os cartões 0 a 8: todos saem, em ordem.
-  assert.deepEqual(m.ve(), [0, 1, 2, 3, 4, 5, 6, 7, 8]);
+  // No alcance (3.300 px) cabem os cartões 0 a 8. Com 12 de saída, um gesto só numa
+  // internet ruim deixava a tela cinza por mais tempo que sem fila nenhuma.
+  assert.deepEqual(m.ve(), [0, 1, 2, 3]);
+  m.passa(200);
+  m.chega(0);
+  assert.deepEqual(m.ve(), [1, 2, 3, 4, 5], "chegou a tempo: sai a próxima, e mais uma");
 });
 
 test("a lista jogada longe pede primeiro o que está na tela, não o que passou voando", () => {
@@ -163,11 +173,11 @@ test("a lista jogada longe pede primeiro o que está na tela, não o que passou 
   // Voou até 40.100 px sem nenhuma imagem ter chegado: enche as vagas pelo caminho…
   for (let y = 1100; y <= 40100; y += 1000) m.rola(y);
   const noCaminho = m.ve();
-  assert.equal(noCaminho.length, 12, "nunca mais que as vagas");
+  assert.equal(noCaminho.length, 4, "nunca mais que as vagas");
   // …e, parada, as vagas que abrem vão pra tela (cartões 100 a 102) e daí pra baixo.
-  m.passa(500);
-  antes.slice(0, 5).forEach((n) => m.chega(n));
-  assert.deepEqual(m.ve().filter((n) => !noCaminho.includes(n)), [100, 101, 102, 103, 104]);
+  m.passa(1000);
+  antes.forEach((n) => m.chega(n));
+  assert.deepEqual(m.ve(), [100, 101, 102, 103]);
   assert.equal(m.grade.children[50].imgs[0].hasAttribute("data-fila-src"), true, "a que passou voando não foi pedida");
 });
 
@@ -178,8 +188,8 @@ test("subindo, a vez é de quem está acima", () => {
   const noCaminho = m.ve();
   m.rola(39700); // voltou uma fileira: na tela estão 99, 100 e 101
   m.passa(500);
-  antes.slice(0, 5).forEach((n) => m.chega(n));
-  assert.deepEqual(m.ve().filter((n) => !noCaminho.includes(n)), [99, 100, 101, 98, 97], "a tela, e daí pra cima");
+  antes.slice(0, 3).forEach((n) => m.chega(n));
+  assert.deepEqual(m.ve().filter((n) => !noCaminho.includes(n)), [99, 100, 101, 98, 97, 96], "a tela, e daí pra cima");
 });
 
 test("ninguém fica cinza pra sempre: sobrando vaga, a que ficou pra trás também sai", () => {
@@ -198,14 +208,15 @@ test("ninguém fica cinza pra sempre: sobrando vaga, a que ficou pra trás tamb�
 
 test("a vaga volta no erro e no pedido que não responde", () => {
   const { m } = comLote(200);
-  m.rola(1600);
-  m.rola(4100); // enche as 12 vagas, e sobra carta esperando
-  assert.equal(m.ve().length, 12);
+  m.rola(4100); // sobra carta esperando
+  assert.deepEqual(m.ve(), [0, 1, 2, 3]);
   m.passa(500);
   m.chega(0, "error");
-  assert.equal(m.ve().length, 12, "o erro abriu a vaga e outra entrou");
+  assert.equal(m.ve().length, 4, "o erro devolve a vaga e outra entra, sem abrir mais uma");
   const antes = m.ve();
-  m.passa(8000); // ninguém respondeu: as 12 devolvem a vaga
+  m.passa(19000);
+  assert.deepEqual(m.ve(), antes, "imagem demorando segue dona da vaga");
+  m.passa(1500); // 20 s sem resposta: devolve
   const novas = m.ve().filter((n) => !antes.includes(n));
   assert.ok(novas.length > 0, "a fila andou sem resposta");
   // A resposta que chega depois do prazo não devolve a vaga duas vezes.
@@ -227,9 +238,25 @@ test("com internet boa abre mais vagas, com internet ruim fecha", () => {
     m.rola(400000);
     return m.ve().length;
   };
-  assert.ok(vagasDepoisDe(100) > 12, "rápida: passa das 12 do começo");
-  assert.ok(vagasDepoisDe(100) <= 24, "rápida: no máximo 24");
-  assert.equal(vagasDepoisDe(3000), 6, "lenta: desce até 6");
+  assert.equal(vagasDepoisDe(100), 24, "rápida: vai até 24");
+  assert.equal(vagasDepoisDe(3000), 4, "lenta: não passa de 4");
+});
+
+test("a internet piorou no meio: fecha as vagas sem esperar as imagens chegarem", () => {
+  const { m } = comLote(2000);
+  for (let i = 1; i <= 60; i++) {
+    m.rola(i * 3000);
+    m.passa(100);
+    m.ve().slice(0, 4).forEach((n) => m.chega(n));
+  }
+  m.rola(400000);
+  assert.equal(m.ve().length, 24);
+  m.passa(800); // nenhuma chegou a tempo
+  // Das 24 que já saíram, as 20 primeiras chegam sem pôr ninguém no lugar.
+  m.ve().slice(0, 20).forEach((n) => m.chega(n));
+  assert.equal(m.ve().length, 4);
+  m.chega(m.ve()[0]);
+  assert.equal(m.ve().length, 4, "daí em diante, uma sai quando outra chega");
 });
 
 test("cartão tirado da grade não gasta vaga", () => {
@@ -277,20 +304,20 @@ function comPaginador({ fila, folga } = {}) {
 }
 
 test("paginador: a fila só vem na primeira rolagem, e aí o lote entra bem antes", async () => {
-  const p = comPaginador({ fila: true, folga: 2500 });
+  const p = comPaginador({ fila: true, folga: 5000 });
   assert.equal(p.injetados.length, 0, "nada a mais na abertura");
   assert.deepEqual(p.ligados(), ["400px"]);
 
   await p.rola();
   assert.deepEqual(p.injetados.map((x) => x.src), ["/src/fila-imagens.js"]);
   assert.equal(p.guardados[0], p.grade, "a grade que já estava na tela entra na fila");
-  assert.deepEqual(p.ligados(), ["2500px"]);
+  assert.deepEqual(p.ligados(), ["5000px"]);
 
   // O lote seguinte passa pela fila antes de entrar na página.
   p.chegaNoFim();
   assert.deepEqual(p.grade.lotes, [60, 60]);
   assert.equal(p.guardados[1].children.length, 60);
-  assert.deepEqual(p.ligados(), ["2500px"]);
+  assert.deepEqual(p.ligados(), ["5000px"]);
 });
 
 test("paginador: grade que não é de carta segue com a folga curta", async () => {
