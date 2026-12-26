@@ -210,7 +210,8 @@
   }
   (async function maisVistas() {
     if (!vistasEl || !shared.fetchTopViewed || !shared.loadOwnedFast) return;
-    const games = shared.GAME_SLUGS || [];
+    // Sem os jogos do controle dos pais: o ranking guardado pode ser de antes.
+    const games = shared.GAME_SLUGS.filter((g) => !window.TCGEscondidos?.fora(g));
     const guardado = lerJSON(TOP_GUARDADO);
     const valido = guardado && Array.isArray(guardado.tops) && guardado.tops.length >= 4 ? guardado : null;
     if (valido) carregaCartas(valido.tops.filter((x) => x && games.indexOf(x.game) >= 0), games);
@@ -235,7 +236,8 @@
     fetch("data/releases.generated.json", { cache: "no-cache" })
       .then((r) => (r.ok ? r.json() : null))
       .then((dados) => {
-        const sets = escolheSets((dados && dados.sets) || [], new Date().toISOString().slice(0, 10), 6);
+        const aVista = ((dados && dados.sets) || []).filter((s) => !window.TCGEscondidos?.fora(s.g)); // controle dos pais
+        const sets = escolheSets(aVista, new Date().toISOString().slice(0, 10), 6);
         if (!sets.length) return;
         setsEl.querySelector(".bsc-sets").innerHTML = sets.map((s) => {
           const nome = nomeDo(s);

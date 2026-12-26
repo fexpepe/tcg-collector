@@ -2049,7 +2049,8 @@
     function results(q) {
       const out = [];
       const nq = normalize(q);
-      const inScope = (x) => !cmdkGame || x.game === cmdkGame;
+      // Sem os jogos do controle dos pais (src/escondidos.js), quando ligado.
+      const inScope = (x) => (!cmdkGame || x.game === cmdkGame) && !window.TCGEscondidos?.fora(x.game);
       const junta = (s) => normalize(s).replace(/[\s'’.-]/g, ""); // "hooh" acha Ho-Oh
       if (nq && cmdkIndex) {
         const match = (x) => inScope(x) && (normalize(x.name).includes(nq) || junta(x.name).includes(junta(nq)));
@@ -2063,7 +2064,7 @@
         top(cmdkIndex.sets).forEach((x) => push(t("nav.sets"), "set", x));
         top(cmdkIndex.artists).forEach((x) => push(t("nav.artists"), "artist", x));
       }
-      const atalhos = !nq ? [] : GAME_SLUGS.filter((g) => !cmdkGame || g === cmdkGame).map((g) => (
+      const atalhos = !nq ? [] : GAME_SLUGS.filter((game) => inScope({ game })).map((g) => (
         { group: "", game: g, semSelo: true, name: `${t("cmdk.explore", { q })} · ${gameLabel(g)}`, url: `cards?game=${g}&q=${encodeURIComponent(q)}`, explore: true }));
       // As cartas (src/busca-cartas.js) entram na frente e podam os atalhos.
       if (!nq || !window.TCGBuscaCartas) return out.concat(atalhos);
@@ -10895,6 +10896,9 @@
     speciesName,
     CLOSE_ICON // o X de todo botão de fechar/remover (ver a definição)
   };
+  // Controle dos pais ligado: a busca, as mais vistas e os decks públicos
+  // passam a responder sem os jogos escondidos.
+  window.TCGEscondidos?.embrulha(window.TCGShared);
 
   // ===========================================================================
   // Login + sync na nuvem (Supabase), OPCIONAL. Sem SDK (CSP script-src 'self'):
