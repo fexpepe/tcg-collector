@@ -125,6 +125,25 @@ test("o mercado da carta no lugar da frase-molde do preço", () => {
   assert.match(paragrafo(pecasDaCarta({ card: jp[2], jogo: pokemon, set, cartas: jp, slugs, preco: 1.2 })), /O preço de referência é apurado no mercado americano/);
 });
 
+test("o preço diz de que mercado é: EUA, Europa, Japão ou a média dos dois países", () => {
+  // Vintage por vendas reais: 7.035 cartas só com Japão saíam como "mercado americano".
+  const com = (entrada) => pecasDaCarta({ card: jp[0], jogo: pokemon, set, cartas: jp, slugs,
+    preco: entrada.u || entrada.e, moeda: entrada.u ? "USD" : "EUR", precoDe: (c) => (c.id === jp[0].id ? entrada : null) });
+  const diz = (entrada, pt, en, es) => {
+    const p = com(entrada);
+    assert.ok(paragrafo(p).includes(pt), paragrafo(p));
+    assert.ok(template(p, "en").includes(en), template(p, "en"));
+    assert.ok(template(p, "es").includes(es), template(p, "es"));
+  };
+  diz({ u: 25, vd: "2026-12-26", vj: 25, vn: 11 }, "é US$ 25,00, no mercado japonês (Yahoo! e Mercari).",
+    "is US$25.00 on the Japanese market (Yahoo! and Mercari).", "es US$ 25,00, en el mercado japonés (Yahoo! y Mercari).");
+  diz({ u: 361.25, vd: "2026-12-25", vu: 352.5, vj: 370, vn: 13 }, "é US$ 361,25, na média dos mercados americano e japonês.",
+    "is US$361.25, averaging the US and Japanese markets.", "es US$ 361,25, promedio de los mercados estadounidense y japonés.");
+  diz({ u: 8, vd: "2026-12-03", vu: 8, vn: 2 }, "no mercado americano.", "is US$8.00 on the US market.", "en el mercado estadounidense.");
+  diz({ u: 8 }, "no mercado americano.", "on the US market.", "en el mercado estadounidense.");
+  diz({ e: 8 }, "no mercado europeu (Cardmarket).", "on the European market (Cardmarket).", "en el mercado europeo (Cardmarket).");
+});
+
 test("a posição no set conta só a mesma edição", () => {
   // A impressão em português herda o preço da inglesa (basePricingId): contar
   // as duas seria contar a mesma carta duas vezes.
