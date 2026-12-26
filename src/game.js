@@ -170,6 +170,19 @@
     }
     return null;
   }
+  // Endereço de /games que a borda não entrega como página: apelido (/games/magic),
+  // nome antigo, set que mudou de jogo. Com rede ela responde 301 (ou 404); se a tela
+  // abriu assim mesmo, é a cópia de reserva que o service worker põe na hora pra quem já
+  // está navegando no site (reservaDaNavegacao, sw.js). Até 26/12/2026 ela ficava:
+  // /games/magic abria os Sets do último jogo visto, e /games/mtg/<set>, uma tela vazia.
+  // Recarregar é o pedido que o service worker leva pra rede (pediuDeNovo), e aí o
+  // redirecionamento vale. Uma vez só: sem rede a reserva volta e a tela segue como dá.
+  function pedeNaRede() {
+    try {
+      var nav = performance.getEntriesByType("navigation")[0];
+      if (nav && nav.type !== "reload") location.reload();
+    } catch (e) { /* navegador sem isso: fica a reserva */ }
+  }
   var linhaDaUrl = ""; // linha vinda de /games/<url> (o shared.js lê via SLEEVU.line)
   var vintageDaUrl = false; // /games/<url> de um jogo vintage (SLEEVU.vintage)
 
@@ -223,6 +236,7 @@
       } catch (e) { /* history bloqueado: segue com a barra como veio */ }
       return doCaminho[0];
     }
+    if (CAMINHO_DO_JOGO.test(location.pathname || "")) pedeNaRede();
     var q = null;
     try {
       var busca = new URLSearchParams(location.search);
@@ -301,8 +315,9 @@
   // o cabeçalho lê, e ele segue lendo: a detecção não muda), então o sufixo
   // era só sujeira no link copiado. A 404 não tem caminho fixo (responde em
   // qualquer endereço que não existe), por isso ela se marca no próprio <html>
-  // com data-sem-jogo.
-  var SEM_CARIMBO = /^\/(users|blog|admin)\/|^\/(login|about|faq|help|privacy|terms|comparar|settings|whats-new|lancamentos|blog|blog-post|blog-editor|admin|parceiro|scanner-fotos)(\.html)?\/?$/i;
+  // com data-sem-jogo. Em /games/… o jogo é o do endereço: num apelido aberto sem
+  // rede, o sufixo dizia outro (/games/swu?game=pokemon).
+  var SEM_CARIMBO = /^\/(users|blog|admin|games)\/|^\/(login|about|faq|help|privacy|terms|comparar|settings|whats-new|lancamentos|blog|blog-post|blog-editor|admin|parceiro|scanner-fotos)(\.html)?\/?$/i;
   function stampGame(slug) {
     try {
       var url = new URL(location.href);
@@ -625,6 +640,8 @@
     // A tabela inteira: o controle dos pais (src/responsavel.js) lista os jogos
     // por ela e guarda os endereços dos liberados.
     enderecos: URL_DOS_JOGOS,
+    // O detail.js chama quando o set do endereço não existe no mapa do jogo.
+    pedeNaRede: pedeNaRede,
     // O jogo/linha ou o set é vintage (menu Vintage): a ordem padrão da grade.
     vintageDoJogo: vintageDoJogo,
     vintageDoSet: vintageDoSet,

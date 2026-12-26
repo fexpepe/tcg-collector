@@ -7,7 +7,9 @@
 //   - todo jogo do app tem endereço, e todo tile do hub aponta pra um;
 //   - apelido (swu, ygo, nrt-dc…) leva pro endereço oficial;
 //   - endereço é sempre minúsculo, em inglês e sem colidir com as rotas
-//     reservadas da árvore (/games/<jogo>/_id/).
+//     reservadas da árvore (/games/<jogo>/_id/);
+//   - apelido ou set que saiu do lugar, aberto pela cópia de reserva do service
+//     worker, volta pra rede (é ela que sabe o endereço de hoje).
 // Roda com: node --test tests/
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -22,15 +24,18 @@ const raiz = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ler = (p) => readFileSync(join(raiz, p), "utf8").replace(/\r\n/g, "\n");
 
 // O game.js num navegador de mentira, só pra ler o registro que ele expõe.
-// `attrs` recebe o que ele carimba no <html> (data-detail, data-cardlang…).
-function gameJs(pathname = "/hub", attrs = {}) {
+// `attrs` recebe o que ele carimba no <html> (data-detail, data-cardlang…); `mais`
+// troca peças do navegador (ver o teste da cópia de reserva).
+function gameJs(pathname = "/hub", attrs = {}, mais = {}) {
   const store = new Map();
   const storage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
   const sandbox = {
-    location: { pathname, search: "", hash: "", href: `https://sleevu.app${pathname}` },
-    history: { state: null, replaceState() {} },
+    URL, URLSearchParams,
+    location: { pathname, search: "", hash: "", href: `https://sleevu.app${pathname}`, reload: mais.reload },
+    history: { state: null, replaceState: mais.replaceState || (() => {}) },
+    performance: mais.performance,
     localStorage: storage,
-    document: { documentElement: { setAttribute(k, v) { attrs[k] = v; } }, head: { appendChild() {} }, currentScript: null, createElement: () => ({}) },
+    document: { documentElement: { setAttribute(k, v) { attrs[k] = v; }, hasAttribute: () => false }, head: { appendChild() {} }, currentScript: null, createElement: () => ({}) },
     fetch: () => Promise.reject(new Error("sem rede"))
   };
   sandbox.window = sandbox;
@@ -244,4 +249,60 @@ test("urlDoJogo e urlDoSet: linha pelo prefixo do setId, jogo principal no resto
   assert.equal(urlDoSet("naruto", "nrt-nf-03"), "naruto-data-carddass");
   assert.equal(urlDoSet("naruto", "nrt-s01"), "naruto-card-game-2002");
   assert.equal(urlDoSet("pokemon", "sv03.5"), "pokemon");
+});
+
+// 2026-12-26: com a pessoa já navegando no site, o service worker entrega na hora a
+// cópia genérica do sets.html ou do detail.html e nem espera a rede. Num endereço que a
+// borda só responde com 301 ou 404 ela era a tela errada: /games/magic abria os Sets do
+// último jogo visto, e /games/mtg/<set> ficava em branco.
+function abre(pathname, tipo = "navigate") {
+  const r = { recarregou: 0, barra: [] };
+  gameJs(pathname, {}, {
+    reload: () => r.recarregou++,
+    replaceState: (_s, _t, url) => r.barra.push(String(url)),
+    performance: { getEntriesByType: () => [{ type: tipo }] }
+  });
+  return r;
+}
+
+test("apelido aberto pela cópia de reserva pede a página à rede", () => {
+  for (const apelido of [...Object.keys(APELIDOS), "jogo-que-nao-existe"]) {
+    for (const p of [`/games/${apelido}`, `/games/${apelido}/um-set`, `/games/${apelido}/um-set/uma-carta`]) {
+      const r = abre(p);
+      assert.equal(r.recarregou, 1, p);
+      assert.deepEqual(r.barra, [], `${p}: o endereço fica como veio, sem ?game=`);
+    }
+  }
+});
+
+test("sem rede a reserva volta e a página não recarrega em laço", () => {
+  const r = abre("/games/magic", "reload");
+  assert.equal(r.recarregou, 0);
+  assert.deepEqual(r.barra, []);
+  assert.equal(gameJs("/games/magic").game, "pokemon", "navegador sem performance: a tela abre assim mesmo");
+});
+
+test("endereço oficial, tela de sessão e página neutra não recarregam", () => {
+  for (const j of JOGOS_URL) for (const p of [`/games/${j.url}`, `/games/${j.url}/um-set`]) assert.equal(abre(p).recarregou, 0, p);
+  for (const p of ["/cards", "/detail", "/sets", "/hub", "/", "/users/alguem"]) assert.equal(abre(p).recarregou, 0, p);
+});
+
+test("set fora do mapa do jogo volta pra rede; o renomeado abre sem ela", async () => {
+  const fonte = ler("src/detail.js");
+  const corpo = /  async function rotaPeloMapa\(\) \{\n[\s\S]*?\n  \}\n/.exec(fonte)[0];
+  const roda = async (caminho, mapa) => {
+    const r = { recarregou: 0, titulos: 0 };
+    const ctx = vm.createContext({
+      caminhoLimpo: ["", ...caminho], carregaMapa: async () => mapa, detailName: "",
+      pintaTituloDoSet: () => r.titulos++, window: { SLEEVU: { pedeNaRede: () => r.recarregou++ } }
+    });
+    await vm.runInContext(`${corpo}\nrotaPeloMapa()`, ctx);
+    return { ...r, nome: ctx.detailName };
+  };
+  const mapa = { s: { "paldea-evolved": { n: "Paldea Evolved" } }, r: { "nome-velho": "paldea-evolved" } };
+  assert.deepEqual(await roda(["pokemon", "paldea-evolved"], mapa), { recarregou: 0, titulos: 1, nome: "Paldea Evolved" });
+  assert.deepEqual(await roda(["pokemon", "nome-velho"], mapa), { recarregou: 0, titulos: 1, nome: "Paldea Evolved" });
+  assert.deepEqual(await roda(["dragon-ball-carddass", "dbc-sb01-1"], mapa), { recarregou: 1, titulos: 0, nome: "" });
+  // Sem o mapa (offline, ou apelido, que o game.js já tratou) não há o que concluir.
+  assert.deepEqual(await roda(["pokemon", "paldea-evolved"], null), { recarregou: 0, titulos: 0, nome: "" });
 });
