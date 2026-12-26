@@ -32,6 +32,7 @@ import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { normNum, numDoId } from "./lib/sync-common.mjs";
 import { compactPptPrice, chunkNumberPrefixes, missAllowed } from "./lib/pricing.mjs";
+import { jaImports } from "./lib/set-supersede.mjs";
 
 const TOKEN = process.env.PPT_API_TOKEN;
 const BASE = "https://www.pokemonpricetracker.com/api/v2";
@@ -214,13 +215,26 @@ const EN_FILL_SETS = {
 // Sets JP que a TCGdex AINDA NÃO tem (set INTEIRO faltando) e que importamos
 // direto da PPT: imagem + preço + número/nome. Diferente do fill acima, aqui NÃO
 // há chunk irmão da TCGdex — então o sync sintetiza as cartas do zero e o
-// merge-catalogs cria um chunk novo pra esses setIds (ja). Quando a TCGdex
-// finalmente cadastrar o set, é só tirar daqui (a TCGdex tem metadata melhor).
-// O code tem que casar com o prefixo do setName da PPT (ex.: "M5: ..." -> M5).
-// Entrada pode ser uma string (code resolvido via /sets) OU { code, ppt } com o
-// tcgPlayerNumericId direto — pra sets cujo nome na PPT não tem prefixo "CÓDIGO:"
-// (ex.: "SV-P Promotional Cards", que não cai no setMap). svpj = SV-P japonês.
-const JP_IMPORT_SETS = ["M5", "MBG", { code: "svpj", ppt: 23779 }];
+// merge-catalogs cria um chunk novo pra esses setIds (ja). O code tem que casar
+// com o prefixo do setName da PPT (ex.: "M5: ..." -> M5), que é o código da
+// embalagem: quando a TCGdex cadastrar o set, ele cai no mesmo chunk, e é só
+// tirar daqui (a TCGdex tem metadata melhor).
+const JP_IMPORT_SETS = ["M5", "MBG"];
+// Set cujo nome na PPT não traz código ("SV-P Promotional Cards") entra com id
+// escolhido por NÓS, num pin: `jaImport` no data/tcgcsv-set-map.json. Fora desta
+// lista porque a saída é outra: tirar o pin apagaria o id que as pessoas já
+// marcaram. Quando a TCGdex publica o set, o retire-imported-sets o aposenta com
+// o de-para, e aqui o grupo da PPT passa a dar preço e nota PSA ao set que ficou.
+// Foi o `svpj` (30/06/2026), que é o `SV-P` da TCGdex desde 25/08: até
+// 25/12/2026 ele era reimportado a cada rodada, e os dois conviviam.
+const lePin = async (nome) => { try { return JSON.parse(await readFile(new URL(nome, dataDir), "utf8")); } catch { return {}; } };
+const PINS = await lePin("tcgcsv-set-map.json");
+const MERGES = await lePin("card-id-merges.json");
+const JA_IMPORT = jaImports(PINS, MERGES);
+const APOSENTADOS = new Set((MERGES.sets || []).map((r) => r && r.from).filter(Boolean));
+// Produto que está no grupo com o número de OUTRA carta (ver ja.produtos no
+// tcgcsv-set-map.json): preço e nota vão pra carta dele, não pra do número.
+const DE_OUTRA_CARTA = (PINS.ja && PINS.ja.produtos) || {};
 
 // Cartas avulsas CURADAS que a TCGdex não tem (ex.: Ancient Mew, promo de filme que
 // não está em set nenhum da TCGdex). Puxamos da PPT pelo NOME EXATO (preço de
@@ -469,8 +483,11 @@ function pickGraded(c) {
 //  - newCards: cartas que a PPT tem e a TCGdex NÃO (add-on-miss), sintetizadas
 //    a partir de uma carta-irmã do chunk (campos do set) + nome/num/img/preço.
 // Retorna null se não houver chunk nosso desse set.
+// `semFoto`: a PPT só dá preço e nota. É o set herdado de um import: a foto dela
+// é o endereço montado com o número do produto, sem conferir se existe (14 das
+// 217 do svpj respondiam 403), e a TCGCSV já dá a mesma foto, conferida.
 const MAX_NEW_PER_SET = 30; // teto defensivo contra lixo/erros da PPT num set
-async function syncSet(ourSetId, pptSetId, lang = "japanese", withGraded = GRADED) {
+async function syncSet(ourSetId, pptSetId, lang = "japanese", withGraded = GRADED, semFoto = false) {
   const ourLang = lang === "english" ? "en" : "ja";
   const chunk = await ourChunk(ourSetId, ourLang);
   if (!chunk || !chunk.length) { console.log(`  ${ourSetId}: sem chunk nosso (pulado)`); return null; }
@@ -505,8 +522,8 @@ async function syncSet(ourSetId, pptSetId, lang = "japanese", withGraded = GRADE
   for (const c of arr) {
     const rawNum = String(c.cardNumber || "").split("/")[0].trim(); // "TG08", "077", "199"
     const key = normNum(rawNum);
-    const u = pickPrice(c), img = c.imageCdnUrl400 || c.imageCdnUrl200 || c.imageUrl || null;
-    const ourId = key ? byNum.get(key) : null;
+    const u = pickPrice(c), img = semFoto ? null : c.imageCdnUrl400 || c.imageCdnUrl200 || c.imageUrl || null;
+    const ourId = DE_OUTRA_CARTA[c.tcgPlayerId] || (key ? byNum.get(key) : null);
     if (ourId) {
       const e = {};
       if (u > 0) e.u = Math.round(u * 100) / 100;
@@ -661,6 +678,8 @@ async function run() {
     return;
   }
   const map = await setMap();
+  const herdados = new Set();
+  for (const h of JA_IMPORT.herdados) { map.set(h.setId.toUpperCase(), h.grupo); herdados.add(h.setId); }
   console.log(`Mapa de sets JP (PPT): ${map.size} sets com código.`);
 
   // Quais sets: --set, senão todos os nossos JP do manifest de produção.
@@ -672,6 +691,9 @@ async function run() {
       targets = man.sets.filter((s) => s.language === "ja").map((s) => s.id);
     } catch { console.warn("Sem manifest de produção; use --set."); targets = []; }
   }
+  // O manifest é o da produção de ONTEM: no primeiro build depois da
+  // aposentadoria ele ainda lista o set que saiu, e procurá-lo gastava crédito.
+  targets = targets.filter((id) => !APOSENTADOS.has(id));
 
   const setsCache = new URL("sets/", cacheDir);
   await mkdir(setsCache, { recursive: true });
@@ -786,7 +808,7 @@ async function run() {
       continue;
     }
     try {
-      const r = await syncSet(setId, pptId);
+      const r = await syncSet(setId, pptId, "japanese", GRADED, herdados.has(setId));
       if (r) {
         Object.assign(out, r.entries); newCardsAll.push(...r.newCards); fetched++;
         if (!DRY) await writeFile(cacheFileOf(setId), JSON.stringify({ t: Date.now(), entries: r.entries, newCards: r.newCards }), "utf8");
@@ -797,9 +819,7 @@ async function run() {
   // Importação de sets JP inteiros que a TCGdex ainda não tem (M5, MBG…). O
   // pptId vem do /sets (grátis); se a PPT ainda não listar o set, loga e segue
   // (é o "probe": no próximo run que a PPT tiver, importa). Cacheia por code.
-  for (const entry of JP_IMPORT_SETS) {
-    const code = typeof entry === "string" ? entry : entry.code;
-    const explicitPpt = (entry && typeof entry === "object") ? entry.ppt : null;
+  for (const { code, ppt: explicitPpt } of [...JP_IMPORT_SETS.map((c) => ({ code: c, ppt: null })), ...JA_IMPORT.ativos.map((e) => ({ code: e.setId, ppt: e.grupo }))]) {
     const ck = `jpimport-${code}`;
     const cached = await readCache(ck);
     if (cached && Date.now() - (cached.t || 0) < REFRESH_DAYS * 864e5 && !DRY) { newCardsAll.push(...(cached.newCards || [])); continue; }

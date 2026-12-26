@@ -68,7 +68,7 @@ histórico (não movemos nada).
 | `sorcery` | Sorcery: Contested Realm | TCGCSV cat. 77 (Erik's Curiosa 2023; foil é outro produto no TCGplayer e o sync junta o par, sem número de coleção, setId fixo por groupId) | USD |
 | `dbfw` | Dragon Ball Fusion World | TCGCSV cat. 80 (≠ Masters) | USD |
 | `dbs` | Dragon Ball Super Card Game Masters | TCGCSV cat. 27 (Bandai 2017+, "Masters" desde 2022; só a edição EN; id do productId, porque o número repete na Pre-Release, na Release Event, na 2nd Edition e nas promos; essas três sem foto pegam a da carta-irmã do set de origem; o BT26 das Pre-Release fica fixo como BT26_PR) | USD |
-| `ygo` | Yu-Gi-Oh! | TCGCSV cat. 2 (~46k impressões — o maior) | USD |
+| `ygo` | Yu-Gi-Oh! | TCGCSV cat. 2 (~46k impressões — o maior; reimpressão sem foto lá usa a da mesma carta em outro set, par a par, em `scripts/data/ygo-foto-de-outro-set.json`) | USD |
 | `digimon` | Digimon Card Game | TCGCSV cat. 63 | USD |
 | `riftbound` | Riftbound | TCGCSV cat. 89 (Riot) | USD |
 | `unionarena` | Union Arena | TCGCSV cat. 81 (Bandai; um anime por set) | USD |
@@ -86,7 +86,7 @@ histórico (não movemos nada).
 | `dbz` | Dragon Ball Z CCG | Score 2000–2006: o CCG das 11 sagas, o GT TCG e o relançamento de 2005, com subsets e promos; galerias do retrodbzccg.com, nomes faltantes do kizmt/dbz-ccg-data e lidos no scan (snapshot `data/vintage/dbz-retro.json`) | sem preço |
 | `harrypotter` | Harry Potter TCG | Wizards of the Coast 2001–2002: hpjson (GitHub) + imagens do accio.cards; premium, decks e promos = cartas próprias | sem preço |
 | `mbc` | Miracle Battle Carddass | Bandai 2009–2014, o crossover da Jump: sete séries (Dragon Ball Kai, One Piece, Toriko, Hunter × Hunter, Naruto Shippuden, Kuroko, J-Heroes), uma seção por série; tcg-db (snapshot `data/vintage/miracle-battle.json`). Até 2026-10-01 eram linhas do One Piece, do Naruto e do HxH (ids `op-mb-`/`nrt-mb-`/`hxh-mb-` mantidos; `src/migra-mbc.js` leva a coleção de quem marcou) | sem preço |
-| `cdm` | Carddass Masters | Bandai 1996–2011, a linha de cartas de coleção de várias IPs, uma seção por IP. HUNTER×HUNTER (2000–2001): número e nome pela lista impressa no verso das cartas (`scripts/data/carddass-masters-hxh.json`), scans da Hunterpedia (snapshot `data/vintage/carddass-masters-hxh.json`). 新世紀エヴァンゲリオン (1996–1997), as três CR de pachinko (2008–2010) e ヱヴァンゲリヲン新劇場版:破 第2章 (2011): listas de um colecionador e, nas CR e no 破, a frente das cartas lida nos scans (`scripts/data/carddass-masters-eva.json`), scans do animecollection.fr (snapshot `data/vintage/carddass-masters-eva.json`). NARUTO, a coleção do filme de 2005: lista do 火の国庵 (snapshot `data/vintage/carddass-masters-naruto.json`), sem imagem. 鋼の錬金術師 (2004–2005: PART 1–3, FINAL PART e a do filme de 2005): scans do animecollection.fr (snapshot `data/vintage/carddass-masters-fma.json`) e o nome pelo rótulo do subset e quem aparece, lido nos scans (`scripts/data/carddass-masters-fma.json`) | sem preço |
+| `cdm` | Carddass Masters | Bandai 1996–2011, a linha de cartas de coleção de várias IPs, uma seção por IP. HUNTER×HUNTER (2000–2001): número e nome pela lista impressa no verso das cartas (`scripts/data/carddass-masters-hxh.json`), scans da Hunterpedia (snapshot `data/vintage/carddass-masters-hxh.json`). 新世紀エヴァンゲリオン (1996–1997), as três CR de pachinko (2008–2010) e ヱヴァンゲリヲン新劇場版:破 第2章 (2011): listas de um colecionador e, nas CR e no 破, a frente das cartas lida nos scans (`scripts/data/carddass-masters-eva.json`), scans do animecollection.fr (snapshot `data/vintage/carddass-masters-eva.json`), menos a 第弐集, que não está lá e tem foto de anúncio do Suruga-ya nas 172. NARUTO, a coleção do filme de 2005: lista do 火の国庵 (snapshot `data/vintage/carddass-masters-naruto.json`), 33 das 63 com foto de anúncio do Suruga-ya. As fotos ficam em `assets/cards/cdm/`. 鋼の錬金術師 (2004–2005: PART 1–3, FINAL PART e a do filme de 2005): scans do animecollection.fr (snapshot `data/vintage/carddass-masters-fma.json`) e o nome pelo rótulo do subset e quem aparece, lido nos scans (`scripts/data/carddass-masters-fma.json`) | sem preço |
 | `gcd` | Gundam Carddass | Bandai 1988–1997: SD Gundam World, Gaiden, Sengokuden, Seiden e G Gundam, uma seção por série, e os prêmios de sorteio da Comic BomBom do 本弾; número, raridade e scan do animecollection.fr, sets do 80storage, nome transcrito dos scans (snapshot `data/vintage/gundam-carddass.json`). Foi linha do `gundam` por um dia (2026-11-10); `src/migra-mbc.js` leva a coleção de quem marcou | sem preço |
 | `gw` | Gundam War | Bandai 1999–2011, o TCG japonês do Gundam (vendido sob a marca Carddass Masters): número, nome, cor, tipo e raridade pelas listas do site oficial da Bandai, ainda no ar (snapshot `data/vintage/gundam-war.json`); sem imagem | sem preço |
 | `seiya` | Saint Seiya Carddass | Bandai 1988–2023: Carddass Part 1–3 (1988–89), Saint Paradise (1991–92) e Reborn Saint Paradise (2022–23), uma seção por série; número, raridade e scan do animecollection.fr (a Part 1, do saint-seiya.it), nome transcrito dos scans | sem preço |
@@ -780,8 +780,13 @@ primeiro lançamento. Têm fonte carta a carta o HUNTER×HUNTER, o
   EVA, anjo e cena como a Bandai imprimiu na frente da carta ("EVA-01", "First
   Angel Adam", "EVA-Series", "Black Moon"); episódio pelo título oficial em
   inglês. O que é tradução nossa está marcado no arquivo.
+- **Fotos de anúncio** (2026-12-25): a 第弐集 (172 de 172) e a coleção do
+  filme do Naruto (33 de 63) vêm do Suruga-ya, com a procedência em
+  `data/vintage/imagens-lojas.json`. Na 第弐集 a loja fotografa frente e verso
+  juntos e só a frente entra, com cerca de 190 px de largura; a foto grande das SP
+  ("第2版") não serve, porque mostra a carta sem o dourado e sem o título.
 - **Evangelion, imagem**: scan da frente do animecollection.fr (674 cartas; a
-  第弐集 não está lá e entra sem imagem). O site só responde em http, e o
+  第弐集 não está lá, ver as fotos de anúncio). O site só responde em http, e o
   wsrv.nl busca e serve em https. **Todo scan traz a marca d'água do site**
   (aceito em 2026-11-10 até termos imagem própria): `assets/cards/cdm/<id>.webp`
   substitui o scan carta a carta, sem mexer no sync.
@@ -798,7 +803,7 @@ primeiro lançamento. Têm fonte carta a carta o HUNTER×HUNTER, o
   O nome sai do snapshot (`nomes` no bloco da IP); o inglês dos personagens
   vem do mapa do Naruto (`scripts/data/naruto-names-en.json`). Data: só o ano,
   porque as duas fontes divergem no mês (02/09 no 火の国庵, fim de agosto no
-  Card Check Box). Sem imagem em fonte aberta.
+  Card Check Box). As 30 sem imagem estão no Suruga-ya, mas sem foto.
 - **Ordem na tela** (2026-11-29): os blocos saem agrupados, na ordem da
   fonte (TI, OP, GR, CH… no 第壱集 e no 第弐集), pela linha do Evangelion em
   `ORDEM_DOS_TIPOS` (`src/shared.js`). Antes a grade ordenava pelo primeiro
@@ -1006,7 +1011,10 @@ avulsa — ver [docs/LISTAS.md](docs/LISTAS.md); `/listas` redireciona pra cá),
 
 Conteúdo/institucional: `about`, `help`, `faq`, `privacy`, `terms`, `delete-account`
 (exigida pelas lojas de app: não mudar o endereço), `parents` (para pais e
-responsáveis; muda junto com o [docs/RISCOS-MENORES.md](docs/RISCOS-MENORES.md)), `whats-new`
+responsáveis; muda junto com o [docs/RISCOS-MENORES.md](docs/RISCOS-MENORES.md) e explica
+o controle dos pais: `src/responsavel.js` guarda os jogos liberados no aparelho, com PIN, e
+`src/escondidos.js` some com os outros; tela nova que liste jogo ou carta consulta
+`window.TCGEscondidos?.fora(jogo)`), `whats-new`
 (as Novidades; renderiza `data/changelog.json`, e toda nota nova acerta também a
 data do `data/changelog-ultima.json`, que acende a bolinha do menu), `admin` (só o dono).
 
@@ -1280,7 +1288,8 @@ As fontes, da pior pra melhor (a última a escrever vence no merge):
    gravado, conferido na foto, em `data/tcgcsv-ja-produtos.json`
    (`matchGroupByProduct`). Seis deles (Base, Fossil, Rocket, Neo 1, 2 e 4) têm
    marca d'água na foto de lá e usam a imagem curada de `assets/cards/pokemon/`,
-   que o merge põe só em carta sem imagem; o par deles vale só pro preço
+   que o merge põe só em carta sem imagem, ou com a do TCGplayer (é o caso do
+   `SVM`, importado sem foto nenhuma); o par deles vale só pro preço
    (`semFoto`). Em EN o mesmo vale, em `data/tcgcsv-en-produtos.json`,
    pros sets que o nome não acha (McDonald's, energias, promos soltas) e pros
    Trainer Kits, em que um grupo do TCGplayer vale pelas duas metades. Em JP o código do grupo ("SV4a: …",
@@ -1322,6 +1331,18 @@ existem 2. Quem resolve é o `retire-imported-sets.mjs`, em todo build, depois d
   não entram na conta: a TCGdex escreve "30th Classic Collection" e o TCGplayer
   "ME: 30th Celebration Classic Collection". Empate entre dois candidatos vira
   aviso no log, nunca exclusão.
+- **Import japonês com id nosso** (25/12/2026): o nome não serve de régua, porque
+  a PPT escreve em inglês e a TCGdex em japonês. O par sai da **foto**: o mesmo
+  produto do TCGplayer dos dois lados, também em mão dupla. Carta sem foto casa
+  pelo número, se a numeração se preservou. Foto de produtos diferentes no mesmo
+  número é outra carta: ou tem exceção escrita em `ja.produtos`, ou fica
+  congelada. Só entra na conta o set com id escolhido por nós, no pin `jaImport`
+  do `tcgcsv-set-map.json`; o que entra pelo código da embalagem cai no mesmo
+  chunk quando a TCGdex publica (nove sets têm código diferente lá: ver
+  [docs/CATALOGO.md](docs/CATALOGO.md), 3.3). Foi o caso do `svpj`, importado da
+  PPT em 30/06/2026 e publicado pela TCGdex como `SV-P` em 25/08: as 217 cartas
+  dele apareceram em dobro por quatro meses. Depois de aposentado, o grupo da PPT
+  passa a dar preço e nota PSA ao set que ficou.
 - **Quem vence**: sempre a TCGdex. O id dela é o canônico (as edições PT/ZH
   nascem com ele, o de-para do pokemontcg.io é indexado por ele) e o dado é
   melhor (artista, tipo, estágio).
@@ -1339,7 +1360,20 @@ existem 2. Quem resolve é o `retire-imported-sets.mjs`, em todo build, depois d
   cartas (o "30th Classic Collection" chegou com as 30 sem imagem), então a
   imagem que só o chunk aposentado tinha viaja no mesmo arquivo e o
   `merge-catalogs` a carimba em todo build, só onde a imagem está VAZIA — se
-  apaga sozinha quando a TCGdex publicar a dela.
+  apaga sozinha quando a TCGdex publicar a dela. Do import japonês viajam do
+  mesmo jeito o nome em inglês (`names`, também só no vazio) e a versão
+  (`variants`, que vence a fonte: a TCGdex lista toda promo japonesa como Normal,
+  e 65 das 217 só existem em Holo). A cópia guardada como Normal muda de versão
+  junto com o id.
+- **Quem marcou a mesma carta nos dois sets** fica com a **maior quantidade** de
+  cada condição, sem somar, quando a aposentadoria é `repetido` (a do set
+  japonês). Os dois conviveram no site, e a segunda marca costuma ser da mesma
+  carta. A remoção feita num id só não apaga a carta que está no outro. Nas
+  demais aposentadorias a quantidade soma, como sempre.
+- **Link antigo com o id** (`/games/<jogo>/_id/<id>` do compartilhar e
+  `/detail?type=set&setId=…`): a borda lê o de-para e responde 301 na carta ou no
+  set de hoje ([functions/_lib/aposentados.js](functions/_lib/aposentados.js)). O
+  endereço com o nome da carta é do registro `data/cartas-movidas.json`.
 - **Carta sem par nunca some** (20/09/2026): o de-para tenta pelo nome e, quando
   a numeração se preservou entre as fontes, pelo **número** (nome que a régua
   não previu, "Team Rocket's Mewtwo ex" × "Mewtwo ex"). O que ainda sobrar fica
@@ -1611,15 +1645,19 @@ sem incluir credenciais ou o corpo da resposta do provedor.
 O build gera a reserva `/data/fx.generated.json` com a AwesomeAPI (se
 houver chave), o Banco Central, o BCE ou uma cópia recente de produção.
 O HTML do site traz o carimbo e as duas taxas validadas na meta
-`sleevu-fx`. Isso cobre a primeira visita se a conexão cair depois que a
-página chegar. O câmbio ao vivo continua tendo prioridade. Se falhar,
-a página usa a reserva embutida de até 24 horas. Sem ela ou com uma
-página mais antiga, tenta o JSON da raiz, inclusive pelo cache offline.
-A consulta ao vivo tem prazo de 2,5 s e a do arquivo, de 1,2 s. As duas
-incluem a leitura do corpo. A cotação mais nova disponível é preservada
-com o carimbo original. A ficha aberta logo depois da grade reaproveita
-a resposta por cinco segundos mesmo se a reserva já tiver mais de cinco
-minutos.
+`sleevu-fx`. A tela abre com a mais nova entre a guardada no aparelho e a
+da página, se ela tiver até 24 horas, e a consulta ao vivo corre por trás
+para a próxima tela. Até 26/12/2026 a da página só valia quando a rede
+falhava, e a primeira visita esperava a consulta para desenhar. A ficha da
+carta usa a cotação que a tela já usou, para o preço do topo e a tabela de
+mercado baterem.
+
+A tela só espera a consulta quando não há cotação guardada de até 48 horas
+nem página do dia. Se ela falhar, tenta o JSON da raiz, inclusive pelo
+cache offline. A consulta ao vivo tem prazo de 2,5 s e a do arquivo, de
+1,2 s. As duas incluem a leitura do corpo. A cotação mais nova disponível
+é preservada com o carimbo original. A ficha aberta logo depois da grade
+reaproveita a resposta por cinco segundos.
 
 Se faltarem as duas fontes e a reserva da página, o cliente repete a
 consulta uma vez após 1,5 s, sem bloquear a grade. Se faltava câmbio,
@@ -1848,7 +1886,9 @@ alto-falante da barra), com um som próprio pra carta da wishlist: dá pra
 triar sem olhar a tela.
 
 A leitura é automática (desliga ao lado da galeria): a carta parada entre as
-molduras é lida sozinha, e só se lê de novo quando a cena muda. Toda carta
+molduras é lida sozinha, também na mão e com pouca luz, e só se lê de novo
+quando ela sai do quadro. Sem carta na frente, o último resultado fica na tela
+(ver a Fase 4 do [PLANO-SCANNER-2](docs/PLANO-SCANNER-2.md)). Toda carta
 lida entra na lista da sessão (o botão da direita, com contagem e total), com
 quantidade, condição e variante, a ambígua marcada pra conferir, e "Adicionar
 N à coleção" grava tudo de uma vez; a lista fica no aparelho por 24 h.

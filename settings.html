@@ -213,13 +213,27 @@
           </div>
         </section>
 
+        <!-- Controle dos pais (2026-12-25): o src/responsavel.js cuida do botão e
+             escreve o estado. Vale neste aparelho, com ou sem conta. -->
+        <section class="settings-group" id="settingsPais" aria-labelledby="settingsPaisH">
+          <h2 id="settingsPaisH" data-i18n="pais.titulo">For parents and guardians</h2>
+          <div class="setting-row">
+            <div class="setting-info">
+              <strong data-i18n="pais.nome">Choose which games show up</strong>
+              <span data-pais-estado data-i18n="pais.desc">You check the games that can show up on this device and create a PIN. The others disappear from the screens, search and links.</span>
+              <a class="setting-pais-link" href="parents#esconder" data-i18n="pais.saiba">How it works and what it doesn't cover</a>
+            </div>
+            <button type="button" class="secondary setting-abre" data-pais-abre data-i18n="pais.ligar">Turn on</button>
+          </div>
+        </section>
+
         <!-- Conector de IA (docs/CONECTOR-IA.md): ligar, desligar e desfazer moram
              na página própria, que é também a que a IA abre pra pedir acesso. -->
         <section class="settings-group" aria-labelledby="settingsAi">
           <h2 id="settingsAi" data-i18n="cia.settings">Connect your AI</h2>
           <div class="setting-row">
             <div class="setting-info">
-              <span data-i18n="cia.settingsDesc">Let Claude, ChatGPT or another AI organize your cards into folders and, if you want, change your collection. You can also disconnect it and undo changes there.</span>
+              <span data-i18n="cia.settingsDesc">Let Claude, ChatGPT or another AI organize your cards into folders and, if you want, change your collection and record what you paid. You can also disconnect it and undo changes there.</span>
             </div>
             <a class="secondary setting-abre" href="connect-ai" data-i18n="cia.settingsOpen">Open</a>
           </div>
@@ -325,9 +339,11 @@
     <script defer src="src/i18n-moderacao.js"></script>
     <script defer src="src/i18n-conecta.js"></script>
     <script defer src="src/i18n-links.js"></script>
+    <script defer src="src/i18n-responsavel.js"></script>
     <script defer src="src/shared.js" fetchpriority="high"></script>
     <script defer src="src/denuncia.js"></script>
     <script defer src="src/meus-links.js"></script>
+    <script defer src="src/responsavel.js"></script>
     <script defer src="src/aviso-moderacao.js"></script>
     <script defer src="src/settings.js"></script>
   </body>

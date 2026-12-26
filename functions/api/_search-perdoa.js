@@ -65,13 +65,19 @@ function tiraJogo(ws, tabela, game) {
   return null;
 }
 
+// `so` (aqui e no perdoa) = a lista de quem busca só em alguns jogos (ver o
+// search.js), ou null. O jogo digitado fora dela não abre a porta.
+const dentroDe = (jogos, so) => (so ? jogos.filter((g) => so.includes(g)) : jogos);
+
 // A consulta com o nome do jogo como filtro, ou null se não há nome CERTO.
-export function buscaComJogo(game, q, limite) {
+export function buscaComJogo(game, q, limite, so) {
   const j = tiraJogo(palavras(q), JOGOS_CERTOS, game);
   if (!j) return null;
+  const jogos = dentroDe(j.jogos, so);
+  if (!jogos.length) return null;
   // O "9/94" some das palavras: a fração segue no texto pra peneira do número.
   const fracao = (String(q).match(/\d+\s*\/\s*\d+/g) || []).join(" ");
-  return buildSearch(game, `${j.resto.join(" ")} ${fracao}`, limite, { completo: true, jogos: j.jogos });
+  return buildSearch(game, `${j.resto.join(" ")} ${fracao}`, limite, { completo: true, jogos });
 }
 
 // Tudo a uma edição de `w` (troca vizinha, letra a mais, a menos ou errada).
@@ -92,11 +98,15 @@ export function aUmaLetra(w) {
 // fato, só quando responde a OUTRA pergunta (palavra corrigida ou raridade
 // deixada de lado): a tela tem de dizer. Forma colada, jogo e idioma são a
 // mesma pergunta, e vão sem aviso.
-export async function perdoa(db, game, q, limite) {
+export async function perdoa(db, game, q, limite, so) {
   let ws = palavras(q);
-  const f = { completo: true };
+  const f = { completo: true, jogos: so || null };
   const jogo = tiraJogo(ws, JOGOS_CERTOS, game) || tiraJogo(ws, JOGOS_TALVEZ, game);
-  if (jogo) { ws = jogo.resto; f.jogos = jogo.jogos; }
+  if (jogo) {
+    ws = jogo.resto;
+    f.jogos = dentroDe(jogo.jogos, so);
+    if (!f.jogos.length) return null;
+  }
   ws = [...new Set(ws.filter((w) => !STOP.has(w)))];
   const idioma = ws.find((w) => IDIOMA_DE.has(w));
   if (idioma) { ws = ws.filter((w) => !IDIOMA_DE.has(w)); f.idioma = IDIOMA_DE.get(idioma); }

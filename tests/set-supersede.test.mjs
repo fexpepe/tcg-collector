@@ -5,7 +5,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  cardNameKey, chunkSimilarity, pairCards, isPrefixSwap, findSupersededImports, isRetiredChunk, importedSetIds
+  cardNameKey, chunkSimilarity, pairCards, isPrefixSwap, findSupersededImports, isRetiredChunk, importedSetIds,
+  productSimilarity, pairByProduct, jaImports, idMergesPayload
 } from "../scripts/lib/set-supersede.mjs";
 
 const c = (id, number, name, extra) => Object.assign({ id, number, name }, extra || {});
@@ -163,4 +164,98 @@ test("importedSetIds: pin segue valendo; chunk da TCGdex com add-on-miss e impor
   ];
   assert.deepEqual([...importedSetIds(chunks, pins)].sort(), ["cel30"]);
   assert.deepEqual([...importedSetIds([], null)], []);
+});
+
+// ── Import JAPONÊS: o par sai da foto, não do nome (25/12/2026) ─────────────
+// O `svpj` entrou em 30/06/2026 pela PokemonPriceTracker, com nome em inglês, e
+// a TCGdex publicou o mesmo set em 25/08 como `SV-P`, com o nome impresso. Nome
+// com nome não casa nenhum, e os dois ficaram quatro meses lado a lado.
+const foto = (p) => `https://tcgplayer-cdn.tcgplayer.com/product/${p}_in_400x400.jpg`;
+const svpj = (n, name, produto, variants) => c(`svpj-${n}-ja`, n, name, { image: produto ? foto(produto) : "", variants });
+const svp = (n, name, produto) => c(`SV-P-${n}-ja`, n, name, { image: produto ? foto(produto) : "", variants: ["Normal"] });
+const SVPJ = [
+  svpj("001", "Pikachu", 587758, ["Holo"]), svpj("003", "Arcanine", 587760, ["Holo"]), svpj("004", "Dondozo", 587761, ["Normal"]),
+  svpj("005", "Miraidon", 587762, ["Holo"]), svpj("006", "Koraidon", 587763, ["Normal"]), svpj("032", "Pawmot", null, ["Normal"]),
+  // A promo em chinês da Pokémon Center de Taipei: o TCGplayer a guarda no grupo
+  // japonês com o mesmo 057 da Penny.
+  svpj("057", "Taipei's Pikachu", 587815, ["Holo"])
+];
+const SVP = [
+  svp("001", "ピカチュウ", 587758), svp("003", "ウインディ", 587760), svp("004", "ヘイラッシャ", 587761),
+  svp("005", "ミライドン", 587762), svp("006", "コライドン", 587763), svp("032", "パーモット", null), svp("057", "ボタン", 587814)
+];
+const TAIPEI = c("SV-P-057-zh-tw", "057", "臺北的皮卡丘", { image: "https://assets.tcgdex.net/zh-tw/x.png", variants: ["Normal"] });
+const PRODUTOS = { 587815: "SV-P-057-zh-tw" };
+const CHUNKS_JA = [
+  { lang: "ja", setId: "svpj", cards: SVPJ }, { lang: "ja", setId: "SV-P", cards: SVP },
+  { lang: "zh-tw", setId: "SV-P", cards: [TAIPEI] },
+  { lang: "ja", setId: "SV1a", cards: SVP.map((x, i) => ({ ...x, id: `SV1a-${i}`, image: foto(900 + i) })) }
+];
+
+test("set japonês: a semelhança e o par saem do produto da foto, com o nome em outra língua", () => {
+  assert.equal(chunkSimilarity(SVPJ, SVP), 0, "é por isso que a régua do nome não pegava");
+  assert.equal(productSimilarity(SVPJ, SVP), 5 / 7);
+  assert.equal(productSimilarity(SVPJ, CHUNKS_JA[3].cards), 0);
+  const r = findSupersededImports(CHUNKS_JA, new Set(["svpj"]), { produtos: PRODUTOS });
+  assert.deepEqual(r.map((x) => `${x.lang}/${x.from}->${x.to}`), ["ja/svpj->SV-P"]);
+  assert.deepEqual(r[0].unmatched, []);
+  // O set inteiro vai numa regra de prefixo, e a exceção num par próprio.
+  assert.equal(Object.keys(r[0].cards).length, 6);
+  assert.equal(isPrefixSwap(r[0].cards, "svpj", "SV-P"), true);
+  assert.equal(r[0].cards["svpj-032-ja"], "SV-P-032-ja", "sem foto dos dois lados, vai pelo número");
+  assert.deepEqual(r[0].others, { "svpj-057-ja": "SV-P-057-zh-tw" });
+});
+
+test("o que só o import sabia vai pra carta que fica: nome em inglês e versão; foto, não", () => {
+  const jaTem = SVP.map((x) => (x.id === "SV-P-001-ja" ? { ...x, nameEn: "Pikachu (promo)", variants: ["Reverse"] } : x));
+  const r = pairByProduct(SVPJ, jaTem, { produtos: PRODUTOS, cardById: new Map([[TAIPEI.id, TAIPEI]]) });
+  assert.equal(r.names["SV-P-001-ja"], undefined, "a que fica já tem nome em inglês: vale o dela");
+  assert.equal(r.variants["SV-P-001-ja"], undefined, "e já tem versão que não é a Normal de praxe");
+  assert.equal(r.names["SV-P-003-ja"], "Arcanine");
+  assert.equal(r.names["SV-P-057-zh-tw"], "Taipei's Pikachu");
+  assert.deepEqual(r.variants, { "SV-P-003-ja": ["Holo"], "SV-P-005-ja": ["Holo"], "SV-P-057-zh-tw": ["Holo"] });
+  assert.deepEqual(r.images, {});
+});
+
+test("foto de produtos diferentes no mesmo número é OUTRA carta: sem a exceção escrita, congela", () => {
+  const r = pairByProduct(SVPJ, SVP);
+  assert.deepEqual(r.unmatched, ["svpj-057-ja"]);
+  assert.equal(r.cards["svpj-057-ja"], undefined, "a Taipei's Pikachu não vira a Penny");
+  // Exceção que aponta pra carta fora do catálogo também congela: de-para pra id
+  // que não existe tiraria a carta da coleção.
+  const orfa = pairByProduct(SVPJ, SVP, { produtos: PRODUTOS, cardById: new Map() });
+  assert.deepEqual(orfa.unmatched, ["svpj-057-ja"]);
+  assert.deepEqual(orfa.others, {});
+});
+
+test("sem foto, o número só vale quando a numeração se preservou; foto repetida não prova nada", () => {
+  const outraNumeracao = SVP.map((x, i) => ({ ...x, number: String(200 + i) })).concat([svp("032", "Outra", null)]);
+  assert.ok(pairByProduct(SVPJ, outraNumeracao).unmatched.includes("svpj-032-ja"));
+  // A mesma foto em duas cartas do import (as duas caem pro número).
+  const repetida = SVPJ.map((x) => (x.id === "svpj-004-ja" ? { ...x, image: foto(587758) } : x));
+  const r = pairByProduct(repetida, SVP);
+  assert.equal(r.cards["svpj-001-ja"], "SV-P-001-ja");
+  assert.equal(r.cards["svpj-004-ja"], undefined, "a foto dela diz 001 e a do número 004 é outra");
+});
+
+test("pin jaImport: conta como importado, e depois de aposentado o grupo da PPT passa pro set que ficou", () => {
+  const pins = { jaImport: [{ setId: "svpj", grupo: 23779 }, { setId: "sem-grupo" }] };
+  assert.ok(importedSetIds(CHUNKS_JA, pins).has("svpj"));
+  assert.equal(importedSetIds(CHUNKS_JA, {}).has("svpj"), false);
+  assert.deepEqual(jaImports(pins, null), { ativos: [{ setId: "svpj", grupo: 23779 }], herdados: [] });
+  assert.deepEqual(jaImports(pins, { sets: [{ from: "svpj", to: "SV-P", lang: "ja" }] }),
+    { ativos: [], herdados: [{ setId: "SV-P", grupo: 23779 }] });
+  assert.deepEqual(jaImports(null, null), { ativos: [], herdados: [] });
+});
+
+test("carimbo do núcleo: set repetido e versão corrigida viajam enxutos", () => {
+  const p = idMergesPayload({
+    sets: [{ from: "cel30", to: "30th" }, { from: "svpj", to: "SV-P", repetido: true }],
+    prefixes: { svpj: "SV-P" }, cards: {},
+    variants: { a: ["Holo"], b: ["Holo"], c: ["Holo", "Reverse"], d: ["Reverse"], e: ["Normal"] }
+  });
+  assert.deepEqual(p.m, ["SV-P"]);
+  // Com duas versões na lista não dá pra saber qual é a cópia marcada como Normal.
+  assert.deepEqual(p.v, { Holo: "a b", Reverse: "d" });
+  assert.deepEqual(idMergesPayload(null), { s: {}, p: {}, c: {}, m: [], v: {} });
 });

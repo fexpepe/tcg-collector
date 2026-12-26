@@ -7,9 +7,11 @@
 // pra onde a chave vai, e é ele que a tela mostra.
 
 export const ESCOPO = "collection:read folders:write";
-// Com a coleção junto. A IA pode pedir os três; quem decide é a pessoa, na
-// tela, e a resposta diz o que ela deu (RFC 6749, 3.3).
-export const ESCOPOS = `${ESCOPO} collection:write`;
+// Com a coleção e o custo junto. A IA pode pedir os quatro; quem decide é a
+// pessoa, na tela, e a resposta diz o que ela deu (RFC 6749, 3.3). O do custo
+// vale pra ver e pra anotar: a chavinha é uma só.
+export const ESCOPOS = `${ESCOPO} collection:write costs:write`;
+export const escopoDado = (par) => [ESCOPO, par.colecao && "collection:write", par.custo && "costs:write"].filter(Boolean).join(" ");
 
 // Endereços das IAs conhecidas: a tela mostra o nome de verdade, sem alerta.
 // Conferidos em 23/12/2026 na documentação de cada uma (a do Grok não publica

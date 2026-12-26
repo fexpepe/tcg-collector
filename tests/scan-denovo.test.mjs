@@ -80,34 +80,40 @@ test("só a câmera olha de novo, com prazo, e só enquanto não se sabe a carta
   assert.match(corpo, /if \(hora === "chega" \|\| !segue\(\)\) break;/);
   assert.match(corpo, /wrap\.isConnected && !!stream && !document\.hidden && fundo\.hidden/, "para se a pessoa foi pra outra coisa");
   assert.match(corpo, /await rajada\(rec, RAJADA\.auto, tela\)/, "no mesmo canvas: dois quadros 4K vivos derrubam o celular");
-  assert.match(scanSrc, /const cena = rec\.galeria \|\| !stream \? null : vigiarCena\(rec\);/, "foto da galeria é uma só");
+  assert.match(scanSrc, /const cena = rec\.galeria \|\| !stream \? null : vigiarCena\(rec, captura && captura\.amostra\);/, "foto da galeria é uma só");
+  assert.match(scanSrc, /if \(!quieta && !\(auto && !o\.r\.contorno\)\) o = await olharDeNovo\(/, "sozinho, sem carta no quadro ou relendo a mesma, não pede pra inclinar nada");
   assert.match(scanSrc, /finally \{ if \(cena\) cena\.para\(\); \}/);
 });
 
 test("a hora de olhar: quando a imagem mudou e parou, ou de tempos em tempos, e com fim", () => {
   const { parado, assenta, prazo, teto, mudou } = S.DE_NOVO, h = S.horaDeOlhar;
-  assert.equal(h(50, parado, false, mudou + 1), "olha", "a carta já foi inclinada: não espera o relógio");
-  assert.equal(h(50, parado, false, mudou - 2), "espera", "a mesma imagem daria a mesma resposta");
+  assert.equal(h(50, parado, false, mudou + 0.1), "olha", "a carta já foi inclinada: não espera o relógio");
+  assert.equal(h(50, parado, false, mudou - 0.1), "espera", "a mesma imagem daria a mesma resposta");
   assert.equal(h(50, parado, false, NaN), "espera", "sem a amostra da foto, vale o relógio");
-  assert.equal(h(parado, parado, false, 1), "olha", "a pessoa não inclinou: tenta assim mesmo");
-  assert.equal(h(50, parado, true, 40), "espera", "ainda mexendo sairia tremida");
-  assert.equal(h(parado + assenta, parado, true, 40), "olha", "não para de mexer: a rajada escolhe o quadro mais nítido");
-  assert.equal(h(prazo + 50, prazo + 400, false, 1), "chega", "parada, e já tentou");
-  assert.equal(h(prazo + 50, prazo + 400, false, mudou + 1), "olha", "inclinou durante o último olhar: vale mais um");
-  assert.equal(h(teto + 1, 0, false, 40), "chega");
-  assert.equal(h(teto + 1, 0, true, 40), "chega");
+  assert.equal(h(parado, parado, false, 0.1), "olha", "a pessoa não inclinou: tenta assim mesmo");
+  assert.equal(h(50, parado, true, 0.9), "espera", "ainda mexendo sairia tremida");
+  assert.equal(h(parado + assenta, parado, true, 0.9), "olha", "não para de mexer: a rajada escolhe o quadro mais nítido");
+  assert.equal(h(prazo + 50, prazo + 400, false, 0.1), "chega", "parada, e já tentou");
+  assert.equal(h(prazo + 50, prazo + 400, false, mudou + 0.1), "olha", "inclinou durante o último olhar: vale mais um");
+  assert.equal(h(teto + 1, 0, false, 0.9), "chega");
+  assert.equal(h(teto + 1, 0, true, 0.9), "chega");
   assert.ok(teto <= 3500, "a pessoa está esperando");
 });
 
 test("depois da leitura o laço automático segue da cena atual, senão lê a mesma carta de novo", () => {
-  assert.match(scanSrc, /if \(cena\.pulos\(\) === o\.antes \|\| cena\.longe\(captura && captura\.amostra\) <= AUTO\.mudou\) amostraAnt = cena\.amostra\(\);/);
+  assert.match(scanSrc, /estAuto = depoisDeLer\(foto && foto\.cena, agora && agora\.cena, cena\.pulos\(\) !== o\.antes, vazia, cena\.talvez\(\)\);\s*amostraAnt = agora && agora\.g;/);
+  // A releitura que não reconheceu a carta que continua ali não é quadro vazio: depois de
+  // um quadro vazio, a mesma carta seria outra cópia.
+  assert.match(scanSrc, /vazia = !o\.res\.achados\.length && !\(repete && o\.r\.contorno\);/);
 });
 
 test("a carta ainda sendo inclinada, lida outra vez pelo laço, não soma mais uma cópia", () => {
   const i = scanSrc.indexOf("function entregar(r, auto) {"), corpo = scanSrc.slice(i, scanSrc.indexOf("function adicionar(tipo, i, btn)"));
-  assert.match(corpo, /const mesma = auto && Date\.now\(\) < inclinadaAte && !!itemAtual/, "só no automático: tocar no disparador é pedir mais uma");
-  assert.match(corpo, /inclinadaAte = r\.inclinou \|\| mesma \? Date\.now\(\) \+ FOLGA_INCLINADA : 0;/);
-  assert.match(corpo, /if \(mesma\) \{ if \(!emDuvida\) corrigirItem\(itemAtual, achados\[0\], 1\); \}[^\n]*\n\s*else if \(achados\.length\) registrar\(/);
+  assert.match(corpo, /const mesma = auto && \(denovo \|\| \(Date\.now\(\) < inclinadaAte && /, "só no automático: tocar no disparador é pedir mais uma");
+  assert.match(corpo, /inclinadaAte = r\.inclinou \|\| \(mesma && !denovo\) \? Date\.now\(\) \+ FOLGA_INCLINADA : 0;/);
+  assert.match(corpo, /if \(mesma\) \{ if \(!emDuvida\) itemAtual = corrigirItem\(itemAtual, achados\[0\], 1\); \}[^\n]*\n\s*else if \(achados\.length\) registrar\(/);
+  // Quem é a mesma tem de ser visto antes de o resultado novo tomar o lugar do anterior.
+  assert.ok(corpo.indexOf("const mesma = ") < corpo.indexOf("resultados = achados;"));
   assert.match(scanSrc, /o\.res\.inclinou = true;/);
 });
 
@@ -121,14 +127,12 @@ test("o worker guarda as notas da leitura em dúvida enquanto a câmera olha de 
   assert.match(motorSrc, /\}\), m\.jogo, m\.carta\);/);
 });
 
-test("o pulo é medido por intervalo do laço, e a troca de carta conta mesmo com amostra atrasada", () => {
-  const A = S.AUTO;
-  assert.equal(S.ehPulo(A.mudou + 1, A.intervalo), true);
-  assert.equal(S.ehPulo(A.mudou - 1, A.intervalo), false);
-  assert.equal(S.ehPulo(A.mudou + 6, A.intervalo * 3), false, "inclinada devagar, com a amostra atrasada: não é pulo");
-  assert.equal(S.ehPulo(A.mudou * 2 + 1, A.intervalo * 5), true, "o quadro inteiro mudou");
-  assert.equal(S.ehPulo(A.mudou + 1, 20), true, "amostra adiantada não encolhe a régua");
-  assert.equal(S.ehPulo(NaN, 120), false, "a 1ª amostra não tem com o que comparar");
+test("durante a leitura, o pulo é a mesma conta do laço, e recomeça da cena nova", () => {
+  // A conta em si (a carta da foto saiu do quadro) está em scan-continuo.test.mjs.
+  const i = scanSrc.indexOf("function vigiarCena(rec, foto) {"), corpo = scanSrc.slice(i, scanSrc.indexOf("function tickAuto()", i));
+  assert.ok(i > 0);
+  assert.match(corpo, /st = \{ armado: false, lida: foto && foto\.cena \};/);
+  assert.match(corpo, /st = passoAuto\(st, Object\.assign\(a\.m, \{ cena: a\.cena \}\)\)\.st;\s*if \(st\.armado && !st\.talvez\) \{ pulos \+= 1; st = \{ armado: false, lida: a\.cena \}; \}/);
 });
 
 test("o relatório do diagnóstico conta cada olhar, e o resumo da sessão quantos resolveram", () => {

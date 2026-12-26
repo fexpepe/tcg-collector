@@ -183,7 +183,7 @@
     const ordenar = window.TCGOrdenar;
     const PICK_SORTS = "value set num name rarity release";
     let pickSort = ordenar.PADRAO;
-    const cards = ctx.cards();
+    const cards = ctx.cards().filter((c) => !window.TCGEscondidos?.fora(c.game)); // controle dos pais
     const updateCount = () => { const el = modal.querySelector(".sales-picker-count"); if (el) el.textContent = t("graded.pickerCount", { n: graded.list().length }); };
     const priceOf = (card, variant) => shared.cardValue(card, variant, prices, shared.DEFAULT_CONDITION).value || 0;
     const sortPairs = (pairs) => pairs.sort(ordenar.compara(pickSort, { preco: (p) => priceOf(p.card, p.variant) }));

@@ -271,7 +271,7 @@ test("prerender: a -en não é escrita nem entra no sitemap; o mapa da prévia l
   const pre = ler("scripts", "prerender-catalog.mjs");
   assert.match(pre, /const IDIOMA_ESTATICA = "en";/);
   assert.match(pre, /const LANG_ESTATICA = LOCALE_ESTATICA\[IDIOMA_ESTATICA\];/);
-  assert.equal((pre.match(/<html lang="\$\{LANG_ESTATICA\}" data-idioma-fixo data-traduzivel>/g) || []).length, 3, "/games, artista e deck");
+  assert.equal((pre.match(/<html lang="\$\{LANG_ESTATICA\}" data-idioma-fixo data-traduzivel[^>]*>/g) || []).length, 3, "/games, artista e deck");
   assert.doesNotMatch(pre, /<html lang="pt-BR"/);
   assert.match(pre, /\["sitemap-sets-en\.xml", setPages\.filter\(\(s\) => idiomaDoJogo\(s\.url\) !== "en"\)/);
   assert.match(pre, /if \(idiomaDoJogo\(page\.url\) === "en"\) continue;\n\s*const dir = join\(GAMES_DIR, page\.url\);/);

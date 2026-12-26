@@ -1,5 +1,31 @@
 [
  {
+  "d": "2026-12-26",
+  "k": "feature",
+  "u": "/explore",
+  "h": {
+   "pt": "O scanner lê sozinho com a carta na mão",
+   "en": "The scanner reads on its own, hand-held",
+   "es": "El escáner lee solo con la carta en la mano"
+  },
+  "pt": "Ponha a carta na moldura e espere: o scanner lê sem você tocar no botão, também com o celular na mão e com pouca luz. E, quando você tira a carta, o último resultado continua na tela até a próxima.",
+  "en": "Put the card in the frame and wait: the scanner reads it without a tap, even with the phone in your hand and in low light. And when you take the card away, the last result stays on screen until the next one.",
+  "es": "Pon la carta en el marco y espera: el escáner la lee sin que toques el botón, también con el móvil en la mano y con poca luz. Y, cuando retiras la carta, el último resultado sigue en pantalla hasta la siguiente."
+ },
+ {
+  "d": "2026-12-26",
+  "k": "feature",
+  "u": "/settings#settingsPais",
+  "h": {
+   "pt": "Controle dos pais",
+   "en": "Parental control",
+   "es": "Control parental"
+  },
+  "pt": "Quem cuida de uma criança ou adolescente escolhe quais jogos aparecem no aparelho e tranca a escolha com um PIN. Os outros somem das telas, da busca, do scanner e dos links. Nada sai da coleção: as cartas voltam quando o jogo é liberado. Fica nas Configurações, em “Para pais e responsáveis”.",
+  "en": "Anyone looking after a child or teenager can pick which games show up on the device and lock the choice with a PIN. The others disappear from the screens, search, scanner and links. Nothing leaves the collection: the cards come back when the game is allowed. It's in Settings, under “For parents and guardians”.",
+  "es": "Quien cuida de un niño o adolescente elige qué juegos aparecen en el dispositivo y bloquea la elección con un PIN. Los demás desaparecen de las pantallas, la búsqueda, el escáner y los enlaces. Nada sale de la colección: las cartas vuelven cuando se permite el juego. Está en Configuración, en “Para madres, padres y tutores”."
+ },
+ {
   "d": "2026-12-25",
   "k": "feature",
   "u": "/explore",
@@ -52,6 +78,19 @@
   "pt": "Elas apareciam com o verso da carta e agora mostram a frente. São 759 japonesas, com sets inteiros como Jungle, Leaders' Stadium, Challenge from the Darkness, Awakening Legends e os de meio de era do Sun & Moon. E 475 em inglês: McDonald's, Trainer Kits, My First Battle, as Unown do Unseen Forces, energias e promos.",
   "en": "They used to show the card back and now show the front. 759 are Japanese, with whole sets such as Jungle, Leaders' Stadium, Challenge from the Darkness, Awakening Legends and the mid-era Sun & Moon ones. Another 475 are in English: McDonald's, Trainer Kits, My First Battle, the Unown from Unseen Forces, energies and promos.",
   "es": "Antes mostraban el reverso y ahora muestran el frente. Son 759 japonesas, con sets enteros como Jungle, Leaders' Stadium, Challenge from the Darkness, Awakening Legends y los de mitad de era de Sun & Moon. Y 475 en inglés: McDonald's, Trainer Kits, My First Battle, las Unown de Unseen Forces, energías y promos."
+ },
+ {
+  "d": "2026-12-25",
+  "k": "feature",
+  "u": "/connect-ai",
+  "h": {
+   "pt": "Sua IA pode anotar quanto você pagou",
+   "en": "Your AI can record what you paid",
+   "es": "Tu IA puede anotar cuánto pagaste"
+  },
+  "pt": "Passe a lista das suas compras pra IA conectada e ela preenche o campo Paguei de cada carta. É uma permissão à parte, que começa desligada, e toda mudança dá pra desfazer.",
+  "en": "Give your connected AI the list of what you bought and it fills in the Paid field on each card. It's a separate permission that starts turned off, and every change can be undone.",
+  "es": "Pásale la lista de tus compras a la IA conectada y ella rellena el campo Pagué de cada carta. Es un permiso aparte, que empieza apagado, y todo cambio se puede deshacer."
  },
  {
   "d": "2026-12-24",

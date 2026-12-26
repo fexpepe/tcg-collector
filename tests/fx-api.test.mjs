@@ -244,6 +244,62 @@ test("a reserva da página cobre rede, CORS, Safari, HTTP e timeout na primeira 
   }
 });
 
+// 26/12/2026: as telas de Sets, do set e da carta esperam o loadFxRates. Na
+// primeira visita (e depois de dois dias fora) ele só respondia com a rede, e a
+// tela ficava no esqueleto até 2,5 s com a cotação do dia já dentro da página.
+const semEsperar = (p) => Promise.race([p, passaFila().then(() => ({ espera: "a rede" }))]);
+test("primeira visita: a cotação do dia que veio na página vale na hora, e a rede atualiza por trás", async () => {
+  const t = Date.now() - 6 * 3600000;
+  for (const salvo of [undefined, { t: Date.now() - 50 * 3600000, r: { USD: 4, EUR: 5 } }]) {
+    const c = simulaFx({ salvo, pagina: [t, 5.1, 6.3].join(",") });
+    let responde;
+    c.sb.resposta = () => new Promise((resolve) => { responde = resolve; });
+    // A rede ainda não respondeu: a tela já tem com o que desenhar.
+    assert.deepEqual({ ...await semEsperar(c.loadFxRates()) }, r);
+    assert.equal(c.convertMoney(10, "USD", "BRL"), 51);
+    assert.deepEqual(c.pedidos, ["/api/fx"], "e a atualização já saiu, uma vez só");
+    const nova = { t: Date.now(), r: { USD: 5.2, EUR: 6.4 } };
+    responde(Response.json(nova));
+    await passaFila(); await passaFila();
+    assert.equal(c.convertMoney(10, "USD", "BRL"), 52);
+    assert.equal(c.eventos.length, 1);
+    assert.deepEqual(JSON.parse(c.localStorage.getItem(chaveFx)), nova);
+    assert.deepEqual(c.erros, []);
+  }
+});
+
+test("entre a guardada e a da página vale a mais nova, e a página de ontem não vale na hora", async () => {
+  const antes = Date.now() - 3600000, agora = Date.now() - 60000;
+  for (const [guardada, pagina, vale] of [[agora, antes, "guardada"], [antes, agora, "pagina"]]) {
+    const taxas = { guardada: { USD: 4, EUR: 5 }, pagina: r };
+    const c = simulaFx({ salvo: { t: guardada, r: taxas.guardada }, pagina: [pagina, 5.1, 6.3].join(",") });
+    assert.deepEqual({ ...await semEsperar(c.loadFxRates()) }, taxas[vale]);
+    assert.deepEqual(c.pedidos, [], "cotação de um minuto atrás não pede outra");
+    assert.equal(JSON.parse(c.localStorage.getItem(chaveFx)).t, agora);
+  }
+  // HTML velho do service worker (mais de um dia): segue esperando a rede.
+  const velha = simulaFx({ pagina: [Date.now() - 30 * 3600000, 4, 5].join(",") });
+  velha.sb.resposta = () => Response.json({ t: Date.now(), r });
+  assert.deepEqual({ ...await velha.loadFxRates() }, r);
+});
+
+// O preço do topo da carta e a tabela de mercado saem na mesma tela: com uma
+// cotação cada, a mesma carta aparecia com dois valores.
+test("a ficha usa a cotação que a tela já usou, sem esperar a rede", async () => {
+  const card = { game: "pokemon", id: "base1-4", name: "Charizard", variants: ["Normal"] };
+  const c = simulaFx({ pagina: [Date.now() - 6 * 3600000, 5.1, 6.3].join(",") });
+  let responde;
+  c.sb.resposta = () => new Promise((resolve) => { responde = resolve; });
+  await c.loadFxRates();
+  const ficha = c.fillMarketQuote(card, Promise.resolve({ tcgplayer: { normal: { marketPrice: 10 } } }));
+  await semEsperar(ficha);
+  assert.match(c.section.innerHTML, /51[,.]00/);
+  assert.deepEqual(c.pedidos, ["/api/fx"]);
+  responde(Response.json({ t: Date.now(), r: { USD: 5.2, EUR: 6.4 } }));
+  await ficha; await passaFila();
+  assert.match(c.section.innerHTML, /51[,.]00/, "não troca com a carta aberta");
+});
+
 test("sem rede, a ficha e a grade conservam a cotação mais nova e o carimbo anterior", async () => {
   const t = Date.now() - 7 * 60000;
   const salvo = { t, r };
@@ -347,14 +403,16 @@ test("dados parciais, fora da faixa ou sem carimbo não viram conversões nem ca
 });
 
 test("uma atualização de outra aba ganha da reserva e a indisponibilidade do armazenamento não bloqueia o câmbio", async () => {
-  const t = Date.now();
-  const c = simulaFx({ pagina: [t - 10000, 4, 5].join(",") });
+  // Dez minutos: a cotação da página abre a tela e um pedido sai por trás.
+  const t = Date.now(), daPagina = t - 10 * 60000;
+  const c = simulaFx({ pagina: [daPagina, 4, 5].join(",") });
   c.sb.resposta = () => {
     c.localStorage.setItem(chaveFx, JSON.stringify({ t, r }));
     return new Response(null, { status: 204 });
   };
-  assert.deepEqual({ ...await c.loadFxRates() }, r);
-  const d = simulaFx({ pagina: [t, 5.1, 6.3].join(",") });
+  assert.equal((await c.loadFxRates()).USD, 4);
+  assert.deepEqual({ ...await c.fetchFxRatesBRL() }, r, "o pedido voltou vazio: fica a da outra aba");
+  const d = simulaFx({ pagina: [daPagina, 5.1, 6.3].join(",") });
   d.localStorage.setItem = d.localStorage.getItem = () => { throw new Error("bloqueado"); };
   assert.deepEqual({ ...await d.loadFxRates() }, r);
   assert.deepEqual({ ...await d.fetchFxRatesBRL() }, r);

@@ -13,7 +13,7 @@ const html = ler("parents.html");
 const blocos = [...html.matchAll(/data-i18n-html="([^"]+)"/g)].map((m) => m[1]);
 
 test("a página existe nos três idiomas, com os mesmos blocos e links", () => {
-  assert.equal(blocos.length, 7);
+  assert.equal(blocos.length, 9);
   const links = (lg) => blocos.map((k) => [...w.TCG_MESSAGES[lg][k].matchAll(/href="(?!mailto)([^"]+)"/g)].map((m) => m[1]).join());
   for (const lg of ["pt", "en", "es"]) {
     for (const k of blocos) assert.ok(w.TCG_MESSAGES[lg][k], `${lg}: ${k}`);
@@ -26,6 +26,15 @@ test("a página existe nos três idiomas, com os mesmos blocos e links", () => {
     // O app lê a faixa de idade que a loja informa: a política e esta página dizem.
     for (const k of ["privacy.s.minors", "par.s.intro"]) assert.match(w.TCG_MESSAGES[lg][k], /Google Play/, `${lg}: ${k}`);
   }
+});
+
+// O controle dos pais manda pra cá em duas horas: "como funciona" e "esqueci o PIN".
+test("os links pra um trecho desta página caem num trecho que existe", () => {
+  const daqui = blocos.map((k) => w.TCG_MESSAGES.pt[k]).join("");
+  const deFora = ler("settings.html") + ler("src/responsavel.js");
+  const alvos = [...daqui.matchAll(/href="#([^"]+)"/g), ...deFora.matchAll(/href="parents#([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual([...new Set(alvos)].sort(), ["esconder", "pin"]);
+  for (const id of alvos) assert.match(html, new RegExp(`<section id="${id}"`), id);
 });
 
 test("a página promete perfil fechado de saída, e o código cumpre", () => {

@@ -185,8 +185,13 @@
   // servido do repo (dev) migrar igual. Tabela vazia = isto tudo é no-op.
   //   s: setId velho -> novo (link de set compartilhado com o id velho);
   //   p: troca só do prefixo do cardId (cel30-001 -> 30th-001), um set por linha;
-  //   c: par a par, quando a numeração também mudou (Classic Collection).
-  const ID_MERGES = {"s":{"cel30":"30th","cel30cc":"30th-c","nrt-nf-s09":"nrt-nf-s06","nrt-nf-s11":"nrt-nf-s07","nrt-nx-s20":"nrt-nx-s21","nrt-nf-s02":"nrt-dc-s16","delta-reign":"me06","swsh9.5tg":"swsh9tg","swsh10.5tg":"swsh10tg","swsh11.5tg":"swsh11tg","swsh12.5tg":"swsh12tg"},"p":{"cel30":"30th","swsh9.5tg":"swsh9tg","swsh10.5tg":"swsh10tg","swsh11.5tg":"swsh11tg","swsh12.5tg":"swsh12tg"},"c":{"cel30cc-99":"30th-c-019","cel30cc-100":"30th-c-020","cel30cc-101":"30th-c-021","cel30cc-106":"30th-c-024","cel30cc-106-106":"30th-c-022","cel30cc-106-160":"30th-c-023","cel30cc-108":"30th-c-025","cel30cc-11":"30th-c-004","cel30cc-11-113":"30th-c-003","cel30cc-114":"30th-c-026","cel30cc-123":"30th-c-027","cel30cc-138":"30th-c-028","cel30cc-149":"30th-c-029","cel30cc-18":"30th-c-005","cel30cc-19":"30th-c-006","cel30cc-203":"30th-c-030","cel30cc-25":"30th-c-007","cel30cc-33":"30th-c-008","cel30cc-4":"30th-c-001","cel30cc-41":"30th-c-009","cel30cc-43":"30th-c-010","cel30cc-47":"30th-c-011","cel30cc-5":"30th-c-002","cel30cc-050":"30th-c-012","cel30cc-57":"30th-c-013","cel30cc-58":"30th-c-014","cel30cc-69":"30th-c-015","cel30cc-85":"30th-c-016","cel30cc-89":"30th-c-017","cel30cc-94":"30th-c-018","nrt-nf-can-001":"nrt-dc-can-001","delta-reign-100":"me06-100","delta-reign-101":"me06-101","delta-reign-102":"me06-102","delta-reign-130":"me06-130","delta-reign-103":"me06-103","delta-reign-131":"me06-131","delta-reign-140":"me06-140","delta-reign-003":"me06-003","delta-reign-104":"me06-104","delta-reign-012":"me06-012","delta-reign-105":"me06-105","delta-reign-018":"me06-018","delta-reign-106":"me06-106","delta-reign-21":"me06-021","delta-reign-107":"me06-107","delta-reign-036":"me06-036","delta-reign-109":"me06-109","delta-reign-011":"me06-011","delta-reign-118":"me06-118","delta-reign-135":"me06-135","delta-reign-48":"me06-048","delta-reign-110":"me06-110","delta-reign-053":"me06-053","delta-reign-111":"me06-111","delta-reign-66":"me06-066","delta-reign-112":"me06-112","delta-reign-078":"me06-078","delta-reign-114":"me06-114","delta-reign-080":"me06-080","delta-reign-115":"me06-115","delta-reign-083":"me06-083","delta-reign-117":"me06-117","delta-reign-089":"me06-089","delta-reign-125":"me06-125","delta-reign-139":"me06-139","delta-reign-090":"me06-090","delta-reign-126":"me06-126","delta-reign-091":"me06-091","delta-reign-127":"me06-127","delta-reign-092":"me06-092","delta-reign-128":"me06-128","delta-reign-013":"me06-013","delta-reign-033":"me06-033","delta-reign-121":"me06-121","delta-reign-136":"me06-136","delta-reign-014":"me06-014","delta-reign-019":"me06-019","delta-reign-023":"me06-023","delta-reign-119":"me06-119","delta-reign-026":"me06-026","delta-reign-029":"me06-029","delta-reign-120":"me06-120","delta-reign-031":"me06-031","delta-reign-108":"me06-108","delta-reign-032":"me06-032","delta-reign-035":"me06-035","delta-reign-044":"me06-044","delta-reign-045":"me06-045","delta-reign-047":"me06-047","delta-reign-122":"me06-122","delta-reign-137":"me06-137","delta-reign-054":"me06-054","delta-reign-055":"me06-055","delta-reign-058":"me06-058","delta-reign-060":"me06-060","delta-reign-069":"me06-069","delta-reign-123":"me06-123","delta-reign-070":"me06-070","delta-reign-071":"me06-071","delta-reign-072":"me06-072","delta-reign-075":"me06-075","delta-reign-079":"me06-079","delta-reign-084":"me06-084","delta-reign-138":"me06-138","delta-reign-141":"me06-141","delta-reign-085":"me06-085","delta-reign-009":"me06-009","delta-reign-093":"me06-093","delta-reign-1":"me06-001","delta-reign-10":"me06-010","delta-reign-15":"me06-015","delta-reign-16":"me06-016","delta-reign-17":"me06-017","delta-reign-2":"me06-002","delta-reign-20":"me06-020","delta-reign-22":"me06-022","delta-reign-24":"me06-024","delta-reign-25":"me06-025","delta-reign-27":"me06-027","delta-reign-28":"me06-028","delta-reign-30":"me06-030","delta-reign-34":"me06-034","delta-reign-37":"me06-037","delta-reign-38":"me06-038","delta-reign-39":"me06-039","delta-reign-4":"me06-004","delta-reign-40":"me06-040","delta-reign-5":"me06-005","delta-reign-6":"me06-006","delta-reign-7":"me06-007","delta-reign-8":"me06-008","delta-reign-68":"me06-068","delta-reign-113":"me06-113","delta-reign-82":"me06-082","delta-reign-116":"me06-116","delta-reign-88":"me06-088","delta-reign-124":"me06-124","delta-reign-129":"me06-129","delta-reign-41":"me06-041","delta-reign-42":"me06-042","delta-reign-43":"me06-043","delta-reign-46":"me06-046","delta-reign-49":"me06-049","delta-reign-50":"me06-050","delta-reign-51":"me06-051","delta-reign-52":"me06-052","delta-reign-56":"me06-056","delta-reign-57":"me06-057","delta-reign-59":"me06-059","delta-reign-61":"me06-061","delta-reign-62":"me06-062","delta-reign-63":"me06-063","delta-reign-64":"me06-064","delta-reign-65":"me06-065","delta-reign-67":"me06-067","delta-reign-73":"me06-073","delta-reign-74":"me06-074","delta-reign-76":"me06-076","delta-reign-77":"me06-077","delta-reign-81":"me06-081","delta-reign-86":"me06-086","delta-reign-87":"me06-087","delta-reign-094":"me06-094","delta-reign-095":"me06-095","delta-reign-096":"me06-096","delta-reign-097":"me06-097","delta-reign-098":"me06-098","delta-reign-99":"me06-099","delta-reign-132":"me06-132","delta-reign-133":"me06-133","delta-reign-134":"me06-134","mtg-plst-mm2-48-2":"mtg-plst-mm2-48","mtg-plst-vis-79-2":"mtg-plst-vis-79","mtg-plst-soi-117-2":"mtg-plst-soi-117","mtg-plst-bro-136-2":"mtg-plst-bro-136","mtg-plst-fut-157-2":"mtg-plst-fut-157","mtg-plst-vow-180-2":"mtg-plst-vow-180","mtg-plst-cmm-944-2":"mtg-plst-cmm-944","mtg-sld-1935-2":"mtg-sld-1935","mtg-sld-2766-2":"mtg-sld-2766","mtg-sld-2767-2":"mtg-sld-2767","mtg-sld-2768-2":"mtg-sld-2768","mtg-sld-2769-2":"mtg-sld-2769","mtg-sld-2770-2":"mtg-sld-2770","mtg-trk-221-2":"mtg-trk-221","mtg-trk-224-2":"mtg-trk-224","mtg-trk-225-2":"mtg-trk-225","mtg-trk-226-2":"mtg-trk-226","mtg-trk-227-2":"mtg-trk-227","mtg-trk-228-2":"mtg-trk-228","mtg-trk-229-2":"mtg-trk-229","mtg-trk-230-2":"mtg-trk-230","opcd-H36-grand-box-dx":"opcd-H36","mep-89":"mep-089","mep-90":"mep-090","mep-91":"mep-091","mep-55":"mep-055","mep-56":"mep-056","mep-57":"mep-057","mep-58":"mep-058","mep-59":"mep-059","mep-60":"mep-060","mep-61":"mep-061","mep-62":"mep-062","mep-63":"mep-063","mep-93":"mep-093","mep-94":"mep-094","mep-95":"mep-095","mep-96":"mep-096","mep-97":"mep-097","mep-98":"mep-098","mep-99":"mep-099","mtg-plst-all-16":"mtg-plst-cst-16","mtg-plst-drk-21":"mtg-plst-2xm-40","mtg-plst-dmc-175":"mtg-plst-c20-18","mtg-pmei-2025-1":"mtg-pmei-2024-9","mtg-pmei-2025-4":"mtg-pmei-2024-11","mtg-pmei-2025-7":"mtg-pmei-2024-10","mtg-pmei-2026-08":"mtg-pmei-2026-8","mtg-pmei-2026-09":"mtg-pmei-2026-9","mtg-pwcs-2026-05":"mtg-pwcs-2026-5","mtg-sld-2343":"mtg-sld-2433","mtg-sld-2344":"mtg-sld-2434","gcd-wd13-500b":"gcd-wd13-500"}}; /* SLEEVU_ID_MERGES */
+  //   c: par a par, quando a numeração também mudou (Classic Collection);
+  //   m: sets que ficaram no ar REPETIDOS, com os dois ids (o svpj e o SV-P do
+  //      Pokémon japonês, de agosto a dezembro de 2026): quem marcou nos dois
+  //      marcou a mesma carta duas vezes, então vale a maior quantidade;
+  //   v: { versão: "id id id" } das cartas que a fonte listava como Normal e só
+  //      existem naquela versão (alimenta o VARIANTES_RENOMEADAS, abaixo).
+  const ID_MERGES = {"s":{"cel30":"30th","cel30cc":"30th-c","nrt-nf-s09":"nrt-nf-s06","nrt-nf-s11":"nrt-nf-s07","nrt-nx-s20":"nrt-nx-s21","nrt-nf-s02":"nrt-dc-s16","delta-reign":"me06","swsh9.5tg":"swsh9tg","swsh10.5tg":"swsh10tg","swsh11.5tg":"swsh11tg","swsh12.5tg":"swsh12tg","svpj":"SV-P"},"p":{"cel30":"30th","swsh9.5tg":"swsh9tg","swsh10.5tg":"swsh10tg","swsh11.5tg":"swsh11tg","swsh12.5tg":"swsh12tg","svpj":"SV-P"},"c":{"cel30cc-99":"30th-c-019","cel30cc-100":"30th-c-020","cel30cc-101":"30th-c-021","cel30cc-106":"30th-c-024","cel30cc-106-106":"30th-c-022","cel30cc-106-160":"30th-c-023","cel30cc-108":"30th-c-025","cel30cc-11":"30th-c-004","cel30cc-11-113":"30th-c-003","cel30cc-114":"30th-c-026","cel30cc-123":"30th-c-027","cel30cc-138":"30th-c-028","cel30cc-149":"30th-c-029","cel30cc-18":"30th-c-005","cel30cc-19":"30th-c-006","cel30cc-203":"30th-c-030","cel30cc-25":"30th-c-007","cel30cc-33":"30th-c-008","cel30cc-4":"30th-c-001","cel30cc-41":"30th-c-009","cel30cc-43":"30th-c-010","cel30cc-47":"30th-c-011","cel30cc-5":"30th-c-002","cel30cc-050":"30th-c-012","cel30cc-57":"30th-c-013","cel30cc-58":"30th-c-014","cel30cc-69":"30th-c-015","cel30cc-85":"30th-c-016","cel30cc-89":"30th-c-017","cel30cc-94":"30th-c-018","nrt-nf-can-001":"nrt-dc-can-001","delta-reign-100":"me06-100","delta-reign-101":"me06-101","delta-reign-102":"me06-102","delta-reign-130":"me06-130","delta-reign-103":"me06-103","delta-reign-131":"me06-131","delta-reign-140":"me06-140","delta-reign-003":"me06-003","delta-reign-104":"me06-104","delta-reign-012":"me06-012","delta-reign-105":"me06-105","delta-reign-018":"me06-018","delta-reign-106":"me06-106","delta-reign-21":"me06-021","delta-reign-107":"me06-107","delta-reign-036":"me06-036","delta-reign-109":"me06-109","delta-reign-011":"me06-011","delta-reign-118":"me06-118","delta-reign-135":"me06-135","delta-reign-48":"me06-048","delta-reign-110":"me06-110","delta-reign-053":"me06-053","delta-reign-111":"me06-111","delta-reign-66":"me06-066","delta-reign-112":"me06-112","delta-reign-078":"me06-078","delta-reign-114":"me06-114","delta-reign-080":"me06-080","delta-reign-115":"me06-115","delta-reign-083":"me06-083","delta-reign-117":"me06-117","delta-reign-089":"me06-089","delta-reign-125":"me06-125","delta-reign-139":"me06-139","delta-reign-090":"me06-090","delta-reign-126":"me06-126","delta-reign-091":"me06-091","delta-reign-127":"me06-127","delta-reign-092":"me06-092","delta-reign-128":"me06-128","delta-reign-013":"me06-013","delta-reign-033":"me06-033","delta-reign-121":"me06-121","delta-reign-136":"me06-136","delta-reign-014":"me06-014","delta-reign-019":"me06-019","delta-reign-023":"me06-023","delta-reign-119":"me06-119","delta-reign-026":"me06-026","delta-reign-029":"me06-029","delta-reign-120":"me06-120","delta-reign-031":"me06-031","delta-reign-108":"me06-108","delta-reign-032":"me06-032","delta-reign-035":"me06-035","delta-reign-044":"me06-044","delta-reign-045":"me06-045","delta-reign-047":"me06-047","delta-reign-122":"me06-122","delta-reign-137":"me06-137","delta-reign-054":"me06-054","delta-reign-055":"me06-055","delta-reign-058":"me06-058","delta-reign-060":"me06-060","delta-reign-069":"me06-069","delta-reign-123":"me06-123","delta-reign-070":"me06-070","delta-reign-071":"me06-071","delta-reign-072":"me06-072","delta-reign-075":"me06-075","delta-reign-079":"me06-079","delta-reign-084":"me06-084","delta-reign-138":"me06-138","delta-reign-141":"me06-141","delta-reign-085":"me06-085","delta-reign-009":"me06-009","delta-reign-093":"me06-093","delta-reign-1":"me06-001","delta-reign-10":"me06-010","delta-reign-15":"me06-015","delta-reign-16":"me06-016","delta-reign-17":"me06-017","delta-reign-2":"me06-002","delta-reign-20":"me06-020","delta-reign-22":"me06-022","delta-reign-24":"me06-024","delta-reign-25":"me06-025","delta-reign-27":"me06-027","delta-reign-28":"me06-028","delta-reign-30":"me06-030","delta-reign-34":"me06-034","delta-reign-37":"me06-037","delta-reign-38":"me06-038","delta-reign-39":"me06-039","delta-reign-4":"me06-004","delta-reign-40":"me06-040","delta-reign-5":"me06-005","delta-reign-6":"me06-006","delta-reign-7":"me06-007","delta-reign-8":"me06-008","delta-reign-68":"me06-068","delta-reign-113":"me06-113","delta-reign-82":"me06-082","delta-reign-116":"me06-116","delta-reign-88":"me06-088","delta-reign-124":"me06-124","delta-reign-129":"me06-129","delta-reign-41":"me06-041","delta-reign-42":"me06-042","delta-reign-43":"me06-043","delta-reign-46":"me06-046","delta-reign-49":"me06-049","delta-reign-50":"me06-050","delta-reign-51":"me06-051","delta-reign-52":"me06-052","delta-reign-56":"me06-056","delta-reign-57":"me06-057","delta-reign-59":"me06-059","delta-reign-61":"me06-061","delta-reign-62":"me06-062","delta-reign-63":"me06-063","delta-reign-64":"me06-064","delta-reign-65":"me06-065","delta-reign-67":"me06-067","delta-reign-73":"me06-073","delta-reign-74":"me06-074","delta-reign-76":"me06-076","delta-reign-77":"me06-077","delta-reign-81":"me06-081","delta-reign-86":"me06-086","delta-reign-87":"me06-087","delta-reign-094":"me06-094","delta-reign-095":"me06-095","delta-reign-096":"me06-096","delta-reign-097":"me06-097","delta-reign-098":"me06-098","delta-reign-99":"me06-099","delta-reign-132":"me06-132","delta-reign-133":"me06-133","delta-reign-134":"me06-134","mtg-plst-mm2-48-2":"mtg-plst-mm2-48","mtg-plst-vis-79-2":"mtg-plst-vis-79","mtg-plst-soi-117-2":"mtg-plst-soi-117","mtg-plst-bro-136-2":"mtg-plst-bro-136","mtg-plst-fut-157-2":"mtg-plst-fut-157","mtg-plst-vow-180-2":"mtg-plst-vow-180","mtg-plst-cmm-944-2":"mtg-plst-cmm-944","mtg-sld-1935-2":"mtg-sld-1935","mtg-sld-2766-2":"mtg-sld-2766","mtg-sld-2767-2":"mtg-sld-2767","mtg-sld-2768-2":"mtg-sld-2768","mtg-sld-2769-2":"mtg-sld-2769","mtg-sld-2770-2":"mtg-sld-2770","mtg-trk-221-2":"mtg-trk-221","mtg-trk-224-2":"mtg-trk-224","mtg-trk-225-2":"mtg-trk-225","mtg-trk-226-2":"mtg-trk-226","mtg-trk-227-2":"mtg-trk-227","mtg-trk-228-2":"mtg-trk-228","mtg-trk-229-2":"mtg-trk-229","mtg-trk-230-2":"mtg-trk-230","opcd-H36-grand-box-dx":"opcd-H36","mep-89":"mep-089","mep-90":"mep-090","mep-91":"mep-091","mep-55":"mep-055","mep-56":"mep-056","mep-57":"mep-057","mep-58":"mep-058","mep-59":"mep-059","mep-60":"mep-060","mep-61":"mep-061","mep-62":"mep-062","mep-63":"mep-063","mep-93":"mep-093","mep-94":"mep-094","mep-95":"mep-095","mep-96":"mep-096","mep-97":"mep-097","mep-98":"mep-098","mep-99":"mep-099","mtg-plst-all-16":"mtg-plst-cst-16","mtg-plst-drk-21":"mtg-plst-2xm-40","mtg-plst-dmc-175":"mtg-plst-c20-18","mtg-pmei-2025-1":"mtg-pmei-2024-9","mtg-pmei-2025-4":"mtg-pmei-2024-11","mtg-pmei-2025-7":"mtg-pmei-2024-10","mtg-pmei-2026-08":"mtg-pmei-2026-8","mtg-pmei-2026-09":"mtg-pmei-2026-9","mtg-pwcs-2026-05":"mtg-pwcs-2026-5","mtg-sld-2343":"mtg-sld-2433","mtg-sld-2344":"mtg-sld-2434","gcd-wd13-500b":"gcd-wd13-500","svpj-057-ja":"SV-P-057-zh-tw"},"m":["SV-P"],"v":{"Holo":"SV-P-057-zh-tw SV-P-289-ja SV-P-288-ja SV-P-279-ja SV-P-271-ja SV-P-261-ja SV-P-260-ja SV-P-259-ja SV-P-232-ja SV-P-218-ja SV-P-217-ja SV-P-216-ja SV-P-215-ja SV-P-214-ja SV-P-213-ja SV-P-210-ja SV-P-201-ja SV-P-199-ja SV-P-196-ja SV-P-193-ja SV-P-192-ja SV-P-184-ja SV-P-173-ja SV-P-165-ja SV-P-162-ja SV-P-155-ja SV-P-148-ja SV-P-134-ja SV-P-133-ja SV-P-129-ja SV-P-124-ja SV-P-119-ja SV-P-115-ja SV-P-098-ja SV-P-096-ja SV-P-089-ja SV-P-088-ja SV-P-087-ja SV-P-070-ja SV-P-069-ja SV-P-068-ja SV-P-067-ja SV-P-066-ja SV-P-065-ja SV-P-064-ja SV-P-063-ja SV-P-062-ja SV-P-061-ja SV-P-060-ja SV-P-059-ja SV-P-034-ja SV-P-033-ja SV-P-031-ja SV-P-027-ja SV-P-009-ja SV-P-008-ja SV-P-007-ja SV-P-006-ja SV-P-005-ja SV-P-004-ja SV-P-003-ja SV-P-002-ja SV-P-001-ja SV-P-149-ja SV-P-032-ja"}}; /* SLEEVU_ID_MERGES */
   const ID_MERGES_KEY = "tcg-collector-id-merges-v1";
   const ID_MERGES_PREFIXOS = Object.keys(ID_MERGES.p);
   const TEM_ID_MERGES = ID_MERGES_PREFIXOS.length > 0 || Object.keys(ID_MERGES.c).length > 0;
@@ -231,10 +236,13 @@
   function mergedSetId(setId) {
     return (setId && (ID_MERGES.s || {})[String(setId)]) || "";
   }
-  // Id novo de uma carta aposentada; "" quando o id não mudou.
+  // Id novo de uma carta aposentada; "" quando o id não mudou. Serve também à
+  // chave "<id>|<versão>" de custo, venda e preço-alvo: sem separar o id, o par a
+  // par não achava a carta (o custo da "delta-reign-100|Holo" ficou no id velho)
+  // e, com prefixo no mesmo set, ia parar em OUTRA (a svpj-057 é a exceção dela).
   function mergedCardId(id) {
-    const s = String(id || "");
-    if (ID_MERGES.c[s]) return ID_MERGES.c[s];
+    const s = String(id || ""), carta = s.split("|")[0], par = ID_MERGES.c[carta];
+    if (par) return par + s.slice(carta.length);
     const corte = s.indexOf("-");
     if (corte > 0) {
       const novo = ID_MERGES.p[s.slice(0, corte)];
@@ -255,13 +263,19 @@
   // Pedido de 24/09/2026: com o de-para automático de id provisório (carta que
   // a TCGdex publicou com outro id, ver scripts/lib/provisional-ids.mjs), quem
   // marcou as duas versões perderia as cópias do id velho. Nos outros stores
-  // (custo, preço-alvo, timestamps do LWW, listas) somar daria número errado —
-  // lá continua valendo o que já estava no id novo.
-  function somaProfunda(a, b) {
-    if (typeof a === "number" && typeof b === "number") return a + b;
+  // (custo, preço-alvo, listas) somar daria número errado — lá continua valendo
+  // o que já estava no id novo. Número que colide fora da coleção é carimbo de
+  // hora do LWW, e vale o mais novo.
+  //
+  // Em set REPETIDO (ID_MERGES.m) a coleção não soma: fica a maior quantidade de
+  // cada versão e condição. Os dois ids eram a mesma carta na tela, e somar
+  // dobraria a coleção de quem marcou nos dois (condição do Fernando, 28/11/2026).
+  const repetida = (id) => ID_MERGES.m.some((s) => id.startsWith(s + "-"));
+  function juntaProfunda(a, b, soma) {
+    if (typeof a === "number" && typeof b === "number") return soma ? a + b : Math.max(a, b);
     if (a && b && typeof a === "object" && typeof b === "object" && !Array.isArray(a) && !Array.isArray(b)) {
       const out = Object.assign({}, a);
-      Object.keys(b).forEach((k) => { out[k] = Object.prototype.hasOwnProperty.call(out, k) ? somaProfunda(out[k], b[k]) : b[k]; });
+      Object.keys(b).forEach((k) => { out[k] = Object.prototype.hasOwnProperty.call(out, k) ? juntaProfunda(out[k], b[k], soma) : b[k]; });
       return out;
     }
     return a;
@@ -288,11 +302,19 @@
         // é o que a carta de verdade tem hoje. Só no NÍVEL das cartas: dentro
         // delas não há id pra colidir.
         const colide = Object.prototype.hasOwnProperty.call(out, alvo);
-        out[alvo] = !colide ? filho : (somar ? somaProfunda(out[alvo], filho) : out[alvo]);
+        out[alvo] = !colide ? filho : (somar || typeof filho === "number" ? juntaProfunda(out[alvo], filho, somar && !repetida(alvo)) : out[alvo]);
       }
       return out;
     };
     return { v: anda(valor), mudou };
+  }
+  // Remoção de UMA das cópias de carta repetida não pode levar a que ficou. Quem
+  // viu a carta duas vezes e tirou uma tem o carimbo de remoção no id que saiu;
+  // com os dois ids virando um, ele cai em cima da carta viva, e o merge com a
+  // nuvem a apagaria por ser mais novo. Carta que está na coleção (ou nos
+  // desejos) sai da lista de removidas; removida nas duas segue removida.
+  function soltaRemocao(meta, vivas) {
+    for (const id in meta && meta.del) if (repetida(id) && (vivas || {})[id]) delete meta.del[id];
   }
   // Migração one-shot por navegador, refeita quando o build carimba regra nova
   // (a assinatura guardada muda). Varre as chaves "tcg-" do localStorage porque
@@ -317,11 +339,6 @@
       });
       localStorage.setItem(marca, assinatura);
     } catch (e) { /* storage bloqueado: ignora */ }
-  }
-  // A coleção de cada jogo soma as cópias na colisão (ver remapIdsDeep).
-  if (TEM_ID_MERGES) {
-    reescreveGuardado(ID_MERGES_KEY, ID_MERGES_PREFIXOS.join(",") + "|" + Object.keys(ID_MERGES.c).length,
-      ID_MERGES_PISTAS, (lido, k) => remapIdsDeep(lido, { somar: /-collection-v3$/.test(k) }));
   }
 
   // ── Versão renomeada de carta já publicada ────────────────────────────────
@@ -348,10 +365,18 @@
   // Sem protótipo (`__proto__: null`): id ou versão vindo do dado guardado
   // ("constructor", "__proto__") não acha nada herdado na tabela.
   const VARIANTES_RENOMEADAS = { __proto__: null, "nrt-PRN-001R": { __proto__: null, Normal: "Foil" } };
+  // As que o set aposentado corrigiu (25/12/2026): a TCGdex lista toda promo
+  // japonesa como Normal, e 65 da SV-P só existem em Holo. Vêm no carimbo.
+  Object.keys(ID_MERGES.v).forEach((nova) => ID_MERGES.v[nova].split(" ").forEach((id) => {
+    VARIANTES_RENOMEADAS[id] = { __proto__: null, Normal: nova };
+  }));
   const VARIANTES_RENOMEADAS_KEY = "tcg-collector-variantes-v1";
+  // Trocas de versão da carta, também pelo id aposentado dela: a versão migra
+  // ANTES do id (ver abaixo), então a cópia ainda pode estar no id velho.
+  const trocasDe = (id) => VARIANTES_RENOMEADAS[id] || VARIANTES_RENOMEADAS[mergedCardId(id)];
   // Versão nova de (carta, versão); "" quando não mudou.
   function varianteRenomeada(cardId, variant) {
-    const t = VARIANTES_RENOMEADAS[cardId];
+    const t = trocasDe(cardId);
     return (t && t[variant]) || "";
   }
   // Reescreve em profundidade sem saber o formato de cada store (a ideia do
@@ -391,14 +416,30 @@
         // Nome antigo não passa por cima do novo que já estava lá.
         if (nova && nova in out) continue;
         out[nova || k] = (/^v(ariant)?$/.test(k) && troca(v.cardId || v.id, v[k]))
-          || anda(v[k], !carta && VARIANTES_RENOMEADAS[k] ? k : "");
+          || anda(v[k], !carta && trocasDe(k) ? k : "");
       }
       return out;
     };
     return { v: anda(valor, ""), mudou };
   }
   // Uma vez por navegador, refeita quando a tabela muda.
-  reescreveGuardado(VARIANTES_RENOMEADAS_KEY, JSON.stringify(VARIANTES_RENOMEADAS), Object.keys(VARIANTES_RENOMEADAS), remapVariantesDeep);
+  reescreveGuardado(VARIANTES_RENOMEADAS_KEY, JSON.stringify(VARIANTES_RENOMEADAS), Object.keys(VARIANTES_RENOMEADAS).concat(ID_MERGES_PISTAS), remapVariantesDeep);
+  // Só DEPOIS os ids (remapIdsDeep, acima). A ordem importa em set repetido: a
+  // mesma carta está como Normal num id e Holo no outro, e a maior quantidade só
+  // se acha com as duas na mesma versão. A coleção de cada jogo junta as cópias
+  // na colisão; o carimbo de remoção olha a coleção (ou os desejos) do lado,
+  // já com os ids novos, porque os dois moram em chaves separadas.
+  if (TEM_ID_MERGES) {
+    reescreveGuardado(ID_MERGES_KEY, ID_MERGES_PREFIXOS.join(",") + "|" + Object.keys(ID_MERGES.c).length,
+      ID_MERGES_PISTAS.concat(ID_MERGES.m), (lido, k) => {
+        const r = remapIdsDeep(lido, { somar: /-collection-v3$/.test(k) });
+        if (r.v.del) {
+          soltaRemocao(r.v, remapIdsDeep(readObject(k.replace("-meta-v1", /wish/.test(k) ? "-v1" : "-v3"))).v);
+          r.mudou = true;
+        }
+        return r;
+      });
+  }
 
   // ── PWA (instalar na tela inicial) ────────────────────────────────────────
   // Captura o prompt de instalação cedo (Android/desktop disparam beforeinstall-
@@ -1574,13 +1615,26 @@
     return { t, r: { USD: Number(r.USD), EUR: Number(r.EUR) } };
   }
   let fxCarimbo = 0, fxRates = null;
+  // Vale a cotação mais nova, venha do aparelho, da página ou da rede.
+  function aplicaFx(dado, guarda) {
+    if (!(dado?.t > fxCarimbo)) return;
+    fxCarimbo = dado.t;
+    fxRates = dado.r;
+    if (guarda) {
+      try { localStorage.setItem(FX_KEY, JSON.stringify(dado)); } catch (e) { /* sem espaço */ }
+    }
+  }
   function leFxSalvo() {
     try {
-      const salvo = validaFx(JSON.parse(localStorage.getItem(FX_KEY)));
-      if (salvo && salvo.t > fxCarimbo) { fxCarimbo = salvo.t; fxRates = salvo.r; }
+      aplicaFx(validaFx(JSON.parse(localStorage.getItem(FX_KEY))));
     } catch (e) { /* sem armazenamento ou cache inválido */ }
   }
   leFxSalvo();
+  // A que o build deixou no HTML (metaCambio, em scripts/hash-assets.mjs).
+  function fxDaPagina() {
+    const [t, USD, EUR] = (document.querySelector('meta[name="sleevu-fx"]')?.content || "").split(",");
+    return validaFx({ t, r: { USD, EUR } });
+  }
   function fxIdade() { return fxRates ? Date.now() - fxCarimbo : Infinity; }
   let fxAtualizando = false;
   function atualizaFxPorTras() {
@@ -1592,6 +1646,11 @@
     }).catch(semErro).finally(() => { fxAtualizando = false; });
   }
   function loadFxRates() {
+    // A cotação do dia já veio no HTML. Até 26/12/2026 ela só entrava quando a
+    // rede falhava, e a primeira visita (ou a volta depois de dois dias) ficava
+    // no esqueleto esperando o /api/fx: até 2,5 s a mais nos Sets.
+    const pagina = fxDaPagina();
+    if (pagina && Date.now() - pagina.t < FX_FRESCO_MS) aplicaFx(pagina, true);
     // Mostra o valor em cache sem bloquear a grade e atualiza a conversão
     // no fundo a partir de cinco minutos. O histórico continua com a régua
     // de um dia. Acima de 48h a tela aguarda a consulta com prazo.
@@ -2012,7 +2071,8 @@
     function results(q) {
       const out = [];
       const nq = normalize(q);
-      const inScope = (x) => !cmdkGame || x.game === cmdkGame;
+      // Sem os jogos do controle dos pais (src/escondidos.js), quando ligado.
+      const inScope = (x) => (!cmdkGame || x.game === cmdkGame) && !window.TCGEscondidos?.fora(x.game);
       const junta = (s) => normalize(s).replace(/[\s'’.-]/g, ""); // "hooh" acha Ho-Oh
       if (nq && cmdkIndex) {
         const match = (x) => inScope(x) && (normalize(x.name).includes(nq) || junta(x.name).includes(junta(nq)));
@@ -2026,7 +2086,7 @@
         top(cmdkIndex.sets).forEach((x) => push(t("nav.sets"), "set", x));
         top(cmdkIndex.artists).forEach((x) => push(t("nav.artists"), "artist", x));
       }
-      const atalhos = !nq ? [] : GAME_SLUGS.filter((g) => !cmdkGame || g === cmdkGame).map((g) => (
+      const atalhos = !nq ? [] : GAME_SLUGS.filter((game) => inScope({ game })).map((g) => (
         { group: "", game: g, semSelo: true, name: `${t("cmdk.explore", { q })} · ${gameLabel(g)}`, url: `cards?game=${g}&q=${encodeURIComponent(q)}`, explore: true }));
       // As cartas (src/busca-cartas.js) entram na frente e podam os atalhos.
       if (!nq || !window.TCGBuscaCartas) return out.concat(atalhos);
@@ -5783,9 +5843,7 @@
     // Mesmo na primeira visita, se a rede cair depois do HTML, a página
     // traz os dois valores do build. Uma página antiga (SW) ou o app
     // ainda consulta a reserva da raiz, com prazo próprio, inclusive offline.
-    const meta = document.querySelector('meta[name="sleevu-fx"]');
-    const [t, USD, EUR] = (meta?.content || "").split(",");
-    const pagina = validaFx({ t, r: { USD, EUR } });
+    const pagina = fxDaPagina();
     if (pagina && Date.now() - pagina.t < FX_FRESCO_MS) return pagina;
     const arquivo = await baixaFx("/data/fx.generated.json", 1200);
     if (pagina && (!arquivo.r || pagina.t > arquivo.t)) return pagina;
@@ -5802,11 +5860,7 @@
       // A grade acabou de obter uma reserva com mais de cinco minutos.
       // A ficha aberta em seguida não deve esperar o mesmo timeout de novo.
       if (resultado.r) fxReabreEm = Date.now() + 5000;
-      if (resultado.r && resultado.t > fxCarimbo) {
-        fxCarimbo = resultado.t;
-        fxRates = resultado.r;
-        try { localStorage.setItem(FX_KEY, JSON.stringify(resultado)); } catch (e) { /* sem espaço */ }
-      }
+      aplicaFx(resultado, true);
       // A ficha também recebe a última conversão válida. Uma atualização
       // sem rede não deve apagar os preços nem gerar um alarme de perda.
       if (!resultado.r && !fxRetryFeito) {
@@ -6439,7 +6493,8 @@
   async function fillMarketQuote(card, pricingP) {
     const section = document.querySelector("#cardPreviewModal [data-market-quote]");
     if (!section) return;
-    const [pricing, taxas] = await Promise.all([pricingP, fetchFxRatesBRL()]);
+    // loadFxRates: a mesma cotação do preço do topo, sem esperar outra.
+    const [pricing, taxas] = await Promise.all([pricingP, loadFxRates()]);
     const fx = taxas || fxRates;
     mostraCotacao(section, card, pricing, fx);
     // A carta pode já estar aberta quando a repetição terminar. Reaproveite
@@ -10858,6 +10913,9 @@
     speciesName,
     CLOSE_ICON // o X de todo botão de fechar/remover (ver a definição)
   };
+  // Controle dos pais ligado: a busca, as mais vistas e os decks públicos
+  // passam a responder sem os jogos escondidos.
+  window.TCGEscondidos?.embrulha(window.TCGShared);
 
   // ===========================================================================
   // Login + sync na nuvem (Supabase), OPCIONAL. Sem SDK (CSP script-src 'self'):
@@ -11587,16 +11645,19 @@
     // não rodou a migração de id (ou de antes dela existir): sem reescrever
     // AQUI, o id aposentado voltava do remoto a cada pull e a carta migrada
     // virava duas. Uma passada a mais no blob que o pull já parseou.
+    // Versão renomeada (VARIANTES_RENOMEADAS): mesma passada, mesmo motivo —
+    // aparelho que não migrou (o app sem live update, por exemplo) sobe o nome
+    // antigo, e ele voltaria a cada pull. Antes do id, como no aparelho.
+    if (remoteD) remoteD = remapVariantesDeep(remoteD).v;
     // A coleção do blob passa com `somar` (cópias do id velho e do novo se
     // juntam); o resto, com a regra de sempre.
     if (TEM_ID_MERGES && remoteD) {
-      const colecao = remoteD.collection ? remapIdsDeep(remoteD.collection, { somar: true }).v : remoteD.collection;
-      remoteD = Object.assign(remapIdsDeep(remoteD).v, remoteD.collection ? { collection: colecao } : {});
+      const colecao = remapIdsDeep(remoteD.collection, { somar: true }).v;
+      remoteD = remapIdsDeep(remoteD).v;
+      if (colecao) remoteD.collection = colecao;
+      soltaRemocao(remoteD.collectionMeta, colecao);
+      soltaRemocao(remoteD.wishlistMeta, remoteD.wishlist);
     }
-    // Versão renomeada (VARIANTES_RENOMEADAS): mesma passada, mesmo motivo —
-    // aparelho que não migrou (o app sem live update, por exemplo) sobe o nome
-    // antigo, e ele voltaria a cada pull.
-    if (remoteD) remoteD = remapVariantesDeep(remoteD).v;
     const a = localD || {}, b = remoteD || {};
     const col = mergeCollection(a.collection, a.collectionMeta, b.collection, b.collectionMeta);
     const wl = mergeWishlist(a.wishlist, a.wishlistMeta, b.wishlist, b.wishlistMeta);
@@ -11633,6 +11694,7 @@
     const status = { ts: Date.now(), op, ok: !!ok };
     if (!ok) { status.detail = String(detail || ""); console.warn(`[sync] ${op} falhou:`, detail); }
     try { localStorage.setItem(SYNC_STATUS_KEY, JSON.stringify(status)); } catch (e) { /* ignora */ }
+    document.dispatchEvent(new CustomEvent("sleevu:sync")); // o Perfil aberto troca a frase na hora
   }
   function getSyncStatus() {
     try { return JSON.parse(localStorage.getItem(SYNC_STATUS_KEY) || "null"); } catch (e) { return null; }
@@ -11684,6 +11746,11 @@
       if (!r.ok) { recordSync("pull", false, `HTTP ${r.status}`); return r.status === 401 ? 401 : null; }
       const out = {};
       ((await r.json()) || []).forEach((row) => { if (row && GAME_SLUGS.includes(row.game)) out[row.game] = Date.parse(row.updated_at); });
+      // Conferir e estar em dia também é ter sincronizado (2026-12-26). Só a
+      // falha era anotada aqui: um pedido cortado na troca de página deixava
+      // "A última sincronização falhou" no Perfil até alguma carta mudar. Com
+      // carta por enviar quem diz é o envio, senão isto esconderia a falha dele.
+      if (!lePendencia(uid).length) recordSync("pull", true);
       return out;
     } catch (e) { recordSync("pull", false, e && e.message); return null; }
   }

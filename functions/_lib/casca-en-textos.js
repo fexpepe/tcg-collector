@@ -37,7 +37,6 @@ export const TEXTOS_CASCA_EN = {
   "nav.explore": "Explore",
   "nav.games": "Games",
   "nav.sets": "Sets",
-  "results.count.other": "{n} results",
   "search.placeholder.detail": "Search for cards…",
   "search.placeholder.sets": "Set name, series or code...",
   "search.title": "Search:",

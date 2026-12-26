@@ -40,7 +40,13 @@ export const onRequestGet = (context) => comPrazo(context, responde(context), ba
 async function responde(context) {
   const { env, request, waitUntil } = context;
   const url = new URL(request.url);
-  const game = String(url.searchParams.get("game") || "");
+  const pedido = String(url.searchParams.get("game") || "");
+  // "pokemon,lorcana" (2026-12-25): a busca global, só nestes jogos. Quem manda
+  // assim é o controle dos pais (src/escondidos.js). Filtrar no aparelho não
+  // serve: a conta de resultados sairia com os jogos escondidos dentro, e com
+  // limite a lista viria quase vazia.
+  const so = pedido.includes(",") ? [...new Set(pedido.split(","))].filter((g) => g !== "all" && GAMES.has(g)) : null;
+  const game = so ? (so.length ? "all" : "") : pedido;
   // Teto no texto (2026-11-10): o `q` entrava inteiro na montagem da consulta,
   // que roda ANTES do cache de borda, e um pedido com 15 mil letras custava
   // 700 ms de CPU, ia ao banco com um parâmetro desse tamanho e, voltando
@@ -83,7 +89,7 @@ async function responde(context) {
   // filtro Vintage do Explorar, que pergunta a 24 jogos de uma vez e em quase
   // todos a resposta certa É o vazio.
   const perdoar = full && url.searchParams.get("ex") !== "1";
-  const query = (perdoar && buscaComJogo(game, q, limit)) || buildSearch(game, q, limit, { completo: full });
+  const query = (perdoar && buscaComJogo(game, q, limit, so)) || buildSearch(game, q, limit, { completo: full, jogos: so });
   if (!query) return json(full ? { t: 0, c: [], p: {} } : { t: 0, c: [] }, 200, 0);
 
   // Cache DE BORDA de verdade. Cada consulta lê as palavras de cada termo (até
@@ -102,7 +108,7 @@ async function responde(context) {
     const r = await env.DB.prepare(query.sql).bind(...query.params).all();
     let linhas = r.results || [], ajuste = "", perdoada = false;
     if (!linhas.length && perdoar) {
-      const p = await perdoa(env.DB, game, q, limit);
+      const p = await perdoa(env.DB, game, q, limit, so);
       if (p) { linhas = p.linhas; ajuste = p.ajuste; perdoada = true; }
     }
     const total = linhas.length ? Number(linhas[0].t) || linhas.length : 0;

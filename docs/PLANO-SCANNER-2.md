@@ -504,6 +504,57 @@ Das 273, sobram 10 em que a pergunta é **qual carta**, e delas cuida o segundo 
   em segundo plano. **No celular não foi medido.** Sem a rede do número, pergunta.
 - **O uso real fica medido:** `numero` e `numeroOk` no evento `scan_done`.
 
+### Fase 4: ler sozinho com a carta na mão e com pouca luz (26/12/2026)
+
+O scanner já lia sem toque, mas pedia o celular quase parado. Com o tremor de uma mão simulado
+em cima das fotos, 3 em cada 10 não saíam sozinhas: tudo parecia movimento. No escuro faltava
+também a luz mínima. O que mudou (o laço é o `AUTO`, no `src/scan.js`; o contorno, o
+`contorno` do `src/scan-motor.js`):
+
+- **"Parada" vale em relação à cena.** O movimento é uma fração do contraste dela, e um
+  tremor de até um ponto não conta.
+- **Com a borda da carta à vista, basta metade da luz de antes.**
+- **Só lê de novo quando a carta sai do quadro.** O laço compara a cena com a da foto lida.
+  Antes comparava duas amostras seguidas, e um reflexo passando somava outra cópia.
+- **Sem carta na frente, não mostra palpite.** A rede sempre acha alguma parecida, até na
+  mesa. Sem o contorno de uma carta na foto, só vale o que a imagem oficial confirmar
+  encaixando nela.
+- **A leitura que ninguém pediu é silenciosa.** O resultado na tela só dá lugar a outra
+  carta. Um toque no botão durante ela espera, e lê em seguida.
+
+Na tela do site, com câmera falsa e o jogo escolhido. "Antes" é o site no ar em 26/12:
+
+| Leu sem toque | Antes | Agora |
+|---|---|---|
+| Câmera parada, 273 fotos | 260 | **272** |
+| Mão tremendo, 137 fotos | 97 | **137** |
+| Mão tremendo e um quarto da luz, as mesmas 137 | 104 | **131** |
+
+Com a mão tremendo, a espera caiu de 4,0 para 1,9 s (mediana). O acerto não mudou: de 257 a
+260 das 273 certas de primeira nas três situações, e nenhuma errada sem aviso.
+
+| Sem carta na frente, 146 cenas | Antes | Agora |
+|---|---|---|
+| A tela fica como estava | 16 | **133** |
+| Mostra uma carta em dúvida | 97 | 9 |
+| Mostra uma carta como certa | 5 | **0** |
+| Some com o resultado anterior, ou pisca | 28 | 4 |
+
+São as cenas em que a rede deu palpite, entre 819 recortes de mesa e mão. Reflexo passando,
+troca de carta, segunda cópia e mesa vazia, em 40 passos de 4 jogos: 40 certos (antes, 34).
+
+- **Duas cartas de moldura igual, trocadas num instante,** são quase a mesma cena: em Magic,
+  68 de 468 pares. Quando a cena dá um pulo e ainda lembra a foto, o laço lê de novo em
+  silêncio, e a mesma carta não conta outra vez. Vê 99,8% de 2.436 pares.
+- **Quase no breu** (5% da luz) ainda lê sozinho 185 das 273, e as outras pedem o botão. Ali
+  saiu a única carta errada, num toque.
+- **O laço pesa parecido.** Com o processador freado seis vezes, 46 ms por passada com a
+  câmera parada (eram 38) e 44 com ela mexendo (eram 66).
+- **Sem internet para baixar a imagem oficial**, a carta sem contorno (preta em mesa preta)
+  precisa do botão.
+- Tremor, troca e reflexo são simulados em cima de fotos de verdade. **Falta conferir na mão,
+  no Android e no iPhone**, com a pilha de 50 cartas que é o critério desta fase.
+
 ### Android
 
 O app é uma casca em Capacitor que abre o `sleevu.app` ao vivo (PR #524). Como o
@@ -557,6 +608,13 @@ repetida, `versoes.cjs` diz quando a regra da comum respondeu, e `num/pares_foto
 **O número (Fase 5):** na mesma pasta, `roda4.sh` mede as fotos com o worker do site, com e
 sem o número (`TREM=5` treme cada uma), `r17.cjs` percorre a tela, e em `num/` estão o treino
 da rede (`gera.py`, `treina.py`) e a busca dos lugares (`lugar2.py`, `mapa3.py`).
+
+**Ler sozinho (Fase 4):** em `pouca-luz-2026-12-25/f3/`, `prodscan9.cjs` passa as 273 fotos
+pela tela do site no ar com o scanner da worktree (`TREMOR`, `LUZ` e `RUIDO`; `VELHO=1` mede
+o que está publicado), `vaziotela.cjs` faz as cenas sem carta e `fimvazio.cjs` as conta,
+`cenas3.cjs` faz as cenas em movimento, `seca.cjs` as trocas instantâneas e `peso.cjs` o peso
+do laço. `LUZ` multiplica o valor do pixel: um quarto da luz é 0.5325. Em `luz/`, o
+`codigo2.cjs` roda sequências prontas pelas funções do `scan.js`, sem navegador.
 
 Scripts, modelo do protótipo e resultados em `data/.cache/scan-lab-2026-12/`
 (fora do git, na checkout principal). As fotos reais são do conjunto de

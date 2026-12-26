@@ -50,6 +50,20 @@ test("as regras têm âncora, dizem o que não pode e como denunciar", () => {
   }
 });
 
+// Classificação indicativa (2026-12-25): o decreto 12.880/2026 (art. 12, § 4º)
+// manda os termos dizerem, em português, a nota que o app recebeu, e a lei quer a
+// idade indicada à vista na hora de entrar. A nota mora na tabela do guia da loja;
+// se o questionário for refeito e ela mudar lá, os textos mudam junto.
+test("a classificação do app nos textos é a do guia da loja", () => {
+  const nota = /^\| Brasil \| (\d+) anos \|$/m.exec(ler("mobile/loja/README.md"))?.[1];
+  assert.ok(nota, "a tabela de notas sumiu do guia da loja");
+  assert.ok(M.pt["login.terms"].includes(`Classificação indicativa do app no Brasil: <a href="parents">${nota} anos</a>`), "tela de entrar");
+  assert.ok(M.pt["terms.s.intro"].includes(`Classificação indicativa do app no Brasil: ${nota} anos`), "termos");
+  for (const lg of ["pt", "en", "es"]) for (const k of ["terms.s.intro", "par.s.risks"]) {
+    assert.match(M[lg][k], new RegExp(`Bra[sz]il[^.]*\\b${nota}\\b|\\b${nota}\\b[^.]*Bra[sz]il`), `${lg}: ${k}`);
+  }
+});
+
 test("a política conta o que a denúncia guarda", () => {
   assert.match(ler("privacy.html"), /<section id="denuncias" data-i18n-html="privacy\.s\.reports">/);
   for (const lg of ["pt", "en", "es"]) {

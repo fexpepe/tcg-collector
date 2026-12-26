@@ -603,6 +603,10 @@
     if (dono) return [dono];
     return ["pokemon", "lorcana"];
   }
+  // Controle dos pais (src/escondidos.js): a carta de jogo escondido continua no
+  // bolso, e quem aparece no lugar dela é um cadeado.
+  const bolsoEscondido = (slot) => !!(window.TCGEscondidos && slot && slot.cardId)
+    && (slot.game ? [slot.game] : jogosDoId(slot.cardId)).every((g) => window.TCGEscondidos.fora(g));
   const precoPedido = new Set(); // ids já pedidos nesta visita (render repinta sem repedir)
   let precoPromise = null;
   function carregaPrecosDoBinder(binder) {
@@ -668,7 +672,8 @@
   }
   // Lista-base de cartas para a aba de busca atual.
   function baseListForTab() {
-    const byGame = (card) => editorGameFilter === "all" || card.game === editorGameFilter;
+    const byGame = (card) => (editorGameFilter === "all" || card.game === editorGameFilter)
+      && !window.TCGEscondidos?.fora(card.game); // controle dos pais
     const deIds = (ids) => [...ids].map((id) => cardsById.get(id)).filter((card) => card && byGame(card));
     if (editing && editing.tab === "collection") return deIds(collectionIds);
     if (editing && editing.tab === "wishlist") return deIds(wishlistIds);
@@ -747,6 +752,7 @@
     const inicio = (page || 0) * per;
     const cells = (binder.slots || []).slice(inicio, inicio + per).map((slot) => {
       if (!slot) return `<span class="binder-mini-cell"></span>`;
+      if (bolsoEscondido(slot)) return `<span class="binder-mini-cell is-free"></span>`;
       if (slot.template) return `<span class="binder-mini-cell is-tpl"><img src="${escapeAttribute(slot.image || "")}" alt="" loading="lazy"></span>`;
       if (slot.photoId) return `<span class="binder-mini-cell is-filled"><img data-photo-id="${escapeAttribute(slot.photoId)}" alt=""></span>`;
       if (slot.image) return `<span class="binder-mini-cell is-filled">${localizedImg(slot.image, { alt: "", fallback: slot.fallback || "", loading: "lazy", thumb: true })}</span>`;
@@ -1148,6 +1154,7 @@
   }
 
   function slotHtml(slot, index) {
+    if (bolsoEscondido(slot)) return window.TCGEscondidos.bolso();
     if (!slot) {
       return `<button type="button" class="binder-slot binder-slot-empty" data-slot-index="${index}">
         <span class="binder-slot-plus" aria-hidden="true">${IC.plus}</span>
@@ -1857,7 +1864,7 @@
       const y = startY + row * (CARD_H + GAP);
       const slot = binder.slots[exportOffset + i];
 
-      if (slot) {
+      if (slot && !bolsoEscondido(slot)) {
         ctx.save();
         roundRect(ctx, x, y, CARD_W, CARD_H, radius);
         ctx.fillStyle = "#ffffff";
@@ -1963,7 +1970,7 @@
   }
 
   async function resolveSlotForPrint(slot) {
-    if (!slot) return null;
+    if (!slot || bolsoEscondido(slot)) return null;
     const item = { name: "", code: "", set: "", variant: "", owned: false, price: 0, img: "" };
     if (slot.cardId) {
       const card = cardsById.get(slot.cardId);
@@ -2620,6 +2627,7 @@
 
   // --- Binder compartilhado (somente leitura, vindo da nuvem) ---
   function sharedSlotHtml(slot) {
+    if (bolsoEscondido(slot)) return window.TCGEscondidos.bolso();
     if (!slot) return `<div class="binder-slot binder-slot-empty" aria-hidden="true"></div>`;
     if (slot.template) {
       return `<div class="binder-slot binder-slot-template">

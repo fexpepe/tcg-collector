@@ -164,11 +164,15 @@
   // hidratação troca pela conta fresca. Barra empilhada + as cinco maiores
   // fatias; seis ou mais jogos juntam o resto numa linha "mais N jogos".
   const money = (v) => shared.formatMoney(shared.getCurrency(), v);
+  // Controle dos pais: os quadros e as cartas daqui são só dos jogos liberados.
+  // O patrimônio lá em cima, e a fatia de cada um nele, seguem com a coleção
+  // inteira (o porquê está no alto do src/escondidos.js).
+  const aparece = (x) => !window.TCGEscondidos?.fora(x.g || x.game);
   function renderAlloc(porJogo) {
     if (!el.alloc) return;
-    const rows = porJogo.filter((x) => x.val > 0).sort((a, b) => b.val - a.val);
-    const total = rows.reduce((n, x) => n + x.val, 0);
-    if (!total) { el.alloc.hidden = true; return; }
+    const total = porJogo.reduce((n, x) => n + Math.max(0, x.val), 0);
+    const rows = porJogo.filter((x) => x.val > 0 && aparece(x)).sort((a, b) => b.val - a.val);
+    if (!rows.length) { el.alloc.hidden = true; return; }
     const pct = (v) => {
       const p = (v / total) * 100;
       return p > 0 && p < 1 ? "<1%" : `${Math.round(p)}%`;
@@ -281,7 +285,7 @@
     };
     dist = shared.GAME_SLUGS
       .map((g) => ({ g, n: distinctOf(g) }))
-      .filter((x) => x.n > 0)
+      .filter((x) => x.n > 0 && aparece(x))
       // ?filter=<jogo>: leva pra Coleção JÁ FILTRADA naquele jogo. Cair numa
       // Coleção em "Todos" obrigava a refazer na mão o filtro recém-escolhido.
       .map((x) => entrada(x.g, x.n, shared.GAME_COLOR[x.g] || shared.GAME_COLOR.pokemon, shared.gameLabel(x.g), `collection?filter=${escapeAttribute(x.g)}`, ""));
@@ -588,7 +592,7 @@
 
     // Vintage no "Por jogo": conta agora (a regra precisa da carta), guarda
     // pro próximo primeiro paint e redesenha só se o número mudou.
-    const vintageAgora = myCards.filter(shared.isVintageCard).length;
+    const vintageAgora = myCards.filter((c) => aparece(c) && shared.isVintageCard(c)).length;
     if (vintageAgora !== vintageN) {
       vintageN = vintageAgora;
       try { localStorage.setItem(VINTAGE_CACHE, JSON.stringify({ n: vintageN, t: Date.now() })); } catch (e) { /* conveniência */ }
@@ -625,11 +629,12 @@
     // efeito no seu lote em dinheiro, não pela %: a carta de R$ 0,50 que
     // dobrou não passa na frente da de R$ 400 que subiu 5%. O efeito é exato
     // (valor de hoje × p/(100+p)), não o valor × p do Portfólio.
-    const jogosMeus = shared.unique(myCards.map((c) => c.game));
+    const aVista = myCards.filter(aparece);
+    const jogosMeus = shared.unique(aVista.map((c) => c.game));
     Promise.all(jogosMeus.map((g) => shared.loadPriceDeltas7d(g).then((d) => [g, d]).catch(() => [g, null]))).then((lista) => {
       const pct = new Map();
       lista.forEach(([g, d]) => { if (d && d.c) Object.keys(d.c).forEach((id) => pct.set(`${g}|${id}`, Number(d.c[id]) || 0)); });
-      const linhas = myCards.map((card) => {
+      const linhas = aVista.map((card) => {
         const p = pct.get(`${card.game}|${card.id}`);
         if (!p) return null;
         const lote = shared.cardVariants(card).reduce((n, v) => n + (shared.cardValue(card, v, prices).value || 0) * owned.variantTotal(card.id, v), 0);
@@ -668,7 +673,7 @@
     // A variante MAIS VALIOSA entre as que você tem, não a primeira da lista:
     // quem tem a Normal e a Foil era rankeado pela Normal, e o "top" daqui
     // discordava do da tabela do Portfólio (que ranqueia por lote).
-    const top = myCards.map((card) => {
+    const top = aVista.map((card) => {
       const minhas = shared.cardVariants(card).filter((v) => owned.variantTotal(card.id, v) > 0);
       const val = minhas.reduce((max, v) => Math.max(max, shared.cardValue(card, v, prices).value || 0), 0);
       return { card, val, mod: modOf(card) };
@@ -676,7 +681,7 @@
     if (!top.length) someTop();
     else {
       el.top.hidden = false; // a passada da cópia pode ter escondido a vitrine
-      const resto = Math.max(0, counts.distinct - top.length);
+      const resto = Math.max(0, counts.distinct - (myCards.length - aVista.length) - top.length);
       el.topList.innerHTML = top.map(({ card, val }) => {
         const src = shared.cardImageSources(card);
         const thumb = shared.localizedImg(src.url, { alt: "", fallback: src.fallback, loading: "lazy", thumb: true });
@@ -696,7 +701,7 @@
     // painel de 4 formas do "Por jogo". Sem destino: a Coleção não abre
     // filtrada por idioma pela URL.
     const byRegion = {};
-    myCards.forEach((card) => { const r = shared.cardLanguageRegion(card.language); byRegion[r] = (byRegion[r] || 0) + 1; });
+    aVista.forEach((card) => { const r = shared.cardLanguageRegion(card.language); byRegion[r] = (byRegion[r] || 0) + 1; });
     const regions = [
       { region: "english", lang: "en", color: "#2aa3df" },
       { region: "japanese", lang: "ja", color: "#d23b4e" },

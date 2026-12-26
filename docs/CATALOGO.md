@@ -303,6 +303,19 @@ v1"):
   grava o de-para, e a conta de quem marcou migra sozinha. Não há passo manual.
 - Set japonês que a TCGdex não tem entra inteiro pela TCGCSV (ids
   `<CÓDIGO>-<número>-ja`). Código ambíguo precisa de apelido em `ja.alias`.
+- Set japonês importado com id **escolhido por nós** entra em `jaImport`, no
+  `data/tcgcsv-set-map.json`: é o pin que deixa o `retire-imported-sets`
+  aposentá-lo. Sem ele, o set fica em dobro quando a TCGdex publicar, como o
+  `svpj` ficou ao lado do `SV-P` até 25/12/2026. O par é pela foto do TCGplayer,
+  então só funciona enquanto a TCGdex não tem arte própria do set.
+- Nove sets que temos com o código do TCGplayer a TCGdex lista com outro, ainda
+  sem nenhuma carta (conferido em 25/12/2026): `XY-Bx`/`XY-By` (`XY1a`/`XY1b`),
+  `XY5-Bg`/`XY5-Bt` (`XY5a`/`XY5b`), `XY8-Bb`/`XY8-Br` (`XY8a`/`XY8b`),
+  `XY11-Bb`/`XY11-Br` (`XY11a`/`XY11b`) e `smP2` (`SMP2`). Se ela publicar as
+  cartas, os nove passam a aparecer em dobro.
+- Produto que o TCGplayer guarda com o número de **outra** carta vai em
+  `ja.produtos` (`productId` → id da carta certa). A Taipei's Pikachu está no
+  grupo japonês com o 057 da Penny, que por isso aparecia a US$ 119.
 - Set japonês que já temos e o TCGplayer não numera (1996–2001) casa carta a
   carta pelo `productId`, em `data/tcgcsv-ja-produtos.json`. Antes de gravar um
   par novo, olhar a foto: o nome impresso tem de ser o da carta. Foto com marca
@@ -312,7 +325,9 @@ v1"):
   "Expansion Pack (No Rarity)" não é o nosso PMCG1.
 - Carta de Pokémon que nenhuma fonte tem aceita imagem curada, em
   `assets/cards/pokemon/<id>.webp` (procedência no README de lá). Ela só preenche
-  o vazio: o scan da TCGdex ou da Bulbapedia, quando sair, passa na frente.
+  o vazio: o scan da TCGdex ou da Bulbapedia, quando sair, passa na frente. O
+  endereço do TCGplayer não conta como imagem da fonte: em set importado de lá ele
+  pode estar gravado na carta sem a foto existir (o `SVM` inteiro).
 - Carta japonesa não herda nada da inglesa pelo número, nem a imagem nem o preço.
   `neo1` a `neo4` têm o mesmo `setId` nos dois idiomas e numeração própria em cada
   um. Quem herda a cotação é só a em português (`basePricingId`), que é a mesma

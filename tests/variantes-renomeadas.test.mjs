@@ -13,8 +13,12 @@ const EXPOR = "window.__test = { varianteRenomeada, remapVariantesDeep, mergeDat
 const ID = "nrt-PRN-001R";
 const json = (x) => JSON.parse(JSON.stringify(x)); // objeto do sandbox é de outro realm
 
-// O catálogo de cada id da tabela. Id de outro jogo entra aqui junto.
-const CATALOGO_POR_PREFIXO = { "nrt-": "../data/naruto/cards.js" };
+// O catálogo de cada id da tabela. Id de outro jogo entra aqui junto. O Pokémon
+// guarda um arquivo por set e idioma, e o idioma é o sufixo do id.
+const CATALOGO_POR_PREFIXO = {
+  "nrt-": () => "../data/naruto/cards.js",
+  "SV-P-": (id) => `../data/sets/${/-(zh-tw|zh-cn|ja)$/.exec(id)[1]}/SV-P.json`
+};
 const lerCatalogo = (arquivo) => {
   const s = readFileSync(new URL(arquivo, import.meta.url), "utf8");
   return JSON.parse(s.slice(s.indexOf("["), s.lastIndexOf("]") + 1));
@@ -27,7 +31,7 @@ test("tabela: cada entrada leva de uma versão que a carta não tem mais pra uma
   for (const [id, trocas] of Object.entries(tabela)) {
     const prefixo = Object.keys(CATALOGO_POR_PREFIXO).find((p) => id.startsWith(p));
     assert.ok(prefixo, `${id}: diga em CATALOGO_POR_PREFIXO onde está o catálogo do jogo`);
-    const carta = lerCatalogo(CATALOGO_POR_PREFIXO[prefixo]).find((c) => c.id === id);
+    const carta = lerCatalogo(CATALOGO_POR_PREFIXO[prefixo](id)).find((c) => c.id === id);
     assert.ok(carta, `${id} não está no catálogo`);
     for (const [de, para] of Object.entries(trocas)) {
       assert.ok(!carta.variants.includes(de), `${id}: "${de}" ainda é versão da carta`);

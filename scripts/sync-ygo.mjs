@@ -9,7 +9,8 @@
 // repete entre edições/reprints). Imagens: CDN do TCGplayer (_in_1000x1000).
 // Produto sem foto no TCGplayer (imageCount 0) usa a da carta-irmã do mesmo
 // número: a reimpressão (2020 Date Reprint, 25th Anniversary) e a outra raridade
-// são a mesma arte (scripts/lib/imagem-da-irma.mjs).
+// são a mesma arte (scripts/lib/imagem-da-irma.mjs). Reimpressão com outro número
+// usa a foto do par conferido em scripts/data/ygo-foto-de-outro-set.json.
 //
 // EDIÇÕES: o Yu-Gi-Oh não tem "foil" no schema de preço — tem EDIÇÃO (1st
 // Edition / Unlimited / Limited / Normal). O slot `u` recebe o preço da edição
@@ -18,6 +19,7 @@
 // Ultra/Secret… — vive no campo `rarity`, ortogonal à edição.)
 //
 //   node scripts/sync-ygo.mjs
+import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dataDoGrupo, writeGameCatalog, readGlobalVar, preserveMissingCards } from "./lib/sync-common.mjs";
 import { desempataSetIds } from "./lib/setid-unico.mjs";
@@ -53,7 +55,9 @@ const ext = (p, key) => {
 // quando o nome diz outra: "(Version 2)" da LCKC-EN001, "(Alternate Art)",
 // "(25th Art)", a letra do deck "(B)" do YGLD, "(Arkana)". Esses têm que
 // bater dos dois lados; raridade, edição e cor do Duelist League, não.
-const REGRAS_YGO = { arte: /\bart\b|^version\b|^[a-z]$|arkana/i };
+// `pares`: a mesma carta em outro set, com outro número, conferida na imagem.
+const { pares } = JSON.parse(await readFile(new URL("scripts/data/ygo-foto-de-outro-set.json", ROOT), "utf8"));
+const REGRAS_YGO = { arte: /\bart\b|^version\b|^[a-z]$|arkana/i, pares };
 
 const EDITION_ORDER = ["1st Edition", "Unlimited", "Limited", "Normal"];
 const pick = (map, names) => { for (const n of names) { if (map.get(n) > 0) return map.get(n); } return 0; };

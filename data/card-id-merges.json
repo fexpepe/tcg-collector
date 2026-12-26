@@ -1,5 +1,5 @@
 {
- "_": "De-para de cardId de set importado que a TCGdex publicou com OUTRO setId (scripts/retire-imported-sets.mjs). sets: histórico das aposentadorias. prefixes: troca só do prefixo do set, quando a numeração bateu inteira (cel30-001 -> 30th-001). cards: par a par, quando a numeração mudou (o Classic Collection é numerado em sequência pela TCGdex e pelo número original no TCGplayer). images: arte que só o chunk importado tinha, carimbada pelo merge-catalogs enquanto a TCGdex não publicar a dela. NADA sai daqui: o id é a única ponte entre a coleção de alguém e uma carta, e conta antiga volta meses depois. Os nrt-nf-*/nrt-nx-* (30/09/2026) são capítulo do Data Carddass NARUTO que estava partido em dois sets e voltou a ser um (scripts/lib/naruto-dc-capitulos.mjs): as cartas mantêm o id, e o de-para de set só leva o link velho ao capítulo. A nrt-nf-can-001 (04/11/2026) é a CAN-001 da Mission, que o Suruga-ya anunciava como Formation: virou nrt-dc-can-001, nas promos da Mission (scripts/lib/naruto-datacarddass.mjs), e o set de uma carta só em que ela estava (nrt-nf-s02) leva ao novo. Os mtg-*-2 e o opcd-H36-grand-box-dx (11/11/2026) são a MESMA carta duas vezes no set, criada pelo sync: a busca paginada do Scryfall entregava a carta em duas páginas (The List, Secret Lair, Star Trek) e o Grand Line Wiki lista o H36 nos dois decks do Grand Box DX. O -2 junta no id sem sufixo, e os dois syncs não criam mais a cópia (sync-magic.mjs primeiraVez, sync-onepiece-vintage.mjs semRepetidasNoSet). Os mep-55…mep-99 sem o zero (11/11/2026) são promos MEP que entraram pela fonte de preço (TCGplayer, agosto de 2026) antes de a TCGdex publicar a carta, com a aposta de id sem o zero; a TCGdex publicou com três dígitos (mep-089) em 08/11 e a de dois dígitos ficou ao lado, mesma carta e mesma imagem. O mep-92 não entrou: é outro produto no TCGplayer (normal, e a mep-092 é holo). Os 11 mtg-plst/pmei/pwcs/sld de 12/11/2026 são carta que o Scryfall RENUMEROU (mesmo id de carta deles, outro collector_number): a união preservadora mantinha a do número velho ao lado da do novo. A direção vem do Scryfall de hoje, não da data: nas Media Promos o número que vale é o 2024-9 e o velho é o 2025-1. O gcd-wd13-500b (15/11/2026) é a camada de baixo (謎の最強武者) da No.500 do 本弾 第13弾, a MEMORIAL CARD em W prism: uma carta só, de duas camadas, que o animecollection.fr lista em dois scans e o sync tinha publicado como duas (a parte ficava com 43 de 42). Junta na gcd-wd13-500; o sync do Gundam Carddass não a recria (CORRECOES).",
+ "_": "De-para de cardId de set importado que a TCGdex publicou com OUTRO setId (scripts/retire-imported-sets.mjs). sets: histórico das aposentadorias. prefixes: troca só do prefixo do set, quando a numeração bateu inteira (cel30-001 -> 30th-001). cards: par a par, quando a numeração mudou (o Classic Collection é numerado em sequência pela TCGdex e pelo número original no TCGplayer). images: arte que só o chunk importado tinha, carimbada pelo merge-catalogs enquanto a TCGdex não publicar a dela. names e variants (25/12/2026): o nome em inglês e a versão que só o importado sabia, carimbados do mesmo jeito. `repetido` num set: ele ficou no ar AO LADO do que o substituiu, com os dois ids na tela, então na coleção vale a maior quantidade, sem somar. NADA sai daqui: o id é a única ponte entre a coleção de alguém e uma carta, e conta antiga volta meses depois. Os nrt-nf-*/nrt-nx-* (30/09/2026) são capítulo do Data Carddass NARUTO que estava partido em dois sets e voltou a ser um (scripts/lib/naruto-dc-capitulos.mjs): as cartas mantêm o id, e o de-para de set só leva o link velho ao capítulo. A nrt-nf-can-001 (04/11/2026) é a CAN-001 da Mission, que o Suruga-ya anunciava como Formation: virou nrt-dc-can-001, nas promos da Mission (scripts/lib/naruto-datacarddass.mjs), e o set de uma carta só em que ela estava (nrt-nf-s02) leva ao novo. Os mtg-*-2 e o opcd-H36-grand-box-dx (11/11/2026) são a MESMA carta duas vezes no set, criada pelo sync: a busca paginada do Scryfall entregava a carta em duas páginas (The List, Secret Lair, Star Trek) e o Grand Line Wiki lista o H36 nos dois decks do Grand Box DX. O -2 junta no id sem sufixo, e os dois syncs não criam mais a cópia (sync-magic.mjs primeiraVez, sync-onepiece-vintage.mjs semRepetidasNoSet). Os mep-55…mep-99 sem o zero (11/11/2026) são promos MEP que entraram pela fonte de preço (TCGplayer, agosto de 2026) antes de a TCGdex publicar a carta, com a aposta de id sem o zero; a TCGdex publicou com três dígitos (mep-089) em 08/11 e a de dois dígitos ficou ao lado, mesma carta e mesma imagem. O mep-92 não entrou: é outro produto no TCGplayer (normal, e a mep-092 é holo). Os 11 mtg-plst/pmei/pwcs/sld de 12/11/2026 são carta que o Scryfall RENUMEROU (mesmo id de carta deles, outro collector_number): a união preservadora mantinha a do número velho ao lado da do novo. A direção vem do Scryfall de hoje, não da data: nas Media Promos o número que vale é o 2024-9 e o velho é o 2025-1. O gcd-wd13-500b (15/11/2026) é a camada de baixo (謎の最強武者) da No.500 do 本弾 第13弾, a MEMORIAL CARD em W prism: uma carta só, de duas camadas, que o animecollection.fr lista em dois scans e o sync tinha publicado como duas (a parte ficava com 43 de 42). Junta na gcd-wd13-500; o sync do Gundam Carddass não a recria (CORRECOES). O svpj (25/12/2026) era a SV-P japonesa, importada da PokemonPriceTracker em 30/06/2026, antes de a TCGdex publicar a dela. 216 cartas trocam só o prefixo; a svpj-057-ja é a Taipei's Pikachu, promo em chinês tradicional que lá veio sob o 57 da Penny japonesa, e vai pra SV-P-057-zh-tw.",
  "sets": [
   {
    "from": "cel30",
@@ -105,6 +105,14 @@
    "lang": "pt",
    "at": "2026-11-11",
    "cards": 30
+  },
+  {
+   "from": "svpj",
+   "to": "SV-P",
+   "lang": "ja",
+   "at": "2026-12-25",
+   "cards": 217,
+   "repetido": true
   }
  ],
  "prefixes": {
@@ -112,7 +120,8 @@
   "swsh9.5tg": "swsh9tg",
   "swsh10.5tg": "swsh10tg",
   "swsh11.5tg": "swsh11tg",
-  "swsh12.5tg": "swsh12tg"
+  "swsh12.5tg": "swsh12tg",
+  "svpj": "SV-P"
  },
  "cards": {
   "cel30cc-99": "30th-c-019",
@@ -339,7 +348,8 @@
   "mtg-pwcs-2026-05": "mtg-pwcs-2026-5",
   "mtg-sld-2343": "mtg-sld-2433",
   "mtg-sld-2344": "mtg-sld-2434",
-  "gcd-wd13-500b": "gcd-wd13-500"
+  "gcd-wd13-500b": "gcd-wd13-500",
+  "svpj-057-ja": "SV-P-057-zh-tw"
  },
  "images": {
   "30th-c-019": "https://tcgplayer-cdn.tcgplayer.com/product/716199_in_400x400.jpg",
@@ -513,5 +523,419 @@
   "me06-132": "https://tcgplayer-cdn.tcgplayer.com/product/728057_in_400x400.jpg",
   "me06-133": "https://tcgplayer-cdn.tcgplayer.com/product/728058_in_400x400.jpg",
   "me06-134": "https://tcgplayer-cdn.tcgplayer.com/product/728059_in_400x400.jpg"
+ },
+ "names": {
+  "SV-P-057-zh-tw": "Taipei's Pikachu",
+  "SV-P-289-ja": "Fukuoka's Pikachu",
+  "SV-P-288-ja": "Victini",
+  "SV-P-279-ja": "Cheren",
+  "SV-P-271-ja": "Victini",
+  "SV-P-270-ja": "Team Rocket's Giovanni",
+  "SV-P-265-ja": "Team Rocket's Kangaskhan ex",
+  "SV-P-264-ja": "Flutter Mane",
+  "SV-P-263-ja": "Golduck",
+  "SV-P-262-ja": "Psyduck",
+  "SV-P-261-ja": "Hiroshima's Pikachu",
+  "SV-P-260-ja": "Tohoku's Pikachu",
+  "SV-P-259-ja": "Team Rocket's Meowth",
+  "SV-P-258-ja": "Bloodmoon Ursaluna ex",
+  "SV-P-255-ja": "Cynthia's Garchomp ex",
+  "SV-P-250-ja": "Pokemon Center Lady",
+  "SV-P-243-ja": "Toxtricity ex",
+  "SV-P-242-ja": "Pikachu",
+  "SV-P-241-ja": "Feraligatr",
+  "SV-P-232-ja": "Iono's Wattrel",
+  "SV-P-227-ja": "Float Stone",
+  "SV-P-219-ja": "Irida",
+  "SV-P-218-ja": "Pikachu",
+  "SV-P-217-ja": "Pawmi",
+  "SV-P-216-ja": "Pikachu",
+  "SV-P-215-ja": "Quaxly",
+  "SV-P-214-ja": "Fuecoco",
+  "SV-P-213-ja": "Sprigatito",
+  "SV-P-211-ja": "Enhanced Hammer",
+  "SV-P-210-ja": "Scizor ex",
+  "SV-P-209-ja": "Basic Metal Energy",
+  "SV-P-208-ja": "Basic Darkness Energy",
+  "SV-P-207-ja": "Basic Fighting Energy",
+  "SV-P-206-ja": "Basic Psychic Energy",
+  "SV-P-205-ja": "Basic Lightning Energy",
+  "SV-P-204-ja": "Basic Water Energy",
+  "SV-P-203-ja": "Basic Fire Energy",
+  "SV-P-202-ja": "Basic Grass Energy",
+  "SV-P-201-ja": "Tatsugiri",
+  "SV-P-199-ja": "Lillie's Comfey",
+  "SV-P-198-ja": "Eevee",
+  "SV-P-197-ja": "Pikachu",
+  "SV-P-196-ja": "Eevee",
+  "SV-P-194-ja": "Suicune",
+  "SV-P-193-ja": "Paldean Wooper",
+  "SV-P-192-ja": "Meowth",
+  "SV-P-184-ja": "Rabsca ex",
+  "SV-P-183-ja": "Alolan Exeggutor ex",
+  "SV-P-174-ja": "Celebration Fanfare",
+  "SV-P-173-ja": "Noctowl",
+  "SV-P-171-ja": "Carmine",
+  "SV-P-170-ja": "Billy and O'Nare",
+  "SV-P-169-ja": "Professor's Research",
+  "SV-P-168-ja": "Professor's Research",
+  "SV-P-167-ja": "Super Rod",
+  "SV-P-166-ja": "Ditto",
+  "SV-P-165-ja": "Veluza ex",
+  "SV-P-164-ja": "Yanmega",
+  "SV-P-163-ja": "Yanma",
+  "SV-P-162-ja": "Zarude",
+  "SV-P-161-ja": "Iono",
+  "SV-P-160-ja": "Roto-Stick",
+  "SV-P-159-ja": "Rare Candy",
+  "SV-P-158-ja": "Scrafty",
+  "SV-P-157-ja": "Scraggy",
+  "SV-P-156-ja": "Mimikyu",
+  "SV-P-155-ja": "Kilowattrel ex",
+  "SV-P-153-ja": "Nemona",
+  "SV-P-152-ja": "Koraidon",
+  "SV-P-151-ja": "Miraidon",
+  "SV-P-150-ja": "Buddy-Buddy Poffin",
+  "SV-P-148-ja": "Teal Mask Ogerpon",
+  "SV-P-143-ja": "Energy Sticker",
+  "SV-P-140-ja": "Silent Lab",
+  "SV-P-139-ja": "Wally",
+  "SV-P-138-ja": "Float Stone",
+  "SV-P-137-ja": "VS Seeker",
+  "SV-P-136-ja": "Battle Compressor",
+  "SV-P-135-ja": "Trainers' Mail",
+  "SV-P-134-ja": "Dragonite EX",
+  "SV-P-133-ja": "Tapu Lele GX",
+  "SV-P-132-ja": "Garbodor",
+  "SV-P-131-ja": "Wobbuffet",
+  "SV-P-130-ja": "Raihan",
+  "SV-P-129-ja": "Pachirisu",
+  "SV-P-127-ja": "Tyme",
+  "SV-P-126-ja": "Switch",
+  "SV-P-125-ja": "Nest Ball",
+  "SV-P-124-ja": "Flamigo ex",
+  "SV-P-123-ja": "Klefki",
+  "SV-P-122-ja": "Quagsire",
+  "SV-P-121-ja": "Wooper",
+  "SV-P-120-ja": "Pikachu",
+  "SV-P-119-ja": "Latias",
+  "SV-P-118-ja": "Poppy",
+  "SV-P-117-ja": "Raifort",
+  "SV-P-116-ja": "Porygon2",
+  "SV-P-115-ja": "Garganacl ex",
+  "SV-P-114-ja": "Tinkaton",
+  "SV-P-113-ja": "Yamask",
+  "SV-P-112-ja": "Horsea",
+  "SV-P-111-ja": "Pansear",
+  "SV-P-110-ja": "Celebration Fanfare",
+  "SV-P-109-ja": "Defiance Band",
+  "SV-P-108-ja": "Zapdos ex",
+  "SV-P-099-ja": "Gimmighoul",
+  "SV-P-098-ja": "Detective Pikachu",
+  "SV-P-097-ja": "Cyclizar",
+  "SV-P-096-ja": "Grusha",
+  "SV-P-095-ja": "Moonlit Hill",
+  "SV-P-094-ja": "Revavroom",
+  "SV-P-093-ja": "Pupitar",
+  "SV-P-092-ja": "Cleffa",
+  "SV-P-091-ja": "Toxel",
+  "SV-P-090-ja": "Carvanha",
+  "SV-P-089-ja": "Scovillain ex",
+  "SV-P-088-ja": "Grafaiai ex",
+  "SV-P-087-ja": "Shroodle",
+  "SV-P-086-ja": "Basic Metal Energy",
+  "SV-P-085-ja": "Basic Darkness Energy",
+  "SV-P-084-ja": "Basic Fighting Energy",
+  "SV-P-083-ja": "Basic Psychic Energy",
+  "SV-P-082-ja": "Basic Lightning Energy",
+  "SV-P-081-ja": "Basic Water Energy",
+  "SV-P-080-ja": "Basic Fire Energy",
+  "SV-P-079-ja": "Basic Grass Energy",
+  "SV-P-078-ja": "Meltan",
+  "SV-P-077-ja": "Houndour",
+  "SV-P-076-ja": "Riolu",
+  "SV-P-075-ja": "Clefairy",
+  "SV-P-074-ja": "Pikachu",
+  "SV-P-073-ja": "Froakie",
+  "SV-P-072-ja": "Charcadet",
+  "SV-P-071-ja": "Rowlet",
+  "SV-P-070-ja": "Sylveon",
+  "SV-P-069-ja": "Glaceon",
+  "SV-P-068-ja": "Leafeon",
+  "SV-P-067-ja": "Umbreon",
+  "SV-P-066-ja": "Espeon",
+  "SV-P-065-ja": "Flareon",
+  "SV-P-064-ja": "Jolteon",
+  "SV-P-063-ja": "Vaporeon",
+  "SV-P-062-ja": "Eevee",
+  "SV-P-061-ja": "Squirtle",
+  "SV-P-060-ja": "Charmander",
+  "SV-P-059-ja": "Bulbasaur",
+  "SV-P-058-ja": "Cetitan",
+  "SV-P-056-ja": "Atticus",
+  "SV-P-055-ja": "Mabosstiff ex",
+  "SV-P-054-ja": "Barboach",
+  "SV-P-053-ja": "Sinistea",
+  "SV-P-052-ja": "Bellibolt",
+  "SV-P-051-ja": "Arctibax",
+  "SV-P-050-ja": "Pineco",
+  "SV-P-049-ja": "Koraidon",
+  "SV-P-048-ja": "Miraidon",
+  "SV-P-047-ja": "Nemona",
+  "SV-P-046-ja": "Nemona",
+  "SV-P-045-ja": "Rare Candy",
+  "SV-P-044-ja": "Basic Metal Energy",
+  "SV-P-043-ja": "Basic Darkness Energy",
+  "SV-P-042-ja": "Basic Fighting Energy",
+  "SV-P-041-ja": "Basic Psychic Energy",
+  "SV-P-040-ja": "Basic Lightning Energy",
+  "SV-P-039-ja": "Basic Water Energy",
+  "SV-P-038-ja": "Basic Fire Energy",
+  "SV-P-037-ja": "Basic Grass Energy",
+  "SV-P-036-ja": "Charcadet",
+  "SV-P-035-ja": "Pawmi",
+  "SV-P-034-ja": "Hawlucha",
+  "SV-P-033-ja": "Eevee",
+  "SV-P-031-ja": "Eevee",
+  "SV-P-030-ja": "Arven",
+  "SV-P-029-ja": "Brassius",
+  "SV-P-028-ja": "Varoom",
+  "SV-P-027-ja": "Klawf ex",
+  "SV-P-026-ja": "Houndstone",
+  "SV-P-025-ja": "Flaaffy",
+  "SV-P-024-ja": "Growlithe",
+  "SV-P-023-ja": "Smoliv",
+  "SV-P-022-ja": "Professor's Research",
+  "SV-P-021-ja": "Professor's Research",
+  "SV-P-020-ja": "Jacq",
+  "SV-P-019-ja": "Vitality Band",
+  "SV-P-018-ja": "Exp. Share",
+  "SV-P-017-ja": "Switch",
+  "SV-P-016-ja": "Rare Candy",
+  "SV-P-015-ja": "Nest Ball",
+  "SV-P-014-ja": "Crushing Hammer",
+  "SV-P-013-ja": "Rotom",
+  "SV-P-012-ja": "Nemona",
+  "SV-P-011-ja": "Switch",
+  "SV-P-010-ja": "Poke Ball",
+  "SV-P-009-ja": "Cyclizar ex",
+  "SV-P-008-ja": "Oinkologne",
+  "SV-P-007-ja": "Koraidon",
+  "SV-P-006-ja": "Espathra",
+  "SV-P-005-ja": "Miraidon",
+  "SV-P-004-ja": "Dondozo",
+  "SV-P-003-ja": "Arcanine",
+  "SV-P-002-ja": "Spidops",
+  "SV-P-001-ja": "Pikachu",
+  "SV-P-239-ja": "Pokemon Center Lady",
+  "SV-P-149-ja": "Ogre's Mask",
+  "SV-P-141-ja": "Sky Field",
+  "SV-P-128-ja": "Rika",
+  "SV-P-107-ja": "Basic Metal Energy",
+  "SV-P-106-ja": "Basic Darkness Energy",
+  "SV-P-105-ja": "Basic Fighting Energy",
+  "SV-P-104-ja": "Basic Psychic Energy",
+  "SV-P-103-ja": "Basic Lightning Energy",
+  "SV-P-102-ja": "Basic Water Energy",
+  "SV-P-101-ja": "Basic Fire Energy",
+  "SV-P-100-ja": "Basic Grass Energy",
+  "SV-P-032-ja": "Eevee"
+ },
+ "variants": {
+  "SV-P-057-zh-tw": [
+   "Holo"
+  ],
+  "SV-P-289-ja": [
+   "Holo"
+  ],
+  "SV-P-288-ja": [
+   "Holo"
+  ],
+  "SV-P-279-ja": [
+   "Holo"
+  ],
+  "SV-P-271-ja": [
+   "Holo"
+  ],
+  "SV-P-261-ja": [
+   "Holo"
+  ],
+  "SV-P-260-ja": [
+   "Holo"
+  ],
+  "SV-P-259-ja": [
+   "Holo"
+  ],
+  "SV-P-232-ja": [
+   "Holo"
+  ],
+  "SV-P-218-ja": [
+   "Holo"
+  ],
+  "SV-P-217-ja": [
+   "Holo"
+  ],
+  "SV-P-216-ja": [
+   "Holo"
+  ],
+  "SV-P-215-ja": [
+   "Holo"
+  ],
+  "SV-P-214-ja": [
+   "Holo"
+  ],
+  "SV-P-213-ja": [
+   "Holo"
+  ],
+  "SV-P-210-ja": [
+   "Holo"
+  ],
+  "SV-P-201-ja": [
+   "Holo"
+  ],
+  "SV-P-199-ja": [
+   "Holo"
+  ],
+  "SV-P-196-ja": [
+   "Holo"
+  ],
+  "SV-P-193-ja": [
+   "Holo"
+  ],
+  "SV-P-192-ja": [
+   "Holo"
+  ],
+  "SV-P-184-ja": [
+   "Holo"
+  ],
+  "SV-P-173-ja": [
+   "Holo"
+  ],
+  "SV-P-165-ja": [
+   "Holo"
+  ],
+  "SV-P-162-ja": [
+   "Holo"
+  ],
+  "SV-P-155-ja": [
+   "Holo"
+  ],
+  "SV-P-148-ja": [
+   "Holo"
+  ],
+  "SV-P-134-ja": [
+   "Holo"
+  ],
+  "SV-P-133-ja": [
+   "Holo"
+  ],
+  "SV-P-129-ja": [
+   "Holo"
+  ],
+  "SV-P-124-ja": [
+   "Holo"
+  ],
+  "SV-P-119-ja": [
+   "Holo"
+  ],
+  "SV-P-115-ja": [
+   "Holo"
+  ],
+  "SV-P-098-ja": [
+   "Holo"
+  ],
+  "SV-P-096-ja": [
+   "Holo"
+  ],
+  "SV-P-089-ja": [
+   "Holo"
+  ],
+  "SV-P-088-ja": [
+   "Holo"
+  ],
+  "SV-P-087-ja": [
+   "Holo"
+  ],
+  "SV-P-070-ja": [
+   "Holo"
+  ],
+  "SV-P-069-ja": [
+   "Holo"
+  ],
+  "SV-P-068-ja": [
+   "Holo"
+  ],
+  "SV-P-067-ja": [
+   "Holo"
+  ],
+  "SV-P-066-ja": [
+   "Holo"
+  ],
+  "SV-P-065-ja": [
+   "Holo"
+  ],
+  "SV-P-064-ja": [
+   "Holo"
+  ],
+  "SV-P-063-ja": [
+   "Holo"
+  ],
+  "SV-P-062-ja": [
+   "Holo"
+  ],
+  "SV-P-061-ja": [
+   "Holo"
+  ],
+  "SV-P-060-ja": [
+   "Holo"
+  ],
+  "SV-P-059-ja": [
+   "Holo"
+  ],
+  "SV-P-034-ja": [
+   "Holo"
+  ],
+  "SV-P-033-ja": [
+   "Holo"
+  ],
+  "SV-P-031-ja": [
+   "Holo"
+  ],
+  "SV-P-027-ja": [
+   "Holo"
+  ],
+  "SV-P-009-ja": [
+   "Holo"
+  ],
+  "SV-P-008-ja": [
+   "Holo"
+  ],
+  "SV-P-007-ja": [
+   "Holo"
+  ],
+  "SV-P-006-ja": [
+   "Holo"
+  ],
+  "SV-P-005-ja": [
+   "Holo"
+  ],
+  "SV-P-004-ja": [
+   "Holo"
+  ],
+  "SV-P-003-ja": [
+   "Holo"
+  ],
+  "SV-P-002-ja": [
+   "Holo"
+  ],
+  "SV-P-001-ja": [
+   "Holo"
+  ],
+  "SV-P-149-ja": [
+   "Holo"
+  ],
+  "SV-P-032-ja": [
+   "Holo"
+  ]
  }
 }

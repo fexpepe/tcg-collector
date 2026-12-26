@@ -13,7 +13,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { chavesDaCasca, trocasDaCasca, CHAVES_DA_BORDA, TROCAS_SEM_CHAVE } from "../functions/_lib/casca-en.js";
+import { chavesDaCasca, trocasDaCasca, CHAVES_DA_BORDA } from "../functions/_lib/casca-en.js";
 import { TEXTOS_CASCA_EN } from "../functions/_lib/casca-en-textos.js";
 import { moduloDasCascas, chavesDasCascas, CASCAS } from "../scripts/gen-casca-en.mjs";
 
@@ -67,7 +67,7 @@ function el(tag, attrs) {
 }
 
 test("as trocas: texto, aria-label, placeholder, title e o {game}", () => {
-  const t = trocasDaCasca({ "nav.sets": "Sets", "mkt.title": "{game} market today", "aria.viewGrid": "Grid", "search.placeholder.sets": "Set name…", "results.count.other": "{n} results" }, "Gundam Carddass");
+  const t = trocasDaCasca({ "nav.sets": "Sets", "mkt.title": "{game} market today", "aria.viewGrid": "Grid", "search.placeholder.sets": "Set name…" }, "Gundam Carddass");
   const span = el("span", { "data-i18n": "nav.sets" });
   t.texto.element(span);
   assert.equal(span.conteudo, "Sets");
@@ -91,14 +91,14 @@ test("as trocas: texto, aria-label, placeholder, title e o {game}", () => {
   const busca = el("input", { "data-i18n-placeholder": "search.placeholder.sets", placeholder: "Nome do set" });
   t.placeholder.element(busca);
   assert.equal(busca.attr("placeholder"), "Set name…");
-  // O contador que o cliente escreve: o molde em inglês com o número da casca.
-  assert.deepEqual(TROCAS_SEM_CHAVE.map((x) => x.seletor), ["#resultCount"]);
-  const contador = el("p", { id: "resultCount" });
-  t.semChave[0][1].element(contador);
-  assert.equal(contador.conteudo, "0 results");
-  // Desde o passo 4 (2026-12-04) a casca já nasce com o contador em inglês, e
-  // a troca da borda dá o mesmo texto (fica como rede, se o HTML escorregar).
-  assert.match(ler("sets.html"), /<p id="resultCount">0 results<\/p>/, "o molde supõe o 0 da casca");
+});
+
+// 26/12/2026: as três telas abriam dizendo "0 results" até o script contar, e o
+// robô sem JS lia isso ao lado da lista de sets.
+test("a contagem de resultados nasce vazia: a casca não afirma que não há nada", () => {
+  for (const [f, id] of [["sets.html", "resultCount"], ["cards.html", "resultCount"], ["explore.html", "exploreResultCount"]]) {
+    assert.ok(ler(f).includes(`<p id="${id}"></p>`), `${f}: #${id} deve nascer vazio`);
+  }
 });
 
 test("botão com aria-label e title traduzíveis: o title também tem chave", () => {

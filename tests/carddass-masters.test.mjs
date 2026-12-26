@@ -8,7 +8,8 @@
 // Roda com: node --test tests/
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
+import { medidaWebp } from "../scripts/lib/imagens-lojas.mjs";
 import { parseFile, frontCrop, frontUrl, IMG, rarityOf, cardsOfSet, cardId, setIdOf, setNameOf, IPS, SETS_HXH, LISTA_HXH, numAc, parseAc, rarityAc, SETS_EVA, LISTA_EVA, SETS_NARUTO, cartaNaruto, nomeNaruto } from "../scripts/sync-carddass-masters.mjs";
 
 const HXH = IPS.find((ip) => ip.ip === "hxh");
@@ -180,7 +181,7 @@ test("eva, lista: total oficial de cada edição, número único, inglês sempre
   assert.equal(LISTA_EVA.cr1.find((c) => c.n === "10").traducao, "nossa");
 });
 
-test("eva, cartas: a lista manda; a 第弐集 entra sem scan, com a raridade pelo número", () => {
+test("eva, cartas: a lista manda; a 第弐集 não tem scan na fonte, com a raridade pelo número", () => {
   const p1 = SETS_EVA.find((s) => s.code === "p1");
   const cards = cardsOfSet(EVA, p1, parseAc(PAGINA_AC, 61, 561));
   assert.equal(cards.length, 172);
@@ -189,6 +190,9 @@ test("eva, cartas: a lista manda; a 第弐集 entra sem scan, com a raridade pel
   assert.equal(p2.length, 172);
   assert.ok(p2.every((c) => c.img === ""));
   assert.equal(p2.filter((c) => c.rarity === "Special").length, 9);
+  // o checklist da Bandai (e a lista do colecionador) diz só 零号機; a carta
+  // imprime EVA-00' na frente e 零号機(改) no verso, e vale a carta
+  assert.deepEqual(p2.find((c) => c.number === "EV7"), { id: "cdm-eva-p2-ev7", name: "EVA-00 (Refit)", nameJp: "エヴァンゲリオン零号機(改)", number: "EV7", rarity: "Normal", img: "" });
   // Wide: o hífen do número vira o do id
   assert.equal(cardId("eva", "w1", "DEATH-1"), "cdm-eva-w1-death-1");
   assert.equal(cardId("eva", "w2", "26-84"), "cdm-eva-w2-26-84");
@@ -227,7 +231,7 @@ test("naruto, nome: personagem pelo mapa do Naruto, trio dividido no ＆, puzzle
   assert.deepEqual(nomeNaruto({ ja: "未知の人物" }), { en: "未知の人物", ja: "未知の人物" });
 });
 
-test("naruto, snapshot: as 63 cartas, 001–054 e SP1–SP9 sem buraco, todas com nome em inglês e sem imagem", () => {
+test("naruto, snapshot: as 63 cartas, 001–054 e SP1–SP9 sem buraco, todas com nome em inglês e sem imagem na fonte", () => {
   const snap = JSON.parse(readFileSync(new URL("../data/vintage/carddass-masters-naruto.json", import.meta.url), "utf8"));
   const def = SETS_NARUTO[0];
   const cards = cardsOfSet(NARUTO, def, snap.sets.find((s) => s.code === def.code).cards);
@@ -263,4 +267,38 @@ test("naruto, set: o título do filme (劇場版 na frente da marca), só o ano 
   assert.ok(app.includes('naruto: ["sets.category.cdmNaruto", ""]'));
   const i18n = readFileSync(new URL("../src/i18n.js", import.meta.url), "utf8");
   assert.equal(i18n.split('"sets.category.cdmNaruto":').length - 1, 3);
+});
+
+// ── Fotos de anúncio (assets/cards/cdm/) ────────────────────────────────────
+
+// O que não pode quebrar calado: a foto de uma carta em outra. O par é
+// conferido pelo NÚMERO do anúncio, que é o impresso na carta.
+test("fotos do Suruga-ya: a 第弐集 inteira e 33 do filme do Naruto, cada uma com o seu anúncio", () => {
+  const lojas = JSON.parse(readFileSync(new URL("../data/vintage/imagens-lojas.json", import.meta.url), "utf8"));
+  const pasta = new URL("../assets/cards/cdm/", import.meta.url);
+  const s = readFileSync(new URL("../data/cdm/cards.js", import.meta.url), "utf8");
+  const cartas = JSON.parse(s.slice(s.indexOf("["), s.lastIndexOf("]") + 1));
+  const porId = new Map(cartas.map((c) => [c.id, c]));
+  const daLeva = Object.entries(lojas).filter(([, v]) => /^carddass-masters-/.test(v.lista || ""));
+  assert.deepEqual(readdirSync(pasta).sort(), daLeva.map(([id]) => `${id}.webp`).sort(), "arquivo sem procedência, ou o contrário");
+  const fotos = new Set();
+  for (const [id, v] of daLeva) {
+    const carta = porId.get(id);
+    assert.ok(carta, `${id} não é do jogo`);
+    assert.equal(carta.image, `/assets/cards/cdm/${id}.webp`);
+    assert.equal(v.loja, "suruga-ya");
+    assert.ok(!fotos.has(v.foto), `${id} repete a foto de outra carta`);
+    fotos.add(v.foto);
+    assert.equal(v.titulo.split("：")[0], carta.number, `${id}: ${v.titulo}`);
+    // 63:88 em pé ou deitada, sem canto transparente: a carta é de canto reto.
+    // Se a foto de frente e verso entrasse inteira, a proporção acusava.
+    const { w, h, alfa } = medidaWebp(readFileSync(new URL(`${id}.webp`, pasta)));
+    const [curto, longo] = w < h ? [w, h] : [h, w];
+    assert.ok(curto <= 640 && Math.abs(longo - (curto * 88) / 63) <= 1.5, `${id}: ${w}×${h}`);
+    assert.ok(!alfa, `${id} com canto transparente`);
+  }
+  const doSet = (setId) => cartas.filter((c) => c.setId === setId);
+  assert.deepEqual(["cdm-eva-p2", "cdm-naruto-m2"].map((k) => [doSet(k).length, doSet(k).filter((c) => !c.image).length]), [[172, 0], [63, 30]]);
+  // só essas 30 seguem sem imagem no jogo inteiro
+  assert.equal(cartas.filter((c) => !c.image).length, 30);
 });

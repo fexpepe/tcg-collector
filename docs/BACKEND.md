@@ -89,8 +89,8 @@ porque revela o que a pessoa negociou, e ficaria atrás de um opt-in próprio.
 | `denunciar(tipo, alvo, motivo, detalhe)` | denúncia de perfil ou link público, com ou sem conta; 5/min por IP (`20261223a`) |
 | `bloquear` · `desbloquear` · `meus_bloqueios` · `link_bloqueado` | lista de bloqueados da conta; nunca devolve o uid nem diz de quem é um link anônimo |
 | `admin_denuncias` · `admin_denuncia_decide` · `admin_denuncia_desfaz` | moderação (`/admin/usuarios/denuncias`): recusar, tirar o link, suspender a conta, desfazer |
-| `ia_autoriza` · `ia_painel` · `ia_permite` · `ia_revoga` · `ia_desfaz` | conector de IA, com a conta aberta: permitir, listar, ligar a permissão da coleção, desligar, desfazer (`20261223d` e `e`) |
-| `ia_troca` · `ia_renova` · `ia_encerra` · `ia_confere` · `ia_colecao` · `ia_pastas` · `ia_grava_pastas` · `ia_grava_colecao` · `ia_mudancas_da_chave` · `ia_desfaz_da_chave` | conector de IA, chamadas pela borda com a chave da pessoa; de `collections` só gravam o bloco `lists` e, com a permissão da pessoa, `collection` e `collectionMeta` |
+| `ia_autoriza` · `ia_painel` · `ia_permite` · `ia_revoga` · `ia_desfaz` | conector de IA, com a conta aberta: permitir, listar, ligar as permissões da coleção e do custo, desligar, desfazer (`20261223d`, `e` e `20261225b`) |
+| `ia_troca` · `ia_renova` · `ia_encerra` · `ia_confere` · `ia_colecao` · `ia_pastas` · `ia_grava_pastas` · `ia_grava_colecao` · `ia_custos` · `ia_grava_custos` · `ia_mudancas_da_chave` · `ia_desfaz_da_chave` | conector de IA, chamadas pela borda com a chave da pessoa; de `collections` só gravam o bloco `lists` e, com a permissão da pessoa pra cada um, `collection` e `collectionMeta`, ou `costs` |
 | `delete_account()` | apaga tudo da conta de `auth.uid()`: `community_prices`, `public_profiles`, `profiles`, `push_subs`, `shares`, `collections` e o usuário (`20261223c`). Tabela nova com dono: `references auth.users (id) on delete cascade`, senão o dado sobrevive à conta (`tests/apagar-conta.test.mjs` cobra). Pela web, `/delete-account` |
 
 Contadores **nunca** aceitam insert direto: escrever é privilégio da RPC
@@ -347,7 +347,7 @@ coorte não volta pra ser medida depois. Daí mais cinco:
 | Evento | `props` | Responde |
 |---|---|---|
 | `scan_open` | — | denominador: quantos abriram o scanner |
-| `scan_done` | `n`, `lido`, `achou`, `add`, `ms`, `t1`, `amb`, `vis`, `troca`, `dig`, `auto`, `img`, `imgMs` | o funil inteiro da sessão: tentou → leu o código → achou no catálogo → virou carta; e a precisão (2026-09-28, somada pela `20260928b`): leituras com mais de uma carta pro código (`amb`), as que a foto reordenou (`vis`), as em que a pessoa trocou o 1º resultado (`troca`) e as buscas digitadas (`dig`); as leituras disparadas sozinhas, sem o toque (`auto`, ainda fora do painel); e as do motor da imagem (`img`) com a soma do tempo delas em ms (`imgMs`), 2026-12-23, também fora do painel |
+| `scan_done` | `n`, `lido`, `achou`, `add`, `ms`, `t1`, `amb`, `vis`, `troca`, `dig`, `auto`, `img`, `imgMs` | o funil inteiro da sessão: tentou → leu o código → achou no catálogo → virou carta; e a precisão (2026-09-28, somada pela `20260928b`): leituras com mais de uma carta pro código (`amb`), as que a foto reordenou (`vis`), as em que a pessoa trocou o 1º resultado (`troca`) e as buscas digitadas (`dig`); as leituras disparadas sozinhas, sem o toque (`auto`, ainda fora do painel); e as do motor da imagem (`img`) com a soma do tempo delas em ms (`imgMs`), 2026-12-23, também fora do painel. Desde 25/12/2026 o `img` conta também as que o laço faz sozinho e não mostra (a mesa vazia, a mesma carta relida); elas ficam fora de `n` e de `auto` |
 | `card_added` | `via`, `n`, `ms` | ritmo de cadastro por caminho (`n/ms` = cartas por minuto) |
 | `collection_first` | — | ativação: a primeira carta da vida daquele navegador |
 | `login_gate` | `p` | atrito: quem bateu no portão de login, e em qual página |

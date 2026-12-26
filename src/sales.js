@@ -321,9 +321,13 @@
     }));
   }
 
+  // Controle dos pais (src/escondidos.js): a carta de jogo escondido segue à
+  // venda e no histórico, só não aparece nesta tela.
+  const aparece = (card) => card && !window.TCGEscondidos?.fora(card.game);
+
   // Itens à venda já resolvidos pra carta — de uma pasta, ou de todas (g vazio).
   function resolvidos(g) {
-    return sales.list(g).map((it) => ({ it, card: cardsById.get(it.cardId) })).filter((x) => x.card);
+    return sales.list(g).map((it) => ({ it, card: cardsById.get(it.cardId) })).filter((x) => aparece(x.card));
   }
   const itensDaPasta = (g) => sortSaleItems(resolvidos(g));
 
@@ -896,7 +900,7 @@
     if (!section || !listEl) return;
     const items = openId ? [] : sold.list()
       .map((it) => ({ it, card: cardsById.get(it.cardId) }))
-      .filter((x) => x.card && matchesSearch(x.card));
+      .filter((x) => aparece(x.card) && matchesSearch(x.card));
     section.hidden = !items.length;
     if (!items.length) { listEl.innerHTML = ""; if (sumEl) sumEl.textContent = ""; return; }
     const cur = shared.getCurrency();
@@ -962,7 +966,7 @@
     if (!gid || !sales.group(gid)) return;
     let modal = document.getElementById("salesPickerModal");
     if (!modal) { modal = document.createElement("div"); modal.id = "salesPickerModal"; modal.className = "sales-picker-modal"; document.body.appendChild(modal); }
-    const ownedPool = cards.filter((c) => owned.has(c.id));
+    const ownedPool = cards.filter((c) => owned.has(c.id) && aparece(c));
     // Jogo num menu (e não 13 chips): só os jogos em que você TEM carta.
     const jogos = shared.GAME_SLUGS.filter((g) => ownedPool.some((c) => c.game === g));
     let pickGame = "all";

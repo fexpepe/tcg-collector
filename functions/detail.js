@@ -40,6 +40,7 @@ import { buscaPagina, comVitrine } from "./_vitrine-csp.js";
 import { JOGOS_URL, urlDoSet, jogoDaUrl } from "./_lib/jogos.js";
 import { jsonDoSite, redireciona } from "./_lib/borda.js";
 import { slugsDasCartas, cartasDoSet } from "./_lib/slug-carta.js";
+import { lerDePara, pedidoDeHoje } from "./_lib/aposentados.js";
 import { SET_L10N } from "./_lib/pagina-set.js";
 
 const ORIGIN = "https://sleevu.app";
@@ -158,9 +159,12 @@ export function setsPeloId(sets, setId, region) {
 // sobre as cartas da página do set), e só vale o set que tem a carta. Set sem
 // carta com mais de um candidato, ou carta que não está em nenhum, seguem na
 // casca, que resolve o set e a carta do jeito de sempre.
+// Set ou carta APOSENTADA (id nosso que a fonte publicou com outro) entra já com
+// o id de hoje: ver functions/_lib/aposentados.js.
 async function enderecoLimpo(env, request, params) {
-  const pedido = pedidoDeSet(params);
-  if (!pedido) return null;
+  const doLink = pedidoDeSet(params);
+  if (!doLink) return null;
+  const pedido = pedidoDeHoje(doLink, await lerDePara(env, request));
   const urls = urlsDoJogo(pedido.game, pedido.setId);
   const lidos = await Promise.all(urls.map((url) => jsonDoSite(env, request, `/data/game-pages/${url}.json`)));
   const mapas = urls.map((url, i) => ({ url, sets: lidos[i] && lidos[i].s })).filter((m) => m.sets);

@@ -103,6 +103,32 @@ test("groupFits: nome igual com números que não batem não é o set", () => {
   assert.equal(groupFits(matchGroup([], outros, [], { setId: "S-P", lang: "ja" })), false); // sem chunk não "cabe" — é import
 });
 
+// O grupo da promo japonesa traz uma carta em chinês com o número de outra: a
+// Taipei's Pikachu é a 057/SV-P da Pokémon Center de Taipei, e a 057/SV-P
+// japonesa é a Penny. Por número, a mais cara ganhava (25/12/2026).
+test("matchGroup: produto com o número de outra carta leva preço e foto pra carta dele", () => {
+  const chunk = [{ id: "SV-P-056-ja" }, { id: "SV-P-057-ja" }];
+  const prods = [
+    { productId: 587813, name: "Mimikyu - 056/SV-P", imageCount: 1, extendedData: [{ name: "Number", value: "056/SV-P" }] },
+    { productId: 587814, name: "Penny - 057/SV-P", imageCount: 1, extendedData: [{ name: "Number", value: "057/SV-P" }] },
+    { productId: 587815, name: "Taipei's Pikachu - 057/SV-P", imageCount: 1, extendedData: [{ name: "Number", value: "057/SV-P" }] }
+  ];
+  const prices = [
+    { productId: 587813, subTypeName: "Normal", marketPrice: 2 },
+    { productId: 587815, subTypeName: "Holofoil", marketPrice: 119.46 }
+  ];
+  const opts = { setId: "SV-P", lang: "ja" };
+  assert.equal(matchGroup(chunk, prods, prices, opts).entries["SV-P-057-ja"].u, 119.46, "era o que saía sem a exceção");
+  const m = matchGroup(chunk, prods, prices, { ...opts, produtos: { 587815: "SV-P-057-zh-tw" } });
+  assert.equal(m.entries["SV-P-057-zh-tw"].u, 119.46);
+  assert.match(m.entries["SV-P-057-zh-tw"].img, /587815/);
+  assert.equal(m.entries["SV-P-057-ja"].u, undefined, "a Penny não tem preço lá, e fica sem");
+  assert.match(m.entries["SV-P-057-ja"].img, /587814/);
+  assert.equal(m.entries["SV-P-056-ja"].u, 2);
+  assert.equal(m.matched, 2);
+  assert.deepEqual(m.misses, []);
+});
+
 test("matchGroup com chunk vazio (import JP inteiro): tudo vira miss, com preço por impressão", () => {
   const prods = [
     { productId: 20, name: "Pikachu - 227/S-P", extendedData: [{ name: "Number", value: "227/S-P" }] },
@@ -529,7 +555,7 @@ test("extraNumbers: Mew RGB passa pela guarda só com o pin, e nasce em EN e PT"
 
 // 24/12/2026: os sets japoneses de 1996–2001 e os Sun & Moon de meio de era
 // estavam com o set inteiro sem imagem, com a foto de todas no TCGplayer.
-import { matchGroupByProduct, jpProductPins, productImage } from "../scripts/lib/tcgcsv-pokemon.mjs";
+import { matchGroupByProduct, jpProductPins, numeroDoId, productImage } from "../scripts/lib/tcgcsv-pokemon.mjs";
 
 const GYM_CHUNK = [
   { id: "PMCG5-017-ja", number: "017", name: "タケシのロコン", pokemonName: "Vulpix" },
@@ -596,6 +622,14 @@ test("o sync aceita par gravado que cobre só parte do set", async () => {
   assert.ok(sync.includes("matchGroupByProduct(set.cards, products, prices, fixo.cartas, fixo.semFoto)"));
 });
 
+test("o par vale pelo número do id: corrigir o número impresso não tira o preço da carta", () => {
+  const [produtos, precos] = [[{ productId: 577165, name: "Dark Houndoom", imageCount: 1 }], [{ productId: 577165, subTypeName: "Holofoil", marketPrice: 9 }]];
+  for (const number of ["229", "024"]) { // como vem da TCGdex, e como fica depois do enrich-ja
+    const m = matchGroupByProduct([{ id: "neo4-229-ja", number }], produtos, precos, { 229: 577165 }, new Set(["229"]));
+    assert.deepEqual([m.matched, m.entries["neo4-229-ja"].img], [1, undefined], number);
+  }
+});
+
 test("tcgcsv-ja-produtos.json: toda carta do set tem par, sem produto repetido nem número que não existe", async () => {
   const { readFile } = await import("node:fs/promises");
   const ler = async (p) => JSON.parse(await readFile(new URL(`../data/${p}`, import.meta.url), "utf8"));
@@ -606,7 +640,7 @@ test("tcgcsv-ja-produtos.json: toda carta do set tem par, sem produto repetido n
   for (const [grupo, { setId, cartas, semFoto }] of pins) {
     for (const n of semFoto) assert.ok(cartas[n], `${setId}: semFoto ${n} sem par`);
     assert.equal(alias[grupo], undefined, `${grupo}: ou apelido (por número) ou par por produto, não os dois`);
-    const nossos = (await ler(`sets/ja/${setId}.json`)).map((c) => c.number);
+    const nossos = (await ler(`sets/ja/${setId}.json`)).map((c) => numeroDoId(c.id));
     for (const [num, prod] of Object.entries(cartas)) {
       assert.ok(nossos.includes(num), `${setId}: a carta ${num} não existe no chunk`);
       assert.ok(Number.isInteger(prod) && !usados.has(prod), `${setId} ${num}: produto ${prod} repetido ou inválido`);

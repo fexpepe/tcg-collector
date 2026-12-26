@@ -86,6 +86,67 @@ test("carta encostada na beira da foto repete a borda, sem ler fora da imagem", 
   perto(lote[0], lote[M.LARG * M.ALT - 1], 1e-5);
 });
 
+// Uma carta de frente no meio da moldura, com 260×363 num quadro de 420×560.
+const GUIA = [70, 70, 280, 391], DE_FRENTE = [80, 84, 340, 84, 340, 447, 80, 447];
+const mexe = (q, f) => q.map((v, i) => (i % 2 ? f(q[i - 1], v)[1] : f(v, q[i + 1])[0]));
+const gira = (g) => (x, y) => { const a = (g * Math.PI) / 180, dx = x - 210, dy = y - 265; return [210 + dx * Math.cos(a) - dy * Math.sin(a), 265 + dx * Math.sin(a) + dy * Math.cos(a)]; };
+
+test("a forma de uma carta: proporção, quase em pé, no tamanho e no lugar da moldura", () => {
+  const f = (q) => M.formaDeCarta(q, GUIA);
+  assert.equal(f(DE_FRENTE), true);
+  assert.equal(f([...DE_FRENTE.slice(4), ...DE_FRENTE.slice(0, 4)]), true, "de ponta-cabeça");
+  assert.equal(f(mexe(DE_FRENTE, gira(12))), true);
+  assert.equal(f(mexe(DE_FRENTE, gira(30))), false, "torta demais");
+  assert.equal(f([80, 84, 340, 84, 340, 344, 80, 344]), false, "quadrado");
+  assert.equal(f(mexe(DE_FRENTE, (x, y) => [210 + (x - 210) * 0.45, 265 + (y - 265) * 0.45])), false, "pequena demais");
+  assert.equal(f(mexe(DE_FRENTE, (x, y) => [x + 90, y])), false, "fora do meio");
+  assert.equal(f([120, 84, 300, 84, 340, 447, 80, 447]), false, "muito mais estreita em cima");
+  assert.equal(f([80, 84, 340, 84, 360, 447, 100, 447]), true, "um pouco de perspectiva");
+  assert.equal(f([80, 84, 80, 84, 340, 447, 80, 447]), false, "lado de comprimento zero");
+});
+
+test("o contorno: três dos quatro lados onde a luz muda, com muita ou pouca luz", () => {
+  // `some`: os lados (0 = em cima, em sentido horário) onde a carta tem a cor da mesa.
+  const pinta = (luz, some = []) => {
+    const r = sorteio(7), w = 420, h = 560, data = new Uint8ClampedArray(w * h * 4);
+    const arte = Array.from({ length: 16 * 22 }, () => 130 + 190 * r());
+    for (let y = 0, i = 0; y < h; y++) {
+      for (let x = 0; x < w; x++, i += 4) {
+        const d = [y - 84, 340 - x, 447 - y, x - 80], perto = Math.min(...d), lado = d.indexOf(perto);
+        const v = perto < 0 || (perto < 40 && some.includes(lado)) ? 90 : perto < 12 ? 225 : arte[Math.floor((y - 84) / 17) * 16 + Math.floor((x - 80) / 17)];
+        data[i] = data[i + 1] = data[i + 2] = v * luz + r() * 6;
+        data[i + 3] = 255;
+      }
+    }
+    return { data, w, h };
+  };
+  for (const luz of [1, 0.25]) {
+    const c = (some, q = DE_FRENTE) => M.contorno(pinta(luz, some), q, GUIA);
+    assert.equal(c([]), true, `luz ${luz}`);
+    assert.equal(c([], mexe(DE_FRENTE, (x, y) => [x + 5, y - 4])), true, `luz ${luz}: a rede erra um pouco os cantos`);
+    assert.equal(c([2]), true, `luz ${luz}: a mão tapa um lado`);
+    assert.equal(c([1, 2]), false, `luz ${luz}: dois lados sem borda não fazem uma carta`);
+    assert.equal(c([0, 1, 2, 3]), false, `luz ${luz}: desenho sem borda nenhuma`);
+  }
+  assert.equal(M.contorno(pinta(1), mexe(DE_FRENTE, gira(30)), GUIA), false, "sem a forma, nem olha os lados");
+  // Cantos fora da foto: não lê fora da imagem nem inventa borda.
+  assert.equal(M.contorno({ data: new Uint8ClampedArray(420 * 560 * 4).fill(90), w: 420, h: 560 }, [-6, -8, 256, -8, 256, 355, -6, 355], [-10, -14, 280, 391]), false);
+});
+
+test("sem contorno, a certeza da rede só vale com a imagem oficial encaixando na foto", () => {
+  // A folga larga dispensa a comparação das imagens. Na leitura que ninguém pediu e sem
+  // contorno ela não dispensa, e só volta a valer se a comparação alinhou.
+  assert.match(motorSrc, /provar: !!m\.auto && !tem,/, "no toque nada muda");
+  assert.match(motorSrc, /aConferir\(u\.certo && !m\.tudo, u\.provar \? 0 : u\.folga, u\.achados, parecidas\)/);
+  assert.match(motorSrc, /alinhou = pontos >= E\.PONTOS_CERTO;/);
+  assert.match(motorSrc, /folga: u\.provar && !alinhou \? 0 : u\.folga,/);
+  assert.match(scanSrc, /op: "le", auto, jogo: imgJogo,/);
+  // Uma edição só, arte certa e folga de sobra: sem o que conferir, a não ser que falte provar.
+  const uma = [{ jogo: "dbc", id: "a", mesma: true }];
+  assert.equal(M.aConferir(true, 0.2, uma, []).quais.length, 0);
+  assert.equal(M.aConferir(true, 0, uma, []).quais.length, 1);
+});
+
 test("índice inteiro: a carta da foto fica em 1º, com nota perto de 1", () => {
   const notas = M.notasInteiro(vetor(33), inteiro, 5);
   assert.equal(M.maiores(5, (i) => notas[i], 2)[0], 2);

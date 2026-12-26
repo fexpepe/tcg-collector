@@ -170,7 +170,8 @@
 
   function renderGallery() {
     show("gallery");
-    const lists = store.list();
+    // O controle dos pais (src/escondidos.js) tira a pasta de jogo escondido.
+    const lists = store.list().filter((l) => !window.TCGEscondidos?.fora(l.game));
     el.gallery.innerHTML = `
       <div class="page-head dash-head">
         <div>
@@ -600,6 +601,9 @@
   // --- Filtros e ordenação da grade -----------------------------------------
   const cardOf = (entry) => (cat && cat.byId[entry.id]) || null;
   const jogoDaEntrada = (entry) => { const c = cardOf(entry); return (c && c.game) || current.game || ""; };
+  // O que a tela mostra da pasta. Quase sempre é tudo: na pasta que mistura
+  // jogos, o controle dos pais (src/escondidos.js) tira as cartas dos escondidos.
+  const naTela = () => current.entries.filter((e) => !window.TCGEscondidos?.fora(jogoDaEntrada(e)));
   const filtrosAtivos = () => !!(termo.trim() || fJogo || fSet || fIdioma || fRaridade || fValor);
 
   // Busca dentro da pasta: nome, número e set da carta (o mesmo norm do resto
@@ -621,7 +625,7 @@
 
   function entradasVisiveis() {
     const q = norm(termo.trim());
-    const arr = current.entries.filter((e) => {
+    const arr = naTela().filter((e) => {
       const c = cardOf(e);
       return (!q || casaBusca(e, c, q))
         && (!fJogo || jogoDaEntrada(e) === fJogo)
@@ -647,7 +651,7 @@
   // catálogo inteiro seria inútil aqui. O campo Jogo só aparece em pasta que
   // mistura jogos (a migrada de tag); nas outras seria um seletor de uma opção.
   function filterBarHtml() {
-    const cartas = current.entries.map(cardOf).filter(Boolean);
+    const cartas = naTela().map(cardOf).filter(Boolean);
     const uniq = (arr) => Array.from(new Set(arr.filter(Boolean)));
     const opts = (valores, sel, rotulo) => `<option value="">${esc(t("filter.all.m"))}</option>`
       + valores.map((v) => `<option value="${escA(v)}"${v === sel ? " selected" : ""}>${esc(rotulo ? rotulo(v) : v)}</option>`).join("");
@@ -718,13 +722,14 @@
     const list = current;
     let copies = 0;
     const ids = new Set(), sets = new Set();
-    list.entries.forEach((e) => {
+    const entries = naTela();
+    entries.forEach((e) => {
       copies += entryQty(e);
       ids.add(e.id);
       const card = cat.byId[e.id];
       if (card && card.set) sets.add(card.set);
     });
-    return { copies, distinct: ids.size, sets: sets.size, value: listValue(list, cat.byId) };
+    return { copies, distinct: ids.size, sets: sets.size, value: listValue(Object.assign({}, list, { entries }), cat.byId) };
   }
 
   function statHtml(icon, id, value, label, extra) {
@@ -851,7 +856,7 @@
   function cartasDaPasta() {
     const vistas = new Set();
     const out = [];
-    current.entries.forEach((e) => {
+    naTela().forEach((e) => {
       if (vistas.has(e.id)) return;
       vistas.add(e.id);
       const c = cat.byId[e.id];
@@ -1038,13 +1043,12 @@
   // (export-ui.js), com as linhas vindas desta pasta. Ver docs/LISTAS.md §6.
   // ===========================================================================
   function entradasExport(jogo) {
-    return current.entries
+    return naTela()
       .filter((e) => !jogo || ((cat.byId[e.id] || {}).game || current.game) === jogo)
       .map((e) => ({ id: e.id, q: entryQty(e), c: e.c, v: e.v }));
   }
   function jogosDaPasta() {
-    const set = new Set();
-    current.entries.forEach((e) => { const g = (cat.byId[e.id] || {}).game || current.game; if (g) set.add(g); });
+    const set = new Set(naTela().map(jogoDaEntrada));
     return shared.GAME_SLUGS.filter((g) => set.has(g));
   }
   function openExportModal() {
@@ -1071,7 +1075,7 @@
   // ===========================================================================
   function shareItems() {
     const items = [];
-    current.entries.forEach((e) => {
+    naTela().forEach((e) => {
       const card = cat.byId[e.id];
       if (!card) return;   // id fora do catálogo: sem nome nem imagem, não tem o que mostrar
       const variant = entryVariant(e, card);
@@ -1116,7 +1120,7 @@
   // sem mostrar o que vai mudar é o tipo de coisa que não dá pra desfazer no olho.
   function openApplyModal() {
     const owned = ownedFor(current.game);
-    const linhas = current.entries.map((e) => {
+    const linhas = naTela().map((e) => {
       const card = cat.byId[e.id];
       const variant = entryVariant(e, card);
       const cond = e.c || shared.DEFAULT_CONDITION;
@@ -1500,7 +1504,7 @@
   const id = new URLSearchParams(location.search).get("id");
   if (id) {
     const list = store.get(id);
-    if (list) openEditor(list);
+    if (list && !window.TCGEscondidos?.fora(list.game)) openEditor(list);
     else {
       show("gallery");
       el.gallery.innerHTML = `<p class="empty-state">${esc(t("lists.notFound"))}</p>`;
