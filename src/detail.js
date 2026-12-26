@@ -1110,7 +1110,12 @@
     const temSet = (k) => Object.prototype.hasOwnProperty.call(sets, k);
     const deHoje = (k) => (temSet(k) ? k : (Object.prototype.hasOwnProperty.call(r, k) && temSet(r[k]) ? r[k] : ""));
     const slug = deHoje(caminhoLimpo[2]) || (/-en$/.test(caminhoLimpo[2]) ? deHoje(caminhoLimpo[2].slice(0, -3)) : "");
-    if (!slug) return;
+    if (!slug) {
+      // Set que mudou de jogo, foi dividido ou nunca existiu: o de hoje quem sabe é a
+      // borda. Sem isto a cópia de reserva ficava vazia na tela (2026-12-26).
+      if (mapa) window.SLEEVU.pedeNaRede();
+      return;
+    }
     detailName = sets[slug].n;
     pintaTituloDoSet();
   }
