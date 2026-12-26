@@ -117,6 +117,76 @@
     for (let i = 0; i < 4; i++) { const c = ponto(H, (p[i * 2] + 1) / 2, (p[i * 2 + 1] + 1) / 2); q.push(c[0], c[1]); }
     return q;
   }
+  // TEM CARTA AÍ? (2026-12-25) A rede dos cantos responde sempre, e a das artes sempre acha
+  // alguma parecida: em 819 recortes sem carta (mesa e mão, tirados das fotos de teste), 146
+  // saíram com palpite e 48 deles como certeza. Carta de verdade tem a forma de uma e quatro
+  // lados onde a luz muda. Isto olha os dois nos cantos que a rede apontou: passam 271 das
+  // 273 fotos e 41 dos 819 recortes. Não é veto, porque carta preta em mesa preta não tem
+  // contorno: sem ele, quem prova que é carta é a imagem oficial encaixando na foto (nas
+  // outras duas fotos são 55 pontos ou mais; nos recortes sem carta, 16 no máximo).
+  //
+  // A FORMA: a proporção de uma carta, vista quase de frente e quase em pé (ou de
+  // ponta-cabeça), do tamanho da moldura e no meio dela.
+  function formaDeCarta(q, guia) {
+    const cima = dist(q, 0, 1), dir = dist(q, 1, 2), baixo = dist(q, 2, 3), esq = dist(q, 3, 0), w = (cima + baixo) / 2, h = (dir + esq) / 2;
+    if (!cima || !dir || !baixo || !esq) return false;
+    const graus = 180 / Math.PI, prop = (w / h) / (63 / 88), giro = Math.abs(Math.atan2(q[3] - q[1], q[2] - q[0]) * graus);
+    for (let i = 0; i < 4; i++) {
+      const o = i * 2, a = ((i + 3) % 4) * 2, b = ((i + 1) % 4) * 2;
+      const ax = q[a] - q[o], ay = q[a + 1] - q[o + 1], bx = q[b] - q[o], by = q[b + 1] - q[o + 1];
+      if (Math.abs(Math.acos(Math.max(-1, Math.min(1, (ax * bx + ay * by) / (Math.hypot(ax, ay) * Math.hypot(bx, by))))) * graus - 90) > 16) return false;
+    }
+    const cx = (q[0] + q[2] + q[4] + q[6]) / 4, cy = (q[1] + q[3] + q[5] + q[7]) / 4;
+    return prop > 0.78 && prop < 1.3 && Math.min(giro, 180 - giro) < 20
+      && w > guia[2] * 0.5 && w < guia[2] * 1.25
+      && Math.abs(cx - guia[0] - guia[2] / 2) < guia[2] * 0.22 && Math.abs(cy - guia[1] - guia[3] / 2) < guia[3] * 0.22
+      && Math.abs(Math.log(cima / baixo)) < 0.32 && Math.abs(Math.log(esq / dir)) < 0.32;
+  }
+  // Os LADOS: em volta de cada um (a rede erra uns 3 % da largura, e a carta pode estar
+  // curvada), procura a reta em que o cinza de fora mais se separa do de dentro, sempre pro
+  // mesmo lado da escala. A diferença é medida contra o contraste da própria arte, então
+  // vale igual com pouca luz. O pior dos quatro não conta: a mão ou a sombra apagam um.
+  const LADO_VISIVEL = 0.15;
+  function contorno(im, q, guia) {
+    if (!formaDeCarta(q, guia)) return false;
+    const d = im.data, W = im.w, H = im.h, cinza = (i) => d[i * 4] * 0.299 + d[i * 4 + 1] * 0.587 + d[i * 4 + 2] * 0.114;
+    const le = (x, y) => {
+      x = Math.round(x); y = Math.round(y);
+      if (x < 1 || y < 1 || x >= W - 1 || y >= H - 1) return NaN;
+      const i = y * W + x;
+      return (cinza(i) * 2 + cinza(i - 1) + cinza(i + 1) + cinza(i - W) + cinza(i + W)) / 6;
+    };
+    let n = 0, s = 0, s2 = 0;
+    for (let i = 1; i < 20; i++) {
+      for (let j = 1; j < 20; j++) {
+        const u = i / 20, v = j / 20, em = (k) => (q[k] * (1 - u) + q[k + 2] * u) * (1 - v) + (q[(k + 6) % 8] * (1 - u) + q[k + 4] * u) * v, c = le(em(0), em(1));
+        if (c === c) { n++; s += c; s2 += c * c; }
+      }
+    }
+    const conteudo = n ? Math.sqrt(Math.max(1, s2 / n - (s / n) * (s / n))) : 1;
+    const larg = (dist(q, 0, 1) + dist(q, 2, 3)) / 2, raio = Math.max(4, larg * 0.03), vao = Math.max(1.5, larg * 0.006);
+    const cx = (q[0] + q[2] + q[4] + q[6]) / 4, cy = (q[1] + q[3] + q[5] + q[7]) / 4, PONTOS = 48, TRECHOS = 6;
+    const lados = [0, 1, 2, 3].map((k) => {
+      const x0 = q[k * 2], y0 = q[k * 2 + 1], dx = q[(k * 2 + 2) % 8] - x0, dy = q[(k * 2 + 3) % 8] - y0, L = Math.hypot(dx, dy);
+      const fora = (x0 + dx / 2 - cx) * -dy + (y0 + dy / 2 - cy) * dx < 0 ? -1 : 1, nx = (-dy / L) * fora, ny = (dx / L) * fora;
+      let maior = 0;
+      for (let p = -raio; p <= raio; p += 1.5) {
+        for (let g = -0.6; g < 0.7; g += 0.3) {
+          const soma = new Float64Array(TRECHOS), tem = new Uint8Array(TRECHOS);
+          for (let i = 0; i < PONTOS; i++) {
+            const t = 0.14 + (0.72 * i) / (PONTOS - 1), o = p + g * raio * (t - 0.5) * 2, x = x0 + dx * t + nx * o, y = y0 + dy * t + ny * o;
+            const v = le(x + nx * vao, y + ny * vao) - le(x - nx * vao, y - ny * vao), z = Math.floor((i / PONTOS) * TRECHOS);
+            if (v === v) { soma[z] += v; tem[z]++; }
+          }
+          let mais = 0, menos = 0, vistos = 0;
+          for (let z = 0; z < TRECHOS; z++) if (tem[z] >= 4) { const m = soma[z] / tem[z]; vistos++; if (m > 0) mais += m; else menos -= m; }
+          if (vistos >= 3) maior = Math.max(maior, (Math.max(mais, menos) - Math.min(mais, menos) * 0.5) / TRECHOS);
+        }
+      }
+      return maior;
+    }).sort((a, b) => a - b);
+    return lados[1] / conteudo > LADO_VISIVEL;
+  }
   // Recorta `q` do quadro (RGBA) endireitado em 160×224, já no formato da rede
   // (planar, normalizado), na posição `i` do lote. Com `virado`, grava também a
   // versão de ponta-cabeça em i+1: é a mesma conta lida de trás pra frente.
@@ -389,7 +459,7 @@
 
   const API = {
     LARG, ALT, DIM, ETAPAS, FOLGA_CERTA, FOLGA_COMPACTO, NOTA_CERTA, FOLGA_ALTA, NOTA_MINIMA,
-    quadDaGuia, ampliaQuad, voltaDoQuad, perspectiva, ponto, cantosDaRede, recorta,
+    quadDaGuia, ampliaQuad, voltaDoQuad, perspectiva, ponto, cantosDaRede, formaDeCarta, contorno, recorta,
     vetores, nota8, semelhanca8, notasInteiro, notasCompacto, acumulador, maiores, postoDaCarta, folgaDe, veredito, aConferir, versaoDa, conclui, aLer, comONumero, NUMERO, NUMERO_BYTES,
     gruposDoJogo, jogoDoGrupo, trechosDoCompacto, planoDoJogo, trechosDeLinhas
   };
@@ -658,7 +728,7 @@
     let t = performance.now();
     const um = new Float32Array(3 * LARG * ALT);
     const olha = async (area) => { recorta(im, area, um, 0, false); return cantosDaRede(await roda(R, "cantos", um, 1), area); };
-    const q1 = await olha(quadDaGuia(m.guia, 1.35)), q2 = await olha(voltaDoQuad(q1, 1.35));
+    const q1 = await olha(quadDaGuia(m.guia, 1.35)), q2 = await olha(voltaDoQuad(q1, 1.35)), tem = contorno(im, q2, m.guia);
     marca("cantos", t);
     const quads = {
       q1, q2, "q2+": ampliaQuad(q2, 1.05), "q2-": ampliaQuad(q2, 0.95),
@@ -689,13 +759,15 @@
     const estado = r.cands.length ? veredito(nota, f.folga, r.soCompacto) : "nada";
     const achados = r.cands.map((c, i) => ({ jogo: c.g.jogo, id: c.g.ids[c.linha], nota: c.nota, mesma: f.mesma[i] }));
     // O quadro fica guardado até a próxima leitura, pra conferência. Sem os números
-    // cheios (rede fora) não há como achar as edições nem baixar as imagens.
+    // cheios (rede fora) não há como achar as edições nem baixar as imagens. `provar`: leitura
+    // que ninguém pediu e sem contorno. A folga da rede, que dispensaria a comparação de
+    // perto, só vale depois que ela provar que há uma carta ali.
     const virado = vivos.length === 2 ? r.porSentido[1] > r.porSentido[0] : vivos[0] === 1;
     ultima = r.cands.length && !r.soCompacto && self.TCGScanEdicao
-      ? { n: ++leituras, im, quad: virado ? [q2[4], q2[5], q2[6], q2[7], q2[0], q2[1], q2[2], q2[3]] : q2, certo: estado === "certo", folga: f.folga, achados, cands: r.cands, gs, so, ac, vivos }
+      ? { n: ++leituras, im, quad: virado ? [q2[4], q2[5], q2[6], q2[7], q2[0], q2[1], q2[2], q2[3]] : q2, certo: estado === "certo", folga: f.folga, provar: !!m.auto && !tem, achados, cands: r.cands, gs, so, ac, vivos }
       : null;
     ms.total = Math.round(performance.now() - t0);
-    return { estado, nota, folga: f.folga, passadas, ms, soCompacto: r.soCompacto, quad: q2, achados, n: ultima ? ultima.n : 0 };
+    return { estado, nota, folga: f.folga, contorno: tem, passadas, ms, soCompacto: r.soCompacto, quad: q2, achados, n: ultima ? ultima.n : 0 };
   }
 
   // ── A conferência de perto ─────────────────────────────────────────────────
@@ -744,7 +816,7 @@
       u.nums.set(nome(x), num);
       parecidas.push(x);
     });
-    const a = m.de ? aConferir(true, 0, [Object.assign({ mesma: true }, m.de)], parecidas) : aConferir(u.certo && !m.tudo, u.folga, u.achados, parecidas);
+    const a = m.de ? aConferir(true, 0, [Object.assign({ mesma: true }, m.de)], parecidas) : aConferir(u.certo && !m.tudo, u.provar ? 0 : u.folga, u.achados, parecidas);
     if (a.sobra) u.sobra = dela; // tem mais edições do que as que vão comparadas
     return a.quais;
   }
@@ -770,7 +842,8 @@
   // dizer (ver TCGScanEdicao.decide) e as edições da carta em ordem ([{ i, atras, empate,
   // versao }]: a posição em `cartas`, o quanto ficou atrás da escolhida e se é só a versão de
   // uma empatada); `outra`: a escolhida não é a arte da 1ª da leitura, e as edições dela
-  // ainda não foram procuradas; `nenhuma`: o texto da foto não é o de nenhuma delas; `ler`:
+  // ainda não foram procuradas; `nenhuma`: o texto da foto não é o de nenhuma delas;
+  // `alinhou`: uma das imagens encaixou na foto, então há mesmo uma carta ali; `ler`:
   // quando é o número que separa as que sobraram, os pedaços do quadro ([x, y, w, h]) que a
   // tela manda de volta, e `qual` conferência os pediu (as voltas comparam cartas
   // diferentes). null se não deu pra comparar. `livre`: não se prende à arte da 1ª (as voltas
@@ -799,8 +872,9 @@
     ms.conta = Math.round(performance.now() - t);
     // Parentesco pelos números do índice; sem eles, supõe que sim (na dúvida, pergunta).
     const num = (i) => u.nums.get(nome(i < 0 ? u.achados[0] : m.cartas[i])), parece = (a, b) => !a || !b || semelhanca8(a, b) >= IRMA;
+    const pontos = r.base < 0 ? 0 : r.pontos[r.base], alinhou = pontos >= E.PONTOS_CERTO;
     const fim = conclui(E, {
-      r, seguro, folga: u.folga, cartas: m.cartas, de: unicas.map((x) => porUrl.get(x)),
+      r, seguro, folga: u.provar && !alinhou ? 0 : u.folga, cartas: m.cartas, de: unicas.map((x) => porUrl.get(x)),
       parente: (i, j) => parece(num(i), num(j)), sobra: !!u.sobra && r.i >= 0 && parece(u.sobra, num(porUrl.get(unicas[r.i])[0]))
     });
     const N = self.TCGScanNumero, ler = N && r.M ? aLer(N, { fim, cartas: m.cartas }) : null;
@@ -812,7 +886,7 @@
       fim.ler = { qual: u.ler.length - 1, pedacos: ler.lugares.map((l) => N.caixa(l, ler.H)) };
     }
     ms.total = Math.round(performance.now() - t0);
-    return { ...fim, comparadas: refs.length, pontos: r.base < 0 ? 0 : r.pontos[r.base], cob: r.base < 0 ? 0 : r.cob[r.base], margem: r.margem, bate: r.bate, peso: r.peso, ms };
+    return { ...fim, comparadas: refs.length, alinhou, pontos, cob: r.base < 0 ? 0 : r.cob[r.base], margem: r.margem, bate: r.bate, peso: r.peso, ms };
   }
 
   // ── O número impresso ──────────────────────────────────────────────────────

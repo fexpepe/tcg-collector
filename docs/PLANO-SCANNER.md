@@ -322,14 +322,14 @@ wishlist; com as faixas em 5000/9000, a nota grave; mudo, nada.
 
 **Leitura automática** (`medirQuadro`, `passoAuto`). O ManaBox lê sem
 disparador: a carta entra no quadro, é lida, vem a próxima. Aqui um laço leve
-(~8 quadros/s) reduz o recorte da moldura a 48×66 em cinza e mede luz,
-reflexo, contraste e movimento contra a amostra anterior. A carta PARADA
-(diferença média abaixo de 5) por três amostras seguidas, com luz (brilho
-acima de 40) e com conteúdo (contraste acima de 18: a mesa lisa não conta),
-dispara a leitura. Depois de qualquer leitura — automática ou no toque — o
-laço só volta a ler quando a cena MUDA (diferença acima de 14: a carta saiu
-ou trocou), senão lia a mesma carta a cada segundo; a segunda cópia da mesma
-carta é o disparador, que continua lendo na hora. Sem amostra anterior, o
+(~8 quadros/s) mede luz, reflexo, contraste e movimento no recorte da moldura.
+A carta PARADA por três amostras seguidas, com luz e com conteúdo (a mesa lisa
+não conta), dispara a leitura. Depois de qualquer leitura — automática ou no
+toque — o laço só volta a ler quando a carta SAI do quadro ou troca, senão lia
+a mesma a cada segundo; pra somar outra cópia sem trocar de carta, o disparador
+continua lendo na hora. As réguas são de 25/12/2026 (as de setembro pediam o
+celular quase parado): ver a Fase 4 do
+[PLANO-SCANNER-2.md](PLANO-SCANNER-2.md). Sem amostra anterior, o
 movimento é NaN — nem parada nem mudança: com 255 ali, a carta lida no toque
 antes de o laço começar era lida de novo por ele (o teste pegou). O laço
 pausa com qualquer folha aberta e com a aba escondida, e começa quando o
