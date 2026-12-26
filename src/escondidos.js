@@ -10,9 +10,13 @@
 // corpo da página, pra o jogo escondido nem piscar na tela. Faz quatro coisas:
 //   1. endereço de jogo escondido volta pra lista de jogos, com um aviso;
 //   2. o que leva a ele some: tile, carta, deck, botão e opção de filtro;
-//   3. a busca, as mais vistas e a galeria de decks já chegam sem ele
-//      (`embrulha`, chamado pelo shared.js), então a contagem sai certa;
+//   3. a busca, as mais vistas, a galeria de decks, o link recebido e o perfil
+//      de outra pessoa já chegam sem ele (`embrulha`, chamado pelo shared.js),
+//      então a contagem sai certa;
 //   4. as telas de entrada dizem que o controle está ligado.
+//
+// As telas que montam a própria lista (binder, pastas, vendas…) perguntam ao
+// `fora`; no binder a carta vira um cadeado, no lugar dela.
 //
 // NÃO mexe em dado nenhum. A carta de jogo escondido segue na coleção, na
 // nuvem e no backup; só não aparece. Os números que falam da coleção inteira
@@ -70,8 +74,10 @@
   // último visitado, e o Pokémon pra quem nunca escolheu: nenhum dos dois pode
   // ser um escondido.
   try {
-    const SESSAO = "tcg-collector-game-v1";
+    const SESSAO = "tcg-collector-game-v1", SCANNER = "tcg-scan-jogo-v1";
     if (fora(localStorage.getItem(SESSAO) || "pokemon")) localStorage.setItem(SESSAO, regra.jogos[0]);
+    // O scanner também lembra o último ("*" = todos os jogos, que aqui conta como escondido).
+    if (fora(localStorage.getItem(SCANNER) || "")) localStorage.removeItem(SCANNER);
   } catch (e) { /* ignora */ }
   // A página estática de um deck (/deck/<nome>) diz o jogo dela no <html>
   // (scripts/prerender-catalog.mjs): no endereço não dá pra saber.
@@ -106,8 +112,9 @@
     if (el.tagName === "OPTION") {
       // Só os <select> de jogo. A opção sai de verdade: o iPhone ignora
       // display:none em <option>. A escolhida fica, senão o campo mudaria sozinho.
+      // O "*" é o "todos os jogos" do scanner.
       const todos = window.SLEEVU && window.SLEEVU.games;
-      if (todos && Object.prototype.hasOwnProperty.call(todos, el.value) && fora(el.value) && !el.selected) el.remove();
+      if ((el.value === "*" || (todos && Object.prototype.hasOwnProperty.call(todos, el.value))) && fora(el.value) && !el.selected) el.remove();
       return;
     }
     // O jogo escrito na peça vale mais que o endereço dela: o tile de um jogo
@@ -130,7 +137,10 @@
   }
 
   const estilo = document.createElement("style");
+  // Novidade que não é de um jogo só (a de um jogo escondido já some pelo link)
+  // mostra carta de vários, e a imagem não diz de qual é: fica só o texto.
   estilo.textContent = `[${MARCA}]{display:none!important}
+:is(.nov-card,.nov-topo):not(:has(a[href^="/games/"])) .nov-arte:has(.nov-carta){display:none}
 .esc-aviso{display:flex;align-items:center;gap:10px;min-height:44px;margin:0 0 16px;padding:8px 14px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:14px;line-height:1.4;text-decoration:none}
 .esc-aviso svg{flex:none;color:var(--muted)}
 .esc-aviso span{flex:1;min-width:0}

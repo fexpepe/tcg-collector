@@ -15,6 +15,8 @@ advogado**: onde o texto deixa dúvida, está escrito.
   mesmo no iPhone, quando ele vier.
 - O app tem classificação de **16 anos** no Brasil desde 25/12/2026, por causa da arte
   de algumas cartas. O que isso muda está em "A classificação de 16 anos".
+- No mesmo dia entrou o **controle dos pais**: em Configurações o responsável escolhe
+  os jogos que aparecem naquele aparelho e tranca a escolha com um PIN.
 
 ## A lei alcança o Sleevu?
 
@@ -54,10 +56,10 @@ maior dúvida deste estudo.
 | Informação para responsáveis (art. 16) | Feito: página `/parents`, e cada um apaga os próprios links em Configurações | Nada |
 | Dizer a idade indicada no acesso (art. 8º, V), também nos termos e em português (decreto, art. 12, § 4º) | Feito em 25/12/2026: a loja mostra, e a tela de entrar, os termos e `/parents` repetem | Mudar os textos se a nota mudar |
 | Avaliar o conteúdo pela classificação (art. 8º, II) | Feito em 25/12/2026, no questionário da loja (`mobile/loja/README.md`) | Refazer se entrar jogo que mude uma resposta |
-| Deixar a família evitar conteúdo que não é da idade (art. 14, parágrafo único, e art. 5º, § 1º) | Não | Um jeito de o responsável esconder jogos |
+| Deixar a família evitar conteúdo que não é da idade (art. 14, parágrafo único, e art. 5º, § 1º) | Feito em 25/12/2026: o controle dos pais | Nada |
 | Avaliar e registrar os riscos (art. 8º, I; decreto, art. 47) | Feito: `docs/RISCOS-MENORES.md` | Rever a cada função nova que mostre algo a outros |
 | Receber a idade informada pela loja (art. 14) | Feito em 25/12/2026 no app do Android, ver abaixo | iPhone |
-| Ferramentas para os pais (arts. 17 e 18) | Não | Obrigação ajustada ao porte (art. 39). Sem compra nem conversa, perfil fechado e página para responsáveis cobrem o essencial |
+| Ferramentas para os pais, com aviso à vista enquanto valem (arts. 17 e 18) | Feito em 25/12/2026 no que cabe aqui: escolher os jogos, com PIN, aviso nas telas principais e explicação em `/parents`. Não há compra nem conversa para limitar | Medir e limitar o tempo de uso: não temos, e o celular já faz. A obrigação é ajustada ao porte (art. 39) |
 | Sem anúncio baseado em perfil de menor (art. 22) | App sem anúncio | Rever no site quando o AdSense entrar |
 | Relatório semestral (art. 31) | Não se aplica | Só acima de 1 milhão de menores cadastrados |
 
@@ -108,8 +110,22 @@ conteúdo que não é da idade dele (art. 14, parágrafo único), pensado para a
 poder prevenir (art. 5º, § 1º). Esse artigo não está entre os que o art. 39 ajusta ao
 porte da empresa. O guia da ANPD não explica esse ponto.
 
-Por isso o que falta é um controle simples, em que o responsável esconde os jogos que
-quiser. O texto não pede senha nem conta ligada à do responsável.
+Por isso o controle dos pais (25/12/2026): o responsável marca os jogos que podem
+aparecer, e os outros somem. O texto da lei não pede senha nem conta ligada à do
+responsável. O PIN existe porque sem ele a própria criança desligaria.
+
+Como ficou (`src/responsavel.js`, `src/escondidos.js`):
+
+- **Vale no aparelho, e não na conta.** O catálogo abre sem conta, e a conta é da
+  criança, que mudaria o que morasse nela. O navegador e o app contam como dois.
+- **Jogo novo no site chega escondido** até o responsável liberar.
+- **Não mexe na coleção.** A carta escondida segue guardada, na nuvem e no backup. Os
+  totais da coleção inteira continuam contando com ela.
+- **O PIN não fica escrito** no aparelho, só um resumo dele. Quem esquece apaga os
+  dados do site, e quem sabe disso também desliga o controle: `/parents` diz as duas
+  coisas.
+- **Não cobre** o texto que cita outros jogos (ajuda, novidades, blog) nem a foto que a
+  própria pessoa põe num binder.
 
 ## Decisão tomada
 
