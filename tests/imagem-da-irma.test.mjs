@@ -4,6 +4,7 @@
 // Roda com: node --test tests/
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { irmasComFoto, nomeBase, numeroBase, qualificadores, temLetraDeVariante, qualificadoresDeArte, setSemCarimbo, fotosDasIrmas, REGRAS_BANDAI, REGRAS_DIGIMON } from "../scripts/lib/imagem-da-irma.mjs";
 
 const T1 = 24861, RAD = 24819, VEN = 24698, SFD = 24519, OGN = 24344, OPP = 24528;
@@ -87,6 +88,39 @@ test("Yu-Gi-Oh: a (Version N) só pega a mesma versão", () => {
   ];
   assert.deepEqual([...irmasComFoto(produtos, regras)], [[658909, 162088]], "a Version 2 sem irmã da mesma versão fica sem foto");
   assert.equal(irmasComFoto(produtos).get(658908), 161927, "sem a regra, pegaria a Version 1 (outra arte)");
+});
+
+test("Yu-Gi-Oh: par conferido só entra quando a regra não acha irmã e a foto dele existe", () => {
+  const TYP = g(1, "Thank You Pack"), STON = g(2, "Strike of Neos"), YS = g(3, "Starter Deck: Yuya");
+  const pares = { 10: { foto: 20 }, 11: { foto: 20 }, 12: { foto: 21 }, 13: { foto: 99 } };
+  const irmas = irmasComFoto([
+    q(10, TYP, "Gene-Warped Warwolf", "TYP1-EN001", 0),
+    q(11, TYP, "Gene-Warped Warwolf (Super Rare)", "YS16-EN016", 0), // a regra acha a de mesmo número
+    q(12, TYP, "Deep Diver", "TYP1-EN007", 0), // a foto do par também é produto sem foto
+    q(13, TYP, "Snowman Eater", "TYP1-EN009", 0), // o par saiu do TCGplayer
+    q(14, TYP, "Raigeki", "TYP1-EN017", 0), // fora da tabela: arte nova sem aviso no nome
+    q(20, STON, "Gene-Warped Warwolf", "STON-EN001", 1),
+    q(21, STON, "Deep Diver", "SDRE-EN019", 0),
+    q(22, YS, "Gene-Warped Warwolf", "YS16-EN016", 1),
+    q(23, YS, "Raigeki", "RA05-EN110", 1)
+  ], { arte: /\bart\b/i, pares });
+  assert.deepEqual([...irmas], [[10, 20], [11, 22]]);
+});
+
+// Confere a tabela contra ela mesma, não contra data/ygo: o snapshot diário pode
+// trazer um nome corrigido pelo TCGplayer, e o CI ficaria vermelho em toda PR.
+test("ygo-foto-de-outro-set.json: mesma carta dos dois lados e nenhuma das que têm arte própria", () => {
+  const { pares } = JSON.parse(readFileSync(new URL("../scripts/data/ygo-foto-de-outro-set.json", import.meta.url), "utf8"));
+  const nome = (s) => nomeBase(s.replace(/^\S+ /, "")).toLowerCase();
+  assert.ok(Object.keys(pares).length >= 500);
+  for (const [id, { foto, carta, de }] of Object.entries(pares)) {
+    assert.ok(Number.isInteger(foto) && String(foto) !== id, carta);
+    assert.equal(nome(carta), nome(de), carta);
+    assert.equal(pares[foto], undefined, `${carta}: a foto é de uma carta sem foto`);
+    assert.doesNotMatch(carta, /\btoken\b|^LART-|-JPP/i, carta);
+    // Rarity Collection 5, da 087 em diante: texto japonês sobre o desenho.
+    assert.doesNotMatch(de, /^RA05-EN(08[7-9]|09\d|1\d\d)/, carta);
+  }
 });
 
 test("Weiß: a (Alternate Art) não pega a comum", () => {
