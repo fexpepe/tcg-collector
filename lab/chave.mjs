@@ -98,8 +98,9 @@ function preparaCola() {
 const COLA = preparaCola();
 // Uma página do app. `sessao`: a conta aberta nela (null = ninguém). `abertura`: app fechado
 // e aberto de novo. Devolve como a cola terminou e o que ela pediu ao servidor.
-async function pagina(sessao, { abertura = false, prazo = 60000 } = {}) {
-  if (abertura) await abre(); else { await js("location.replace('/'), true").catch(() => {}); await espera(700); await ate(() => js("location.pathname === '/' && !window.__cuida && document.readyState === 'complete' && !!window.Capacitor?.Plugins?.Restaura"), "a página não recarregou"); }
+async function pagina(sessao, { abertura = false, limpa = false, prazo = 60000 } = {}) {
+  // (limpar e matar o app em seguida perde a limpeza: o WebView grava com segundos de atraso)
+  if (abertura) { await abre(); if (limpa) await js("localStorage.clear(), sessionStorage.clear(), 0"); } else { await js("location.replace('/'), true").catch(() => {}); await espera(700); await ate(() => js("location.pathname === '/' && !window.__cuida && document.readyState === 'complete' && !!window.Capacitor?.Plugins?.Restaura"), "a página não recarregou"); }
   rede = [];
   await js(`window.TCGShared = { getSession: () => (${JSON.stringify(sessao)}), t: (k) => (k === "login.entering" ? "Entrando…" : k) }; 0`);
   const t0 = Date.now(); await js(`${COLA}\n;0`);
@@ -195,8 +196,7 @@ await ponto("plugin: sem chave responde vazio; cria, o Supabase aceita, e ela de
 
 // ── 2. a cola de verdade ────────────────────────────────────────────────────
 await ponto("cola: aparelho sem chave e ninguém na conta: uma pergunta por abertura, nada de rede", async () => {
-  await js("localStorage.clear(), sessionStorage.clear(), 0");
-  const a = await pagina(null, { abertura: true }); exige(a.fim === "fim" && !a.rede.length, a);
+  const a = await pagina(null, { abertura: true, limpa: true }); exige(a.fim === "fim" && !a.rede.length, a);
   const feita = await js('sessionStorage.getItem("sleevu-app-chave")'); exige(feita === "1", `sessão: ${feita}`);
   const b = await pagina(null); exige(b.fim === "fim" && !b.rede.length, b);
   return { primeira: a.ms, segunda: b.ms, marca: await marca() };
@@ -208,15 +208,14 @@ await ponto("cola: quem está na conta ganha a chave, uma vez só", async () => 
   return { ms: a.ms, rede: a.rede, modelo: lista[0], dias: Math.round((m.volta - Date.now()) / 864e5) };
 });
 await ponto("cola: celular novo (memória do app vazia, chave no aparelho): entra sozinha pelo captcha", async () => {
-  await js("localStorage.clear(), 0");
-  const a = await pagina(null, { abertura: true }); exige(a.fim === "entrou", a);
+  const a = await pagina(null, { abertura: true, limpa: true }); exige(a.fim === "entrou", a);
   const p = new URLSearchParams(a.url.split("#")[1]), eu = await api("/user", undefined, p.get("access_token"), "GET"); exige(eu.corpo.id === ana.id && p.get("refresh_token"), eu);
   const turnstile = await js("!!document.querySelector('script[src*=turnstile]')").catch(() => "página nova");
   return { ms: a.ms, rede: a.rede, turnstile, recado: await js('sessionStorage.getItem("sleevu-app-chave")') };
 });
 await ponto("cola: 90 dias depois troca a chave, e o Supabase esquece a antiga", async () => {
   const [velha] = await chavesDe(ana);
-  await js(`localStorage.setItem("sleevu-app-chave", ${JSON.stringify(JSON.stringify({ conta: ana.id, id: velha.id, volta: Date.now() - 1 }))}), 0`);
+  await js(`localStorage.setItem("sleevu-app-chave", ${JSON.stringify(JSON.stringify({ conta: ana.id, id: velha.id, volta: Date.now() - 864e5 }))}), 0`);
   const a = await pagina(ana.sessao); exige(a.fim === "fim", a);
   const lista = await chavesDe(ana); exige(lista.length === 1 && lista[0].id !== velha.id && (await marca()).id === lista[0].id, { a, lista });
   return { ms: a.ms, rede: a.rede, usadaEm: velha.last_used_at ?? "campo não veio" };
@@ -232,7 +231,7 @@ await ponto("cola: saiu da conta, ninguém volta sozinho; entrou de novo, ganha 
 await ponto("cola: outra conta no mesmo aparelho fica com a chave dela", async () => {
   bia = await novaConta(); const a = await pagina(bia.sessao); const lista = await chavesDe(bia), m = await marca();
   exige(lista.length === 1 && m.conta === bia.id && m.id === lista[0].id, { a, lista, m });
-  await js("localStorage.clear(), 0"); const e = await pagina(null, { abertura: true }); exige(e.fim === "entrou", e);
+  const e = await pagina(null, { abertura: true, limpa: true }); exige(e.fim === "entrou", e);
   const eu = await api("/user", undefined, new URLSearchParams(e.url.split("#")[1]).get("access_token"), "GET"); exige(eu.corpo.id === bia.id, "entrou na conta errada");
   return { fim: a.fim, rede: a.rede };
 });
@@ -246,8 +245,8 @@ await ponto("cola: conta com dez chaves abre espaço para a nova", async () => {
 });
 await ponto("cola: chave que o Supabase não conhece mais sai do aparelho e não atrapalha", async () => {
   const dora = await novaConta(); await js("localStorage.clear(), 0"); await pagina(dora.sessao); const [k] = await chavesDe(dora); exige(k, "não criou");
-  await api(`/passkeys/${k.id}`, undefined, dora.token, "DELETE"); await js("localStorage.clear(), 0");
-  const a = await pagina(null, { abertura: true }); exige(a.fim.startsWith("erro") && a.rede.some((r) => /verify 4/.test(r)), a);
+  await api(`/passkeys/${k.id}`, undefined, dora.token, "DELETE");
+  const a = await pagina(null, { abertura: true, limpa: true }); exige(a.fim.startsWith("erro") && a.rede.some((r) => /verify 4/.test(r)), a);
   const v = await plugin("le", DESAFIO()); exige(v.ok && !v.resposta, "a chave ficou"); return { fim: a.fim, rede: a.rede };
 });
 
@@ -290,10 +289,11 @@ await ponto("aparelho novo, sem a cópia: abre fora da conta, como hoje", async 
 });
 await ponto("aparelho novo, com a cópia: o app abre e a conta volta sozinha", async () => {
   exige(bolsa.auth_backup, "sem a cópia do passo anterior");
+  sh(`pm uninstall ${PKG}`); const inst = String(adb(["install", "-r", APK])).trim().split("\n").pop(); exige(/Success/.test(inst), inst);
   const d = await modoDeTeste(); await escolhe(NUVEM);
   for (const n of ARQUIVOS) if (bolsa[n]) d[n] = String(adb(["shell", `content write --user 0 --uri ${URI}${n}`], { input: bolsa[n] })).trim() || "ok";
   const cru = bolsa.restore_token_file.toString("utf8").trim(), token = /^\d+$/.test(cru) ? BigInt(cru).toString(16) : cru; d.token = cru.length;
-  sh(`pm clear --user 0 ${PKG}`); sh("settings put --user 0 secure backup_testing_flows_type 0");
+  sh("settings put --user 0 secure backup_testing_flows_type 0");
   const s = sh(`bmgr --user 0 restore ${token} ${PKG} --monitor-verbose`); writeFileSync(`${saida}/volta.txt`, s); d.volta = s.split("\n").slice(-1)[0];
   sh("settings put --user 0 secure backup_enable_testing_flows 0");
   const antes = (await chavesDe(ana)).map((k) => k.id);

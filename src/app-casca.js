@@ -175,7 +175,8 @@
     // Primeiro só pergunta se há chave, com um desafio inventado: o de verdade custa um
     // captcha, e quase todo mundo que passa por aqui não tem chave nenhuma.
     const inventado = { challenge: base64url(crypto.getRandomValues(new Uint8Array(32))), rpId: "sleevu.app", userVerification: "preferred" };
-    if (!(await noAparelho("le", inventado)).resposta) return;
+    // A regra dos 13 anos vale aqui também: é um login como outro qualquer.
+    if (!(await noAparelho("le", inventado)).resposta || await menorDe13()) return;
     const { challenge_id, options } = await passkeys("/authentication/options", { gotrue_meta_security: { captcha_token: await captcha() } });
     const { resposta } = await noAparelho("le", options);
     try {
@@ -192,14 +193,17 @@
   function captcha() {
     return new Promise((ok, no) => {
       const cartao = document.createElement("div"), s = document.createElement("script");
-      cartao.style.cssText = "position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:300;border-radius:14px;font-weight:600;text-align:center;color:var(--text)";
+      cartao.style.cssText = "position:fixed;left:0;right:0;bottom:calc(104px + env(safe-area-inset-bottom,0px));margin:auto;width:max-content;z-index:300";
       const fim = (token) => { cartao.remove(); if (token) ok(token); else no(new Error("captcha")); };
       s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
       s.onerror = () => fim();
       s.onload = () => window.turnstile.render(cartao, {
-        sitekey: "0x4AAAAAAD5d9S3IBkZHZ2-G", action: "turnstile-spin-v2", appearance: "interaction-only", callback: fim, "error-callback": () => fim(),
+        sitekey: "0x4AAAAAAD5d9S3IBkZHZ2-G", action: "turnstile-spin-v2", appearance: "interaction-only",
+        theme: document.documentElement.getAttribute("data-theme") || "dark", callback: fim, "error-callback": () => fim(),
         "before-interactive-callback": () => {
-          cartao.style.cssText += ";padding:14px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow-pop)";
+          sessionStorage.setItem(CHAVE, "1"); // quem deixar o cartão pra lá não o vê de novo a cada tela
+          // 300 px é a largura fixa da caixa da Cloudflare: com esta borda cabe até em 320.
+          cartao.style.cssText += ";display:grid;gap:10px;padding:12px 8px;border:1px solid var(--line);border-radius:14px;background:var(--panel);box-shadow:var(--shadow-pop);color:var(--text);font-weight:600;text-align:center";
           cartao.prepend(window.TCGShared.t("login.entering"));
         }
       });
