@@ -17,9 +17,12 @@ const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ler = (rel) => readFileSync(join(RAIZ, rel), "utf8").replace(/\r\n/g, "\n");
 const espera = (ms = 20) => new Promise((r) => setTimeout(r, ms));
 
+// O querySelector de mentira entende o que a cola usa: .classe e [atributo="valor"].
+const casa = (el, seletor) => [...seletor.matchAll(/\.([\w-]+)|\[([\w-]+)="([^"]*)"\]/g)].every(([, classe, nome, valor]) => (classe ? el.classes.includes(classe) : el[nome] === valor));
+
 // A página dentro do app: só o que a cola toca. `reg` guarda o que ela pediu.
 function abre({ nativo = true, href = "https://sleevu.app/hub", local = makeLocalStorage(), sessao = makeLocalStorage(), tema = "dark", topo = "24px", lancamento, sem = [], semBody = false, idade, tempo = setTimeout, token = { ok: true, corpo: { access_token: "at", refresh_token: "rt", expires_in: 3600 } } } = {}) {
-  const reg = { ouvintes: {}, lista: {}, navegador: [], barras: [], share: [], gravou: [], token: [], foi: null, recarregou: 0, minimizou: 0, voltou: 0, click: null, pageshow: [], baixou: 0, tema: null, janelas: [], foco: null, mudancas: [], scanner: false, medidas: 0 };
+  const reg = { ouvintes: {}, lista: {}, navegador: [], barras: [], share: [], gravou: [], token: [], foi: null, recarregou: 0, minimizou: 0, voltou: 0, click: null, pageshow: [], baixou: 0, tema: null, janelas: [], foco: null, mudancas: [], telas: new Set(), modal: () => {}, medidas: 0 };
   const u = new URL(href);
   const plugins = {
     App: { addListener: (n, fn) => { (reg.lista[n] ||= []).push(fn); reg.ouvintes[n] = fn; }, removeAllListeners: () => { reg.lista = {}; reg.ouvintes = {}; }, minimizeApp: () => { reg.minimizou++; }, getLaunchUrl: async () => (lancamento ? { url: lancamento } : undefined) },
@@ -47,7 +50,7 @@ function abre({ nativo = true, href = "https://sleevu.app/hub", local = makeLoca
   const ctx = {
     console, URL: UrlFalsa, URLSearchParams, Blob, TextEncoder, Uint8Array, atob, btoa, crypto: webcrypto, setTimeout: tempo, HTMLAnchorElement: Ancora,
     FileReader: class { readAsDataURL(b) { b.arrayBuffer().then((a) => { this.result = `data:${b.type};base64,${Buffer.from(a).toString("base64")}`; this.onload(); }); } },
-    MutationObserver: class { constructor(fn) { this.fn = fn; } observe(alvo, o) { if (!alvo) throw new TypeError("observe sem alvo"); if (o.attributeFilter) reg.tema = this.fn; else if (alvo === ctx.document.body) reg.corpo = this.fn; else reg.mudancas = []; } takeRecords() { return reg.mudancas; } disconnect() {} },
+    MutationObserver: class { constructor(fn) { this.fn = fn; } observe(alvo, o) { if (!alvo) throw new TypeError("observe sem alvo"); const f = o.attributeFilter || []; if (f.includes("data-theme")) reg.tema = this.fn; else if (f.includes("aria-modal") && o.subtree) reg.modal = this.fn; else if (alvo === ctx.document.body) reg.corpo = this.fn; else reg.mudancas = []; } takeRecords() { return reg.mudancas; } disconnect() {} },
     KeyboardEvent: class { constructor(type, o) { Object.assign(this, { type }, o); } },
     navigator: {}, localStorage: local, sessionStorage: sessao,
     location: { origin: u.origin, href: u.href, pathname: u.pathname, replace: (x) => { reg.foi = x; }, reload: () => { reg.recarregou++; } },
@@ -56,7 +59,7 @@ function abre({ nativo = true, href = "https://sleevu.app/hub", local = makeLoca
     document: {
       documentElement: html, body: { nome: "página", dispatchEvent: (e) => reg.escape(ctx.document.body, e) }, get activeElement() { return reg.foco || this.body; },
       querySelectorAll: (q) => (q === '[aria-modal="true"]' ? reg.janelas : []),
-      querySelector: (q) => (q === ".scan-modal" && reg.scanner ? {} : null),
+      querySelector: (q) => [...reg.telas].find((el) => q.split(",").some((s) => casa(el, s))) || null,
       createElement: () => ({ style: {}, remove() {} }), addEventListener: (t, fn) => { if (t === "click") reg.click = fn; if (t === "DOMContentLoaded") reg.pronto = fn; }
     },
     addEventListener: (t, fn) => { if (t === "pageshow") reg.pageshow.push(fn); },
@@ -237,10 +240,11 @@ test("toda janela fecha no Escape", () => {
   };
   const faltam = [];
   for (const f of readdirSync(join(RAIZ, "src")).filter((x) => x.endsWith(".js"))) {
-    // Um pedaço por função do módulo; `[aria-modal` é só busca, não janela.
+    // Um pedaço por função do módulo. Janela é quem põe o aria-modal: `[aria-modal` só
+    // procura, e o attributeFilter da cola só observa.
     for (const c of ler("src/" + f).split(/\n(?=  (?:async )?function |  (?:const|let|var) \w+ = (?:async )?(?:\(|function))/)) {
       const nome = (/(?:function|const|let|var) (\w+)/.exec(c) || [])[1];
-      if (/(?<!\[)aria-modal["=]/.test(c) && !c.includes('"Escape"') && !exceto[f] && !exceto[`${f} ${nome}`]) faltam.push(`${f} ${nome}`);
+      if (/(?<!\[)aria-modal=|setAttribute\("aria-modal"/.test(c) && !c.includes('"Escape"') && !exceto[f] && !exceto[`${f} ${nome}`]) faltam.push(`${f} ${nome}`);
     }
   }
   assert.deepEqual(faltam, []);
@@ -285,7 +289,8 @@ test("barras do sistema seguem o tema do site, e ficam claras no fundo escuro da
 
 // O scanner é escuro nos dois temas e ocupa a tela inteira, barras inclusive: no tema
 // claro, a hora e a bateria ficavam escuras em cima dele (2026-12-25).
-const scanner = (a, aberto) => { a.reg.scanner = aberto; a.reg.corpo(); };
+const entraESai = (classe) => { const el = { classes: [classe], "aria-modal": "true" }; return (a, aberto) => { a.reg.telas[aberto ? "add" : "delete"](el); a.reg.corpo(); }; };
+const scanner = entraESai("scan-modal");
 const trocaTema = (a, tema) => { a.html.attrs["data-theme"] = tema; a.reg.tema(); }; // o escuro é o <html> sem data-theme
 
 test("barras do sistema: ícone claro com o scanner aberto, e de volta ao tema quando ele fecha", () => {
@@ -348,6 +353,88 @@ test("barras do sistema: o scan.js abre e fecha do jeito que a cola espera", () 
   assert.match(scan, /\bdocument\.body\.appendChild\(wrap\);/);
   assert.match(scan, /\n {4}function fechar\(\) \{\n(?:(?! {4}\}\n).*\n)* {6}wrap\.remove\(\);/, "fechar() tira o scanner da página");
   assert.match(scan, /\n\.scan-modal \{ position: fixed; inset: 0;[^}]*background: #0b0d12;/, "tela inteira, e escuro nos dois temas");
+});
+
+// A câmera do /scanner-fotos e, no celular, o editor de centralização são o mesmo caso.
+// O editor não sai da página ao fechar, nem perde a classe da tela cheia: só o aria-modal
+// dele muda, e ele mora no <main>, onde quem olha o <body> não vê.
+const camera = entraESai("sfo-cam");
+const editor = (a, aberto) => { a.editor ||= { classes: ["ctr-editor", "ctr-imersivo"] }; a.reg.telas.add(a.editor); a.editor["aria-modal"] = aberto ? "true" : null; a.reg.modal(); };
+const outrasTelas = Object.entries({ "editor de centralização": editor, "câmera do /scanner-fotos": camera });
+
+test("barras do sistema: ícone claro também com o editor de centralização e a câmera do /scanner-fotos", () => {
+  for (const [nome, tela] of outrasTelas) {
+    const a = abre({ tema: "light" });
+    tela(a, true);
+    assert.deepEqual(a.reg.barras, ["LIGHT", "DARK"], `${nome}: abriu`);
+    tela(a, false);
+    assert.deepEqual(a.reg.barras, ["LIGHT", "DARK", "LIGHT"], `${nome}: fechou`);
+    tela(a, true); tela(a, false);
+    assert.deepEqual(a.reg.barras.slice(3), ["DARK", "LIGHT"], `${nome}: e de novo, na mesma página`);
+
+    for (const op of [{ tema: null }, { tema: "light", topo: "0px" }]) {
+      const b = abre(op);
+      tela(b, true); tela(b, false);
+      assert.deepEqual(b.reg.barras, ["DARK"], `${nome}: já eram claras, não chama o nativo ${JSON.stringify(op)}`);
+    }
+  }
+});
+
+test("barras do sistema: trocar de tema com o editor ou a câmera na tela só aparece depois de fechar", () => {
+  for (const [nome, tela] of outrasTelas) {
+    const anoitece = abre({ tema: "light" });
+    tela(anoitece, true); trocaTema(anoitece, null); tela(anoitece, false);
+    assert.deepEqual(anoitece.reg.barras, ["LIGHT", "DARK"], nome);
+
+    const amanhece = abre({ tema: null });
+    tela(amanhece, true); trocaTema(amanhece, "light");
+    assert.deepEqual(amanhece.reg.barras, ["DARK"], `${nome}: continua escura no tema claro`);
+    tela(amanhece, false);
+    assert.deepEqual(amanhece.reg.barras, ["DARK", "LIGHT"], nome);
+  }
+});
+
+test("barras do sistema: com o scanner por cima do editor, ao fechar um vale o que ficou aberto", () => {
+  for (const [primeiro, ultimo] of [[scanner, editor], [editor, scanner]]) {
+    const a = abre({ tema: "light" });
+    editor(a, true); scanner(a, true); primeiro(a, false);
+    assert.deepEqual(a.reg.barras, ["LIGHT", "DARK"], "ainda há tela escura aberta");
+    ultimo(a, false);
+    assert.deepEqual(a.reg.barras, ["LIGHT", "DARK", "LIGHT"]);
+  }
+});
+
+test("barras do sistema: o editor aberto na página que volta congelada, na cola que chega antes do <body> e ao girar o celular", () => {
+  const a = abre({ tema: "light", semBody: true });
+  a.reg.chegaBody();
+  editor(a, true);
+  a.reg.pageshow.forEach((fn) => fn({ persisted: true })); // a outra página pintou as barras do jeito dela
+  assert.deepEqual(a.reg.barras, ["LIGHT", "DARK", "DARK"]);
+
+  // A cada mudança de tamanho o arrumaLayout põe o mesmo aria-modal de novo.
+  const antes = a.reg.medidas;
+  editor(a, true);
+  assert.equal(a.reg.medidas, antes, "nada mudou, nada é medido");
+  editor(a, false);
+  assert.deepEqual(a.reg.barras.slice(3), ["LIGHT"]);
+});
+
+// O mesmo cuidado do scan.js: se um destes mudar, a hora some de novo sem nada acusar.
+test("barras do sistema: o centering.js e o scanner-fotos.js abrem e fecham do jeito que a cola espera", () => {
+  const cen = ler("src/centering.js"), fotos = ler("src/scanner-fotos.js"), css = ler("styles.css");
+  const corpo = (js, nome, recuo) => new RegExp(`\\n${recuo}function ${nome}\\(.*\\) \\{\\n((?:(?!${recuo}\\}\\n).*\\n)*)`).exec(js)[1];
+
+  assert.match(cen, /\bed\.className = "ctr-editor";/);
+  assert.match(corpo(cen, "imersivo", "  "), /if \(on\) \{[^}]*ed\.setAttribute\("aria-modal", "true"\);[\s\S]*\} else \{[^}]*ed\.removeAttribute\("aria-modal"\);/);
+  assert.match(corpo(cen, "arrumaLayout", "  "), /classList\.toggle\("ctr-imersivo", modo !== "pc"\);[\s\S]*\bimersivo\(ui\.aberto && modo !== "pc"\);/, "aria-modal só na tela cheia");
+  assert.match(corpo(cen, "fechaEditor", "  "), /\bimersivo\(false\);/);
+  assert.match(css, /\n\.ctr-editor\.ctr-imersivo \{\s*position: fixed; inset: 0;[^}]*background: var\(--ctr-palco\);[^}]*--surface: #13151b;/, "tela inteira, e escuro nos dois temas");
+  assert.equal(css.match(/--ctr-palco:/g).length, 1, "a mesma cor nos dois temas");
+
+  assert.match(fotos, /\bcx\.className = "sfo-cam";/);
+  assert.match(fotos, /\bdocument\.body\.appendChild\(cx\);/);
+  assert.match(corpo(fotos, "fecha", "    "), /\n {6}cx\.remove\(\);/, "fecha() tira a câmera da página");
+  assert.match(css, /\n\.sfo-cam \{ position: fixed; inset: 0;[^}]*background: #000;/, "tela inteira, e escura nos dois temas");
 });
 
 test("compartilhar: link e arquivo pela folha do sistema; cancelar não vira download", async () => {

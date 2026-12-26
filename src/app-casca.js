@@ -178,10 +178,14 @@
   // o do celular pode ser outro. No SystemBars, "DARK" é fundo escuro com ícone
   // claro. WebView anterior ao 140 não desenha a página atrás das barras (o
   // env() dá zero) e ali o fundo é o da casca, escuro nos dois temas.
-  // O scanner não segue o tema: é sempre escuro e ocupa a tela inteira, barras
-  // inclusive. No tema claro, a hora e a bateria ficavam escuras em cima dele (2026-12-25).
-  let estiloBarras = "", comScanner = false;
-  const scannerAberto = () => !!document.querySelector(".scan-modal");
+  // Três telas não seguem o tema: são sempre escuras e ocupam a tela inteira, barras
+  // inclusive. No tema claro, a hora e a bateria ficavam escuras em cima delas (2026-12-25).
+  // São o scanner, a câmera do /scanner-fotos e, no celular, o editor de centralização.
+  // Fechado, o editor continua na página e com a classe da tela cheia: o que diz que
+  // ele está aberto é o aria-modal (imersivo, no centering.js).
+  const TELA_ESCURA = '.scan-modal, .sfo-cam, .ctr-editor[aria-modal="true"]';
+  let estiloBarras = "", noEscuro = false;
+  const telaEscura = () => !!document.querySelector(TELA_ESCURA);
   function pintaBarras(forca) {
     if (!tem("SystemBars", "setStyle")) return;
     const medida = document.createElement("div");
@@ -189,8 +193,8 @@
     document.documentElement.appendChild(medida);
     const paginaAtras = parseFloat(getComputedStyle(medida).paddingTop) > 0;
     medida.remove();
-    comScanner = scannerAberto();
-    const fundoClaro = !comScanner && document.documentElement.getAttribute("data-theme") === "light";
+    noEscuro = telaEscura();
+    const fundoClaro = !noEscuro && document.documentElement.getAttribute("data-theme") === "light";
     const estilo = paginaAtras && fundoClaro ? "LIGHT" : "DARK";
     if (estilo === estiloBarras && forca !== true) return;
     estiloBarras = estilo;
@@ -199,12 +203,15 @@
   pintaBarras();
   window.addEventListener("load", () => pintaBarras());
   new MutationObserver(() => pintaBarras()).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-  // Quem avisa que o scanner abriu ou fechou, por qualquer caminho, é o .scan-modal
-  // entrando e saindo do <body>. A theme-color que ele troca junto não serve: no tema
-  // automático, o celular que muda de tema com o scanner aberto a apaga (applyTheme,
-  // no shared.js). Aviso, menu e janela também passam pelo <body>, e ali nada é medido.
-  const olhaScanner = () => new MutationObserver(() => { if (scannerAberto() !== comScanner) pintaBarras(); }).observe(document.body, { childList: true });
-  if (document.body) olhaScanner(); else document.addEventListener("DOMContentLoaded", olhaScanner);
+  // Quem avisa que uma delas abriu ou fechou, por qualquer caminho, é a própria página:
+  // o scanner e a câmera entram e saem do <body>, e o editor, que mora no <main>, ganha e
+  // perde o aria-modal. A theme-color não serve de sinal: a câmera não mexe nela, e a do
+  // scanner some se o celular muda de tema com ele aberto (applyTheme, no shared.js).
+  // Aviso, menu e janela também passam pelo <body>, e ali nada é medido.
+  const olhaTelas = new MutationObserver(() => { if (telaEscura() !== noEscuro) pintaBarras(); });
+  olhaTelas.observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ["aria-modal"] });
+  const olhaCorpo = () => olhaTelas.observe(document.body, { childList: true });
+  if (document.body) olhaCorpo(); else document.addEventListener("DOMContentLoaded", olhaCorpo);
 
   // ── Compartilhar e salvar ──────────────────────────────────────────────────
   // O WebView não tem navigator.share nem baixa arquivo: "Compartilhar" caía no
