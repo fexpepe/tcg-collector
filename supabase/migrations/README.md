@@ -8,6 +8,20 @@ poucos.)
 
 ## Pendentes de aplicar
 
+- `20261225b` — **conector de IA, 3ª etapa: quanto a pessoa pagou**
+  (`20261225b_ia_custo.sql`). Com uma permissão separada da da coleção, que nasce
+  desligada em toda IA, a IA lê e anota o "Paguei". Duas colunas novas
+  (`ia_conexoes.custo`, `ia_mudancas.custo`), `ia_custos` e `ia_grava_custos` (com a
+  chave). Recria `ia_autoriza`, `ia_painel`, `ia_permite`, `ia_colecao`, `_ia_par` e
+  `_ia_volta`, da `20261223e`: **não reaplicar a `e` depois desta**. Em
+  `collections` só muda o bloco `costs`, na linha mais recente da conta. O site de
+  antes segue funcionando com ela; o de depois, sem ela, só não liga a permissão
+  nova. Pode aplicar duas vezes. Ensaiada no PGlite (2026-12-25): permissão,
+  conflito, formatos inválidos, outra conta intacta, desfazer inteiro, parcial e em
+  sequência, 20 mil custos, limites e o "Desfazer" do cabeçalho; a leitura igual à
+  do `mergeData` do site, e o resultado passado por ele, com um aparelho
+  desatualizado e com um que tinha edição mais nova; e os roteiros da `d` e da `e`
+  por cima.
 - `20261225a` — **/admin 2.0: a tela de entrada abre com uma foto pronta**
   (`20261225a_admin_painel.sql`). O /admin pedia seis consultas de 60 dias de
   eventos antes de mostrar qualquer número. Agora a tarefa `sleevu-admin-painel`
