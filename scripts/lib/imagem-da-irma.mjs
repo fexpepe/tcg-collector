@@ -49,7 +49,13 @@
 //     arte nova, e o Manga Booster do DBFW traz a World King FB06-096 desenhada
 //     em mangá. A Release Event e a Pre-Release são a carta do set com um selo.
 //
-// Quem usa: Riftbound (regra pura), Yu-Gi-Oh e Weiß (`arte`), FFTCG (`arte`:
+//   - `pares`: tabela { productId sem foto: { foto: productId } } conferida na
+//     imagem, pra carta que a regra não alcança. Só vale quando a regra não
+//     achou irmã e a foto do par existe. No Yu-Gi-Oh o número muda de set pra
+//     set, e o nome sozinho erra: a Raigeki do Rarity Collection 5 tem texto
+//     japonês sobre o desenho e o nome não avisa (26/12/2026).
+//
+// Quem usa: Riftbound (regra pura), Yu-Gi-Oh (`arte` e `pares`), Weiß (`arte`), FFTCG (`arte`:
 // a Noir), Palworld (regra pura), One Piece e DBFW (REGRAS_BANDAI), Digimon
 // (REGRAS_DIGIMON).
 // Ficaram de fora, medido no mesmo dia: Union Arena (as sem foto são as
@@ -133,15 +139,17 @@ export function setSemCarimbo(grupo, carimbo) {
 // só a regra `carimbo` usa). Devolve Map productId sem foto → productId da
 // irmã com foto. `regras`: ver o cabeçalho.
 export function irmasComFoto(produtos, regras = {}) {
-  const { carimbo = null, soArteBase = false } = regras;
+  const { carimbo = null, soArteBase = false, pares = {} } = regras;
   const mesmoSet = (p, q) => {
     if (!carimbo) return true;
     const a = setSemCarimbo(p.grupo, carimbo);
     return !!a && a === setSemCarimbo(q.grupo, carimbo);
   };
   const comFoto = new Map();
+  const temFoto = new Set();
   for (const p of produtos) {
     if (semFoto(p)) continue;
+    temFoto.add(p.productId);
     const k = chave(p);
     if (!comFoto.has(k)) comFoto.set(k, []);
     comFoto.get(k).push(p);
@@ -160,7 +168,9 @@ export function irmasComFoto(produtos, regras = {}) {
       .filter((q) => qualificadoresDeArte(q.name, regras) === minhaArte)
       .map((q) => ({ q, d: distancia(meus, qualificadores(q.name)), outroSet: q.groupId === p.groupId ? 0 : 1 }))
       .sort((x, y) => x.d - y.d || x.outroSet - y.outroSet || x.q.productId - y.q.productId);
+    const conferida = (pares[p.productId] || {}).foto;
     if (candidatas.length) irmas.set(p.productId, candidatas[0].q.productId);
+    else if (temFoto.has(conferida)) irmas.set(p.productId, conferida);
   }
   return irmas;
 }
