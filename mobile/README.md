@@ -156,7 +156,7 @@ npx cap open android
 ## Falta
 
 1. **Sessão restaurada em celular novo** (Restore Credentials): exigida pelo
-   Google Play a partir de abril de 2027.
+   Google Play a partir de abril de 2027. O caminho está em `docs/PLANO-APP.md`, Fase 5.
 2. **Push nativo** para a queda de preço.
 3. **iPhone**: tela de "sem rede", login equivalente ao do Google, idade informada
    pela Apple e conta Apple.
