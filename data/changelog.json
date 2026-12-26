@@ -1,5 +1,18 @@
 [
  {
+  "d": "2026-12-26",
+  "k": "feature",
+  "u": "/settings#settingsPais",
+  "h": {
+   "pt": "Controle dos pais",
+   "en": "Parental control",
+   "es": "Control parental"
+  },
+  "pt": "Quem cuida de uma criança ou adolescente escolhe quais jogos aparecem no aparelho e tranca a escolha com um PIN. Os outros somem das telas, da busca, do scanner e dos links. Nada sai da coleção: as cartas voltam quando o jogo é liberado. Fica nas Configurações, em “Para pais e responsáveis”.",
+  "en": "Anyone looking after a child or teenager can pick which games show up on the device and lock the choice with a PIN. The others disappear from the screens, search, scanner and links. Nothing leaves the collection: the cards come back when the game is allowed. It's in Settings, under “For parents and guardians”.",
+  "es": "Quien cuida de un niño o adolescente elige qué juegos aparecen en el dispositivo y bloquea la elección con un PIN. Los demás desaparecen de las pantallas, la búsqueda, el escáner y los enlaces. Nada sale de la colección: las cartas vuelven cuando se permite el juego. Está en Configuración, en “Para madres, padres y tutores”."
+ },
+ {
   "d": "2026-12-25",
   "k": "feature",
   "u": "/explore",
@@ -16,19 +29,6 @@
   "pt": "A mesma arte sai em vários idiomas e sets, e só por ela não dá para saber qual é a sua. Agora o scanner compara a foto de perto com a imagem de cada edição, e lê o número impresso quando é só ele que muda. Nas mesmas 273 fotos reais, com o jogo escolhido, acertou a edição sozinho em 96% delas; antes eram 68%. Quando não dá para ter certeza, ele pergunta qual edição é. A foil e a promoção de lançamento que têm a mesma foto da comum entram como a comum; para trocar, toque em opções. E, com reflexo ou a carta torta, pede para inclinar um pouco e olha de novo sozinho. A foto continua sem sair do seu aparelho.",
   "en": "The same art comes out in several languages and sets, and the art alone can't tell which one is yours. Now the scanner compares your photo up close with the picture of each edition, and reads the printed number when that's the only difference. On the same 273 real photos, with the game selected, it got the edition right on its own in 96% of them, up from 68%. When it can't be sure, it asks which edition it is. A foil or launch promo that shares the common card's picture goes in as the common one; to change it, tap options. And with glare or a crooked card, it asks you to tilt it a little and looks again on its own. The photo still never leaves your device.",
   "es": "La misma ilustración sale en varios idiomas y sets, y solo por ella no se sabe cuál es la tuya. Ahora el escáner compara la foto de cerca con la imagen de cada edición, y lee el número impreso cuando es lo único que cambia. En las mismas 273 fotos reales, con el juego elegido, acertó la edición por sí solo en el 96%; antes era el 68%. Cuando no puede estar seguro, pregunta qué edición es. La foil y la promo de lanzamiento que usan la misma foto que la común entran como la común; para cambiarla, toca opciones. Y, con reflejo o la carta torcida, te pide inclinarla un poco y vuelve a mirar por sí solo. La foto sigue sin salir de tu dispositivo."
- },
- {
-  "d": "2026-12-25",
-  "k": "feature",
-  "u": "/settings#settingsPais",
-  "h": {
-   "pt": "Controle dos pais",
-   "en": "Parental control",
-   "es": "Control parental"
-  },
-  "pt": "Quem cuida de uma criança ou adolescente escolhe quais jogos aparecem no aparelho e tranca a escolha com um PIN. Os outros somem das telas, da busca, do scanner e dos links. Nada sai da coleção: as cartas voltam quando o jogo é liberado. Fica nas Configurações, em “Para pais e responsáveis”.",
-  "en": "Anyone looking after a child or teenager can pick which games show up on the device and lock the choice with a PIN. The others disappear from the screens, search, scanner and links. Nothing leaves the collection: the cards come back when the game is allowed. It's in Settings, under “For parents and guardians”.",
-  "es": "Quien cuida de un niño o adolescente elige qué juegos aparecen en el dispositivo y bloquea la elección con un PIN. Los demás desaparecen de las pantallas, la búsqueda, el escáner y los enlaces. Nada sale de la colección: las cartas vuelven cuando se permite el juego. Está en Configuración, en “Para madres, padres y tutores”."
  },
  {
   "d": "2026-12-25",
