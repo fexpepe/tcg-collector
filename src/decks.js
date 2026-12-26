@@ -1415,7 +1415,8 @@
     return tot ? Math.round((tenho / tot) * 100) : 0;
   }
   function renderGallery() {
-    const todos = list();
+    // Sem os do jogo que o controle dos pais escondeu: a contagem dos chips sai daqui.
+    const todos = list().filter((d) => !window.TCGEscondidos?.fora(d.game));
     const head = `
       <div class="deck-gal-head">
         <h2 class="dash-section-head">${esc(t("decks.mine"))}</h2>
@@ -2687,7 +2688,7 @@
   // ---------------------------------------------------------------------------
   const id = new URLSearchParams(location.search).get("id");
   const deck = id ? getDeck(id) : null;
-  if (deck) openEditor(deck);
+  if (deck && !window.TCGEscondidos?.fora(deck.game)) openEditor(deck);
   else { show("gallery"); renderGallery(); }
   // Outra aba ou outro aparelho mexeu nos decks. Com um deck aberto não
   // redesenha: o objeto dele já foi atualizado no lugar.

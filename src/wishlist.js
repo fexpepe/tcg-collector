@@ -274,7 +274,7 @@
   }
 
   function inGameFilter(card) {
-    return gameFilter === "all" || card.game === gameFilter;
+    return shared.cardMatchesGameFilter(card, gameFilter); // a mesma régua da Coleção
   }
 
   // Cartas com pelo menos uma variante na lista de desejos.

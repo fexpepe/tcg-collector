@@ -2,7 +2,8 @@
 //
 // A borda não tem poder nenhum aqui. Ela chama as funções ia_* como visitante,
 // com a chave pública do site, e quem abre a porta é a chave da pessoa, que vai
-// no argumento. O que cada chave pode fazer está na migração 20261223d.
+// no argumento. O que cada chave pode fazer está nas migrações
+// 20261223d, 20261223e e 20261225b.
 import { SUPABASE_URL, SUPABASE_KEY } from "../users/_perfil.js";
 
 // Banco fora, lento, ou migração ainda não aplicada.

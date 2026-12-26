@@ -325,7 +325,9 @@ v1"):
   "Expansion Pack (No Rarity)" não é o nosso PMCG1.
 - Carta de Pokémon que nenhuma fonte tem aceita imagem curada, em
   `assets/cards/pokemon/<id>.webp` (procedência no README de lá). Ela só preenche
-  o vazio: o scan da TCGdex ou da Bulbapedia, quando sair, passa na frente.
+  o vazio: o scan da TCGdex ou da Bulbapedia, quando sair, passa na frente. O
+  endereço do TCGplayer não conta como imagem da fonte: em set importado de lá ele
+  pode estar gravado na carta sem a foto existir (o `SVM` inteiro).
 - Carta japonesa não herda nada da inglesa pelo número, nem a imagem nem o preço.
   `neo1` a `neo4` têm o mesmo `setId` nos dois idiomas e numeração própria em cada
   um. Quem herda a cotação é só a em português (`basePricingId`), que é a mesma

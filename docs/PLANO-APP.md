@@ -197,7 +197,8 @@ real, login completo, e uma mudança do site aparecendo sem instalar nada.
 - Conferir o que a lei brasileira de idade pede do app a partir de janeiro/2027.
   Estudado em 23/12/2026 (`docs/ECA-DIGITAL.md`): não segura o teste fechado.
   Perfil fechado por padrão (D6), página para responsáveis e, em 25/12/2026, a
-  idade informada pela loja (`Idade.java`): feitos.
+  idade informada pela loja (`Idade.java`) e o controle dos pais, que esconde
+  jogos com um PIN (`src/responsavel.js`): feitos.
 
 **Só avança se** a prévia de lançamento do Play Console não apontar bloqueio.
 
