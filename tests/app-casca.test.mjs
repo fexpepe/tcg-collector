@@ -18,8 +18,8 @@ const ler = (rel) => readFileSync(join(RAIZ, rel), "utf8").replace(/\r\n/g, "\n"
 const espera = (ms = 20) => new Promise((r) => setTimeout(r, ms));
 
 // A página dentro do app: só o que a cola toca. `reg` guarda o que ela pediu.
-function abre({ nativo = true, href = "https://sleevu.app/hub", local = makeLocalStorage(), sessao = makeLocalStorage(), tema = "dark", topo = "24px", lancamento, sem = [], idade, tempo = setTimeout, token = { ok: true, corpo: { access_token: "at", refresh_token: "rt", expires_in: 3600 } } } = {}) {
-  const reg = { ouvintes: {}, lista: {}, navegador: [], barras: [], share: [], gravou: [], token: [], foi: null, recarregou: 0, minimizou: 0, voltou: 0, click: null, pageshow: [], baixou: 0, tema: null, janelas: [], foco: null, mudancas: [] };
+function abre({ nativo = true, href = "https://sleevu.app/hub", local = makeLocalStorage(), sessao = makeLocalStorage(), tema = "dark", topo = "24px", lancamento, sem = [], semBody = false, idade, tempo = setTimeout, token = { ok: true, corpo: { access_token: "at", refresh_token: "rt", expires_in: 3600 } } } = {}) {
+  const reg = { ouvintes: {}, lista: {}, navegador: [], barras: [], share: [], gravou: [], token: [], foi: null, recarregou: 0, minimizou: 0, voltou: 0, click: null, pageshow: [], baixou: 0, tema: null, janelas: [], foco: null, mudancas: [], scanner: false, medidas: 0 };
   const u = new URL(href);
   const plugins = {
     App: { addListener: (n, fn) => { (reg.lista[n] ||= []).push(fn); reg.ouvintes[n] = fn; }, removeAllListeners: () => { reg.lista = {}; reg.ouvintes = {}; }, minimizeApp: () => { reg.minimizou++; }, getLaunchUrl: async () => (lancamento ? { url: lancamento } : undefined) },
@@ -47,21 +47,23 @@ function abre({ nativo = true, href = "https://sleevu.app/hub", local = makeLoca
   const ctx = {
     console, URL: UrlFalsa, URLSearchParams, Blob, TextEncoder, Uint8Array, atob, btoa, crypto: webcrypto, setTimeout: tempo, HTMLAnchorElement: Ancora,
     FileReader: class { readAsDataURL(b) { b.arrayBuffer().then((a) => { this.result = `data:${b.type};base64,${Buffer.from(a).toString("base64")}`; this.onload(); }); } },
-    MutationObserver: class { constructor(fn) { this.fn = fn; } observe(alvo, o) { if (o.attributeFilter) reg.tema = this.fn; else reg.mudancas = []; } takeRecords() { return reg.mudancas; } disconnect() {} },
+    MutationObserver: class { constructor(fn) { this.fn = fn; } observe(alvo, o) { if (!alvo) throw new TypeError("observe sem alvo"); if (o.attributeFilter) reg.tema = this.fn; else if (alvo === ctx.document.body) reg.corpo = this.fn; else reg.mudancas = []; } takeRecords() { return reg.mudancas; } disconnect() {} },
     KeyboardEvent: class { constructor(type, o) { Object.assign(this, { type }, o); } },
     navigator: {}, localStorage: local, sessionStorage: sessao,
     location: { origin: u.origin, href: u.href, pathname: u.pathname, replace: (x) => { reg.foi = x; }, reload: () => { reg.recarregou++; } },
     history: { back: () => { reg.voltou++; } },
-    getComputedStyle: () => ({ paddingTop: topo }),
+    getComputedStyle: () => { reg.medidas++; return { paddingTop: topo }; },
     document: {
       documentElement: html, body: { nome: "página", dispatchEvent: (e) => reg.escape(ctx.document.body, e) }, get activeElement() { return reg.foco || this.body; },
       querySelectorAll: (q) => (q === '[aria-modal="true"]' ? reg.janelas : []),
-      createElement: () => ({ style: {}, remove() {} }), addEventListener: (t, fn) => { if (t === "click") reg.click = fn; }
+      querySelector: (q) => (q === ".scan-modal" && reg.scanner ? {} : null),
+      createElement: () => ({ style: {}, remove() {} }), addEventListener: (t, fn) => { if (t === "click") reg.click = fn; if (t === "DOMContentLoaded") reg.pronto = fn; }
     },
     addEventListener: (t, fn) => { if (t === "pageshow") reg.pageshow.push(fn); },
     fetch: async (url, o) => { reg.token.push({ url, corpo: JSON.parse(o.body), chave: o.headers.apikey }); if (token === "rede") throw new Error("rede"); return { ok: token.ok, json: async () => token.corpo }; }
   };
   ctx.window = ctx;
+  if (semBody) { const corpo = ctx.document.body; ctx.document.body = null; reg.chegaBody = () => { ctx.document.body = corpo; reg.pronto(); }; }
   if (nativo !== undefined) ctx.Capacitor = { isNativePlatform: () => nativo, getPlatform: () => "android", Plugins: plugins };
   vm.createContext(ctx);
   vm.runInContext(ler("src/app-casca.js"), ctx);
@@ -279,6 +281,73 @@ test("barras do sistema seguem o tema do site, e ficam claras no fundo escuro da
   a.reg.tema();
   assert.equal(a.reg.barras.length, 2, "sem mudança, não repete");
   assert.deepEqual(abre({ tema: "light", topo: "0px" }).reg.barras, ["DARK"]);
+});
+
+// O scanner é escuro nos dois temas e ocupa a tela inteira, barras inclusive: no tema
+// claro, a hora e a bateria ficavam escuras em cima dele (2026-12-25).
+const scanner = (a, aberto) => { a.reg.scanner = aberto; a.reg.corpo(); };
+const trocaTema = (a, tema) => { a.html.attrs["data-theme"] = tema; a.reg.tema(); }; // o escuro é o <html> sem data-theme
+
+test("barras do sistema: ícone claro com o scanner aberto, e de volta ao tema quando ele fecha", () => {
+  const a = abre({ tema: "light" });
+  scanner(a, true);
+  assert.deepEqual(a.reg.barras, ["LIGHT", "DARK"], "abriu");
+  scanner(a, false);
+  assert.deepEqual(a.reg.barras, ["LIGHT", "DARK", "LIGHT"], "fechou");
+  scanner(a, true); scanner(a, false);
+  assert.deepEqual(a.reg.barras.slice(3), ["DARK", "LIGHT"], "e de novo, na mesma página");
+
+  // Aviso, menu e janela também passam pelo <body>: ali não há o que medir.
+  const antes = a.reg.medidas;
+  a.reg.corpo();
+  assert.equal(a.reg.medidas, antes);
+
+  // Onde as barras já eram claras, abrir e fechar não chama o nativo à toa.
+  for (const op of [{ tema: null }, { tema: "light", topo: "0px" }]) {
+    const b = abre(op);
+    scanner(b, true); scanner(b, false);
+    assert.deepEqual(b.reg.barras, ["DARK"], JSON.stringify(op));
+  }
+});
+
+test("barras do sistema: trocar de tema com o scanner aberto só aparece depois que ele fecha", () => {
+  const anoitece = abre({ tema: "light" });
+  scanner(anoitece, true); trocaTema(anoitece, null); scanner(anoitece, false);
+  assert.deepEqual(anoitece.reg.barras, ["LIGHT", "DARK"]);
+
+  const amanhece = abre({ tema: null });
+  scanner(amanhece, true); trocaTema(amanhece, "light");
+  assert.deepEqual(amanhece.reg.barras, ["DARK"], "o scanner continua escuro no tema claro");
+  scanner(amanhece, false);
+  assert.deepEqual(amanhece.reg.barras, ["DARK", "LIGHT"]);
+});
+
+test("barras do sistema: a página que volta congelada com o scanner aberto volta com o ícone claro", () => {
+  const a = abre({ tema: "light" });
+  scanner(a, true);
+  a.reg.pageshow.forEach((fn) => fn({ persisted: true })); // a outra página pintou as barras do jeito dela
+  assert.deepEqual(a.reg.barras, ["LIGHT", "DARK", "DARK"]);
+  scanner(a, false);
+  a.reg.pageshow.forEach((fn) => fn({ persisted: true }));
+  assert.deepEqual(a.reg.barras.slice(3), ["LIGHT", "LIGHT"]);
+});
+
+test("barras do sistema: a cola que chega antes do <body> também vê o scanner", () => {
+  const a = abre({ tema: "light", semBody: true });
+  assert.deepEqual(a.reg.barras, ["LIGHT"], "sem <body> ainda, vale o tema");
+  a.reg.chegaBody();
+  scanner(a, true); scanner(a, false);
+  assert.deepEqual(a.reg.barras, ["LIGHT", "DARK", "LIGHT"]);
+});
+
+// A cola reconhece o scanner pela classe e por ele ser filho direto do <body>. Se um dos
+// dois mudar no scan.js, a hora some de novo sem nada acusar.
+test("barras do sistema: o scan.js abre e fecha do jeito que a cola espera", () => {
+  const scan = ler("src/scan.js");
+  assert.match(scan, /\bwrap\.className = "scan-modal";/);
+  assert.match(scan, /\bdocument\.body\.appendChild\(wrap\);/);
+  assert.match(scan, /\n {4}function fechar\(\) \{\n(?:(?! {4}\}\n).*\n)* {6}wrap\.remove\(\);/, "fechar() tira o scanner da página");
+  assert.match(scan, /\n\.scan-modal \{ position: fixed; inset: 0;[^}]*background: #0b0d12;/, "tela inteira, e escuro nos dois temas");
 });
 
 test("compartilhar: link e arquivo pela folha do sistema; cancelar não vira download", async () => {

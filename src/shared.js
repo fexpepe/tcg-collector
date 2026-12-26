@@ -1615,13 +1615,26 @@
     return { t, r: { USD: Number(r.USD), EUR: Number(r.EUR) } };
   }
   let fxCarimbo = 0, fxRates = null;
+  // Vale a cotação mais nova, venha do aparelho, da página ou da rede.
+  function aplicaFx(dado, guarda) {
+    if (!(dado?.t > fxCarimbo)) return;
+    fxCarimbo = dado.t;
+    fxRates = dado.r;
+    if (guarda) {
+      try { localStorage.setItem(FX_KEY, JSON.stringify(dado)); } catch (e) { /* sem espaço */ }
+    }
+  }
   function leFxSalvo() {
     try {
-      const salvo = validaFx(JSON.parse(localStorage.getItem(FX_KEY)));
-      if (salvo && salvo.t > fxCarimbo) { fxCarimbo = salvo.t; fxRates = salvo.r; }
+      aplicaFx(validaFx(JSON.parse(localStorage.getItem(FX_KEY))));
     } catch (e) { /* sem armazenamento ou cache inválido */ }
   }
   leFxSalvo();
+  // A que o build deixou no HTML (metaCambio, em scripts/hash-assets.mjs).
+  function fxDaPagina() {
+    const [t, USD, EUR] = (document.querySelector('meta[name="sleevu-fx"]')?.content || "").split(",");
+    return validaFx({ t, r: { USD, EUR } });
+  }
   function fxIdade() { return fxRates ? Date.now() - fxCarimbo : Infinity; }
   let fxAtualizando = false;
   function atualizaFxPorTras() {
@@ -1633,6 +1646,11 @@
     }).catch(semErro).finally(() => { fxAtualizando = false; });
   }
   function loadFxRates() {
+    // A cotação do dia já veio no HTML. Até 26/12/2026 ela só entrava quando a
+    // rede falhava, e a primeira visita (ou a volta depois de dois dias) ficava
+    // no esqueleto esperando o /api/fx: até 2,5 s a mais nos Sets.
+    const pagina = fxDaPagina();
+    if (pagina && Date.now() - pagina.t < FX_FRESCO_MS) aplicaFx(pagina, true);
     // Mostra o valor em cache sem bloquear a grade e atualiza a conversão
     // no fundo a partir de cinco minutos. O histórico continua com a régua
     // de um dia. Acima de 48h a tela aguarda a consulta com prazo.
@@ -5821,9 +5839,7 @@
     // Mesmo na primeira visita, se a rede cair depois do HTML, a página
     // traz os dois valores do build. Uma página antiga (SW) ou o app
     // ainda consulta a reserva da raiz, com prazo próprio, inclusive offline.
-    const meta = document.querySelector('meta[name="sleevu-fx"]');
-    const [t, USD, EUR] = (meta?.content || "").split(",");
-    const pagina = validaFx({ t, r: { USD, EUR } });
+    const pagina = fxDaPagina();
     if (pagina && Date.now() - pagina.t < FX_FRESCO_MS) return pagina;
     const arquivo = await baixaFx("/data/fx.generated.json", 1200);
     if (pagina && (!arquivo.r || pagina.t > arquivo.t)) return pagina;
@@ -5840,11 +5856,7 @@
       // A grade acabou de obter uma reserva com mais de cinco minutos.
       // A ficha aberta em seguida não deve esperar o mesmo timeout de novo.
       if (resultado.r) fxReabreEm = Date.now() + 5000;
-      if (resultado.r && resultado.t > fxCarimbo) {
-        fxCarimbo = resultado.t;
-        fxRates = resultado.r;
-        try { localStorage.setItem(FX_KEY, JSON.stringify(resultado)); } catch (e) { /* sem espaço */ }
-      }
+      aplicaFx(resultado, true);
       // A ficha também recebe a última conversão válida. Uma atualização
       // sem rede não deve apagar os preços nem gerar um alarme de perda.
       if (!resultado.r && !fxRetryFeito) {
@@ -6477,7 +6489,8 @@
   async function fillMarketQuote(card, pricingP) {
     const section = document.querySelector("#cardPreviewModal [data-market-quote]");
     if (!section) return;
-    const [pricing, taxas] = await Promise.all([pricingP, fetchFxRatesBRL()]);
+    // loadFxRates: a mesma cotação do preço do topo, sem esperar outra.
+    const [pricing, taxas] = await Promise.all([pricingP, loadFxRates()]);
     const fx = taxas || fxRates;
     mostraCotacao(section, card, pricing, fx);
     // A carta pode já estar aberta quando a repetição terminar. Reaproveite
