@@ -1871,6 +1871,1572 @@
     "aplicado": "2026-12-25",
     "lista": "pokemon-ja-1996-2001"
   },
+  "SVM-001-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748643",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748643.jpg",
+    "titulo": "001/175：ナゾノクサ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-002-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748644",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748644.jpg",
+    "titulo": "002/175：クサイハナ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-003-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748645",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748645.jpg",
+    "titulo": "003/175：ラフレシア",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-004-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748646",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748646.jpg",
+    "titulo": "004/175：タマタマ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-005-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748647",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748647.jpg",
+    "titulo": "005/175：ナッシー",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-006-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748648",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748648.jpg",
+    "titulo": "006/175：カイロス",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-007-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748649",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748649.jpg",
+    "titulo": "007/175：チュリネ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-008-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748650",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748650.jpg",
+    "titulo": "008/175：ドレディア",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-009-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748651",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748651.jpg",
+    "titulo": "009/175：タマゲタケ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-010-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748652",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748652.jpg",
+    "titulo": "010/175：(キラ)モロバレルex",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-011-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748653",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748653.jpg",
+    "titulo": "011/175：アイアント",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-012-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748654",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748654.jpg",
+    "titulo": "012/175：ビリジオン",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-013-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748655",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748655.jpg",
+    "titulo": "013/175：マメバッタ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-014-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748656",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748656.jpg",
+    "titulo": "014/175：アチャモ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-015-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748657",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748657.jpg",
+    "titulo": "015/175：ワカシャモ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-016-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748658",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748658.jpg",
+    "titulo": "016/175：(キラ)バシャーモex",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-017-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748659",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748659.jpg",
+    "titulo": "017/175：コータス",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-018-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748660",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748660.jpg",
+    "titulo": "018/175：ビクティニ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-019-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748661",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748661.jpg",
+    "titulo": "019/175：クイタラン",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-020-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748662",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748662.jpg",
+    "titulo": "020/175：メラルバ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-021-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748663",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748663.jpg",
+    "titulo": "021/175：ウルガモス",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-022-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748664",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748664.jpg",
+    "titulo": "022/175：(キラ)レシラムex",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-023-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748665",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748665.jpg",
+    "titulo": "023/175：ヒノヤコマ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-024-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748666",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748666.jpg",
+    "titulo": "024/175：ファイアロー",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-025-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748667",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748667.jpg",
+    "titulo": "025/175：シシコ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-026-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748668",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748668.jpg",
+    "titulo": "026/175：カエンジシ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-027-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748669",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748669.jpg",
+    "titulo": "027/175：ヤドン",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-028-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748670",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748670.jpg",
+    "titulo": "028/175：ヤドキング",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-029-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748671",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748671.jpg",
+    "titulo": "029/175：マリル",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-030-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748672",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748672.jpg",
+    "titulo": "030/175：マリルリ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-031-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748673",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748673.jpg",
+    "titulo": "031/175：スイクン",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-032-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748674",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748674.jpg",
+    "titulo": "032/175：キャモメ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-033-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748675",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748675.jpg",
+    "titulo": "033/175：ペリッパー",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-034-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748676",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748676.jpg",
+    "titulo": "034/175：ユキワラシ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-035-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748677",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748677.jpg",
+    "titulo": "035/175：オニゴーリ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-036-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748678",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748678.jpg",
+    "titulo": "036/175：レジアイス",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-037-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748679",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748679.jpg",
+    "titulo": "037/175：(キラ)カイオーガex",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-038-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748680",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748680.jpg",
+    "titulo": "038/175：(キラ)ピカチュウex",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-039-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748681",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748681.jpg",
+    "titulo": "039/175：アローラ イシツブテ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-040-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748682",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748682.jpg",
+    "titulo": "040/175：アローラ ゴローン",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-041-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748683",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748683.jpg",
+    "titulo": "041/175：アローラ ゴローニャ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-042-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748684",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748684.jpg",
+    "titulo": "042/175：ビリリダマ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-043-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748685",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748685.jpg",
+    "titulo": "043/175：マルマイン",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-044-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748686",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748686.jpg",
+    "titulo": "044/175：サンダー",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-045-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748687",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748687.jpg",
+    "titulo": "045/175：トゲデマル",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-046-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748688",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748688.jpg",
+    "titulo": "046/175：(キラ)カプ・コケコex",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-047-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748689",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748689.jpg",
+    "titulo": "047/175：アローラ ガラガラ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-048-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748690",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748690.jpg",
+    "titulo": "048/175：シュシュプ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-049-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748691",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748691.jpg",
+    "titulo": "049/175：フレフワン",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-050-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748692",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748692.jpg",
+    "titulo": "050/175：ニンフィア",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-051-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748693",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748693.jpg",
+    "titulo": "051/175：デデンネ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-052-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748694",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748694.jpg",
+    "titulo": "052/175：(キラ)ゼルネアスex",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-053-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748695",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748695.jpg",
+    "titulo": "053/175：オドリドリ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-054-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748696",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748696.jpg",
+    "titulo": "054/175：(キラ)ミミッキュex",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-055-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748697",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748697.jpg",
+    "titulo": "055/175：ダダリン",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-056-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748698",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748698.jpg",
+    "titulo": "056/175：ベロバー",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-057-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748699",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748699.jpg",
+    "titulo": "057/175：ギモー",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-058-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748700",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748700.jpg",
+    "titulo": "058/175：オーロンゲ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-059-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748701",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748701.jpg",
+    "titulo": "059/175：マホミル",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-060-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748702",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748702.jpg",
+    "titulo": "060/175：(キラ)マホイップex",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-061-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748703",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748703.jpg",
+    "titulo": "061/175：カラカラ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-062-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748704",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748704.jpg",
+    "titulo": "062/175：ヨーギラス",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-063-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748705",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748705.jpg",
+    "titulo": "063/175：サナギラス",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-064-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748706",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748706.jpg",
+    "titulo": "064/175：リオル",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-065-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748707",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748707.jpg",
+    "titulo": "065/175：(キラ)ルカリオex",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-067-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748709",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748709.jpg",
+    "titulo": "067/175：カバルドン",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-068-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748710",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748710.jpg",
+    "titulo": "068/175：グレッグル",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-069-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748711",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748711.jpg",
+    "titulo": "069/175：ドクロッグ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-070-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748712",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748712.jpg",
+    "titulo": "070/175：ノノクラゲ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-071-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748713",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748713.jpg",
+    "titulo": "071/175：リククラゲ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-072-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748714",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748714.jpg",
+    "titulo": "072/175：(キラ)コライドンex",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-073-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748715",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748715.jpg",
+    "titulo": "073/175：パルデア ウパー",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-074-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748716",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748716.jpg",
+    "titulo": "074/175：(キラ)パルデア ドオーex",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-075-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748717",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748717.jpg",
+    "titulo": "075/175：ニューラ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-076-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748718",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748718.jpg",
+    "titulo": "076/175：デルビル",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-077-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748719",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748719.jpg",
+    "titulo": "077/175：ヘルガー",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-078-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748720",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748720.jpg",
+    "titulo": "078/175：(キラ)バンギラスex",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-079-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748721",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748721.jpg",
+    "titulo": "079/175：エクスレッグ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-080-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748722",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748722.jpg",
+    "titulo": "080/175：オトシドリ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-081-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748723",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748723.jpg",
+    "titulo": "081/175：ドーミラー",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-082-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748724",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748724.jpg",
+    "titulo": "082/175：ドータクン",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-083-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748725",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748725.jpg",
+    "titulo": "083/175：(キラ)ディアルガex",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-084-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748726",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748726.jpg",
+    "titulo": "084/175：ヒードラン",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-085-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748727",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748727.jpg",
+    "titulo": "085/175：ガラル マッギョ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-086-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748728",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748728.jpg",
+    "titulo": "086/175：ゾウドウ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-087-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748729",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748729.jpg",
+    "titulo": "087/175：ダイオウドウ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-088-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748730",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748730.jpg",
+    "titulo": "088/175：ジュラルドン",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-089-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748731",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748731.jpg",
+    "titulo": "089/175：(キラ)ザシアンex",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-090-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748732",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748732.jpg",
+    "titulo": "090/175：コラッタ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-091-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748733",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748733.jpg",
+    "titulo": "091/175：ニャース",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-092-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748734",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748734.jpg",
+    "titulo": "092/175：ペルシアン",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-093-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748735",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748735.jpg",
+    "titulo": "093/175：イーブイ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-094-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748736",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748736.jpg",
+    "titulo": "094/175：(キラ)カビゴンex",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-095-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748737",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748737.jpg",
+    "titulo": "095/175：ノコッチ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-096-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748738",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748738.jpg",
+    "titulo": "096/175：ミルタンク",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-097-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748739",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748739.jpg",
+    "titulo": "097/175：(キラ)ルギアex",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-098-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748740",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748740.jpg",
+    "titulo": "098/175：ジグザグマ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-099-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748741",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748741.jpg",
+    "titulo": "099/175：マッスグマ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-100-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748742",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748742.jpg",
+    "titulo": "100/175：カクレオン",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-101-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748743",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748743.jpg",
+    "titulo": "101/175：トロピウス",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-102-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748744",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748744.jpg",
+    "titulo": "102/175：ミミロル",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-103-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748745",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748745.jpg",
+    "titulo": "103/175：ミミロップ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-104-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748746",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748746.jpg",
+    "titulo": "104/175：ペラップ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-105-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748747",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748747.jpg",
+    "titulo": "105/175：シェイミ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-106-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748748",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748748.jpg",
+    "titulo": "106/175：タブンネ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-107-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748749",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748749.jpg",
+    "titulo": "107/175：チラーミィ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-108-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748750",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748750.jpg",
+    "titulo": "108/175：チラチーノ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-109-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748751",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748751.jpg",
+    "titulo": "109/175：ヤヤコマ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-110-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748752",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748752.jpg",
+    "titulo": "110/175：トリミアン",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-111-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748753",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748753.jpg",
+    "titulo": "111/175：ルチャブル",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-112-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748754",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748754.jpg",
+    "titulo": "112/175：オンバット",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-113-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748755",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748755.jpg",
+    "titulo": "113/175：(キラ)オンバーンex",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-114-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748756",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748756.jpg",
+    "titulo": "114/175：ヌイコグマ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-115-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748757",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748757.jpg",
+    "titulo": "115/175：キテルグマ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-116-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748758",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748758.jpg",
+    "titulo": "116/175：ジジーロン",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-117-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748759",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748759.jpg",
+    "titulo": "117/175：ホシガリス",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-118-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748760",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748760.jpg",
+    "titulo": "118/175：ヨクバリス",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-119-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748761",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748761.jpg",
+    "titulo": "119/175：ウッウ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-120-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748762",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748762.jpg",
+    "titulo": "120/175：イエッサン",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-121-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748763",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748763.jpg",
+    "titulo": "121/175：グルトン",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-122-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748764",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748764.jpg",
+    "titulo": "122/175：パフュートン",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-123-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748765",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748765.jpg",
+    "titulo": "123/175：イキリンコ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-124-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748766",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748766.jpg",
+    "titulo": "124/175：モトトカゲ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-125-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748767",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748767.jpg",
+    "titulo": "125/175：エネルギー回収",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-126-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748768",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748768.jpg",
+    "titulo": "126/175：エネルギーシール",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-127-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748769",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748769.jpg",
+    "titulo": "127/175：エネルギーつけかえ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-128-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748770",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748770.jpg",
+    "titulo": "128/175：エネルギー転送",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-129-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748771",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748771.jpg",
+    "titulo": "129/175：おとどけドローン",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-130-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748772",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748772.jpg",
+    "titulo": "130/175：きずぐすり",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-131-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748773",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748773.jpg",
+    "titulo": "131/175：クラッシュハンマー",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-132-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748774",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748774.jpg",
+    "titulo": "132/175：スーパーボール",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-133-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748775",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748775.jpg",
+    "titulo": "133/175：ネストボール",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-134-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748776",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748776.jpg",
+    "titulo": "134/175：ハイパーボール",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-135-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748777",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748777.jpg",
+    "titulo": "135/175：ふしぎなアメ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-136-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748778",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748778.jpg",
+    "titulo": "136/175：ポケモンいれかえ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-137-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748779",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748779.jpg",
+    "titulo": "137/175：ポケモンキャッチャー",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-138-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748780",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748780.jpg",
+    "titulo": "138/175：モンスターボール",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-139-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748781",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748781.jpg",
+    "titulo": "139/175：ガチガチバンド",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-140-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748782",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748782.jpg",
+    "titulo": "140/175：げんきのハチマキ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-141-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748783",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748783.jpg",
+    "titulo": "141/175：ゴツゴツメット",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-142-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748784",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748784.jpg",
+    "titulo": "142/175：勇気のおまもり",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-143-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748785",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748785.jpg",
+    "titulo": "143/175：からておうの稽古",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-144-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748786",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748786.jpg",
+    "titulo": "144/175：からておうの稽古",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-145-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748787",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748787.jpg",
+    "titulo": "145/175：からておうの稽古",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-146-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748788",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748788.jpg",
+    "titulo": "146/175：からておうの稽古",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-147-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748789",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748789.jpg",
+    "titulo": "147/175：からておうの稽古",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-148-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748790",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748790.jpg",
+    "titulo": "148/175：からておうの稽古",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-149-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748791",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748791.jpg",
+    "titulo": "149/175：からておうの稽古",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-150-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748792",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748792.jpg",
+    "titulo": "150/175：からておうの稽古",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-151-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748793",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748793.jpg",
+    "titulo": "151/175：からておうの稽古",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-152-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748794",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748794.jpg",
+    "titulo": "152/175：コック",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-153-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748795",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748795.jpg",
+    "titulo": "153/175：ゴヨウ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-154-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748796",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748796.jpg",
+    "titulo": "154/175：ジャッジマン",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-155-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748797",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748797.jpg",
+    "titulo": "155/175：スター団のしたっぱ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-156-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748798",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748798.jpg",
+    "titulo": "156/175：センリ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-157-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748799",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748799.jpg",
+    "titulo": "157/175：たんぱんこぞう",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-158-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748800",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748800.jpg",
+    "titulo": "158/175：チリ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-159-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748801",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748801.jpg",
+    "titulo": "159/175：ドラセナ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-160-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748802",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748802.jpg",
+    "titulo": "160/175：ナンジャモ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-161-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748803",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748803.jpg",
+    "titulo": "161/175：ネモ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-162-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748804",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748804.jpg",
+    "titulo": "162/175：博士の研究(オーキド博士)",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-163-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748805",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748805.jpg",
+    "titulo": "163/175：博士の研究(ウツギ博士)",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-164-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748806",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748806.jpg",
+    "titulo": "164/175：博士の研究(オダマキ博士)",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-165-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748807",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748807.jpg",
+    "titulo": "165/175：博士の研究(ナナカマド博士)",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-166-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748808",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748808.jpg",
+    "titulo": "166/175：博士の研究(アララギ博士)",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-167-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748809",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748809.jpg",
+    "titulo": "167/175：博士の研究(プラターヌ博士)",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-168-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748810",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748810.jpg",
+    "titulo": "168/175：博士の研究(ククイ博士)",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-169-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748811",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748811.jpg",
+    "titulo": "169/175：博士の研究(マグノリア博士)",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-170-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748812",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748812.jpg",
+    "titulo": "170/175：博士の研究(オーリム博士)",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-171-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748813",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748813.jpg",
+    "titulo": "171/175：ヒョウタ",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-172-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748814",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748814.jpg",
+    "titulo": "172/175：ボスの指令(ゲーチス)",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-173-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748815",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748815.jpg",
+    "titulo": "173/175：マサキの転送",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-174-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748816",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748816.jpg",
+    "titulo": "174/175：マツバの確信",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
+  "SVM-175-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN748817",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn748817.jpg",
+    "titulo": "175/175：セラピーエネルギー",
+    "revisado": "2026-12-25",
+    "aplicado": "2026-12-25",
+    "lista": "pokemon-ja-svm"
+  },
   "cdm-eva-p2-ed1": {
     "loja": "suruga-ya",
     "anuncio": "https://www.suruga-ya.jp/product/detail/G8850642",
