@@ -187,13 +187,16 @@
   const TELA_ESCURA = '.scan-modal, .sfo-cam, .cs-lightbox, .ctr-editor[aria-modal="true"]';
   let estiloBarras = "", noEscuro = false;
   const telaEscura = () => !!document.querySelector(TELA_ESCURA);
+  // A medida mora na página e avisa quando muda: na abertura do app, o Android só informa
+  // o recuo DEPOIS do load. Lida só na chegada, dava zero, e a hora e os botões ficavam
+  // brancos sobre a página clara até a troca de tela (Android 17, 2026-12-26). Soma os
+  // dois lados porque, na metade de baixo da tela dividida, só os botões ficam sobre a página.
+  const medida = document.createElement("div");
+  medida.style.cssText = "position:fixed;top:0;left:0;width:0;height:calc(env(safe-area-inset-top,0px) + env(safe-area-inset-bottom,0px));visibility:hidden;pointer-events:none";
+  document.documentElement.appendChild(medida);
   function pintaBarras(forca) {
     if (!tem("SystemBars", "setStyle")) return;
-    const medida = document.createElement("div");
-    medida.style.cssText = "position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top,0px)";
-    document.documentElement.appendChild(medida);
-    const paginaAtras = parseFloat(getComputedStyle(medida).paddingTop) > 0;
-    medida.remove();
+    const paginaAtras = medida.offsetHeight > 0;
     noEscuro = telaEscura();
     const fundoClaro = !noEscuro && document.documentElement.getAttribute("data-theme") === "light";
     const estilo = paginaAtras && fundoClaro ? "LIGHT" : "DARK";
@@ -202,7 +205,7 @@
     Promise.resolve(plugins.SystemBars.setStyle({ style: estilo })).catch(() => { /* segue como está */ });
   }
   pintaBarras();
-  window.addEventListener("load", () => pintaBarras());
+  new ResizeObserver(() => pintaBarras()).observe(medida);
   new MutationObserver(() => pintaBarras()).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   // Quem avisa que uma delas abriu ou fechou, por qualquer caminho, é a própria página:
   // o scanner e a câmera entram e saem do <body>, e o editor, que mora no <main>, ganha e
