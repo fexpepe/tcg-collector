@@ -250,11 +250,47 @@ Na ordem do que mais pesa, medido na bancada e no S10:
 
 ### Fase 5. Login que se restaura (prazo: abril de 2027)
 
-O Google Play vai exigir que app com login, mesmo opcional, restaure a sessão
-sozinho no celular novo, pela API Restore Credentials. Quem não cumprir pode
-perder visibilidade e publicação. Precisa de parte no servidor, que cabe nas
-Functions do Cloudflare. Começar por um estudo curto com o Supabase, que é
-citado na regra.
+**O que o Google pede.** Quem troca de celular abre o app já com a conta, sem tocar em
+nada. Vale para login opcional, e só pela API Restore Credentials: entrar com o Google ou
+com passkey não conta, porque pede um toque. Quem não cumprir é avisado e pode perder
+visibilidade e publicação. Detalhes e exceções o Google ainda vai publicar.
+
+**Dá para fazer sem servidor nosso e sem custo** (estudo de 26/12/2026). O app cria uma
+chave no Google Play Services, e ela viaja para o celular novo com a cópia do aparelho.
+Do outro lado precisa de alguém que guarde a metade pública e devolva a conta, e o
+Supabase já faz isso: é o mesmo tipo de chave da "passkey", que ele oferece em beta desde
+maio de 2026. Lido no código dele (`supabase/auth` 2.200.0): aceita a origem de um app
+Android, não exige digital nem senha, e apagar a conta apaga as chaves.
+
+1. **Entrou na conta:** o app cria a chave e o Supabase guarda a metade pública. Vale
+   também para quem já estava dentro quando a versão nova chegar.
+2. **Primeira abertura no celular novo:** se o aparelho tem a chave, ela assina um desafio
+   e o Supabase devolve a sessão. Depois troca por uma chave nova e apaga a antiga.
+3. **Saiu da conta:** a chave sai do celular e do Supabase.
+
+**O que falta fazer:**
+
+- Na casca, um plugin nosso com três métodos (criar, ler, apagar), nos moldes do
+  `Idade.java`. Pede versão nova na loja. Vale do Android 9 em diante; abaixo dele a pessoa
+  entra como hoje. O `allowBackup` continua desligado: a chave não depende dele.
+- Na cola, os três momentos acima.
+- No painel do Supabase, ligar "Passkeys" para `sleevu.app`, com as três assinaturas da
+  loja como origem. **A de teste nunca:** a chave dela é pública.
+
+**Cuidados:**
+
+- O desafio passa pela checagem de robô (Turnstile). Então o app primeiro pergunta ao
+  aparelho se existe chave, e só com ela segue. Quem nunca teve conta não nota nada.
+- Cabem 10 chaves por conta, e desinstalar deixa uma para trás: antes de criar, apagar as
+  mais antigas.
+- Sem bloqueio de tela o Google não põe a chave na nuvem. Aí ela só passa de um aparelho
+  para o outro na transferência direta.
+- Por estar em beta, o recurso do Supabase pode mudar. Reserva: guardar a própria sessão
+  junto da chave (`largeBlob`, Play Services 26.43), que dispensa a passkey.
+
+**Como provar:** um aparelho só basta. Fazer a cópia, desinstalar, instalar e abrir.
+
+**Quando:** depois da revisão do teste fechado, na próxima versão.
 
 ### Scanner 2
 
@@ -332,7 +368,10 @@ regra, não de um caso; e não achei se a exigência de abril de 2027 vale para 
 
 ## Fontes
 
-- Login que se restaura: <https://support.google.com/googleplay/android-developer/answer/17492799>
+- Login que se restaura: <https://support.google.com/googleplay/android-developer/answer/17492799>,
+  <https://developer.android.com/identity/sign-in/restore-credentials-implementation>, teste em
+  <https://developer.android.com/identity/sign-in/test-restore-credentials> e, do lado do
+  Supabase, <https://supabase.com/docs/guides/auth/passkeys>
 - Teste fechado de conta pessoal: <https://support.google.com/googleplay/android-developer/answer/14151465>
 - WebView de site próprio: <https://support.google.com/googleplay/android-developer/answer/9899034>
 - Código baixado pelo app: <https://support.google.com/googleplay/android-developer/answer/9888379>
