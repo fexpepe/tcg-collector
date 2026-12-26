@@ -277,6 +277,20 @@ await confere("scanner abre com a câmera ligada", async () => {
   return v;
 });
 
+// O ‹ é o fechar da folha no celular. Ela espremia a própria barra do topo, o recuo sumia
+// e 43% dele ficava embaixo da hora (2026-12-26).
+await confere("folha da carta: o ‹ do topo fica fora das barras e fecha a folha", async () => {
+  const volta = "#cardPreviewModal .cs-back", tile = ".image-open[data-preview-card-id]";
+  await vai("/games/pokemon/black-bolt"); await ate(() => js(`!!document.querySelector('${tile}')`), "set sem cartas");
+  await js(`document.querySelector('${tile}').click()`); await ate(() => js(`!!document.querySelector('${volta}')`), "a folha não abriu");
+  await espera(800); await fotoDaPagina("14-folha-da-carta");
+  const r = await foraDasBarras("em pé", { volta });
+  await js(`document.querySelector('${volta}').click()`);
+  await ate(() => js("!document.getElementById('cardPreviewModal') && !location.search"), "o ‹ não fechou a folha");
+  exige((await caminho()) === "/games/pokemon/black-bolt", "o ‹ saiu do set junto com a folha");
+  return r;
+});
+
 await confere("carta ampliada: a hora e os botões leem por cima, o X e a carta ficam fora das barras, e o voltar fecha só a foto", async () => {
   const zoom = "#cardPreviewModal [data-cs-zoom]", partes = { x: ".cs-lightbox .preview-close", carta: ".cs-lightbox img" };
   await vai("/games/pokemon/black-bolt/zekrom-ex-172-86"); await ate(() => js(`!!document.querySelector('${zoom}')`), "a carta não abriu");
