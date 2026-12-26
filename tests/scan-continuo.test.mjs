@@ -7,7 +7,9 @@
 //     qualquer luz;
 //   - a máquina de estados do disparo: lê quando PARA, na mão e na penumbra também, e não
 //     lê a mesma carta duas vezes — só volta a ler quando ela sai do quadro;
-//   - a mesma carta que volta a ser lida (um reflexo passou) não é mais uma cópia;
+//   - a mesma carta que volta a ser lida (um reflexo passou, devagar ou depressa, com ou sem um
+//     tranco antes, ou no meio da leitura) não é mais uma cópia, e a lanterna acesa em cima
+//     dela também não;
 //   - duas cartas de moldura igual, trocadas sem a mesa aparecer, são lidas as duas;
 //   - a leitura que ninguém pediu não tira o resultado da tela;
 //   - a variante que entra na lista pela preferência da sessão;
@@ -98,10 +100,12 @@ test("a cena: a mesma carta se reconhece andando na moldura e no escuro; outra c
 
 // Roda quadros pela máquina de estados, com a leitura acabando na hora. Cada disparo:
 // { i, copia (seria a mesma cópia da leitura anterior), cega (saiu sem ver carta) }.
+// `lanterna`: o quadro em que ela acendeu; `duvida`: a tela perguntava qual é a carta.
 function roda(quadros, o = {}) {
   let st = o.st || { armado: true, parados: 0 }, ant = null;
   const out = [];
   quadros.forEach((q, i) => {
+    if (i === o.lanterna) { st = S.outraLuz(st, o.duvida); ant = null; }
     const m = mede(q, ant);
     ant = q;
     const r = S.passoAuto(st, Object.assign(m, { cena: S.cenaDe(q), imagem: o.imagem !== false, carta: S.temCarta(q, m.brilho) }));
@@ -181,15 +185,161 @@ test("duas cartas de moldura igual, trocadas sem a mesa aparecer, são lidas as 
   assert.equal(S.depoisDeLer(foto, agora, false, false, false).armado, false);
 });
 
+// Um reflexo atravessando a carta: de onde até onde, e quantos pontos por amostra.
+const passa = (de, ate, passo) => Array.from({ length: Math.round((ate - de) / passo) }, (_, k) => quadro(reflexo(A, de + k * passo, 75)));
+
 test("um reflexo que passa pela carta não é carta nova", () => {
-  const passa = (de, ate) => Array.from({ length: Math.round((ate - de) / 7) }, (_, k) => quadro(reflexo(A, de + k * 7, 75)));
   assert.ok(S.semelhancaDeCena(S.cenaDe(quadro(A)), S.cenaDe(quadro(reflexo(A, 92, 75)))) < S.AUTO.parece, "com ele no meio, a cena já não parece a mesma");
   // Entrando e saindo aos poucos, a carta nem é lida de novo.
-  assert.deepEqual(indices(roda([...naMao(A, 6), ...passa(-90, 281), ...naMao(A, 8)])), [3]);
-  // Aparecendo de repente, é relida, e conta como a mesma cópia.
-  const d = roda([...naMao(A, 6), ...passa(-20, 215), ...naMao(A, 8)]);
+  assert.deepEqual(indices(roda([...naMao(A, 6), ...passa(-90, 281, 7), ...naMao(A, 8)])), [3]);
+  // Aparecendo de repente e correndo por ela, é relida, e conta como a mesma cópia.
+  const d = roda([...naMao(A, 6), ...passa(-20, 281, 21), ...naMao(A, 8)]);
   assert.ok(d.length > 1, "o reflexo rearmou o laço");
   assert.ok(d.slice(1).every((x) => x.copia), JSON.stringify(d));
+  // Depressa, a cena anda tanto quanto numa troca, mas nada aparece no lugar da carta.
+  for (const passo of [40, 55, 75]) {
+    const r = roda([...naMao(A, 6), ...passa(-60, 281, passo), ...naMao(A, 8)]);
+    assert.ok(r.length > 1 && r.slice(1).every((x) => x.copia), `de ${passo} em ${passo}: ${JSON.stringify(r)}`);
+  }
+});
+
+// A de cima da pilha saindo pro lado, já `d` pontos fora do lugar; embaixo tem outra igual.
+const pilha = (d) => (x, y) => (x - d >= 22 && x - d < 170 && y >= 28 && y < 235 ? A(x - d, y) : A(x, y));
+
+test("outra coisa no lugar da carta: a mesa e a pilha, sim; ela andando, girando de leve ou com luz em cima, não", () => {
+  const cena = (f, luz) => S.cenaDe(quadro(f, luz)), a = cena(A), outra = (f, luz) => S.outraCoisa(a, cena(f, luz)), T = S.AUTO.outra;
+  const gira = (graus) => { const c = Math.cos(graus / 57.3), s = Math.sin(graus / 57.3); return (x, y) => A(96 + (x - 96) * c + (y - 132) * s, 132 - (x - 96) * s + (y - 132) * c); };
+  const mesma = { parada: [A], andou: [anda(A, 30, -12)], girou: [gira(8)], reflexo: [reflexo(A, 92, 75)], canto: [reflexo(A, 40, 75)], lanterna: [acesa(A)], escuro: [A, 0.25] };
+  for (const [nome, f] of Object.entries(mesma)) assert.ok(outra(...f) <= T, `${nome}: ${outra(...f).toFixed(2)}`);
+  assert.ok(outra(mesa) > 3 * T, `mesa: ${outra(mesa).toFixed(2)}`);
+  assert.ok(outra(pilha(60)) > T, `pilha: ${outra(pilha(60)).toFixed(2)}`);
+});
+
+test("a cópia igual que estava embaixo, na pilha, conta", () => {
+  for (const passos of [[30, 60, 90, 120, 150], [50, 100, 150]]) {
+    assert.deepEqual(roda([...naMao(A, 6), ...passos.map((d) => quadro(pilha(d))), ...naMao(A, 8)]).map((x) => x.copia), [false, false], passos.join());
+  }
+});
+
+test("o tranco que já passou não faz o reflexo de depois contar outra cópia", () => {
+  const trancos = { "vai e volta": [14, -10, 7, -4], "escapa da mão": [26, 0], "volta torto": [30, -10] };
+  for (const [nome, passos] of Object.entries(trancos)) {
+    const tranco = () => passos.map((d) => quadro(anda(A, d, d / 2)));
+    // Meio segundo, um e dois segundos entre um e outro.
+    for (const n of [4, 8, 17]) {
+      const d = roda([...naMao(A, 6), ...tranco(), ...naMao(A, n), ...passa(-20, 281, 21), ...naMao(A, 8)]);
+      assert.ok(d.length > 1 && d.slice(1).every((x) => x.copia), `${nome}, ${n} quadros depois: ${JSON.stringify(d)}`);
+    }
+    // Esquecer o tranco não é esquecer a troca: a segunda cópia e a outra carta contam.
+    const mesa4 = Array.from({ length: 4 }, () => quadro(mesa));
+    assert.deepEqual(roda([...naMao(A, 6), ...tranco(), ...naMao(A, 8), ...mesa4, ...naMao(A, 6)]).map((x) => x.copia), [false, false], nome);
+    assert.equal(roda([...naMao(A, 6), ...tranco(), ...naMao(A, 4), ...naMao(B, 8)]).length, 2, nome);
+  }
+});
+
+// A carta com a lanterna do celular acesa: mais luz, e o ponto branco dela no meio.
+const acesa = (f) => (x, y) => f(x, y) * 1.5 + 500 * Math.exp(-((x - 96) ** 2 + (y - 132) ** 2) / 55 ** 2);
+
+test("a lanterna acesa com a carta já lida não é carta nova", () => {
+  const seq = [...naMao(A, 6), ...naMao(acesa(A), 14)];
+  assert.equal(roda(seq).length, 2, "sem o aviso, a luz nova faz ler de novo à toa");
+  assert.deepEqual(indices(roda(seq, { lanterna: 6 })), [3]);
+  // Com a tela perguntando qual é a carta, a luz nova pode responder: lê, e é a mesma cópia.
+  const [, d, mais] = roda(seq, { lanterna: 6, duvida: "carta" });
+  assert.ok(d && d.copia && !mais, JSON.stringify(d));
+  // Dali em diante, a outra carta e a segunda cópia seguem contando.
+  const mesa4 = Array.from({ length: 4 }, () => quadro((x, y) => mesa(x, y) * 1.5));
+  for (const f of [B, A]) assert.deepEqual(roda([...seq, ...mesa4, ...naMao(acesa(f), 8)], { lanterna: 6 }).map((x) => x.copia), [false, false]);
+});
+
+test("a lanterna não atrapalha quem ainda vai ler", () => {
+  const esperando = { armado: true, parados: 2 }, vazia = S.depoisDeLer(S.cenaDe(quadro(A, 0.12)), S.cenaDe(quadro(A, 0.12)), false, true), galeria = S.depoisDeLer(null);
+  for (const st of [esperando, vazia, galeria]) assert.equal(S.outraLuz(st, ""), st);
+  // Escuro demais, a leitura não achou nada. A luz acende, e ela sai sozinha.
+  assert.equal(roda(naMao(acesa(A), 8), { st: vazia, lanterna: 0 }).length, 1);
+  // Uma releitura que já ia sair (a cena pulou, e pode ser outra carta) continua de pé.
+  const talvez = Object.assign(S.depoisDeLer(S.cenaDe(quadro(A))), { armado: true, talvez: true });
+  assert.equal(S.outraLuz(talvez, "").armado, true);
+});
+
+// O botão da lanterna e a vigia da cena durante uma leitura, tirados do scanner e rodados com
+// a câmera e o relógio do teste. `mostra(f)` troca o que a câmera vê.
+function botao(o = {}) {
+  const corta = (de, ate) => { const i = scanSrc.indexOf(de), f = scanSrc.indexOf(ate, i); assert.ok(i > 0 && f > i, de); return scanSrc.slice(i, f + ate.length); };
+  const relogio = { agora: 1000, fila: null }, atributos = { "aria-pressed": "false" }, clique = {};
+  const btnTorch = { getAttribute: (k) => atributos[k], setAttribute: (k, v) => { atributos[k] = v; }, addEventListener: (_, f) => { clique.f = f; } };
+  const camera = { f: A, applyConstraints: async () => { if (o.recusa) throw new Error("sem lanterna"); relogio.agora += 200; camera.f = acesa(A); } };
+  const api = new Function("S", "btnTorch", "stream", "Date", "setTimeout", "clearTimeout", "amostrar", `
+    const { passoAuto, mesmaCopia, outraLuz, diferenca, temCarta, AUTO } = S, CENA_L = 24, CENA_A = 33;
+    let calmaAte = 0, amostraAnt = {}, emDuvida = "", dicaQuadro = "Pouca luz", disparando = false, ocupado = ${!!o.lendo}, estAuto = { armado: false, parados: 0, lida: {} };
+    const pronto = () => {}, sugerirLanterna = () => {};
+    ${corta("function vigiarCena(rec, foto) {", "\n    }")}
+    ${corta('btnTorch.addEventListener("click", async () => {', "\n    });")}
+    return { vigiarCena, ve: () => ({ calmaAte, amostraAnt, estAuto, dicaQuadro }) };`)(
+    S, btnTorch, { getVideoTracks: () => [camera] }, { now: () => relogio.agora }, (f) => { relogio.fila = f; }, () => {},
+    (rec, ant) => { const q = quadro(camera.f), g = S.reduz(q, W, H, 4); return { q, g, m: S.medirQuadro(g, 48, 66, ant), cena: S.cenaDe(q) }; });
+  const passa = (n) => { for (let i = 0; i < n; i++) { relogio.agora += S.AUTO.intervalo; relogio.fila(); } };
+  return Object.assign(api, { relogio, atributos, toca: () => clique.f(), passa, mostra: (f, n) => { camera.f = f; passa(n); } });
+}
+const fotoDe = (f) => { const q = quadro(f); return { g: S.reduz(q, W, H, 4), cena: S.cenaDe(q) }; };
+
+test("o botão da lanterna avisa o laço, e ele espera a luz assentar", async () => {
+  const b = botao(), antes = b.ve().estAuto, indo = b.toca();
+  assert.ok(b.ve().calmaAte > b.relogio.agora, "o laço já está parado enquanto a câmera acende");
+  await indo;
+  assert.equal(b.atributos["aria-pressed"], "true");
+  assert.notEqual(b.ve().estAuto, antes);
+  assert.equal(b.ve().estAuto.lida, null, "vale a cena que vier");
+  assert.equal(b.ve().amostraAnt, null);
+  assert.equal(b.ve().dicaQuadro, "", "a dica de pouca luz sai na hora, e não quando o laço voltar");
+  assert.ok(b.ve().calmaAte > b.relogio.agora && b.ve().calmaAte <= b.relogio.agora + 1000);
+  // O aparelho recusou: nada mudou na cena.
+  const r = botao({ recusa: true }), igual = r.ve().estAuto;
+  await r.toca();
+  assert.equal(r.atributos["aria-pressed"], "false");
+  assert.equal(r.ve().estAuto, igual);
+});
+
+test("a lanterna acesa no meio de uma leitura não é a carta saindo", async () => {
+  const b = botao({ lendo: true }), antes = b.ve().estAuto, cena = b.vigiarCena(null, fotoDe(A));
+  b.passa(3);
+  await b.toca();
+  assert.equal(b.ve().estAuto, antes, "o fim da leitura é que escreve o estado");
+  b.passa(12);
+  assert.equal(cena.pulos() + cena.saidas(), 0);
+  assert.equal(cena.talvez(), true, "se a luz mudou muito a cena, o laço olha de novo, sem somar");
+  // Sem o clique, a mesma mudança é um pulo.
+  const s = botao({ lendo: true }), solta = s.vigiarCena(null, fotoDe(A));
+  s.passa(3); s.mostra(acesa(A), 12);
+  assert.equal(solta.pulos(), 1);
+});
+
+test("durante a leitura, o reflexo não é a carta saindo, e nenhuma troca passa em branco", () => {
+  const com = reflexo(A, 92, 50), forte = reflexo(A, 70, 60);
+  for (const [nome, foto, depois] of [["aparece", A, com], ["some", com, A], ["some, e era forte", forte, A]]) {
+    const b = botao({ lendo: true });
+    b.mostra(foto, 0);
+    const cena = b.vigiarCena(null, fotoDe(foto));
+    b.passa(3); b.mostra(depois, 6);
+    assert.equal(cena.saidas(), 0, nome);
+    assert.equal(cena.talvez(), true, nome);
+  }
+  // Tirada bem no fim da leitura, a cena só andou metade do que anda numa troca. Quem diz que
+  // ela saiu é o quadro sem carta, senão a segunda cópia não contava (2026-12-26).
+  const tirada = botao({ lendo: true }), vigia = tirada.vigiarCena(null, fotoDe(A));
+  tirada.passa(3); tirada.mostra(mesa, 1);
+  assert.equal(vigia.saidas(), 1);
+  // A carta que saiu dá lugar a outra cópia. Trocada num instante a cena anda pouco: o pulo
+  // conta, pra a dúvida da primeira não virar a segunda, e o laço lê de novo no fim.
+  for (const passos of [[[mesa, 6]], [[mesa, 3], [B, 6]], [[B, 6]]]) {
+    const b = botao({ lendo: true }), foto = fotoDe(A), cena = b.vigiarCena(null, foto);
+    b.passa(3);
+    for (const [f, n] of passos) b.mostra(f, n);
+    assert.ok(cena.pulos() >= 1);
+    if (passos[0][0] === mesa) assert.ok(cena.saidas() >= 1);
+    const fim = S.depoisDeLer(foto.cena, cena.amostra().cena, cena.saidas() > 0, false, cena.talvez());
+    assert.equal(S.passoAuto(fim, Object.assign(cena.amostra().m, { cena: cena.amostra().cena })).st.armado, true);
+  }
 });
 
 test("depois da leitura vale a cena de agora; se a carta saiu no meio, a próxima é outra cópia", () => {
@@ -230,7 +380,6 @@ test("leitura quieta: a que ninguém pediu não tira o resultado da tela nem con
   const entregar = corpo("function entregar(r, auto) {", "function adicionar(");
   const sai = entregar.indexOf("if (quieta && (!achados.length || (denovo && (!emDuvida || incerta)))) return;");
   assert.ok(sai > 0 && sai < entregar.indexOf("resultados = achados;") && sai < entregar.indexOf("funil.n += 1;"), "sai antes de mexer no que está na tela");
-  assert.match(entregar, /const denovo = repete && achados\.some\(ehDaUltima\);/);
   // Volta a ser uma leitura como as outras quando há uma carta no quadro que a tela não tem.
   const olhar = corpo("async function olhar(", "async function olharDeNovo(");
   assert.match(olhar, /if \(quieta && r\.contorno && !aMesma && \(doMotor\.length \|\| !repete\)\) quieta\(\);/);
@@ -239,6 +388,45 @@ test("leitura quieta: a que ninguém pediu não tira o resultado da tela nem con
   assert.match(olhar, /semCarta = \(\) => auto && !r\.contorno && !aMesma;\s*if \(semCarta\(\) && r\.estado !== "certo"\) doMotor = \[\];/);
   assert.match(olhar, /perto = await lerNumero\(perto, fonte, q, r\.n\);\s*\}\s*if \(semCarta\(\)\) \{ perto = null; doMotor = \[\]; \}/);
   assert.match(scanSrc, /if \(p && p\.alinhou\) r\.contorno = true;/);
+});
+
+// Um pedaço do scanner de verdade, com as variáveis dele numa caixa. O que o teste não põe
+// na caixa vira uma função que não faz nada.
+function naCaixa(vars, de, ate, nome) {
+  const i = scanSrc.indexOf(de), f = scanSrc.indexOf(ate, i);
+  assert.ok(i > 0 && f > i, de);
+  const caixa = new Proxy(vars, { has: (_, k) => typeof k === "string", get: (o, k) => (k in o ? o[k] : k in globalThis ? globalThis[k] : () => {}) });
+  return new Function("caixa", `with (caixa) { ${scanSrc.slice(i, f + ate.length)}\n return ${nome}; }`)(caixa);
+}
+
+test("voltar de outro app com a carta ainda na frente não conta outra cópia", () => {
+  const X = { game: "magic", card: { id: "x" } }, Y = { game: "magic", card: { id: "y" } };
+  const cena = () => {
+    const v = { repete: false, quieta: null, tocou: false, emDuvida: "", resultados: [X], primario: 0, itemAtual: X, inclinadaAte: 0, voltaAte: Date.now() + 9000, funil: {}, captura: null, trava: null, recentes: [], sugestao: "", estAuto: {}, somou: 0, btnTrava: { classList: { toggle() {} } } };
+    v.registrar = (a) => { v.somou += 1; v.itemAtual = a[0]; };
+    v.corrigirItem = (it) => it;
+    v.entregar = naCaixa(v, "const ehDaUltima = ", "\n    }", "entregar");
+    v.le = (h, auto) => { v.entregar({ achados: [h], imagem: true, estado: "certo" }, auto); return v.somou; };
+    return v;
+  };
+  const a = cena();
+  assert.equal(a.le(X, true), 0, "é a que já estava lida");
+  assert.equal(a.le(X, true), 1, "a folga vale pra primeira carta: a segunda cópia conta");
+  assert.equal(cena().le(Y, true), 1, "outra carta conta na hora");
+  assert.equal(cena().le(X, false), 1, "no botão, a pessoa pediu mais uma");
+  const tarde = cena();
+  tarde.voltaAte = Date.now() - 1;
+  assert.equal(tarde.le(X, true), 1);
+  // O laço viu a carta de antes parada no lugar: a folga acaba ali. Com a mesa na frente, não.
+  for (const [f, vazia, acaba] of [[A, false, true], [mesa, true, false]]) {
+    const v = { wrap: { isConnected: true }, motorPronto: true, stream: {}, video: { videoWidth: 1 }, ocupado: false, disparando: false, fundo: { hidden: true }, document: { hidden: false }, calmaAte: 0, amostraAnt: null, autoLigado: true, comImagem: () => true, dicaQuadro: "", dicaFalha: "", escuras: 0, btnTorch: {}, voltaAte: 1, setTimeout: () => 0 };
+    Object.assign(v, { AUTO: S.AUTO, passoAuto: S.passoAuto, temCarta: S.temCarta, dicaDoQuadro: S.dicaDoQuadro, estAuto: S.depoisDeLer(S.cenaDe(quadro(f)), S.cenaDe(quadro(f)), false, vazia) });
+    v.amostrar = (_, ant) => { const q = quadro(f), g = S.reduz(q, W, H, 4); return { q, g, m: S.medirQuadro(g, 48, 66, ant), cena: S.cenaDe(q) }; };
+    const tick = naCaixa(v, "function tickAuto() {", "\n    }", "tickAuto");
+    for (let i = 0; i < 6; i++) tick();
+    assert.ok(!v.estAuto.armado && v.estAuto.parados >= 3, "a cena parou, e o laço espera");
+    assert.equal(v.voltaAte, acaba ? 0 : 1);
+  }
 });
 
 test("variante da sessão: padrão, foil/holo e reverse, com volta pra padrão", () => {
