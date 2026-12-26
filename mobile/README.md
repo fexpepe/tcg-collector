@@ -130,8 +130,10 @@ A assinatura dele (`android/app/teste.keystore`) fica no repositório de propós
 
 **Na PR:** o workflow compila Android e iOS e roda a **bancada** em dois
 emuladores. Ela abre a prévia da branch e confere: primeira abertura sem rede, abertura
-sem pulo com a hora e os botões legíveis, navegação, voltar, câmera, salvar arquivo, link
-externo, ida e volta do login e uso sem rede. As telas ficam no artefato
+sem pulo, navegação, voltar, câmera, salvar arquivo, link externo, ida e volta do login e
+uso sem rede. Nas telas do site que fotografa, confere também se a hora e os botões do
+Android leem por cima, inclusive no scanner, na carta ampliada e no editor de
+centralização, que são escuros nos dois temas. As fotos ficam no artefato
 `bancada-android-*`.
 
 **À mão**, contra a produção ou uma prévia:
