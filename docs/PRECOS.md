@@ -61,33 +61,33 @@ da mais recente.
 <!-- VINTAGE -->
 | Jogo | Cartas com preço | Cartas já procuradas | Última atualização | Vendas de |
 | --- | --- | --- | --- | --- |
-| Gundam War | 0 de 6.534 (0%) | nunca | — | — |
 | Naruto Collectible Card Game | 0 de 4.335 (0%) | nunca | — | — |
 | Dragon Ball Z CCG | 0 de 4.092 (0%) | nunca | — | — |
 | The Lord of the Rings TCG | 0 de 3.527 (0%) | nunca | — | — |
-| Carddass Masters | 0 de 1.669 (0%) | nunca | — | — |
-| One Piece Card Game (2002) | 0 de 1.317 (0%) | nunca | — | — |
 | Miracle Battle Carddass | 0 de 941 (0%) | nunca | — | — |
-| Dragon Ball Super Battle | 0 de 884 (0%) | nunca | — | — |
 | Saint Seiya Trading Collection | 0 de 849 (0%) | nunca | — | — |
 | Harry Potter Trading Card Game | 0 de 670 (0%) | nunca | — | — |
-| Naruto Shippuden Card Game | 0 de 573 (0%) | nunca | — | — |
-| Saint Seiya Crusade | 0 de 474 (0%) | nunca | — | — |
 | Pokémon Carddass | 0 de 462 (0%) | nunca | — | — |
-| Saint Seiya Carddass | 0 de 401 (0%) | nunca | — | — |
-| Pokémon Carddass Anime Collection | 0 de 360 (0%) | nunca | — | — |
-| Dragon Ball Visual Adventure | 0 de 342 (0%) | nunca | — | — |
-| Fullmetal Alchemist Carddass | 0 de 326 (0%) | nunca | — | — |
 | Naruto Trading Cards | 0 de 255 (0%) | nunca | — | — |
-| Dragon Ball Super Barcode Wars | 0 de 168 (0%) | nunca | — | — |
 | Naruto Boruto Card Game | 0 de 97 (0%) | nunca | — | — |
-| Gundam Carddass | 6 de 1.477 (0%) | 41 | 09/12/2026 | 07/2026 a 12/2026 |
+| Fullmetal Alchemist Carddass | 12 de 326 (3%) | 326 | 26/12/2026 | 02/2026 a 12/2026 |
+| Gundam War | 1.161 de 6.534 (17%) | 6.534 | 26/12/2026 | 01/2026 a 12/2026 |
+| Gundam Carddass | 289 de 1.477 (19%) | 1.477 | 26/12/2026 | 07/2026 a 12/2026 |
+| Saint Seiya Crusade | 93 de 474 (19%) | 474 | 26/12/2026 | 12/2025 a 11/2026 |
+| One Piece Card Game (2002) | 278 de 1.317 (21%) | 1.317 | 26/12/2026 | 01/2026 a 12/2026 |
+| Carddass Masters | 392 de 1.669 (23%) | 1.669 | 26/12/2026 | 01/2026 a 12/2026 |
+| Naruto Shippuden Card Game | 158 de 573 (27%) | 573 | 26/12/2026 | 03/2026 a 12/2026 |
+| Saint Seiya Carddass | 121 de 401 (30%) | 401 | 26/12/2026 | 02/2026 a 12/2026 |
+| Dragon Ball Super Battle | 323 de 884 (36%) | 884 | 26/12/2026 | 03/2026 a 12/2026 |
 | Dragon Ball Carddass | 537 de 1.343 (39%) | 1.300 | 25/12/2026 | 01/2026 a 12/2026 |
+| Dragon Ball Super Barcode Wars | 73 de 168 (43%) | 168 | 26/12/2026 | 04/2026 a 12/2026 |
 | Naruto Card Game | 654 de 1.314 (49%) | 1.275 | 25/12/2026 | 02/2026 a 12/2026 |
 | Naruto Data Carddass | 928 de 1.550 (59%) | 1.550 | 25/12/2026 | 12/2025 a 12/2026 |
 | One Piece Carddass Hyper Battle | 674 de 788 (85%) | 786 | 04/12/2026 | 01/2026 a 12/2026 |
 | Hunter × Hunter Carddass Hyper Battle | 257 de 291 (88%) | 291 | 09/12/2026 | 02/2026 a 12/2026 |
+| Pokémon Carddass Anime Collection | 330 de 360 (91%) | 360 | 26/12/2026 | 07/2026 a 12/2026 |
 | World of Warcraft TCG | 4.447 de 4.672 (95%) | todo dia (TCGplayer) | 26/12/2026 | — |
+| Dragon Ball Visual Adventure | 335 de 342 (97%) | 342 | 26/12/2026 | 03/2026 a 12/2026 |
 <!-- /VINTAGE -->
 
 ## A regra do preço vintage
@@ -100,7 +100,9 @@ Vale desde 25/12/2026 (`scripts/lib/precos-vendas.mjs`):
    200 ontem e por 50 há quatro meses, a carta vale 200.
 3. **Uma venda basta.** Venda com mais de 12 meses não dá preço.
 4. Dentro dos 30 dias, cada país entra com a sua mediana, e o preço é o meio
-   entre os dois. País sem venda no período não entra.
+   entre os dois. País sem venda no período não entra. Com duas vendas só, e uma
+   valendo mais de 5 vezes a outra, vale a última: a média não seria o preço de
+   nenhuma das duas.
 5. Só venda avulsa: lote, graduada, danificada e versão com erro ficam fora.
 
 A tela da carta mostra quantas vendas deram o preço e o dia da última.

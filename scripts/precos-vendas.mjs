@@ -83,14 +83,19 @@ export async function leColetas() {
   }));
 }
 
-// Jogo (pasta em data/) dono de cada prefixo de id.
-export const JOGO_DO_PREFIXO = { "opcd-": "onepiece", "dbc-": "dbc", "nrt-": "naruto", "gcd-": "gcd", "hxh-": "hxh" };
+// Prefixo de id → pasta em data/. O dbc- é de quatro jogos: as linhas do Dragon
+// Ball se separaram (2026-11-13) e as cartas guardaram o id.
+export const JOGOS_DO_PREFIXO = [
+  ["opcd-", "onepiece"], ["op2002-", "onepiece"], ["nrt-", "naruto"], ["gcd-", "gcd"], ["hxh-", "hxh"],
+  ["dbc-", "dbc"], ["dbc-", "dbsb"], ["dbc-", "dbva"], ["dbc-", "dbbw"],
+  ["ss-", "seiya"], ["sscr-", "seiyacr"], ["fma-", "fma"], ["cdm-", "cdm"], ["gw-", "gw"], ["pcda-", "pcda"]
+];
 
 // Escreve os preços no pricing.js do jogo. É o mesmo que o sync de cada jogo
 // faz no build; aqui sai direto, porque rodar o sync offline mexeria no
 // catálogo inteiro (o do Naruto perde os sets que dependem da rede).
 async function gravaNosJogos(tabela) {
-  for (const [prefixo, jogo] of Object.entries(JOGO_DO_PREFIXO)) {
+  for (const [prefixo, jogo] of JOGOS_DO_PREFIXO) {
     const arq = new URL(`data/${jogo}/pricing.js`, RAIZ);
     const texto = await readFile(arq, "utf8");
     const pricing = JSON.parse(texto.slice(texto.indexOf("{"), texto.lastIndexOf("}") + 1));

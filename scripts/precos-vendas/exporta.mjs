@@ -30,7 +30,7 @@ const EXT = new URL("./extensao/", import.meta.url);
 // O núcleo e os perfis são scripts clássicos (a extensão não carrega módulo).
 export async function carregaNucleo() {
   const ctx = vm.createContext({});
-  for (const f of ["nucleo.js", "perfis.js"]) vm.runInContext(await readFile(new URL(f, EXT), "utf8"), ctx, { filename: f });
+  for (const f of ["nucleo.js", "perfis.js", "../linhas.js"]) vm.runInContext(await readFile(new URL(f, EXT), "utf8"), ctx, { filename: f });
   return ctx.SLVNucleo;
 }
 
@@ -79,33 +79,53 @@ function personagensDaLista(S) {
 // desmente o código do título.
 export function leituraDaFoto(N, S, v, foto) {
   const porChave = S.porChave || (S.porChave = new Map(S.cards.map((c) => [c.k, c])));
-  const c = foto && porChave.get(foto.k), corte = { ...FOTO, ...S.corteFoto };
+  // Artes iguais em sets diferentes (o Saint Paradise de 1991 e o de 2022): fica
+  // a que o título não desmente, se for uma só.
+  const iguais = foto ? [foto.k, ...(foto.mesma || [])].map((k) => porChave.get(k)).filter((x, _, a) => x && !a.includes(S.principalDe(x))) : [];
+  const podem = iguais.filter((x) => S.podeSer(x, v.t));
+  const c = podem.length === 1 ? podem[0] : iguais[0] && iguais[0].k === foto.k ? iguais[0] : undefined, corte = { ...FOTO, ...S.corteFoto };
   const segura = foto && foto.nota >= corte.nota && foto.folga >= corte.folga;
   if (deOutraLinha(foto)) return { fora: "foto-desmente" };
   // A foto mostra, com folga, uma carta do jogo que não está na lista: "忍-1
   // うずまきナルト" era o redesenho de 2004 entrando como a 忍-1 do Vol. 1.
   if (foto && !foto.k && foto.folga >= corte.desmente && foto.nota >= corte.notaDesmente && S.temCodigo(v.t)) return { fora: "foto-desmente" };
+  // A foto não confirma o número, e o título traz o nome de outra carta ("スーパー
+  // バトル 612 孫悟空" era do 本弾; a 612 é o セル): são duas provas contra uma.
+  // E o set que divide os números com outra série só vale com a foto (S.pedeFoto).
+  const lidas = S.cartasDo(v.t);
+  if (lidas.length && !lidas.some((x) => iguais.includes(x)) && lidas.every((x) => S.pedeFoto(x, v.t) || (foto && S.nomeDeOutra(v.t, x)))) return { fora: "foto-nao-confirma" };
   if (!c) return { titulo: v.t };
   const cortado = N.cortadoNoNumero(v.t);
   const titulo = cortado ? v.t.replace(/\S*[0-9０-９]{1,2}$/, "") : v.t;
   // Mesma arte em cartas de números diferentes: a foto não separa.
-  const outras = (foto.mesma || []).map((k) => porChave.get(k)).filter((x) => x && S.pad(x.n) + S.serie(x) !== S.pad(c.n) + S.serie(c));
-  if (S.temCodigo(titulo)) {
-    const doTitulo = S.cartasDo(titulo);
-    const outra = doTitulo.length && !doTitulo.some((x) => x.k === c.k || (foto.mesma || []).includes(x.k));
+  const outras = iguais.filter((x) => x !== c && S.pad(x.n) + S.serie(x) !== S.pad(c.n) + S.serie(c) && S.podeSer(x, v.t));
+  const doTitulo = S.cartasDo(titulo);
+  const forte = foto.folga >= corte.desmente && foto.nota >= corte.notaDesmente;
+  const outra = doTitulo.length && !doTitulo.some((x) => iguais.includes(x) || S.mesmaCena(x, c));
+  // Número solto no título ("カードダス 8 フリーザ") é palpite: a foto segura de
+  // outra carta passa na frente, e ele vale como título sem código.
+  if (S.temCodigo(titulo) && !(S.codigoFraco(titulo) && segura && (outra || !doTitulo.length))) {
     // O título traz o nome da carta da foto com o número de outra ("決着の時
     // 忍-267": a foto é a 作-267, que se chama assim): o número está errado.
     const nome = (x) => S.N(x || "").replace(/[\s・･]/g, "").replace(/\(.*$/, "");
     if (outra && segura && nome(c.jp).length > 2 && nome(titulo).includes(nome(c.jp)) && !doTitulo.some((x) => nome(titulo).includes(nome(x.jp)))) return { fora: "foto-desmente" };
-    if (outra) return foto.folga >= corte.desmente && foto.nota >= corte.notaDesmente ? { fora: "foto-desmente" } : { titulo: v.t };
+    if (outra) return forte ? { fora: "foto-desmente" } : { titulo: v.t };
     // O título diz o número e não o set (dbc, "No.12 ピッコロ"): se a foto mostra
     // a carta desse número, o set é o dela.
     const falta = S.classifica(v.t, c).w === "sem-contexto" && S.fotoServe(c, v.t) && !outras.length && segura;
-    return falta ? { titulo: S.escreve(c) + " " + v.t, porFoto: true } : { titulo: v.t };
+    if (falta) return { titulo: S.escreve(c) + " " + v.t, porFoto: true };
+    // O número é o mesmo nos dois sets, o título escolhe um ("第2集 SP2") e a foto
+    // mostra, sem dúvida, a do outro (linhas.js).
+    const aceitas = S.fotoManda && forte ? doTitulo.filter((x) => S.classifica(titulo, x).b === "r") : [];
+    if (aceitas.length && !aceitas.some((x) => iguais.includes(x) || S.mesmaCena(x, c) || x === S.principalDe(c))) return { fora: "foto-desmente" };
+    return { titulo: v.t };
   }
   if (!S.fotoServe(c, titulo) || outras.length || !segura) return { titulo: v.t };
   if (N.cortadaNaNota(v.t)) return { titulo: v.t };
-  if (S.citaOutra(titulo, c) || (!soEstePersonagem(S, titulo, c) && !S.citaACarta(titulo, c))) return { titulo: v.t };
+  if (S.citaOutra(titulo, c)) return { titulo: v.t };
+  // Título que não cita carta nenhuma: só a foto muito segura (S.fotoBasta).
+  const semNome = S.fotoBasta && foto.nota >= S.fotoBasta.nota && foto.folga >= S.fotoBasta.folga && !S.personagensDo(titulo).length;
+  if (!semNome && !soEstePersonagem(S, titulo, c) && !S.citaACarta(titulo, c)) return S.fotoManda && outra && forte ? { fora: "foto-desmente" } : { titulo: v.t };
   return { titulo: S.escreve(c) + " " + titulo, porFoto: true };
 }
 
@@ -121,6 +141,12 @@ export function preparaColeta(N, lista) {
   // carta também (nrtcg).
   S.citaACarta ||= () => false;
   S.citaOutra ||= () => false;
+  S.podeSer ||= () => true;
+  S.codigoFraco ||= () => false;
+  S.principalDe ||= () => undefined;
+  S.pedeFoto ||= () => false;
+  S.nomeDeOutra ||= () => false;
+  S.mesmaCena ||= () => false;
   return S;
 }
 
@@ -132,25 +158,36 @@ export async function leFotos(bruto) {
   return fotos;
 }
 
+// Anúncios que alguém abriu e viu que não são a carta: { "<id>": "motivo" }. É pra
+// o que nenhuma regra pega, como o jogo de 5 cartas vendido com o nome de uma.
+export const leDescartes = async (bruto) => JSON.parse(await readFile(path.join(bruto, "descartes.json"), "utf8").catch(() => "{}"));
+
 // { loja: [venda, …] } → { S, dbs, textos: { loja: "linha\nlinha" } }
-export function exportaVarredura(N, lista, lojas, agora, { jpy = N.JPY, fotos = new Map() } = {}) {
+export function exportaVarredura(N, lista, lojas, agora, { jpy = N.JPY, fotos = new Map(), descartes = {} } = {}) {
   const S = preparaColeta(N, lista);
-  const dbs = {}, conta = { porFoto: 0, "foto-desmente": 0, "foto-preco": 0 };
+  const dbs = {}, conta = { porFoto: 0, "foto-desmente": 0, "foto-preco": 0, "preco-suspeito": 0, descartado: 0, "foto-nao-confirma": 0 };
   // Quanto a carta vale nas vendas que dizem o código, pra pesar as da foto.
   const comCodigo = new Map();
   if (fotos.size) for (const v of Object.values(lojas).flat()) for (const c of S.cartasDo(v.t)) {
     if (S.classifica(v.t, c).b === "r") comCodigo.set(c.k, [...(comCodigo.get(c.k) || []), v.jpy]);
   }
-  const estranho = (k, jpyVenda) => {
+  // Sem número E sem nome no título, a foto pode ser da carta de cima de uma caixa
+  // fechada ("ビジュアルアドベンチャー'95EX カードダス100", ¥296.000): precisa caber no
+  // que a carta vale com número, ou ser barata.
+  const estranho = (k, jpyVenda, semNome) => {
     const a = (comCodigo.get(k) || []).sort((x, y) => x - y), meio = a[a.length >> 1];
+    if (semNome && jpyVenda > Math.max(8000, 5 * (meio || 0))) return true;
     return a.length >= 3 && (jpyVenda > meio * 5 || jpyVenda < meio / 8);
   };
   for (const [loja, vendas] of Object.entries(lojas)) {
     const linhas = [];
     for (const v of vendas) {
+      if (descartes[v.id]) { conta.descartado++; continue; }
       const f = leituraDaFoto(N, S, v, fotos.get(v.id));
       if (f.fora) { conta[f.fora]++; continue; }
-      if (f.porFoto && estranho(fotos.get(v.id).k, v.jpy)) { conta["foto-preco"]++; continue; }
+      if (f.porFoto && estranho(fotos.get(v.id).k, v.jpy, !S.temCodigo(v.t) && !S.personagensDo(v.t).length)) { conta["foto-preco"]++; continue; }
+      // Venda que o perfil não aceita como preço de mercado (as levas do gw).
+      if (S.precoServe && S.cartasDo(f.titulo).some((c) => !S.precoServe(c, v.jpy) && S.classifica(f.titulo, c).b === "r")) { conta["preco-suspeito"]++; continue; }
       if (f.porFoto) conta.porFoto++;
       linhas.push(linhaCrua({ ...v, t: f.titulo }, jpy));
     }
@@ -181,7 +218,10 @@ async function roda(args) {
   if (!Object.keys(lojas).length) throw new Error("sem yahoo.jsonl nem mercari.jsonl em " + bruto);
   const agora = horaDaColeta(data);
   const fotos = await leFotos(bruto);
-  const { S, dbs, textos, conta } = exportaVarredura(N, lista, lojas, agora, { jpy: +iene || undefined, fotos });
+  const { S, dbs, textos, conta } = exportaVarredura(N, lista, lojas, agora, { jpy: +iene || undefined, fotos, descartes: await leDescartes(bruto) });
+  if (conta["foto-nao-confirma"]) console.log(`${conta["foto-nao-confirma"]} vendas fora: o número é da carta, mas nem o nome nem a foto`);
+  if (conta.descartado) console.log(`${conta.descartado} vendas fora pela lista de descartes.json`);
+  if (conta["preco-suspeito"]) console.log(`${conta["preco-suspeito"]} vendas fora por preço que não é de mercado`);
   if (fotos.size) console.log(`${fotos.size} fotos lidas: ${conta.porFoto} vendas sem número ganharam a carta pela foto, ${conta["foto-desmente"]} saíram porque a foto mostra outra carta, ${conta["foto-preco"]} pelo preço fora da curva`);
 
   const reimp = {};

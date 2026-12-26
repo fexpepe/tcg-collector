@@ -52,6 +52,7 @@
 import { readFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { readGlobalVar, readSnapshot, writeSnapshot, snapshotCardCount, writeGameCatalog, sleep } from "./lib/sync-common.mjs";
+import { renovaPrecosVendas } from "./lib/precos-vendas.mjs";
 import { parseAnimeCollection } from "./sync-gundam-carddass.mjs";
 
 const ROOT = new URL("../", import.meta.url);
@@ -414,7 +415,9 @@ async function build(snapshot) {
     // O catálogo é só deste sync; mas carta publicada nunca some.
     const have = new Set(doJogo.map((c) => c.id));
     const merged = doJogo.concat(existing.filter((c) => c && c.id && !have.has(c.id) && jogoDaCarta(c) === jogo));
-    const pricing = (await readGlobalVar(new URL("pricing.js", out), "TCG_PRICING")) || {}; // sem preço
+    const pricing = (await readGlobalVar(new URL("pricing.js", out), "TCG_PRICING")) || {};
+    // Preço só de vendas reais (data/vintage/precos-vendas.json, feito à mão).
+    await renovaPrecosVendas(pricing, merged);
     await writeGameCatalog(out, { cards: merged, pricing, webDir: `data/${jogo}/` });
     const semNome = doJogo.filter((c) => /^No\. /.test(c.name)).length;
     const comEn = doJogo.filter((c) => c.nameJp).length;

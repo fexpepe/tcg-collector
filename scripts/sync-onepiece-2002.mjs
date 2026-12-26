@@ -23,6 +23,7 @@ import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { decodeEntities as decode, slug, readGlobalVar, readSnapshot, writeSnapshot, snapshotCardCount, sleep, writeGameCatalog } from "./lib/sync-common.mjs";
+import { renovaPrecosVendas } from "./lib/precos-vendas.mjs";
 import { opcImageUrl } from "./lib/onepiececollection.mjs";
 
 const ROOT = new URL("../", import.meta.url);
@@ -222,6 +223,8 @@ async function run() {
   for (const c of merged) { if (!bySet.has(c.set)) bySet.set(c.set, []); bySet.get(c.set).push(c.id); }
   const indexes = { sets: [...bySet.entries()].map(([name, cardIds]) => ({ name, cardIds })).sort((a, b) => a.name.localeCompare(b.name)), artists: [] };
   const pricing = (await readGlobalVar(new URL("pricing.js", OUT), "TCG_PRICING")) || {};
+  // Preço só de vendas reais (data/vintage/precos-vendas.json, feito à mão).
+  await renovaPrecosVendas(pricing, cards2002);
 
   // Modo prod = manifest real + chunks por set (o front baixa sob demanda).
   await writeGameCatalog(OUT, { cards: merged, indexes, pricing, webDir: "data/onepiece/" });

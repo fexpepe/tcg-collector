@@ -53,6 +53,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { readGlobalVar, readSnapshot, writeSnapshot, writeGameCatalog, sleep } from "./lib/sync-common.mjs";
+import { renovaPrecosVendas } from "./lib/precos-vendas.mjs";
 
 const ROOT = new URL("../", import.meta.url);
 const SNAP = new URL("data/vintage/pokemon-anime-collection.json", ROOT);
@@ -194,7 +195,9 @@ async function build(snapshot) {
   // O catálogo é só deste sync; mas carta publicada nunca some.
   const have = new Set(cards.map((c) => c.id));
   const merged = cards.concat(existing.filter((c) => c && c.id && !have.has(c.id)));
-  await writeGameCatalog(OUT, { cards: merged, pricing: {}, webDir: "data/pcda/" }); // vintage: sem preço
+  // Preço só de vendas reais (data/vintage/precos-vendas.json, feito à mão).
+  const pricing = await renovaPrecosVendas({}, merged);
+  await writeGameCatalog(OUT, { cards: merged, pricing, webDir: "data/pcda/" });
   const porSet = {};
   for (const c of cards) porSet[c.setId] = (porSet[c.setId] || 0) + 1;
   const comImagem = cards.filter((c) => c.image).length;

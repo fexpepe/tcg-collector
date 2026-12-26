@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { JANELA, LIMITE, aplicaPrecosVendas, foraDaCurva, lePrecosVendas, lerExportacao, precoDaCarta } from "../scripts/lib/precos-vendas.mjs";
-import { JOGO_DO_PREFIXO, juntaColetas, leColetas, mercados } from "../scripts/precos-vendas.mjs";
+import { JOGOS_DO_PREFIXO, juntaColetas, leColetas, mercados } from "../scripts/precos-vendas.mjs";
 
 const vendas = (...pares) => pares.map(([d, u]) => [d, u]);
 const HOJE = "2026-12-25";
@@ -31,6 +31,13 @@ test("preço: média só com o que vendeu até 30 dias antes da última venda", 
   assert.deepEqual(preco([], vendas([50, 10], [80, 30], [81, 900])), { u: 20, vj: 20, nj: 2, ul: "2026-11-05", d: HOJE });
   // Com 3 ou mais é a mediana: uma venda maluca não puxa o preço.
   assert.equal(preco([], vendas([1, 10], [2, 12], [3, 900])).u, 12);
+});
+
+test("preço: duas vendas a mais de 5× uma da outra, vale a última", () => {
+  assert.equal(precoDaCarta({ japao: [[75, 3523.54], [62, 156]] }, "2026-12-26").u, 156);
+  assert.equal(precoDaCarta({ japao: [[3, 200], [10, 50]] }, "2026-12-26").u, 125);
+  // Com três, a mediana já resolve.
+  assert.equal(precoDaCarta({ japao: [[1, 10], [2, 12], [3, 900]] }, "2026-12-26").u, 12);
 });
 
 test("preço: venda com mais de um ano não dá preço", () => {
@@ -82,16 +89,13 @@ test("precos-vendas.json: o First Stage inteiro, ids que existem e meio que bate
   const tabela = await lePrecosVendas();
   const cards = await readFile(new URL("../data/onepiece/cards.js", import.meta.url), "utf8");
   const fs = new Set([...cards.matchAll(/"id":"(opcd-[^"]+)","[^}]*?"setId":"opcd-first-stage"/g)].map((m) => m[1]));
-  // Desde 2026-12-08 a tabela também tem o Dragon Ball Carddass (dbc-h01-*):
-  // o id tem de existir no catálogo do jogo dele.
-  const dbc = await readFile(new URL("../data/dbc/cards.js", import.meta.url), "utf8");
-  // E o Naruto Card Game 2002 (nrt-*), também desde 2026-12-08.
-  const nrt = await readFile(new URL("../data/naruto/cards.js", import.meta.url), "utf8");
-  // E o SDガンダム カードダス 本弾 (gcd-*), desde 2026-12-09.
-  const gcd = await readFile(new URL("../data/gcd/cards.js", import.meta.url), "utf8");
-  // E o HUNTER×HUNTER Hyper Battle (hxh-hb-*), desde 2026-12-09.
-  const hxh = await readFile(new URL("../data/hxh/cards.js", import.meta.url), "utf8");
-  const ids = new Set([...cards.matchAll(/"id":"(opcd-[^"]+)"/g), ...dbc.matchAll(/"id":"(dbc-[^"]+)"/g), ...nrt.matchAll(/"id":"(nrt-[^"]+)"/g), ...gcd.matchAll(/"id":"(gcd-[^"]+)"/g), ...hxh.matchAll(/"id":"(hxh-hb-[^"]+)"/g)].map((m) => m[1]));
+  // O id tem de existir no catálogo do jogo dele. A lista de jogos é a mesma que
+  // grava os preços (JOGOS_DO_PREFIXO): jogo novo entra aqui sozinho.
+  const ids = new Set();
+  for (const [prefixo, jogo] of JOGOS_DO_PREFIXO) {
+    const texto = await readFile(new URL(`../data/${jogo}/cards.js`, import.meta.url), "utf8");
+    for (const m of texto.matchAll(/"id":"([^"]+)"/g)) if (m[1].startsWith(prefixo)) ids.add(m[1]);
+  }
   assert.equal(fs.size, 42, "o First Stage tem 42 cartas no catálogo");
   for (const id of fs) assert.ok(tabela.cartas[id], `${id} sem preço`);
   for (const [id, p] of Object.entries(tabela.cartas)) {
@@ -110,9 +114,18 @@ test("precos-vendas.json e os pricing.js batem com as coletas", async () => {
   const refeita = {};
   for (const [id, c] of juntaColetas(await leColetas())) { const p = precoDaCarta(mercados(c), c.data); if (p) refeita[id] = p; }
   assert.deepEqual(tabela.cartas, refeita, "rode node scripts/precos-vendas.mjs");
-  for (const [prefixo, jogo] of Object.entries(JOGO_DO_PREFIXO)) {
+  const noSite = new Set();
+  for (const [prefixo, jogo] of JOGOS_DO_PREFIXO) {
     const texto = await readFile(new URL(`../data/${jogo}/pricing.js`, import.meta.url), "utf8");
     const pricing = JSON.parse(texto.slice(texto.indexOf("{"), texto.lastIndexOf("}") + 1));
-    for (const [id, p] of Object.entries(tabela.cartas)) if (id.startsWith(prefixo)) assert.deepEqual([pricing[id]?.u, pricing[id]?.vl], [p.u, p.ul], `${id} no pricing.js do ${jogo}`);
+    // O dbc- é de quatro jogos: cada carta só no pricing.js do dela.
+    const cards = await readFile(new URL(`../data/${jogo}/cards.js`, import.meta.url), "utf8");
+    const doJogo = new Set([...cards.matchAll(/"id":"([^"]+)"/g)].map((m) => m[1]));
+    for (const [id, p] of Object.entries(tabela.cartas)) {
+      if (!id.startsWith(prefixo) || !doJogo.has(id)) continue;
+      noSite.add(id);
+      assert.deepEqual([pricing[id]?.u, pricing[id]?.vl], [p.u, p.ul], `${id} no pricing.js do ${jogo}`);
+    }
   }
+  assert.deepEqual(Object.keys(tabela.cartas).filter((id) => !noSite.has(id)), [], "preço de carta que jogo nenhum tem");
 });

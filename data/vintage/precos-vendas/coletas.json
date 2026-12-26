@@ -12,5 +12,17 @@
  { "pasta": "nrtcg-s13-s14-versoes-2026-12-11", "prefixo": "nrt-", "exclusiva": true },
  { "pasta": "nrtdc-2026-12-25", "prefixo": "nrt-" },
  { "pasta": "dbc-2026-12-25", "prefixo": "dbc-" },
- { "pasta": "nrtcg-2026-12-25", "prefixo": "nrt-" }
+ { "pasta": "nrtcg-2026-12-25", "prefixo": "nrt-" },
+ { "pasta": "dbsb-2026-12-26", "prefixo": "dbc-" },
+ { "pasta": "dbva-2026-12-26", "prefixo": "dbc-" },
+ { "pasta": "dbbw-2026-12-26", "prefixo": "dbc-" },
+ { "pasta": "nrtscg-2026-12-26", "prefixo": "nrt-" },
+ { "pasta": "gcd-2026-12-26", "prefixo": "gcd-" },
+ { "pasta": "seiya-2026-12-26", "prefixo": "ss-" },
+ { "pasta": "seiyacr-2026-12-26", "prefixo": "sscr-" },
+ { "pasta": "fma-2026-12-26", "prefixo": "fma-" },
+ { "pasta": "cdm-2026-12-26", "prefixo": "cdm-" },
+ { "pasta": "op2002-2026-12-26", "prefixo": "op2002-" },
+ { "pasta": "gw-2026-12-26", "prefixo": "gw-" },
+ { "pasta": "pcda-2026-12-26", "prefixo": "pcda-" }
 ]
