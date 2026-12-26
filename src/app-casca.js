@@ -175,7 +175,8 @@
     // Primeiro só pergunta se há chave, com um desafio inventado: o de verdade custa um
     // captcha, e quase todo mundo que passa por aqui não tem chave nenhuma.
     const inventado = { challenge: base64url(crypto.getRandomValues(new Uint8Array(32))), rpId: "sleevu.app", userVerification: "preferred" };
-    if (!(await noAparelho("le", inventado)).resposta) return;
+    // A regra dos 13 anos vale aqui também: é um login como outro qualquer.
+    if (!(await noAparelho("le", inventado)).resposta || await menorDe13()) return;
     const { challenge_id, options } = await passkeys("/authentication/options", { gotrue_meta_security: { captcha_token: await captcha() } });
     const { resposta } = await noAparelho("le", options);
     try {

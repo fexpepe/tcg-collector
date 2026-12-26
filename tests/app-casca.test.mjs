@@ -317,6 +317,8 @@ test("conta no celular novo: chave recusada sai do aparelho; rede ruim ou captch
     m.recusa = {}; await m.pagina(null); assert.deepEqual(m.chamadas, [], "não insiste a cada página");
     m.novaAbertura(); assert.ok((await m.pagina(null)).reg.foi, "na próxima abertura entra");
   }
+  const crianca = await chega(() => {}, { idade: async () => ({ min: 0, max: 12 }) });
+  assert.deepEqual([crianca.a.reg.foi, crianca.m.pedidos], [null, []], "menor de 13, segundo a loja: não entra");
   const semCaptcha = await chega(() => {}, { turnstile: "erro" });
   assert.deepEqual([semCaptcha.a.reg.foi, !!semCaptcha.m.aparelho, semCaptcha.a.reg.tirou], [null, true, 1]);
   const comToque = await chega(() => {}, { turnstile: "toque" });
