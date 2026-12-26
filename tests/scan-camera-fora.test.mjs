@@ -25,10 +25,10 @@ function monta(navigator = ANDROID) {
   const faixa = () => ({ parada: false, stop() { this.parada = true; } });
   const novo = () => { const tr = faixa(); return { tr, getTracks: () => [tr] }; };
   const api = new Function("document", "navigator", "btnTorch", "abrirCamera", "semCamera", "Date", `
-    let stream = null;
+    let stream = null, estAuto = { armado: false, parados: 9 };
     ${bloco}
     return { sai: () => { document.hidden = true; aoMudarVista(); }, volta: () => { document.hidden = false; aoMudarVista(); },
-      cai: aoCairCamera, desliga: desligarCamera, liga: (s) => { stream = s; abertaEm = Date.now(); }, get stream() { return stream; }, get voltaAte() { return voltaAte; } };`)(
+      cai: aoCairCamera, desliga: desligarCamera, liga: (s) => { stream = s; abertaEm = Date.now(); }, get stream() { return stream; }, get voltaAte() { return voltaAte; }, get parados() { return estAuto.parados; } };`)(
     doc, navigator, { setAttribute: (k, v) => { feito.luz = v; } }, () => { feito.abriu++; }, (m) => feito.semCamera.push(m), { now: () => relogio.agora });
   return { api, feito, doc, relogio, novo };
 }
@@ -86,6 +86,7 @@ test("voltou: por uns segundos, a mesma carta na frente é a de antes de sair", 
     relogio.agora += 60000; api.volta();
     assert.ok(api.voltaAte >= relogio.agora + 5000, "tempo de a câmera abrir e a pessoa mirar de novo");
     assert.ok(api.voltaAte <= relogio.agora + 15000);
+    assert.equal(api.parados, 0, "a carta parada de antes de sair não prova que ela está no lugar agora");
   }
 });
 
@@ -95,6 +96,8 @@ test("fiação: escuta, solta ao fechar, e confere a tela depois de a câmera ab
   assert.match(src.slice(src.indexOf("function fechar()"), src.indexOf("const tecla =")), /desligarCamera\(\);\s+document\.removeEventListener\("visibilitychange", aoMudarVista\)/);
   assert.ok(abrir.indexOf("aoMudarVista()") > abrir.indexOf("getUserMedia({") && abrir.indexOf("aoMudarVista()") < abrir.indexOf("video.srcObject = stream"), "sair enquanto a câmera abre tem de desligar");
   assert.match(abrir, /addEventListener\("ended", \(\) => aoCairCamera\(tr\)\)/);
-  assert.match(abrir, /if \(reabriu\) calmaAte = Date\.now\(\) \+ \d+/, "a volta não pode contar a mesma carta de novo");
+  // A volta não pode contar a mesma carta de novo. A pausa começa ANTES de o vídeo trocar: por um instante ele não tem imagem, e a amostra
+  // saía igual à última de antes de sair (4 de 8 voltas contando outra cópia, 2026-12-26).
+  assert.match(abrir, /if \(reabriu\) calmaAte = Date\.now\(\) \+ \d+;[\s\S]*?video\.srcObject = stream;[\s\S]*?await video\.play\(\);[\s\S]*?if \(reabriu\) \{ calmaAte = Date\.now\(\) \+ \d+; aoVoltar\(\); \}/);
   assert.match(src, /\|\| Date\.now\(\) < calmaAte;/);
 });
