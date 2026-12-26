@@ -28,17 +28,10 @@
 // reprova, mas o deploy de um commit sem o teste passaria), e a tabela dela
 // (casca-en-textos.js) é a que os índices escritos pela borda leem.
 
-// Texto que a casca traz SEM data-i18n porque é o cliente quem o escreve, com
-// um número (o contador de resultados do sets.html: "0 resultados", até o
-// app.js contar). Um data-i18n ali faria a tradução do cliente apagar o
-// número; a borda põe o mesmo molde em inglês, com o número da casca.
-export const TROCAS_SEM_CHAVE = [{ seletor: "#resultCount", chave: "results.count.other", n: 0 }];
-
 // Textos que a BORDA escreve na tela (os índices de sets e de cartas, e os de
-// artistas e de decks no pé de /artists e /decks, em indices.js, e as trocas
-// sem chave acima) e que a casca não marca: vão na mesma tabela.
-export const CHAVES_DA_BORDA = ["idx.artistsTitle", "idx.cardWord", "idx.cardsOf", "idx.cardsWord", "idx.decksTitle", "idx.setsOf", "idx.viewList",
-  ...TROCAS_SEM_CHAVE.map((x) => x.chave)];
+// artistas e de decks no pé de /artists e /decks, em indices.js) e que a casca
+// não marca: vão na mesma tabela.
+export const CHAVES_DA_BORDA = ["idx.artistsTitle", "idx.cardWord", "idx.cardsOf", "idx.cardsWord", "idx.decksTitle", "idx.setsOf", "idx.viewList"];
 
 const tem = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 // Tag de abertura por vez, com os atributos (aspas podem conter ">").
@@ -90,11 +83,7 @@ export function trocasDaCasca(textos, nomeDoJogo) {
     } },
     aria: poeAttr("data-i18n-aria", "aria-label"),
     placeholder: poeAttr("data-i18n-placeholder", "placeholder"),
-    title: poeAttr("data-i18n-title", "title"),
-    semChave: TROCAS_SEM_CHAVE.map(({ seletor, chave, n }) => [seletor, { element(el) {
-      const v = t(chave);
-      if (v != null) el.setInnerContent(v.split("{n}").join(String(n)), { html: false });
-    } }])
+    title: poeAttr("data-i18n-title", "title")
   };
 }
 
@@ -102,11 +91,9 @@ export function trocasDaCasca(textos, nomeDoJogo) {
 // escrevem texto próprio (título, h1): eles tiram o data-i18n antes.
 export function traduzCasca(rw, textos, nomeDoJogo) {
   const h = trocasDaCasca(textos, nomeDoJogo);
-  let r = rw
+  return rw
     .on("[data-i18n]", h.texto)
     .on("[data-i18n-aria]", h.aria)
     .on("[data-i18n-placeholder]", h.placeholder)
     .on("[data-i18n-title]", h.title);
-  for (const [seletor, manipulador] of h.semChave) r = r.on(seletor, manipulador);
-  return r;
 }
