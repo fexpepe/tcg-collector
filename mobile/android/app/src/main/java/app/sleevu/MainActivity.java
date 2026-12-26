@@ -39,6 +39,7 @@ public class MainActivity extends BridgeActivity {
         SplashScreen.installSplashScreen(this).setKeepOnScreenCondition(() -> !pintou);
         new Handler(Looper.getMainLooper()).postDelayed(() -> pintou = true, ABERTURA_MAXIMA_MS);
         registerPlugin(Idade.class);
+        registerPlugin(Restaura.class);
         super.onCreate(savedInstanceState);
         // Aparelho sem WebView nenhum: o Capacitor já mostrou o aviso dele.
         if (bridge == null) {

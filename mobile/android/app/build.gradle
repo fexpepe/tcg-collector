@@ -70,6 +70,9 @@ dependencies {
     implementation "androidx.webkit:webkit:$androidxWebkitVersion"
     // A faixa de idade que a Google Play informa (Idade.java, docs/ECA-DIGITAL.md).
     implementation "com.google.android.play:age-signals:0.0.6"
+    // A conta que vai junto para o celular novo (Restaura.java).
+    implementation "androidx.credentials:credentials:1.6.0"
+    implementation "androidx.credentials:credentials-play-services-auth:1.6.0"
     implementation project(':capacitor-android')
 }
 
