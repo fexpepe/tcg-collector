@@ -16,15 +16,16 @@ const { leRegra, jogoFora, enderecoFora } = regras;
 // O que volta do vm tem protótipo de outro realm: deepEqual só depois do JSON.
 const puro = (v) => JSON.parse(JSON.stringify(v));
 
-const REG = { v: 1, jogos: ["pokemon", "lorcana"], urls: ["pokemon", "disney-lorcana"], sal: "x", pin: "x" };
+const REG = { v: 1, jogos: ["pokemon", "lorcana"], urls: ["pokemon", "disney-lorcana"], vintage: false, sal: "x", pin: "x" };
 const regra = leRegra(JSON.stringify(REG));
 
 test("o registro do aparelho: sem jogo nenhum ou ilegível é o mesmo que desligado", () => {
-  assert.deepEqual(puro(regra), { jogos: REG.jogos, urls: REG.urls });
+  assert.deepEqual(puro(regra), { jogos: REG.jogos, urls: REG.urls, vintage: false });
   for (const ruim of [null, "", "{", "null", "[]", "{}", '{"jogos":[]}', '{"jogos":"pokemon"}', '{"jogos":[1,null,""]}']) {
     assert.equal(leRegra(ruim), null, `leRegra(${ruim})`);
   }
-  assert.deepEqual(puro(leRegra('{"jogos":["magic",7]}')), { jogos: ["magic"], urls: [] });
+  // Sem a resposta sobre os antigos, a página Vintage continua abrindo.
+  assert.deepEqual(puro(leRegra('{"jogos":["magic",7]}')), { jogos: ["magic"], urls: [], vintage: true });
 });
 
 test("sessão neutra, 'Todos' e 'Vintage' não são jogo, e carta sem jogo não some", () => {
@@ -55,6 +56,11 @@ test("nas outras telas vale o ?game= e o ?filter=; as só do Pokémon somem com 
     assert.equal(em(u, semPokemon), true, u);
   }
   assert.equal(em("/lorebook", semPokemon), false, "nome parecido não conta");
+  // Vintage: a página só tem jogo antigo; sem nenhum liberado, abriria vazia.
+  for (const u of ["/vintage", "/vintage.html", "/vintage/"]) {
+    assert.equal(em(u), true, u);
+    assert.equal(em(u, semPokemon), false, u);
+  }
 });
 
 // O arquivo inteiro num navegador de mentira. `S` = o TCGShared.
@@ -70,7 +76,7 @@ function abre({ url = "https://sleevu.app/hub", registro = REG, guardado = {}, h
     MutationObserver: class { observe() { st.observa += 1; } }
   };
   sb.window = sb;
-  if (enderecos) sb.SLEEVU = { enderecos };
+  if (enderecos) sb.SLEEVU = { enderecos, vintageDoJogo: (jogo, linha) => linha === "antiga" };
   // `location` é objeto de fora do vm: href e pathname continuam getters do URL.
   sb.location = { href: url, pathname: new URL(url).pathname, origin: new URL(url).origin, replace: (u) => st.foi.push(u) };
   vm.runInNewContext(fonte, sb);
@@ -173,6 +179,9 @@ test("endereço de jogo que mudou, ou linha nova de um liberado, entra no regist
   const p = abre({ S: sharedFalso().S, enderecos });
   const r = JSON.parse(p.sb.localStorage.getItem("sleevu-responsavel-v1"));
   assert.deepEqual(r, { ...REG, urls: ["pokemon", "lorcana-novo", "pokemon-de-bolso"] }, "o resto do registro (PIN e sal) fica como estava");
+  // Um liberado que ganha linha antiga passa a ter o que mostrar na Vintage.
+  const q = abre({ S: sharedFalso().S, enderecos: [["pokemon", "pokemon"], ["disney-lorcana", "lorcana"], ["pokemon-carddass", "pokemon", "antiga"]] });
+  assert.equal(JSON.parse(q.sb.localStorage.getItem("sleevu-responsavel-v1")).vintage, true);
 });
 
 // Se alguma mudar de nome no shared.js, o controle deixaria de valer calado, ou

@@ -9,7 +9,8 @@
 // Só é baixado por quem ligou: é o src/theme.js que escreve a tag, ANTES do
 // corpo da página, pra o jogo escondido nem piscar na tela. Faz quatro coisas:
 //   1. endereço de jogo escondido volta pra lista de jogos, com um aviso;
-//   2. o que leva a ele some: tile, carta, deck, botão e opção de filtro;
+//   2. o que leva a ele some: tile, carta, deck, botão e opção de filtro (e a
+//      página Vintage, quando nenhum jogo antigo foi liberado);
 //   3. a busca, as mais vistas, a galeria de decks, o link recebido e o perfil
 //      de outra pessoa já chegam sem ele (`embrulha`, chamado pelo shared.js),
 //      então a contagem sai certa;
@@ -31,14 +32,14 @@
   "use strict";
 
   // <regras> (tests/escondidos.test.mjs)
-  // O registro do aparelho: { jogos: [jogo], urls: [endereço em /games/] }, ou
-  // null (desligado ou ilegível).
+  // O registro do aparelho: { jogos: [jogo], urls: [endereço em /games/], vintage:
+  // algum deles é de jogo antigo? }, ou null (desligado ou ilegível).
   function leRegra(texto) {
     const lista = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === "string" && x) : []);
     try {
       const r = JSON.parse(texto);
       const jogos = lista(r && r.jogos);
-      return jogos.length ? { jogos, urls: lista(r.urls) } : null;
+      return jogos.length ? { jogos, urls: lista(r.urls), vintage: r.vintage !== false } : null;
     } catch (e) { return null; }
   }
   // Valores que aparecem no lugar de um jogo e não são jogo: a sessão neutra e
@@ -54,6 +55,7 @@
     const m = /^\/games\/([^/]+)/.exec(u.pathname);
     if (m) return !regra.urls.includes(m[1]);
     if (SO_POKEMON.test(u.pathname)) return jogoFora("pokemon", regra);
+    if (/^\/vintage(\.html)?\/?$/.test(u.pathname)) return !regra.vintage; // abriria vazia
     return ["game", "filter"].some((p) => jogoFora(u.searchParams.get(p), regra));
   }
   // </regras>
@@ -143,6 +145,7 @@
   estilo.textContent = `[${MARCA}]{display:none!important}
 :is(.nov-card,.nov-topo):not(:has(a[href^="/games/"])) .nov-arte:has(.nov-carta){display:none}
 .nov-mes:has([${MARCA}]):not(:has(:is(.nov-card,.nov-linha):not([${MARCA}]))){display:none}
+${regra.vintage ? "" : '.hub-switch,.hub-porta,nav a[href$="vintage"]{display:none!important}'}
 .esc-aviso{display:flex;align-items:center;gap:10px;min-height:44px;margin:0 0 16px;padding:8px 14px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:14px;line-height:1.4;text-decoration:none}
 .esc-aviso svg{flex:none;color:var(--muted)}
 .esc-aviso span{flex:1;min-width:0}
@@ -180,11 +183,13 @@
   // Endereço de jogo muda, e jogo liberado pode ganhar uma linha nova: a tabela
   // do game.js, que as páginas estáticas não têm, mantém o registro em dia.
   function atualizaEnderecos() {
-    const urls = ((window.SLEEVU || {}).enderecos || []).filter((e) => regra.jogos.includes(e[1])).map((e) => e[0]);
-    if (!urls.length || urls.join() === regra.urls.join()) return;
-    regra.urls = urls;
+    const site = window.SLEEVU || {};
+    const meus = (site.enderecos || []).filter((e) => regra.jogos.includes(e[1]));
+    const urls = meus.map((e) => e[0]), vintage = meus.some((e) => site.vintageDoJogo(e[1], e[2]));
+    if (!urls.length || (urls.join() === regra.urls.join() && vintage === regra.vintage)) return;
+    Object.assign(regra, { urls, vintage });
     try {
-      localStorage.setItem(CHAVE, JSON.stringify(Object.assign(JSON.parse(localStorage.getItem(CHAVE)), { urls })));
+      localStorage.setItem(CHAVE, JSON.stringify(Object.assign(JSON.parse(localStorage.getItem(CHAVE)), { urls, vintage })));
     } catch (e) { /* fica pra próxima página */ }
   }
   // Troca as funções do TCGShared pelas que já respondem sem os escondidos.
@@ -238,19 +243,19 @@
     pt: {
       um: "Controle dos pais ligado: aparece 1 jogo, escolhido por um responsável.",
       varios: "Controle dos pais ligado: aparecem {n} jogos, escolhidos por um responsável.",
-      mudar: "Mudar", bloqueio: "Esse jogo está escondido neste aparelho.",
+      mudar: "Mudar", bloqueio: "Essa página está escondida neste aparelho.",
       carta: "Carta de um jogo escondido"
     },
     en: {
       um: "Parental control is on: 1 game shows up, picked by a guardian.",
       varios: "Parental control is on: {n} games show up, picked by a guardian.",
-      mudar: "Change", bloqueio: "That game is hidden on this device.",
+      mudar: "Change", bloqueio: "That page is hidden on this device.",
       carta: "Card from a hidden game"
     },
     es: {
       um: "Control parental activado: aparece 1 juego, elegido por una persona adulta.",
       varios: "Control parental activado: aparecen {n} juegos, elegidos por una persona adulta.",
-      mudar: "Cambiar", bloqueio: "Ese juego está oculto en este dispositivo.",
+      mudar: "Cambiar", bloqueio: "Esa página está oculta en este dispositivo.",
       carta: "Carta de un juego oculto"
     }
   };

@@ -11,7 +11,10 @@ const { PIN, MAX_ERROS, ESPERA, falta, errou, resumo, registro } = vm.runInNewCo
   `${trecho("src/responsavel.js")}\n({ PIN, MAX_ERROS, ESPERA, falta, errou, resumo, registro });`,
   { crypto: globalThis.crypto, TextEncoder, Uint8Array }
 );
-const ENDERECOS = [["pokemon", "pokemon"], ["one-piece-card-game", "onepiece"], ["one-piece-carddass", "onepiece", "opcd"], ["magic-the-gathering", "magic"]];
+const SITE = {
+  enderecos: [["pokemon", "pokemon"], ["one-piece-card-game", "onepiece"], ["one-piece-carddass", "onepiece", "opcd"], ["magic-the-gathering", "magic"]],
+  vintageDoJogo: (jogo, linha) => linha === "opcd"
+};
 
 test("o PIN são 4 números, e só", () => {
   for (const v of ["0000", "1234"]) assert.ok(PIN.test(v), v);
@@ -39,8 +42,8 @@ test("relógio atrasado no aparelho não tranca o responsável por anos", () => 
 });
 
 test("o PIN não fica escrito: o registro guarda o resumo, com um sal por vez", async () => {
-  const a = await registro(["pokemon", "onepiece"], "4071", ENDERECOS);
-  const b = await registro(["pokemon", "onepiece"], "4071", ENDERECOS);
+  const a = await registro(["pokemon", "onepiece"], "4071", SITE);
+  const b = await registro(["pokemon", "onepiece"], "4071", SITE);
   assert.ok(!JSON.stringify({ ...a, sal: "", pin: "" }).includes("4071"));
   assert.match(a.pin, /^[0-9a-f]{64}$/);
   assert.match(a.sal, /^[0-9a-f]{32}$/);
@@ -51,9 +54,13 @@ test("o PIN não fica escrito: o registro guarda o resumo, com um sal por vez", 
 });
 
 test("o que um grava o outro lê, com todos os endereços de cada jogo liberado", async () => {
-  const reg = await registro(["onepiece"], "1234", ENDERECOS);
+  const reg = await registro(["onepiece"], "1234", SITE);
   assert.deepEqual([...reg.urls], ["one-piece-card-game", "one-piece-carddass"]);
   const { leRegra } = vm.runInNewContext(`${trecho("src/escondidos.js")}\n({ leRegra });`);
   const lido = leRegra(JSON.stringify(reg));
   assert.deepEqual([[...lido.jogos], [...lido.urls]], [["onepiece"], ["one-piece-card-game", "one-piece-carddass"]]);
+  // A página Vintage abre pra quem liberou o One Piece (a linha antiga dele mora
+  // lá) e some pra quem só liberou jogo atual.
+  assert.equal(lido.vintage, true);
+  assert.equal(leRegra(JSON.stringify(await registro(["pokemon", "magic"], "1234", SITE))).vintage, false);
 });

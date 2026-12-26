@@ -42,11 +42,14 @@
     const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: enc.encode(sal), iterations: 200000 }, chave, 256);
     return Array.from(new Uint8Array(bits), (b) => b.toString(16).padStart(2, "0")).join("");
   }
-  // O registro que fica no aparelho. `urls` são os endereços dos liberados, pras
-  // páginas estáticas, que não têm a tabela dos jogos.
-  async function registro(jogos, pin, enderecos) {
+  // O registro que fica no aparelho. `urls` são os endereços dos liberados, e
+  // `vintage` diz se algum é de jogo antigo: as páginas estáticas não têm a
+  // tabela dos jogos. A conta é por endereço, e não por jogo, porque o One Piece
+  // está em atividade e tem duas linhas antigas.
+  async function registro(jogos, pin, { enderecos, vintageDoJogo }) {
     const sal = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
-    return { v: 1, jogos, urls: enderecos.filter((e) => jogos.includes(e[1])).map((e) => e[0]), sal, pin: await resumo(pin, sal) };
+    const meus = enderecos.filter((e) => jogos.includes(e[1]));
+    return { v: 1, jogos, urls: meus.map((e) => e[0]), vintage: meus.some((e) => vintageDoJogo(e[1], e[2])), sal, pin: await resumo(pin, sal) };
   }
   // </regras>
 
@@ -158,7 +161,7 @@
       <form data-pais="novo">${campoPin("pin", t("pais.pin.campo"))}${campoPin("outra", t("pais.novo.repete"))}${pe(t("pais.ligar"), true)}</form>`);
 
     async function salva(pin) {
-      const novo = await registro(jogos.map((j) => j.g).filter((g) => marcados.has(g)), pin, site.enderecos);
+      const novo = await registro(jogos.map((j) => j.g).filter((g) => marcados.has(g)), pin, site);
       try { localStorage.setItem(CHAVE, JSON.stringify(novo)); } catch (e) { erro(t("pais.erro.guardar")); return; }
       location.reload(); // a página volta já sem os jogos escondidos
     }
