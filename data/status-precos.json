@@ -2,7 +2,7 @@
  "_sobre": "Última atualização de preço de cada jogo. Gerado por scripts/status-precos.mjs (não editar à mão); a leitura está em docs/PRECOS.md e no /admin, em Preços.",
  "modernos": {
   "pokemon": {"nome":"Pokémon TCG","game":"pokemon","cartas":78718,"comPreco":61199,"build":"2026-12-26","preco":"2026-12-26","mudaram":10833},
-  "magic-the-gathering": {"nome":"Magic: The Gathering","game":"magic","cartas":101720,"comPreco":100142,"build":"2026-12-26","preco":"2026-12-26","mudaram":10188},
+  "magic-the-gathering": {"nome":"Magic: The Gathering","game":"magic","cartas":101720,"comPreco":100142,"build":"2026-12-26","preco":"2026-12-26","mudaram":10803},
   "disney-lorcana": {"nome":"Disney Lorcana","game":"lorcana","cartas":3519,"comPreco":3367,"build":"2026-12-26","preco":"2026-12-26","mudaram":521},
   "one-piece-card-game": {"nome":"One Piece Card Game","game":"onepiece","cartas":7408,"comPreco":7199,"build":"2026-12-26","preco":"2026-12-26","mudaram":2155},
   "riftbound": {"nome":"Riftbound","game":"riftbound","cartas":1813,"comPreco":1769,"build":"2026-12-26","preco":"2026-12-26","mudaram":745},
