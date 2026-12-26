@@ -31,6 +31,15 @@
 // Stamp)" é a "(SP) (Gold Stamp)" com o selo prateado (REGRAS_WEISS e
 // scripts/lib/imagem-da-irma.mjs).
 //
+// As outras sem foto vêm carta a carta de
+// scripts/data/weiss-imagens-conferidas.json (26/12/2026, 291 de 375): 273 com
+// a imagem do site oficial em inglês, que tem a carta exata, e 18 com a foto da
+// mesma carta em outra versão. Por que não virou regra: SR, RRR, SP e Parallel
+// Foil têm ilustração própria em boa parte dos pares (medido em 566 fotos), e o
+// site oficial mostra UMA versão por número, que muda de set pra set (a comum
+// em SAO/SE23 e NK/WE22, a Parallel Foil em SAO/SE26 e LSS/WE27). O Fernando
+// liberou as duas fontes em 26/12/2026, depois de ver a amostra.
+//
 // setId: a TCGCSV deixou a abreviação vazia em 4 grupos e repetida em 5 (HOL
 // ×3, LRC, OSK, JJ, FT/), e em dois ela aponta pro set errado (o grupo do
 // "Dreaming Girl" vem "SHS/W56", que é o código do Saekano). Como setId
@@ -57,11 +66,12 @@
 // data/weiss/set-logos/<setId>.webp é usado.
 //
 //   node scripts/sync-weiss.mjs
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dataDoGrupo, writeGameCatalog, readGlobalVar, preserveMissingCards, winSafeName, fetchJsonRetry, sleep } from "./lib/sync-common.mjs";
 import { nomeDoSet } from "./lib/nome-do-set.mjs";
-import { fotosDasIrmas } from "./lib/imagem-da-irma.mjs";
+import { fotosDasIrmas, temFotoNoCdn } from "./lib/imagem-da-irma.mjs";
+import { emParalelo } from "./lib/imagem-nao-regride.mjs";
 
 const ROOT = new URL("../", import.meta.url);
 const OUT = new URL("data/weiss/", ROOT);
@@ -73,6 +83,44 @@ const imagemDoProduto = (productId) => `https://tcgplayer-cdn.tcgplayer.com/prod
 // Extra Booster (NK/WE22) ela é OUTRA ilustração com o mesmo número; e a
 // "(Alternate Art)" do SAO/SE23-PE03 também.
 const REGRAS_WEISS = { arte: /^(?!(?:silver|gold) (?:stamp|signature)$)/i };
+
+// { productId sem foto: { oficial: número no site, virada? } | { foto: productId } }
+export const CONFERIDAS = JSON.parse(readFileSync(new URL("scripts/data/weiss-imagens-conferidas.json", ROOT), "utf8")).cartas;
+
+// Imagem da carta no site oficial: "BD/W47-E001" mora em
+// cardimages/b/bd_w47/BD_W47_E001.png (400×558, com a marca SAMPLE, como a
+// maior parte das do TCGplayer). Vai pelo wsrv.nl, como a do Duel Masters: o
+// host já está na CSP, no SW e no espelho. `we` = não ampliar.
+export function imagemOficial(numero) {
+  const m = /^([^/]+)\/(.+)-([A-Za-z0-9]+)$/.exec(String(numero || ""));
+  if (!m) return "";
+  const set = `${m[1]}_${m[2]}`.replace(/[-/]/g, "_");
+  const arquivo = `en.ws-tcg.com/wordpress/wp-content/images/cardimages/${m[1][0].toLowerCase()}/${set.toLowerCase()}/${set}_${m[3]}.png`;
+  return `https://wsrv.nl/?url=${encodeURIComponent(arquivo)}&w=440&we&output=webp`;
+}
+
+export function imagemConferida(productId, conferidas = CONFERIDAS) {
+  const c = conferidas[productId];
+  if (!c) return "";
+  if (c.foto) return imagemDoProduto(c.foto);
+  return c.virada ? `/assets/cards/weiss/ws-${productId}.webp` : imagemOficial(c.oficial);
+}
+
+// Roda sobre o catálogo JÁ somado com o anterior, e não sobre os produtos do
+// dia: 12 das 18 são promos do Persona que o TCGplayer retirou do ar e que só
+// existem no catálogo guardado. Não olha o imageCount: duas das 273 vêm com 1
+// e a foto responde 403. A foto da própria carta, quando existir, vence.
+export async function aplicaConferidas(cartas, { temFoto = temFotoNoCdn, conferidas = CONFERIDAS } = {}) {
+  const alvos = cartas.filter((c) => conferidas[c.id.slice(3)]);
+  const proprias = await emParalelo(alvos, async (c) => {
+    const id = c.id.slice(3);
+    const propria = await temFoto(imagemDoProduto(id));
+    c.image = propria ? imagemDoProduto(id) : imagemConferida(id, conferidas);
+    return propria;
+  });
+  const jaTinham = proprias.filter(Boolean).length;
+  return { conferidas: alvos.length - jaTinham, jaTinham };
+}
 
 // groupId -> setId (ver cabeçalho), por ano de lançamento.
 export const ABREV_FIXA = {
@@ -261,6 +309,8 @@ async function run() {
 
   const prev = (await readGlobalVar(new URL("cards.js", OUT), "TCG_CARDS")) || [];
   const merged = cards.concat(preserveMissingCards(prev, cards));
+  const conf = await aplicaConferidas(merged);
+  console.log(`Imagem conferida à mão: ${conf.conferidas} cartas${conf.jaTinham ? ` (${conf.jaTinham} já têm foto própria no TCGplayer: tirar da tabela)` : ""}.`);
 
   merged.sort((a, b) =>
     String(a.setReleaseDate).localeCompare(String(b.setReleaseDate))

@@ -60,7 +60,8 @@
 // Quem usa: Riftbound (regra pura), Yu-Gi-Oh (`arte` e `pares`), Weiß (`arte`),
 // FFTCG (`arte`: a Noir), Palworld (regra pura), One Piece e DBFW
 // (REGRAS_BANDAI), Digimon (REGRAS_DIGIMON e `pares`), DBS Masters
-// (REGRAS_DBS).
+// (REGRAS_DBS). O Weiß tem ainda uma tabela própria, fora daqui, porque a
+// maioria vem do site oficial (aplicaConferidas no sync-weiss.mjs).
 // Ficaram de fora, medido no mesmo dia: Union Arena (as sem foto são as
 // paralelas "(SR*)", outra arte), Sorcery (sem número, e a promo tem arte
 // própria), Godzilla (o "+" do Promotion Pack é outra arte em 38 de 102
