@@ -7,18 +7,20 @@ respostas daqui antes de mandar versão nova: declaração errada tira app do ar
 O `tests/ficha-loja.test.mjs` cobra os limites de tamanho dos textos e das
 imagens.
 
-## O que falta no Play Console (25/12/2026)
+## Situação no Play Console (26/12/2026)
 
-O app está criado, com a 1.0.0 no teste interno. A ficha nas três línguas, os dados
-da loja, a política, anúncios, ID de publicidade, governo, finanças e saúde estão
-preenchidos. Nada foi enviado para revisão. Faltam:
+O app está criado, com a 1.0.0 no teste interno. A ficha nas três línguas e todos os
+formulários estão preenchidos, e a conta de revisão existe (`mobile/README.md`). O
+teste fechado foi enviado em 25/12/2026, à noite, e está **em análise**: o Google
+avisa até 7 dias, podendo demorar mais. Enquanto ela corre, não mude esses
+formulários nem a conta de revisão.
 
-1. **Detalhes do login**, com a conta de revisão criada (`mobile/README.md`). A
-   entrada por senha já está no ar.
-2. **Público-alvo**, que só libera depois do login.
-3. **Segurança dos dados**: respondido por inteiro, em rascunho. Só deixa enviar
-   depois do público-alvo.
-4. **Os 12 e-mails** do teste fechado.
+Depois da aprovação, nesta ordem:
+
+1. Conferir na **Visão geral da publicação** se a versão saiu, e abrir o link de
+   participação.
+2. Pôr os testadores: 12 ou mais, por 14 dias seguidos.
+3. Pedir a produção, com os comentários do teste na mão.
 
 Já resolvidos: a página de apagar conta (23/12), a marca no INPI (livre em 25/12,
 detalhes nos riscos do `docs/PLANO-APP.md`), os três aceites de criar o app

@@ -102,6 +102,8 @@ de revisão"** (`#loginRevisao`), que abre e-mail e senha ali mesmo. No site ele
 não aparece. As contas normais não têm senha, então o caminho só serve à conta de
 revisão.
 
+Criada em 25/12/2026 e provada no app da loja, no S10. Para refazer:
+
 1. No Supabase, **Authentication → Users → Add user**: um e-mail que você
    controle, uma senha forte e **Auto Confirm User** ligado.
 2. Entre uma vez pelo app com ela, escolha o `@` e marque algumas cartas, para o
@@ -148,8 +150,8 @@ npx cap open android
   keystore de upload `sleevu_upload` e, para o iPhone, a integração `sleevu_asc`.
   O envio para a Play é à mão; como automatizar está no `codemagic.yaml`.
 - **Google Play, conta pessoal**: app criado em 25/12/2026, com a 1.0.0 no teste
-  interno. Antes da produção, teste fechado com 12 testadores por 14 dias seguidos.
-  O que já foi preenchido e o que falta está em `loja/README.md`.
+  interno e o teste fechado enviado ao Google no mesmo dia. Antes da produção, 12
+  testadores por 14 dias seguidos. A situação está em `loja/README.md`.
 
 ## Falta
 
