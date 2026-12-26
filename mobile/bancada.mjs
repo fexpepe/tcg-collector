@@ -116,7 +116,9 @@ writeFileSync(`${saida}/flags-chrome.txt`, `_ --disable-fre --no-first-run --hos
 adb("push", `${saida}/flags-chrome.txt`, "/data/local/tmp/chrome-command-line"); sh("chmod 644 /data/local/tmp/chrome-command-line");
 sh("am set-debug-app --persistent com.android.chrome");
 sh("settings put global hide_error_dialogs 1");
-sh("cmd overlay enable com.android.internal.systemui.navbar.threebutton");
+// Exclusivo: com o modo de gestos ligado junto, o Android 14 desenha os três botões e
+// informa a altura da barra de gestos, e a página cobre metade deles.
+sh("cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton");
 // Emulador recém-ligado engasga: espera a carga baixar.
 for (let i = 0; i < 12 && parseFloat(sh("cat /proc/loadavg")) > 4; i++) await espera(5000);
 const webview = parseInt((sh("dumpsys webviewupdate | grep -i 'Current WebView package'").match(/, (\d+)\./) || [])[1], 10);
@@ -130,7 +132,7 @@ await confere("primeira abertura sem rede mostra o aviso, e a volta da rede abre
   await abre();
   await ate(() => js("!!document.getElementById('acao')"), "o aviso não apareceu", 20000);
   exige(await js("document.getElementById('titulo').textContent.length > 5"), "aviso sem texto");
-  foto("1-sem-rede");
+  await espera(800); foto("1-sem-rede"); // o texto existe antes de estar pintado
   const pretos = iconesEscuros();
   rede(true);
   await ate(async () => (await caminho()) === "/hub" && await montou(), "não voltou sozinho quando a rede voltou", 40000);
@@ -237,12 +239,13 @@ await confere("link do site abre no app, fechado ou aberto, e link estranho não
   exige(!atende("https://sleevu.app/login?app=x"), "o app atende o /login, que tem de abrir no navegador");
   const toca = (u) => sh(`am start -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -n ${TELA} -d '${u}'`);
   sh(`am force-stop ${PKG}`); await espera(800);
+  // O endereço curto, que está em link já compartilhado: o site leva ao oficial.
   toca(`${SITE}/games/onepiece`); await conecta();
-  await ate(async () => (await caminho()) === "/games/onepiece" && await montou(), "fechado: não abriu no link", 30000);
+  await ate(async () => (await caminho()) === "/games/one-piece-card-game" && await montou(), "fechado: não abriu no link", 30000);
   toca(`${SITE}/games/pokemon?origem=bancada`);
   await ate(async () => (await js("location.pathname + location.search")) === "/games/pokemon?origem=bancada" && await montou(), "aberto: não foi pro link");
   sh("input keyevent 4");
-  await ate(async () => (await caminho()) === "/games/onepiece", "o voltar não devolveu a página de antes");
+  await ate(async () => (await caminho()) === "/games/one-piece-card-game", "o voltar não devolveu a página de antes");
   const antes = await js("location.href");
   for (const u of [`${SITE}/games/../login#access_token=x`, "https://example.com/games", `https://example.com\\@${new URL(SITE).host}/games`]) { toca(u); await espera(1200); }
   exige((await js("location.href")) === antes, `link estranho levou pra ${await js("location.href")}`);
