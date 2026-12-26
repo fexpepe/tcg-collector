@@ -2,8 +2,9 @@
 //   - a chave só vai pro endereço que a própria IA registrou, e a tela de
 //     permissão mostra pra onde ela vai;
 //   - nada responde sem chave, e o conector fala as duas gerações do MCP;
-//   - a IA mexe nas Pastas da conta que ligou e, só com a permissão separada,
-//     na coleção: em mais nada, e nunca no que é dos outros;
+//   - a IA mexe nas Pastas da conta que ligou e, só com a permissão separada
+//     de cada coisa, na coleção e em quanto a pessoa pagou: em mais nada, e
+//     nunca no que é dos outros;
 //   - as migrações não abrem tabela nem função interna.
 // Sem rede: o banco e o D1 são de mentira. O ensaio das migrações num Postgres
 // de verdade está descrito no README delas.
@@ -109,11 +110,12 @@ test("a troca do código leva o PKCE e o endereço pro banco, que é quem confer
   assert.equal((await com({}, () => pede({ grant_type: "password" }))).r.status, 400);
   // A resposta diz o que a pessoa permitiu, e não o que a IA pediu.
   const par = { acesso: CHAVE, renova: `slv_r_${"0".repeat(64)}`, dura: 3600 };
-  for (const [colecao, escopo] of [[undefined, oauth.ESCOPO], [false, oauth.ESCOPO], [true, oauth.ESCOPOS]]) {
-    const ok = await com({ ia_troca: () => ({ ...par, colecao }) }, () => pede(campos));
+  for (const [colecao, custo, escopo] of [[undefined, undefined, oauth.ESCOPO], [false, false, oauth.ESCOPO], [true, true, oauth.ESCOPOS],
+    [true, undefined, `${oauth.ESCOPO} collection:write`], [false, true, `${oauth.ESCOPO} costs:write`]]) {
+    const ok = await com({ ia_troca: () => ({ ...par, colecao, custo }) }, () => pede(campos));
     assert.equal((await ok.r.json()).scope, escopo);
   }
-  assert.doesNotMatch(oauth.ESCOPO, /collection:write/);
+  assert.doesNotMatch(oauth.ESCOPO, /collection:write|costs/);
 });
 
 // ── O protocolo ─────────────────────────────────────────────────────────────
@@ -172,17 +174,20 @@ const CATALOGO = {
 };
 const DB = { prepare: () => ({ bind: (...p) => ({ all: async () => ({ results: Object.values(CATALOGO).filter((c) => JSON.stringify(p).includes(`${c.id}\\"`) || JSON.stringify(p).includes(`"${c.id}"`)) }) }) }) };
 const COLECAO = { pokemon: { "base1-4": { Holofoil: { NM: 1, SP: 2 } }, "base1-58": { Normal: { NM: 4 } }, "base4-4": { Holofoil: { NM: 1 } } } };
+// O da base2-1 ficou de uma carta que a pessoa não tem mais.
+const CUSTOS = { "base1-4|Holofoil": { v: 80, cur: "BRL" }, "base2-1|Normal": { v: 5, cur: "USD" } };
 const pasta = (id, game, entries, mais = {}) => ({ id, name: id, color: "#3b6fe0", game, linked: false, entries, createdAt: 1, updatedAt: 7, ...mais });
 const conta = (pastas, grava = { ok: true, mudanca: 9 }) => ({
-  ia_confere: { ok: true }, ia_pastas: { pastas }, ia_colecao: { muda: true, jogos: COLECAO }, ia_grava_pastas: grava, ia_grava_colecao: grava
+  ia_confere: { ok: true }, ia_pastas: { pastas }, ia_colecao: { muda: true, custo: true, jogos: COLECAO }, ia_custos: { custos: CUSTOS },
+  ia_grava_pastas: grava, ia_grava_colecao: grava, ia_grava_custos: grava
 });
 const usa = (pastas, nome, args, grava) => com(conta(pastas, grava), () => executa({ env: { DB }, chave: CHAVE, origem: "https://sleevu.app" }, nome, args));
 const gravou = (pedidos) => pedidos.filter((p) => p.nome === "ia_grava_pastas").map((p) => p.corpo);
 
-test("as ferramentas são de pastas, coleção e leitura: nenhuma muda venda, desejo, perfil ou conta", () => {
+test("as ferramentas são de pastas, coleção, custo e leitura: nenhuma muda venda, desejo, perfil ou conta", () => {
   const nomes = lista().map((f) => f.name);
   assert.deepEqual(nomes.filter((n) => !lista().find((f) => f.name === n).annotations.readOnlyHint).sort(),
-    ["add_to_collection", "add_to_folder", "change_copies", "create_folder", "delete_folder", "move_cards", "remove_from_collection", "remove_from_folder", "set_quantity", "undo_change", "update_folder"]);
+    ["add_to_collection", "add_to_folder", "change_copies", "create_folder", "delete_folder", "move_cards", "remove_from_collection", "remove_from_folder", "set_costs", "set_quantity", "undo_change", "update_folder"]);
   // Todo pedido ao banco é uma função ia_*, com a chave da pessoa e mais nada.
   const fonte = ler("functions/_lib/ia-ferramentas.js");
   for (const [, f] of fonte.matchAll(/rpc\("(\w+)"/g)) assert.match(f, /^ia_/, f);
@@ -275,6 +280,63 @@ test("sem a permissão, a recusa diz onde ligar; carta mudada no meio refaz a co
   await assert.rejects(muda("add_to_collection", [{ card_id: "base1-4" }], { erro: "mudou" }), /Nothing was saved/);
 });
 
+// ── Quanto a pessoa pagou ───────────────────────────────────────────────────
+const anota = async (cards, grava) => {
+  const { r, pedidos } = await usa([], "set_costs", { game: "pokemon", cards }, grava);
+  return { r, custos: pedidos.filter((p) => p.nome === "ia_grava_custos").map((p) => p.corpo) };
+};
+const brl = (card_id, amount, mais = {}) => ({ card_id, amount, currency: "BRL", ...mais });
+
+test("lista quanto a pessoa pagou por versão, e acha as que faltam anotar", async () => {
+  const ve = async (args) => (await usa([], "list_costs", { game: "pokemon", ...args })).r;
+  const tudo = await ve({});
+  assert.deepEqual(tudo.cards.map((c) => [c.card_id, c.version, c.copies, c.paid]).sort(), [
+    ["base1-4", "Holofoil", 3, { amount: 80, currency: "BRL" }], ["base1-58", "Normal", 4, null], ["base4-4", "Holofoil", 1, null]]);
+  assert.deepEqual((await ve({ recorded: false })).cards.map((c) => c.card_id).sort(), ["base1-58", "base4-4"]);
+  assert.deepEqual((await ve({ recorded: true })).cards.map((c) => c.card_id), ["base1-4"]);
+});
+
+test("anotar o custo: por cópia, só em carta que a pessoa tem, dizendo ao banco como estava", async () => {
+  const { r, custos } = await anota([brl("base1-4", 90.456), brl("base1-58", 0.1 + 0.2, { version: "normal" }), brl("base2-1", 3), brl("nao-existe", 3), brl("base4-4", 1, { version: "Foil" })]);
+  assert.equal(custos.length, 1);
+  assert.deepEqual(custos[0], { p_chave: CHAVE, p_jogo: "pokemon", p_custos: [
+    { id: "base1-4", v: "Holofoil", de: { v: 80, cur: "BRL" }, para: { v: 90.46, cur: "BRL" } },
+    { id: "base1-58", v: "Normal", de: null, para: { v: 0.3, cur: "BRL" } }] });
+  assert.deepEqual([r.change_id, r.recorded, r.cards[0].copies, r.cards[0].paid_before.amount, r.cards[0].paid_now.amount], [9, 2, 3, 80, 90.46]);
+  assert.deepEqual(r.skipped.map((s) => s.card_id), ["base2-1", "nao-existe", "base4-4"]);
+});
+
+test("apagar com 0, até de carta que saiu da coleção; repetir o mesmo valor não grava", async () => {
+  const apaga = await anota([brl("base1-4", 0), brl("base2-1", 0), brl("base1-58", 0)]);
+  assert.deepEqual(apaga.custos[0].p_custos.map((x) => [x.id, x.v, x.para]), [["base1-4", "Holofoil", null], ["base2-1", "Normal", null]]);
+  assert.deepEqual(apaga.r.skipped.map((s) => s.card_id), ["base1-58"]);
+  const igual = await anota([brl("base1-4", 80)]);
+  assert.deepEqual([igual.r.changed, igual.custos.length], [false, 0]);
+  // Mesma quantia em outra moeda é outra coisa.
+  assert.equal((await anota([{ ...brl("base1-4", 80), currency: "USD" }])).r.changed, true);
+});
+
+test("dois valores pra mesma versão, ou centavo que some: não anota e diz por quê", async () => {
+  const briga = await anota([brl("base1-4", 10), brl("base1-4", 20), brl("base1-58", 7), brl("base1-58", 7), brl("base4-4", 0.001)]);
+  assert.deepEqual(briga.custos[0].p_custos.map((x) => x.id), ["base1-58"]);
+  assert.deepEqual(briga.r.skipped.map((s) => s.card_id).sort(), ["base1-4", "base4-4"]);
+  assert.match(briga.r.skipped.find((s) => s.card_id === "base1-4").reason, /average/);
+  for (const ruim of [{ amount: -1 }, { amount: "80" }, { amount: 1e10 }, { currency: "JPY" }, { currency: undefined }, { amount: undefined }]) {
+    await assert.rejects(anota([{ ...brl("base1-4", 1), ...ruim }]), undefined, JSON.stringify(ruim));
+  }
+});
+
+test("sem a permissão do custo, nem ver nem anotar; e desfazer também pede ela", async () => {
+  const sem = { ...conta([]), ia_custos: { erro: "permissao_custo" }, ia_grava_custos: { erro: "permissao_custo" }, ia_desfaz_da_chave: { erro: "permissao_custo" } };
+  const chama = (nome, args) => com(sem, () => executa({ env: { DB }, chave: CHAVE, origem: "https://sleevu.app" }, nome, args));
+  for (const [nome, args] of [["list_costs", { game: "pokemon" }], ["set_costs", { game: "pokemon", cards: [brl("base1-4", 1)] }], ["undo_change", { change_id: 3 }]]) {
+    await assert.rejects(chama(nome, args), /what they paid.*https:\/\/sleevu\.app\/connect-ai/, nome);
+  }
+  let vezes = 0;
+  assert.equal((await anota([brl("base1-58", 5)], () => (++vezes === 1 ? { erro: "mudou" } : { ok: true, mudanca: 3 }))).r.change_id, 3);
+  await assert.rejects(anota([brl("base1-58", 5)], { erro: "mudou" }), /Nothing was saved/);
+});
+
 // ── As migrações ────────────────────────────────────────────────────────────
 test("no banco: tabela trancada, função interna fechada e tudo sai com a conta", () => {
   const sql = ler("supabase/migrations/20261223d_conector_ia.sql"), codigo = sql.replace(/^\s*--.*$/gm, "");
@@ -312,6 +374,28 @@ test("no banco, a permissão da coleção nasce desligada e a chave da IA não a
   assert.doesNotMatch(sql, /\$'/, "o SQL Editor do Supabase quebra em cifrão colado em aspas");
 });
 
+test("no banco, a permissão do custo é outra, nasce desligada e a chave da IA não a liga", () => {
+  const sql = ler("supabase/migrations/20261225b_ia_custo.sql"), codigo = sql.replace(/--.*$/gm, "");
+  for (const t of ["ia_conexoes", "ia_mudancas"]) assert.match(codigo, new RegExp(`${t} add column if not exists custo boolean not null default false`));
+  assert.match(codigo, /p_custo boolean default false/);
+  assert.match(codigo, /grant execute on function[^;]*ia_permite\(uuid, boolean, boolean\)[^;]* to authenticated;/);
+  assert.doesNotMatch(codigo, /grant [^;]*ia_(permite|autoriza)[^;]*\banon\b/);
+  for (const [g] of codigo.matchAll(/grant execute[^;]*;/g)) assert.doesNotMatch(g, /\b_ia_/, g.slice(0, 120));
+  // As duas de custo conferem a permissão antes de qualquer outra coisa.
+  for (const f of ["ia_custos", "ia_grava_custos"]) {
+    const corpo = codigo.split(`function public.${f}(`)[1].split("end $$")[0];
+    assert.match(corpo, /if not c\.custo then return jsonb_build_object\('erro', 'permissao_custo'\)/, f);
+  }
+  const desfazer = sql.split(/^-- Desfazer/m)[1].split(/^-- ====/m)[0];
+  for (const f of ["ia_custos", "ia_grava_custos", "_ia_aplica_custos", "_ia_volta_custos", "_ia_poe_custos", "_ia_custos", "_ia_preco"]) assert.match(desfazer, new RegExp(`\\b${f}\\b`), f);
+  // As moedas são as do site, e de collections.data só o bloco do custo muda.
+  assert.deepEqual([...codigo.match(/not in \(('BRL'[^)]*)\)/)[1].matchAll(/'(\w+)'/g)].map((m) => m[1]), JSON.parse(ler("src/shared.js").match(/const CURRENCIES = (\[[^\]]*\])/)[1]));
+  assert.doesNotMatch(codigo, /'(wishlist|wishlistMeta|sold|prices|graded|folders)'/);
+  assert.equal((codigo.match(/update collections/g) || []).length, 1);
+  assert.equal((codigo.match(/security definer/g) || []).length <= (codigo.match(/set search_path/g) || []).length, true, "definer sem search_path");
+  assert.doesNotMatch(sql, /\$'/, "o SQL Editor do Supabase quebra em cifrão colado em aspas");
+});
+
 // ── A tela ──────────────────────────────────────────────────────────────────
 test("a tela tem os três idiomas, avisa do destino desconhecido e entra no shell", () => {
   const ctx = { window: {} };
@@ -323,9 +407,9 @@ test("a tela tem os três idiomas, avisa do destino desconhecido e entra no shel
   // O nome vem de fora: só entra na página escapado.
   assert.doesNotMatch(js, /\$\{(ficha|c|h|r)\.(nome|destino|pasta|nomeAntes)\}/);
   assert.match(js, /ficha\.conhecido \? "" :/);
-  // A chavinha da coleção começa desligada, e o pedido só leva a opção ligada.
+  // As duas chavinhas começam desligadas, e o pedido só leva a que foi ligada.
   assert.match(js, /class="cia-chave" role="switch"/);
-  assert.match(js, /let mudaColecao = false/);
+  assert.match(js, /const ligadas = \{ colecao: false, custo: false \}/);
   const sw = ler("sw.js");
   // As Configurações abrem sem rede e usam este pacote (a tela em si pede rede).
   assert.ok(sw.includes('"src/i18n-conecta.js"'), "o pacote de textos fora do shell");

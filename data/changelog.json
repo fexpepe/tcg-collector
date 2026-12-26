@@ -67,6 +67,19 @@
   "es": "Antes mostraban el reverso y ahora muestran el frente. Son 759 japonesas, con sets enteros como Jungle, Leaders' Stadium, Challenge from the Darkness, Awakening Legends y los de mitad de era de Sun & Moon. Y 475 en inglés: McDonald's, Trainer Kits, My First Battle, las Unown de Unseen Forces, energías y promos."
  },
  {
+  "d": "2026-12-25",
+  "k": "feature",
+  "u": "/connect-ai",
+  "h": {
+   "pt": "Sua IA pode anotar quanto você pagou",
+   "en": "Your AI can record what you paid",
+   "es": "Tu IA puede anotar cuánto pagaste"
+  },
+  "pt": "Passe a lista das suas compras pra IA conectada e ela preenche o campo Paguei de cada carta. É uma permissão à parte, que começa desligada, e toda mudança dá pra desfazer.",
+  "en": "Give your connected AI the list of what you bought and it fills in the Paid field on each card. It's a separate permission that starts turned off, and every change can be undone.",
+  "es": "Pásale la lista de tus compras a la IA conectada y ella rellena el campo Pagué de cada carta. Es un permiso aparte, que empieza apagado, y todo cambio se puede deshacer."
+ },
+ {
   "d": "2026-12-24",
   "k": "feature",
   "u": "/search",

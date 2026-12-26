@@ -1,13 +1,16 @@
 // Conector de IA: o que a IA pode pedir (docs/CONECTOR-IA.md).
 //
-// Só a conta de quem ligou. Mudam as Pastas e, se a pessoa ligou essa
-// permissão à parte, as cartas da coleção. Quem garante isso é o banco
-// (20261223d e 20261223e); aqui a ação vira pedido, e o texto diz à IA o que
-// ela pode e como. Nome, descrição e erro vão em inglês, a língua em que as IAs
-// escolhem melhor a ferramenta; com a pessoa elas falam a língua dela.
+// Só a conta de quem ligou. Mudam as Pastas e, com uma permissão à parte pra
+// cada coisa, as cartas da coleção e quanto a pessoa pagou nelas. Quem garante
+// isso é o banco (20261223d, 20261223e e 20261225b); aqui a ação vira pedido, e
+// o texto diz à IA o que ela pode e como. Nome, descrição e erro vão em inglês,
+// a língua em que as IAs escolhem melhor a ferramenta; com a pessoa elas falam a
+// língua dela.
 //
-// Sem preço nem total em dinheiro, de propósito: a fórmula do valor mora no
-// cliente (cardValue), e uma segunda conta aqui discordaria da tela.
+// Sem preço de mercado nem total em dinheiro, de propósito: a fórmula do valor
+// mora no cliente (cardValue), e uma segunda conta aqui discordaria da tela. O
+// custo entra porque não tem fórmula: é o número que a pessoa digitou no
+// "Paguei" (2026-12-25).
 import { buildSearch, buildCardsJson, formasNumericas, palavras } from "../api/_search-sql.js";
 import { JOGOS_URL } from "./jogos.js";
 import { rpc } from "./ia-banco.js";
@@ -21,6 +24,7 @@ const CONDICOES = ["M", "NM", "SP", "MP", "HP", "D"];
 const CORES = ["#3b6fe0", "#8b5cf6", "#ec4899", "#e8553c", "#f59e0b", "#2ecc71", "#14b8a6", "#64748b"]; // a paleta do src/pastas.js
 const MAX_ENTRADAS = 5000; // LIST_ENTRIES_LIMIT do shared.js
 const MAX_COPIAS = 9999;   // de uma versão × condição, o mesmo teto do banco
+const MOEDAS = ["BRL", "USD", "EUR"]; // CURRENCIES do shared.js
 
 const JOGOS = new Map();
 for (const j of JOGOS_URL) if (!JOGOS.has(j.game) || !j.linha) JOGOS.set(j.game, j.nome);
@@ -37,8 +41,19 @@ function abre(r) {
 }
 // Falta a permissão da coleção: só a pessoa liga, e só pela tela.
 const semPermissao = (ctx) => new Recusa(`The user has not allowed this connection to change their collection, so nothing was saved. It only reads the collection and organizes folders. Only the user can turn this on, at ${ctx.origem}/connect-ai, next to this connection's name.`);
+// E a do custo, que é outra: ligar uma não liga a outra.
+const semCusto = (ctx) => new Recusa(`The user has not allowed this connection to see or record what they paid, so nothing was read or saved. Only the user can turn this on, at ${ctx.origem}/connect-ai, next to this connection's name.`);
 const pastasDe = async (ctx) => abre(await rpc("ia_pastas", { p_chave: ctx.chave })).pastas;
 const colecaoDe = async (ctx, jogos) => abre(await rpc("ia_colecao", { p_chave: ctx.chave, p_jogos: jogos || null })).jogos;
+// Quanto a pessoa pagou, por cópia: Map de "<carta>|<versão>" (a chave do site)
+// pra { v, cur }. Vem o de todos os jogos: o custo é um bloco só na conta.
+async function custosDe(ctx) {
+  const r = abre(await rpc("ia_custos", { p_chave: ctx.chave }));
+  if (r.erro === "permissao_custo") throw semCusto(ctx);
+  return new Map(Object.entries(r.custos || {}));
+}
+const chaveDoCusto = (id, versao) => `${id}|${versao}`;
+const mostraCusto = (p) => (p ? { amount: p.v, currency: p.cur } : null);
 
 async function cartasDe(ctx, game, ids) {
   const q = buildCardsJson(game, [...new Set(ids)]);
@@ -205,6 +220,55 @@ const apontadas = (p, lista) => lista.filter((k) => (!p.version || igual(k.versi
 const naoTem = (p, lista) => (lista.length ? { reason: "the user has no copies like that", owned: lista } : { reason: "the user does not own this card" });
 const qualDelas = (lista) => ({ reason: "the user has more than one kind of copy; say the version and the condition", owned: lista });
 
+// ── Quanto a pessoa pagou ────────────────────────────────────────────────────
+// O site guarda UM valor por versão da carta, por cópia (o campo "Paguei"), e
+// só o mostra em carta que a pessoa tem: é onde a IA pode anotar.
+const porVersao = (lista) => { const m = new Map(); for (const k of lista) m.set(k.version, (m.get(k.version) || 0) + k.quantity); return m; };
+async function gravaCustos(ctx, game, pedidos) {
+  jogoValido(game);
+  const cat = await cartasDe(ctx, game, pedidos.map((p) => p.card_id));
+  for (let i = 0; i < 3; i++) {
+    const [jogos, custos] = await Promise.all([colecaoDe(ctx, [game]), custosDe(ctx)]);
+    const col = jogos[game] || {}, linhas = new Map(), recusadas = [], anotadas = new Map();
+    for (const k of custos.keys()) { const corte = k.indexOf("|"), id = k.slice(0, corte); anotadas.set(id, (anotadas.get(id) || []).concat(k.slice(corte + 1))); }
+    for (const p of pedidos) {
+      const c = cat.get(p.card_id), tidas = porVersao(copias(Object.hasOwn(col, p.card_id) ? col[p.card_id] : null));
+      const nao = (r) => recusadas.push({ card_id: p.card_id, ...(c ? { name: c.name } : {}), ...r });
+      const valor = Math.round(p.amount * 100) / 100;
+      if (p.amount > 0 && !valor) { nao({ reason: "that amount rounds to zero" }); continue; }
+      // Apagar vale também na versão que a pessoa já não tem mais.
+      const versoes = valor ? [...tidas.keys()] : anotadas.get(p.card_id) || [];
+      const v = p.version ? versoes.find((x) => igual(x, p.version)) : versoes.length === 1 ? versoes[0] : undefined;
+      if (v === undefined) {
+        if (!valor) nao(versoes.length ? { reason: "say which version", versions: versoes } : { reason: "there is no price recorded for this card" });
+        else if (!versoes.length) nao({ reason: "the user does not own this card" });
+        else nao({ reason: p.version ? `the user has no copies of version "${p.version}"` : "the user has more than one version of this card; say which one", versions: versoes });
+        continue;
+      }
+      const chave = chaveDoCusto(p.card_id, v), para = valor ? { v: valor, cur: p.currency } : null, antes = linhas.get(chave);
+      // Duas cópias com preços diferentes vêm em duas linhas. O site só guarda um
+      // valor: ficar com o último seria anotar errado sem ninguém ver.
+      if (antes && JSON.stringify(antes.para) !== JSON.stringify(para)) { antes.briga = true; continue; }
+      if (!antes) linhas.set(chave, { id: p.card_id, v, copias: tidas.get(v) || 0, de: custos.get(chave) || null, para });
+    }
+    for (const l of linhas.values()) {
+      if (l.briga) recusadas.push({ card_id: l.id, name: (cat.get(l.id) || {}).name, version: l.v, reason: "two different amounts for the same version. Sleevu keeps one amount per copy for each version: send the average" });
+    }
+    const mudam = [...linhas.values()].filter((l) => !l.briga && !(l.de && l.para ? l.de.v === l.para.v && l.de.cur === l.para.cur : l.de === l.para));
+    const resposta = {
+      game, recorded: mudam.length,
+      cards: mudam.slice(0, 50).map((l) => ({ ...mostra(l.id, cat.get(l.id)), version: l.v, copies: l.copias, paid_before: mostraCusto(l.de), paid_now: mostraCusto(l.para) })), ...comRecusadas(recusadas)
+    };
+    if (!mudam.length) return { changed: false, ...resposta };
+    const r = abre(await rpc("ia_grava_custos", { p_chave: ctx.chave, p_jogo: game, p_custos: mudam.map(({ id, v, de, para }) => ({ id, v, de, para })) }));
+    if (r.ok) return { changed: true, change_id: r.mudanca, ...resposta };
+    if (r.erro === "permissao_custo") throw semCusto(ctx);
+    if (r.erro === "cheio") throw new Recusa("This collection has reached the site's size limit. Nothing was saved.");
+    if (r.erro !== "mudou") throw new Recusa("The change was refused as invalid. Nothing was saved.");
+  }
+  throw new Recusa("The collection is being edited somewhere else right now. Nothing was saved; try again in a moment.");
+}
+
 const chaveDaEntrada = (e) => `${e.id}|${e.v == null ? "" : e.v}`;
 
 // Junta cartas a uma pasta. Devolve { lista, novas, repetidas, recusadas }.
@@ -318,6 +382,7 @@ const CONDICAO = (description) => ({ type: "string", enum: CONDICOES, descriptio
 const COPIAS = (description) => ({ type: "integer", minimum: 1, maximum: 999, description });
 const CARTAS = (campos, obriga, description) => ({ type: "array", minItems: 1, maxItems: 500, items: obj({ card_id: CARTA, version: VERSAO, ...campos }, ["card_id", ...obriga]), description });
 const PERMISSAO = " Needs a permission the user turns on separately. Send all the cards in one call: each call is one change the user can undo.";
+const PERMISSAO_CUSTO = " Needs a permission the user turns on separately (can_use_costs in collection_summary).";
 
 const FERRAMENTAS = [
   {
@@ -335,7 +400,7 @@ const FERRAMENTAS = [
   },
   {
     name: "collection_summary", title: "Summarize the collection", annotations: LE,
-    description: "Start here. Without arguments: how many cards the user owns in each game, and whether this connection may change the collection. With a game: the breakdown by set. It has no prices or monetary values.",
+    description: "Start here. Without arguments: how many cards the user owns in each game, whether this connection may change the collection, and whether it may see and record what the user paid. With a game: the breakdown by set. It has no prices or monetary values.",
     inputSchema: obj({ game: JOGO }),
     async faz(ctx, a) {
       const conta = (lista) => ({ different_cards: lista.length, copies: lista.reduce((s, x) => s + x.copias.reduce((n, k) => n + k.quantity, 0), 0) });
@@ -344,9 +409,9 @@ const FERRAMENTAS = [
         for (const x of itens) { const s = (x.c && x.c.set_name) || "(unknown set)"; sets.set(s, (sets.get(s) || []).concat(x)); }
         return { game: a.game, game_name: nomeDoJogo(a.game), ...conta(itens), sets: [...sets].map(([set, l]) => ({ set, ...conta(l) })) };
       }
-      const { jogos: col, muda } = abre(await rpc("ia_colecao", { p_chave: ctx.chave, p_jogos: null }));
+      const { jogos: col, muda, custo } = abre(await rpc("ia_colecao", { p_chave: ctx.chave, p_jogos: null }));
       const jogos = Object.keys(col).map((g) => ({ game: g, game_name: nomeDoJogo(g), ...conta(Object.values(col[g]).map((v) => ({ copias: copias(v) })).filter((x) => x.copias.length)) }));
-      return { can_change_collection: muda === true, games: jogos.filter((j) => j.copies).sort((x, y) => y.copies - x.copies) };
+      return { can_change_collection: muda === true, can_use_costs: custo === true, games: jogos.filter((j) => j.copies).sort((x, y) => y.copies - x.copies) };
     }
   },
   {
@@ -542,27 +607,52 @@ const FERRAMENTAS = [
     }
   },
   {
+    name: "list_costs", title: "See what the user paid", annotations: LE,
+    description: "Lists the user's cards in one game with what they paid per copy (the \"Paid\" field on the site), one line per version. paid is null when nothing is recorded; use recorded: false to find those. This is the user's own cost, not a market price. Amounts keep the currency they were typed in: do not add different currencies together, and multiply by copies for a total." + PERMISSAO_CUSTO,
+    inputSchema: obj({ game: JOGO, recorded: { type: "boolean", description: "true: only versions with an amount recorded. false: only versions still without one." }, ...FILTRO, ...PAGINA(200, 100) }, ["game"]),
+    async faz(ctx, a) {
+      jogoValido(a.game);
+      const custos = await custosDe(ctx), pastas = a.not_in_any_folder ? await pastasDe(ctx) : [];
+      const linhas = (await minhasCartas(ctx, a.game, a, pastas)).flatMap((x) => [...porVersao(x.copias)]
+        .map(([v, copies]) => ({ ...mostra(x.id, x.c), version: v, copies, paid: mostraCusto(custos.get(chaveDoCusto(x.id, v))) }))).filter((l) => a.recorded === undefined || a.recorded === !!l.paid);
+      const { corte, info } = pagina(linhas, a, 100);
+      return { game: a.game, ...info, cards: corte };
+    }
+  },
+  {
+    name: "set_costs", title: "Record what the user paid", annotations: { ...TROCA, idempotentHint: true },
+    description: "Records what the user paid for cards they own, replacing any amount already there. The amount is PER COPY, and Sleevu keeps one amount for each version of a card: if the user gives a total for several copies, divide it; if copies cost different amounts, record the average and tell the user. There is no field for the date, the store or shipping. amount 0 erases what is recorded. Only record amounts the user gave you, never a market price or an estimate, and ask for the currency if it is not clear. Send all the cards in one call: each call is one change the user can undo." + PERMISSAO_CUSTO,
+    inputSchema: obj({ game: JOGO, cards: CARTAS({
+      amount: { type: "number", minimum: 0, maximum: 1000000000, description: "What one copy cost, e.g. 49.9. 0 erases the recorded amount." },
+      currency: { type: "string", enum: MOEDAS, description: "Currency of the amount." }
+    }, ["amount", "currency"], "Cards and what each copy cost. version is needed only when the user has more than one version of the card.") }, ["game", "cards"]),
+    async faz(ctx, a) { return gravaCustos(ctx, a.game, a.cards); }
+  },
+  {
     name: "recent_changes", title: "See what this connector changed", annotations: LE,
     description: "The latest changes made through this connection (up to 20, for 30 days), newest first, with the change_id that undo_change takes.",
     inputSchema: obj({}),
     async faz(ctx) {
-      const nomes = { cria: "created", muda: "updated", apaga: "deleted", poe: "added", tira: "removed", acerta: "corrected" };
+      const nomes = { cria: "created", muda: "updated", apaga: "deleted", poe: "added", tira: "removed", acerta: "corrected", anota: "recorded what was paid", limpa: "erased what was paid" };
+      const doCusto = (r) => ({ action: nomes[r.acao], game: r.jogo, cards: r.cartas, first_card_ids: r.ids });
+      const ehCusto = (r) => r.acao === "anota" || r.acao === "limpa";
       const daColecao = (r) => ({ action: nomes[r.acao] || r.acao, game: r.jogo, cards: r.cartas, copies_before: r.antes, copies_after: r.depois, first_card_ids: r.ids });
       const daPasta = (r) => ({ action: nomes[r.acao] || r.acao, name: r.pasta, ...(r.nomeAntes && r.nomeAntes !== r.pasta ? { previous_name: r.nomeAntes } : {}), cards_before: r.antes, cards_after: r.depois });
       return { changes: abre(await rpc("ia_mudancas_da_chave", { p_chave: ctx.chave })).mudancas.map((h) => ({
         change_id: h.id, when: h.quando, undone: h.desfeita,
-        ...(h.resumo.some((r) => r.jogo) ? { collection: h.resumo.map(daColecao) } : { folders: h.resumo.map(daPasta) })
+        ...(h.resumo.some(ehCusto) ? { costs: h.resumo.map(doCusto) } : h.resumo.some((r) => r.jogo) ? { collection: h.resumo.map(daColecao) } : { folders: h.resumo.map(daPasta) })
       })) };
     }
   },
   {
     name: "undo_change", title: "Undo a change", annotations: { ...MUDA, idempotentHint: false },
-    description: "Puts the folders or the cards of one change back exactly as they were before it. A folder edited after that change makes it refuse; cards edited after it stay as they are and the others go back. To undo several changes, go from the newest to the oldest.",
+    description: "Puts the folders, the cards or the recorded costs of one change back exactly as they were before it. A folder edited after that change makes it refuse; cards and costs edited after it stay as they are and the others go back. To undo several changes, go from the newest to the oldest.",
     inputSchema: obj({ change_id: { type: "integer", minimum: 1, maximum: Number.MAX_SAFE_INTEGER, description: "From the tool that made the change, or from recent_changes." } }, ["change_id"]),
     async faz(ctx, a) {
       const r = abre(await rpc("ia_desfaz_da_chave", { p_chave: ctx.chave, p_id: a.change_id }));
       if (r.ok) return { undone: true, change_id: a.change_id, ...(r.ficaram ? { cards_edited_later_and_left_alone: r.ficaram } : {}) };
       if (r.erro === "permissao") throw semPermissao(ctx);
+      if (r.erro === "permissao_custo") throw semCusto(ctx);
       throw new Recusa(r.erro === "mudou"
         ? "That was edited after this change, so undoing it would erase the newer edits. Nothing was changed."
         : "There is no such change to undo. It may already be undone, or older than 30 days.");
@@ -578,7 +668,8 @@ const nomeBom = (n) => {
 
 export const INSTRUCOES = "Sleevu is a trading card collection site. This connector reads the signed-in user's own card collection and organizes it into folders (\"Pastas\"). "
   + "If the user turned on a separate permission (can_change_collection in collection_summary), it also adds, removes and corrects the cards they own. "
-  + "It has no access to prices, sales, wishlist, decks, the public profile or anyone else's account; for those, point the user to the site. "
+  + "With another separate permission (can_use_costs), it reads and records what the user paid for each card, with list_costs and set_costs. "
+  + "It has no access to market prices, sales, wishlist, decks, the public profile or anyone else's account; for those, point the user to the site. "
   + "Start with collection_summary and list_folders. To file many cards at once, use from_collection filters instead of listing ids. "
   + "Folders and collection are separate: putting a card in a folder does not mean the user owns it. Find card ids with search_cards, and when the set, version or condition is unclear, ask instead of guessing. "
   + "Tell the user what you are about to do before large changes, and only delete a folder or remove cards when they asked for it. Every change returns a change_id that undo_change reverts. "
@@ -609,6 +700,8 @@ export function confere(schema, v, onde = "arguments") {
     if (schema.pattern && !new RegExp(schema.pattern).test(v)) falha("must be a hex color like #3b6fe0");
   } else if (schema.type === "integer") {
     if (!Number.isSafeInteger(v) || v < schema.minimum || v > schema.maximum) falha(`must be a whole number from ${schema.minimum} to ${schema.maximum}`);
+  } else if (schema.type === "number") {
+    if (typeof v !== "number" || !(v >= schema.minimum && v <= schema.maximum)) falha(`must be a number from ${schema.minimum} to ${schema.maximum}`);
   } else if (schema.type === "boolean" && typeof v !== "boolean") falha("must be true or false");
 }
 

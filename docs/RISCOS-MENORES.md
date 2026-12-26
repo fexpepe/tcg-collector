@@ -16,7 +16,8 @@ o mesmo em linguagem simples, então muda junto.
 - O que pode ser visto por outros: perfil público, decks publicados e links
   compartilhados.
 - Desde 23/12/2026 a pessoa pode ligar uma IA à conta (`/connect-ai`). A empresa
-  dessa IA passa a ler cartas e pastas, nunca e-mail, preços, vendas ou desejos.
+  dessa IA passa a ler cartas e pastas, nunca e-mail, preços de mercado, vendas ou
+  desejos. Quanto a pessoa pagou em cada carta, só se ela ligar essa permissão.
 - A conta é para 13 anos ou mais. O Sleevu não pergunta nem guarda a idade. O app
   do Android lê a faixa que a loja informa, onde a lei manda, e usa só na hora de
   entrar.

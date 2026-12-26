@@ -5,8 +5,9 @@
 //     traz client_id, redirect_uri…: é o authorization_endpoint do OAuth);
 //   - mostra as IAs ligadas e o que elas mudaram, com desligar e desfazer.
 //
-// Mudar a coleção é uma permissão à parte, desligada até a pessoa ligar: ao
-// permitir, ou depois, ao lado do nome da IA (20261223e).
+// Mudar a coleção e ver quanto a pessoa pagou são permissões à parte, cada uma
+// desligada até a pessoa ligar: ao permitir, ou depois, ao lado do nome da IA
+// (20261223e e 20261225b).
 //
 // Quem confere de quem é o pedido é a borda (/oauth/client); a chave nasce no
 // banco (ia_autoriza, 20261223d) e nunca passa por aqui: daqui só sai o código
@@ -69,9 +70,19 @@
   }
   // A chavinha liga e desliga. `dados` diz de quem ela é.
   const chavinha = (ligada, rotulo, dados) => `<button type="button" class="cia-chave" role="switch" aria-checked="${ligada}" aria-label="${escA(rotulo)}" ${dados}><span></span></button>`;
+  // As permissões à parte. `p` é o nome no banco: a coluna que o ia_painel devolve
+  // e, com "p_" na frente, o argumento do ia_autoriza e do ia_permite.
+  const PERMISSOES = [
+    { p: "colecao", escopo: "collection:write", nome: "cia.collection", dica: "cia.collectionHint", aria: "cia.collectionAria" },
+    { p: "custo", escopo: "costs:write", nome: "cia.cost", dica: "cia.costHint", aria: "cia.costAria" }
+  ];
+  const linhaDaPermissao = (x, ligada, rotulo, dados) => `<div class="cia-extra">
+        <div class="cia-texto"><strong>${esc(t(x.nome))}</strong><span>${esc(t(x.dica))}</span></div>
+        ${chavinha(ligada, rotulo, dados)}
+      </div>`;
   // Só oferece se a IA não pediu menos que isso.
-  const ofereceColecao = !q.has("scope") || q.get("scope").split(" ").includes("collection:write");
-  let mudaColecao = false;
+  const oferecidas = PERMISSOES.filter((x) => !q.has("scope") || q.get("scope").split(" ").includes(x.escopo));
+  const ligadas = { colecao: false, custo: false };
   const recado = (chave, botao) => {
     caixa.innerHTML = `<p class="cia-recado" role="status">${esc(t(chave))}</p>${botao || ""}`;
   };
@@ -87,10 +98,7 @@
       ${alerta}
       ${erro ? `<p class="cia-erro" role="alert">${esc(t(erro))}</p>` : ""}
       ${sessao ? "" : `<p>${esc(t("cia.signInAsk"))}</p>`}
-      ${sessao && ofereceColecao ? `<div class="cia-extra">
-        <div class="cia-texto"><strong>${esc(t("cia.collection"))}</strong><span>${esc(t("cia.collectionHint"))}</span></div>
-        ${chavinha(mudaColecao, t("cia.collection"), "data-cia-extra")}
-      </div>` : ""}
+      ${sessao ? oferecidas.map((x) => linhaDaPermissao(x, ligadas[x.p], t(x.nome), `data-cia-extra="${x.p}"`)).join("") : ""}
       <div class="cia-botoes">
         ${sessao ? `<button type="button" class="primary" data-cia-permite>${esc(t("cia.allow"))}</button>` : `<button type="button" class="primary" data-cia-entra>${esc(t("cia.signIn"))}</button>`}
         <button type="button" class="secondary" data-cia-nega>${esc(t("cia.deny"))}</button>
@@ -120,14 +128,14 @@
     if (ev.target.closest("[data-cia-denovo]")) { abrePedido(); return; }
     if (ev.target.closest("[data-cia-nega]")) { volta({ error: "access_denied" }); return; }
     const extra = ev.target.closest("[data-cia-extra]");
-    if (extra) { mudaColecao = !mudaColecao; extra.setAttribute("aria-checked", String(mudaColecao)); return; }
+    if (extra) { const p = extra.dataset.ciaExtra; ligadas[p] = !ligadas[p]; extra.setAttribute("aria-checked", String(ligadas[p])); return; }
     const b = ev.target.closest("[data-cia-permite]");
     if (!b) return;
     caixa.querySelectorAll("button").forEach((x) => { x.disabled = true; });
     const r = await rpc("ia_autoriza", {
       p_cliente: q.get("client_id"), p_nome: ficha.nome, p_destino: ficha.destino,
       p_volta: q.get("redirect_uri"), p_desafio: q.get("code_challenge"),
-      ...(mudaColecao ? { p_colecao: true } : {})
+      ...Object.fromEntries(oferecidas.filter((x) => ligadas[x.p]).map((x) => [`p_${x.p}`, true]))
     });
     if (r.ok && r.v) { volta({ code: r.v }); return; }
     if (r.motivo === "conta") { entra(); return; }
@@ -141,8 +149,10 @@
 
   const NOME_DA_ACAO = { cria: "cia.created", apaga: "cia.deleted", muda: "cia.changed" };
   const NA_COLECAO = { poe: "cia.colAdded", tira: "cia.colRemoved", acerta: "cia.colFixed" };
+  const NO_CUSTO = { anota: "cia.costSet", limpa: "cia.costCleared" };
   function linhaDaMudanca(h) {
     const partes = (h.resumo || []).map((r) => {
+      if (NO_CUSTO[r.acao]) return { titulo: t(NO_CUSTO[r.acao]), nomes: r, cartas: `${shared.gameLabel(r.jogo)} · ${t("cia.cards", { n: r.cartas })}` };
       if (r.jogo) {
         return {
           titulo: t(NA_COLECAO[r.acao] || "cia.colFixed"), nomes: r,
@@ -185,10 +195,8 @@
       <div class="cia-texto"><strong>${esc(c.nome)}</strong>
         <span>${esc(c.destino)} · ${esc(t("cia.since", { data: data(c.criada) }))}${c.usada ? ` · ${esc(t("cia.used", { data: data(c.usada) }))}` : ""}</span></div>
       <button type="button" class="secondary" data-cia-desliga="${escA(c.id)}" data-nome="${escA(c.nome)}" aria-label="${escA(t("cia.disconnectAria", { nome: c.nome }))}">${esc(t("cia.disconnect"))}</button>
-      ${typeof c.colecao === "boolean" ? `<div class="cia-extra">
-        <div class="cia-texto"><strong>${esc(t("cia.collection"))}</strong><span>${esc(t("cia.collectionHint"))}</span></div>
-        ${chavinha(c.colecao, t("cia.collectionAria", { nome: c.nome }), `data-cia-colecao="${escA(c.id)}"`)}
-      </div>` : ""}
+      ${PERMISSOES.filter((x) => typeof c[x.p] === "boolean")
+        .map((x) => linhaDaPermissao(x, c[x.p], t(x.aria, { nome: c.nome }), `data-cia-liga="${x.p}" data-id="${escA(c.id)}"`)).join("")}
     </li>`;
 
   async function desenhaPainel() {
@@ -217,7 +225,7 @@
   if (painel) painel.addEventListener("click", async (ev) => {
     if (ev.target.closest("[data-cia-entra]")) { entra(); return; }
     if (ev.target.closest("[data-cia-recarrega]")) { painel.innerHTML = ""; desenhaPainel(); return; }
-    const desliga = ev.target.closest("[data-cia-desliga]"), desfaz = ev.target.closest("[data-cia-desfaz]"), colecao = ev.target.closest("[data-cia-colecao]");
+    const desliga = ev.target.closest("[data-cia-desliga]"), desfaz = ev.target.closest("[data-cia-desfaz]"), chave = ev.target.closest("[data-cia-liga]");
     if (desliga) {
       if (!window.confirm(t("cia.disconnectAsk", { nome: desliga.dataset.nome }))) return;
       desliga.disabled = true;
@@ -230,12 +238,12 @@
       const v = (r.ok && r.v) || {};
       shared.toastSimples(v.ok ? (v.ficaram ? t("cia.undoPart", { n: v.ficaram }) : t("cia.undoOk")) : t(v.erro === "mudou" ? "cia.undoNewer" : "cia.fail"));
       desenhaPainel();
-    } else if (colecao) {
-      const liga = colecao.getAttribute("aria-checked") !== "true";
-      colecao.disabled = true;
-      const r = await rpc("ia_permite", { p_id: colecao.dataset.ciaColecao, p_colecao: liga });
-      colecao.disabled = false;
-      if (r.ok && r.v) colecao.setAttribute("aria-checked", String(liga));
+    } else if (chave) {
+      const liga = chave.getAttribute("aria-checked") !== "true";
+      chave.disabled = true;
+      const r = await rpc("ia_permite", { p_id: chave.dataset.id, [`p_${chave.dataset.ciaLiga}`]: liga });
+      chave.disabled = false;
+      if (r.ok && r.v) chave.setAttribute("aria-checked", String(liga));
       else shared.toastSimples(t("cia.fail"));
     }
   });
