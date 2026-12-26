@@ -164,7 +164,9 @@ async function deitado(faz) {
   try {
     await ate(() => js("innerWidth > innerHeight"), "a tela não deitou");
     // O recuo novo chega um instante depois do tamanho: com o de antes, a medida passaria à toa.
-    await ate(async () => { const [topo, , , esquerda] = (await foraDasBarras("", {})).livre; return !topo || esquerda > 0; }, "o recuo das barras não acompanhou o giro");
+    // Quem avisa são os botões, que vão pra direita. A câmera não serve de aviso: o emulador
+    // às vezes liga sem o recorte dela, e a espera não acabava mais (2026-12-26).
+    await ate(async () => { const [topo, direita] = (await foraDasBarras("", {})).livre; return !topo || direita < await js("innerWidth"); }, "o recuo das barras não acompanhou o giro");
     // Sem placa de vídeo, o emulador leva até uns 3 s pra desenhar a página girada: antes
     // disso a foto sai com o X em cima dos botões (2026-12-26).
     await espera(4000); visto = await faz();
