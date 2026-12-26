@@ -15,7 +15,7 @@ import { ChaveMorta, executa, existe, INSTRUCOES, lista, Recusa } from "./_lib/i
 const NOVA = "2026-07-28";
 const ANTIGAS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const META = "io.modelcontextprotocol/";
-const QUEM = { name: "sleevu", title: "Sleevu", version: "1.1.0" };
+const QUEM = { name: "sleevu", title: "Sleevu", version: "1.2.0" };
 const CAPACIDADES = { tools: {} };
 const CORPO_MAX = 262144; // 500 cartas por pedido dão uns 60 KB
 
