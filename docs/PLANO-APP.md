@@ -257,42 +257,68 @@ nada. Vale para login opcional, e só pela API Restore Credentials: entrar com o
 com passkey não conta, porque pede um toque. Quem não cumprir é avisado e pode perder
 visibilidade e publicação. Detalhes e exceções o Google ainda vai publicar.
 
-**Dá para fazer sem servidor nosso e sem custo** (estudo de 26/12/2026). O app cria uma
-chave no Google Play Services, e ela viaja para o celular novo com a cópia do aparelho.
-Do outro lado precisa de alguém que guarde a metade pública e devolva a conta, e o
-Supabase já faz isso: é o mesmo tipo de chave da "passkey", que ele oferece em beta desde
-maio de 2026. Lido no código dele (`supabase/auth` 2.200.0): aceita a origem de um app
-Android, não exige digital nem senha, e apagar a conta apaga as chaves.
+**Código pronto e desligado em 26/12/2026**, sem servidor nosso e sem custo. O app cria
+uma chave no Google Play Services, e ela viaja para o celular novo com a cópia do
+aparelho. O Supabase guarda a metade pública e devolve a conta: é o mesmo tipo de chave da
+"passkey", que ele oferece em beta desde maio de 2026.
 
-1. **Entrou na conta:** o app cria a chave e o Supabase guarda a metade pública. Vale
+1. **Com a conta aberta:** o app cria a chave uma vez e a refaz a cada 90 dias. Vale
    também para quem já estava dentro quando a versão nova chegar.
-2. **Primeira abertura no celular novo:** se o aparelho tem a chave, ela assina um desafio
-   e o Supabase devolve a sessão. Depois troca por uma chave nova e apaga a antiga.
-3. **Saiu da conta:** a chave sai do celular e do Supabase.
+2. **Primeira abertura no celular novo:** se o aparelho trouxe a chave, ela assina um
+   desafio e o Supabase devolve a conta. O celular novo cria a chave dele, e a do antigo
+   continua valendo.
+3. **Saiu da conta:** a chave sai do celular na hora. A metade do Supabase sai na próxima
+   vez que alguém entrar por aquele aparelho.
 
-**O que falta fazer:**
+São duas partes: o plugin `Restaura.java`, que só chega com versão nova na loja e engorda
+o app em 0,5 MB, e a da página, em `src/app-casca.js`, que chega sozinha. Vale do Android 9
+em diante. Sem o plugin ou sem as passkeys ligadas, a pessoa entra como sempre.
 
-- Na casca, um plugin nosso com três métodos (criar, ler, apagar), nos moldes do
-  `Idade.java`. Pede versão nova na loja. Vale do Android 9 em diante; abaixo dele a pessoa
-  entra como hoje. O `allowBackup` continua desligado: a chave não depende dele.
-- Na cola, os três momentos acima.
-- No painel do Supabase, ligar "Passkeys" para `sleevu.app`, com as três assinaturas da
-  loja como origem. **A de teste nunca:** a chave dela é pública.
+**Para ligar, nesta ordem:**
+
+1. No painel do Supabase, em Authentication, ligar as passkeys com o domínio `sleevu.app` e
+   estas origens (o site e as três assinaturas que a Play usa):
+
+   ```
+   https://sleevu.app
+   android:apk-key-hash:qUCO6D4svyd8FFi2NS6fY-9nnZ6xHjM0Tm-8Wo14yc4
+   android:apk-key-hash:MSr21uFiuJ3alSxs9njR0T07qZIsRuW7M85YYM0cq4A
+   android:apk-key-hash:JqwpVJRIA4skOSKEu6FBbqSuquFbNBRuOtkyUE3b1kM
+   ```
+
+   **A assinatura de teste nunca entra:** a chave dela é pública. E o domínio não muda
+   depois: trocar invalida todas as chaves.
+2. Versão nova na loja.
+3. Conferir no S10 com o app da loja: entrar, sair e entrar de novo.
+
+**Provado em 26/12/2026**, sem encostar na produção:
+
+- **Em emulador, com um Supabase de laboratório ao lado** (Android 16 e 17): criar a chave,
+  voltar para a conta, trocar aos 90 dias, sair, entrar com outra conta, conta com dez
+  chaves e chave que o Supabase não conhece mais. O pacote encolhido como o da loja
+  passou no mesmo roteiro.
+- **A troca de celular inteira:** cópia, desinstalar, instalar e abrir. A conta voltou em
+  cerca de 3 s, sem toque.
+- **No S10:** o plugin criou, leu e apagou a chave, num app à parte. Falta ver com o da
+  loja, depois de ligar.
+
+Para repetir no emulador, o Android 17 pede Play Services 26.33.30 ou mais novo. Com um
+mais velho a cópia de teste diz "0 packages", e parece defeito do app. O roteiro está na
+branch `claude/lab-chave-1226` (não mesclar).
 
 **Cuidados:**
 
-- O desafio passa pela checagem de robô (Turnstile). Então o app primeiro pergunta ao
-  aparelho se existe chave, e só com ela segue. Quem nunca teve conta não nota nada.
-- Cabem 10 chaves por conta, e desinstalar deixa uma para trás: antes de criar, apagar as
-  mais antigas.
-- Sem bloqueio de tela o Google não põe a chave na nuvem. Aí ela só passa de um aparelho
-  para o outro na transferência direta.
+- O desafio passa pela checagem de robô (Turnstile). O app primeiro pergunta ao aparelho se
+  existe chave, e só com ela segue: quem nunca teve conta não nota nada. Quando a checagem
+  pede um toque, aparece um cartão no pé da tela.
+- Cabem 10 chaves por conta no Supabase, e desinstalar deixa uma para trás. Antes de criar
+  outra, o app mantém as 8 mais recentes.
+- Sem bloqueio de tela, ou com o backup do Google desligado, a chave não vai para a nuvem.
+  Aí ela só passa na transferência direta entre os dois aparelhos.
+- O Android não restaura app que já foi aberto. Quem abrir o Sleevu no meio da cópia do
+  celular novo entra como sempre.
 - Por estar em beta, o recurso do Supabase pode mudar. Reserva: guardar a própria sessão
   junto da chave (`largeBlob`, Play Services 26.43), que dispensa a passkey.
-
-**Como provar:** um aparelho só basta. Fazer a cópia, desinstalar, instalar e abrir.
-
-**Quando:** depois da revisão do teste fechado, na próxima versão.
 
 ### Scanner 2
 

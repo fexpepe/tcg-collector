@@ -211,7 +211,10 @@ function mundo() {
   m.pagina = async (conta, op = {}) => {
     m.pedidos = []; m.chamadas = [];
     const a = abre({ restaura: m.restaura, servidor: m.servidor, local: m.local, sessao: m.sessao, tempo: (fn) => setTimeout(fn, 1), conta: conta && { access_token: `token-de-${conta}`, user: { id: conta }, ts: Date.now(), ...op.sessaoDaConta }, ...op });
-    a.reg.load?.(); await espera(40);
+    // Até a cola terminar, e não um tempo fixo: com a suíte cheia, 40 ms não bastavam. Só o
+    // cartão do captcha que a pessoa ignora não termina nunca.
+    const fim = a.reg.load?.();
+    if (op.turnstile === "ignorou") while (!a.reg.cartao) await espera(1); else await fim;
     return a;
   };
   m.marca = () => JSON.parse(m.local.getItem("sleevu-app-chave") || "null");
