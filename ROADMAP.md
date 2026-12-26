@@ -391,10 +391,11 @@ idiomas — e o realce dourado de 100% nos cards de set/artista.)
   Premium Edition e o brinde VD3; 299 cartas, todas com scan da Hunterpedia)
   e, em 2026-11-10, o Evangelion de 1996–1997 (第壱集, 第弐集 e os dois Wide
   dos filmes; 608 cartas, 436 com scan do animecollection.fr, com a marca
-  d'água do site); em 2026-11-11, a 新劇場版:破 第2章 (73 cartas) e as três
+  d'água do site, e as 172 da 第弐集 com foto de anúncio do Suruga-ya desde
+  2026-12-25, pequena: trocar se aparecer scan maior); em 2026-11-11, a 新劇場版:破 第2章 (73 cartas) e as três
   CR de pachinko (55 cada), listas lidas na frente das cartas, todas com
   scan (nas CR, a maioria dos nomes é descrição nossa: a carta não imprime); em 2026-11-13, a coleção do
-  filme de 2005 do Naruto (63 cartas pela lista do 火の国庵, sem imagem e só com o ano); em 2026-11-22, o 鋼の錬金術師 (PART 1–3, FINAL PART e a coleção do filme de 2005; 461 cartas, todas com scan do animecollection.fr, nome pelo rótulo do subset e quem aparece, nosso). Faltam: (1) as outras edições (Gundam, Cowboy Bebop, One
+  filme de 2005 do Naruto (63 cartas pela lista do 火の国庵, só com o ano; 33 com foto do Suruga-ya desde 2026-12-25, 30 sem imagem); em 2026-11-22, o 鋼の錬金術師 (PART 1–3, FINAL PART e a coleção do filme de 2005; 461 cartas, todas com scan do animecollection.fr, nome pelo rótulo do subset e quem aparece, nosso). Faltam: (1) as outras edições (Gundam, Cowboy Bebop, One
   Piece, Inuyasha, Bleach…, 1996–2009), sem fonte carta a carta achada
   (a Final Fantasy Wiki tem FF7 e FF8 com frente e verso; o
   animecollection.fr tem scan numerado, sem nome, de
