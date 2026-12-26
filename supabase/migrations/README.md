@@ -21,7 +21,9 @@ poucos.)
   sequência, 20 mil custos, limites e o "Desfazer" do cabeçalho; a leitura igual à
   do `mergeData` do site, e o resultado passado por ele, com um aparelho
   desatualizado e com um que tinha edição mais nova; e os roteiros da `d` e da `e`
-  por cima.
+  por cima. **Aplicada em 2026-12-25** pelo Claude no SQL Editor, com o ok do
+  Fernando: 46 linhas "ok", de 128 para 135 funções, nenhuma coleção tocada na hora
+  da migração; visitante sem conta recusado nas funções da conta e nas internas.
 - `20261225a` — **/admin 2.0: a tela de entrada abre com uma foto pronta**
   (`20261225a_admin_painel.sql`). O /admin pedia seis consultas de 60 dias de
   eventos antes de mostrar qualquer número. Agora a tarefa `sleevu-admin-painel`
