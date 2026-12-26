@@ -9,6 +9,7 @@ import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import vm from "node:vm";
+import { spawnSync } from "node:child_process";
 import { webcrypto, createHash } from "node:crypto";
 import { loadShared, makeLocalStorage } from "./lib/shared-sandbox.mjs";
 import { previaDaBranch, temPrevia } from "../mobile/bancada-site.mjs";
@@ -779,4 +780,13 @@ test("bancada: abre a prévia do commit mais novo que gerou deploy; PR só de mo
   assert.equal(await temPrevia(["a"], async () => (++vez > 3 ? [ok] : [indo]), op), true, "espera o deploy que está rodando");
   await assert.rejects(temPrevia(["a"], em({ a: [ruim] }), op), /não passou/);
   await assert.rejects(temPrevia(["a"], em({ a: [indo] }), op), /20 min/);
+
+  // Na main ela abre o sleevu.app, mas só depois do deploy daquele commit; o que falhou não segura.
+  const naMain = (...checks) => {
+    const rede = `let n=0;const c=${JSON.stringify(checks)};globalThis.setTimeout=(ok)=>{ok()};globalThis.fetch=async(u)=>{console.error(u);return{ok:true,json:async()=>({check_runs:[c[Math.min(n++,c.length-1)]]})}}`;
+    const r = spawnSync(process.execPath, ["--import", `data:text/javascript,${encodeURIComponent(rede)}`, join(RAIZ, "mobile/bancada-site.mjs")], { encoding: "utf8", env: { ...process.env, PEDIDO: "", SHA: "", GITHUB_EVENT_NAME: "push", GITHUB_SHA: "abc123", GITHUB_REPOSITORY: "x/y" } });
+    return [r.stdout.trim(), r.stderr.split("/commits/abc123/check-runs").length - 1];
+  };
+  assert.deepEqual(naMain(indo, indo, indo, ok), ["endereco=https://sleevu.app", 4]);
+  assert.deepEqual(naMain(ruim), ["endereco=https://sleevu.app", 2]);
 });
