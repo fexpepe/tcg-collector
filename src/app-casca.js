@@ -123,6 +123,121 @@
     } catch (e) { return { ok: false, code: "rede" }; }
   }
 
+  // ── A conta vai junto para o celular novo ──────────────────────────────────
+  // O Google Play exige, a partir de abril de 2027, que quem troca de aparelho abra o app
+  // já na conta (docs/PLANO-APP.md, Fase 5). O Google Play Services guarda UMA chave deste
+  // app e a leva na cópia do aparelho (Restaura.java); a metade pública fica no Supabase,
+  // como passkey. Nada aparece na tela. Sem o plugin (app mais velho, iPhone), sem o Play
+  // Services ou com as passkeys desligadas no Supabase, a pessoa entra como sempre.
+  const CHAVE = "sleevu-app-chave"; // { conta, id, volta }: a chave deste aparelho e quando mexer nela
+  const DIA = 864e5;
+  const anota = (m) => localStorage.setItem(CHAVE, JSON.stringify(m));
+
+  async function passkeys(rota, { method = "POST", token, ...corpo } = {}) {
+    const r = await fetch(`${SUPABASE_URL}/auth/v1/passkeys${rota}`, {
+      method,
+      headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json", ...(token && { Authorization: `Bearer ${token}` }) },
+      body: method === "POST" ? JSON.stringify(corpo) : undefined
+    });
+    if (!r.ok) throw Object.assign(new Error(`passkeys${rota}: ${r.status}`), { status: r.status });
+    return method === "DELETE" ? null : r.json();
+  }
+
+  // Num celular recém-configurado o Play Services se atualiza e se reinicia sozinho, e a
+  // chamada cai no meio (visto no emulador): são três tentativas.
+  async function noAparelho(metodo, pedido) {
+    for (let vez = 1; ; vez++) {
+      try { return await plugins.Restaura[metodo]({ pedido: JSON.stringify(pedido) }); } catch (e) {
+        if (vez === 3) throw e;
+        await new Promise((ok) => setTimeout(ok, 3000));
+      }
+    }
+  }
+
+  // Com a conta aberta: cria a chave deste aparelho.
+  async function criaChave(token, conta, anterior) {
+    const apaga = (id) => passkeys(`/${id}`, { method: "DELETE", token });
+    // O Supabase aceita 10 por conta, e desinstalar o app deixa uma para trás. Ficam as 8
+    // mais recentes: a de um aparelho em uso nunca passa de 90 dias.
+    const uso = (k) => Date.parse(k.last_used_at || k.created_at);
+    const todas = await passkeys("", { method: "GET", token });
+    for (const k of todas.sort((a, b) => uso(b) - uso(a)).slice(8)) await apaga(k.id);
+    const { challenge_id, options } = await passkeys("/registration/options", { token });
+    delete options.excludeCredentials; // o Google pede sem: a que já está no aparelho vai ser trocada
+    const { resposta } = await noAparelho("cria", options);
+    const { id } = await passkeys("/registration/verify", { token, challenge_id, credential: JSON.parse(resposta) });
+    anota({ conta, id, volta: Date.now() + 90 * DIA });
+    if (anterior) await apaga(anterior); // a nova tomou o lugar dela no aparelho
+  }
+
+  // Sem conta aberta: se o aparelho trouxe uma chave, ela entra.
+  async function trazConta() {
+    // Primeiro só pergunta se há chave, com um desafio inventado: o de verdade custa um
+    // captcha, e quase todo mundo que passa por aqui não tem chave nenhuma.
+    const inventado = { challenge: base64url(crypto.getRandomValues(new Uint8Array(32))), rpId: "sleevu.app", userVerification: "preferred" };
+    if (!(await noAparelho("le", inventado)).resposta) return;
+    const { challenge_id, options } = await passkeys("/authentication/options", { gotrue_meta_security: { captcha_token: await captcha() } });
+    const { resposta } = await noAparelho("le", options);
+    try {
+      entraCom(await passkeys("/authentication/verify", { challenge_id, credential: JSON.parse(resposta) }));
+    } catch (e) {
+      // Conta apagada, ou chave que o Supabase não tem mais: ela não serve pra mais nada.
+      if (e.status < 500 && e.status !== 429) await plugins.Restaura.apaga();
+      throw e;
+    }
+  }
+
+  // O Turnstile, que o Supabase cobra antes de dar o desafio. Quase sempre passa sozinho;
+  // quando pede um toque, vira um cartão no pé da tela dizendo o que está acontecendo.
+  function captcha() {
+    return new Promise((ok, no) => {
+      const cartao = document.createElement("div"), s = document.createElement("script");
+      cartao.style.cssText = "position:fixed;left:0;right:0;bottom:calc(104px + env(safe-area-inset-bottom,0px));margin:auto;width:max-content;z-index:300";
+      const fim = (token) => { cartao.remove(); if (token) ok(token); else no(new Error("captcha")); };
+      s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+      s.onerror = () => fim();
+      s.onload = () => window.turnstile.render(cartao, {
+        sitekey: "0x4AAAAAAD5d9S3IBkZHZ2-G", action: "turnstile-spin-v2", appearance: "interaction-only",
+        theme: document.documentElement.getAttribute("data-theme") || "dark", callback: fim, "error-callback": () => fim(),
+        "before-interactive-callback": () => {
+          sessionStorage.setItem(CHAVE, "1"); // quem deixar o cartão pra lá não o vê de novo a cada tela
+          // 300 px é a largura fixa da caixa da Cloudflare: com esta borda cabe até em 320.
+          cartao.style.cssText += ";display:grid;gap:10px;padding:12px 8px;border:1px solid var(--line);border-radius:14px;background:var(--panel);box-shadow:var(--shadow-pop);color:var(--text);font-weight:600;text-align:center";
+          cartao.prepend(window.TCGShared.t("login.entering"));
+        }
+      });
+      document.body.append(cartao, s);
+    });
+  }
+
+  async function cuidaDaChave() {
+    if (!window.TCGShared) return; // página sem o shared.js não sabe se há conta
+    const s = window.TCGShared.getSession();
+    let m = {};
+    try { m = JSON.parse(localStorage.getItem(CHAVE)) || {}; } catch (e) { /* gravação pela metade */ }
+    if (s && s.user) {
+      // Uma vez por conta, refeita a cada 90 dias. A que falhou fica pro dia seguinte: a
+      // marca vai antes. Token perto de vencer espera a próxima página, que já traz o novo.
+      if (m.conta === s.user.id && Date.now() < m.volta) return;
+      if (Date.now() - s.ts > 50 * 6e4) return;
+      anota({ conta: s.user.id, id: m.id, volta: Date.now() + DIA });
+      await criaChave(s.access_token, s.user.id, m.id);
+    } else if (m.conta) {
+      // Saiu da conta: a chave sai do aparelho e da cópia do Google, e ninguém volta
+      // sozinho. O id fica, pro Supabase esquecer a dele na próxima vez que entrar.
+      await plugins.Restaura.apaga();
+      anota({ id: m.id });
+    } else if (!noLogin() && !sessionStorage.getItem(CHAVE)) {
+      // Uma vez por abertura do app. A marca vem depois: se a pessoa trocar de tela no
+      // meio, a próxima página recomeça.
+      try { await trazConta(); } finally { sessionStorage.setItem(CHAVE, "1"); }
+    }
+  }
+  if (tem("Restaura", "le")) {
+    const cuida = () => cuidaDaChave().catch(() => { /* a pessoa entra como sempre */ });
+    if (document.readyState === "complete") cuida(); else window.addEventListener("load", cuida);
+  }
+
   // ── Voltar do Android ──────────────────────────────────────────────────────
   // Com uma janela ou um menu aberto, o "voltar" fecha só ele. Até 2026-12-25 a
   // carta era a única que fazia isso (ela tem entrada no histórico): com o scanner
