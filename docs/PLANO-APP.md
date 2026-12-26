@@ -233,10 +233,12 @@ Na ordem do que mais pesa, medido na bancada e no S10:
    apaga em 27 s, com ele passou de 60 s).
 5. Aviso de queda de preço pelo push do Android (gratuito).
 6. **Rolagem em set grande**, perto de 45 quadros por segundo no S10 (na busca, 58).
-   Visto em 26/12/2026, com processador lento simulado: ao chegar perto do fim da
-   lista entram 60 cartas de uma vez (`createPager`, no `shared.js`), um tranco de
-   até 0,1 s. Lotes de 12, pedidos mais cedo, parecem resolver, mas a medição variou
-   demais no computador: provar no S10 antes de mudar.
+   São duas coisas, vistas no computador em 26/12/2026:
+   - **O tranco:** perto do fim da lista entram 60 cartas de uma vez (`createPager`,
+     no `shared.js`). Custa 4 vezes o processador de um lote de 12, cerca de 0,1 s num
+     celular. O editor de binder rola dentro de uma caixa e não aceita lote pequeno.
+   - **A média:** o peso é pintar cada fileira que aparece. Falta um traço no S10
+     (`app.sleevu.teste`) para saber qual parte da carta custa caro.
 
 ### Fase 5. Login que se restaura (prazo: abril de 2027)
 
