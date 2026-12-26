@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        maquina: [ubuntu-latest, macos-15]
+        maquina: [ubuntu-latest]
     runs-on: ${{ matrix.maquina }}
     timeout-minutes: 20
     steps:
@@ -42,10 +42,4 @@ jobs:
         working-directory: lab
         env:
           ENDERECO: ${{ inputs.endereco }}
-        run: node safari.mjs "$ENDERECO"
-      - if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
-        with:
-          name: fotos-${{ matrix.maquina }}
-          path: lab/fotos
-          retention-days: 3
+        run: node curto.mjs "$ENDERECO" webkit
