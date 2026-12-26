@@ -124,8 +124,9 @@ Como ficou (`src/responsavel.js`, `src/escondidos.js`):
 - **O PIN não fica escrito** no aparelho, só um resumo dele. Quem esquece apaga os
   dados do site, e quem sabe disso também desliga o controle: `/parents` diz as duas
   coisas.
-- **Não cobre** o texto que cita outros jogos (ajuda, novidades, blog) nem a foto que a
-  própria pessoa põe num binder.
+- **Não cobre** o texto e o logo que citam outros jogos (página inicial, ajuda,
+  novidades, blog, aviso de queda de preço, que o servidor manda sem saber do aparelho)
+  nem a foto que a própria pessoa põe num binder.
 
 ## Decisão tomada
 

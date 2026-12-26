@@ -138,9 +138,11 @@
 
   const estilo = document.createElement("style");
   // Novidade que não é de um jogo só (a de um jogo escondido já some pelo link)
-  // mostra carta de vários, e a imagem não diz de qual é: fica só o texto.
+  // mostra carta de vários, e a imagem não diz de qual é: fica só o texto. Mês em
+  // que não sobrou nota nenhuma sai com o título.
   estilo.textContent = `[${MARCA}]{display:none!important}
 :is(.nov-card,.nov-topo):not(:has(a[href^="/games/"])) .nov-arte:has(.nov-carta){display:none}
+.nov-mes:has([${MARCA}]):not(:has(:is(.nov-card,.nov-linha):not([${MARCA}]))){display:none}
 .esc-aviso{display:flex;align-items:center;gap:10px;min-height:44px;margin:0 0 16px;padding:8px 14px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:14px;line-height:1.4;text-decoration:none}
 .esc-aviso svg{flex:none;color:var(--muted)}
 .esc-aviso span{flex:1;min-width:0}
