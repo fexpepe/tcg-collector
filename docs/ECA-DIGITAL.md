@@ -81,11 +81,12 @@ impróprio, inadequado ou proibido a menores.
 
 **Como ficou** (`Idade.java` e `src/app-casca.js`): o app só consulta onde a loja é
 obrigada a informar, então ninguém vê uma pergunta a mais. O dado é lido no
-aparelho, na tela de entrar, e não é gravado nem enviado. Os termos do Google só
+aparelho, na tela de entrar e antes de a conta voltar sozinha num celular novo, e não
+é gravado nem enviado. Os termos do Google só
 permitem usá-lo para adequar o app à idade.
 
-- **0 a 12 anos:** o login não abre, com a explicação na tela. O catálogo segue
-  aberto. Os termos já diziam isso.
+- **0 a 12 anos:** o login não abre, com a explicação na tela, e a conta não volta
+  sozinha num celular novo. O catálogo segue aberto. Os termos já diziam isso.
 - **13 a 17:** vale o de todos, que já é o fechado: perfil em "Só eu" e aviso antes
   de deixar público. O aviso agora lembra o menor de só combinar venda ou troca
   com um adulto junto.
