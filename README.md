@@ -69,7 +69,7 @@ histórico (não movemos nada).
 | `dbfw` | Dragon Ball Fusion World | TCGCSV cat. 80 (≠ Masters) | USD |
 | `dbs` | Dragon Ball Super Card Game Masters | TCGCSV cat. 27 (Bandai 2017+, "Masters" desde 2022; só a edição EN; id do productId, porque o número repete na Pre-Release, na Release Event, na 2nd Edition e nas promos; essas três sem foto pegam a da carta-irmã do set de origem, e a promo que só muda o carimbo usa a de outra tiragem, par a par, em `scripts/data/dbs-foto-de-outra-tiragem.json`; o BT26 das Pre-Release fica fixo como BT26_PR) | USD |
 | `ygo` | Yu-Gi-Oh! | TCGCSV cat. 2 (~46k impressões — o maior; reimpressão sem foto lá usa a da mesma carta em outro set, par a par, em `scripts/data/ygo-foto-de-outro-set.json`) | USD |
-| `digimon` | Digimon Card Game | TCGCSV cat. 63 | USD |
+| `digimon` | Digimon Card Game | TCGCSV cat. 63 (carta com selo de evento sem foto lá pega a da carta do set; Demo Deck e torneio de loja, par a par, em `scripts/data/digimon-foto-de-outra-tiragem.json`) | USD |
 | `riftbound` | Riftbound | TCGCSV cat. 89 (Riot) | USD |
 | `unionarena` | Union Arena | TCGCSV cat. 81 (Bandai; um anime por set) | USD |
 | `narutocg` | Naruto Card Game (2027) | o NARUTO CARD GAME da Bandai, lançamento mundial em 2027: curadoria das promos de evento (a Chakra Card da Gen Con 2026, scan próprio) + TCGCSV cat. 93, diária (padrão do sync desde 2026-11-22; a variável `NARUTO_TCGCSV_CATEGORY` só troca a categoria ou, com `0`, desliga). Foi a linha `nrt-ncg` do `naruto` até 2026-11-11; ids `nrt-ncg-` mantidos, `src/migra-mbc.js` leva a coleção de quem marcou e o histórico de preço é herdado do acervo do Naruto | USD |
