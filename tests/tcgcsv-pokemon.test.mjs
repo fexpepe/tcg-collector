@@ -615,6 +615,18 @@ test("par gravado de um pedaço do set japonês vale pelo preço, sem levar a fo
   assert.equal(groupFits(m), false); // por isso o sync não aplica a régua da metade ao par gravado
 });
 
+// 26/12/2026: o CI da main ficou vermelho quando o build diário gravou o 024 da
+// neo4-229 no chunk. O par segue valendo com o número da fonte ou o corrigido.
+test("carta com o número corrigido ainda acha o par gravado, e a foto marcada segue fora", () => {
+  const produtos = [{ productId: 577165, name: "Dark Houndoom", imageCount: 1 }];
+  const precos = [{ productId: 577165, subTypeName: "Holofoil", marketPrice: 30 }];
+  for (const number of ["229", "024"]) {
+    const m = matchGroupByProduct([{ id: "neo4-229-ja", number }], produtos, precos, { 229: 577165 }, new Set(["229"]));
+    assert.equal(m.entries["neo4-229-ja"].u, 30, number);
+    assert.equal(m.entries["neo4-229-ja"].img, undefined, number);
+  }
+});
+
 test("o sync aceita par gravado que cobre só parte do set", async () => {
   const { readFile } = await import("node:fs/promises");
   const sync = await readFile(new URL("../scripts/sync-tcgcsv-pokemon.mjs", import.meta.url), "utf8");
@@ -632,9 +644,10 @@ test("tcgcsv-ja-produtos.json: toda carta do set tem par, sem produto repetido n
   for (const [grupo, { setId, cartas, semFoto }] of pins) {
     for (const n of semFoto) assert.ok(cartas[n], `${setId}: semFoto ${n} sem par`);
     assert.equal(alias[grupo], undefined, `${grupo}: ou apelido (por número) ou par por produto, não os dois`);
-    const nossos = (await ler(`sets/ja/${setId}.json`)).map((c) => c.number);
+    // Pelo id, não pelo `number`: a neo4-229 imprime 024 e o build corrige o número.
+    const nossos = new Set((await ler(`sets/ja/${setId}.json`)).map((c) => c.id));
     for (const [num, prod] of Object.entries(cartas)) {
-      assert.ok(nossos.includes(num), `${setId}: a carta ${num} não existe no chunk`);
+      assert.ok(nossos.has(`${setId}-${num}-ja`), `${setId}: a carta ${num} não existe no chunk`);
       assert.ok(Number.isInteger(prod) && !usados.has(prod), `${setId} ${num}: produto ${prod} repetido ou inválido`);
       usados.add(prod);
     }

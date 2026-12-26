@@ -296,6 +296,13 @@ export function nameFits(m) {
 //   semFoto: Set de números cujo par só vale pro preço — a imagem de lá não é a
 //            carta (o cartaz "Image Coming Soon" conta como foto na imageCount)
 //            ou tem marca d'água sobre a arte (PMCG1, 3, 4 e neo1, 2, 4)
+//
+// A chave é o número que está no ID, e o id nunca muda; o `number` pode mudar.
+// Em 26/12/2026 a neo4-229 ganhou o número certo, 024 (tabela do nome impresso,
+// que o enrich-ja aplica DEPOIS desta etapa). O mesmo build vê 229 quando a
+// TCGdex responde e 024 quando o chunk vem do catálogo versionado; só pelo
+// `number`, no segundo caso ela perdia o preço.
+const numeroDoId = (id) => String(id || "").replace(/-ja$/, "").split("-").pop();
 export function matchGroupByProduct(chunk, products, prices, cartas, semFoto) {
   const byId = new Map((products || []).filter((p) => p && p.productId != null).map((p) => [p.productId, p]));
   const rowsByProduct = new Map();
@@ -307,10 +314,11 @@ export function matchGroupByProduct(chunk, products, prices, cartas, semFoto) {
   const entries = {};
   let matched = 0;
   for (const c of chunk || []) {
-    const prod = byId.get((cartas || {})[c.number]);
+    const num = [c.number, numeroDoId(c.id)].find((n) => (cartas || {})[n]);
+    const prod = byId.get((cartas || {})[num]);
     if (!prod) continue;
     matched++;
-    const img = semFoto && semFoto.has(c.number) ? "" : productImage(prod);
+    const img = semFoto && semFoto.has(num) ? "" : productImage(prod);
     const compact = compactTcgcsvPrice(rowsByProduct.get(prod.productId));
     if (img || compact) entries[c.id] = { ...(img ? { img } : {}), ...(compact || {}) };
   }
