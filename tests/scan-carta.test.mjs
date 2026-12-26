@@ -119,8 +119,25 @@ test("prefere a BORDA da carta à moldura impressa dela, que contrasta mais", ()
   assert.ok(larg > real * 0.97, `achou ${larg.toFixed(1)} px de largura; a carta tem ${real.toFixed(1)}`);
 });
 
+test("no escuro a carta ainda é achada: a amostra é clareada antes de procurar", () => {
+  // Uma carta de borda pouco mais clara que a mesa (110 contra 90), com um quarto da luz.
+  const R = rng(5), arte = Array.from({ length: 16 * 22 }, () => 60 + 80 * R()), q = new Uint8Array(192 * 264);
+  for (let y = 0; y < 264; y++) {
+    for (let x = 0; x < 192; x++) {
+      const v = x < 22 || x >= 170 || y < 28 || y >= 235 ? 90 : x < 30 || x >= 162 || y < 36 || y >= 227 ? 110 : arte[Math.floor((y - 28) / 12) * 16 + Math.floor((x - 22) / 12)];
+      q[y * 192 + x] = v * 0.25 + R() * 3;
+    }
+  }
+  const brilho = q.reduce((s, v) => s + v, 0) / q.length;
+  assert.ok(brilho < S.AUTO.brilho && brilho > S.AUTO.penumbra.brilho, `brilho ${brilho.toFixed(0)}`);
+  assert.equal(S.temCarta(q, brilho), true);
+  assert.equal(S.temCarta(q, 100), false, "sem clarear, a borda fica abaixo da força mínima");
+  // Clarear não inventa carta na mesa vazia, onde só há ruído.
+  assert.equal(S.temCarta(new Uint8Array(192 * 264).map(() => 22 + R() * 4), 24), false);
+});
+
 test("o disparo automático espera mais quando não há carta no quadro", () => {
-  const parada = { movimento: 1, contraste: 40, brilho: 120 };
+  const parada = { movimento: 0.05, contraste: 40, brilho: 120 };
   const roda = (m, n) => { let st = { armado: true, parados: 0 }, i = 0; for (; i < n; i++) { const r = S.passoAuto(st, m); st = r.st; if (r.disparar) return i + 1; } return 0; };
   // Com carta (ou sem o campo, como antes): na terceira amostra parada.
   assert.equal(roda(Object.assign({ carta: true }, parada), 40), S.AUTO.quadros);
@@ -128,7 +145,8 @@ test("o disparo automático espera mais quando não há carta no quadro", () => 
   // Sem carta achada: só depois de `semCarta` amostras — e sai, não fica mudo.
   assert.equal(roda(Object.assign({ carta: false }, parada), 40), S.AUTO.semCarta);
   assert.ok(S.AUTO.semCarta > S.AUTO.quadros);
-  // No scanner: a carta é procurada com o laço armado e entra nas assinaturas da foto.
-  assert.match(scanSrc, /m\.carta = !!acharCarta\(cinzaDe\(ctxCarta\.getImageData\(0, 0, 96, 132\)\.data\), 96, 132, 0\.22\);/);
+  // No scanner: a carta é procurada com o laço armado, ou no escuro (a dica de pouca luz
+  // depende disso), e entra nas assinaturas da foto.
+  assert.match(scanSrc, /if \(\(autoLigado && estAuto\.armado\) \|\| \(m\.imagem && m\.brilho < AUTO\.brilho\)\) m\.carta = temCarta\(q, m\.brilho\);/);
   assert.match(scanSrc, /const carta = cartaNoQuadro\(fonte, rec\);[\s\S]{0,120}?const fotos = fotosDoQuadro\(fonte, rec, carta\);/);
 });

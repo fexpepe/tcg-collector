@@ -2,6 +2,19 @@
  {
   "d": "2026-12-26",
   "k": "feature",
+  "u": "/explore",
+  "h": {
+   "pt": "O scanner lê sozinho com a carta na mão",
+   "en": "The scanner reads on its own, hand-held",
+   "es": "El escáner lee solo con la carta en la mano"
+  },
+  "pt": "Ponha a carta na moldura e espere: o scanner lê sem você tocar no botão, também com o celular na mão e com pouca luz. E, quando você tira a carta, o último resultado continua na tela até a próxima.",
+  "en": "Put the card in the frame and wait: the scanner reads it without a tap, even with the phone in your hand and in low light. And when you take the card away, the last result stays on screen until the next one.",
+  "es": "Pon la carta en el marco y espera: el escáner la lee sin que toques el botón, también con el móvil en la mano y con poca luz. Y, cuando retiras la carta, el último resultado sigue en pantalla hasta la siguiente."
+ },
+ {
+  "d": "2026-12-26",
+  "k": "feature",
   "u": "/settings#settingsPais",
   "h": {
    "pt": "Controle dos pais",
