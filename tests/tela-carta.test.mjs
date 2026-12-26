@@ -49,6 +49,20 @@ test("celular: a fileira −/Tenho/+ fica presa no pé, com folga do gesto de ho
   assert.ok(barra.includes("max(12px, var(--tabbar-lift, 12px))"));
 });
 
+// 2026-12-26: no app em Android 15+ o X abria com 75% embaixo da bateria. A bancada
+// (mobile/bancada.mjs) mede isto num Android de verdade, mas não roda em PR que só mexe
+// no styles.css. A gaveta de configurações do editor do blog tem o X no mesmo canto.
+test("botão de fechar no canto de cima desconta as barras do sistema", () => {
+  const x = regra("#cardPreviewModal .cs-lightbox .preview-close"), caixa = regra("\n.cs-lightbox");
+  assert.ok(x.includes("top: calc(16px + env(safe-area-inset-top, 0px));"), "o X embaixo da hora e da bateria");
+  assert.ok(x.includes("right: calc(16px + env(safe-area-inset-right, 0px));"), "o X embaixo dos três botões, com o celular deitado");
+  for (const lado of ["top", "right", "bottom", "left"]) assert.ok(caixa.includes(`max(24px, env(safe-area-inset-${lado}, 0px))`), `a carta embaixo da barra: ${lado}`);
+  // Na linha automática do grid o max-height da foto não vale: ela abre no tamanho do
+  // arquivo e perde o pé em toda tela mais baixa que ela.
+  assert.ok(caixa.includes("grid-template: minmax(0, 1fr) / minmax(0, 1fr);"), "a carta inteira na tela");
+  assert.ok(regra("\n.bed-config").includes("padding: calc(18px + env(safe-area-inset-top, 0px)) calc(20px + env(safe-area-inset-right, 0px))"), "editor do blog");
+});
+
 test("as notas PSA aparecem uma vez só (na seção de graduadas)", () => {
   assert.ok(!shared.includes("gradedHtml("), "a cotação não monta mais o bloco graded");
   assert.ok(shared.includes('<section class="cs-sec graded-price" data-graded-price hidden></section>'));

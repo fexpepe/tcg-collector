@@ -126,13 +126,44 @@ const leem = (sobreClaro, onde) => ate(() => iconesEscuros() === sobreClaro, `${
 async function fotoDaPagina(nome) { await leem(await paginaClara(), nome); foto(nome); }
 // Tela escura nos dois temas que cobre a página inteira, barras inclusive: clareia os
 // ícones e devolve a cor ao fechar. No tema claro eles ficavam pretos em cima (2026-12-25).
-async function porCima(nome, abrir, aberta, arquivo) {
+async function porCima(nome, abrir, aberta, arquivo, comElaAberta) {
   const claro = await paginaClara();
   await leem(claro, `antes de abrir ${nome}`);
   await js(abrir); await ate(() => js(aberta), `${nome} não abriu`);
   await leem(false, nome); await espera(800); foto(arquivo);
+  const visto = comElaAberta && await comElaAberta();
   sh("input keyevent 4"); await ate(() => js(`!(${aberta})`), `o voltar não fechou ${nome}`);
   await leem(claro, `depois de fechar ${nome}`);
+  return visto;
+}
+// O X da carta ampliada abria com 75% embaixo da bateria (2026-12-26). Mede a área livre e
+// cada parte da tela: [topo, direita, base, esquerda], em px da página. No WebView antigo o
+// recuo é zero, e a área livre é a janela inteira.
+async function foraDasBarras(onde, partes) {
+  const r = await js(`(() => {
+    const area = document.createElement('div'), r = {};
+    area.style.cssText = 'position:fixed;visibility:hidden;inset:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';
+    document.body.append(area);
+    const lados = (el) => { const c = el.getBoundingClientRect(); return [c.top, c.right, c.bottom, c.left].map(Math.round); };
+    r.livre = lados(area); area.remove();
+    for (const [nome, seletor] of ${JSON.stringify(Object.entries(partes))}) r[nome] = lados(document.querySelector(seletor));
+    return r;
+  })()`);
+  const [topo, direita, base, esquerda] = r.livre;
+  for (const nome of Object.keys(partes)) {
+    const [t, d, b, e] = r[nome]; // 1 px de folga: o arredondamento
+    exige(t >= topo - 1 && d <= direita + 1 && b <= base + 1 && e >= esquerda - 1, `${onde}: ${nome} embaixo das barras, ${JSON.stringify(r)}`);
+  }
+  return r;
+}
+// Deitado, os três botões vão pra um lado da tela, a câmera pro outro, e a altura cai pela metade.
+async function deitado(faz) {
+  const gira = (v) => sh(`settings put system user_rotation ${v}`);
+  let visto;
+  sh("settings put system accelerometer_rotation 0"); gira(1);
+  try { await ate(() => js("innerWidth > innerHeight"), "a tela não deitou"); await espera(1500); visto = await faz(); } finally { gira(0); }
+  await ate(() => js("innerWidth < innerHeight"), "a tela não voltou a ficar em pé");
+  return visto;
 }
 
 // ── preparo ─────────────────────────────────────────────────────────────────
@@ -239,11 +270,16 @@ await confere("scanner abre com a câmera ligada", async () => {
   return v;
 });
 
-await confere("carta ampliada: a hora e os botões leem por cima, e o voltar fecha só a foto", async () => {
-  const zoom = "#cardPreviewModal [data-cs-zoom]";
+await confere("carta ampliada: a hora e os botões leem por cima, o X e a carta ficam fora das barras, e o voltar fecha só a foto", async () => {
+  const zoom = "#cardPreviewModal [data-cs-zoom]", partes = { x: ".cs-lightbox .preview-close", carta: ".cs-lightbox img" };
   await vai("/games/pokemon/black-bolt/zekrom-ex-172-86"); await ate(() => js(`!!document.querySelector('${zoom}')`), "a carta não abriu");
-  await porCima("a carta ampliada", `document.querySelector('${zoom}').click()`, "!!document.querySelector('.cs-lightbox')", "11-carta-ampliada");
+  // Aberta é com a foto carregada: antes disso ela não tem tamanho pra medir.
+  const r = await porCima("a carta ampliada", `document.querySelector('${zoom}').click()`, "document.querySelector('.cs-lightbox img')?.naturalWidth > 0", "11-carta-ampliada", async () => ({
+    emPe: await foraDasBarras("em pé", partes),
+    deitada: await deitado(() => { foto("13-carta-ampliada-deitada"); return foraDasBarras("deitado", partes); }),
+  }));
   exige((await caminho()).endsWith("/zekrom-ex-172-86"), "o voltar saiu da carta junto com a foto");
+  return r;
 });
 
 await confere("editor de centralização: a hora e os botões leem por cima, e o voltar fecha só ele", async () => {
