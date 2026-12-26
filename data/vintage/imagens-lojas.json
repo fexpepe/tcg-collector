@@ -1,4 +1,202 @@
 {
+  "LL-036-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G8847343",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g8847343.jpg",
+    "titulo": "036/040",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "MC-537-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU542956",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu542956.jpg",
+    "titulo": "537/742",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "PCG9-004-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6820625",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6820625.jpg",
+    "titulo": "004/068",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "PCG9-006-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6820627",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6820627.jpg",
+    "titulo": "006/068",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "PCG9-008-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6820629",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6820629.jpg",
+    "titulo": "008/068",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "PCG9-011-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6820632",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6820632.jpg",
+    "titulo": "011/068",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "PCG9-016-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6820637",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6820637.jpg",
+    "titulo": "016/068",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "PCG9-030-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6820651",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6820651.jpg",
+    "titulo": "030/068",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "PCG9-031-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6820652",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6820652.jpg",
+    "titulo": "031/068",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "PCG9-032-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6820653",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6820653.jpg",
+    "titulo": "032/068",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "PCG9-042-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6820663",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6820663.jpg",
+    "titulo": "042/068",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "PCG9-046-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6820667",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6820667.jpg",
+    "titulo": "046/068",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "PCG9-050-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6820671",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6820671.jpg",
+    "titulo": "050/068",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "PCG9-052-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6820673",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6820673.jpg",
+    "titulo": "052/068",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "PCG9-055-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6820676",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6820676.jpg",
+    "titulo": "055/068",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "PCG9-059-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6820680",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6820680.jpg",
+    "titulo": "059/068",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "PCG9-061-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6820682",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6820682.jpg",
+    "titulo": "061/068",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "PCG9-062-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6820683",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6820683.jpg",
+    "titulo": "062/068",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "PCG9-064-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6820685",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6820685.jpg",
+    "titulo": "064/068",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "PCG9-066-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6820687",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6820687.jpg",
+    "titulo": "066/068",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "PCG9-067-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6820688",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6820688.jpg",
+    "titulo": "067/068",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "PCG9-068-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6820689",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6820689.jpg",
+    "titulo": "068/068",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
   "PMCG1-001-ja": {
     "loja": "suruga-ya",
     "anuncio": "https://www.suruga-ya.jp/product/detail/G3304114",
@@ -1871,6 +2069,240 @@
     "aplicado": "2026-12-25",
     "lista": "pokemon-ja-1996-2001"
   },
+  "SM10-090-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3991784",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3991784.jpg",
+    "titulo": "090/095",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "SV-P-032-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GL810435",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gl810435.jpg",
+    "titulo": "032/SV-P",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "SV-P-103-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN159728",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn159728.jpg",
+    "titulo": "103/SV-P",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "SV-P-106-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN159731",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn159731.jpg",
+    "titulo": "106/SV-P",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "SV-P-128-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN367526",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn367526.jpg",
+    "titulo": "128/SV-P",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "SV-P-146-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN471657",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn471657.jpg",
+    "titulo": "146/SV-P",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "SV-P-149-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN511201",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn511201.jpg",
+    "titulo": "149/SV-P",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "SV-P-172-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN638617",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn638617.jpg",
+    "titulo": "172/SV-P",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "SV-P-180-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN590741",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn590741.jpg",
+    "titulo": "180/SV-P",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "SV-P-182-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN590743",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn590743.jpg",
+    "titulo": "182/SV-P",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "SV-P-229-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN810113",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn810113.jpg",
+    "titulo": "229/SV-P",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "SV-P-233-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN831699",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn831699.jpg",
+    "titulo": "233/SV-P",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "SV-P-239-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN831705",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn831705.jpg",
+    "titulo": "239/SV-P",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "SV-P-240-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN831706",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn831706.jpg",
+    "titulo": "240/SV-P",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "SV-P-244-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN991886",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn991886.jpg",
+    "titulo": "244/SV-P",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "SV-P-251-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN991893",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn991893.jpg",
+    "titulo": "251/SV-P",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "SV-P-257-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN884081",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn884081.jpg",
+    "titulo": "257/SV-P",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "SV-P-264-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU165608",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu165608.jpg",
+    "titulo": "264/SV-P",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "SV-P-266-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU165610",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu165610.jpg",
+    "titulo": "266/SV-P",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "SV-P-267-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU165611",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu165611.jpg",
+    "titulo": "267/SV-P",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "SV-P-268-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU165612",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu165612.jpg",
+    "titulo": "268/SV-P",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "SV-P-278-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU192029",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu192029.jpg",
+    "titulo": "278/SV-P",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "SV-P-280-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU192031",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu192031.jpg",
+    "titulo": "280/SV-P",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "SV-P-283-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU192034",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu192034.jpg",
+    "titulo": "283/SV-P",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "SV-P-286-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU192037",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu192037.jpg",
+    "titulo": "286/SV-P",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "SV-P-287-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GU192038",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gu192038.jpg",
+    "titulo": "287/SV-P",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
   "SVM-001-ja": {
     "loja": "suruga-ya",
     "anuncio": "https://www.suruga-ya.jp/product/detail/GN748643",
@@ -3436,6 +3868,510 @@
     "revisado": "2026-12-25",
     "aplicado": "2026-12-25",
     "lista": "pokemon-ja-svm"
+  },
+  "SVN-032-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN833023",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn833023.jpg",
+    "titulo": "032/045",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "SVN-033-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN833024",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn833024.jpg",
+    "titulo": "033/045",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "SVN-034-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN833025",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn833025.jpg",
+    "titulo": "034/045",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "SVN-035-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN833026",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn833026.jpg",
+    "titulo": "035/045",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "SVN-036-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN833027",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn833027.jpg",
+    "titulo": "036/045",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "SVN-037-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN833028",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn833028.jpg",
+    "titulo": "037/045",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "SVN-038-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN833029",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn833029.jpg",
+    "titulo": "038/045",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "SVN-039-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN833030",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn833030.jpg",
+    "titulo": "039/045",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "SVN-040-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN833031",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn833031.jpg",
+    "titulo": "040/045",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "SVN-041-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN833032",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn833032.jpg",
+    "titulo": "041/045",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "SVN-042-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN833033",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn833033.jpg",
+    "titulo": "042/045",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "SVN-043-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN833034",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn833034.jpg",
+    "titulo": "043/045",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "SVN-044-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/GN833035",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/gn833035.jpg",
+    "titulo": "044/045",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "VS1-062-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6821264",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6821264.jpg",
+    "titulo": "062/141",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "VS1-103-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6821305",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6821305.jpg",
+    "titulo": "103/141",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "VS1-104-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6821306",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6821306.jpg",
+    "titulo": "104/141",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "VS1-105-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6821307",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6821307.jpg",
+    "titulo": "105/141",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "VS1-106-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6821308",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6821308.jpg",
+    "titulo": "106/141",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "VS1-107-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6821309",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6821309.jpg",
+    "titulo": "107/141",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "VS1-108-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6821310",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6821310.jpg",
+    "titulo": "108/141",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "VS1-109-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6821311",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6821311.jpg",
+    "titulo": "109/141",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "VS1-110-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6821312",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6821312.jpg",
+    "titulo": "110/141",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "VS1-111-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6821313",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6821313.jpg",
+    "titulo": "111/141",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "VS1-112-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6821314",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6821314.jpg",
+    "titulo": "112/141",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "VS1-113-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6821315",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6821315.jpg",
+    "titulo": "113/141",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "VS1-114-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6821316",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6821316.jpg",
+    "titulo": "114/141",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "VS1-115-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6821317",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6821317.jpg",
+    "titulo": "115/141",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "VS1-116-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6821318",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6821318.jpg",
+    "titulo": "116/141",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "VS1-117-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6821319",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6821319.jpg",
+    "titulo": "117/141",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "VS1-118-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6821320",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6821320.jpg",
+    "titulo": "118/141",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "VS1-119-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6821321",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6821321.jpg",
+    "titulo": "119/141",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "VS1-120-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6821322",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6821322.jpg",
+    "titulo": "120/141",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "VS1-121-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6821323",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6821323.jpg",
+    "titulo": "121/141",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "VS1-122-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6821324",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6821324.jpg",
+    "titulo": "122/141",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "VS1-123-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6821325",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6821325.jpg",
+    "titulo": "123/141",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "VS1-124-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6821326",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6821326.jpg",
+    "titulo": "124/141",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "VS1-125-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6821327",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6821327.jpg",
+    "titulo": "125/141",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "VS1-126-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6821328",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6821328.jpg",
+    "titulo": "126/141",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "VS1-127-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6821329",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6821329.jpg",
+    "titulo": "127/141",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "VS1-128-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6821330",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6821330.jpg",
+    "titulo": "128/141",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "VS1-129-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6821331",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6821331.jpg",
+    "titulo": "129/141",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "VS1-130-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6821332",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6821332.jpg",
+    "titulo": "130/141",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "VS1-131-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6821333",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6821333.jpg",
+    "titulo": "131/141",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "VS1-132-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6821334",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6821334.jpg",
+    "titulo": "132/141",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "VS1-133-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6821335",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6821335.jpg",
+    "titulo": "133/141",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "VS1-134-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6821336",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6821336.jpg",
+    "titulo": "134/141",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "VS1-135-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6821337",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6821337.jpg",
+    "titulo": "135/141",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "VS1-136-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6821338",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6821338.jpg",
+    "titulo": "136/141",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "VS1-137-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6821339",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6821339.jpg",
+    "titulo": "137/141",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "VS1-138-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6821340",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6821340.jpg",
+    "titulo": "138/141",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "VS1-139-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6821341",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6821341.jpg",
+    "titulo": "139/141",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "VS1-140-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6821342",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6821342.jpg",
+    "titulo": "140/141",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "VS1-141-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G6821343",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g6821343.jpg",
+    "titulo": "141/141",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "XY-P-107-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G4216532",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g4216532.jpg",
+    "titulo": "107/XY-P",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "XY5-Bt-079-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G5367352",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g5367352.jpg",
+    "titulo": "079/070",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "XY5-Bt-080-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G5367353",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g5367353.jpg",
+    "titulo": "080/070",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
   },
   "cdm-eva-p2-ed1": {
     "loja": "suruga-ya",
@@ -19672,5 +20608,275 @@
     "revisado": "2026-12-25",
     "aplicado": "2026-12-25",
     "lista": "naruto-trading-cards-2004-2005"
+  },
+  "smB-001-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3238936",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3238936.jpg",
+    "titulo": "001/018",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "smB-002-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3238937",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3238937.jpg",
+    "titulo": "002/018",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "smB-003-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3238938",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3238938.jpg",
+    "titulo": "003/018",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "smB-004-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3238939",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3238939.jpg",
+    "titulo": "004/018",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "smB-005-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3238940",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3238940.jpg",
+    "titulo": "005/018",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "smB-006-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3238941",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3238941.jpg",
+    "titulo": "006/018",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "smB-007-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3238942",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3238942.jpg",
+    "titulo": "007/018",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "smB-008-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3238943",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3238943.jpg",
+    "titulo": "008/018",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "smB-009-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3238944",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3238944.jpg",
+    "titulo": "009/018",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "smB-010-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3238945",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3238945.jpg",
+    "titulo": "010/018",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "smB-011-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3238946",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3238946.jpg",
+    "titulo": "011/018",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "smB-012-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3238947",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3238947.jpg",
+    "titulo": "012/018",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "smB-013-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3238948",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3238948.jpg",
+    "titulo": "013/018",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "smB-014-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3238949",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3238949.jpg",
+    "titulo": "014/018",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "smB-015-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3238950",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3238950.jpg",
+    "titulo": "015/018",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "smB-016-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3238951",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3238951.jpg",
+    "titulo": "016/018",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "smB-017-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3238952",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3238952.jpg",
+    "titulo": "017/018",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "smB-018-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3238953",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3238953.jpg",
+    "titulo": "018/018",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "smI-033-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3877694",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3877694.jpg",
+    "titulo": "033/038",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "smK-003-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3944750",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3944750.jpg",
+    "titulo": "003/031",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "smK-005-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3944752",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3944752.jpg",
+    "titulo": "005/031",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "smK-016-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3944763",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3944763.jpg",
+    "titulo": "016/031",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "smK-018-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3944765",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3944765.jpg",
+    "titulo": "018/031",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "smK-019-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3944766",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3944766.jpg",
+    "titulo": "019/031",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "smK-020-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3944767",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3944767.jpg",
+    "titulo": "020/031",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "smK-021-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3944768",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3944768.jpg",
+    "titulo": "021/031",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "smK-022-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3944769",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3944769.jpg",
+    "titulo": "022/031",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "smK-023-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3944770",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3944770.jpg",
+    "titulo": "023/031",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "smK-024-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3944771",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3944771.jpg",
+    "titulo": "024/031",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
+  },
+  "smK-025-ja": {
+    "loja": "suruga-ya",
+    "anuncio": "https://www.suruga-ya.jp/product/detail/G3944772",
+    "foto": "https://cdn.suruga-ya.jp/database/pics/game/g3944772.jpg",
+    "titulo": "025/031",
+    "revisado": "2026-12-26",
+    "aplicado": "2026-12-26",
+    "lista": "pokemon-ja-avulsas"
   }
 }

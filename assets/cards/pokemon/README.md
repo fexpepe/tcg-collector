@@ -8,16 +8,16 @@ fonte tem** (`scripts/merge-catalogs.mjs`, régua em
 fonte. Aqui ele só preenche o vazio: no dia em que a TCGdex ou a Bulbapedia
 publicarem o scan, a carta passa a usar o de lá sozinha, no build completo
 seguinte. Na frente do TCGplayer a curada passa: nos sets antigos a foto de lá
-tem marca d'água sobre a arte, e no Generations Start Decks ela nunca existiu (o
-endereço está gravado na carta e responde 403).
+tem marca d'água sobre a arte, e no Generations Start Decks e nas caixas de
+treinador ela nunca existiu (o endereço está gravado na carta e responde 403).
 
 - O `<id>` é o do catálogo, com o idioma (`PMCG1-001-ja`, `neo4-107-ja`).
 - **Trocar a imagem de uma carta não é sobrescrever.** `/assets/*` sai com um ano
   de `immutable`; a nova entra como `<id>-v2.webp` e a anterior sai do
   repositório (a mesma regra do Naruto).
 - A procedência de cada foto (produto, foto, título) fica em
-  `data/vintage/imagens-lojas.json`, listas `pokemon-ja-1996-2001` e
-  `pokemon-ja-svm`.
+  `data/vintage/imagens-lojas.json`, listas `pokemon-ja-1996-2001`,
+  `pokemon-ja-svm` e `pokemon-ja-avulsas`.
 
 ## Sets japoneses de 1996 a 2001 (25/12/2026)
 
@@ -70,3 +70,31 @@ TCGdex não tem o set.
 - **Receita**: 63:88, de 734 px para 640 de largura, cantos transparentes no raio
   da carta (3 mm), webp q80.
 - **Segue sem imagem 1**: a ヒポポタス (Hippopotas, 066), anunciada sem foto.
+
+## Cartas que faltavam em 12 sets (26/12/2026)
+
+134 das 204 cartas japonesas que ainda estavam sem imagem, com **foto de anúncio
+do Suruga-ya**. O Fernando liberou em 26/12/2026, vista uma amostra de 24.
+
+| Set | Com foto | O que é |
+|---|---|---|
+| `PCG9` | 20 de 20 | さいはての攻防, 2006 |
+| `VS1` | 40 de 43 | ポケモンカード★VS, 2001: os わざマシン e os Treinadores |
+| `smB`, `smK`, `SVN` | 42 de 42 | caixas e decks de treinador, importados do TCGplayer sem foto |
+| `SV-P` | 25 de 76 | promos de Scarlet & Violet |
+| `LL`, `MC`, `SM10`, `smI`, `XY-P`, `XY5-Bt` | 7 | avulsas |
+
+- **Busca**: a de compra da loja, por set, uma página a cada 35 s. O navegador
+  pediu a verificação uma vez, e quem passou por ela foi o Fernando.
+- **Casamento**: o número do título (`004/068`, `103/SV-P`), um anúncio por carta.
+  A página foi lida com a tradução automática do Chrome, então o `titulo` da
+  procedência guarda só o número, que a tradução não mexe.
+- **Conferência**: o número e o nome impressos nas 134 fotos.
+- **Receita**: a de sempre. As de 2023 para cá vêm com 734 a 740 px e saem em 640;
+  as antigas ficam na largura que vieram, 271 a 368 px.
+- **LEGEND**: a `LL-036` é a metade de baixo do Darkrai & Cresselia, carta deitada.
+  Entra em pé, girada para o mesmo lado da `LL-035`: lado a lado, as duas metades
+  se encaixam.
+- **Seguem sem imagem 70**: 51 `SV-P` que a loja anuncia sem foto, as três energias
+  do `VS1` (143, 144 e 151), cinco energias básicas do `MC`, três soltas (`M1L-151`,
+  `SI-013` e `SM1p-064`) e as oito já ditas acima.
