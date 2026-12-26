@@ -21,6 +21,21 @@ test("a curada só preenche carta que a fonte deixa sem imagem", () => {
   assert.equal(imagemDoMerge(TCGDEX_JA, { lang: "ja", curada, semArte: new Set([TCGDEX_JA]) }), PASTA_CURADAS + curada, "URL que responde 404 é vazia");
 });
 
+test("a curada passa na frente do endereço do TCGplayer gravado no chunk", () => {
+  // Set importado de lá (SVM): o endereço vem na carta, mas a foto não existe.
+  assert.equal(imagemDoMerge(TCGPLAYER, { lang: "ja", curada: "SVM-001-ja.webp" }), PASTA_CURADAS + "SVM-001-ja.webp");
+  assert.equal(imagemDoMerge(TCGPLAYER, { lang: "ja" }), TCGPLAYER, "sem curada, fica o que estava");
+  assert.equal(imagemDoMerge(TCGPLAYER, { lang: "en", outra: TCGPLAYER }), TCGPLAYER);
+});
+
+test("SVM: cada carta com o nome impresso no número dela", () => {
+  const por = new Map(ler("data/sets/ja/SVM.json").map((c) => [c.id, c]));
+  const v = por.get("SVM-042-ja"), e = por.get("SVM-043-ja");
+  assert.deepEqual([v.name, v.pokemonName, v.dexId, v.stage], ["Voltorb", "Voltorb", 100, "Basic"]);
+  assert.deepEqual([e.name, e.pokemonName, e.dexId, e.stage], ["Electrode", "Electrode", 101, "Stage1"]);
+  assert.equal(por.get("SVM-001-ja").image, PASTA_CURADAS + "SVM-001-ja.webp");
+});
+
 test("sem curada, a régua de antes: TCGplayer só no vazio, e a URL quebrada fica se não há outra", () => {
   assert.equal(imagemDoMerge("", { lang: "en", outra: TCGPLAYER }), TCGPLAYER);
   assert.equal(imagemDoMerge(TCGDEX_EN, { lang: "en", outra: TCGPLAYER }), TCGDEX_EN);
@@ -58,10 +73,10 @@ test("assets/cards/pokemon: todo arquivo é de uma carta do catálogo, na receit
     assert.ok(!fotos.has(p.foto), `${id} e ${fotos.get(p.foto)} com a mesma foto`);
     fotos.set(p.foto, id);
   }
-  // Só as 7 que a loja não tem com foto ficam de fora dos seis sets.
+  // Só as 8 que a loja não tem com foto ficam de fora dos sete sets.
   const faltam = [];
-  for (const set of ["PMCG1", "PMCG3", "PMCG4", "neo1", "neo2", "neo4"]) {
+  for (const set of ["PMCG1", "PMCG3", "PMCG4", "neo1", "neo2", "neo4", "SVM"]) {
     for (const c of ler(`data/sets/ja/${set}.json`)) if (!idx.has(c.id)) faltam.push(c.id);
   }
-  assert.deepEqual(faltam.sort(), ["PMCG1-097-ja", "PMCG1-098-ja", "PMCG1-099-ja", "PMCG1-100-ja", "PMCG1-101-ja", "PMCG1-102-ja", "PMCG4-063-ja"]);
+  assert.deepEqual(faltam.sort(), ["PMCG1-097-ja", "PMCG1-098-ja", "PMCG1-099-ja", "PMCG1-100-ja", "PMCG1-101-ja", "PMCG1-102-ja", "PMCG4-063-ja", "SVM-066-ja"]);
 });

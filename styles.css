@@ -1448,6 +1448,11 @@ input::placeholder {
    celular (regra no @media abaixo); no desktop nem pinta. */
 .results-header-sets { align-items: center; gap: 10px; }
 .results-header-sets > p { margin-right: auto; }
+/* A contagem nasce vazia (2026-12-26): a casca dizia "0 results" até o script
+   contar, e era o que o robô sem JS lia ao lado da lista de sets. Fica guardado
+   o lugar de "187 resultados", pra linha já nascer quebrada onde vai ficar. */
+.results-header-sets > p:empty { min-width: 6.3em; }
+.results-header-sets > p:empty:lang(en) { min-width: 4.5em; }
 .results-header-sets .set-region { display: flex; align-items: center; }
 .results-header-sets .set-region-chips { gap: 6px; }
 .results-header-sets .set-region-chips .chip { min-height: 38px; padding: 0 14px; font-size: 13px; }
@@ -1595,8 +1600,10 @@ input::placeholder {
   .results-header-sets .results-sort select { height: 44px; }
   .results-header-sets > p { white-space: nowrap; }
   .results-header-sets .view-toggle { flex: none; }
-  .results-header-sets:has(> .set-region:not([hidden])) { flex-wrap: wrap; row-gap: 10px; }
-  .results-header-sets:has(> .set-region:not([hidden])) .results-sort { margin-left: auto; }
+  /* Mesma condição que mostra a origem (#setRegionChips): pelo hidden, que só o
+     app.js põe, os outros jogos abriam com a linha quebrada em celular estreito. */
+  html[data-game="pokemon"][data-cardlang="all"] .results-header-sets { flex-wrap: wrap; row-gap: 10px; }
+  html[data-game="pokemon"][data-cardlang="all"] .results-header-sets .results-sort { margin-left: auto; }
 }
 /* Tela bem estreita: o "Filtros" vira só o ícone pra caber ao lado de "Novo
    showcase" + a Visualização numa linha (mesmo recurso dos botões de pasta ≤560px). */
@@ -13946,6 +13953,23 @@ select,
 }
 /* Link com cara de botão numa linha das Configurações (o conector de IA). */
 .setting-abre { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; font-weight: 700; text-decoration: none; }
+/* Controle dos pais (src/responsavel.js, 2026-12-25). A caixa é a .list-modal do
+   núcleo com as linhas da denúncia (.den-op). */
+.setting-pais-link { display: inline-flex; align-items: center; align-self: flex-start; min-height: 44px; margin-bottom: -12px; color: var(--muted); font-size: 13px; }
+.setting-info > span b { color: var(--text); }
+/* fieldset na frente: as regras da .den-motivos vêm depois, noutra folha. */
+fieldset.setting-pais-grupo { margin-top: 20px; }
+fieldset.setting-pais-grupo legend { color: var(--text); font-weight: 700; }
+/* São mais de 50 jogos: o "Continuar" fica à vista enquanto a lista rola. O
+   -22px é o respiro da .list-modal-box, que senão mostra uma linha por baixo. */
+.setting-pais-pe { position: sticky; bottom: -22px; margin: 0 -22px -22px; padding: 12px 22px 18px; border-top: 1px solid var(--line); background: var(--surface); text-align: center; }
+.setting-pais-pe > p { margin: 0; color: var(--muted); font-size: 14px; }
+.setting-pais-pe > .den-erro { color: var(--danger); }
+.setting-pais-pe > .list-modal-foot { margin-top: 10px; }
+.setting-pais-campo { display: grid; gap: 6px; margin-bottom: 14px; color: var(--muted); font-size: 14px; }
+/* Bolinhas sem ser campo de senha: num type=password o navegador oferece salvar
+   o PIN, e o preencheria sozinho pra quem está com o aparelho na mão. */
+.setting-pais-campo .list-input { max-width: 170px; min-height: 48px; margin: 0; font-size: 22px; letter-spacing: 0.4em; -webkit-text-security: disc; }
 .setting-danger-btn:hover { background: color-mix(in srgb, var(--danger) 12%, transparent); border-color: var(--danger); color: var(--danger); }
 
 /* /delete-account (2026-12-23): a caixa com o botão. Reserva a altura porque o
@@ -17301,6 +17325,8 @@ a.lore-card:hover, a.lore-card:focus-visible { border-color: var(--accent); }
 .den-motivos legend, .den-detalhe > span { padding: 0; margin-bottom: 6px; color: var(--muted); font-size: 14px; }
 .den-op { display: flex; align-items: center; gap: 12px; min-height: 44px; border-bottom: 1px solid var(--line); color: var(--text); font-weight: 500; cursor: pointer; }
 .den-op input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+/* A 2ª linha de um jogo com mais de um endereço, no controle dos pais. */
+.den-op small { display: block; padding-bottom: 8px; color: var(--muted); font-size: 13px; font-weight: 400; line-height: 1.4; }
 .den-detalhe { display: grid; margin-top: 16px; }
 /* 16px: abaixo disso o iPhone dá zoom ao focar. */
 .den-detalhe textarea {
@@ -17323,7 +17349,7 @@ a.lore-card:hover, a.lore-card:focus-visible { border-color: var(--accent); }
    a.setting-open (42 px) vem numa folha depois desta. */
 .den-linha button, .den-linha > a[href] { flex: none; min-height: 44px; }
 /* Links compartilhados (src/meus-links.js), na mesma página e no mesmo desenho. */
-#settingsLinks { scroll-margin-top: calc(var(--header-h, 56px) + 12px); } /* o topo é fixo */
+#settingsLinks, #settingsPais { scroll-margin-top: calc(var(--header-h, 56px) + 12px); } /* o topo é fixo */
 #settingsLinks .setting-field-hint { margin: 0 0 12px; }
 #settingsLinks .setting-field-hint a { color: inherit; }
 .den-linha a { color: var(--text); font-weight: 700; }

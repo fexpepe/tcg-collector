@@ -1,5 +1,18 @@
 [
  {
+  "d": "2026-12-26",
+  "k": "feature",
+  "u": "/settings#settingsPais",
+  "h": {
+   "pt": "Controle dos pais",
+   "en": "Parental control",
+   "es": "Control parental"
+  },
+  "pt": "Quem cuida de uma criança ou adolescente escolhe quais jogos aparecem no aparelho e tranca a escolha com um PIN. Os outros somem das telas, da busca, do scanner e dos links. Nada sai da coleção: as cartas voltam quando o jogo é liberado. Fica nas Configurações, em “Para pais e responsáveis”.",
+  "en": "Anyone looking after a child or teenager can pick which games show up on the device and lock the choice with a PIN. The others disappear from the screens, search, scanner and links. Nothing leaves the collection: the cards come back when the game is allowed. It's in Settings, under “For parents and guardians”.",
+  "es": "Quien cuida de un niño o adolescente elige qué juegos aparecen en el dispositivo y bloquea la elección con un PIN. Los demás desaparecen de las pantallas, la búsqueda, el escáner y los enlaces. Nada sale de la colección: las cartas vuelven cuando se permite el juego. Está en Configuración, en “Para madres, padres y tutores”."
+ },
+ {
   "d": "2026-12-25",
   "k": "feature",
   "u": "/explore",

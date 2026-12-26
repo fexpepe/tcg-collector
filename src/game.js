@@ -622,6 +622,9 @@
     // da tela de Sets, do hub e do "compartilhar" saem daqui.
     urlDoJogo: urlDoJogo,
     urlDoSet: urlDoSet,
+    // A tabela inteira: o controle dos pais (src/responsavel.js) lista os jogos
+    // por ela e guarda os endereços dos liberados.
+    enderecos: URL_DOS_JOGOS,
     // O jogo/linha ou o set é vintage (menu Vintage): a ordem padrão da grade.
     vintageDoJogo: vintageDoJogo,
     vintageDoSet: vintageDoSet,

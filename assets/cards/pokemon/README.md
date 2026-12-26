@@ -7,15 +7,17 @@ fonte tem** (`scripts/merge-catalogs.mjs`, régua em
 É diferente dos outros jogos, em que o arquivo curado substitui a imagem da
 fonte. Aqui ele só preenche o vazio: no dia em que a TCGdex ou a Bulbapedia
 publicarem o scan, a carta passa a usar o de lá sozinha, no build completo
-seguinte. Na frente do TCGplayer a curada passa, porque nos sets desta pasta a
-foto de lá tem marca d'água sobre a arte.
+seguinte. Na frente do TCGplayer a curada passa: nos sets antigos a foto de lá
+tem marca d'água sobre a arte, e no Generations Start Decks ela nunca existiu (o
+endereço está gravado na carta e responde 403).
 
 - O `<id>` é o do catálogo, com o idioma (`PMCG1-001-ja`, `neo4-107-ja`).
 - **Trocar a imagem de uma carta não é sobrescrever.** `/assets/*` sai com um ano
   de `immutable`; a nova entra como `<id>-v2.webp` e a anterior sai do
   repositório (a mesma regra do Naruto).
 - A procedência de cada foto (produto, foto, título) fica em
-  `data/vintage/imagens-lojas.json`, lista `pokemon-ja-1996-2001`.
+  `data/vintage/imagens-lojas.json`, listas `pokemon-ja-1996-2001` e
+  `pokemon-ja-svm`.
 
 ## Sets japoneses de 1996 a 2001 (25/12/2026)
 
@@ -49,3 +51,22 @@ as do Naruto Card Game e do Data Carddass.
 - **Seguem sem imagem 7**: as seis energias básicas do Base (097 a 102), que a loja
   cadastra sem foto, e a きずぐすり配合エネルギー do Rocket (063), de que só há a
   versão de brinde da CoroCoro.
+
+## Generations Start Decks (`SVM`, 25/12/2026)
+
+174 das 175 cartas do スタートデッキGenerations, de 2024, com **foto de anúncio do
+Suruga-ya**. É o primeiro set moderno com foto de loja: o Fernando liberou em
+25/12/2026, vista uma amostra de 8. O TCGplayer cadastrou as cartas sem foto, e a
+TCGdex não tem o set.
+
+- **Busca**: a de compra da loja por `スタートデッキGenerations`, 221 anúncios em 12
+  páginas, uma a cada 36 s, sem verificação de navegador. 175 trazem o número no
+  título (`022/175`), um por carta.
+- **Conferência**: o número e o símbolo `svM` impressos no rodapé das 174 fotos,
+  ao lado do nosso número e nome.
+- **Nomes trocados**: a carta impressa 042 é a ビリリダマ (Voltorb) e a 043 é o
+  マルマイン (Electrode). O TCGplayer tem as duas ao contrário, e o nosso catálogo
+  tinha herdado a troca; foi corrigida em `data/sets/ja/SVM.json`.
+- **Receita**: 63:88, de 734 px para 640 de largura, cantos transparentes no raio
+  da carta (3 mm), webp q80.
+- **Segue sem imagem 1**: a ヒポポタス (Hippopotas, 066), anunciada sem foto.

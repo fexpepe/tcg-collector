@@ -251,7 +251,8 @@
 
   (async function loadTopViewed() {
     if (!shared.fetchTopViewed) return;
-    const games = shared.GAME_SLUGS || ["pokemon", "lorcana"];
+    // Sem os jogos do controle dos pais: o ranking guardado pode ser de antes.
+    const games = shared.GAME_SLUGS.filter((g) => !window.TCGEscondidos?.fora(g));
     const guardado = leTopGuardado();
     topCarregando = true;
     // Esqueleto direto na grade: o render() ainda não pode ser chamado aqui (o

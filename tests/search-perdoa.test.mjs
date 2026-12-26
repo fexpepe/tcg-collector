@@ -7,6 +7,7 @@
 // Roda com: node --test tests/
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { SCHEMA, SCHEMA_PRICES, cardRows } from "../functions/api/_search-sql.js";
 import { aUmaLetra } from "../functions/api/_search-perdoa.js";
@@ -131,6 +132,45 @@ test("nenhuma tentativa varre a tabela de palavras", async () => {
 test("só o modo completo perdoa: decks e scanner esperam o que pediram; &ex=1 desliga", async () => {
   assert.deepEqual((await busca("charzard", { extra: "" })).ids, []);
   assert.deepEqual((await busca("charzard", { extra: "&full=1&ex=1" })).ids, []);
+});
+
+// O controle dos pais (src/escondidos.js) manda os jogos liberados no lugar do
+// "all". Nada de fora da lista pode voltar, nem pelo nome do jogo digitado, nem
+// pela correção de digitação.
+test("lista de jogos: a busca global só neles, em todos os caminhos", async () => {
+  const so = { game: "pokemon,magic" };
+  assert.deepEqual((await busca("dark", so)).ids, ["dark"], "o Dark Magician é do Yu-Gi-Oh!");
+  assert.deepEqual((await busca("dark", { ...so, extra: "" })).ids, ["dark"], "a busca curta também");
+  assert.deepEqual((await busca("pokemon charizard", so)).ids, ["zard", "zard-go", "zard-ja", "zard-sr"]);
+  assert.deepEqual((await busca("charzard", so)).ids, ["zard", "zard-go", "zard-ja", "zard-sr"], "corrige dentro da lista");
+  // O jogo escondido não entra pelo nome dele, certo ou talvez.
+  assert.deepEqual((await busca("yugioh dark magician", so)).ids, []);
+  assert.deepEqual((await busca("ygo dark magician", so)).ids, []);
+  assert.deepEqual((await busca("one piece shanks", so)).ids, []);
+  // Erro de digitação que só tem conserto num jogo escondido.
+  assert.deepEqual((await busca("blue eyes white dragn", so)).ids, []);
+});
+
+test("lista de jogos: total certo, e jogo que não existe não vira busca em todos", async () => {
+  const pede = async (game) => {
+    const r = await onRequestGet({ env: { DB: d1 }, request: new Request(`https://x/api/search?game=${game}&q=dark&full=1&limit=1`), waitUntil() {} });
+    return { status: r.status, corpo: await r.json() };
+  };
+  assert.equal((await pede("all")).corpo.t, 3);
+  assert.equal((await pede("magic,ygo")).corpo.t, 3);
+  assert.equal((await pede("magic,pokemon")).corpo.t, 1, "a conta não inclui os escondidos");
+  assert.equal((await pede("magic,")).corpo.t, 1);
+  assert.equal((await pede("magic,naoexiste'")).corpo.t, 1);
+  for (const lixo of [",", "naoexiste,outro", "all,"]) assert.equal((await pede(lixo)).status, 400, lixo);
+});
+
+test("lista com todos os jogos cabe no teto de parâmetros do D1", async () => {
+  const fonte = readFileSync(new URL("../functions/api/search.js", import.meta.url), "utf8");
+  const todos = [...fonte.match(/const GAMES = new Set\(\[([\s\S]*?)\]\)/)[1].matchAll(/"([a-z0-9]+)"/g)].map((m) => m[1]).filter((g) => g !== "all");
+  assert.ok(todos.length > 50);
+  const r = await busca("dark magician ritual curtain dragon 1/2 3/4", { game: todos.join(",") });
+  assert.deepEqual(r.ids, []);
+  for (const [, params] of sqls) assert.ok(params.length <= 100, `${params.length} parâmetros`);
 });
 
 test("a resposta corrigida fica menos tempo no cache", async () => {

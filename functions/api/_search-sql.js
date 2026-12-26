@@ -181,7 +181,8 @@ export function termosDaBusca(consulta) {
 // Sem ele o teto segue 100 — decks, listas e scanner buscam por tecla digitada
 // e mostram poucas linhas. `jogos`, `idioma` e `raridade` são os filtros da
 // busca que perdoa (_search-perdoa.js): o primeiro restringe os operandos da
-// global; os outros dois peneiram as cartas que casaram, sem ler linha a mais.
+// global (e é também a lista do controle dos pais, ver search.js); os outros
+// dois peneiram as cartas que casaram, sem ler linha a mais.
 export function buildSearch(game, consulta, limite, opts) {
   const termos = termosDaBusca(consulta);
   if (!termos.length) return null;
@@ -211,7 +212,10 @@ export function buildSearch(game, consulta, limite, opts) {
   // UMA letra também: "charizard x" quer a palavra X (Mega Charizard X), e
   // "x%" seriam milhares de linhas (xatu, xerneas…) sem relação com a busca.
   const selJogo = global ? "game, id" : "id";
-  const jogos = global && opts && opts.jogos ? opts.jogos.map(p).join(",") : "";
+  // Escritos na consulta, e não como parâmetro (2026-12-25): a lista do controle
+  // dos pais pode ter quase todos os jogos, e o D1 recusa statement com mais de
+  // 100. Slug é só letra e número; o que não for isso cai fora.
+  const jogos = global && opts && opts.jogos ? opts.jogos.filter((g) => /^[a-z0-9]+$/.test(g)).map((g) => `'${g}'`).join(",") : "";
   const ondeJogo = global ? (jogos ? `game IN (${jogos}) AND ` : "") : `game = ${pJogo} AND `;
   const operando = (t) => {
     if (/^\d+$/.test(t) || Array.from(t).length === 1) {
