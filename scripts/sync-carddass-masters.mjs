@@ -243,10 +243,18 @@ export function cardsOfSet(ip, def, scans) {
 //           (cartes.php?idl=20&idc=<coleção>&ids=<série>): o número, a
 //           raridade e um scan da FRENTE por carta. Medido em 2026-11-10:
 //           172 + 132 + 132, e os 436 números batem um a um com a lista. A
-//           第弐集 não está lá: entra pela lista, sem imagem. Todo scan traz a
-//           marca d'água do site no canto (aceito pelo Fernando em 2026-11-10,
-//           até a gente ter imagem própria: assets/cards/cdm/<id>.webp vence o
-//           scan, ver curatedImg).
+//           第弐集 não está lá: entra pela lista, e a imagem é a de FOTOS.
+//           Todo scan traz a marca d'água do site no canto (aceito pelo
+//           Fernando em 2026-11-10, até a gente ter imagem própria:
+//           assets/cards/cdm/<id>.webp vence o scan, ver curatedImg).
+//   FOTOS — as 172 da 第弐集 vêm dos anúncios do Suruga-ya, em
+//           assets/cards/cdm/ (2026-12-25, amostra vista e liberada pelo
+//           Fernando; procedência em data/vintage/imagens-lojas.json). A loja
+//           fotografa frente e verso lado a lado, 384×270: entra só a frente,
+//           com ~190 px de largura. É pequena, mas é o que há, e o número
+//           impresso nos dois lados foi conferido carta a carta. As SP têm
+//           também foto grande ("第2版"), que NÃO serve: a carta aparece sem o
+//           fundo dourado e sem o título.
 //   FICHA — エヴァンゲリオンカードのすべて (www2.hp-ez.com/hp/evacard/page1 e
 //           /page7): mês de lançamento, total e subsets de cada edição.
 //
@@ -387,10 +395,12 @@ const scansEva = () => scansAnimeCollection(20, SETS_EVA);
 //   FICHA — Card Check Box, cardcheckbox.com/a06a-bandai-3/
 //           cdm-naruto-movie-2005.html: Bandai, pacote de 10, "54種類＋α",
 //           numeração 001〜054.
+//   FOTOS — anúncios do Suruga-ya, em assets/cards/cdm/ (2026-12-25, amostra
+//           vista e liberada pelo Fernando): 33 das 63. As outras 30 estão
+//           cadastradas lá, mas sem foto. A loja escreve o título com 遺産 no
+//           lugar de 遺跡; a busca com o título certo não acha nada.
 //   Não há página oficial arquivada (o carddas.com/cdmasters do Wayback só
-//   tem Gundam War, Chaos Gear e Baoh) nem imagem por carta em fonte aberta:
-//   TCDB, Mandarake, Suruga-ya, Coleka e eBay barram acesso automatizado
-//   (contrato 4 do docs/CATALOGO.md). Todas entram sem imagem.
+//   tem Gundam War, Chaos Gear e Baoh) nem imagem por carta em fonte aberta.
 //
 // DATA: só o ano. O 火の国庵 diz "2005.9.2" e o Card Check Box "2005年8月
 // 下旬": as duas fontes não concordam nem no mês, e não há terceira. Fica
