@@ -193,7 +193,7 @@ real, login completo, e uma mudança do site aparecendo sem instalar nada.
   Feito em 23/12/2026 (`mobile/loja/README.md`), pronto para colar.
   Classificação enviada em 25/12/2026: 16 anos no Brasil.
 - Entrada por senha para a equipe que revisa o app.
-  Feito em 23/12/2026. Falta o Fernando criar a conta de revisão.
+  Feito em 23/12/2026. Conta de revisão criada e provada no S10 em 25/12/2026.
 - Conferir o que a lei brasileira de idade pede do app a partir de janeiro/2027.
   Estudado em 23/12/2026 (`docs/ECA-DIGITAL.md`): não segura o teste fechado.
   Perfil fechado por padrão (D6), página para responsáveis e, em 25/12/2026, a
@@ -210,8 +210,9 @@ melhorar durante. O primeiro envio é à mão.
 
 **25/12/2026:** a 1.0.0 está no teste interno, só com o Fernando. Instalada pela
 Play no S10, abre do zero em 0,75 s. Login e scanner passaram nela, com duas fotos de
-carta e as duas certas; falta uma carta na mão. Para o fechado faltam a conta de revisão, os
-formulários que dependem dela e os 12 e-mails (`mobile/loja/README.md`).
+carta e as duas certas; falta uma carta na mão. À noite, com os formulários completos, o
+teste fechado foi enviado ao Google. Está em análise (`mobile/loja/README.md`), e os 14
+dias só contam depois da aprovação, com os 12 testadores dentro.
 
 ### Fase 4. Melhor que a web
 
@@ -220,7 +221,10 @@ Na ordem do que mais pesa, medido na bancada e no S10:
 1. **Abertura:** tela de abertura até o primeiro conteúdo e início antecipado do
    WebView. Testar levar os arquivos com hash dentro do app para a primeira
    abertura não depender da rede.
-2. **Imagem principal dos Sets** (1,5 s para perto de 0,7 s).
+2. **Imagem principal dos Sets** (1,5 s para perto de 0,7 s). Em 26/12/2026 a tela
+   deixou de esperar a cotação do dólar na primeira visita, o que somava 0,4 s com
+   rede boa e até 2,5 s com ela lenta. Falta pedir a imagem mais cedo: ela só entra
+   na fila depois do script. A borda podia pôr o logo do destaque no HTML (uns 0,2 s).
 3. **Login por código:** seis números do e-mail digitados no app, sem sair dele.
    Depois, Google pelo seletor do Android.
 4. Vibração na leitura do scanner e tela acesa durante a sessão. **Feito em
@@ -228,6 +232,11 @@ Na ordem do que mais pesa, medido na bancada e no S10:
    ficava acesa: medido no S10, o vídeo da câmera a segura (sem o scanner ela
    apaga em 27 s, com ele passou de 60 s).
 5. Aviso de queda de preço pelo push do Android (gratuito).
+6. **Rolagem em set grande**, perto de 45 quadros por segundo no S10 (na busca, 58).
+   Visto em 26/12/2026, com processador lento simulado: ao chegar perto do fim da
+   lista entram 60 cartas de uma vez (`createPager`, no `shared.js`), um tranco de
+   até 0,1 s. Lotes de 12, pedidos mais cedo, parecem resolver, mas a medição variou
+   demais no computador: provar no S10 antes de mudar.
 
 ### Fase 5. Login que se restaura (prazo: abril de 2027)
 
