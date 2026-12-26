@@ -283,7 +283,11 @@ export function nameFits(m) {
 // ainda traz tradução automática, "航海" no lugar de アズマオウ) e os sets de
 // ginásio têm duas cartas do mesmo Pokémon do mesmo dono, que só o nível separa.
 // Então o par foi conferido uma vez, na foto, e gravado: o productId é estável
-// (é a chave do TCGplayer) e o número da TCGdex também.
+// (é a chave do TCGplayer) e o número do ID também. É o do id, e não o
+// `number`, porque o impresso pode ser corrigido depois: a Dark Houndoom do neo4
+// vem da TCGdex como 229 e o enrich-ja, que roda depois daqui, a passa pra 024.
+// Por `number` ela casava no build completo e deixava de casar no snapshot, com
+// o CI vermelho em toda PR (26/12/2026).
 //
 // Nunca sintetiza carta nova, como o matchGroupByName e pelo mesmo motivo: sem
 // número lá, não há id a dar. Produto que sumiu do grupo só não casa.
@@ -291,11 +295,12 @@ export function nameFits(m) {
 // Nos Trainer Kits em inglês o motivo é outro: um grupo do TCGplayer vale pelas
 // DUAS metades do kit (Latias e Latios), as duas numeradas de 1 a 30. Por
 // número, a carta 5 de uma metade levaria a foto da 5 da outra.
-//   cartas: { número nosso: productId } (data/tcgcsv-ja-produtos.json e
+//   cartas: { número do id: productId } (data/tcgcsv-ja-produtos.json e
 //           data/tcgcsv-en-produtos.json)
 //   semFoto: Set de números cujo par só vale pro preço — a imagem de lá não é a
 //            carta (o cartaz "Image Coming Soon" conta como foto na imageCount)
 //            ou tem marca d'água sobre a arte (PMCG1, 3, 4 e neo1, 2, 4)
+export const numeroDoId = (id) => String(id).replace(/-ja$/, "").split("-").pop(); // neo4-229-ja → 229
 export function matchGroupByProduct(chunk, products, prices, cartas, semFoto) {
   const byId = new Map((products || []).filter((p) => p && p.productId != null).map((p) => [p.productId, p]));
   const rowsByProduct = new Map();
@@ -307,10 +312,11 @@ export function matchGroupByProduct(chunk, products, prices, cartas, semFoto) {
   const entries = {};
   let matched = 0;
   for (const c of chunk || []) {
-    const prod = byId.get((cartas || {})[c.number]);
+    const num = numeroDoId(c.id);
+    const prod = byId.get((cartas || {})[num]);
     if (!prod) continue;
     matched++;
-    const img = semFoto && semFoto.has(c.number) ? "" : productImage(prod);
+    const img = semFoto && semFoto.has(num) ? "" : productImage(prod);
     const compact = compactTcgcsvPrice(rowsByProduct.get(prod.productId));
     if (img || compact) entries[c.id] = { ...(img ? { img } : {}), ...(compact || {}) };
   }
