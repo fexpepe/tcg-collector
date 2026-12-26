@@ -54,11 +54,13 @@
 //     achou irmã e a foto do par existe. No Yu-Gi-Oh o número muda de set pra
 //     set, e o nome sozinho erra: a Raigeki do Rarity Collection 5 tem texto
 //     japonês sobre o desenho e o nome não avisa. No Dragon Ball Super Masters
-//     é a promo que só muda o carimbo (26/12/2026).
+//     é a promo que só muda o carimbo; no Digimon, o Demo Deck e os packs de
+//     torneio de loja (26/12/2026).
 //
 // Quem usa: Riftbound (regra pura), Yu-Gi-Oh (`arte` e `pares`), Weiß (`arte`),
 // FFTCG (`arte`: a Noir), Palworld (regra pura), One Piece e DBFW
-// (REGRAS_BANDAI), Digimon (REGRAS_DIGIMON), DBS Masters (REGRAS_DBS).
+// (REGRAS_BANDAI), Digimon (REGRAS_DIGIMON e `pares`), DBS Masters
+// (REGRAS_DBS).
 // Ficaram de fora, medido no mesmo dia: Union Arena (as sem foto são as
 // paralelas "(SR*)", outra arte), Sorcery (sem número, e a promo tem arte
 // própria), Godzilla (o "+" do Promotion Pack é outra arte em 38 de 102
@@ -117,7 +119,17 @@ export const REGRAS_BANDAI = {
 // (ver `doNome` abaixo). Medido em 14/12/2026 nas 31 "(X Antibody)" de Release
 // Event e Pre-Release que TÊM foto: a regra acha a carta do set nas 31, e nos
 // 8 pares conferidos na imagem a arte é a mesma, só muda o selo.
-export const REGRAS_DIGIMON = { ...REGRAS_BANDAI, doNome: /^x antibody$/i };
+//
+// Em 26/12/2026 entraram os "Celebration Event Cards" (edição com selo dos
+// Release Special Booster) e, como parte do nome, "(English Exclusive)" e
+// "(Awakened)": 85 cartas sem foto. Conferido nos 115 pares com foto dos dois
+// lados (66 do Celebration 2.0, 1 do 2.5, 48 do Exceed Apocalypse): mesma arte
+// em todos.
+export const REGRAS_DIGIMON = {
+  soArteBase: true,
+  carimbo: /\s*(?:(?:Release|Celebration) Event Cards|Pre-Release Cards|:?\s*\d+\w* Anniversary Tournament Cards)\s*$/i,
+  doNome: /^(?:x antibody|english exclusive|awakened)$/i
+};
 
 // Qualificadores que identificam a arte, ordenados, numa string comparável.
 // `doNome`: parêntese que faz parte do NOME da carta, não da versão. No Digimon

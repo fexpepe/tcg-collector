@@ -6,10 +6,13 @@
 // Identidade: id = "dgm-<productId>". Imagens: CDN do TCGplayer (_in_1000x1000).
 // Acabamentos: Normal / Foil (u/uf).
 // Produto sem foto no TCGplayer (imageCount 0) usa a da carta-irmã: só a
-// Release Event/Pre-Release com a carta do mesmo set, porque o número se repete
-// na alt-art e nas promos (scripts/lib/imagem-da-irma.mjs).
+// Release Event/Celebration/Pre-Release com a carta do mesmo set, porque o
+// número se repete na alt-art e nas promos (scripts/lib/imagem-da-irma.mjs). As
+// do Demo Deck e dos packs de torneio de loja, que são a carta do set com outro
+// acabamento, vêm par a par de scripts/data/digimon-foto-de-outra-tiragem.json.
 //
 //   node scripts/sync-digimon.mjs
+import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dataDoGrupo, writeGameCatalog, readGlobalVar, preserveMissingCards } from "./lib/sync-common.mjs";
 import { desempataSetIds } from "./lib/setid-unico.mjs";
@@ -27,6 +30,8 @@ const ROOT = new URL("../", import.meta.url);
 const OUT = new URL("data/digimon/", ROOT);
 const API = "https://tcgcsv.com/tcgplayer/63";
 const UA = "Sleevu (sleevu.app) catalog sync";
+
+const { pares } = JSON.parse(await readFile(new URL("scripts/data/digimon-foto-de-outra-tiragem.json", ROOT), "utf8"));
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const imagemDoProduto = (productId) => `https://tcgplayer-cdn.tcgplayer.com/product/${productId}_in_1000x1000.jpg`;
@@ -60,7 +65,7 @@ async function run() {
   const marcas = []; // onde começam as cartas de cada grupo (desempate de setId, depois do laço)
   const pricing = {};
   // Produtos de TODOS os grupos: a irmã com foto pode estar em outro set.
-  const irmas = fotosDasIrmas(REGRAS_DIGIMON);
+  const irmas = fotosDasIrmas({ ...REGRAS_DIGIMON, pares });
 
   for (const g of groups) {
     await sleep(120);
