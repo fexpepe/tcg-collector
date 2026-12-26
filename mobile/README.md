@@ -134,7 +134,8 @@ sem pulo, navegação, voltar, câmera, salvar arquivo, link externo, ida e volt
 uso sem rede. Nas telas do site que fotografa, confere também se a hora e os botões do
 Android leem por cima, inclusive no scanner, na carta ampliada e no editor de
 centralização, que são escuros nos dois temas. Na carta ampliada, em pé e deitada, o X e
-a carta têm de ficar fora das barras. As fotos ficam no artefato `bancada-android-*`.
+a carta têm de ficar fora das barras; na folha que abre ao tocar numa carta do set, o
+voltar (‹) também. As fotos ficam no artefato `bancada-android-*`.
 
 **À mão**, contra a produção ou uma prévia:
 

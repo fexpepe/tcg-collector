@@ -4977,7 +4977,11 @@ html[data-carta] main > :not(#cardPreviewModal):not(.cs-more):not(.cs-esqueleto)
     overflow-y: auto;
   }
   #cardPreviewModal.is-entering .card-preview-panel { animation: cs-push 0.24s cubic-bezier(0.2, 0.8, 0.25, 1) both; }
+  /* flex: none porque a folha é uma coluna flex: ela espremia esta barra até os
+     56px, o recuo de cima sumia e 43% do voltar, que aqui é o fechar, ficava
+     embaixo da hora no app em Android 15+ (2026-12-26). */
   #cardPreviewModal .cs-bar {
+    flex: none;
     gap: 4px;
     min-height: 56px;
     margin: 0 -16px 4px;
@@ -5003,7 +5007,12 @@ html[data-carta] main > :not(#cardPreviewModal):not(.cs-more):not(.cs-esqueleto)
      primeira dobra, acima da barra de ação. */
   .cs-media,
   #cardPreviewModal.is-page .cs-media { position: relative; top: auto; padding: 6px 0 2px; }
-  .cs-art { width: min(100%, calc(50vh * 63 / 88)); width: min(100%, calc(50dvh * 63 / 88)); }
+  /* A carta encolhe o tamanho da barra do sistema: sem isso o valor desceria pra
+     fora da primeira dobra. */
+  .cs-art {
+    width: min(100%, calc((50vh - env(safe-area-inset-top, 0px)) * 63 / 88));
+    width: min(100%, calc((50dvh - env(safe-area-inset-top, 0px)) * 63 / 88));
+  }
   .cs-zoom-ico { opacity: 0.85; width: 34px; height: 34px; }
   #cardPreviewModal .preview-content { gap: 18px; padding-top: 10px; }
   .cs-head { gap: 8px; }

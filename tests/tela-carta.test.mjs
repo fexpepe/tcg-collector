@@ -61,6 +61,11 @@ test("botão de fechar no canto de cima desconta as barras do sistema", () => {
   // arquivo e perde o pé em toda tela mais baixa que ela.
   assert.ok(caixa.includes("grid-template: minmax(0, 1fr) / minmax(0, 1fr);"), "a carta inteira na tela");
   assert.ok(regra("\n.bed-config").includes("padding: calc(18px + env(safe-area-inset-top, 0px)) calc(20px + env(safe-area-inset-right, 0px))"), "editor do blog");
+  // O ‹ da folha: sem o flex: none a coluna espreme a barra do topo e o recuo some.
+  const topo = regra("  #cardPreviewModal .cs-bar", css.indexOf("/* TELA DA CARTA no celular"));
+  assert.ok(topo.includes("flex: none;") && topo.includes("padding: env(safe-area-inset-top, 0px) 8px 0;"), "o ‹ da folha embaixo da hora");
+  const carta = regra("  .cs-art", css.indexOf("/* TELA DA CARTA no celular"));
+  for (const altura of ["50vh", "50dvh"]) assert.ok(carta.includes(`calc((${altura} - env(safe-area-inset-top, 0px)) * 63 / 88)`), `o valor fora da primeira dobra: ${altura}`);
 });
 
 test("as notas PSA aparecem uma vez só (na seção de graduadas)", () => {

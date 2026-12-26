@@ -164,7 +164,9 @@ async function deitado(faz) {
   try {
     await ate(() => js("innerWidth > innerHeight"), "a tela não deitou");
     // O recuo novo chega um instante depois do tamanho: com o de antes, a medida passaria à toa.
-    await ate(async () => { const [topo, , , esquerda] = (await foraDasBarras("", {})).livre; return !topo || esquerda > 0; }, "o recuo das barras não acompanhou o giro");
+    // Quem avisa são os botões, que vão pra direita. A câmera não serve de aviso: o emulador
+    // às vezes liga sem o recorte dela, e a espera não acabava mais (2026-12-26).
+    await ate(async () => { const [topo, direita] = (await foraDasBarras("", {})).livre; return !topo || direita < await js("innerWidth"); }, "o recuo das barras não acompanhou o giro");
     // Sem placa de vídeo, o emulador leva até uns 3 s pra desenhar a página girada: antes
     // disso a foto sai com o X em cima dos botões (2026-12-26).
     await espera(4000); visto = await faz();
@@ -275,6 +277,20 @@ await confere("scanner abre com a câmera ligada", async () => {
   await espera(800); exige((await caminho()) === onde, "o voltar trocou a página junto com o scanner");
   await leem(claro, "depois de fechar o scanner");
   return v;
+});
+
+// O ‹ é o fechar da folha no celular. Ela espremia a própria barra do topo, o recuo sumia
+// e 43% dele ficava embaixo da hora (2026-12-26).
+await confere("folha da carta: o ‹ do topo fica fora das barras e fecha a folha", async () => {
+  const volta = "#cardPreviewModal .cs-back", tile = ".image-open[data-preview-card-id]";
+  await vai("/games/pokemon/black-bolt"); await ate(() => js(`!!document.querySelector('${tile}')`), "set sem cartas");
+  await js(`document.querySelector('${tile}').click()`); await ate(() => js(`!!document.querySelector('${volta}')`), "a folha não abriu");
+  await espera(800); await fotoDaPagina("14-folha-da-carta");
+  const r = await foraDasBarras("em pé", { volta });
+  await js(`document.querySelector('${volta}').click()`);
+  await ate(() => js("!document.getElementById('cardPreviewModal') && !location.search"), "o ‹ não fechou a folha");
+  exige((await caminho()) === "/games/pokemon/black-bolt", "o ‹ saiu do set junto com a folha");
+  return r;
 });
 
 await confere("carta ampliada: a hora e os botões leem por cima, o X e a carta ficam fora das barras, e o voltar fecha só a foto", async () => {
