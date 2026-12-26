@@ -21,8 +21,8 @@ const espera = (ms = 20) => new Promise((r) => setTimeout(r, ms));
 const casa = (el, seletor) => [...seletor.matchAll(/\.([\w-]+)|\[([\w-]+)="([^"]*)"\]/g)].every(([, classe, nome, valor]) => (classe ? el.classes.includes(classe) : el[nome] === valor));
 
 // A página dentro do app: só o que a cola toca. `reg` guarda o que ela pediu.
-function abre({ nativo = true, href = "https://sleevu.app/hub", local = makeLocalStorage(), sessao = makeLocalStorage(), tema = "dark", topo = "24px", lancamento, sem = [], semBody = false, carta = null, idade, tempo = setTimeout, token = { ok: true, corpo: { access_token: "at", refresh_token: "rt", expires_in: 3600 } } } = {}) {
-  const reg = { ouvintes: {}, lista: {}, navegador: [], barras: [], share: [], gravou: [], token: [], foi: null, recarregou: 0, minimizou: 0, voltou: 0, click: null, pageshow: [], baixou: 0, tema: null, janelas: [], foco: null, mudancas: [], telas: new Set(), modal: () => {}, medidas: 0, filhos: new Map(), corpo: () => reg.filhos.get(ctx.document.body)(), main: {}, carta, arvore: 0 };
+function abre({ nativo = true, href = "https://sleevu.app/hub", local = makeLocalStorage(), sessao = makeLocalStorage(), tema = "dark", recuo = { top: 24, bottom: 48 }, lancamento, sem = [], semBody = false, carta = null, idade, tempo = setTimeout, token = { ok: true, corpo: { access_token: "at", refresh_token: "rt", expires_in: 3600 } } } = {}) {
+  const reg = { ouvintes: {}, lista: {}, navegador: [], barras: [], share: [], gravou: [], token: [], foi: null, recarregou: 0, minimizou: 0, voltou: 0, click: null, pageshow: [], baixou: 0, tema: null, janelas: [], foco: null, mudancas: [], telas: new Set(), modal: () => {}, medidas: 0, recuo, filhos: new Map(), corpo: () => reg.filhos.get(ctx.document.body)(), main: {}, carta, arvore: 0 };
   const u = new URL(href);
   const plugins = {
     App: { addListener: (n, fn) => { (reg.lista[n] ||= []).push(fn); reg.ouvintes[n] = fn; }, removeAllListeners: () => { reg.lista = {}; reg.ouvintes = {}; }, minimizeApp: () => { reg.minimizou++; }, getLaunchUrl: async () => (lancamento ? { url: lancamento } : undefined) },
@@ -55,13 +55,14 @@ function abre({ nativo = true, href = "https://sleevu.app/hub", local = makeLoca
     navigator: {}, localStorage: local, sessionStorage: sessao,
     location: { origin: u.origin, href: u.href, pathname: u.pathname, replace: (x) => { reg.foi = x; }, reload: () => { reg.recarregou++; } },
     history: { back: () => { reg.voltou++; } },
-    getComputedStyle: () => { reg.medidas++; return { paddingTop: topo }; },
+    ResizeObserver: class { constructor(fn) { this.fn = fn; } observe() { reg.muda = (novo) => { reg.recuo = novo; this.fn(); }; } },
     document: {
       documentElement: html, body: { nome: "página", dispatchEvent: (e) => reg.escape(ctx.document.body, e) }, get activeElement() { return reg.foco || this.body; },
       querySelectorAll: (q) => (q === '[aria-modal="true"]' ? reg.janelas : []),
       getElementById: (id) => (id === "cardPreviewModal" ? reg.carta : null),
       querySelector: (q) => q === "main" ? ctx.document.body && reg.main : [...reg.telas].find((el) => q.split(",").some((s) => casa(el, s))) || null,
-      createElement: () => ({ style: {}, remove() {} }), addEventListener: (t, fn) => { if (t === "click") reg.click = fn; if (t === "DOMContentLoaded") reg.pronto = fn; }
+      // A medida das barras: a altura sai dos env() que o CSS dela somar.
+      createElement: () => ({ style: {}, get offsetHeight() { reg.medidas++; return [.../(?:^|;)height:([^;]*)/.exec(this.style.cssText)[1].matchAll(/env\(safe-area-inset-(\w+)/g)].reduce((s, [, lado]) => s + (reg.recuo[lado] || 0), 0); } }), addEventListener: (t, fn) => { if (t === "click") reg.click = fn; if (t === "DOMContentLoaded") reg.pronto = fn; }
     },
     addEventListener: (t, fn) => { if (t === "pageshow") reg.pageshow.push(fn); },
     fetch: async (url, o) => { reg.token.push({ url, corpo: JSON.parse(o.body), chave: o.headers.apikey }); if (token === "rede") throw new Error("rede"); return { ok: token.ok, json: async () => token.corpo }; }
@@ -285,7 +286,29 @@ test("barras do sistema seguem o tema do site, e ficam claras no fundo escuro da
   assert.deepEqual(a.reg.barras, ["LIGHT", "DARK"]);
   a.reg.tema();
   assert.equal(a.reg.barras.length, 2, "sem mudança, não repete");
-  assert.deepEqual(abre({ tema: "light", topo: "0px" }).reg.barras, ["DARK"]);
+  assert.deepEqual(abre({ tema: "light", recuo: {} }).reg.barras, ["DARK"]);
+});
+
+// No Android 15 ou mais novo a página fica atrás das barras, e o tamanho delas às vezes
+// chega depois do load. Medida só na chegada, a hora ficava branca sobre a página clara
+// (2026-12-26). Também some e volta com a tela dividida.
+test("barras do sistema: o recuo que chega tarde, some ou volta troca a cor dos ícones", () => {
+  const a = abre({ tema: "light", recuo: {} });
+  assert.deepEqual(a.reg.barras, ["DARK"], "ainda não chegou");
+  a.reg.muda({ top: 24, bottom: 48 });
+  assert.deepEqual(a.reg.barras, ["DARK", "LIGHT"], "chegou");
+  a.reg.muda({ bottom: 48 });
+  assert.equal(a.reg.barras.length, 2, "metade de baixo da tela dividida: os botões seguem sobre a página");
+  a.reg.muda({});
+  assert.deepEqual(a.reg.barras.slice(2), ["DARK"], "sumiu");
+  // Por baixo do scanner, só vale depois que ele fecha.
+  scanner(a, true); a.reg.muda({ top: 24 });
+  assert.equal(a.reg.barras.length, 3);
+  scanner(a, false);
+  assert.deepEqual(a.reg.barras.slice(3), ["LIGHT"]);
+  const escuro = abre({ tema: null, recuo: {} });
+  escuro.reg.muda({ top: 24, bottom: 48 });
+  assert.deepEqual(escuro.reg.barras, ["DARK"], "no tema escuro não há o que trocar");
 });
 
 // O scanner é escuro nos dois temas e ocupa a tela inteira, barras inclusive: no tema
@@ -309,7 +332,7 @@ test("barras do sistema: ícone claro com o scanner aberto, e de volta ao tema q
   assert.equal(a.reg.medidas, antes);
 
   // Onde as barras já eram claras, abrir e fechar não chama o nativo à toa.
-  for (const op of [{ tema: null }, { tema: "light", topo: "0px" }]) {
+  for (const op of [{ tema: null }, { tema: "light", recuo: {} }]) {
     const b = abre(op);
     scanner(b, true); scanner(b, false);
     assert.deepEqual(b.reg.barras, ["DARK"], JSON.stringify(op));
@@ -373,7 +396,7 @@ test("barras do sistema: ícone claro também com o editor de centralização e 
     tela(a, true); tela(a, false);
     assert.deepEqual(a.reg.barras.slice(3), ["DARK", "LIGHT"], `${nome}: e de novo, na mesma página`);
 
-    for (const op of [{ tema: null }, { tema: "light", topo: "0px" }]) {
+    for (const op of [{ tema: null }, { tema: "light", recuo: {} }]) {
       const b = abre(op);
       tela(b, true); tela(b, false);
       assert.deepEqual(b.reg.barras, ["DARK"], `${nome}: já eram claras, não chama o nativo ${JSON.stringify(op)}`);
@@ -467,7 +490,7 @@ test("barras do sistema: ícone claro com a carta ampliada, na página e na folh
     assert.deepEqual(a.reg.barras.slice(5), ["DARK", "LIGHT"], `${modo}: e de novo, em outra carta (a tela é nova)`);
     assert.equal(a.reg.arvore, 0, "a cola não olha a árvore toda: a grade a acordaria a cada leva de cartas");
 
-    for (const op of [{ tema: null }, { tema: "light", topo: "0px" }]) {
+    for (const op of [{ tema: null }, { tema: "light", recuo: {} }]) {
       const b = abre(op), d = telaDaCarta(b, modo);
       d.amplia(); d.fechaFoto();
       assert.deepEqual(b.reg.barras, ["DARK"], `${modo}: já eram claras, não chama o nativo ${JSON.stringify(op)}`);
