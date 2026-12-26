@@ -187,10 +187,10 @@
   const TELA_ESCURA = '.scan-modal, .sfo-cam, .cs-lightbox, .ctr-editor[aria-modal="true"]';
   let estiloBarras = "", noEscuro = false;
   const telaEscura = () => !!document.querySelector(TELA_ESCURA);
-  // A medida mora na página e avisa quando muda: o Android às vezes só informa o recuo
-  // DEPOIS do load. Lida só na chegada, dava zero, e a hora e os botões ficavam brancos
-  // sobre a página clara até a troca de tela (Android 17, 2026-12-26). Soma os dois lados
-  // porque, na metade de baixo da tela dividida, só os botões ficam sobre a página.
+  // A medida mora na página e avisa quando muda: na abertura do app, o Android só informa
+  // o recuo DEPOIS do load. Lida só na chegada, dava zero, e a hora e os botões ficavam
+  // brancos sobre a página clara até a troca de tela (Android 17, 2026-12-26). Soma os
+  // dois lados porque, na metade de baixo da tela dividida, só os botões ficam sobre a página.
   const medida = document.createElement("div");
   medida.style.cssText = "position:fixed;top:0;left:0;width:0;height:calc(env(safe-area-inset-top,0px) + env(safe-area-inset-bottom,0px));visibility:hidden;pointer-events:none";
   document.documentElement.appendChild(medida);

@@ -680,6 +680,9 @@ test("a casca: abre o site ao vivo, sem Capgo, e o mesmo id nos três lugares", 
   assert.equal(cfg.appId, "app.sleevu");
   assert.equal(cfg.server.url, "https://sleevu.app/hub");
   assert.equal(cfg.server.errorPath, undefined, "a tela de erro pronta cobre a página guardada no aparelho (ClienteDoApp.java)");
+  // A abertura e o "Sem internet" são escuros nos dois temas do celular, e ali a cola não chega.
+  assert.equal(cfg.plugins.SystemBars.style, "DARK", "hora e botões claros até o site assumir");
+  assert.match(ler("mobile/android/app/src/main/res/raw/aviso.html"), /background: #101218/);
   assert.match(ler("mobile/android/app/build.gradle"), /applicationId "app\.sleevu"/);
   assert.match(ler("mobile/ios/App/App.xcodeproj/project.pbxproj"), /PRODUCT_BUNDLE_IDENTIFIER = app\.sleevu;/);
   const deps = JSON.parse(ler("mobile/package.json"));
