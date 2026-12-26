@@ -221,12 +221,16 @@ Na ordem do que mais pesa, medido na bancada e no S10:
 1. **Abertura:** tela de abertura até o primeiro conteúdo e início antecipado do
    WebView. Testar levar os arquivos com hash dentro do app para a primeira
    abertura não depender da rede.
-2. **Imagem principal dos Sets** (1,5 s para perto de 0,7 s). Em 26/12/2026 a tela
-   deixou de esperar a cotação do dólar na primeira visita, o que somava 0,4 s com
-   rede boa e até 2,5 s com ela lenta. Falta pedir a imagem mais cedo: ela só entra
-   na fila depois do script. A borda podia pôr o logo do destaque no HTML (uns 0,2 s).
+2. **Imagem principal dos Sets. No alvo em 26/12/2026.** A meta era sair de 1,5 s, na
+   bancada, para perto de 0,7 s. No S10, com o site no ar: 0,5 s no Wi-Fi, e de 0,7 a
+   0,8 s no 4G simulado (12 Mbps) com o logo ainda fora da memória. A tela também deixou
+   de esperar a cotação do dólar na primeira visita, o que somava 0,4 s com rede boa e
+   até 2,5 s com ela lenta. Pôr o logo no HTML pela borda pouparia uns 0,2 s, só nessa
+   primeira vez, e pediria repetir no servidor as regras que escolhem o destaque: não
+   compensa.
 3. **Login por código:** seis números do e-mail digitados no app, sem sair dele.
-   Depois, Google pelo seletor do Android.
+   Depois, Google pelo seletor do Android. Esperar o fim da revisão do teste fechado: a
+   equipe do Google entra por essa mesma tela.
 4. Vibração na leitura do scanner e tela acesa durante a sessão. **Feito em
    24/12/2026:** o site já vibrava, e no app faltava só a permissão. A tela já
    ficava acesa: medido no S10, o vídeo da câmera a segura (sem o scanner ela
