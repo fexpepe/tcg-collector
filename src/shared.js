@@ -9939,13 +9939,28 @@
     button.className = "secondary load-more";
     button.addEventListener("click", renderMore);
 
-    const observer = "IntersectionObserver" in window
-      ? new IntersectionObserver((observedEntries) => {
-          if (observedEntries.some((observed) => observed.isIntersecting)) {
-            renderMore();
-          }
-        }, { rootMargin: "400px" })
-      : null;
+    let observer = null;
+    let folga; // a que distância do fim o próximo lote entra
+    function vigia() {
+      if (observer) observer.disconnect();
+      if (!("IntersectionObserver" in window)) return;
+      observer = new IntersectionObserver((observedEntries) => {
+        if (observedEntries.some((observed) => observed.isIntersecting)) {
+          renderMore();
+        }
+      }, { rootMargin: `${folga || 400}px` });
+      observer.observe(sentinel);
+    }
+
+    // Na primeira rolagem chega a fila de imagens (2026-12-26). É ela que diz a
+    // folga da grade de carta: com fila, o lote pode entrar bem antes de o dedo
+    // chegar no fim da lista; sem fila, pedir antes só enfileira mais imagem.
+    window.addEventListener("scroll", async () => {
+      if (!window.TCGFilaImagens) await injectScript("/src/fila-imagens.js");
+      if (!window.TCGFilaImagens) return;
+      folga = window.TCGFilaImagens.guarda(grid);
+      vigia();
+    }, { once: true, passive: true });
 
     function render(newItems, newRenderItem, { resetCount = false } = {}) {
       const target = resetCount ? pageSize : Math.max(pageSize, renderedCount);
@@ -9987,6 +10002,7 @@
           acimaDaDobra[i].setAttribute("fetchpriority", i < 4 ? "high" : "auto");
         }
       }
+      if (window.TCGFilaImagens) folga = window.TCGFilaImagens.guarda(fragment);
       grid.appendChild(fragment);
       // Callback pós-append (ex.: reaplicar categorias recolhidas aos cards que
       // acabaram de entrar via scroll infinito) — antes de recalcular controles.
@@ -10004,7 +10020,7 @@
 
       button.textContent = tn("pager.more", remaining);
       grid.after(sentinel, button);
-      if (observer) observer.observe(sentinel);
+      vigia();
     }
 
     return { render };

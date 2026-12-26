@@ -32,6 +32,9 @@
   // teto impede que uma colecao de 5.000 cartas puxe tudo de uma sentada.
   const PREWARM_ORCAMENTO = 800;
   const prewarmJaVistas = new Set();
+  // Depois da primeira rolagem, a imagem que espera a vez guarda o endereço em
+  // data-fila-* (src/fila-imagens.js).
+  const enderecoDe = (img, nome) => img.getAttribute(nome) || img.getAttribute("data-fila-" + nome) || "";
   function prewarmLazyImages(escopo, limite) {
     if (prewarmJaVistas.size >= PREWARM_ORCAMENTO) return;
     if (!navigator.serviceWorker || !navigator.serviceWorker.controller) return;
@@ -41,7 +44,7 @@
     const espaco = Math.min(limite || PREWARM_ORCAMENTO, PREWARM_ORCAMENTO - prewarmJaVistas.size);
     const alvos = [];
     Array.from(raiz.querySelectorAll('img[data-card-img][loading="lazy"]')).some((img) => {
-      const chave = img.getAttribute("src") || "";
+      const chave = enderecoDe(img, "src");
       if (!chave || prewarmJaVistas.has(chave)) return false;
       prewarmJaVistas.add(chave);
       alvos.push(img);
@@ -56,9 +59,9 @@
         const aquecedor = new Image();
         aquecedor.decoding = "async";
         // srcset/sizes ANTES do src: e o par que decide a candidata.
-        const ss = alvo.getAttribute("srcset");
+        const ss = enderecoDe(alvo, "srcset");
         if (ss) { aquecedor.srcset = ss; aquecedor.sizes = alvo.getAttribute("sizes") || ""; }
-        aquecedor.src = alvo.getAttribute("src") || "";
+        aquecedor.src = enderecoDe(alvo, "src");
       }
       if (i < alvos.length) agenda();
     };

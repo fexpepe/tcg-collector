@@ -232,14 +232,17 @@ Na ordem do que mais pesa, medido na bancada e no S10:
    ficava acesa: medido no S10, o vídeo da câmera a segura (sem o scanner ela
    apaga em 27 s, com ele passou de 60 s).
 5. Aviso de queda de preço pelo push do Android (gratuito).
-6. **Rolagem em set grande**, perto de 45 quadros por segundo no S10 (na busca, 58).
-   São duas coisas, vistas no computador em 26/12/2026:
-   - **O tranco:** perto do fim da lista entram 60 cartas de uma vez (`createPager`,
-     no `shared.js`). Custa umas 3 vezes o processador de um lote de 12; num celular,
-     pela conta, perto de 0,1 s. O editor de binder rola dentro de uma caixa e não
-     aceita lote pequeno.
-   - **A média:** o peso é pintar cada fileira que aparece. Falta um traço no S10
-     (`app.sleevu.teste`) para saber qual parte da carta custa caro.
+6. **Rolagem em set grande. Feito em 26/12/2026** (`src/fila-imagens.js`). Os "45 quadros
+   por segundo" anotados aqui eram a conta da página: medida na saída da tela, a do S10
+   roda a 59, antes e depois. O que atrapalhava só aparecia jogando a lista com força:
+   - **Carta cinza depois de parar:** o navegador pedia a imagem de toda carta que
+     passava voando, e as da tela ficavam no fim da fila. Num 4G simulado (12 Mbps) a tela
+     levava de 2 a 3 s para se completar; agora, menos de 0,1 s. Numa internet ruim
+     (1,6 Mbps), mais de 30 s viraram 2,4 a 2,7 s.
+   - **Embalo cortado:** a lista crescia de 60 em 60 cartas, só perto do fim, e o dedo
+     batia no fim de cada lote. Os mesmos oito gestos vão agora mais que o dobro.
+
+   Vale só para grade de carta: Sets e Artistas seguem com o navegador.
 
 ### Fase 5. Login que se restaura (prazo: abril de 2027)
 

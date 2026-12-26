@@ -26,6 +26,18 @@
   "es": "Quien cuida de un niño o adolescente elige qué juegos aparecen en el dispositivo y bloquea la elección con un PIN. Los demás desaparecen de las pantallas, la búsqueda, el escáner y los enlaces. Nada sale de la colección: las cartas vuelven cuando se permite el juego. Está en Configuración, en “Para madres, padres y tutores”."
  },
  {
+  "d": "2026-12-26",
+  "k": "site",
+  "h": {
+   "pt": "Listas longas carregam mais rápido",
+   "en": "Long lists load faster",
+   "es": "Las listas largas cargan más rápido"
+  },
+  "pt": "Num set grande, em Cartas ou na sua coleção, jogue a lista com o dedo: ela vai bem mais longe num gesto só, e as cartas da tela aparecem assim que ela para, mesmo no 4G. Antes, o site baixava primeiro todas as que tinham passado voando.",
+  "en": "In a big set, in Cards or in your collection, flick the list: it goes much further in one go, and the cards on screen show up as soon as it stops, even on 4G. Before, the site first downloaded every card that had flown past.",
+  "es": "En un set grande, en Cartas o en tu colección, desliza la lista con fuerza: llega mucho más lejos de un solo gesto, y las cartas de la pantalla aparecen en cuanto se detiene, incluso con 4G. Antes, el sitio descargaba primero todas las que habían pasado volando."
+ },
+ {
   "d": "2026-12-25",
   "k": "feature",
   "u": "/explore",
