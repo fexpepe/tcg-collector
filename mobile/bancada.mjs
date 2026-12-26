@@ -161,7 +161,14 @@ async function deitado(faz) {
   const gira = (v) => sh(`settings put system user_rotation ${v}`);
   let visto;
   sh("settings put system accelerometer_rotation 0"); gira(1);
-  try { await ate(() => js("innerWidth > innerHeight"), "a tela não deitou"); await espera(1500); visto = await faz(); } finally { gira(0); }
+  try {
+    await ate(() => js("innerWidth > innerHeight"), "a tela não deitou");
+    // O recuo novo chega um instante depois do tamanho: com o de antes, a medida passaria à toa.
+    await ate(async () => { const [topo, , , esquerda] = (await foraDasBarras("", {})).livre; return !topo || esquerda > 0; }, "o recuo das barras não acompanhou o giro");
+    // Sem placa de vídeo, o emulador leva até uns 3 s pra desenhar a página girada: antes
+    // disso a foto sai com o X em cima dos botões (2026-12-26).
+    await espera(4000); visto = await faz();
+  } finally { gira(0); }
   await ate(() => js("innerWidth < innerHeight"), "a tela não voltou a ficar em pé");
   return visto;
 }
