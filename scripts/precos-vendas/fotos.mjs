@@ -55,6 +55,24 @@ export function avulsaPeloTitulo(S, titulo) {
   return r.b === "r" || (r.b === "x" && SO_PELA_CARTA.has(r.w));
 }
 
+// As duas versões que só a cor da faixa separa (S.corDe, o Pokémon Carddass de
+// 1996) saem coladas no índice, e a folga entre elas é quase nenhuma. Aqui o par
+// conta como uma carta só: a folga é até a primeira carta de FORA do par, e quem
+// escolhe a versão é a cor medida na foto. Sem cor clara, fica a leitura como veio.
+export function escolhePelaCor(S, chave, r) {
+  const porK = new Map(S.cards.map((c) => [c.k, c]));
+  const carta = ([id]) => porK.get(chave.get(id));
+  const a = r.achados[0] && carta(r.achados[0]);
+  if (!a || !S.corDe(a)) return r;
+  const par = S.cards.filter((c) => c.s === a.s && S.pad(c.n) === S.pad(a.n));
+  const [verde, vermelho] = r.cor, cor = verde > 0.05 && verde > 2 * vermelho ? "g" : vermelho > 0.05 && vermelho > 2 * verde ? "r" : "";
+  const certa = par.find((c) => S.corDe(c) === cor);
+  if (par.length < 2 || !certa) return r;
+  const fora = r.achados.find((x) => !par.includes(carta(x)));
+  const id = [...chave].find(([, k]) => k === certa.k)[0];
+  return { ...r, ids: [id], folga: fora ? r.nota - fora[1] : r.folga, k2: fora ? fora[0] : "" };
+}
+
 // Uma aba com o motor do scanner ligado: window.le(url da foto) devolve a carta.
 // A comparação é com o jogo inteiro, e não só com a lista: a foto de uma carta
 // do Naruto Card Game numa busca do Data Carddass sai como "de fora" (k vazio).
@@ -86,7 +104,18 @@ async function abreLeitor(ctx, base, jogo) {
         if (melhor.folga >= 0.13) break;
       }
       const rival = melhor.achados.find((a) => !a.mesma);
-      return { ids: melhor.achados.filter((a) => a.mesma).map((a) => a.id), nota: melhor.nota, folga: melhor.folga, k2: rival ? rival.id : "" };
+      // Quanto da metade de baixo é verde e quanto é vermelho: a faixa que separa
+      // as duas versões da mesma arte no Pokémon Carddass de 1996 (S.corDe).
+      const c = new OffscreenCanvas(60, 40).getContext("2d");
+      c.drawImage(bmp, bmp.width * 0.2, bmp.height * 0.5, bmp.width * 0.6, bmp.height * 0.45, 0, 0, 60, 40);
+      const p = c.getImageData(0, 0, 60, 40).data;
+      let verde = 0, vermelho = 0;
+      for (let i = 0; i < p.length; i += 4) {
+        const [r, g, b] = [p[i], p[i + 1], p[i + 2]];
+        if (g > r * 1.25 && g > b * 1.1 && g - Math.min(r, b) > 30) verde++;
+        else if (r > g * 1.9 && r > b * 1.6 && r > 90) vermelho++;
+      }
+      return { ids: melhor.achados.filter((a) => a.mesma).map((a) => a.id), nota: melhor.nota, folga: melhor.folga, k2: rival ? rival.id : "", achados: melhor.achados.map((a) => [a.id, a.nota]), cor: [verde / 2400, vermelho / 2400] };
     };
   }, jogo);
   return pag;
@@ -169,6 +198,7 @@ async function roda(args) {
           continue;
         }
         ok++;
+        if (S.corDe && !irmas.length) r = escolhePelaCor(S, chave, r);
         const ks = r.ids.map((id) => chave.get(id)).filter(Boolean);
         const x = irmas.length ? { id: v.id, j: r.j, k: r.ids[0] || "", nota: +r.nota.toFixed(3), folga: +r.folga.toFixed(3) }
           : { id: v.id, k: ks[0] || "", mesma: ks.slice(1, 4), nota: +r.nota.toFixed(3), folga: +r.folga.toFixed(3), k2: chave.get(r.k2) || "" };

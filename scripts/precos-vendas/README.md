@@ -100,6 +100,10 @@ aceitaria. Foram casos vistos nas fotos de cartas caras:
   baixo;
 - o título escolhe um volume e a foto mostra, com folga, o outro.
 
+No Pokémon Carddass de 1996 a carta verde e a vermelha têm a mesma arte e só a
+faixa de baixo muda. O `fotos.mjs` mede as duas cores na foto e escolhe a versão
+por elas (`escolhePelaCor`), porque quase nenhum título diz qual é.
+
 O que regra nenhuma pega (o jogo de 5 cartas com o nome de uma, a graduada que o
 título não diz) vai num `descartes.json` na pasta do bruto, com o id do anúncio e
 o motivo: `{ "z725038588": "foto: graduada PSA 8" }`.
