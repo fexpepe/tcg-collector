@@ -1,0 +1,31 @@
+{
+  "_": "Digimon: carta sem foto no TCGplayer que usa a foto da carta do set, com o MESMO desenho (26/12/2026). São as do Demo Deck (outro acabamento) e as dos packs de torneio de loja de 2025 Vol. 4 (moldura clara, e o selo WINNER na do Winner Pack). A regra do scripts/lib/imagem-da-irma.mjs não as alcança porque o nome tem qualificador e o set é outro. Conferido nas 43 da mesma família que têm foto dos dois lados: mesma arte em todas. Ficaram de fora Judge Pack, Winner Pack antigo, Tamer's Evolution Box e Alternate Art, que têm arte própria em boa parte dos casos. No dia em que o TCGplayer subir a foto da própria carta, o sync usa a dela. Chave = productId sem foto; foto = productId de onde ela vem; carta e de = só pra leitura e pro teste.",
+  "pares": {
+    "268271": {"foto":245665,"carta":"BT5-069 BlackWarGreymon (Demo Deck Exclusive) [Demo Deck Exclusive Cards]","de":"BT5-069 BlackWarGreymon [Battle of Omni]"},
+    "696588": {"foto":703079,"carta":"EX12-055 Andromon [Demo Deck Exclusive Cards]","de":"EX12-055 Andromon [Digital World Shambala]"},
+    "653249": {"foto":708264,"carta":"P-201 Phascomon (Store Tournament 2025 Vol.4 Participation Pack) [Promotion Cards]","de":"P-201 Phascomon [Limited Card Pack -Final Crest-]"},
+    "653250": {"foto":708264,"carta":"P-201 Phascomon (Store Tournament 2025 Vol.4 Winner Pack) [Promotion Cards]","de":"P-201 Phascomon [Limited Card Pack -Final Crest-]"},
+    "653394": {"foto":708265,"carta":"P-202 Tyrannomon (Store Tournament 2025 Vol.4 Participation Pack) [Promotion Cards]","de":"P-202 Tyrannomon [Limited Card Pack -Final Crest-]"},
+    "653395": {"foto":708265,"carta":"P-202 Tyrannomon (Store Tournament 2025 Vol.4 Winner Pack) [Promotion Cards]","de":"P-202 Tyrannomon [Limited Card Pack -Final Crest-]"},
+    "653846": {"foto":709088,"carta":"P-203 Justimon: Accel Arm (Store Tournament 2025 Vol.4 Participation Pack) [Promotion Cards]","de":"P-203 Justimon: Accel Arm [Limited Card Pack -Final Crest-]"},
+    "653847": {"foto":709088,"carta":"P-203 Justimon: Accel Arm (Store Tournament 2025 Vol.4 Winner Pack) [Promotion Cards]","de":"P-203 Justimon: Accel Arm [Limited Card Pack -Final Crest-]"},
+    "653853": {"foto":708482,"carta":"P-204 Release of the Sealed Knight! (Store Tournament 2025 Vol.4 Participation Pack) [Promotion Cards]","de":"P-204 Release of the Sealed Knight! [Limited Card Pack -Final Crest-]"},
+    "653854": {"foto":708482,"carta":"P-204 Release of the Sealed Knight! (Store Tournament 2025 Vol.4 Winner Pack) [Promotion Cards]","de":"P-204 Release of the Sealed Knight! [Limited Card Pack -Final Crest-]"},
+    "653866": {"foto":708483,"carta":"P-205 Insane Synthetic Monster (Store Tournament 2025 Vol.4 Participation Pack) [Promotion Cards]","de":"P-205 Insane Synthetic Monster [Limited Card Pack -Final Crest-]"},
+    "653867": {"foto":708483,"carta":"P-205 Insane Synthetic Monster (Store Tournament 2025 Vol.4 Winner Pack) [Promotion Cards]","de":"P-205 Insane Synthetic Monster [Limited Card Pack -Final Crest-]"},
+    "653246": {"foto":708484,"carta":"P-206 Digital Gate Open - P-206 (Store Tournament 2025 Vol.4 Participation Pack) [Promotion Cards]","de":"P-206 Digital Gate Open [Limited Card Pack -Final Crest-]"},
+    "653247": {"foto":708484,"carta":"P-206 Digital Gate Open - P-206 (Store Tournament 2025 Vol.4 Winner Pack) [Promotion Cards]","de":"P-206 Digital Gate Open [Limited Card Pack -Final Crest-]"},
+    "549745": {"foto":518876,"carta":"ST15-01 Koromon (Demo Deck Exclusive) [Demo Deck Exclusive Cards]","de":"ST15-01 Koromon [Starter Deck 15: Dragon of Courage]"},
+    "549742": {"foto":519491,"carta":"ST15-08 Greymon (Demo Deck Exclusive) [Demo Deck Exclusive Cards]","de":"ST15-08 Greymon [Starter Deck 15: Dragon of Courage]"},
+    "549400": {"foto":519880,"carta":"ST15-11 MetalGreymon (Demo Deck Exclusive) [Demo Deck Exclusive Cards]","de":"ST15-11 MetalGreymon [Starter Deck 15: Dragon of Courage]"},
+    "549397": {"foto":519876,"carta":"ST15-12 WarGreymon ACE (Demo Deck Exclusive) [Demo Deck Exclusive Cards]","de":"ST15-12 WarGreymon ACE [Starter Deck 15: Dragon of Courage]"},
+    "549394": {"foto":519895,"carta":"ST15-14 Tai Kamiya (Demo Deck Exclusive) [Demo Deck Exclusive Cards]","de":"ST15-14 Tai Kamiya [Starter Deck 15: Dragon of Courage]"},
+    "549396": {"foto":519926,"carta":"ST16-01 Tsunomon (Demo Deck Exclusive) [Demo Deck Exclusive Cards]","de":"ST16-01 Tsunomon [Starter Deck 16: Wolf of Friendship]"},
+    "549741": {"foto":519929,"carta":"ST16-02 Elecmon (Demo Deck Exclusive) [Demo Deck Exclusive Cards]","de":"ST16-02 Elecmon [Starter Deck 16: Wolf of Friendship]"},
+    "549746": {"foto":519945,"carta":"ST16-08 Garurumon (Demo Deck Exclusive) [Demo Deck Exclusive Cards]","de":"ST16-08 Garurumon [Starter Deck 16: Wolf of Friendship]"},
+    "549398": {"foto":519952,"carta":"ST16-11 WereGarurumon (Demo Deck Exclusive) [Demo Deck Exclusive Cards]","de":"ST16-11 WereGarurumon [Starter Deck 16: Wolf of Friendship]"},
+    "549393": {"foto":519957,"carta":"ST16-12 MetalGarurumon ACE (Demo Deck Exclusive) [Demo Deck Exclusive Cards]","de":"ST16-12 MetalGarurumon ACE [Starter Deck 16: Wolf of Friendship]"},
+    "549399": {"foto":519962,"carta":"ST16-14 Matt Ishida (Demo Deck Exclusive) [Demo Deck Exclusive Cards]","de":"ST16-14 Matt Ishida [Starter Deck 16: Wolf of Friendship]"},
+    "549744": {"foto":519968,"carta":"ST16-16 Baldy Blow (Demo Deck Exclusive) [Demo Deck Exclusive Cards]","de":"ST16-16 Baldy Blow [Starter Deck 16: Wolf of Friendship]"}
+  }
+}

@@ -213,3 +213,37 @@ test("carta sem número só pega irmã do mesmo set (Palworld)", () => {
   assert.equal(irmas.get(2), 4);
   assert.equal(irmasComFoto([q(1, PC, "Soul", "", 1), q(2, BP01, "Soul (SSS)", "", 0)]).size, 0, "o Soul das Prototype Cards é outra arte");
 });
+
+test("Digimon: Celebration Event, (English Exclusive) e (Awakened) pegam a carta do set", () => {
+  const RSB = g(23994, "Release Special Booster 2.5");
+  const CEL = g(24076, "Release Special Booster 2.5 Celebration Event Cards");
+  const EX = g(23200, "Exceed Apocalypse");
+  const EXPR = g(23201, "Exceed Apocalypse Pre-Release Cards");
+  const irmas = irmasComFoto([
+    q(1, RSB, "Guilmon", "BT19-007 U", 1),
+    q(2, CEL, "Guilmon", "BT19-007 U", 0),
+    q(3, RSB, "Sistermon Ciel (Awakened)", "BT20-084 R", 1),
+    q(4, CEL, "Sistermon Ciel (Awakened)", "BT20-084 R", 0),
+    q(5, RSB, "Sistermon Ciel", "BT20-084 R", 1),
+    q(6, EX, "Jellymon (English Exclusive)", "LM-002 U", 1),
+    q(7, EXPR, "Jellymon (English Exclusive)", "LM-002 U", 0),
+    // a alt-art segue sendo outra arte
+    q(8, CEL, "Guilmon (Alternate Art)", "BT19-007 U", 0)
+  ], REGRAS_DIGIMON);
+  assert.deepEqual([...irmas], [[2, 1], [4, 3], [7, 6]]);
+});
+
+test("digimon-foto-de-outra-tiragem.json: só Demo Deck e torneio de loja, mesma carta dos dois lados", () => {
+  const { pares } = JSON.parse(readFileSync(new URL("../scripts/data/digimon-foto-de-outra-tiragem.json", import.meta.url), "utf8"));
+  const parte = (s) => {
+    const [, numero, resto] = /^(\S+) (.+) \[[^\]]+\]$/.exec(s);
+    return `${numero} ${nomeBase(resto).replace(/ - [A-Z0-9]+-\d+$/, "")}`.toLowerCase();
+  };
+  assert.ok(Object.keys(pares).length >= 26);
+  for (const [id, { foto, carta, de }] of Object.entries(pares)) {
+    assert.ok(Number.isInteger(foto) && String(foto) !== id, carta);
+    assert.equal(parte(carta), parte(de), carta);
+    assert.equal(pares[foto], undefined, `${carta}: a foto é de uma carta sem foto`);
+    assert.match(carta, /\[Demo Deck Exclusive Cards\]$|\(Store Tournament 2025 Vol\.4 (?:Winner|Participation) Pack\)/, carta);
+  }
+});
