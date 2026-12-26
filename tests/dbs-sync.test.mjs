@@ -5,8 +5,9 @@
 // Roda com: node --test tests/
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { setIdOf, cardOf, SET_FIXO, REGRAS_DBS } from "../scripts/sync-dbs.mjs";
-import { irmasComFoto } from "../scripts/lib/imagem-da-irma.mjs";
+import { irmasComFoto, nomeBase } from "../scripts/lib/imagem-da-irma.mjs";
 
 test("setId: a abreviação do TCGplayer, como vem", () => {
   assert.equal(setIdOf({ groupId: 24900, abbreviation: "BT31" }), "BT31");
@@ -93,4 +94,37 @@ test("carta-irmã: a carta com selo pega a foto da do set de origem, e só dele"
   assert.equal(irmas.get(4), 3);
   assert.equal(irmas.has(5), false);
   assert.equal(irmas.has(6), false);
+});
+
+test("pares: a promo que só muda o carimbo pega a foto da outra tiragem", () => {
+  const TPR = "Tournament Promotion Cards";
+  const q = (productId, name, number, imageCount) => ({ productId, groupId: 14, grupo: TPR, name, number, imageCount });
+  const irmas = irmasComFoto([
+    q(1, "Cooler, Effortless Strike (Judge Pack Vol.12)", "BT13-073", 1),
+    q(2, "Cooler, Effortless Strike (Judge Pack Vol.12) (Level 2)", "BT13-073", 0),
+    q(3, "Cooler, Effortless Strike (Winner)", "BT13-073", 0) // fora da tabela: a Winner tem arte própria
+  ], { ...REGRAS_DBS, pares: { 2: { foto: 1 } } });
+  assert.deepEqual([...irmas], [[2, 1]]);
+});
+
+// A tabela contra ela mesma, não contra data/dbs: o snapshot diário pode trazer
+// um nome corrigido pelo TCGplayer, e o CI ficaria vermelho em toda PR.
+test("dbs-foto-de-outra-tiragem.json: mesma carta dos dois lados, sem as de arte própria", () => {
+  const { pares } = JSON.parse(readFileSync(new URL("../scripts/data/dbs-foto-de-outra-tiragem.json", import.meta.url), "utf8"));
+  assert.deepEqual(REGRAS_DBS.pares, pares);
+  assert.ok(Object.keys(pares).length >= 280);
+  // Erros de digitação do TCGplayer no nome da carta sem foto.
+  const certo = { "Krillian, Tournament Entry": "Krillin, Tournament Entry", "Master Rashi, Backing Up Comrades": "Master Roshi, Backing Up Comrades" };
+  const parte = (s) => {
+    const [, numero, resto] = /^(\S+?)(?:_PR| PR)? (.+) \[[^\]]+\]$/.exec(s);
+    const nome = nomeBase(resto.replace(/ \[(?:Europe|Asia|Latin America)\]$/, ""));
+    return `${numero} ${certo[nome] || nome}`.toLowerCase().replace(/’/g, "'");
+  };
+  for (const [id, { foto, grupo, carta, de }] of Object.entries(pares)) {
+    assert.ok(Number.isInteger(foto) && String(foto) !== id, carta);
+    assert.match(grupo, /^(carimbo|original)$/, carta);
+    assert.equal(parte(carta), parte(de), carta);
+    assert.equal(pares[foto], undefined, `${carta}: a foto é de uma carta sem foto`);
+    assert.doesNotMatch(carta, /tournament pack vol.*winner|event pack|\(reprint\)|revision|celebration|gen con/i, carta);
+  }
 });
