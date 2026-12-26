@@ -11673,6 +11673,7 @@
     const status = { ts: Date.now(), op, ok: !!ok };
     if (!ok) { status.detail = String(detail || ""); console.warn(`[sync] ${op} falhou:`, detail); }
     try { localStorage.setItem(SYNC_STATUS_KEY, JSON.stringify(status)); } catch (e) { /* ignora */ }
+    document.dispatchEvent(new CustomEvent("sleevu:sync")); // o Perfil aberto troca a frase na hora
   }
   function getSyncStatus() {
     try { return JSON.parse(localStorage.getItem(SYNC_STATUS_KEY) || "null"); } catch (e) { return null; }
@@ -11724,6 +11725,11 @@
       if (!r.ok) { recordSync("pull", false, `HTTP ${r.status}`); return r.status === 401 ? 401 : null; }
       const out = {};
       ((await r.json()) || []).forEach((row) => { if (row && GAME_SLUGS.includes(row.game)) out[row.game] = Date.parse(row.updated_at); });
+      // Conferir e estar em dia também é ter sincronizado (2026-12-26). Só a
+      // falha era anotada aqui: um pedido cortado na troca de página deixava
+      // "A última sincronização falhou" no Perfil até alguma carta mudar. Com
+      // carta por enviar quem diz é o envio, senão isto esconderia a falha dele.
+      if (!lePendencia(uid).length) recordSync("pull", true);
       return out;
     } catch (e) { recordSync("pull", false, e && e.message); return null; }
   }

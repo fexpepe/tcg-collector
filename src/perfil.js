@@ -166,5 +166,6 @@
   if (acoes && window.MutationObserver) {
     new MutationObserver(desenhaQuem).observe(acoes, { childList: true, subtree: true });
   }
-  setInterval(atualizaSync, 20000);
+  document.addEventListener("sleevu:sync", atualizaSync);
+  setInterval(atualizaSync, 20000); // o "há 5 minutos" anda sozinho
 })();
