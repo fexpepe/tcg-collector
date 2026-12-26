@@ -97,3 +97,30 @@ test("o valor em destaque é o MESMO cardValue do tile", () => {
   const corpo = shared.slice(i, shared.indexOf("\n    }\n", i));
   assert.ok(corpo.includes("cardValue(activeCard, v, prices)"));
 });
+
+// 2026-12-26: o ponto é um ::before e entrava na bandeira (20px, overflow: hidden): em toda
+// carta sem o botão de idioma só 37% do desenho aparecia. A conta é de QUEM leva o ponto na
+// linha, e não do texto da regra, pra valer também se ela for escrita de outro jeito.
+function casa(seletor, linha, i) {
+  const partes = seletor.trim().split(/\s*\+\s*(?![^(]*\))/), alvo = partes.pop();
+  if (partes.length && (i === 0 || !casa(partes.join(" + "), linha, i - 1))) return false;
+  for (const [, qual, lista] of alvo.matchAll(/:(is|not)\(([^()]*)\)/g)) {
+    if (lista.split(",").some((s) => casa(s, linha, i)) !== (qual === "is")) return false;
+  }
+  const [tag, ...classes] = alvo.replace(/:(is|not)\([^()]*\)/g, "").split("."), [meuTag, ...minhas] = linha[i].split(".");
+  return (!tag || tag === meuTag) && classes.every((c) => minhas.includes(c));
+}
+
+test("linha do set: o ponto separa set, número e ano, e não entra na bandeira nem no selo da nota", () => {
+  const regras = [...css.matchAll(/^\s*\.cs-eyebrow > ([^{}\n]*)::before \{[^}]*content: "·"/gm)].map((m) => m[1]);
+  assert.ok(regras.length, "sumiu o ponto da linha do set");
+  const comPonto = (linha) => linha.filter((_, i) => regras.some((r) => casa(r, linha, i)));
+  const inicio = ["a.preview-set-link", "span", "span.preview-year"], nota = ["span.graded-badge", "span.preview-graded-price"];
+  const certo = ["span", "span.preview-year", "span.preview-graded-price"];
+  assert.deepEqual(comPonto([...inicio, "button.preview-lang-btn", ...nota]), certo, "carta com o botão de idioma");
+  // A mesma linha com a bandeira e a sigla soltas, como o langButtonHtml as devolve.
+  assert.ok(shared.includes("return `${flag}<span>${sigla}</span>`;"));
+  assert.deepEqual(comPonto([...inicio, "span.card-flag", "span", ...nota]), certo, "carta sem o botão de idioma");
+  // A bandeira guarda o lugar da sigla: sem isso a linha quebra entre as duas.
+  assert.ok(regra(".cs-eyebrow > .card-flag").includes("margin-right: 28px;") && regra(".cs-eyebrow > .card-flag + span").includes("margin-left: -31px;"), "a sigla sozinha na linha de baixo");
+});
