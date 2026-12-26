@@ -1448,6 +1448,11 @@ input::placeholder {
    celular (regra no @media abaixo); no desktop nem pinta. */
 .results-header-sets { align-items: center; gap: 10px; }
 .results-header-sets > p { margin-right: auto; }
+/* A contagem nasce vazia (2026-12-26): a casca dizia "0 results" até o script
+   contar, e era o que o robô sem JS lia ao lado da lista de sets. Fica guardado
+   o lugar de "187 resultados", pra linha já nascer quebrada onde vai ficar. */
+.results-header-sets > p:empty { min-width: 6.3em; }
+.results-header-sets > p:empty:lang(en) { min-width: 4.5em; }
 .results-header-sets .set-region { display: flex; align-items: center; }
 .results-header-sets .set-region-chips { gap: 6px; }
 .results-header-sets .set-region-chips .chip { min-height: 38px; padding: 0 14px; font-size: 13px; }
@@ -1595,8 +1600,10 @@ input::placeholder {
   .results-header-sets .results-sort select { height: 44px; }
   .results-header-sets > p { white-space: nowrap; }
   .results-header-sets .view-toggle { flex: none; }
-  .results-header-sets:has(> .set-region:not([hidden])) { flex-wrap: wrap; row-gap: 10px; }
-  .results-header-sets:has(> .set-region:not([hidden])) .results-sort { margin-left: auto; }
+  /* Mesma condição que mostra a origem (#setRegionChips): pelo hidden, que só o
+     app.js põe, os outros jogos abriam com a linha quebrada em celular estreito. */
+  html[data-game="pokemon"][data-cardlang="all"] .results-header-sets { flex-wrap: wrap; row-gap: 10px; }
+  html[data-game="pokemon"][data-cardlang="all"] .results-header-sets .results-sort { margin-left: auto; }
 }
 /* Tela bem estreita: o "Filtros" vira só o ícone pra caber ao lado de "Novo
    showcase" + a Visualização numa linha (mesmo recurso dos botões de pasta ≤560px). */
