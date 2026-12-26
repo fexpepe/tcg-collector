@@ -86,6 +86,23 @@ chama "ゲーム", todo título com "カードゲーム" parecia citar duas cart
 do lote barrava. Sem o nome do produto no texto, foram 1.413. Depois, conferir
 com a foto os preços altos que saem de uma ou duas vendas: é ali que aparece a
 promo de outro jogo com o mesmo número, o pacote lacrado e o suporte de carta.
+Foi assim que apareceram as duas caixas fechadas do Visual Adventure '95EX
+(¥296.000 e ¥162.000), com a carta de cima na foto: título sem número e sem nome
+agora só passa se couber no que a carta vale.
+
+Nas linhas do `linhas.js` (26/12/2026) a foto também tira venda que o título
+aceitaria. Foram casos vistos nas fotos de cartas caras:
+
+- o número é de uma carta, o nome é de outra e a foto não confirma: "スーパーバトル
+  612 孫悟空" era do 本弾;
+- o número se repete numa série que o catálogo não tem (`pedeFoto`): a "No.18 セル"
+  do Barcode Wars é da Amada, e a carta com "隠れ" já descascada é a que vinha por
+  baixo;
+- o título escolhe um volume e a foto mostra, com folga, o outro.
+
+O que regra nenhuma pega (o jogo de 5 cartas com o nome de uma, a graduada que o
+título não diz) vai num `descartes.json` na pasta do bruto, com o id do anúncio e
+o motivo: `{ "z725038588": "foto: graduada PSA 8" }`.
 
 ## O que cada loja permite
 
@@ -104,11 +121,17 @@ Verificação de robô não se contorna: se uma loja recusar, o `varre.mjs` para
 ## Jogo novo
 
 1. `lista.mjs` com o prefixo dos sets do jogo.
-2. Se o número da carta não seguir um formato que já existe, um perfil em
-   `extensao/perfis.js`, com teste usando títulos de verdade.
+2. Um leitor de título. O caminho curto é uma entrada no `LINHAS` de
+   [linhas.js](linhas.js): um leitor só, em que cada jogo diz o que tem de
+   diferente (a busca, as marcas de cada set, as linhas irmãs que não são dele).
+   Os prefixos de código ("LK-C", "U-S") saem da própria lista. Depois,
+   `lista.mjs … --perfil <nome>`. Jogo com manias demais ganha um perfil próprio
+   em `extensao/perfis.js`. Nos dois casos, teste com títulos de verdade.
 3. Uma página de cada loja pra ver como os vendedores escrevem, antes de
    soltar a varredura inteira.
+4. O sync do jogo tem que ler a tabela (`renovaPrecosVendas`), e o prefixo entra
+   no `JOGOS_DO_PREFIXO` do `precos-vendas.mjs`. Sem isso o build apaga o preço.
 
 A pasta [`extensao/`](extensao/README.md) é o coletor antigo, que roda no
 Chrome carta por carta. O classificador (`nucleo.js` e `perfis.js`) é o mesmo
-nos dois.
+nos dois; o `linhas.js` é só daqui.

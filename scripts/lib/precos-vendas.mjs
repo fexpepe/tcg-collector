@@ -19,6 +19,9 @@
 //     das duas) e o preço da carta (`u`) é o MEIO entre os dois, com peso igual:
 //     misturar todas as vendas daria, na prática, o preço do Japão, que vende
 //     ~4× mais. Mercado sem venda na janela não entra.
+//   - Duas vendas só, e uma vale mais de 5× a outra (DISCORDAM): a média não é
+//     preço de nenhuma das duas, então vale a última. A No.42 do Visual Adventure
+//     スペシャル saiu por ¥565.000 e, 13 dias depois, por ¥25.000 (2026-12-26).
 //   - Ficam guardados os dois preços (`vu`, `vj`), quantas vendas contaram
 //     (`nu`, `nj`) e o dia da última venda (`ul`): é ele que diz se o preço é
 //     fresco ou velho, e não o dia da coleta (`d`).
@@ -32,6 +35,8 @@ import { readFile } from "node:fs/promises";
 export const JANELA = 30;
 // Venda mais velha que isto (dias antes da coleta) não dá preço.
 export const LIMITE = 365;
+// Duas vendas na janela mais longe que tantas vezes uma da outra: vale a última.
+export const DISCORDAM = 5;
 // Conferência à mão: preço de 1 ou 2 vendas a mais de tantas vezes (pra cima
 // ou pra baixo) da mediana das vendas de antes. Não muda o preço, só avisa.
 export const FORA_DA_CURVA = 3;
@@ -73,7 +78,11 @@ export function precoDaCarta({ eua, japao }, data) {
   const us = doAno(eua), jp = doAno(japao);
   if (!us.length && !jp.length) return null;
   const ultima = Math.min(...[...us, ...jp].map(([d]) => d));
-  const naJanela = (v) => v.filter(([d]) => d <= ultima + JANELA).map(([, u]) => u);
+  const naJanela = (v) => {
+    const perto = v.filter(([d]) => d <= ultima + JANELA).sort((a, b) => a[0] - b[0]);
+    if (perto.length === 2 && perto[0][0] !== perto[1][0] && Math.max(perto[0][1] / perto[1][1], perto[1][1] / perto[0][1]) > DISCORDAM) perto.pop();
+    return perto.map(([, u]) => u);
+  };
   const u = naJanela(us), j = naJanela(jp);
   const vu = u.length ? arred(mediana(u)) : null, vj = j.length ? arred(mediana(j)) : null;
   const e = { u: vu && vj ? arred((vu + vj) / 2) : vu || vj };
@@ -117,4 +126,14 @@ export function aplicaPrecosVendas(pricing, tabela, ids) {
     pricing[id] = Object.assign({}, pricing[id], e);
   }
   return pricing;
+}
+
+// O que cada sync faz no build com as cartas DELE: o preço que a coleta deu no
+// build anterior sai e entra de novo, pra carta que saiu da tabela não ficar com
+// preço velho. Os outros preços do arquivo (o One Piece moderno, por exemplo)
+// ficam como estão.
+export async function renovaPrecosVendas(pricing, cartas) {
+  const ids = new Set(cartas.map((c) => c.id));
+  for (const id of ids) if (pricing[id] && pricing[id].vd) delete pricing[id];
+  return aplicaPrecosVendas(pricing, await lePrecosVendas(), ids);
 }

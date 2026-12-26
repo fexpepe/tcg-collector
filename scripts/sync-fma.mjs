@@ -44,6 +44,7 @@
 import { readFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { readGlobalVar, readSnapshot, writeSnapshot, snapshotCardCount, writeGameCatalog, sleep } from "./lib/sync-common.mjs";
+import { renovaPrecosVendas } from "./lib/precos-vendas.mjs";
 import { parseAnimeCollection } from "./sync-gundam-carddass.mjs";
 
 const ROOT = new URL("../", import.meta.url);
@@ -234,7 +235,9 @@ async function build(snapshot) {
   // Carta publicada nunca some: a que saiu da fonte fica congelada.
   const have = new Set(line.map((c) => c.id));
   const merged = line.concat(existing.filter((c) => c && c.id && !have.has(c.id)));
-  const pricing = (await readGlobalVar(new URL("pricing.js", out), "TCG_PRICING")) || {}; // sem preço
+  const pricing = (await readGlobalVar(new URL("pricing.js", out), "TCG_PRICING")) || {};
+  // Preço só de vendas reais (data/vintage/precos-vendas.json, feito à mão).
+  await renovaPrecosVendas(pricing, merged);
   await writeGameCatalog(out, { cards: merged, pricing, webDir: `data/${GAME}/` });
   const semNome = line.filter((c) => /^No\. /.test(c.name)).length;
   const partes = new Set(line.map((c) => c.setId)).size;

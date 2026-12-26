@@ -20,6 +20,7 @@
 import { readFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { readGlobalVar, readSnapshot, writeSnapshot, snapshotCardCount, writeGameCatalog, sleep } from "./lib/sync-common.mjs";
+import { renovaPrecosVendas } from "./lib/precos-vendas.mjs";
 import { baixaLista, HINOKUNIAN } from "./lib/hinokunian-lista.mjs";
 import { nomeEn } from "./lib/naruto-nomes.mjs";
 
@@ -596,6 +597,8 @@ async function run() {
   const have = new Set(line.map((c) => c.id));
   const merged = line.concat(existing.filter((c) => c && !have.has(c.id)));
   const pricing = (await readGlobalVar(new URL("pricing.js", outDir), "TCG_PRICING")) || {};
+  // Preço só de vendas reais (data/vintage/precos-vendas.json, feito à mão).
+  await renovaPrecosVendas(pricing, merged);
   await writeGameCatalog(outDir, { cards: merged, pricing, webDir: `data/${GAME}/` });
   const semImg = line.filter((c) => !c.image).length;
   console.log(`  ${GAME}: ${line.length} cartas de ${IPS.length} IP(s), ${semImg} sem imagem -> ${merged.length} totais`);

@@ -38,6 +38,10 @@ import { readFile } from "node:fs/promises";
 const args = process.argv.slice(2);
 const iNome = args.indexOf("--nome");
 const nomeDado = iNome >= 0 ? args.splice(iNome, 2)[1] : "";
+// --perfil <nome>: um leitor do linhas.js (dbsb, nrtscg, sdg…). Com ele o nome
+// japonês que o catálogo guarda no `name` também vai na coluna dele.
+const iPerfil = args.indexOf("--perfil");
+const perfilDado = iPerfil >= 0 ? args.splice(iPerfil, 2)[1] : "";
 const [jogo, prefixo, ...resto] = args;
 if (!jogo || !prefixo || !resto.length) {
   console.error("uso: node scripts/precos-vendas/lista.mjs <jogo> <prefixo> <setId...> | --todos-menos <setId...> [--nome <nome>]");
@@ -72,12 +76,13 @@ const escolhidas = cartas.filter((c) => pedido(String(c.setId)) !== todosMenos);
 //        (C01, S07, N07-2, C-J1, S-K1), ÚNICO nas 6 partes e nas promos; set =
 //        p1…p6, gb, jf00…jf02 (o setId sem o "hxh-hb-").
 const soDc = escolhidas.length > 0 && escolhidas.every((c) => /^nrt-(?:dc|nf|nx)-/.test(c.setId));
-const PERFIL = jogo === "naruto" && soDc ? "nrtdc" : { dbc: "dbc", naruto: "nrtcg", gcd: "gcd", hxh: "hxh" }[jogo] || "";
+const PERFIL = perfilDado ? perfilDado : jogo === "naruto" && soDc ? "nrtdc" : { dbc: "dbc", naruto: "nrtcg", gcd: "gcd", hxh: "hxh" }[jogo] || "";
 
 // Família do set pelo setId (Hyper Battle): Nth Stage, Grand Box N/DX,
 // Grand Line Compilation N. No dbc, a etiqueta é o código do set (h01); no
 // Naruto, o volume (s01).
 function etiqueta(setId, setJp) {
+  if (perfilDado) return setId.startsWith(prefixo) ? setId.slice(prefixo.length) : setId.replace(/^[a-z]+-/, "");
   if (PERFIL === "dbc") return setId.replace(/^dbc-/, "");
   if (PERFIL === "gcd") return setId.replace(/^gcd-/, "");
   if (PERFIL === "hxh") return setId.replace(/^hxh-hb-/, "");
@@ -137,7 +142,8 @@ for (const c of escolhidas) {
     continue;
   }
   const irmas = porNumeroNoSet[c.setId + "|" + numero(c)];
-  if (irmas.length > 1 && irmas.some((x) => !x.nameJp)) {
+  // Com um leitor do linhas.js quem separa as irmãs é ele, pelo nome da carta.
+  if (!perfilDado && irmas.length > 1 && irmas.some((x) => !x.nameJp)) {
     console.error(`fora: ${c.id} (${numero(c)} repetido no set, sem nome japonês pra separar)`);
     continue;
   }

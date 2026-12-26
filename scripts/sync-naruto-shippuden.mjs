@@ -52,6 +52,7 @@ import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { readGlobalVar, readSnapshot, writeSnapshot, snapshotCardCount, writeGameCatalog, decodeEntities, sleep } from "./lib/sync-common.mjs";
+import { renovaPrecosVendas } from "./lib/precos-vendas.mjs";
 
 const ROOT = new URL("../", import.meta.url);
 const OUT = new URL("data/naruto/", ROOT);
@@ -282,7 +283,9 @@ async function run() {
   const existing = (await readGlobalVar(new URL("cards.js", OUT), "TCG_CARDS")) || [];
   const kept = existing.filter((c) => c && !/^nrt-scg-/.test(String(c.id)));
   const merged = kept.concat(line);
-  const pricing = (await readGlobalVar(new URL("pricing.js", OUT), "TCG_PRICING")) || {}; // vintage sem preço
+  const pricing = (await readGlobalVar(new URL("pricing.js", OUT), "TCG_PRICING")) || {};
+  // Preço só de vendas reais (data/vintage/precos-vendas.json, feito à mão).
+  await renovaPrecosVendas(pricing, line);
   await writeGameCatalog(OUT, { cards: merged, pricing, webDir: "data/naruto/" });
   console.log(`Gravado em ${fileURLToPath(OUT)} — ${merged.length} cartas totais.`);
 }

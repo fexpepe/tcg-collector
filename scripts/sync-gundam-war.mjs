@@ -55,6 +55,7 @@
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { readGlobalVar, readSnapshot, writeSnapshot, snapshotCardCount, writeGameCatalog, decodeEntities, sleep } from "./lib/sync-common.mjs";
+import { renovaPrecosVendas } from "./lib/precos-vendas.mjs";
 
 const ROOT = new URL("../", import.meta.url);
 const GAME = "gw";
@@ -456,7 +457,9 @@ async function build(snapshot) {
   const existing = (await readGlobalVar(new URL("cards.js", OUT), "TCG_CARDS")) || [];
   const have = new Set(line.map((c) => c.id));
   const merged = line.concat(existing.filter((c) => c && c.id && !have.has(c.id))); // carta publicada nunca some
-  await writeGameCatalog(OUT, { cards: merged, pricing: {}, webDir: `data/${GAME}/` });
+  // Preço só de vendas reais (data/vintage/precos-vendas.json, feito à mão).
+  const pricing = await renovaPrecosVendas({}, merged);
+  await writeGameCatalog(OUT, { cards: merged, pricing, webDir: `data/${GAME}/` });
   console.log(`  ${GAME}: ${line.length} cartas em ${(snapshot.sets || []).length} sets -> ${merged.length} totais`);
 }
 
