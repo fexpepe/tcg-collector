@@ -118,144 +118,34 @@ console.log(`site ${SITE} | Android ${sh("getprop ro.build.version.release")} | 
 
 sh("logcat -G 16M"); sh("logcat -c");
 
-// ── roteiro ─────────────────────────────────────────────────────────────────
-await confere("primeira abertura sem rede mostra o aviso, e a volta da rede abre o site", async () => {
-  rede(false); await espera(3000);
-  await abre();
-  await ate(() => js("!!document.getElementById('acao')"), "o aviso não apareceu", 20000);
-  exige(await js("document.getElementById('titulo').textContent.length > 5"), "aviso sem texto");
-  foto("1-sem-rede");
-  rede(true);
-  await ate(async () => (await caminho()) === "/hub" && await montou(), "não voltou sozinho quando a rede voltou", 40000);
+// ── medição das barras (laboratório descartável) ────────────────────────────
+const SOMA = [], chamadas = () => sh("logcat -d -v epoch | grep 'pluginId: SystemBars'").split("\n").map((l) => ({ t: Math.round(parseFloat(l) * 1000), estilo: (/"style":"(\w+)"/.exec(l) || [])[1], metodo: (/methodName: (\w+)/.exec(l) || [])[1] })).filter((x) => x.estilo && x.metodo === "setStyle");
+// O que a janela do Android tem de verdade, sem perguntar ao plugin.
+const janela = () => { const t = sh("dumpsys window windows"), i = t.indexOf(`${PKG}/app.sleevu.MainActivity`); const m = /apr=([A-Z_ ]+)/.exec(t.slice(i, i + 3000)); return m ? m[1].trim() : "(sem apr)"; };
+const gravado = () => js("JSON.stringify(Object.assign({}, window.__rec, { url: location.pathname, tema: document.documentElement.getAttribute('data-theme'), pinta: performance.getEntriesByType('paint').map((p) => [p.name.replace('first-', '').replace('-paint', ''), Math.round(p.startTime)]) }))").then(JSON.parse);
+const saltos = () => js("new Promise((ok) => { const v = []; new PerformanceObserver((l) => l.getEntries().forEach((e) => v.push([Math.round(e.startTime), +e.value.toFixed(4), (e.sources || []).slice(0, 2).map((s) => (s.node && s.node.nodeName || '?') + ':' + Math.round(s.previousRect.top) + '>' + Math.round(s.currentRect.top)).join(' ')]))).observe({ type: 'layout-shift', buffered: true }); setTimeout(() => ok(JSON.stringify(v)), 400); })").then(JSON.parse);
+console.log("== abertura do app, do zero");
+for (let i = 1; i <= 6; i++) {
+  await abre(); await ate(montou, "não montou", 40000); await espera(3500);
+  const g = await gravado(), s = await saltos(); SOMA.push({ tipo: "abertura", ...g, saltos: s, janela: janela() });
+  console.log(`abertura ${i} | ${g.url} tema ${g.tema} | load ${g.load} | pintou ${JSON.stringify(g.pinta)} | recuo/altura ${JSON.stringify(g.muda)} | saltos ${JSON.stringify(s)} | janela ${janela()}`);
+  if (i < 3) foto(`abertura-${i}`);
+}
+console.log("== troca de telas");
+const TELAS = ["/games/pokemon", "/games/pokemon/black-bolt", "/games/onepiece", "/hub", "/cards?game=onepiece", "/games/pokemon/black-bolt/zekrom-ex-172-86", "/tools", "/centering"];
+for (let i = 0; i < 40; i++) {
+  await vai(TELAS[i % TELAS.length]); await espera(2600);
+  const g = await gravado(), jan = janela(); SOMA.push({ tipo: "tela", ...g, janela: jan }); foto(`tela-${String(i + 1).padStart(2, "0")}`);
+}
+const ch = chamadas(); writeFileSync(`${saida}/medicao.json`, JSON.stringify({ site: SITE, webview, SOMA, chamadas: ch }, null, 1));
+const telas = SOMA.filter((x) => x.tipo === "tela"); let tarde = 0, zero = 0, brancas = 0, piscou = 0;
+telas.forEach((g, i) => {
+  const fim = telas[i + 1] ? telas[i + 1].ini : Infinity, minhas = ch.filter((c) => c.t >= g.ini - 50 && c.t < fim - 50).map((c) => [Math.round(c.t - g.ini), c.estilo]);
+  const chega = g.muda.find((m) => m[1] > 0), depois = !!chega && chega[0] > g.load, claro = g.tema === "light", certo = (/LIGHT_STATUS_BARS/.test(g.janela)) === (claro && g.muda.at(-1)[1] > 0);
+  const p = minhas.findIndex((m) => m[1] === "DARK"), pisca = claro && p >= 0 && minhas.slice(p).some((m) => m[1] === "LIGHT");
+  if (g.muda[0] && g.muda[0][1] === 0) zero++; if (depois) tarde++; if (!certo) brancas++; if (pisca) piscou++;
+  console.log(`${certo ? "ok  " : "RUIM"} ${g.url.padEnd(44)} ${g.tema} | load ${String(g.load).padStart(5)} | recuo ${JSON.stringify(g.muda.map((m) => [m[0], m[1]]))} | pintou ${JSON.stringify((g.pinta[0] || [])[1])} | pediu ${JSON.stringify(minhas)}${pisca ? " PISCA" : ""}`);
 });
-
-await confere("o site sabe que está no app, e o app fala com o nativo", async () => {
-  await vai("/hub"); // não depende do ponto anterior ter passado
-  await ate(() => js("!!window.SLEEVU_APP"), "a cola (src/app-casca.js) não carregou");
-  const r = await js(`(async () => ({ iab: document.documentElement.getAttribute('data-iab'), share: typeof navigator.share, plugins: Object.keys(Capacitor.Plugins).sort(), info: await Capacitor.Plugins.App.getInfo(), aviso: !!document.querySelector('[data-aviso]') }))()`);
-  exige(r.iab === "app", `data-iab = ${r.iab}`);
-  exige(r.share === "function", "sem compartilhar");
-  exige(r.info.id === PKG, `getInfo devolveu ${JSON.stringify(r.info)}`);
-  exige(!r.aviso, "o aviso de anúncio apareceu no app");
-  foto("2-jogos");
-  return r.plugins;
-});
-
-await confere("sets, set e carta abrem", async () => {
-  await vai("/games/pokemon"); await ate(() => js("document.querySelectorAll('main img').length > 6"), "sets sem imagem"); foto("3-sets");
-  await vai("/games/pokemon/black-bolt"); await ate(() => js("document.querySelectorAll('[data-tile-card-id]').length > 20"), "set sem cartas");
-  // Id com ponto (sv10.5b-172): quebrava no app de outubro.
-  await vai("/games/pokemon/black-bolt/zekrom-ex-172-86"); await ate(() => js("/Zekrom/.test(document.title)"), "a carta não abriu"); await espera(1200); foto("4-carta");
-});
-
-await confere("voltar: instantâneo onde o WebView deixa, e o botão do Android segue vivo depois", async () => {
-  await vai("/games/pokemon/black-bolt"); await vai("/games/pokemon/black-bolt/zekrom-ex-172-86"); // histórico próprio
-  await js("addEventListener('pageshow', (e) => { window.__volta = e.persisted; })");
-  await vai("/games/onepiece");
-  const t0 = Date.now(); sh("input keyevent 4");
-  await ate(async () => (await caminho()).endsWith("/zekrom-ex-172-86"), "o botão voltar não voltou");
-  const ms = Date.now() - t0, instantaneo = await js("window.__volta === true");
-  if (webview >= 130) exige(instantaneo, "a volta recarregou a página");
-  sh("input keyevent 4");
-  await ate(async () => (await caminho()) === "/games/pokemon/black-bolt", "o botão morreu depois da volta instantânea");
-  return { instantaneo, ms };
-});
-
-await confere("scanner abre com a câmera ligada", async () => {
-  sh(`pm grant ${PKG} android.permission.CAMERA`);
-  await vai("/cards?game=onepiece");
-  await ate(() => js("!!document.querySelector('.scan-btn')"), "sem botão da câmera");
-  await js("document.querySelector('.scan-btn').click()");
-  const v = await ate(() => js("(() => { const v = document.querySelector('video'); return v && v.videoWidth && !v.paused ? v.videoWidth + 'x' + v.videoHeight : ''; })()"), "a câmera não ligou", 25000);
-  await espera(800); foto("5-scanner");
-  // O voltar fecha só o scanner. Até 2026-12-25 trocava a página por baixo da câmera.
-  const onde = await caminho(); sh("input keyevent 4");
-  await ate(() => js("!document.querySelector('.scan-modal')"), "o voltar não fechou o scanner");
-  await espera(800); exige((await caminho()) === onde, "o voltar trocou a página junto com o scanner");
-  return v;
-});
-
-await confere("arquivo gerado na página abre a folha de compartilhar do Android", async () => {
-  await vai("/hub");
-  await ate(() => js("!!window.SLEEVU_APP"), "sem a cola");
-  await js("(() => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['a;b'], { type: 'text/csv' })); a.download = 'colecao.csv'; a.click(); })()");
-  const frente = await ate(() => { const f = naFrente(); return /Chooser|Resolver|intentresolver/i.test(f) && f; }, "a folha não abriu");
-  await espera(1200); foto("6-compartilhar");
-  sh("input keyevent 4"); await ate(() => naFrente().startsWith(PKG), "não voltou pro app");
-  return frente;
-});
-
-await confere("link de fora abre no navegador, e o app fica onde estava", async () => {
-  await js("location.assign('https://example.com/')").catch(() => { /* segue */ });
-  await ate(() => /chrome|browser/i.test(naFrente()), "não saiu pro navegador");
-  // O Chrome abre em duas etapas. Um pedido só, dado entre uma e outra, punha o app
-  // na frente e a aba passava por cima 17 ms depois (2026-12-25, Android 17).
-  await ate(async () => {
-    if (!naFrente().startsWith(PKG)) sh(`am start -n ${TELA}`);
-    await espera(700);
-    return naFrente().startsWith(PKG);
-  }, "não voltou pro app");
-  exige((await caminho()) === "/hub", "o app saiu do site");
-});
-
-await confere("link do site abre no app, fechado ou aberto, e link estranho não mexe em nada", async () => {
-  // O filtro do Android vale pro domínio de verdade; na PR, o app abre a prévia.
-  const atende = (u) => sh(`cmd package query-activities --brief -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d '${u}' -p ${PKG}`).includes(PKG);
-  exige(atende("https://sleevu.app/games/pokemon/black-bolt"), "o app não atende o link de um set");
-  exige(!atende("https://sleevu.app/login?app=x"), "o app atende o /login, que tem de abrir no navegador");
-  const toca = (u) => sh(`am start -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -n ${TELA} -d '${u}'`);
-  sh(`am force-stop ${PKG}`); await espera(800);
-  toca(`${SITE}/games/onepiece`); await conecta();
-  await ate(async () => (await caminho()) === "/games/onepiece" && await montou(), "fechado: não abriu no link", 30000);
-  toca(`${SITE}/games/pokemon?origem=bancada`);
-  await ate(async () => (await js("location.pathname + location.search")) === "/games/pokemon?origem=bancada" && await montou(), "aberto: não foi pro link");
-  sh("input keyevent 4");
-  await ate(async () => (await caminho()) === "/games/onepiece", "o voltar não devolveu a página de antes");
-  const antes = await js("location.href");
-  for (const u of [`${SITE}/games/../login#access_token=x`, "https://example.com/games", `https://example.com\\@${new URL(SITE).host}/games`]) { toca(u); await espera(1200); }
-  exige((await js("location.href")) === antes, `link estranho levou pra ${await js("location.href")}`);
-});
-
-await confere("login: abre no navegador, e a volta pelo app.sleevu:// chega na página", async () => {
-  // App que não veio da loja nunca recebe a idade: a resposta é vazia, e não um erro.
-  const faixa = JSON.stringify(await js("Capacitor.Plugins.Idade.faixa()"));
-  exige(faixa === "{}", `a idade da loja devolveu ${faixa}`);
-  await vai("/login");
-  await ate(() => js("getComputedStyle(document.getElementById('loginApp')).display !== 'none'"), "sem o botão de entrar do app");
-  exige(await js("getComputedStyle(document.getElementById('loginForm')).display === 'none'"), "o formulário do site apareceu no app");
-  await ate(() => js("!!window.SLEEVU_APP"), "sem a cola");
-  await js("document.getElementById('loginApp').click()");
-  await ate(() => /chrome|browser/i.test(naFrente()), "o login não abriu no navegador", 20000);
-  await espera(2500); foto("7-login-navegador");
-  // Código inventado: o Supabase está bloqueado, então a troca falha — e o aviso
-  // da página de login prova que o caminho de volta inteiro funcionou.
-  sh("am start -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d 'app.sleevu://login?code=bancada'");
-  await ate(() => naFrente().startsWith(PKG), "o link não trouxe o app de volta");
-  await ate(async () => (await caminho()) === "/login" && await js("sessionStorage.getItem('sleevu-app-volta') === 'app.sleevu://login?code=bancada' && localStorage.getItem('sleevu-app-pkce') === null"), "a volta não chegou na página", 20000);
-  await espera(1500); foto("8-login-volta");
-});
-
-await confere("sem rede, o que já foi visto abre do aparelho", async () => {
-  await vai("/games/pokemon"); await espera(4000);
-  rede(false); await espera(3000);
-  await abre();
-  await ate(async () => (await caminho()) === "/hub" && await montou(), "a entrada não abriu do aparelho", 25000);
-  exige(!(await js("!!document.getElementById('acao')")), "o aviso cobriu a página guardada");
-  await vai("/games/pokemon"); foto("9-sem-rede-guardado");
-  // O shared.js espera a rede pra sincronizar a coleção (evento "online").
-  exige(await js("navigator.onLine === false"), "o site não percebe que está sem rede");
-  rede(true);
-});
-
-await confere("na primeira tela, o botão voltar minimiza", async () => {
-  await espera(3000); await abre(); await ate(montou, "não montou", 25000);
-  await ate(() => js("!!window.SLEEVU_APP"), "sem a cola");
-  sh("input keyevent 4");
-  await ate(() => !naFrente().startsWith(PKG), "o app não saiu da frente");
-});
-
-const falhas = resultado.filter((r) => !r.ok);
-writeFileSync(`${saida}/resultado.json`, JSON.stringify({ site: SITE, webview, resultado }, null, 1));
-if (falhas.length) writeFileSync(`${saida}/logcat.txt`, sh("logcat -d -v time | grep -E 'Capacitor|AndroidRuntime|chromium|app\\.sleevu'").slice(-3e6));
-console.log(`\n${resultado.length - falhas.length}/${resultado.length} certos`);
-process.exit(falhas.length ? 1 : 0);
+console.log(`\nRESUMO ${SITE} | ${telas.length} telas | começou em zero: ${zero} | recuo depois do load: ${tarde} | hora ilegível: ${brancas} | piscou: ${piscou}`);
+writeFileSync(`${saida}/janelas.txt`, sh("dumpsys window windows")); console.log("amostra do dumpsys:", janela());
+process.exit(0);

@@ -47,6 +47,7 @@ public class MainActivity extends BridgeActivity {
         }
 
         WebView web = bridge.getWebView();
+        androidx.webkit.WebViewCompat.addDocumentStartJavaScript(web, "(() => { if (window.top !== window) return; const r = window.__rec = { ini: performance.timeOrigin, muda: [], load: 0 }; let ult = ''; const el = document.createElement('div'); el.style.cssText = 'position:fixed;top:0;left:0;width:0;height:env(safe-area-inset-top,0px);visibility:hidden'; const passo = () => { if (document.documentElement) { if (!el.isConnected) document.documentElement.appendChild(el); const v = el.offsetHeight + '/' + innerHeight; if (v !== ult) { ult = v; r.muda.push([Math.round(performance.now()), el.offsetHeight, innerHeight]); } } if (performance.now() < 9000) requestAnimationFrame(passo); }; requestAnimationFrame(passo); addEventListener('load', () => { r.load = Math.round(performance.now()); }); })()", java.util.Collections.singleton("*"));
         ClienteDoApp cliente = new ClienteDoApp(this, bridge, () -> pintou = true);
         bridge.setWebViewClient(cliente);
 
