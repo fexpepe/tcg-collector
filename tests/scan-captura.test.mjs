@@ -114,7 +114,7 @@ test("o disparo lê o quadro mais nítido da rajada, e o congelar() de um quadro
 });
 
 test("as dicas de luz valem com a leitura automática desligada; ela só não dispara", () => {
-  const tick = /function tickAuto\(\) \{[\s\S]*?\n    \}\n/.exec(scanSrc)[0];
+  const tick = /function tickAuto\(espia\) \{[\s\S]*?\n    \}\n/.exec(scanSrc)[0];
   assert.doesNotMatch(tick, /const pausado = !autoLigado/);
   assert.match(tick, /if \(autoLigado && [^\n]*\) \{\s*r = passoAuto\(estAuto, m\);/);
   assert.match(tick, /if \(r && r\.disparar\) lerAgora\(true\);/);
