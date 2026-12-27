@@ -567,8 +567,8 @@ ninguém ter trocado nada. Nas mesmas 273 fotos, com a luz e a mão simuladas em
 | um reflexo passa, aparece ou some durante a leitura | 28 a 57 | **1 ou 2** |
 | um reflexo atravessa a carta em menos de 1 s | 34 a 60 | **1 a 7** |
 
-Voltar de outro app com a carta ainda na frente também somava, nos 4 jogos testados na tela, e
-não soma mais. No site, em 88 passos no celular e 88 no computador, só sobrou errado o da pilha
+Voltar de outro app com a carta ainda na frente também somava, nos 4 jogos testados na tela
+(aqui caiu, mas só acabou na correção seguinte). No site, em 88 passos no celular e 88 no computador, só sobrou errado o da pilha
 de cartas iguais (7 vezes), que já errava antes (6).
 
 - **O que a cena andou vale até ela parar com a carta ali.** O tranco ficava guardado, e o
@@ -589,6 +589,39 @@ de cartas iguais (7 vezes), que já errava antes (6).
 - **Ainda deixa de contar** a segunda cópia igual trocada toda durante a leitura da primeira.
 - **O laço pesa o mesmo:** a conta nova só roda com a cena mexendo, e custa 1,6 ms com o
   processador freado seis vezes.
+
+#### Voltar de outro app, ou fechar a lista, ainda somava (26/12/2026)
+
+A correção acima foi ao ar dizendo que voltar de outro app não somava mais. Conferida no site
+publicado, somou em 4 de 8 voltas: no ensaio ela passava por sorte do instante da amostra. E o
+mesmo acontecia ao fechar a lista, ou qualquer outra folha, com o celular fora do lugar: 4 de 22
+vezes com a carta 20% deslocada, 18 de 22 com ela 30%.
+
+O que havia em comum: **o laço ficou um tempo sem olhar**, o celular andou, e a volta é um pulo
+só, igual ao de trocar de carta. Nas 273 fotos, a mesma carta somando outra cópia (de outro app,
+com o vídeo demorando meio segundo pra andar, que é o pior caso):
+
+| A pessoa volta com a carta | De outro app: antes | Agora | Fechando a lista: antes | Agora |
+|---|---|---|---|---|
+| 20% fora do lugar, e centraliza 1 s depois | 42 | **2** | 42 | **1** |
+| 30% fora do lugar | 242 | **14** | 236 | **18** |
+| 45% fora do lugar | 273 | **16** | 271 | **16** |
+| fora do quadro | 273 | **13** | 271 | **23** |
+
+- **O vídeo religado passa um instante sem imagem.** A amostra repetia a última de antes de
+  sair, e o laço dava a carta por parada no lugar. Agora ele só olha depois de o vídeo tocar, e
+  amostra idêntica não vale (no iPhone, onde o sistema pausa a câmera, o vídeo também demora).
+- **Quem encerra a folga é a carta parada, ou os 10 segundos.** Antes bastava ler: a carta lida
+  ainda torta encerrava, e centralizada contava outra vez. Vale para a de antes e para uma nova.
+- **Fechar uma folha é voltar.** Abre a mesma folga.
+- **A mesa lida no caminho não apaga a carta de antes.** Apagada, ela voltava como nova.
+- **Corrigida na folha, a carta não volta como a errada** quando a câmera insiste nela.
+- **Tirada da lista com ela ainda na frente, a carta não volta sozinha.** Conta de novo quando
+  sair e entrar.
+- **O preço:** a cópia igual trocada 1,2 s depois da volta conta em 253 das 273 (eram 262). Com
+  a carta 10% fora do lugar e a troca 1 s depois da leitura, em 202 (eram 250).
+- **Ainda soma** quem para 2,5 s com a carta 30% fora do lugar e só depois centraliza: 117 das
+  273 vindo de outro app (eram 232), 130 fechando a lista (eram 237).
 
 ### Android
 

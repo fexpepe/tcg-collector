@@ -2935,7 +2935,8 @@
     // resultado que a pessoa está usando não pode sumir pra virar "Lendo…" e voltar igual: a
     // tela só muda se aparecer outra carta. Enquanto é quieta, `quieta` é a função que põe o
     // cartão "lendo" e a torna uma leitura como as outras. `repete`: é a da mesma cópia.
-    let quieta = null, repete = false;
+    // `volta`: o laço ficou um tempo sem olhar, e a carta pode ser a última lida (ver aoVoltar).
+    let quieta = null, repete = false, volta = false;
     let tocou = false; // tocaram no disparador durante uma leitura do laço: se ela não mostrar carta, lê de novo
     const aviso = (msg) => {
       if (quieta) return;
@@ -3259,6 +3260,7 @@
     }
     function registrar(achados, foto, duvida) {
       itemAtual = somarItem(achados[0], 1, !!duvida || (achados.length > 1 && !(foto && foto.claro)), achados);
+      itemAtual.era = null;
       salvarLista();
       pintarBotaoLista();
     }
@@ -3275,6 +3277,7 @@
       if (it.qtd <= 0) lista.splice(lista.indexOf(it), 1);
       const novo = somarItem(h, mover, false, it.alternativas);
       novo.conferir = false;
+      novo.era = it.era || it; // lida de novo, a carta pode sair como a errada (ver ehDaUltima)
       salvarLista();
       pintarBotaoLista();
       return novo;
@@ -3312,7 +3315,11 @@
       desarmarLimpar();
     }
     const folhas = () => [folha, folhaSom, folhaLista, folhaSets, folhaJogos];
-    const atualizarFundo = () => { fundo.hidden = folhas().every((f) => f.hidden); };
+    const atualizarFundo = () => {
+      const tinha = !fundo.hidden;
+      fundo.hidden = folhas().every((f) => f.hidden);
+      if (tinha && fundo.hidden) aoVoltar(); // com a folha aberta o laço não olhava
+    };
     const fecharOutras = (esta) => folhas().forEach((f) => { if (f !== esta) f.hidden = true; });
     function abrirLista() {
       fecharOutras(folhaLista);
@@ -3485,12 +3492,14 @@
           const dq = chaveDica ? t(escuro && btnTorch.hidden ? "scan.hint.darkNoTorch" : chaveDica) : "";
           sugerirLanterna(escuro);
           let r = null;
-          if (autoLigado) {
+          // Na volta o vídeo demora a andar. A amostra idêntica não prova que a carta já lida
+          // continua no lugar.
+          if (autoLigado && !(m.movimento === 0 && !estAuto.armado && Date.now() < voltaAte)) {
             r = passoAuto(estAuto, m);
             // A cena mudou (carta trocada): a dica da leitura que falhou sai.
             if (!estAuto.armado && r.st.armado && dicaFalha) { dicaFalha = ""; if (!dq) pronto(); }
             estAuto = r.st;
-            // Voltou, e a carta de antes está no lugar: a próxima já é outra cópia.
+            // A última carta lida está no lugar, parada: a próxima já é outra cópia.
             if (!estAuto.armado && !estAuto.vazia && estAuto.parados >= AUTO.quadros) voltaAte = 0;
           }
           if (dq !== dicaQuadro) { dicaQuadro = dq; pronto(); }
@@ -3723,7 +3732,7 @@
       // a leitura: vão as mais parecidas, marcadas como dúvida. Sem o contorno de uma carta
       // no quadro (ver contorno, no worker), sozinho ele só mostra a certeza que a imagem
       // oficial provar: mesa e mão também saem parecidas com alguma carta.
-      const nada = auto && (r.estado === "nada" || (!r.contorno && !repete && r.estado !== "certo"));
+      const nada = auto && (r.estado === "nada" || (!r.contorno && !repete && !volta && r.estado !== "certo"));
       let t1 = performance.now();
       let doMotor = nada ? [] : await cartasDoMotor(quaisDaImagem(r));
       // Set travado cuja lista não baixou: o motor procurou no jogo inteiro, e aqui sai
@@ -3731,7 +3740,7 @@
       if (tr) doMotor = doMotor.filter((h) => chaveSet(h) === tr.chave);
       const cartas = performance.now() - t1;
       // Relida, a carta que já está na tela vale mesmo sem contorno.
-      const aMesma = repete && doMotor.some(ehDaUltima), semCarta = () => auto && !r.contorno && !aMesma;
+      const aMesma = (repete || volta) && doMotor.some(ehDaUltima), semCarta = () => auto && !r.contorno && !aMesma;
       if (semCarta() && r.estado !== "certo") doMotor = [];
       // A leitura quieta achou o que mostrar: outra carta, ou uma que o laço não tinha visto.
       if (quieta && r.contorno && !aMesma && (doMotor.length || !repete)) quieta();
@@ -4088,10 +4097,15 @@
     let voltaCamera = false; // saiu com a câmera ligada: reabre na volta
     let abertaEm = 0;        // quando a câmera atual abriu
     let calmaAte = 0;        // até quando a leitura automática espera a imagem assentar
-    // Quem foi a outro app e voltou com a carta ainda na frente mexeu o celular, e a mesma
-    // carta contava outra vez. Até `voltaAte`, ela ainda é a de antes de sair.
+    // O LAÇO FICOU SEM OLHAR: a pessoa foi a outro app, ou abriu uma folha (a lista, a
+    // correção). O celular anda nesse meio tempo, e a volta é um pulo só, igual ao de trocar
+    // de carta: a que já estava lida contava outra vez. Fechar a lista com ele 30 % fora do
+    // lugar somava em 18 de 22 (2026-12-26). Até `voltaAte`, ou até a carta aparecer parada,
+    // a última lida ainda é ela: a de antes, ou uma nova lida com a pessoa ainda mirando. Vale
+    // também pra que a pessoa acabou de tirar da lista: ela não volta sozinha.
     const FOLGA_VOLTA = 10000;
     let voltaAte = 0;
+    function aoVoltar() { voltaAte = Date.now() + FOLGA_VOLTA; estAuto.parados = 0; }
     // No iPhone quem pausa e retoma a câmera é o sistema, e pedir de novo pode
     // reabrir a pergunta de permissão: lá só se reabre se ela tiver morrido.
     const sistemaPausa = /iP(hone|ad|od)/.test(navigator.userAgent)
@@ -4106,7 +4120,7 @@
         if (stream && !sistemaPausa) { voltaCamera = true; desligarCamera(); }
         return;
       }
-      voltaAte = Date.now() + FOLGA_VOLTA;
+      aoVoltar();
       if (voltaCamera) { voltaCamera = false; abrirCamera(); }
     }
     // A câmera caiu sem ninguém pedir (outro app tomou, ou o aparelho cortou).
@@ -4144,7 +4158,11 @@
       aoMudarVista(); // saiu enquanto a câmera abria: desliga já, e reabre na volta
       if (!stream) return;
       funil.cam = "ok";
+      // Câmera religada: por um instante o vídeo não tem imagem, e a amostra repetia a de antes
+      // de sair. O laço dava a carta por parada no lugar, e ela contava de novo. Só olha depois
+      // de o vídeo novo tocar.
       const reabriu = !!video.srcObject;
+      if (reabriu) calmaAte = Date.now() + 5000;
       abertaEm = Date.now();
       stream.getTracks().forEach((tr) => tr.addEventListener("ended", () => aoCairCamera(tr)));
       video.srcObject = stream;
@@ -4159,10 +4177,11 @@
       await new Promise((r) => { if (video.readyState >= 1) r(); else video.onloadedmetadata = () => r(); });
       try { await video.play(); } catch (e) { /* autoplay já cuidou */ }
       if (!stream) return; // saiu de novo antes de o vídeo tocar
-      // Câmera religada começa escura e clareia: pra leitura automática isso
-      // é "a carta mudou", e a que já estava lida contaria duas vezes. Com a
-      // pausa, a comparação é com o último quadro de antes de sair.
-      if (reabriu) calmaAte = Date.now() + 1000;
+      // E ela começa escura e clareia: pra leitura automática isso é "a carta mudou". Com a
+      // pausa, a comparação é com o último quadro de antes de sair. A folga da volta conta
+      // daqui: tem celular que leva segundos pra abrir a câmera, e a que caiu sozinha também
+      // deixou o laço sem olhar.
+      if (reabriu) { calmaAte = Date.now() + 1000; aoVoltar(); }
       focarNoCodigo();
       if (ocupado) return; // lendo uma foto: quem libera o botão é o fim dela
       btnLer.disabled = false;
@@ -4324,7 +4343,8 @@
     const FOLGA_INCLINADA = 4000;
     let inclinadaAte = 0;
     // `h` é a carta da última leitura? Com ela em dúvida, vale qualquer das opções que deu.
-    const ehDaUltima = (h) => (emDuvida ? resultados : [resultados[primario], itemAtual]).some((x) => !!x && x.game === h.game && x.card.id === h.card.id);
+    // Se a pessoa corrigiu a carta, vale também a errada: a leitura pode insistir nela.
+    const ehDaUltima = (h) => (emDuvida ? resultados : [resultados[primario], itemAtual, itemAtual && itemAtual.era]).some((x) => !!x && x.game === h.game && x.card.id === h.card.id);
     function entregar(r, auto) {
       const codigo = r.codigo, achados = r.achados || [], foto = r.foto || null;
       const duvida = r.estado === "duvida";
@@ -4332,10 +4352,16 @@
       // cartão, e não só marcar na lista. Outra edição tem outro preço e outro set.
       const incerta = duvida ? "carta" : r.imagem && achados.length > 1 && !(foto && foto.claro) ? "edicao" : "";
       // A mesma cópia, lida de novo. O que está na tela só muda se ela estava em dúvida e agora
-      // não está mais.
-      const denovo = (repete || (auto && Date.now() < voltaAte)) && achados.some(ehDaUltima);
-      if (achados.length) voltaAte = 0;
-      if (quieta && (!achados.length || (denovo && (!emDuvida || incerta)))) return;
+      // não está mais. Na volta, a leitura que não achou carta nenhuma também não apaga a de
+      // antes: a pessoa ainda está mirando, e a mesa passa na frente.
+      const nada = !achados.length, denovo = (repete || volta) && achados.some(ehDaUltima);
+      if (nada ? quieta || (volta && !(codigo && r.forte)) : denovo && (!emDuvida || incerta)) {
+        if (quieta) return;
+        if (r.inclinou) inclinadaAte = Date.now() + FOLGA_INCLINADA;
+        pintarResultado(); // sai o "lendo", e volta a carta que estava ali
+        if (nada) { if (!repete) estAuto.vazia = true; dicaFalha = t(r.imagem ? "scan.img.retry" : "scan.hint.retry"); }
+        return;
+      }
       if (achados.length) tocou = false; // é a carta que ele queria
       const mesma = auto && (denovo || (Date.now() < inclinadaAte && !!achados.length && ehDaUltima(achados[0])));
       funil.n += 1;
@@ -4711,6 +4737,7 @@
       if (ocupado) return;
       ocupado = true;
       repete = auto && mesmaCopia(estAuto);
+      volta = auto && !!resultados.length && Date.now() < voltaAte;
       quieta = auto && comImagem() && (repete || estAuto.cega) ? () => { quieta = null; btnLer.disabled = true; pintarLendo(fonte, rec); } : null;
       // Qualquer leitura (automática ou no toque) desarma o laço: ele só volta
       // a ler quando a carta desta foto sair do quadro — senão lia a mesma de novo.
@@ -4855,7 +4882,7 @@
         ocupado = false;
         if (!quieta || resultados.length) jaLeu = true;
         quieta = null;
-        repete = false;
+        repete = volta = false;
         lendoTexto = null;
         aviso("");
         guia.classList.remove("is-lendo");

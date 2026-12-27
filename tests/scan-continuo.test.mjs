@@ -12,6 +12,8 @@
 //     dela também não;
 //   - duas cartas de moldura igual, trocadas sem a mesa aparecer, são lidas as duas;
 //   - a leitura que ninguém pediu não tira o resultado da tela;
+//   - quem volta de outro app, ou fecha a lista, com a carta de antes ainda na frente não
+//     ganha outra cópia, nem se acabou de tirar a carta da lista;
 //   - a variante que entra na lista pela preferência da sessão;
 //   - o laço pausa com folha aberta, falha automática sem código não abre a
 //     folha, e a lista guarda só ids, por 24 h.
@@ -374,15 +376,18 @@ test("leitura quieta: a que ninguém pediu não tira o resultado da tela nem con
   const corpo = (de, ate) => { const i = scanSrc.indexOf(de); return scanSrc.slice(i, scanSrc.indexOf(ate, i)); };
   const ler = corpo("async function ler(fonte, rec, auto) {", "async function buscarManual(");
   // Decidida antes de o estado do laço ser zerado, e nunca no toque.
-  assert.match(ler, /repete = auto && mesmaCopia\(estAuto\);\s*quieta = auto && comImagem\(\) && \(repete \|\| estAuto\.cega\) \? [\s\S]*?estAuto = depoisDeLer\(/);
+  assert.match(ler, /repete = auto && mesmaCopia\(estAuto\);\s*volta = auto && !!resultados\.length && Date\.now\(\) < voltaAte;\s*quieta = auto && comImagem\(\) && \(repete \|\| estAuto\.cega\) \? [\s\S]*?estAuto = depoisDeLer\(/);
   assert.match(ler, /if \(!quieta\) pintarLendo\(fonte, rec\);/);
   assert.match(corpo("const aviso = (msg) => {", "};"), /if \(quieta\) return;/);
   const entregar = corpo("function entregar(r, auto) {", "function adicionar(");
-  const sai = entregar.indexOf("if (quieta && (!achados.length || (denovo && (!emDuvida || incerta)))) return;");
+  const sai = entregar.indexOf("if (nada ? quieta || (volta && !(codigo && r.forte)) : denovo && (!emDuvida || incerta)) {");
   assert.ok(sai > 0 && sai < entregar.indexOf("resultados = achados;") && sai < entregar.indexOf("funil.n += 1;"), "sai antes de mexer no que está na tela");
   // Volta a ser uma leitura como as outras quando há uma carta no quadro que a tela não tem.
   const olhar = corpo("async function olhar(", "async function olharDeNovo(");
   assert.match(olhar, /if \(quieta && r\.contorno && !aMesma && \(doMotor\.length \|\| !repete\)\) quieta\(\);/);
+  // Relida, ou na volta, a carta que já estava ali vale mesmo sem o contorno.
+  assert.match(olhar, /\(!r\.contorno && !repete && !volta && r\.estado !== "certo"\)/);
+  assert.match(olhar, /const aMesma = \(repete \|\| volta\) && doMotor\.some\(ehDaUltima\)/);
   // Sem o contorno de uma carta, só a certeza que a imagem oficial provar, e isso é visto
   // antes e depois da comparação. No toque a pessoa pediu: vai a mais parecida, em dúvida.
   assert.match(olhar, /semCarta = \(\) => auto && !r\.contorno && !aMesma;\s*if \(semCarta\(\) && r\.estado !== "certo"\) doMotor = \[\];/);
@@ -399,34 +404,155 @@ function naCaixa(vars, de, ate, nome) {
   return new Function("caixa", `with (caixa) { ${scanSrc.slice(i, f + ate.length)}\n return ${nome}; }`)(caixa);
 }
 
-test("voltar de outro app com a carta ainda na frente não conta outra cópia", () => {
-  const X = { game: "magic", card: { id: "x" } }, Y = { game: "magic", card: { id: "y" } };
-  const cena = () => {
-    const v = { repete: false, quieta: null, tocou: false, emDuvida: "", resultados: [X], primario: 0, itemAtual: X, inclinadaAte: 0, voltaAte: Date.now() + 9000, funil: {}, captura: null, trava: null, recentes: [], sugestao: "", estAuto: {}, somou: 0, btnTrava: { classList: { toggle() {} } } };
-    v.registrar = (a) => { v.somou += 1; v.itemAtual = a[0]; };
-    v.corrigirItem = (it) => it;
-    v.entregar = naCaixa(v, "const ehDaUltima = ", "\n    }", "entregar");
-    v.le = (h, auto) => { v.entregar({ achados: [h], imagem: true, estado: "certo" }, auto); return v.somou; };
+// A lista, a correção e a entrega de verdade, com a carta X já lida e contada uma vez. `le`
+// faz o que o ler() faz antes de entregar; `total` diz quantas cópias a lista tem.
+function sessao() {
+  const h = (id) => ({ game: "magic", card: { id } }), X = h("x");
+  const v = {
+    lista: [], itemAtual: null, editando: null, prefVar: "padrao", repete: false, volta: false, quieta: null, tocou: false, emDuvida: "",
+    resultados: [X], primario: 0, inclinadaAte: 0, voltaAte: 0, funil: {}, captura: null, trava: null, recentes: [], sugestao: "",
+    estAuto: { armado: false, parados: 0 }, btnTrava: { classList: { toggle() {} } }, FOLGA_VOLTA: 10000, FOLGA_INCLINADA: 4000, limparArmado: true,
+    varianteDaSessao: () => "Normal", chaveItem: (g, card, x) => `${g}|${card.id}|${x}`, pendentes: (it) => it.qtd - it.adicionadas
+  };
+  const pega = (de, ate, nome) => { v[nome] = naCaixa(v, de, ate, nome); };
+  pega("function somarItem(", "\n    }", "somarItem");
+  pega("function registrar(", "\n    }", "registrar");
+  pega("function corrigirItem(", "\n    }", "corrigirItem");
+  pega("function limparLista(", "\n    }", "limparLista");
+  pega("function mudarVariantePreferida(", "\n    }", "mudarVariantePreferida");
+  pega("function aoVoltar() {", "\n    }", "aoVoltar");
+  pega("const ehDaUltima = ", "\n    }", "entregar");
+  v.registrar([X], { claro: true }, false);
+  v.total = () => v.lista.reduce((n, it) => n + it.qtd, 0);
+  v.le = (ids, auto = true, estado = "certo", inclinou = false) => {
+    v.volta = auto && !!v.resultados.length && Date.now() < v.voltaAte;
+    v.entregar({ achados: [].concat(ids).map(h), imagem: true, estado, inclinou, foto: { claro: estado === "certo" } }, auto);
+    v.volta = false;
+    return v.total();
+  };
+  v.h = h;
+  return v;
+}
+
+test("na volta de outro app, ou ao fechar uma folha, a carta que já estava lida não conta outra vez", () => {
+  const v = sessao();
+  assert.equal(v.le("x"), 2, "fora da volta, quem decide é o laço: se ele leu de novo, é outra cópia");
+  v.aoVoltar();
+  assert.equal(v.le("x"), 2, "é a que já estava lida");
+  assert.equal(v.le("x"), 2, "lida ainda torta, e de novo depois de centralizar: continua sendo ela");
+  assert.equal(v.le("x", false), 3, "no botão, a pessoa pediu mais uma");
+  v.aoVoltar();
+  assert.equal(v.le("y"), 4, "outra carta conta na hora");
+  assert.equal(v.le("y"), 4, "e a pessoa ainda está mirando: centralizada, é a mesma");
+  assert.equal(v.le("x"), 5, "voltou a de antes: já é outra");
+  v.voltaAte = Date.now() - 1;
+  assert.equal(v.le("x"), 6, "a folga tem prazo");
+});
+
+test("na volta, a leitura que não achou carta não apaga a que estava ali", () => {
+  // Quem volta mirando passa pela mesa. A leitura vazia tirava o resultado da tela, e a carta
+  // de antes, centralizada, virava uma carta nova.
+  const v = sessao();
+  v.aoVoltar();
+  assert.equal(v.le([], true, "nada"), 1);
+  assert.deepEqual(v.resultados.map((h) => h.card.id), ["x"]);
+  assert.equal(v.le("x"), 1);
+  v.voltaAte = 0;
+  v.le([], true, "nada");
+  assert.equal(v.resultados.length, 0, "fora da volta, a tela diz que não achou");
+});
+
+test("na volta, a leitura que pediu pra inclinar a carta também tem a folga da inclinação", () => {
+  const v = sessao();
+  v.aoVoltar();
+  assert.equal(v.le("x", true, "certo", true), 1);
+  v.voltaAte = 0; // o laço viu a carta parada
+  assert.equal(v.le("x"), 1, "a pessoa ainda está desinclinando a mesma carta");
+  v.inclinadaAte = 0;
+  assert.equal(v.le("x"), 2);
+});
+
+test("na volta, a carta corrigida pela pessoa não volta como a errada", () => {
+  // Corrige na folha, fecha, e a câmera lê a mesma carta errado outra vez.
+  const v = sessao();
+  v.resultados = [v.h("x"), v.h("z")]; v.primario = 1;
+  v.itemAtual = v.corrigirItem(v.itemAtual, v.h("z"), 1);
+  v.aoVoltar();
+  assert.equal(v.le("x"), 1);
+  assert.deepEqual(v.lista.map((it) => it.card.id), ["z"]);
+  // Passada a volta, uma leitura nova é uma carta nova, seja ela a certa ou a errada.
+  v.voltaAte = 0;
+  assert.equal(v.le("z"), 2);
+  v.aoVoltar();
+  assert.equal(v.le("x"), 3, "a correção era da cópia de antes, não desta");
+});
+
+test("na volta, a carta em dúvida que agora ficou certa resolve a dúvida, sem somar", () => {
+  const v = sessao();
+  v.voltaAte = 0;
+  assert.equal(v.le(["a", "b", "c"], true, "duvida"), 2);
+  assert.ok(v.lista[0].conferir);
+  v.aoVoltar();
+  assert.equal(v.le("b"), 2);
+  assert.deepEqual([v.lista[0].card.id, v.lista[0].conferir], ["b", false]);
+});
+
+test("tirada da lista com ela ainda na frente, a carta não volta sozinha; volta quando sair e entrar", () => {
+  for (const tira of [(v) => v.limparLista(), (v) => { v.lista.length = 0; v.itemAtual = null; }]) {
+    const v = sessao();
+    tira(v);
+    v.aoVoltar();
+    assert.equal(v.le("x"), 0);
+    v.voltaAte = 0; // o laço viu a carta parada, e depois ela saiu
+    assert.equal(v.le("x"), 1);
+  }
+  // Mudar o acabamento refaz os itens da lista, e a carta na frente continua sendo a mesma.
+  const v = sessao();
+  v.mudarVariantePreferida("foil");
+  v.aoVoltar();
+  assert.equal(v.le("x"), 1);
+  // Em dúvida e tirada da lista: a certeza que chega depois acerta a tela, e não a lista.
+  const d = sessao();
+  assert.equal(d.le(["a", "b"], true, "duvida"), 2);
+  d.limparLista();
+  d.aoVoltar();
+  assert.equal(d.le("b"), 0);
+  assert.deepEqual([d.resultados[0].card.id, d.emDuvida], ["b", ""]);
+});
+
+test("fechar a folha é voltar: com ela aberta o laço não olhava. Abrir, ou trocar uma por outra, não", () => {
+  const v = { fundo: { hidden: true }, abertas: 0, voltas: 0, aoVoltar: () => { v.voltas += 1; } };
+  v.folhas = () => [{ hidden: v.abertas === 0 }];
+  const atualiza = naCaixa(v, "const atualizarFundo = () => {", "\n    };", "atualizarFundo");
+  const passo = (n) => { v.abertas = n; atualiza(); return [v.fundo.hidden, v.voltas]; };
+  assert.deepEqual(passo(0), [true, 0], "nada estava aberto");
+  assert.deepEqual(passo(1), [false, 0]);
+  assert.deepEqual(passo(1), [false, 0]);
+  assert.deepEqual(passo(0), [true, 1]);
+});
+
+test("a folga acaba quando a carta aparece parada no lugar; o vídeo sem imagem nova não prova isso", () => {
+  // `congela`: depois da volta a câmera repete a imagem de antes.
+  const roda = (f, vazia, congela, st) => {
+    const v = { wrap: { isConnected: true }, motorPronto: true, stream: {}, video: { videoWidth: 1 }, ocupado: false, disparando: false, fundo: { hidden: true }, document: { hidden: false }, calmaAte: 0, amostraAnt: null, autoLigado: true, comImagem: () => true, dicaQuadro: "", dicaFalha: "", escuras: 0, btnTorch: {}, voltaAte: Date.now() + 9000, setTimeout: () => 0, leu: 0, lerAgora: () => { v.leu += 1; } };
+    Object.assign(v, { AUTO: S.AUTO, passoAuto: S.passoAuto, temCarta: S.temCarta, dicaDoQuadro: S.dicaDoQuadro, estAuto: st || S.depoisDeLer(S.cenaDe(quadro(f)), S.cenaDe(quadro(f)), false, vazia) });
+    let parada = null;
+    v.amostrar = (_, ant) => { const q = (v.congela && parada) || quadro(f), g = S.reduz(q, W, H, 4); parada = q; return { q, g, m: S.medirQuadro(g, 48, 66, ant), cena: S.cenaDe(q) }; };
+    const tick = naCaixa(v, "function tickAuto() {", "\n    }", "tickAuto");
+    tick(); v.estAuto.parados = 0; v.congela = congela;
+    for (let i = 0; i < 6; i++) tick();
     return v;
   };
-  const a = cena();
-  assert.equal(a.le(X, true), 0, "é a que já estava lida");
-  assert.equal(a.le(X, true), 1, "a folga vale pra primeira carta: a segunda cópia conta");
-  assert.equal(cena().le(Y, true), 1, "outra carta conta na hora");
-  assert.equal(cena().le(X, false), 1, "no botão, a pessoa pediu mais uma");
-  const tarde = cena();
-  tarde.voltaAte = Date.now() - 1;
-  assert.equal(tarde.le(X, true), 1);
-  // O laço viu a carta de antes parada no lugar: a folga acaba ali. Com a mesa na frente, não.
-  for (const [f, vazia, acaba] of [[A, false, true], [mesa, true, false]]) {
-    const v = { wrap: { isConnected: true }, motorPronto: true, stream: {}, video: { videoWidth: 1 }, ocupado: false, disparando: false, fundo: { hidden: true }, document: { hidden: false }, calmaAte: 0, amostraAnt: null, autoLigado: true, comImagem: () => true, dicaQuadro: "", dicaFalha: "", escuras: 0, btnTorch: {}, voltaAte: 1, setTimeout: () => 0 };
-    Object.assign(v, { AUTO: S.AUTO, passoAuto: S.passoAuto, temCarta: S.temCarta, dicaDoQuadro: S.dicaDoQuadro, estAuto: S.depoisDeLer(S.cenaDe(quadro(f)), S.cenaDe(quadro(f)), false, vazia) });
-    v.amostrar = (_, ant) => { const q = quadro(f), g = S.reduz(q, W, H, 4); return { q, g, m: S.medirQuadro(g, 48, 66, ant), cena: S.cenaDe(q) }; };
-    const tick = naCaixa(v, "function tickAuto() {", "\n    }", "tickAuto");
-    for (let i = 0; i < 6; i++) tick();
-    assert.ok(!v.estAuto.armado && v.estAuto.parados >= 3, "a cena parou, e o laço espera");
-    assert.equal(v.voltaAte, acaba ? 0 : 1);
-  }
+  const lugar = roda(A, false, false);
+  assert.ok(!lugar.estAuto.armado && lugar.estAuto.parados >= S.AUTO.quadros);
+  assert.equal(lugar.voltaAte, 0, "é a de antes, e está ali: a próxima já é outra cópia");
+  assert.ok(roda(mesa, true, false).voltaAte > 0, "a mesa parada não é a carta");
+  const preso = roda(A, false, true);
+  assert.equal(preso.estAuto.parados, 0, "amostra idêntica não conta como carta parada");
+  assert.ok(preso.voltaAte > 0);
+  // Quem acabou de escolher o jogo também está na folga: uma câmera virtual, de imagem parada,
+  // não pode esperar por ela pra ler a primeira carta.
+  assert.ok(roda(A, false, true, { armado: true, parados: 0 }).leu > 0);
 });
 
 test("variante da sessão: padrão, foil/holo e reverse, com volta pra padrão", () => {
@@ -448,9 +574,9 @@ test("o laço pausa com folha aberta, e a leitura automática sem código não a
   // folha nova entra na lista e pausa sozinha.
   assert.match(scanSrc, /!fundo\.hidden \|\| document\.hidden/);
   assert.match(scanSrc, /const folhas = \(\) => \[folha, folhaSom, folhaLista, folhaSets, folhaJogos\];/);
-  assert.match(scanSrc, /fundo\.hidden = folhas\(\)\.every\(\(f\) => f\.hidden\);/);
+  assert.match(scanSrc, /fundo\.hidden = folhas\(\)\.every\(\(f\) => f\.hidden\);\s*if \(tinha && fundo\.hidden\) aoVoltar\(\);/);
   // Qualquer leitura desarma (a do toque também).
-  assert.match(scanSrc, /async function ler\(fonte, rec, auto\) \{[\s\S]{0,640}?estAuto = depoisDeLer\(captura && captura\.amostra\.cena\);/);
+  assert.match(scanSrc, /async function ler\(fonte, rec, auto\) \{[\s\S]{0,720}?estAuto = depoisDeLer\(captura && captura\.amostra\.cena\);/);
   // Sem código — ou só com código fraco, que a foto derrubou (2026-11-10) —
   // a leitura automática vira dica, não folha.
   assert.match(scanSrc, /if \(auto && !\(codigo && r\.forte\)\) \{ dicaFalha = t\(r\.imagem \? "scan\.img\.retry" : "scan\.hint\.retry"\); return; \}/);
