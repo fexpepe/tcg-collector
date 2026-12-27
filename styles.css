@@ -4249,6 +4249,10 @@ html[data-detail="set"]:not([data-set-pronto]):not([data-carta]) body:not(.carta
 }
 .cs-art:hover .cs-zoom-ico,
 .cs-art:focus-visible .cs-zoom-ico { opacity: 1; }
+/* A imagem falhou de vez e o shared.js trocou a pilha pelo verso (semImagem):
+   o botão continua ali, mas sem lupa e sem toque, que não há o que ampliar. */
+button.cs-art:has(> .card-back) { pointer-events: none; }
+.card-back + .cs-zoom-ico { display: none; }
 /* Ampliada: a carta sozinha na tela, tocar em qualquer lugar fecha.
    A trilha minmax(0, 1fr) é o que faz o max-height da foto valer: na linha
    automática ela abria no tamanho do arquivo e passava do pé da tela com o

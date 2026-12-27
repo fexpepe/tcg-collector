@@ -70,7 +70,9 @@ test("miniatura grande: depois do espelho vem a origem inteira, nunca a variante
       const { src: primeiro, chain } = shared.cardImgChain(url, opts);
       assert.match(primeiro, /^https:\/\/img\.sleevu\.app\//, `${host}: o espelho não veio na frente`);
       assert.equal(chain.some((u) => REDUZIDA.test(u)), false, `${host} a ${maxCss} px cairia numa variante reduzida: ${chain.join(" | ")}`);
-      assert.ok(chain.includes(url), `${host}: a URL de origem saiu da cadeia de reserva`);
+      // A da pokemontcg.io vai inteira, pelo wsrv.nl (o 404 cru traz figura).
+      const origem = url.replace("https://images.pokemontcg.io/", "https://wsrv.nl/?output=webp&url=images.pokemontcg.io/");
+      assert.ok(chain.includes(origem), `${host}: a URL de origem saiu da cadeia de reserva`);
     }
   }
   // Só o Scryfall usa a candidata de 600 em miniatura grande.

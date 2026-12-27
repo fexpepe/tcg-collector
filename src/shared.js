@@ -5330,12 +5330,13 @@
   // impressões (.print-art), onde o verso já é o "sem imagem" de quem não tem
   // URL, a imagem que falhou vira o MESMO verso. Até 2026-11-12 ficava só a
   // caixa cinza do carregamento, sem aviso, igual a uma carta ainda chegando.
-  // Fora desses dois lugares (hover, popup, listas) o elemento fica como está.
+  // Na tela da carta (27/12/2026) quem decide é a imagem grande: sem ela e sem a
+  // miniatura, a pilha inteira vira o verso; antes ficava o ícone de imagem
+  // quebrada. O botão em volta fica, e o styles.css tira a lupa dele.
+  // Fora desses lugares (hover, listas) o elemento fica como está.
   function semImagem(img) {
-    const pai = img.parentNode;
-    if (pai && pai.classList && (pai.classList.contains("image-open") || pai.classList.contains("print-art"))) {
-      img.outerHTML = cardBackPlaceholder();
-    }
+    const alvo = img.closest(".image-open,.print-art") ? img : !img.closest(".preview-image-thumb") && img.closest(".preview-image-stack");
+    if (alvo && !alvo.querySelector(".is-loaded")) alvo.outerHTML = cardBackPlaceholder();
   }
   const TCGImg = {
     fallback(img) {
@@ -5399,7 +5400,7 @@
     // carta pela metade. Marca o stack e o CSS troca a moldura pela proporção
     // da própria imagem (30/09/2026).
     const pai = img.parentNode;
-    if (!pai || !pai.classList || !pai.classList.contains("preview-image-stack")) return;
+    if (!pai?.classList?.contains("preview-image-stack")) return;
     if (img.naturalWidth > img.naturalHeight) pai.classList.add("is-landscape");
     // A grande chegou: a miniatura de baixo sai (2026-10-10). Ela só serve de
     // placeholder, e qualquer diferença entre as duas — a grande caindo pra
@@ -5424,12 +5425,16 @@
   // URL da carta na pokemontcg.io (fallback para cartas EN durante um outage
   // da TCGdex). Só vale para cartas EN com número puramente numérico; sets/
   // numerações que não batem simplesmente não geram fallback.
+  // SÓ do Pokémon: até 27/12/2026 a carta de qualquer jogo ganhava o palpite, e
+  // a de Riftbound sem foto aparecia com o verso do Pokémon (o 404 de lá vem
+  // com figura, ver ptcgSemFigura). As páginas de todos os jogos marcam
+  // card.game; sem a marca, a carta é do jogo da página.
   function pokemontcgImageUrl(card, hires) {
     // EN e PT-BR: os sets PT espelham a numeração EN (151, Fogo Branco, Raio
     // Preto…), então a arte EN do pokemontcg.io serve de fallback quando a
     // TCGdex está fora. JA/ZH têm numeração própria — sem fallback (imagem
     // errada é pior que o verso).
-    if (!card || (card.language !== "en" && card.language !== "pt")) return "";
+    if (!card || (card.game || currentGameSlug()) !== "pokemon" || !/^(en|pt)$/.test(card.language)) return "";
     const setId = pokemontcgSetId(card.setId);
     // O número vai COMO ESTÁ pra pokemontcg.io — inclusive prefixos de letra:
     // H29 (Aquapolis holo), SM240/SVP196 (promos), TG12 (Trainer Gallery), GG05
@@ -5437,7 +5442,7 @@
     // dessas, e o filtro só-numérico de antes barrava TODAS — agora elas caem no
     // fallback e aparecem. Zeros à esquerda só somem de número puramente numérico
     // (pokemontcg.io usa "196", mas mantém "TG05"). URL errada é inócua: 404 →
-    // onerror → placeholder, igual a hoje.
+    // próxima da cadeia → verso (ver ptcgSemFigura).
     let number = String(card.number || "").split("/")[0].trim();
     if (/^\d+$/.test(number)) number = number.replace(/^0+/, "");
     // Holos H dos sets e-card: a TCGdex zero-preenche (H07) e a pokemontcg.io
@@ -5657,6 +5662,15 @@
     return navigator.clipboard.writeText(texto).then(() => true, manual);
   }
 
+  // A pokemontcg.io responde 404 COM figura: o verso do Pokémon no corpo. O
+  // navegador desenha e dispara `load`, não `error`, e a cadeia parava ali: em
+  // 27/12/2026, 165 cartas do Pokémon sem foto em lugar nenhum mostravam o verso
+  // de lá em vez do da Sleevu. Pelo wsrv.nl o 404 vem sem figura, e a foto que
+  // existe vem igual. Vale também pra reserva já gravada em fichário e
+  // publicação, que passa por aqui. Reconhecer a figura pela largura (640 px)
+  // não serve: o Chrome guarda a densidade do srcset anterior e diz 426.
+  const ptcgSemFigura = (u) => u.replace(/^https:..(?=images\.poke)/, "https://wsrv.nl/?output=webp&url=");
+
   // src + cadeia de fallback de uma imagem de carta: webp da TCGdex (low se
   // `thumb`), depois o png original do mesmo host, depois `fallback` (outro
   // host, ex.: pokemontcg.io) e, por último, a mesma carta na outra língua do
@@ -5700,7 +5714,7 @@
       const m450 = ((window.SLEEVU || {}).imgMirror450 || []).indexOf((/^https:\/\/([^/?#]+)/.exec(url) || [])[1]) >= 0 ? `, ${mirrorImg(url, 450)} 450w` : "";
       srcset = thumb && sizes ? `${m} 300w${m450}, ${mirrorImg(url, 600)} 600w` : "";
     }
-    return { src, chain, srcset };
+    return { src: ptcgSemFigura(src), chain: chain.map(ptcgSemFigura), srcset };
   }
 
   function localizedImg(url, options) {
@@ -6620,10 +6634,7 @@
     // illustration rares do 151, por exemplo), e só com a URL crua do banco a
     // miniatura saía quebrada. A linha da busca não é uma carta do catálogo —
     // language/setId saem do id (JA e ZH não têm espelho: numeração própria).
-    const printFallback = (x) => {
-      if ((x.g || game) !== "pokemon") return "";
-      return pokemontcgImageUrl({ language: cardLanguageFromId(x.i), setId: setIdForCard(basePricingId(x.i), setIds || []), number: x.u }, false);
-    };
+    const printFallback = (x) => pokemontcgImageUrl({ game: x.g || game, language: cardLanguageFromId(x.i), setId: setIdForCard(basePricingId(x.i), setIds || []), number: x.u }, false);
     list.innerHTML = rows.map((x) => {
       const yr = /^\d{4}/.test(String(x.d || "")) ? String(x.d).slice(0, 4) : "";
       const meta = `#${x.u || "?"}${yr ? ` · ${yr}` : ""}`;
@@ -11854,7 +11865,9 @@
     // Cache-buster: o tile/preview pode ter carregado a MESMA imagem SEM
     // crossOrigin, poluindo o cache — e aí a carga com crossOrigin reusa a
     // versão poluída e "taint"a o canvas. Uma query nova força um fetch CORS limpo.
-    const bust = (u) => (u ? u + (u.indexOf("?") >= 0 ? "&" : "?") + "sx=1" : u);
+    // Passa pelo ptcgSemFigura: a carta do Pokémon sem foto em lugar nenhum saía
+    // na imagem com o verso do Pokémon.
+    const bust = (u) => (u ? (u = ptcgSemFigura(u)) + (u.indexOf("?") >= 0 ? "&" : "?") + "sx=1" : u);
     const loadImage = (url, cross) => new Promise((res) => {
       if (!url) return res(null);
       const im = new Image();
@@ -11880,8 +11893,7 @@
       ctx.closePath();
     };
     // Lorcana (cards.lorcast.io) e One Piece (tcgplayer-cdn) NÃO mandam CORS →
-    // o crossOrigin falhava e caía no fallback (que é uma URL de Pokémon!).
-    // Roteia pela wsrv.nl (proxy com CORS) e NÃO usa o fallback nesses casos.
+    // o crossOrigin falhava. Roteia pela wsrv.nl (proxy com CORS).
     // O espelho (img.sleevu.app) manda CORS pra sleevu.app: quando a carta está
     // nele, é a primeira tentativa de QUALQUER jogo — sem proxy no caminho.
     const imagemDaCarta = async (card) => {
@@ -11892,11 +11904,9 @@
       if (card.game === "lorcana" || card.game === "onepiece") {
         return loadImage(`https://wsrv.nl/?url=${encodeURIComponent(src.url)}&output=webp`, true);
       }
-      const img = await loadImage(bust(src.url), true);
-      if (img || !src.fallback) return img;
-      return loadImage(bust(src.fallback), true);
+      return await loadImage(bust(src.url), true) || loadImage(bust(src.fallback), true);
     };
-    return { bust, loadImage, drawCover, roundRect, imagemDaCarta };
+    return { drawCover, roundRect, imagemDaCarta };
   }
   // Fecha a vitrine: blob → compartilhar (celular) ou baixar. `onTainted` cobre
   // o caso de uma imagem sem CORS ter sujado o canvas (toBlob devolve null).
