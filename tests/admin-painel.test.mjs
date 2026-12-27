@@ -120,6 +120,26 @@ test("o que parou aparece, o grave primeiro, com a tela que explica", () => {
   for (const i of r.itens) assert.notEqual(A.endereco(i.aba), "/admin", `${i.aba} não é uma tela`);
 });
 
+test("foto velha, guardada no navegador, não acusa o que ela não sabe", () => {
+  // Dois dias depois, com o login vencido, é ela que está na tela (visto em 2026-12-27:
+  // "Nenhum evento chega há 47 h", com a medição funcionando).
+  const foto = Object.assign(fotoBoa(), { gerado_em: new Date(AGORA).toISOString() });
+  const depois = () => textos(A.atencao({ foto, agora: AGORA + 48 * H }));
+  assert.deepEqual(depois(), []);
+  // A que foi tirada com a medição parada segue acusando, com o tempo que ela viu.
+  foto.medicao.ultimo_evento = new Date(AGORA - 9 * H).toISOString();
+  foto.medicao.metrics_ultimo = "2026-12-22";
+  assert.deepEqual(depois(), ["Nenhum evento chega há 9 h", "O retrato diário parou em 22/12"]);
+});
+
+test("login vencido: a tela diz isso e leva pra entrar, em vez de 'HTTP 0 · sessao'", () => {
+  for (const arq of ["src/admin-painel.js", "src/admin.js"]) {
+    const motivo = new Function(`${/function motivo\(r\) \{[\s\S]*?\n  \}/.exec(ler(arq))[0]}; return motivo;`)();
+    assert.deepEqual([{ st: 0, code: "sessao" }, { st: 401 }, { st: 0, code: "rede" }, { st: 503 }].map(motivo), ["a sessão expirou", "a sessão expirou", "sem conexão", "HTTP 503"], arq);
+  }
+  assert.match(fonte, /vencido \? `<a href="\/login" class="chip adm-mini" data-entrar>Entrar de novo<\/a>`/, "tentar de novo não resolve");
+});
+
 test("preço: jogo pequeno passa dias sem mudar; sem build, um aviso só", () => {
   const g = A.precosPorJogo({ jogos: [
     jogo("magic", "2026-12-21"), jogo("ikorr", "2026-12-16", 900), jogo("velho", null, 900),

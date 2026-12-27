@@ -9,7 +9,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { graficos } from "./lib/admin-sandbox.mjs";
+import { graficos, painel } from "./lib/admin-sandbox.mjs";
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -99,6 +99,29 @@ test("niceMax: teto redondo e justo pro eixo (sem metade do gráfico vazia)", ()
     const t = C.niceMax(v);
     assert.ok(t >= v && t <= v * 1.5 + 1e-9, `niceMax(${v}) = ${t}: fora de [v, 1,5v]`);
   }
+});
+
+test("eixo: cada linha fica na altura do número escrito nela, em partes iguais", () => {
+  for (let v = 1; v < 3e6; v = Math.ceil(v * 1.01)) {
+    const max = C.niceMax(v), marcas = Array.from(C.marcasDoEixo(max)), passo = max / (marcas.length - 1);
+    assert.ok(marcas.length <= 6 && marcas.every((m, i) => Number.isInteger(m) && m === passo * i), `teto ${max}: ${marcas}`);
+  }
+  assert.deepEqual([1, 3, 5, 12, 15].map((t) => Array.from(C.marcasDoEixo(t)).join(" ")), ["0 1", "0 1 2 3", "0 1 2 3 4 5", "0 6 12", "0 5 10 15"]);
+  // O defeito de 2026-12-27: teto 3, linha em 1,5 e "2" escrito nela. Vale pros quatro
+  // gráficos que dividem este eixo.
+  const dias = (v) => [1, v].map((n, i) => ({ day: `2026-12-2${i}`, v: n, ant: null, rot: "x" }));
+  const serie = [{ key: "v", label: "x", color: "#000" }];
+  const desenha = {
+    area: (v) => C.area(dias(v)), serieTempo: (v) => C.serieTempo(dias(v)),
+    barrasEmpilhadas: (v) => C.barrasEmpilhadas(dias(v), serie), graficoJanela: (v) => painel().graficoJanela(dias(v), {}, C)
+  };
+  const linhas = (svg) => [...svg.matchAll(/y1="([\d.]+)" y2="\1" class="adm-grid"\/><text [^>]*class="adm-axis">([\d.]+%?)</g)].map((m) => [Number(m[1]), m[2]]);
+  for (const [nome, faz] of Object.entries(desenha)) for (const v of [1, 2, 3, 5, 13, 21, 1300]) {
+    const ls = linhas(faz(v)).map(([y, t]) => [y, Number(t.replace(/\./g, ""))]), [chao] = ls[0], [topo, max] = ls[ls.length - 1];
+    assert.equal(max, C.niceMax(v), `${nome} ${v}`);
+    for (const [y, n] of ls) assert.ok(Math.abs((chao - y) / (chao - topo) - n / max) < 0.002, `${nome}, teto ${max}: "${n}" na altura de ${((chao - y) / (chao - topo) * max).toFixed(2)}`);
+  }
+  assert.deepEqual(linhas(C.barrasEmpilhadas(dias(3), serie, { pct: true })).map((l) => l[1]), ["0%", "50%", "100%"]);
 });
 
 test("compacto: exato abaixo do corte, três dígitos acima, R$ quando é moeda", () => {
