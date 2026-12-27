@@ -170,10 +170,12 @@ test("série vazia e de um ponto só não explodem", () => {
 // cadência mista. Até 19/09/2026 os dois gráficos do card plotavam por ÍNDICE
 // (`X = i / (n-1)`), então um salto de um mês ficaria do mesmo tamanho que um
 // de um dia — a série longa viraria mentira desenhada. Isto trava a régua única
-// (eixoTemporal, no shared.js) que os dois passaram a usar.
-import { loadShared } from "./lib/shared-sandbox.mjs";
+// (eixoTemporal, no src/grafico-preco.js) que os dois passaram a usar.
+import { loadShared, instalarGraficos } from "./lib/shared-sandbox.mjs";
 
-const eixo = loadShared("window.__test = { eixoTemporal };").window.__test.eixoTemporal;
+const comGraficos = loadShared();
+instalarGraficos(comGraficos, "window.__test = { eixoTemporal };");
+const eixo = comGraficos.window.__test.eixoTemporal;
 const W = 560, P = 6, UTIL = W - 2 * P;
 
 test("eixo: a largura é proporcional ao TEMPO, não à posição na lista", () => {

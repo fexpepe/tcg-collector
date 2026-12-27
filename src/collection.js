@@ -346,10 +346,6 @@
     dashRarity: document.getElementById("dashRarity"),
     dashType: document.getElementById("dashType"),
     dashTopList: document.getElementById("dashTopList"),
-    dashDist: document.getElementById("dashDist"),
-    dashRegion: document.getElementById("dashRegion"),
-    dashFoldersCard: document.getElementById("dashFoldersCard"),
-    dashFolders: document.getElementById("dashFolders"),
     dashCarouselTrack: document.getElementById("dashCarouselTrack"),
     dashCarouselPrev: document.getElementById("dashCarouselPrev"),
     dashCarouselNext: document.getElementById("dashCarouselNext")
@@ -1190,52 +1186,9 @@
         }).join("")
       : `<li class="dash-empty">${escapeHtml(t("dash.empty"))}</li>`;
 
-    // Distribuição por jogo (Pokémon × Lorcana), entre as cartas filtradas.
-    const byGame = {};
-    myCards.forEach((card) => { byGame[card.game] = (byGame[card.game] || 0) + 1; });
-    if (elements.dashDist) elements.dashDist.innerHTML = distBarsHtml(shared.GAME_SLUGS.map((g) => ({ label: gameLabelOf(g), n: byGame[g] || 0, color: shared.GAME_COLOR[g] })));
-
-    // Distribuição por região/idioma das cartas (com bandeirinha).
-    const byRegion = {};
-    myCards.forEach((card) => { const r = shared.cardLanguageRegion(card.language); byRegion[r] = (byRegion[r] || 0) + 1; });
-    const regions = [
-      { region: "english", lang: "en", color: "#2aa3df" },
-      { region: "japanese", lang: "ja", color: "#d23b4e" },
-      { region: "portuguese", lang: "pt", color: "#1f9d77" },
-      { region: "chinese", lang: "zh", color: "#e0992f" }
-    ];
-    if (elements.dashRegion) {
-      // Flag SVG (renderiza em qualquer SO; emoji de bandeira falha no Windows) +
-      // nome curto da região.
-      elements.dashRegion.innerHTML = distBarsHtml(regions.map((r) => ({
-        label: `${shared.cardFlag(r.lang)}<span>${escapeHtml(t("setRegion." + r.region).replace(/\s*\(.*/, ""))}</span>`,
-        n: byRegion[r.region] || 0, color: r.color
-      })));
-    }
-
-    // Distribuição por pasta (só quando há pastas): cartas distintas por pasta +
-    // "Sem pasta". Nome da pasta é do usuário → ESCAPAR (distBarsHtml não escapa).
-    if (elements.dashFoldersCard && elements.dashFolders) {
-      if (folders.any()) {
-        const byFolder = {};
-        myCards.forEach((card) => { const k = folders.folderOf(card.id) || "__none__"; byFolder[k] = (byFolder[k] || 0) + 1; });
-        const palette = ["#d9a300", "#3f3d96", "#2aa3df", "#d23b4e", "#1f9d77", "#e0992f", "#9b59b6", "#16a085"];
-        const rows = folders.list().map((f, i) => ({ label: `<span>${escapeHtml(f.name || t("folders.untitled"))}</span>`, n: byFolder[f.id] || 0, color: palette[i % palette.length] }));
-        if (byFolder.__none__) rows.push({ label: `<span>${escapeHtml(t("folders.none"))}</span>`, n: byFolder.__none__, color: "#8a93a3" });
-        elements.dashFolders.innerHTML = distBarsHtml(rows);
-        elements.dashFoldersCard.hidden = false;
-      } else {
-        elements.dashFoldersCard.hidden = true;
-      }
-    }
-
-    // Recalcula as setas do carrossel (o card "Por pasta" pode ter entrado/saído).
+    // Recalcula as setas do carrossel (raridade e tipo podem ter entrado/saído).
     updateCarousel();
   }
-
-  // Barras horizontais de distribuição: [{label, n, color}]. `label` pode ter HTML
-  // confiável (flag SVG); textos vêm do i18n (sem HTML do usuário). Zeradas saem.
-  const distBarsHtml = shared.distBarsHtml;
 
   // Valor de mercado das cartas que você tem (na moeda atual): soma cada cópia
   // pela condição que ela tem.

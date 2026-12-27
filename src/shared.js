@@ -6209,37 +6209,6 @@
     const url = `${gameDataDir(g)}history-shards/${fragmentoDoSet(card.setId, n)}.json`;
     return fragmentoPorUrl[url] || (fragmentoPorUrl[url] = fetch(url).then((r) => (r.ok ? r.json() : null)).catch(() => null));
   }
-  // ── Eixo X por TEMPO dos gráficos de série do card ────────────────────────
-  // Uma régua só, usada pelo gráfico de preço e pelo de graded — a conta vivia
-  // duplicada nos dois, e duas cópias divergem (esse bug já custou caro no
-  // total da Coleção; ver a decisão "a borda devolve dado, não total").
-  //
-  // Por que não é a posição na lista: até 19/09/2026 os pontos eram
-  // equidistantes, o que só não mentia porque a série era uma janela diária de
-  // 60 dias. Desde que o histórico passa a envelhecer por faixas (diário 60d,
-  // semanal até 1 ano, mensal depois — scripts/lib/price-history-retention.mjs),
-  // um salto de um MÊS ocuparia a mesma largura de um de um dia: a parte antiga
-  // da linha, que é justamente o que o acervo longo existe pra mostrar, sairia
-  // com a forma errada. O gráfico de patrimônio do Portfólio já fazia por tempo.
-  //
-  // Devolve { X, pontoEmX }: X(i) é o x no viewBox do ponto i, e pontoEmX(vx) é
-  // a volta — com pontos não equidistantes o índice não sai de regra de três,
-  // então o crosshair procura o ponto mais PRÓXIMO do dedo.
-  function eixoTemporal(datas, W, P) {
-    const ms = datas.map((d) => Date.parse(d + "T00:00:00Z"));
-    const t0 = ms.length ? ms[0] : 0;
-    const span = ms.length ? ms[ms.length - 1] - t0 : 0;
-    const util = W - 2 * P;
-    // span <= 0: série de um ponto só, ou todas as datas iguais — centraliza em
-    // vez de dividir por zero.
-    const X = (i) => P + (span <= 0 ? util / 2 : ((ms[i] - t0) / span) * util);
-    const pontoEmX = (vx) => {
-      let melhor = 0, dist = Infinity;
-      for (let i = 0; i < ms.length; i++) { const d = Math.abs(X(i) - vx); if (d < dist) { dist = d; melhor = i; } }
-      return melhor;
-    };
-    return { X, pontoEmX };
-  }
 
   const priceHistoryByGame = {};
   function loadPriceHistory(game) {
@@ -6249,6 +6218,16 @@
         .then((r) => (r.ok ? r.json() : null)).catch(() => null);
     }
     return priceHistoryByGame[g];
+  }
+  // O DESENHO dos três gráficos da carta (preço, graduadas e comunidade) mora em
+  // src/grafico-preco.js e desce na primeira carta com série: o do preço saiu
+  // do núcleo em 2026-11-12 e os outros dois em 2026-12-27, quando sobravam 5 B
+  // no teto do check-size. Aqui fica só o DADO: sem série não há download, e
+  // sem o arquivo não há gráfico. Os três dividem o mesmo download.
+  let graficosCarregando;
+  function graficosDaCarta() {
+    return window.TCGGraficoPreco || (graficosCarregando = graficosCarregando
+      || injectScript("/src/grafico-preco.js").then(() => { graficosCarregando = null; return window.TCGGraficoPreco; }));
   }
   // Moeda da série pelo `s` da fonte (u=TCGplayer USD, e=Cardmarket EUR, b=MYP BRL).
   const HISTORY_CUR = { u: "USD", e: "EUR", b: "BRL" };
@@ -6265,13 +6244,10 @@
     // Onde o gráfico mora: embaixo do VALOR, na tela da carta (é o par que a
     // pessoa lê junto); sem ela, no fim da cotação, como antes.
     const alvo = document.querySelector("#cardPreviewModal [data-cs-chart]") || section;
-    // O DESENHO (eixos, períodos, crosshair) mora em src/grafico-preco.js e
-    // desce na primeira carta com série (2026-11-12): o núcleo não tinha
-    // espaço pra revisão no molde do Collectr. Sem o arquivo, sem gráfico.
-    if (!window.TCGGraficoPreco) await injectScript("/src/grafico-preco.js");
-    if (!window.TCGGraficoPreco || !section.isConnected || alvo.querySelector(".price-history")) return;
+    const G = await graficosDaCarta();
+    if (!G || !section.isConnected || alvo.querySelector(".price-history")) return;
     alvo.insertAdjacentHTML("beforeend", '<div class="price-history"></div>');
-    window.TCGGraficoPreco(alvo.lastChild, pts, getCurrency());
+    G.preco(alvo.lastChild, pts, getCurrency());
   }
 
   // ── Preço da Comunidade no card (F3 de docs/COMMUNITY-PRICES.md) ───────────
@@ -6289,7 +6265,8 @@
     return communityByCard[k];
   }
 
-  // Desenha as DUAS séries mensais (cadastrados × vendas) da variante aberta.
+  // As DUAS séries mensais (cadastrados × vendas) da variante aberta; o desenho
+  // é o `comunidade` do src/grafico-preco.js.
   // O número exibido é a MEDIANA (decisão do Fernando): resiste a troll e a
   // dedo gordo, diferente da média. Só entram linhas RAW (company vazio) —
   // graded tem bloco próprio, e misturar slab com carta solta no mesmo gráfico
@@ -6299,66 +6276,10 @@
     const section = document.querySelector("#cardPreviewModal [data-community-price]");
     if (!section || !card) return;
     const rows = await loadCommunityPrice(card.game || currentGame(), card.id);
-    if (!section.isConnected) return;
     const v = variant || defaultVariant(card);
     const mine = (rows || []).filter((r) => r && !r.company && r.variant === v);
-    if (!mine.length) { section.hidden = true; return; }
-
-    const cur = getCurrency();
-    const conv = (brl) => { const r = convertMoney(brl, "BRL", cur); return r == null ? brl : r; };
-    const serie = (kind) => {
-      const byMonth = new Map();
-      mine.filter((r) => r.kind === kind).forEach((r) => {
-        // Mesma variante pode ter várias condições no mês; a série do card é a
-        // NM quando existe, senão a de mais contribuições (mais representativa).
-        const prev = byMonth.get(r.month);
-        const melhor = !prev || r.cond === DEFAULT_CONDITION || (prev.cond !== DEFAULT_CONDITION && r.n > prev.n);
-        if (melhor) byMonth.set(r.month, r);
-      });
-      return [...byMonth.entries()].sort((a, b) => String(a[0]).localeCompare(String(b[0])))
-        .map(([month, r]) => ({ month, v: conv(Number(r.median) || 0), n: Number(r.n) || 0 }));
-    };
-    const listed = serie("listed");
-    const sold = serie("sold");
-    if (!listed.length && !sold.length) { section.hidden = true; return; }
-
-    const meses = [...new Set([].concat(listed, sold).map((p) => p.month))].sort();
-    const todos = [].concat(listed, sold).map((p) => p.v).filter((x) => x > 0);
-    let mn = Math.min.apply(null, todos), mx = Math.max.apply(null, todos);
-    if (!(mx > 0)) { section.hidden = true; return; }
-    if (mn === mx) { mn *= 0.95; mx = mx * 1.05 || 1; }
-    const W = 560, H = 120, P = 6;
-    const X = (m) => P + (meses.length < 2 ? (W - 2 * P) / 2 : (meses.indexOf(m) / (meses.length - 1)) * (W - 2 * P));
-    const Y = (val) => H - P - ((val - mn) / (mx - mn)) * (H - 2 * P);
-    // Um ponto só não vira linha: marca com círculo pra não sumir do gráfico.
-    const path = (pts, color) => {
-      if (!pts.length) return "";
-      if (pts.length === 1) return `<circle cx="${X(pts[0].month).toFixed(1)}" cy="${Y(pts[0].v).toFixed(1)}" r="4" fill="${color}"/>`;
-      return `<polyline points="${pts.map((p) => `${X(p.month).toFixed(1)},${Y(p.v).toFixed(1)}`).join(" ")}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round"/>`;
-    };
-    const C_LISTED = "#7aa2ff", C_SOLD = "#34d399";
-    const fmtMonth = (s) => { const m = /^(\d{4})-(\d{2})/.exec(s); return m ? `${m[2]}/${m[1].slice(2)}` : s; };
-    const ultimo = (pts) => (pts.length ? pts[pts.length - 1] : null);
-    const legenda = (rot, color, pts) => {
-      const u = ultimo(pts);
-      if (!u) return "";
-      return `<span class="cp-leg"><span class="cp-dot" style="background:${color}"></span>${escapeHtml(rot)}`
-        + `<strong>${escapeHtml(fmtMoney(cur, u.v))}</strong>`
-        + `<span class="cp-n">${escapeHtml(t("community.fromN", { n: u.n }))}</span></span>`;
-    };
-
-    section.innerHTML = `<div class="market-quote-head">${tituloSecao(escapeHtml(t("community.title")))}
-        <span class="cp-hint" title="${escapeAttribute(t("community.hint"))}">?</span></div>
-      <div class="price-history-chart">
-        <div class="price-history-plot">
-          <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${escapeAttribute(t("community.title"))}">
-            ${path(listed, C_LISTED)}${path(sold, C_SOLD)}
-          </svg>
-        </div>
-        <div class="price-history-meta"><span>${escapeHtml(fmtMonth(meses[0]))}</span><span>${escapeHtml(fmtMonth(meses[meses.length - 1]))}</span></div>
-      </div>
-      <div class="cp-legend">${legenda(t("community.listed"), C_LISTED, listed)}${legenda(t("community.sold"), C_SOLD, sold)}</div>`;
-    section.hidden = false;
+    const G = mine.length && await graficosDaCarta();
+    if (G && section.isConnected) G.comunidade(section, mine);
   }
 
   // ── Valores GRADED no card (F4a de docs/COMMUNITY-PRICES.md) ───────────────
@@ -6450,57 +6371,9 @@
   async function fillGradedHistory(section, card) {
     const f = await fragmentoDaCarta(card); // o graded vem no mesmo fragmento (gd, g)
     const h = f === undefined ? await loadGradedHistory(card.game || currentGame()) : f && { d: f.gd, c: f.g };
-    if (!h || !h.c || !section.isConnected || section.querySelector(".gp-history")) return;
-    const entry = h.c[card.id] || h.c[basePricingId(card.id)];
-    if (!entry) return;
-    const cur = getCurrency();
-    const conv = (usd) => { const r = convertMoney(usd, "USD", cur); return r == null ? usd : r; };
-    const datas = h.d || [];
-    const series = Object.keys(entry)
-      .sort((a, b) => parseFloat(b) - parseFloat(a))
-      .map((nota) => {
-        const pts = [];
-        (entry[nota] || []).forEach((v, i) => { if (v != null && v > 0 && datas[i]) pts.push({ i, v: conv(v) }); });
-        return { nota, pts };
-      })
-      .filter((sr) => sr.pts.length >= 2);
-    if (!series.length) return;
-    const todos = [].concat.apply([], series.map((sr) => sr.pts.map((p) => p.v)));
-    let mn = Math.min.apply(null, todos), mx = Math.max.apply(null, todos);
-    if (mn === mx) { mn *= 0.95; mx = mx * 1.05 || 1; }
-    const iMin = Math.min.apply(null, series.map((sr) => sr.pts[0].i));
-    const iMax = Math.max.apply(null, series.map((sr) => sr.pts[sr.pts.length - 1].i));
-    const W = 560, H = 120, P = 6;
-    // Mesma régua do gráfico de preço. Aqui o índice é posição em `datas` e a
-    // janela vai de iMin a iMax (as séries por nota começam em dias diferentes),
-    // então a régua é montada sobre essa fatia e o índice é deslocado.
-    const fatia = datas.slice(iMin, iMax + 1);
-    const eixo = eixoTemporal(fatia, W, P);
-    const X = (i) => eixo.X(i - iMin);
-    const Y = (v) => H - P - ((v - mn) / (mx - mn)) * (H - 2 * P);
-    // PSA 10 na cor dourada do site (é o que a pessoa procura); as demais
-    // seguem a paleta das outras séries do card.
-    const CORES = ["#f5c451", "#7aa2ff", "#34d399", "#f0883e"];
-    const fmtDay = (d) => { const m = /^\d{4}-(\d{2})-(\d{2})/.exec(d); return m ? `${m[2]}/${m[1]}` : d; };
-    const linhas = series.map((sr, k) =>
-      `<polyline points="${sr.pts.map((p) => `${X(p.i).toFixed(1)},${Y(p.v).toFixed(1)}`).join(" ")}" fill="none" stroke="${CORES[k % CORES.length]}" stroke-width="2" stroke-linejoin="round"/>`).join("");
-    const legenda = series.map((sr, k) => {
-      const u = sr.pts[sr.pts.length - 1];
-      return `<span class="cp-leg"><span class="cp-dot" style="background:${CORES[k % CORES.length]}"></span>PSA ${escapeHtml(sr.nota)}<strong>${escapeHtml(fmtMoney(cur, u.v))}</strong></span>`;
-    }).join("");
-    const n = Math.max.apply(null, series.map((sr) => sr.pts.length));
-    const rotulo = t("graded.history", { n });
-    const html = `<div class="gp-history"><span class="market-finish-label">${escapeHtml(rotulo)}</span>
-      <div class="price-history-chart">
-        <div class="price-history-plot">
-          <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${escapeAttribute(rotulo)}">${linhas}</svg>
-        </div>
-        <div class="price-history-meta"><span>${escapeHtml(fmtDay(datas[iMin]))}</span><span>${escapeHtml(fmtDay(datas[iMax]))}</span></div>
-      </div>
-      <div class="cp-legend">${legenda}</div></div>`;
-    // Antes da nota de fonte: ela vale pra tabela E pro gráfico.
-    const fonte = section.querySelector(".market-source");
-    if (fonte) fonte.insertAdjacentHTML("beforebegin", html); else section.insertAdjacentHTML("beforeend", html);
+    const entry = h && h.c && (h.c[card.id] || h.c[basePricingId(card.id)]);
+    const G = entry && await graficosDaCarta();
+    if (G && section.isConnected) G.graduadas(section, entry, h.d || []);
   }
 
   // Busca cotação + câmbio e preenche a seção no modal (some se não houver).
@@ -6667,20 +6540,6 @@
   // não na moeda do header: quem vê em dólar continua digitando reais aqui.
   function brCurrencySymbol() {
     return fmtMoney("BRL", 1).replace(/[\d.,\s ]/g, "") || "R$";
-  }
-
-  // Barras de distribuição dos dashboards (label + barra proporcional + n).
-  // `label` pode trazer HTML — quem chama escapa o que for dinâmico. Antes vivia
-  // copiado em coleção/vendas/graded; uma fonte só.
-  function distBarsHtml(rows) {
-    const shown = rows.filter((r) => r.n > 0);
-    if (!shown.length) return `<p class="dash-empty">${escapeHtml(t("dash.empty"))}</p>`;
-    const max = Math.max(1, ...shown.map((r) => r.n));
-    return shown.map((r) => `<div class="dash-dist-row">
-        <span class="dash-dist-label">${r.label}</span>
-        <span class="dash-dist-track"><span class="dash-dist-fill" style="width:${Math.round((r.n / max) * 100)}%;background:${r.color}"></span></span>
-        <span class="dash-dist-n">${r.n}</span>
-      </div>`).join("");
   }
 
   // Memoiza uma função de valor por item (Map por identidade). Comparadores de
@@ -10391,19 +10250,12 @@
       .trim();
   }
 
-  // Tipos de Pokémon (slugs em inglês, na ordem canônica) e cores associadas.
+  // Tipos de Pokémon (slugs em inglês, na ordem canônica). As cores moram no
+  // detail.js, a única tela que pinta o selo de tipo.
   const POKEMON_TYPES = [
     "normal", "fire", "water", "electric", "grass", "ice", "fighting", "poison",
     "ground", "flying", "psychic", "bug", "rock", "ghost", "dragon", "dark", "steel", "fairy"
   ];
-
-  const TYPE_COLORS = {
-    normal: "#9fa19f", fire: "#e62829", water: "#2980ef", electric: "#fac000",
-    grass: "#3fa129", ice: "#3dcef3", fighting: "#ff8000", poison: "#9141cb",
-    ground: "#915121", flying: "#81b9ef", psychic: "#ef4179", bug: "#91a119",
-    rock: "#afa981", ghost: "#704170", dragon: "#5060e1", dark: "#50413f",
-    steel: "#60a1b8", fairy: "#ef70ef"
-  };
 
   const REGION_BY_GENERATION = {
     1: "Kanto", 2: "Johto", 3: "Hoenn", 4: "Sinnoh", 5: "Unova",
@@ -10798,7 +10650,6 @@
     saneiaHistorico,
     recordValueSnapshot,
     currencySymbol: saleCurrencySymbol,
-    distBarsHtml,
     memoValue,
     createSoldStore,
     createCostsStore,
@@ -10847,7 +10698,6 @@
     cardLanguageFromId,
     spriteUrl,
     POKEMON_TYPES,
-    TYPE_COLORS,
     REGION_BY_GENERATION,
     typeLabel,
     regionForGeneration,
@@ -13429,7 +13279,7 @@
   // aqueles arquivos usavam quando ainda viviam neste closure. Montado aqui,
   // antes do boot, porque SYNC_KEYS e afins são `const` declaradas acima (TDZ
   // se fosse no export).
-  window.TCGShared._nucleo = { SYNC_KEYS, GAME_SLUGS, syncKeysFor, localSnapshot, writeSnapshot, mergeData, rehydrateCrossTab, donoDoAparelho, assumeAparelho, ligaPokemonQuery, paddedCardQuery, brSearchName, cardSearchQuery, currentGame, currentGameSlug, eixoTemporal, fetchCollectionApi, flushWrites, freezeWritesUntilReload, isUnsafeKey, mergeBinders, mergeCollection, mergeCosts, mergeDecks, mergeFolders, mergeGraded, mergeLists, mergeManual, mergePrices, mergeSales, mergeSold, mergeTags, mergeWishTargets, mergeWishlist, normalizeMeta, readObject };
+  window.TCGShared._nucleo = { SYNC_KEYS, GAME_SLUGS, syncKeysFor, localSnapshot, writeSnapshot, mergeData, rehydrateCrossTab, donoDoAparelho, assumeAparelho, ligaPokemonQuery, paddedCardQuery, brSearchName, cardSearchQuery, currentGame, currentGameSlug, fetchCollectionApi, flushWrites, freezeWritesUntilReload, isUnsafeKey, mergeBinders, mergeCollection, mergeCosts, mergeDecks, mergeFolders, mergeGraded, mergeLists, mergeManual, mergePrices, mergeSales, mergeSold, mergeTags, mergeWishTargets, mergeWishlist, normalizeMeta, readObject };
 
   // Link de carta com id APOSENTADO (?card=cel30-001, compartilhado ou salvo
   // nos dias em que o set tinha o id velho): reescreve pro id novo ANTES de

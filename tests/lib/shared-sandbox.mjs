@@ -100,6 +100,15 @@ export function instalarLojas(sandbox, expose = "") {
   vm.runInContext(mod.replace(marcador, expose + "\n" + marcador), sandbox);
 }
 
+// Os desenhos dos gráficos da carta (src/grafico-preco.js), no mesmo contrato
+// das lojas: `expose` entra antes do marcador, dentro do closure do módulo.
+export function instalarGraficos(sandbox, expose = "") {
+  const mod = readFileSync(join(here, "..", "..", "src", "grafico-preco.js"), "utf8");
+  const marcador = "  window.TCGGraficoPreco = {";
+  if (!mod.includes(marcador)) throw new Error("grafico-preco.js sem o marcador dos testes");
+  vm.runInContext(mod.replace(marcador, expose + "\n" + marcador), sandbox);
+}
+
 export function loadLojas(expose, exposeShared) {
   const sandbox = loadShared(exposeShared);
   instalarLojas(sandbox, expose);
