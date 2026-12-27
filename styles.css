@@ -4250,7 +4250,17 @@ html[data-detail="set"]:not([data-set-pronto]):not([data-carta]) body:not(.carta
   font-size: 14px;
   font-weight: 700;
 }
-.cs-eyebrow > :is(span, a) + :is(span, a)::before { content: "·"; margin-right: 10px; color: var(--subtle); }
+/* O ponto separa set, número e ano, e é desenhado DENTRO do item. Na bandeira,
+   que tem 20px e corta o que passa, ele empurrava o desenho 13px e só 37%
+   aparecia; no selo da nota saía em cima da cor (2026-12-26). Os dois ficam sem
+   ponto, e a sigla também, que é da bandeira e não outro dado. */
+.cs-eyebrow > :is(span, a) + :is(span, a):not(.card-flag, .card-flag + span, .graded-badge)::before { content: "·"; margin-right: 10px; color: var(--subtle); }
+/* Só a carta com versão em outro idioma tem o botão em volta da bandeira e da
+   sigla; nas outras as duas vêm soltas (langButtonHtml). O vão é o do botão,
+   7px, e a bandeira guarda o lugar da sigla mais larga, 21px: sem isso a linha
+   quebrava entre as duas e o "EN" caía sozinho embaixo, a 390px. */
+.cs-eyebrow > .card-flag { margin-right: 28px; }
+.cs-eyebrow > .card-flag + span { margin-left: -31px; }
 .cs-eyebrow .preview-set-link { color: var(--accent-ink); }
 .preview-set-link { color: inherit; text-decoration: none; }
 .preview-set-link:hover,
