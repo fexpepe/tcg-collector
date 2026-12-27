@@ -118,6 +118,11 @@
   // está em dia. Cada item aponta a tela que explica.
   function atencao(d) {
     const f = d.foto || {}, agora = d.agora || Date.now(), itens = [], emDia = [];
+    // O que a foto conta vale pra hora em que ela foi tirada, não pra agora: a guardada no
+    // navegador aparece antes de a nova chegar, e fica na tela se o login venceu. Em
+    // 2026-12-27, uma de dois dias antes acusou "Nenhum evento chega há 47 h" com a medição
+    // funcionando.
+    const tirada = new Date(f.gerado_em || agora).getTime();
     const poe = (grave, texto, aba, detalhe) => itens.push({ grave: !!grave, texto, aba, detalhe: detalhe || "" });
     const confere = (nome, faz) => { const antes = itens.length; faz(); if (itens.length === antes) emDia.push(nome); };
 
@@ -125,11 +130,11 @@
       const p = f.medicao.paradas || [];
       if (p.length) poe(true, p.length === 1 ? `O evento ${p[0]} parou de chegar` : `${p.length} eventos pararam de chegar`, "medicao", "Nada nas últimas 48 h. Costuma ser medição quebrada, não falta de uso.");
       const ult = f.medicao.ultimo_evento ? new Date(f.medicao.ultimo_evento).getTime() : null;
-      if (ult && agora - ult > 6 * HORA) poe(true, `Nenhum evento chega ${haQuanto(agora - ult)}`, "medicao", "O site parou de medir, ou o banco parou de aceitar.");
+      if (ult && tirada - ult > 6 * HORA) poe(true, `Nenhum evento chega ${haQuanto(tirada - ult)}`, "medicao", "O site parou de medir, ou o banco parou de aceitar.");
       // O retrato diário parou de 16 a 21/12/2026 sem ninguém ver. 48 h de folga: a
       // tarefa tenta às 00h05 e às 12h05, e um tropeço só não é parada.
       const dia = f.medicao.metrics_ultimo;
-      if (dia && agora - doDia(dia) >= 48 * HORA) poe(false, `O retrato diário parou em ${diaBR(dia)}`, "crescimento", "A curva de crescimento fica sem os dias seguintes. Abrir Crescimento refaz as visitas.");
+      if (dia && tirada - doDia(dia) >= 48 * HORA) poe(false, `O retrato diário parou em ${diaBR(dia)}`, "crescimento", "A curva de crescimento fica sem os dias seguintes. Abrir Crescimento refaz as visitas.");
     });
     if (f.denuncias) confere("denúncias", () => {
       const n = Number(f.denuncias.abertas) || 0, g = Number(f.denuncias.graves) || 0;
@@ -207,7 +212,7 @@
     const P = { l: 38, r: 4, t: 10, b: 22 }, iw = o.w - P.l - P.r, ih = o.h - P.t - P.b, bw = iw / n;
     const max = G.niceMax(Math.max(1, ...pontos.map((p) => Math.max(p.v || 0, p.ant || 0))));
     const y = (v) => P.t + ih - (Math.max(0, v) / max) * ih, cx = (i) => P.l + (i + 0.5) * bw;
-    const grade = [0, 0.5, 1].map((f) => `<line x1="${P.l}" x2="${o.w - P.r}" y1="${y(max * f).toFixed(1)}" y2="${y(max * f).toFixed(1)}" class="adm-grid"/><text x="${P.l - 6}" y="${(y(max * f) + 4).toFixed(1)}" text-anchor="end" class="adm-axis">${G.esc(G.compacto(max * f))}</text>`).join("");
+    const grade = G.marcasDoEixo(max).map((v) => `<line x1="${P.l}" x2="${o.w - P.r}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" class="adm-grid"/><text x="${P.l - 6}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end" class="adm-axis">${G.esc(G.compacto(v))}</text>`).join("");
     const larg = Math.max(1.5, Math.min(28, bw - 2));
     const colunas = pontos.map((p, i) => {
       if (p.v == null) return "";
@@ -284,7 +289,7 @@
     if (!r) return "sem resposta";
     if (r.code === "57014") return "o banco passou do tempo-limite (57014)";
     if (r.code === "rede") return "sem conexão";
-    if (r.st === 401) return "a sessão expirou";
+    if (r.st === 401 || r.code === "sessao") return "a sessão expirou";
     return `HTTP ${r.st}${r.code ? ` · ${r.code}` : ""}`;
   }
   // A cópia no navegador é da CONTA: sem sessão, ou com outra, ela não aparece.
@@ -471,7 +476,12 @@
     const at = atencao({ foto: f, retrato: est.retrato, deploy: est.deploy, rotinas: est.rotinas });
     const avisos = [];
     if (f.parcial) avisos.push(`<p class="adm-banner">Falta a migração <code>supabase/migrations/20261225a_admin_painel.sql</code>. Sem ela, o Painel usa as consultas antigas e demora mais para abrir.</p>`);
-    if (est.falha) avisos.push(`<p class="adm-banner">Não atualizou: ${esc(motivo(est.falha))}. Os números abaixo são de ${esc(haQuanto(Date.now() - new Date(f.gerado_em)))}. <button type="button" class="chip adm-mini" data-atualiza>Tentar de novo</button></p>`);
+    if (est.falha) {
+      // Login vencido não se resolve tentando de novo: a tela dizia "HTTP 0 · sessao" e só
+      // tinha esse botão (2026-12-27).
+      const vencido = est.falha.st === 401 || est.falha.code === "sessao";
+      avisos.push(`<p class="adm-banner">Não atualizou: ${esc(motivo(est.falha))}. O que está abaixo é de ${esc(haQuanto(Date.now() - new Date(f.gerado_em)))}. ${vencido ? `<a href="/login" class="chip adm-mini" data-entrar>Entrar de novo</a>` : `<button type="button" class="chip adm-mini" data-atualiza>Tentar de novo</button>`}</p>`);
+    }
     if (!j) { elHub.innerHTML = avisos.join("") + `<p class="empty-state">Carregando…</p>`; return; }
     const a = j.atual || {}, b = j.anterior || {};
     // A foto traz também quem só veio no período anterior: contando esses, o Painel dizia

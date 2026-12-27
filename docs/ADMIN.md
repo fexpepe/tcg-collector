@@ -76,7 +76,7 @@ paralelo travam o site pra quem está nele.
 | `serie` | 60 dias: visitantes, páginas, logados, novos, contas |
 | `horas` | de hora em hora desde cinco dias atrás: `[visitantes, páginas]` |
 | `pessoas` | contas, colecionadores e cartas guardadas (retrato do dia `dia`) |
-| `medicao` | eventos que pararam de chegar e o último recebido |
+| `medicao` | eventos que pararam de chegar e o último recebido, até a hora do `gerado_em` (não até agora) |
 | `denuncias`, `banco` | denúncias abertas e graves; bytes usados e a cota |
 
 Só conta gente: robô e equipe ficam fora, pela mesma régua da `admin_pulso`.

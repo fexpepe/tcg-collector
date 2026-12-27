@@ -2792,7 +2792,7 @@ if (v === "b") { /* versão nova */ }</pre>
     if (!r) return "sem resposta";
     if (r.code === "57014") return "o banco passou do tempo-limite (57014)";
     if (r.code === "rede") return "sem conexão";
-    if (r.st === 401) return "a sessão expirou";
+    if (r.st === 401 || r.code === "sessao") return "a sessão expirou";
     return `HTTP ${r.st}${r.code ? ` · ${r.code}` : ""}${r.msg ? ` — ${String(r.msg).slice(0, 120)}` : ""}`;
   }
   const deNovo = `<button type="button" class="chip adm-mini" data-retry>Tentar de novo</button>`;
