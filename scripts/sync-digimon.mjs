@@ -9,7 +9,9 @@
 // Release Event/Celebration/Pre-Release com a carta do mesmo set, porque o
 // número se repete na alt-art e nas promos (scripts/lib/imagem-da-irma.mjs). As
 // do Demo Deck e dos packs de torneio de loja, que são a carta do set com outro
-// acabamento, vêm par a par de scripts/data/digimon-foto-de-outra-tiragem.json.
+// acabamento, vêm par a par de scripts/data/digimon-foto-de-outra-tiragem.json,
+// junto com as oito do Revision Pack em que o TCGplayer mostra o cartaz "Image
+// Coming Soon" no lugar da foto (27/12/2026).
 //
 //   node scripts/sync-digimon.mjs
 import { readFile } from "node:fs/promises";

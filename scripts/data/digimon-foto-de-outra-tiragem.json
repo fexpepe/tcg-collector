@@ -1,5 +1,5 @@
 {
-  "_": "Digimon: carta sem foto no TCGplayer que usa a foto da carta do set, com o MESMO desenho (26/12/2026). São as do Demo Deck (outro acabamento) e as dos packs de torneio de loja de 2025 Vol. 4 (moldura clara, e o selo WINNER na do Winner Pack). A regra do scripts/lib/imagem-da-irma.mjs não as alcança porque o nome tem qualificador e o set é outro. Conferido nas 43 da mesma família que têm foto dos dois lados: mesma arte em todas. Ficaram de fora Judge Pack, Winner Pack antigo, Tamer's Evolution Box e Alternate Art, que têm arte própria em boa parte dos casos. No dia em que o TCGplayer subir a foto da própria carta, o sync usa a dela. Chave = productId sem foto; foto = productId de onde ela vem; carta e de = só pra leitura e pro teste.",
+  "_": "Digimon: carta sem foto no TCGplayer que usa a foto da carta do set, com o MESMO desenho (26/12/2026). São as do Demo Deck (outro acabamento) e as dos packs de torneio de loja de 2025 Vol. 4 (moldura clara, e o selo WINNER na do Winner Pack). A regra do scripts/lib/imagem-da-irma.mjs não as alcança porque o nome tem qualificador e o set é outro. Conferido nas 43 da mesma família que têm foto dos dois lados: mesma arte em todas. Ficaram de fora Judge Pack, Winner Pack antigo, Tamer's Evolution Box e Alternate Art, que têm arte própria em boa parte dos casos. `cartaz` (27/12/2026): 8 cartas do Revision Pack em que o TCGplayer diz que tem foto, mas a imagem é o aviso 'Image Coming Soon'; o sync trata como sem foto enquanto o arquivo for o cartaz. O desenho é o da carta original (igual nas 40 do Revision Pack comum que têm foto dos dois lados), mas o TEXTO não: o Revision Pack é a reimpressão com a errata, e a foto da original mostra o texto de antes dela (no Growlmon EX3-057, [On Deletion] em vez de [When Digivolving]). Não há foto com o texto novo e a mesma moldura. No dia em que o TCGplayer subir a foto da própria carta, o sync usa a dela. Chave = productId sem foto; foto = productId de onde ela vem; carta e de = só pra leitura e pro teste.",
   "pares": {
     "268271": {"foto":245665,"carta":"BT5-069 BlackWarGreymon (Demo Deck Exclusive) [Demo Deck Exclusive Cards]","de":"BT5-069 BlackWarGreymon [Battle of Omni]"},
     "696588": {"foto":703079,"carta":"EX12-055 Andromon [Demo Deck Exclusive Cards]","de":"EX12-055 Andromon [Digital World Shambala]"},
@@ -26,6 +26,14 @@
     "549398": {"foto":519952,"carta":"ST16-11 WereGarurumon (Demo Deck Exclusive) [Demo Deck Exclusive Cards]","de":"ST16-11 WereGarurumon [Starter Deck 16: Wolf of Friendship]"},
     "549393": {"foto":519957,"carta":"ST16-12 MetalGarurumon ACE (Demo Deck Exclusive) [Demo Deck Exclusive Cards]","de":"ST16-12 MetalGarurumon ACE [Starter Deck 16: Wolf of Friendship]"},
     "549399": {"foto":519962,"carta":"ST16-14 Matt Ishida (Demo Deck Exclusive) [Demo Deck Exclusive Cards]","de":"ST16-14 Matt Ishida [Starter Deck 16: Wolf of Friendship]"},
-    "549744": {"foto":519968,"carta":"ST16-16 Baldy Blow (Demo Deck Exclusive) [Demo Deck Exclusive Cards]","de":"ST16-16 Baldy Blow [Starter Deck 16: Wolf of Friendship]"}
+    "549744": {"foto":519968,"carta":"ST16-16 Baldy Blow (Demo Deck Exclusive) [Demo Deck Exclusive Cards]","de":"ST16-16 Baldy Blow [Starter Deck 16: Wolf of Friendship]"},
+    "257742": {"foto":231717,"cartaz":true,"carta":"BT2-097 Lightning Paw [Revision Pack Cards]","de":"BT2-097 Lightning Paw [Release Special Booster 1.5]"},
+    "257743": {"foto":231742,"cartaz":true,"carta":"BT3-097 A Delicate Plan [Revision Pack Cards]","de":"BT3-097 A Delicate Plan [Release Special Booster 1.5]"},
+    "257745": {"foto":238143,"cartaz":true,"carta":"BT4-041 Meicoomon [Revision Pack Cards]","de":"BT4-041 Meicoomon [Great Legend]"},
+    "493707": {"foto":268959,"cartaz":true,"carta":"BT8-070 BlackWarGreymon [Revision Pack Cards]","de":"BT8-070 BlackWarGreymon [New Awakening]"},
+    "493711": {"foto":271348,"cartaz":true,"carta":"BT8-097 Crimson Blaze [Revision Pack Cards]","de":"BT8-097 Crimson Blaze [New Awakening]"},
+    "493698": {"foto":268816,"cartaz":true,"carta":"BT8-109 Flame Hellscythe [Revision Pack Cards]","de":"BT8-109 Flame Hellscythe [New Awakening]"},
+    "493715": {"foto":452957,"cartaz":true,"carta":"EX3-057 Growlmon [Revision Pack Cards]","de":"EX3-057 Growlmon [Draconic Roar]"},
+    "493727": {"foto":249777,"cartaz":true,"carta":"P-045 Kurisarimon [Revision Pack Cards]","de":"P-045 Kurisarimon [Digimon Promotion Cards]"}
   }
 }
