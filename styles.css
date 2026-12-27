@@ -11713,6 +11713,11 @@ button.pf-alloc-row:hover .pf-alloc-name, a.pf-alloc-row:hover .pf-alloc-name { 
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12);
   vertical-align: middle;
 }
+/* O contorno branco some no tema claro: o campo branco da bandeira do Japão se
+   juntava com o painel e sobrava só o círculo vermelho (2026-12-27). Aqui ele é
+   escuro, no tom do fio das etiquetas da ficha (.cap-etq), e vai por DENTRO da
+   caixa: por fora, a pizza e as barras do Painel cortavam o lado esquerdo. */
+[data-theme="light"] .card-flag { box-shadow: none; outline: 1px solid color-mix(in srgb, var(--text) 22%, transparent); outline-offset: -1px; }
 
 /* A <img> de data: URI da bandeira (cardFlag no shared.js, desde 2026-10-08). */
 .card-flag > * {
@@ -13497,6 +13502,7 @@ html[data-detail="set"] .page-head-bar.page-head-stack,
 .binder-result-flag .card-flag {
   width: 22px;
   height: 15px;
+  outline: none; /* o contorno aqui é o de cima, da etiqueta: com o do tema claro ficava linha dupla */
 }
 /* Valor de referência da carta, embaixo. */
 .binder-result-meta {
