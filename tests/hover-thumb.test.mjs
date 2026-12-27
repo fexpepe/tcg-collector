@@ -29,15 +29,18 @@ sb.document.createElement = (tag) => { assert.equal(tag, "img"); return fakeImg(
 
 const EN = "https://assets.tcgdex.net/en/sv/sv03.5/166/high.png";
 const PTCG = "https://images.pokemontcg.io/sv3pt5/166.png";
+// Na cadeia ela vai pelo wsrv.nl, onde o 404 não traz o verso do Pokémon
+// (27/12/2026, ver verso-pokemon-outro-jogo.test.mjs).
+const PTCG_WSRV = "https://wsrv.nl/?output=webp&url=images.pokemontcg.io/sv3pt5/166.png";
 
 test("mesma cadeia do localizedImg: webp → png → pokemontcg.io → outra língua", () => {
   const { src, chain } = cardImgChain(EN, { fallback: PTCG });
   assert.equal(src, "https://assets.tcgdex.net/en/sv/sv03.5/166/high.webp");
-  assert.deepEqual([...chain], [EN, PTCG, "https://assets.tcgdex.net/pt/sv/sv03.5/166/high.png"]);
+  assert.deepEqual([...chain], [EN, PTCG_WSRV, "https://assets.tcgdex.net/pt/sv/sv03.5/166/high.png"]);
   // O localizedImg é só esta cadeia em HTML.
   const html = localizedImg(EN, { fallback: PTCG });
   assert.ok(html.includes(`src="${src}"`));
-  assert.ok(html.includes(`data-img-fallbacks="${chain.join("|")}"`));
+  assert.ok(html.includes(`data-img-fallbacks="${chain.join("|").replace(/&/g, "&amp;")}"`));
 });
 
 test("hoverThumb troca o nó por um <img> com a cadeia e os marcadores do antigo", () => {
@@ -49,7 +52,7 @@ test("hoverThumb troca o nó por um <img> com a cadeia e os marcadores do antigo
   assert.equal(next.getAttribute("data-print-thumb"), ""); // quem procura o thumb continua achando
   assert.equal(next.getAttribute("hidden"), null);
   assert.equal(next.getAttribute("src"), "https://assets.tcgdex.net/en/sv/sv03.5/166/high.webp");
-  assert.equal(next.getAttribute("data-img-fallbacks"), [EN, PTCG, "https://assets.tcgdex.net/pt/sv/sv03.5/166/high.png"].join("|"));
+  assert.equal(next.getAttribute("data-img-fallbacks"), [EN, PTCG_WSRV, "https://assets.tcgdex.net/pt/sv/sv03.5/166/high.png"].join("|"));
   assert.equal(next.getAttribute("data-card-img"), ""); // elegível ao TCGImg.fallback
 });
 

@@ -1145,27 +1145,27 @@
   // URLs da imagem de um candidato que dão um canvas LEGÍVEL, na largura da
   // grade: a cadeia de sempre do site (cardImgChain: o espelho img.sleevu.app,
   // que manda CORS pra sleevu.app, e depois a origem — TCGdex, TCGplayer,
-  // Scryfall e pokemontcg.io mandam CORS aberto) e, por último, o proxy
-  // wsrv.nl, pra fonte sem CORS (o Lorcast). Todas com "sx=1": a folha e a
+  // Scryfall e o wsrv.nl da pokemontcg.io mandam CORS aberto) e, por último, o
+  // proxy wsrv.nl, pra fonte sem CORS (o Lorcast). Todas com "sx=1": a folha e a
   // grade já carregaram a MESMA URL sem crossOrigin, e o cache devolveria essa
   // cópia, que suja o canvas (o mesmo motivo do canvasCardHelpers do shared.js).
   //
-  // SEM o `fallback` do cardImageSources fora do Pokémon (2026-11-10): ele é
-  // um palpite de URL no pokemontcg.io montado com set e número
-  // ("…/12/71.png"), que pra carta de outro jogo aponta — quando aponta — pra
-  // um POKÉMON qualquer, e o pokemontcg.io manda CORS aberto. Na grade isso é
-  // só uma imagem errada de último recurso; aqui virava a REFERÊNCIA: a
-  // miniatura do Lorcast não tem CORS, o palpite carregava, e a foto de uma
-  // carta do Lorcana lida certo era comparada com um Pokémon. Enquanto a foto
-  // só desempatava versões, ninguém via; como verificador, derrubava a
-  // leitura certa.
+  // A carta vai COM o jogo do achado (comJogo): a que vem do chunk do set não
+  // traz `game`, e sem ele o cardImageSources supõe o jogo da página. Numa
+  // página do Pokémon, a carta de Lorcana ganhava o palpite de URL do
+  // pokemontcg.io, que responde 404 com o verso do Pokémon no corpo e CORS
+  // aberto. Aqui essa figura virava a REFERÊNCIA (a miniatura do Lorcast não
+  // tem CORS), e a carta lida certo era comparada com ela e derrubada. De
+  // 2026-11-10 a 27/12/2026 o palpite era filtrado aqui; agora a regra é uma
+  // só, a do shared.js. E numa página de outro jogo, a carta do Pokémon que só
+  // tem foto lá continua com ela.
   const comSx = (u) => u + (u.indexOf("?") >= 0 ? "&" : "?") + "sx=1";
+  const comJogo = (card, game) => (card.game || !game ? card : Object.assign({}, card, { game }));
   function urlsDaCarta(card, game) {
-    const src = shared.cardImageSources(card);
+    const src = shared.cardImageSources(comJogo(card, game));
     if (!src.url || !shared.cardImgChain) return [];
-    const pokemon = (game || card.game || "pokemon") === "pokemon";
-    const c = shared.cardImgChain(src.url, { thumb: true, fallback: pokemon ? src.fallback : "" });
-    const urls = [c.src].concat(c.chain || []).filter((u) => u && !/^data:/.test(u) && (pokemon || !/\/\/images\.pokemontcg\.io\//.test(u)));
+    const c = shared.cardImgChain(src.url, { thumb: true, fallback: src.fallback });
+    const urls = [c.src].concat(c.chain || []).filter((u) => u && !/^data:/.test(u));
     const origem = urls.find((u) => /^https:\/\//.test(u) && !/\/\/(img\.sleevu\.app|wsrv\.nl)\//.test(u));
     if (origem) urls.push(`https://wsrv.nl/?url=${encodeURIComponent(origem)}&w=300&output=webp`);
     return urls.map(comSx);
@@ -1174,8 +1174,8 @@
   // absolutos): a de 450 px do espelho — a de 300 da grade não mostra o número, a de
   // 1000 pesa o triplo e não acerta mais — e a origem de reserva, pra carta de hoje que
   // ainda não foi espelhada. "sx=1": ver urlsDaCarta.
-  function urlsDaEdicao(card) {
-    const src = shared.cardImageSources(card);
+  function urlsDaEdicao(card, game) {
+    const src = shared.cardImageSources(comJogo(card, game));
     if (!src.url || !shared.cardImgChain) return [];
     const c = shared.cardImgChain(src.url), m = /^https:\/\/img\.sleevu\.app\/([^/]+)\//.exec(c.src);
     const larga = m && ((window.SLEEVU || {}).imgMirror450 || []).indexOf(m[1]) >= 0 ? "@450" : "@600";
@@ -2738,8 +2738,8 @@
       o.stop(t0 + ini + dur + 0.03);
     });
   }
-  function miniatura(card) {
-    const src = shared.cardImageSources(card);
+  function miniatura(h) {
+    const src = shared.cardImageSources(comJogo(h.card, h.game));
     return shared.localizedImg(src.url, { alt: "", fallback: src.fallback, loading: "lazy", thumb: true });
   }
 
@@ -3456,7 +3456,7 @@
         const conf = it.conferir ? `<button type="button" class="scan-item-conf" data-scan-conferir="${i}">${escapeHtml(t("scan.check"))}</button>` : "";
         const variante = shared.variantDisplayLabel ? shared.variantDisplayLabel(it.card, it.variante) : it.variante;
         return `<div class="scan-item${it.conferir ? " is-conferir" : ""}">
-            <span class="scan-item-thumb">${miniatura(it.card)}</span>
+            <span class="scan-item-thumb">${miniatura(it)}</span>
             <span class="scan-item-txt">
               <span class="scan-item-nome">${escapeHtml(it.card.name)}</span>
               <span class="scan-item-sub">${escapeHtml(shared.dotJoin(it.card.set, it.card.number, variante))}</span>
@@ -3843,7 +3843,7 @@
         if (faltam.length && !acabou) (await cartasDoMotor(faltam)).forEach((h) => tem.set(chave(h), h));
         const hs = quais.map((q) => tem.get(`${q.jogo}:${q.id}`)).filter((h) => h && (!tr || chaveSet(h) === tr.chave));
         if (!hs.length || acabou) return null;
-        const p = await motor.pede({ op: "perto", n: r.n, livre: !!mais, cartas: hs.map((h) => ({ jogo: h.game, id: h.card.id, nome: h.card.name || "", set: h.card.set || "", setId: h.card.setId || "", numero: h.card.number || "", urls: urlsDaEdicao(h.card), emprestada: imagemEmprestada(h.card) })) });
+        const p = await motor.pede({ op: "perto", n: r.n, livre: !!mais, cartas: hs.map((h) => ({ jogo: h.game, id: h.card.id, nome: h.card.name || "", set: h.card.set || "", setId: h.card.setId || "", numero: h.card.number || "", urls: urlsDaEdicao(h.card, h.game), emprestada: imagemEmprestada(h.card) })) });
         if (p && p.alinhou) r.contorno = true; // a imagem oficial encaixou: é carta, mesmo com a borda sumida na mesa
         return p && Object.assign(p, { todas: hs, cartas: p.ordem.map((o) => Object.assign({}, hs[o.i], { mesma: true, empate: o.empate })) });
       };
@@ -4436,7 +4436,7 @@
         : sinal === "wl" ? `<span class="scan-res-wl">${ICO.heart}${escapeHtml(t("scan.inWishlist"))}</span>` : "";
       resCard.innerHTML = `
         <button type="button" class="scan-res-open" data-scan-open>
-          <span class="scan-res-thumb">${miniatura(h.card)}</span>
+          <span class="scan-res-thumb">${miniatura(h)}</span>
           <span class="scan-res-text">
             <span class="scan-res-name">${escapeHtml(h.card.name)}<span class="scan-res-game">${escapeHtml(shared.gameLabel(h.game))}</span></span>
             <span class="scan-res-sub">${escapeHtml(shared.dotJoin(h.card.set, h.card.number))}</span>
@@ -4460,7 +4460,7 @@
       cands.innerHTML = resultados.map((h, i) => {
         const preco = valorDe(h.card);
         return `<button type="button" class="scan-cand${i === primario ? " is-on" : ""}" data-scan-cand="${i}">
-            <span class="scan-cand-img">${miniatura(h.card)}</span>
+            <span class="scan-cand-img">${miniatura(h)}</span>
             <span class="scan-cand-name">${escapeHtml(h.card.name)}</span>
             <span class="scan-cand-set">${escapeHtml(h.card.set || "")}</span>
             ${h.card.number ? `<span class="scan-cand-sub">${escapeHtml(h.card.number)}</span>` : ""}

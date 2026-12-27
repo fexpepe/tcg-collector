@@ -1779,6 +1779,13 @@
   // Exportar binder como imagem (canvas) — o "produto" da página de venda.
   // ---------------------------------------------------------------------------
   function loadImage(src, cross) {
+    // O 404 da pokemontcg.io vem com o verso do Pokémon no corpo, e ele saía
+    // desenhado na página. Pelo wsrv.nl vira erro de verdade e o bolso fica com
+    // o nome da carta (ver ptcgSemFigura no shared.js). O bolso guarda a
+    // reserva, então isso vale também pros fichários de antes de 27/12/2026,
+    // em que carta de qualquer jogo a tinha. "sx=1": sem ele o cache devolve a
+    // cópia que a tela já pediu sem crossOrigin, e ela suja o canvas.
+    src = String(src || "").replace(/^https:..(?=images\.poke)/, "https://wsrv.nl/?sx=1&output=webp&url=");
     return new Promise((resolve) => {
       if (!src) { resolve(null); return; }
       const img = new Image();
