@@ -229,8 +229,12 @@ cartas (13/11/2026), o segundo maior catálogo da família TCGCSV.
   gatilho que a carta imprime. Nação no `color`, clã no `clan` (só as eras
   antigas), grau no `grade`.
 - **Imagem pequena nas eras antigas**: 200 px de largura em muita carta da
-  série original e da G (o que o TCGplayer tem). A busca de cartas do site
-  oficial carrega por JavaScript e o tamanho da imagem de lá não foi medido.
+  série original e da G (o que o TCGplayer tem). O site oficial não serve
+  de fonte: a regra de uso da Bushiroad só libera uso sem fim comercial, conta
+  receita de anúncio como comercial e proíbe converter o arquivo.
+- **Promo sem foto**: a D-PR "(Foil)" usa a foto da comum, que tem o número
+  anterior e a mesma arte; dez promos soltas vêm par a par de
+  `scripts/data/vanguard-foto-de-outra-tiragem.json`.
 - **Fora do catálogo**: 45 produtos com raridade e sem número (Energy,
   Fighter's Counter, marcadores).
 - Sets no formato dos modernos da Bandai (`SECOES_BANDAI`): os Booster Sets
