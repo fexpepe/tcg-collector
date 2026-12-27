@@ -101,7 +101,7 @@ test("a hora de olhar: quando a imagem mudou e parou, ou de tempos em tempos, e 
 });
 
 test("depois da leitura o laço automático segue da cena atual, senão lê a mesma carta de novo", () => {
-  assert.match(scanSrc, /estAuto = depoisDeLer\(foto && foto\.cena, agora && agora\.cena, cena\.saidas\(\) !== o\.antes, vazia, cena\.talvez\(\)\);\s*amostraAnt = agora && agora\.g;/);
+  assert.match(scanSrc, /const saiu = cena\.saidas\(\) !== o\.antes && \(cena\.dupla\(\) \? "dupla" : "saiu"\);\s*estAuto = depoisDeLer\(foto && foto\.cena, agora && agora\.cena, saiu, vazia, cena\.talvez\(\), o\.caixa\);\s*amostraAnt = agora && agora\.g;/);
   // A releitura que não reconheceu a carta que continua ali não é quadro vazio: depois de
   // um quadro vazio, a mesma carta seria outra cópia.
   assert.match(scanSrc, /vazia = !o\.res\.achados\.length && !\(repete && o\.r\.contorno\);/);
@@ -130,10 +130,10 @@ test("o worker guarda as notas da leitura em dúvida enquanto a câmera olha de 
 test("durante a leitura, o pulo é a mesma conta do laço, e recomeça da cena nova", () => {
   // A conta em si (a carta da foto saiu do quadro) está em scan-continuo.test.mjs, que também
   // roda a vigia com um reflexo, uma troca e a lanterna no meio.
-  const i = scanSrc.indexOf("function vigiarCena(rec, foto) {"), corpo = scanSrc.slice(i, scanSrc.indexOf("function tickAuto()", i));
+  const i = scanSrc.indexOf("function vigiarCena(rec, foto) {"), corpo = scanSrc.slice(i, scanSrc.indexOf("function tickAuto(", i));
   assert.ok(i > 0);
-  assert.match(corpo, /st = \{ armado: false, lida: foto && foto\.cena \};/);
-  assert.match(corpo, /passoAuto\(st, Object\.assign\(a\.m, \{ cena: a\.cena \}\)\)\.st;\s*if \(st\.armado && !st\.talvez\) \{\s*(?:\/\/[^\n]*\s*)?const mesma = mesmaCopia\(st\) && temCarta\(a\.q, a\.m\.brilho\);\s*pulos \+= 1;\s*if \(!mesma\) saidas \+= 1;\s*st = \{ armado: false, lida: a\.cena, talvez: mesma \};/);
+  assert.match(corpo, /st = depoisDeLer\(foto && foto\.cena\);/);
+  assert.match(corpo, /passoAuto\(st, Object\.assign\(a\.m, \{ cena: a\.cena \}\)\)\.st;\s*if \(st\.armado && !st\.talvez\) \{\s*(?:\/\/[^\n]*\s*)?const mesma = mesmaCopia\(st\) && temCarta\(a\.q, a\.m\.brilho\);\s*pulos \+= 1;\s*if \(!mesma\) saidas \+= 1;\s*dupla = dupla \|\| !!st\.dupla;\s*st = \{ armado: false, lida: a\.cena, base: st\.base, talvez: mesma \};/);
 });
 
 test("o relatório do diagnóstico conta cada olhar, e o resumo da sessão quantos resolveram", () => {

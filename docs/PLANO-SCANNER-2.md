@@ -568,25 +568,18 @@ ninguém ter trocado nada. Nas mesmas 273 fotos, com a luz e a mão simuladas em
 | um reflexo atravessa a carta em menos de 1 s | 34 a 60 | **1 a 7** |
 
 Voltar de outro app com a carta ainda na frente também somava, nos 4 jogos testados na tela
-(aqui caiu, mas só acabou na correção seguinte). No site, em 88 passos no celular e 88 no computador, só sobrou errado o da pilha
-de cartas iguais (7 vezes), que já errava antes (6).
+(aqui caiu, mas só acabou na correção seguinte). No site, em 88 passos no celular e 88 no
+computador, só sobrou errado o da pilha de cartas iguais (7 vezes), que já errava antes (6).
 
 - **O que a cena andou vale até ela parar com a carta ali.** O tranco ficava guardado, e o
   reflexo de segundos depois passava por troca.
 - **Outra cópia pede duas coisas:** a cena andou muito, e mais de 23% da carta virou outra
-  coisa. O reflexo anda tanto quanto uma troca, mas não põe nada no lugar dela.
+  coisa (40% desde 27/12). O reflexo anda tanto quanto uma troca, mas não põe nada no lugar dela.
 - **A lanterna avisa o laço,** e ele espera a luz assentar. Durante uma leitura, só é saída o
   pulo grande ou o quadro sem carta.
 - **Dez segundos depois de voltar de outro app,** a mesma carta ainda é a de antes de sair.
-- **O preço é na pilha de repetidas:** com a de cima saindo em 0,7 s, a igual que estava logo
-  embaixo conta em 208 das 273 (eram 214). Na tela, com 41 cartas, a regra nova perdeu 2 de 82.
-  Com a mesa aparecendo entre as duas, nada mudou.
-- **A pilha de repetidas é o que mais falta:** na tela a segunda só conta em metade das vezes,
-  antes e agora. A igual aparece no lugar exato da outra, e a cena quase não muda.
-- **Ainda soma à toa:** girar a carta 15° e voltar (96 das 273), aproximar o celular 30% e
-  voltar (144), a luz da sala que apaga e volta (38), tranco muito forte (16, eram 28) e reflexo
-  largo e rápido bem no fim da leitura (18 a 25, eram 55 a 77).
-- **Ainda deixa de contar** a segunda cópia igual trocada toda durante a leitura da primeira.
+- **O preço foi na pilha de repetidas:** com a de cima saindo em 0,7 s, a igual que estava logo
+  embaixo contava em 208 das 273 (eram 214). Resolvido em 27/12 (ver "A pilha de cartas iguais").
 - **O laço pesa o mesmo:** a conta nova só roda com a cena mexendo, e custa 1,6 ms com o
   processador freado seis vezes.
 
@@ -621,7 +614,64 @@ com o vídeo demorando meio segundo pra andar, que é o pior caso):
 - **O preço:** a cópia igual trocada 1,2 s depois da volta conta em 253 das 273 (eram 262). Com
   a carta 10% fora do lugar e a troca 1 s depois da leitura, em 202 (eram 250).
 - **Ainda soma** quem para 2,5 s com a carta 30% fora do lugar e só depois centraliza: 117 das
-  273 vindo de outro app (eram 232), 130 fechando a lista (eram 237).
+  273 vindo de outro app (eram 232), 130 fechando a lista (eram 237). Desde 27/12, 62 e 69.
+
+#### A pilha de cartas iguais (27/12/2026)
+
+Tirar a carta de cima de uma pilha com outra **igual** embaixo só contava em metade das vezes: a
+de baixo tem a mesma cara, no mesmo lugar, e a cena quase não muda. Medir quanto ela se mexeu não
+resolvia: apertar perdia mais pilhas, e afrouxar fazia um tranco contar.
+
+O que essa troca tem de só dela: por um instante a carta está **duas vezes** no quadro, uma parada
+no lugar e a outra saindo de cima (ou chegando, de quem empilha). Um tranco leva a carta inteira,
+e um reflexo não desenha outra. É isso que o laço procura agora (`duasNaCena`, no `src/scan.js`).
+A carta da cena guardada vira quadradinhos, e cada um é procurado na cena de agora. São duas
+quando ela aparece andada e, no pedaço que descobriu, a mesma carta aparece no lugar.
+
+| Nas 273 fotos, com outra igual embaixo | Antes | Agora |
+|---|---|---|
+| a de cima sai em 0,35 s | 109 | **253** |
+| em 0,7 s | 208 | **269** |
+| em 1,2 s | 236 | **268** |
+| a mão puxa a de cima, em 0,7 s | 93 a 162 | **259 a 263** |
+| a mão põe outra por cima, em 0,8 s | 123 a 168 | **259** |
+| a de cima sai com a primeira ainda sendo lida | 1 a 41 | **203 a 251** |
+
+Em 7.917 trocas sorteadas (lado, pressa, giro, altura e mão), contam 91% (eram 45%), e os mesmos
+91% com a luz mudando no meio (eram 48%). Na tela do site, com cartas de 4 jogos, a segunda contou
+em **81 de 82** trocas no celular (eram 38) e em **47 de 48** no computador (eram 24).
+
+Com a pilha tendo a prova dela, a conta de quanto a cena andou pôde ficar mais exigente, e a mesma
+carta soma menos à toa. Em 81 cenas sem troca nenhuma, foram de 1.244 para 551 cópias a mais em
+22.113:
+
+| A carta é a mesma, e | Antes | Agora |
+|---|---|---|
+| gira 15° e volta | 96 | **45** |
+| o celular chega 30% mais perto e volta | 144 | **115** |
+| a luz da sala apaga e volta | 38 | **16** |
+| leva um tranco muito forte (20% da moldura) | 16 | **2** |
+| o mesmo tranco, bem no fim da leitura | 135 | **37** |
+| um reflexo largo passa bem no fim da leitura | 18 a 25 | **0 ou 1** |
+| volta de outro app 30% fora do lugar, e só centraliza 2,5 s depois | 117 | **62** |
+
+- **A luz não conta contra.** A mão faz sombra e a câmera se ajusta quando ela entra. Cada
+  quadradinho é comparado com a luz que tem agora: sem isso, ali, uma em cada cinco não contava.
+- **A carta que já se parece com ela mesma** andada (moldura, linhas de texto, listras) não é a
+  segunda: o tanto que ela se repete sai da conta.
+- **A borda vem do motor da imagem,** que já achou os cantos na leitura. Sem ela contam de 4 a 7
+  pilhas a menos em cada cem.
+- **A cena guardada acompanha a mão** que escorrega, mas não guarda um reflexo.
+- **Com a cena se mexendo, o laço olha duas vezes mais rápido,** só pra isso. Contam nove pilhas
+  a mais em cada cem.
+- **O peso:** com a cena parada, nenhum. Mexendo, num navegador freado seis vezes, o laço passa
+  de 5% para 7 a 8% do tempo, e a primeira conta de cada carta leva uns 15 ms.
+- **O preço:** a cópia igual que desliza pro lugar em 2 s, com a mesa entre as duas, conta em 260
+  das 273 (eram 268). Quatro cenas de reflexo subiram uma ou duas (de 273).
+- **Ainda soma à toa** quem puxa a carta até a metade e devolve (172 das 273, eram 216), gira 20°
+  e volta (136, eram 190) ou anda com o celular mais de um terço da carta e volta (216, eram 238).
+- **Ainda falta** quem tira a de cima em um terço de segundo ou menos, e a carta quase sem desenho.
+- As cenas são simuladas em cima de fotos de verdade. **Falta conferir na mão.**
 
 ### Android
 
@@ -683,6 +733,11 @@ o que está publicado), `vaziotela.cjs` faz as cenas sem carta e `fimvazio.cjs` 
 `cenas3.cjs` faz as cenas em movimento, `seca.cjs` as trocas instantâneas e `peso.cjs` o peso
 do laço. `LUZ` multiplica o valor do pixel: um quarto da luz é 0.5325. Em `luz/`, o
 `codigo2.cjs` roda sequências prontas pelas funções do `scan.js`, sem navegador.
+
+**A pilha de iguais (Fase 4):** em `pilha-2026-12-27/`, `gera5.cjs` grava as cenas das 273 fotos,
+`rl2.sh` passa uma ou mais versões do `scan.js` por elas (`LUZ=1` muda a luz no meio), `placar2.mjs`
+e `resumo.mjs` contam, e `sabota.py` estraga cada linha nova pra ver se um teste acusa. Na tela do
+site, `pilha.cjs`.
 
 Scripts, modelo do protótipo e resultados em `data/.cache/scan-lab-2026-12/`
 (fora do git, na checkout principal). As fotos reais são do conjunto de

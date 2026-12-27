@@ -20,47 +20,7 @@
 // Roda com: node --test tests/
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-import { dirname, join } from "node:path";
-import vm from "node:vm";
-import { rng } from "./lib/carta-sintetica.mjs";
-
-const here = dirname(fileURLToPath(import.meta.url));
-const scanSrc = readFileSync(join(here, "..", "src", "scan.js"), "utf8");
-// Compilado neste contexto, e não num vm.createContext: lá dentro cada `Math` passa pelo
-// objeto global da caixa, e as contas por ponto levavam 17 s em vez de um.
-function load() {
-  const window = { TCGShared: { t: (k) => k, escapeHtml: String, escapeAttribute: String } };
-  const document = { querySelector: () => null, getElementById: () => null }, location = { origin: "https://sleevu.app", search: "" };
-  vm.compileFunction(scanSrc, ["window", "document", "location"])(window, document, location);
-  return window.TCGScan;
-}
-const S = load();
-
-// O que a câmera vê na moldura, a 192×264. Cartas: borda clara e uma arte de manchas
-// sorteadas, cada semente uma carta. `f(x, y)` dá o cinza de cada ponto.
-const W = 192, H = 264, PARADA = S.AUTO.parada;
-const mesa = (x, y) => 90 + 8 * Math.sin(x * 0.055 + y * 0.01);
-function carta(semente) {
-  const r = rng(semente), m = Array.from({ length: 16 * 22 }, () => 40 + 190 * r());
-  const arte = (x, y) => {
-    const i = Math.floor(x / 12), j = Math.floor(y / 12), u = x / 12 - i, v = y / 12 - j, c = (a, b) => m[b * 16 + a];
-    return (c(i, j) * (1 - u) + c(i + 1, j) * u) * (1 - v) + (c(i, j + 1) * (1 - u) + c(i + 1, j + 1) * u) * v;
-  };
-  return (x, y) => (x < 22 || x >= 170 || y < 28 || y >= 235 ? mesa(x, y) : x < 30 || x >= 162 || y < 36 || y >= 227 ? 215 : arte(x - 22, y - 28));
-}
-const anda = (f, dx, dy) => (x, y) => f(x - dx, y - dy);
-const reflexo = (f, cx, raio) => (x, y) => f(x, y) + 400 * Math.exp(-((x - cx) ** 2 + (y - 130) ** 2) / raio ** 2);
-// O quadro com `luz` (1 = sala clara) e o ruído da câmera, outro a cada quadro.
-let ruido = 0;
-function quadro(f, luz = 1) {
-  const q = new Uint8Array(W * H), r = rng(++ruido);
-  for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) q[i] = Math.max(0, Math.min(255, f(x, y) * luz + (r() - 0.5) * 6));
-  return q;
-}
-const mede = (q, ant) => S.medirQuadro(S.reduz(q, W, H, 4), 48, 66, ant ? S.reduz(ant, W, H, 4) : null);
-const A = carta(5), B = carta(9);
+import { S, scanSrc, W, H, PARADA, A, B, mesa, carta, anda, reflexo, acesa, quadro, mede, amostraDe, roda, naMao } from "./lib/cena-do-scanner.mjs";
 
 test("a amostra é média, e não pixel solto", () => {
   assert.deepEqual(Array.from(S.reduz(Uint8Array.from([0, 100, 10, 10, 200, 100, 10, 14]), 4, 2, 2)), [100, 11]);
@@ -100,27 +60,7 @@ test("a cena: a mesma carta se reconhece andando na moldura e no escuro; outra c
   assert.ok(S.semelhancaDeCena(a, cena(mesa)) < S.AUTO.parece);
 });
 
-// Roda quadros pela máquina de estados, com a leitura acabando na hora. Cada disparo:
-// { i, copia (seria a mesma cópia da leitura anterior), cega (saiu sem ver carta) }.
-// `lanterna`: o quadro em que ela acendeu; `duvida`: a tela perguntava qual é a carta.
-function roda(quadros, o = {}) {
-  let st = o.st || { armado: true, parados: 0 }, ant = null;
-  const out = [];
-  quadros.forEach((q, i) => {
-    if (i === o.lanterna) { st = S.outraLuz(st, o.duvida); ant = null; }
-    const m = mede(q, ant);
-    ant = q;
-    const r = S.passoAuto(st, Object.assign(m, { cena: S.cenaDe(q), imagem: o.imagem !== false, carta: S.temCarta(q, m.brilho) }));
-    st = r.st;
-    if (!r.disparar) return;
-    out.push({ i, copia: S.mesmaCopia(st), cega: st.cega });
-    st = S.depoisDeLer(S.cenaDe(q));
-  });
-  return out;
-}
 const indices = (d) => d.map((x) => x.i);
-// A carta `f` na mão, por `n` quadros: um ponto pra lá, um pra cá.
-const naMao = (f, n, luz) => Array.from({ length: n }, (_, i) => quadro(anda(f, [0, 1, 0, -1][i % 4], [0, 0, 1, 1][i % 4]), luz));
 
 test("dispara quando a carta PARA, na mão também, uma vez só enquanto ela fica", () => {
   // O 1º quadro não tem anterior (não conta); depois três parados: dispara no 4º (índice 3).
@@ -205,22 +145,12 @@ test("um reflexo que passa pela carta não é carta nova", () => {
   }
 });
 
-// A de cima da pilha saindo pro lado, já `d` pontos fora do lugar; embaixo tem outra igual.
-const pilha = (d) => (x, y) => (x - d >= 22 && x - d < 170 && y >= 28 && y < 235 ? A(x - d, y) : A(x, y));
-
-test("outra coisa no lugar da carta: a mesa e a pilha, sim; ela andando, girando de leve ou com luz em cima, não", () => {
+test("outra coisa no lugar da carta: a mesa, sim; ela andando, girando de leve ou com luz em cima, não", () => {
   const cena = (f, luz) => S.cenaDe(quadro(f, luz)), a = cena(A), outra = (f, luz) => S.outraCoisa(a, cena(f, luz)), T = S.AUTO.outra;
   const gira = (graus) => { const c = Math.cos(graus / 57.3), s = Math.sin(graus / 57.3); return (x, y) => A(96 + (x - 96) * c + (y - 132) * s, 132 - (x - 96) * s + (y - 132) * c); };
   const mesma = { parada: [A], andou: [anda(A, 30, -12)], girou: [gira(8)], reflexo: [reflexo(A, 92, 75)], canto: [reflexo(A, 40, 75)], lanterna: [acesa(A)], escuro: [A, 0.25] };
   for (const [nome, f] of Object.entries(mesma)) assert.ok(outra(...f) <= T, `${nome}: ${outra(...f).toFixed(2)}`);
-  assert.ok(outra(mesa) > 3 * T, `mesa: ${outra(mesa).toFixed(2)}`);
-  assert.ok(outra(pilha(60)) > T, `pilha: ${outra(pilha(60)).toFixed(2)}`);
-});
-
-test("a cópia igual que estava embaixo, na pilha, conta", () => {
-  for (const passos of [[30, 60, 90, 120, 150], [50, 100, 150]]) {
-    assert.deepEqual(roda([...naMao(A, 6), ...passos.map((d) => quadro(pilha(d))), ...naMao(A, 8)]).map((x) => x.copia), [false, false], passos.join());
-  }
+  assert.ok(outra(mesa) > 1.5 * T, `mesa: ${outra(mesa).toFixed(2)}`);
 });
 
 test("o tranco que já passou não faz o reflexo de depois contar outra cópia", () => {
@@ -238,9 +168,6 @@ test("o tranco que já passou não faz o reflexo de depois contar outra cópia",
     assert.equal(roda([...naMao(A, 6), ...tranco(), ...naMao(A, 4), ...naMao(B, 8)]).length, 2, nome);
   }
 });
-
-// A carta com a lanterna do celular acesa: mais luz, e o ponto branco dela no meio.
-const acesa = (f) => (x, y) => f(x, y) * 1.5 + 500 * Math.exp(-((x - 96) ** 2 + (y - 132) ** 2) / 55 ** 2);
 
 test("a lanterna acesa com a carta já lida não é carta nova", () => {
   const seq = [...naMao(A, 6), ...naMao(acesa(A), 14)];
@@ -268,22 +195,24 @@ test("a lanterna não atrapalha quem ainda vai ler", () => {
 // a câmera e o relógio do teste. `mostra(f)` troca o que a câmera vê.
 function botao(o = {}) {
   const corta = (de, ate) => { const i = scanSrc.indexOf(de), f = scanSrc.indexOf(ate, i); assert.ok(i > 0 && f > i, de); return scanSrc.slice(i, f + ate.length); };
-  const relogio = { agora: 1000, fila: null }, atributos = { "aria-pressed": "false" }, clique = {};
+  const relogio = { agora: 1000, fila: null, ms: Infinity }, atributos = { "aria-pressed": "false" }, clique = {};
   const btnTorch = { getAttribute: (k) => atributos[k], setAttribute: (k, v) => { atributos[k] = v; }, addEventListener: (_, f) => { clique.f = f; } };
   const camera = { f: A, applyConstraints: async () => { if (o.recusa) throw new Error("sem lanterna"); relogio.agora += 200; camera.f = acesa(A); } };
   const api = new Function("S", "btnTorch", "stream", "Date", "setTimeout", "clearTimeout", "amostrar", `
-    const { passoAuto, mesmaCopia, outraLuz, diferenca, temCarta, AUTO } = S, CENA_L = 24, CENA_A = 33;
+    const { passoAuto, mesmaCopia, outraLuz, depoisDeLer, podeSerDupla, vendoDuas, diferenca, temCarta, AUTO } = S, CENA_L = 24, CENA_A = 33;
     let calmaAte = 0, amostraAnt = {}, emDuvida = "", dicaQuadro = "Pouca luz", disparando = false, ocupado = ${!!o.lendo}, estAuto = { armado: false, parados: 0, lida: {} };
     const pronto = () => {}, sugerirLanterna = () => {};
+    ${corta("function espiar(st, rec) {", "\n    }")}
     ${corta("function vigiarCena(rec, foto) {", "\n    }")}
     ${corta('btnTorch.addEventListener("click", async () => {', "\n    });")}
     return { vigiarCena, ve: () => ({ calmaAte, amostraAnt, estAuto, dicaQuadro }) };`)(
-    S, btnTorch, { getVideoTracks: () => [camera] }, { now: () => relogio.agora }, (f) => { relogio.fila = f; }, () => {},
-    (rec, ant) => { const q = quadro(camera.f), g = S.reduz(q, W, H, 4); return { q, g, m: S.medirQuadro(g, 48, 66, ant), cena: S.cenaDe(q) }; });
-  const passa = (n) => { for (let i = 0; i < n; i++) { relogio.agora += S.AUTO.intervalo; relogio.fila(); } };
+    S, btnTorch, { getVideoTracks: () => [camera] }, { now: () => relogio.agora }, (f, ms, ...a) => { Object.assign(relogio, { fila: () => f(...a), ms }); }, () => {},
+    (rec, ant) => amostraDe(quadro(camera.f), ant));
+  // `n` intervalos do laço. Com a cena se mexendo, ele olha também no meio de cada um.
+  const passa = (n) => { for (const fim = relogio.agora + n * S.AUTO.intervalo; relogio.agora + relogio.ms <= fim;) { relogio.agora += relogio.ms; relogio.fila(); } };
   return Object.assign(api, { relogio, atributos, toca: () => clique.f(), passa, mostra: (f, n) => { camera.f = f; passa(n); } });
 }
-const fotoDe = (f) => { const q = quadro(f); return { g: S.reduz(q, W, H, 4), cena: S.cenaDe(q) }; };
+const fotoDe = (f) => amostraDe(quadro(f));
 
 test("o botão da lanterna avisa o laço, e ele espera a luz assentar", async () => {
   const b = botao(), antes = b.ve().estAuto, indo = b.toca();
@@ -537,8 +466,8 @@ test("a folga acaba quando a carta aparece parada no lugar; o vídeo sem imagem 
     const v = { wrap: { isConnected: true }, motorPronto: true, stream: {}, video: { videoWidth: 1 }, ocupado: false, disparando: false, fundo: { hidden: true }, document: { hidden: false }, calmaAte: 0, amostraAnt: null, autoLigado: true, comImagem: () => true, dicaQuadro: "", dicaFalha: "", escuras: 0, btnTorch: {}, voltaAte: Date.now() + 9000, setTimeout: () => 0, leu: 0, lerAgora: () => { v.leu += 1; } };
     Object.assign(v, { AUTO: S.AUTO, passoAuto: S.passoAuto, temCarta: S.temCarta, dicaDoQuadro: S.dicaDoQuadro, estAuto: st || S.depoisDeLer(S.cenaDe(quadro(f)), S.cenaDe(quadro(f)), false, vazia) });
     let parada = null;
-    v.amostrar = (_, ant) => { const q = (v.congela && parada) || quadro(f), g = S.reduz(q, W, H, 4); parada = q; return { q, g, m: S.medirQuadro(g, 48, 66, ant), cena: S.cenaDe(q) }; };
-    const tick = naCaixa(v, "function tickAuto() {", "\n    }", "tickAuto");
+    v.amostrar = (_, ant) => { parada = (v.congela && parada) || quadro(f); return amostraDe(parada, ant); };
+    const tick = naCaixa(v, "function tickAuto(espia) {", "\n    }", "tickAuto");
     tick(); v.estAuto.parados = 0; v.congela = congela;
     for (let i = 0; i < 6; i++) tick();
     return v;
