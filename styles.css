@@ -6893,17 +6893,6 @@ a.setting-open {
 .adm-axis { fill: var(--subtle); font-size: 11px; }
 .adm-bar-a { fill: var(--accent); }
 .adm-bar-b { fill: var(--subtle); opacity: 0.7; }
-/* Funil de ativação da aba Produto. Barras em HTML e não em SVG como o resto
-   do painel: cada passo tem rótulo, número e uma nota embaixo, e empilhar isso
-   num SVG custaria posicionamento manual pra não ganhar nada. A largura é
-   fração do PRIMEIRO passo (não do anterior), senão toda barra ficaria quase
-   cheia e a queda — que é a informação — sumiria. */
-.adm-funil { display: flex; flex-direction: column; gap: 12px; }
-.adm-funil-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 13px; }
-.adm-funil-head strong { font-size: 15px; font-variant-numeric: tabular-nums; }
-.adm-funil-barra { height: 10px; border-radius: 999px; background: var(--line); overflow: hidden; margin: 4px 0 3px; }
-.adm-funil-barra span { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
-.adm-funil-hint { font-size: 11px; color: var(--subtle); line-height: 1.35; }
 .adm-swatch { width: 10px; height: 10px; border-radius: 0; display: inline-block; flex: none; }
 .adm-swatch-a { background: var(--accent); }
 .adm-swatch-b { background: var(--subtle); opacity: 0.7; }
@@ -6919,6 +6908,7 @@ a.setting-open {
 .adm-seg-bar { display: flex; gap: 2px; height: 12px; border-radius: 999px; overflow: hidden; }
 .adm-seg-bar span { flex: 0 1 0; min-width: 3px; }
 .adm-partes .adm-legend { margin-top: 12px; gap: 6px; }
+.adm-partes + .adm-kpis-caixa { margin-top: 18px; }
 .adm-partes .adm-legend-label { white-space: normal; overflow: visible; }
 .adm-treemap svg { width: 100%; height: auto; display: block; }
 .adm-tm-label { font-size: 13px; font-weight: 700; }
@@ -6983,6 +6973,7 @@ a.setting-open {
    tabela já rola de lado, .adm-scroll) e o tempo de leitura sem quebrar no
    meio de "3min 51s". */
 .admin-table td.adm-post { min-width: 200px; }
+.admin-table td.adm-ap { min-width: 128px; }
 .admin-table td.adm-tempo { white-space: nowrap; }
 /* Botões com ícone (CSV, imprimir). */
 .adm-actions { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -7070,6 +7061,9 @@ a.setting-open {
 .adm-kpis-caixa { container-type: inline-size; }
 @container (min-width: 740px) { .adm-kpis-resumo { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @container (min-width: 1116px) { .adm-kpis-resumo { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+/* A mesma ideia com 6 cartões (Engajamento › Scanner, 2026-12-27): 3 + 3 ou os 6. */
+@container (min-width: 552px) { .adm-kpis-seis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@container (min-width: 1116px) { .adm-kpis-seis { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 .adm-kpi { gap: 6px; }
 .adm-kpi .admin-stat-label { margin: 0; font-weight: 700; }
 .adm-kpi-cmp { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; font-size: 12px; color: var(--subtle); }

@@ -16,6 +16,7 @@ import { dirname, join } from "node:path";
 const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "src", "scan.js"), "utf8").replace(/\r\n/g, "\n");
 const bloco = src.slice(src.indexOf("// <camera-fora>"), src.indexOf("// </camera-fora>"));
 assert.ok(bloco.length > 200, "bloco <camera-fora> não encontrado");
+const ehIOS = /const ehIOS = [^\n]+/.exec(src)[0];
 
 const ANDROID = { userAgent: "Mozilla/5.0 (Linux; Android 12; SM-G973F)", platform: "Linux armv8l", maxTouchPoints: 5 };
 const IPHONE = { userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)", platform: "iPhone", maxTouchPoints: 5 };
@@ -26,6 +27,7 @@ function monta(navigator = ANDROID) {
   const novo = () => { const tr = faixa(); return { tr, getTracks: () => [tr] }; };
   const api = new Function("document", "navigator", "btnTorch", "abrirCamera", "semCamera", "Date", `
     let stream = null, estAuto = { armado: false, parados: 9 };
+    ${ehIOS}
     ${bloco}
     return { sai: () => { document.hidden = true; aoMudarVista(); }, volta: () => { document.hidden = false; aoMudarVista(); },
       cai: aoCairCamera, desliga: desligarCamera, liga: (s) => { stream = s; abertaEm = Date.now(); }, get stream() { return stream; }, get voltaAte() { return voltaAte; }, get parados() { return estAuto.parados; } };`)(

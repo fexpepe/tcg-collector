@@ -8,6 +8,18 @@ poucos.)
 
 ## Pendentes de aplicar
 
+- `20261227a` — **/admin: a tela do scanner** (`20261227a_admin_scanner.sql`).
+  A `admin_scanner(days)` conta, por uso do scanner, se a câmera abriu, se alguma
+  carta foi lida, quantas leituras ficaram em dúvida, a espera, o aparelho e o jogo
+  escolhido, e onde parou quem não leu nada. Só lê a `events`, de 23/12/2026 (o
+  leitor pela imagem) em diante, sem os navegadores em que uma conta de
+  administrador já entrou. Nada que já existe muda. Sem ordem com o JS: sem ela a
+  tela pede a migração. Pode aplicar duas vezes. Ensaiada no PGlite (2026-12-27):
+  casos conhecidos; igual a uma conta feita fora do banco em 1, 2, 3, 7, 30, 90 e
+  365 dias; conta comum recebe null, visitante é recusado; reaplicar e desfazer; de
+  16 a 25 ms com 380 mil eventos. **Aplicada em 2026-12-27** pelo Claude no SQL
+  Editor: 0,3 s na primeira chamada, visitante sem conta recusado, e os números
+  iguais aos de uma consulta feita antes, mais a abertura que chegou no meio.
 - `20261225b` — **conector de IA, 3ª etapa: quanto a pessoa pagou**
   (`20261225b_ia_custo.sql`). Com uma permissão separada da da coleção, que nasce
   desligada em toda IA, a IA lê e anota o "Paguei". Duas colunas novas

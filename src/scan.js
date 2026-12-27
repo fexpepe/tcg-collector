@@ -2871,6 +2871,46 @@
         : /NotReadable|TrackStart|Abort/.test(nome) ? "ocupada" : "erro";
   }
 
+  const ehIOS = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  // Em que aparelho: "ios", "android" ou "pc" e, depois dos dois-pontos, o app que abriu a
+  // página (data-iab, do theme.js; "app" é o nosso). O pageview só sabe que é um celular, e
+  // não dava pra dizer se o scanner vai bem no iPhone de quem visita.
+  function aparelho() {
+    const iab = document.documentElement.getAttribute("data-iab");
+    return (ehIOS() ? "ios" : /Android/.test(navigator.userAgent) ? "android" : "pc") + (iab ? `:${iab}` : "");
+  }
+
+  // ── O RESUMO DO USO (2026-12-27) ───────────────────────────────────────────
+  // Os contadores de um uso do scanner (ver `funil`, no abrir) vão num evento só, o
+  // `scan_done`, e ele saía no fechar(). Mas quase ninguém fecha: em dezembro, 65 aberturas
+  // de visitantes mandaram 17 resumos. Quem larga o scanner aberto e fecha a aba é
+  // justamente quem não conseguiu ler, e sumia da conta. Agora sai também quando a página
+  // some da frente, que no celular é o último aviso garantido.
+  // Quem volta segue no mesmo uso: os contadores recomeçam do zero, e a parte seguinte leva
+  // `cont`, pra não contar como outro. Contador novo entra NESTA lista: é ela que manda e
+  // que zera, e o que ficasse de fora contaria duas vezes.
+  const CONTAGENS = ["n", "lido", "achou", "add", "amb", "vis", "troca", "dig", "auto", "luz", "luzOk", "duv", "corr", "neg", "arte",
+    "foto", "nome", "img", "imgMs", "denovo", "denovoOk", "numero", "numeroOk", "leMs", "nImg"];
+  function novoUso(agora) {
+    const f = { cam: "", t0: agora, desde: agora, t1: 0, partes: 0, sinal: "" };
+    CONTAGENS.forEach((k) => { f[k] = 0; });
+    return f;
+  }
+  // A parte a mandar agora, já zerando o que ela leva. `estado` é como o scanner está neste
+  // momento: { ap, cam, lt, j }. null = nada de novo desde a parte anterior.
+  function parteDoUso(f, estado, agora) {
+    const sinal = JSON.stringify(estado);
+    if (f.partes && sinal === f.sinal && !CONTAGENS.some((k) => f[k])) return null;
+    const p = { ms: Math.max(0, agora - f.desde), t1: Math.max(0, f.t1) };
+    CONTAGENS.forEach((k) => { p[k] = f[k]; f[k] = 0; });
+    if (f.partes) p.cont = 1;
+    if (f.t1) f.t1 = -1; // o tempo até a 1ª carta vai uma vez só
+    f.partes += 1;
+    f.sinal = sinal;
+    f.desde = agora;
+    return Object.assign(p, estado);
+  }
+
   // `opc.set` ({ game, setId, set, lang }): já abre travado nesse set — quem
   // chama de dentro de um set sabe qual é.
   function abrir(opc) {
@@ -2890,10 +2930,10 @@
     let ultimoTexto = ""; // texto do último OCR: a busca manual reaproveita as pistas
     let ultimasOrigens = {}; // código -> onde foi lido ("topo"/"base"), pista do jogo
     // ── Funil (item 7) ───────────────────────────────────────────────────────
-    // Contadores da SESSÃO de scanner, mandados num resumo só ao fechar. Não é
-    // um evento por leitura de propósito: o banco aceita 60 eventos/min por IP
-    // e descarta o resto calado, então medir por carta apagaria exatamente a
-    // pessoa que abre um booster inteiro — que é quem importa enxergar.
+    // Contadores da SESSÃO de scanner, mandados num resumo só ao fechar ou ao sair da
+    // página (ver parteDoUso). Não é um evento por leitura de propósito: o banco aceita 60
+    // eventos/min por pessoa e descarta o resto calado, então medir por carta apagaria
+    // exatamente quem abre um booster inteiro — que é quem importa enxergar.
     // PRECISÃO (2026-09-28): "achou" diz que o código casou com ALGUMA carta,
     // não que era a certa. `amb` conta leituras com mais de uma carta pro
     // mesmo código, `vis` as em que a foto mudou qual vem primeiro, `troca` as
@@ -2914,12 +2954,16 @@
     // pessoas abriram o scanner e saíram 7 leituras, sem como saber onde parou.
     // `img`, `imgMs` (2026-12-23): leituras do motor da imagem e a soma do tempo delas.
     // `foto`: fotos escolhidas na galeria; `nome`: saiu pela busca por nome.
-    const funil = { cam: "", foto: 0, nome: 0, n: 0, lido: 0, achou: 0, t0: Date.now(), t1: 0, amb: 0, vis: 0, troca: 0, dig: 0, auto: 0, luz: 0, luzOk: 0, duv: 0, corr: 0, neg: 0, arte: 0, img: 0, imgMs: 0, denovo: 0, denovoOk: 0, numero: 0, numeroOk: 0 };
+    // `leMs` (2026-12-27): a espera inteira das leituras de `n`, do disparo ao resultado. O
+    // `imgMs` é só o motor: fica sem os quadros do disparo, a segunda olhada e o número.
+    // `nImg`: quantas de `n` saíram pela imagem (`img` conta cada olhar do motor).
+    const funil = novoUso(Date.now());
+    const ap = aparelho(); // uma vez só: com a página já indo embora, a resposta pode ser outra
     // O resultado na tela não foi confirmado pela foto: "carta" (pode nem ser ela) ou
     // "edicao" (a carta é essa, falta saber a edição). Vazio = confirmado.
     let emDuvida = "";
     let trocaConta = false; // a próxima troca de candidato ainda conta como erro desta leitura
-    shared.logEvento("scan_open");
+    shared.logEvento("scan_open", { ap });
     // Toda carta que entrar daqui conta como cadastro por scanner (o store não
     // sabe de onde veio o clique). Volta pra "ui" no fechar.
     shared.setOrigemCadastro("scan");
@@ -3503,6 +3547,7 @@
       if (!total) return;
       if (!funil.t1) funil.t1 = Math.max(1, Date.now() - funil.t0);
       lote += total;
+      funil.add += total;
       shared.vibrar(20);
       salvarLista();
       pintarBotaoLista();
@@ -3983,12 +4028,14 @@
     async function lerPelaImagem(fonte, rec, auto, dg) {
       const cena = rec.galeria || !stream ? null : vigiarCena(rec, captura && captura.amostra);
       try {
-        if (!motorPronto) aviso(t("scan.img.opening"));
+        const abrindo = !motorPronto;
+        if (abrindo) aviso(t("scan.img.opening"));
         // Trocar de jogo com a leitura esperando o download aposenta aquela espera: vale a
         // do jogo novo, não o leitor de código.
         let espera, deu;
         do { espera = prepararImagem(); deu = await espera; } while (!deu && porImagem && wrap.isConnected && imgPronto && espera !== imgPronto && jogoDaImagem() !== null);
         if (!deu) return null;
+        if (abrindo) disparo = performance.now(); // baixar o índice não é tempo de leitura
         aviso(t("scan.status.reading"));
         const tr = trava, cartas = tr ? await tr.cartas : null, so = cartas ? cartas.map((c) => c.id) : null;
         let o = await olhar(fonte, rec, auto, tr, so);
@@ -4015,6 +4062,7 @@
     const jogoSabido = () => (trava ? trava.game : (jogoFixo() || sessao));
     let poi = "";            // ponto de foco/luz pedido à câmera ("x,y" do quadro), pro relatório
     let disparando = false;  // a rajada do disparo está colhendo quadros
+    let disparo = 0;         // quando a leitura em curso começou (ver `leMs`)
     let captura = null;      // a rajada da leitura em curso: { quadros, escolhido, amostra, ruim }
     // FOCO E LUZ NA FAIXA DO CÓDIGO (2026-11-01), onde o Android/Chrome deixa
     // pedir (pointsOfInterest, coordenadas 0-1 do quadro). Sem isso a câmera
@@ -4202,19 +4250,24 @@
     const olhoNaDica = window.ResizeObserver ? new ResizeObserver(posicionaDica) : null;
     if (olhoNaDica) { olhoNaDica.observe(resCard); olhoNaDica.observe(dica); }
 
+    // Onde o leitor está, pra saber em que ponto parou quem não leu nada: esperando a
+    // pessoa escolher o jogo ("jogo"), ainda abrindo ("abrindo"), ou pronto, pela imagem
+    // ("img") ou pelo código ("cod").
+    const ondeOLeitorEsta = () => (motorPronto ? (comImagem() ? "img" : "cod") : porImagem && jogoDaImagem() === null ? "jogo" : "abrindo");
+    function mandarResumo() {
+      const p = parteDoUso(funil, { ap, cam: funil.cam, lt: ondeOLeitorEsta(), j: trava ? trava.game : selJogo.value }, Date.now());
+      if (p) shared.logEvento("scan_done", p);
+    }
+    // O tempo longe da página não é tempo de scanner: na volta o relógio da parte recomeça.
+    const aoSumir = () => { if (document.hidden) mandarResumo(); else funil.desde = Date.now(); };
+    document.addEventListener("visibilitychange", aoSumir);
+    window.addEventListener("pagehide", mandarResumo);
+
     function fechar() {
       shared.setOrigemCadastro("ui");
-      // Resumo da sessão: o funil inteiro (abriu -> leu -> achou -> adicionou)
-      // e a precisão num evento só, com o tempo pra dar o ritmo de cadastro.
-      shared.logEvento("scan_done", {
-        n: funil.n, lido: funil.lido, achou: funil.achou, add: lote,
-        ms: Math.max(0, Date.now() - funil.t0), t1: funil.t1 || 0,
-        amb: funil.amb, vis: funil.vis, troca: funil.troca, dig: funil.dig, auto: funil.auto,
-        luz: funil.luz, luzOk: funil.luzOk,
-        duv: funil.duv, corr: funil.corr, neg: funil.neg, arte: funil.arte,
-        cam: funil.cam, foto: funil.foto, nome: funil.nome, img: funil.img, imgMs: funil.imgMs,
-        denovo: funil.denovo, denovoOk: funil.denovoOk, numero: funil.numero, numeroOk: funil.numeroOk
-      });
+      mandarResumo();
+      document.removeEventListener("visibilitychange", aoSumir);
+      window.removeEventListener("pagehide", mandarResumo);
       clearTimeout(tmAuto);
       clearTimeout(tmLimpar);
       clearTimeout(tmDiagAviso);
@@ -4288,8 +4341,7 @@
     function aoVoltar() { voltaAte = Date.now() + FOLGA_VOLTA; estAuto.parados = 0; }
     // No iPhone quem pausa e retoma a câmera é o sistema, e pedir de novo pode
     // reabrir a pergunta de permissão: lá só se reabre se ela tiver morrido.
-    const sistemaPausa = /iP(hone|ad|od)/.test(navigator.userAgent)
-      || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const sistemaPausa = ehIOS();
     function desligarCamera() {
       if (stream) stream.getTracks().forEach((tr) => tr.stop());
       stream = null;
@@ -4545,7 +4597,9 @@
       if (achados.length) tocou = false; // é a carta que ele queria
       const mesma = auto && (denovo || (Date.now() < inclinadaAte && !!achados.length && ehDaUltima(achados[0])));
       funil.n += 1;
+      funil.leMs += Math.round(performance.now() - disparo); // a espera, do disparo até aqui
       porqueImagem = !!r.imagem;
+      if (r.imagem) funil.nImg += 1;
       if (codigo || (r.imagem && achados.length)) funil.lido += 1; // o OCR extraiu um código (ou a imagem apontou carta)
       if (achados.length) funil.achou += 1;     // e ele casou com o catálogo
       if (achados.length > 1) funil.amb += 1;   // com mais de uma carta
@@ -4606,6 +4660,7 @@
       // "quanto demora pra o scanner servir pra alguma coisa".
       if (!funil.t1) funil.t1 = Math.max(1, Date.now() - funil.t0);
       lote += 1;
+      funil.add += 1;
       // Na lista, a cópia desta leitura passa a "na coleção".
       const it = lista.find((x) => x.chave === chaveItem(h.game, h.card, v));
       if (it) { it.adicionadas = Math.min(it.qtd, it.adicionadas + 1); salvarLista(); pintarBotaoLista(); }
@@ -4931,6 +4986,7 @@
       // Diagnóstico desta leitura (só com o modo ligado): vira o `diagAtual`
       // já no começo, e cada etapa preenche o seu pedaço.
       const t0 = performance.now();
+      if (rec.galeria) disparo = t0;
       const dg = diagLigado ? {
         t: Date.now(), modo: rec.galeria ? "galeria" : auto ? "auto" : "toque",
         fonte: [fonte.videoWidth || fonte.width || 0, fonte.videoHeight || fonte.height || 0],
@@ -5119,6 +5175,7 @@
       if (!stream || !video.videoWidth || ocupado || disparando) return;
       if (porImagem && jogoDaImagem() === null) { abrirJogos(); return; }
       const rec = recorteDaGuia(video, wrap, guia);
+      disparo = performance.now();
       disparando = true;
       btnLer.disabled = !auto;
       guia.classList.add("is-lendo");
@@ -5334,7 +5391,7 @@
     faixaDePreco, configSom, SONS, VIBRA,
     reduz, diferenca, medirQuadro, cenaDe, semelhancaDeCena, outraCoisa, temCarta, cartaNaCena, caixaDoMotor, duasNaCena, DUAS, podeSerDupla, vendoDuas, passoAuto, mesmaCopia, outraLuz, depoisDeLer, dicaDoQuadro, varianteDe, AUTO,
     cinzaDe, nitidez, relatorio,
-    motivoSemCamera, acharCarta, realcarLocal, planoDasPassadas,
+    motivoSemCamera, aparelho, CONTAGENS, novoUso, parteDoUso, acharCarta, realcarLocal, planoDasPassadas,
     casasDoTotal, medidaDaGuia, topoDaDica, pilhaDoVoltar, voltou: voltar.voltou, CORES_DO_JOGO, coresDoEscuro,
     imagemLigada, molduraDaImagem, quadroDaImagem, pedacoDoQuadro, comNumero, idiomaNaFrente, resultadoDaImagem, quaisDaImagem, urlsDaEdicao, imagemEmprestada, DE_NOVO, horaDeOlhar, mesmaCarta, olharMelhor
   };
