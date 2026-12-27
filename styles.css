@@ -2106,7 +2106,7 @@ input::placeholder {
   .graded-pristine { min-height: 44px; }
 }
 /* Etiqueta de graduadora na view compartilhada (?s= / perfil): banda escura sobre o topo. */
-.sales-picker-hint { margin: 0 0 8px; font-size: 12px; color: var(--subtle); }
+.sales-picker-hint { margin: 0; font-size: 12px; color: var(--subtle); }
 
 /* Grade de Vendas: cartas um pouco menores que a coleção. */
 /* Grade de Vendas: 6 colunas (tiles maiores = mais espaço pro preço). */
@@ -2170,30 +2170,54 @@ input::placeholder {
 /* Preço de venda no share (?s= de uma lista de vendas) */
 .tile-price.sale-price-tag { color: var(--gold-ink); font-weight: 800; }
 
-/* Picker de adicionar cartas à venda */
-.sales-picker-modal { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px; }
+/* Janela "Adicionar cartas", a mesma nas Vendas (sales.js) e nas Graduadas
+   (graded-ui.js). A confirmação de venda (.sold-confirm-panel) usa a moldura. */
+.sales-picker-modal {
+  --vao: 16px;
+  position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center;
+  padding: calc(var(--vao) + env(safe-area-inset-top, 0px)) var(--vao) calc(var(--vao) + env(safe-area-inset-bottom, 0px));
+}
 .sales-picker-backdrop { position: absolute; inset: 0; background: rgba(8, 10, 14, 0.55); }
+/* overflow-y: se a soma passar da altura, rola a janela, com o título e o
+   "Concluir" grudados nas pontas. Antes a sobra saía por baixo, e o rodapé ia
+   junto. */
 .sales-picker-panel {
   position: relative; z-index: 1; width: min(720px, 96vw); max-height: 88vh; max-height: 88dvh;
   display: flex; flex-direction: column; gap: 12px;
+  overflow-y: auto; overscroll-behavior: contain;
   background: var(--surface); border: 1px solid var(--line);
   box-shadow: var(--shadow-pop); padding: 16px;
 }
-.sales-picker-head { display: flex; align-items: center; justify-content: space-between; }
-.sales-picker-head .preview-close { position: relative; box-shadow: none; }
+/* Os 16px negativos são o padding da janela: sem eles passava uma nesga de
+   carta entre a barra e a borda. z-index 2: acima do ::after do Ordenar
+   (.srt-host), que senão recebia o toque do X ao rolar por baixo dele. */
+.sales-picker-head, .sales-picker-foot { position: sticky; z-index: 2; background: var(--surface); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sales-picker-head { top: -16px; margin: -16px 0 -8px; padding: 16px 0 8px; }
+/* top/right auto: com os deslocamentos de canto do .preview-close, no celular o
+   X descia pra cima do primeiro campo. */
+.sales-picker-head .preview-close { flex: none; position: relative; top: auto; right: auto; box-shadow: none; }
 .sales-picker-head strong { font-size: 17px; }
-.sales-picker-controls { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: flex-end; }
-.sales-picker-search { flex: 1; min-width: 160px; font: inherit; padding: 9px 12px; border: 1px solid var(--line); background: var(--panel); color: var(--text); }
-/* Campos Raridade/Ordenar: rótulo em cima do select (width:auto vence o
-   select{width:100%} global, que senão estouraria a linha). */
-.sales-picker-field { display: flex; flex-direction: column; gap: 3px; font-size: 11px; font-weight: 700; color: var(--subtle); }
-.sales-picker-select { width: auto; font: inherit; font-weight: 600; font-size: 13px; color: var(--text); padding: 8px 9px; border: 1px solid var(--line); background: var(--panel); cursor: pointer; }
+/* Busca + Jogo + Raridade + Ordenar numa GRADE com os pés alinhados (em
+   flex-wrap cada um tinha a largura do conteúdo e, no celular, virava uma
+   escada). minmax(0, …): nome de jogo comprido aperta os campos, em vez de
+   empurrar o Ordenar pra fora da janela. */
+.sales-picker-controls {
+  display: grid; grid-auto-flow: column; gap: 8px 10px; align-items: end;
+  grid-template-columns: minmax(160px, 1fr); grid-auto-columns: minmax(0, max-content);
+}
+.sales-picker-search { font: inherit; padding: 9px 12px; border: 1px solid var(--line); background: var(--panel); color: var(--text); text-overflow: ellipsis; }
+/* Campo: rótulo em cima do select. */
+.sales-picker-field { display: flex; flex-direction: column; gap: 3px; margin: 0; font-size: 11px; font-weight: 700; color: var(--subtle); }
+.sales-picker-select { font: inherit; font-weight: 600; font-size: 13px; color: var(--text); padding: 8px 9px; border: 1px solid var(--line); background: var(--panel); text-overflow: ellipsis; cursor: pointer; }
 .sales-picker-select:focus { outline: none; border-color: var(--accent); }
-/* align-content:start + min-height:0 = linhas no tamanho do conteúdo e rolagem
-   funcional; a imagem vai num WRAPPER com aspect-ratio (não no <button>, que
-   colapsava e deixava a imagem transbordar/encavalar). */
+/* align-content:start = linhas no tamanho do conteúdo; a imagem vai num WRAPPER
+   com aspect-ratio (não no <button>, que colapsava e deixava a imagem
+   transbordar/encavalar).
+   min-height = uma carta inteira. Era 0, e a lista cedia toda a altura pro que
+   viesse em cima: com um botão por jogo do site ali, ficou com 0px a 1366×768 e
+   ninguém notou (2026-12-27). Se os campos crescerem de novo, rola a janela. */
 .sales-picker-results {
-  flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  flex: 1 1 auto; min-height: 250px; overflow-y: auto;
   display: grid; gap: 10px; align-content: start;
   grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
 }
@@ -2218,8 +2242,35 @@ input::placeholder {
 /* Condição da cópia no picker (cada cópia que você tem vira um tile). */
 .sales-pick-cond { padding: 0 5px; background: var(--line); color: var(--text); font-weight: 800; font-size: 11px; }
 .sales-pick:hover { border-color: var(--accent); }
-.sales-picker-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); padding-top: 12px; }
+.sales-picker-foot { bottom: -16px; margin-bottom: -16px; padding: 12px 0 16px; border-top: 1px solid var(--line); }
 .sales-picker-count { font-size: 13px; font-weight: 700; color: var(--subtle); }
+@media (pointer: coarse), (max-width: 700px) {
+  .sales-picker-search, .sales-picker-select, .sales-picker-foot button { min-height: 44px; }
+}
+/* Celular e janela baixa: a altura toda, menos o vão do modal. */
+@media (max-width: 700px), (max-height: 700px) {
+  .sales-picker-panel { max-height: 100%; }
+  /* A das Graduadas tem duas linhas a mais que a das Vendas (a dica e a caixa
+     de tirar a cópia solta) e, rolando só a lista, sobrava uma fresta pra ela.
+     Aqui rola a janela INTEIRA, como a tela da carta no celular. */
+  #gradedPickerModal .sales-picker-results { flex: none; overflow: visible; }
+}
+@media (max-width: 700px) {
+  .sales-picker-modal { --vao: 8px; }
+  .sales-picker-panel { gap: 10px; }
+  .sales-picker-head .preview-close { margin: -8px -8px -8px 0; }
+  /* A busca na linha toda e os selects dois a dois; o último sozinho ocupa a
+     linha (Ordenar, quando há o de Jogo), com o rótulo ao lado. */
+  .sales-picker-controls { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sales-picker-search { grid-column: 1 / -1; }
+  .sales-picker-controls > :last-child:nth-child(even) { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 8px; }
+}
+/* Três cartas por linha em todo celular, com o nome em até 4 linhas: é o que
+   deixa uma fileira inteira à vista a 360×640 nas Graduadas. */
+@media (max-width: 460px) {
+  .sales-picker-results { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sales-pick-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+}
 
 .card-grid {
   display: grid;
@@ -8476,6 +8527,7 @@ html[data-sem-carta] .ajuda-mais:has(~ .empty-state:not([hidden])) { display: no
   align-items: center;
   gap: 8px;
   min-height: 44px;
+  margin: 0;
   padding: 0 2px;
   font-size: 13px;
   color: var(--muted);
@@ -10564,7 +10616,9 @@ html:not([lang^="en"]) .sx-sobre[data-idioma="en"] { visibility: hidden; }
    que caía a 2.9 — lint do hallmark, 2026-12-07. */
 .sale-sold-btn:hover { background: color-mix(in srgb, var(--up-fill) 80%, #000); }
 /* Popup de confirmação (reusa o shell do picker). */
-.sold-confirm-panel { max-width: 420px; }
+/* A altura toda: os 88% da moldura deixavam 11px de fora a 1366×768, e a janela
+   ganhava barra de rolagem à toa. */
+.sold-confirm-panel { max-width: 420px; max-height: 100%; }
 .sold-confirm-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
 .sold-confirm-card { display: flex; align-items: center; gap: 10px; }
 .sold-confirm-thumb { flex: none; width: 52px; overflow: hidden; }
@@ -15768,14 +15822,6 @@ fieldset.setting-pais-grupo legend { color: var(--text); font-weight: 700; }
    que aqui não existem). A dica é a frase longa, então ganha largura. */
 .vnd-new-card.is-vazio { flex-basis: 100%; min-height: 0; padding: 32px 20px; }
 .vnd-new-card.is-vazio span:last-child { max-width: 46ch; font-size: 14px; line-height: 1.45; }
-/* Picker: busca + Jogo + Raridade + Ordenar numa GRADE com os pés alinhados
-   (em flex-wrap cada um tinha a largura do conteúdo e, no celular, virava uma
-   escada de caixas de tamanhos diferentes). */
-.vnd-picker-controls { display: grid; grid-auto-flow: column; grid-template-columns: minmax(160px, 1fr); grid-auto-columns: max-content; align-items: end; }
-.vnd-picker-controls .sales-picker-search,
-.vnd-picker-controls .sales-picker-field { height: auto; margin: 0; }
-.vnd-picker-controls .sales-picker-search { height: 42px; }
-.vnd-picker-controls .sales-picker-select { width: 100%; height: 42px; }
 /* Picker: carta com as cópias em OUTRA pasta (tocar traz pra cá). */
 .sales-pick.vnd-elsewhere { opacity: 0.72; }
 .vnd-pick-where { display: block; margin-top: 3px; font-size: 11px; font-weight: 700; color: var(--accent-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -15793,11 +15839,6 @@ fieldset.setting-pais-grupo legend { color: var(--text); font-weight: 700; }
   /* Card da pasta com 2 por linha: o compartilhar sai do rodapé (fica no
      "⋯", como "Copiar link") pra o valor caber inteiro. */
   .vnd-folder .coll-card-acts [data-vnd-share] { display: none; }
-  /* Picker: a busca na linha toda e os selects dois a dois; o último sozinho
-     ocupa a linha (Ordenar, quando há o de Jogo). */
-  .vnd-picker-controls { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-columns: auto; }
-  .vnd-picker-controls .sales-picker-search,
-  .vnd-picker-controls > :last-child:nth-child(even) { grid-column: 1 / -1; }
 }
 
 /* Seletor de versão inline: ocupa a largura toda da linha (grid-column: 1/-1),
