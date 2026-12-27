@@ -55,11 +55,17 @@
 //     set, e o nome sozinho erra: a Raigeki do Rarity Collection 5 tem texto
 //     japonês sobre o desenho e o nome não avisa. No Dragon Ball Super Masters
 //     é a promo que só muda o carimbo; no Digimon, o Demo Deck e os packs de
-//     torneio de loja (26/12/2026).
+//     torneio de loja (26/12/2026); no Final Fantasy, os decks do mundial e o
+//     Heavensward; no One Piece, os decks prontos e as promos com selo
+//     (27/12/2026).
+//   - `cartaz: true` num par: o TCGplayer diz que a carta tem foto, mas o
+//     arquivo é o aviso "Image Coming Soon" (ver CARTAZES abaixo). A carta
+//     conta como sem foto e não serve de irmã pra ninguém.
 //
 // Quem usa: Riftbound (regra pura), Yu-Gi-Oh (`arte` e `pares`), Weiß (`arte`),
-// FFTCG (`arte`: a Noir), Palworld (regra pura), One Piece e DBFW
-// (REGRAS_BANDAI), Digimon (REGRAS_DIGIMON e `pares`), DBS Masters
+// FFTCG (`arte`: a Noir, e `pares`), Palworld (regra pura), DBFW
+// (REGRAS_BANDAI), One Piece (REGRAS_ONEPIECE e `pares`), Digimon
+// (REGRAS_DIGIMON e `pares`), DBS Masters
 // (REGRAS_DBS). O Weiß tem ainda uma tabela própria, fora daqui, porque a
 // maioria vem do site oficial (aplicaConferidas no sync-weiss.mjs).
 // Ficaram de fora, medido no mesmo dia: Union Arena (as sem foto são as
@@ -95,7 +101,7 @@ export function temLetraDeVariante(numero) {
   return /\d[a-z](?=\/|$)/i.test(numeroBase(numero));
 }
 
-const semFoto = (p) => p.imageCount === 0;
+const semFoto = (p, pares = {}) => p.imageCount === 0 || !!(pares[p.productId] || {}).cartaz;
 const chave = (p) => `${nomeBase(p.name).toLowerCase()}|${numeroBase(p.number).toLowerCase()}`;
 
 function distancia(a, b) {
@@ -132,6 +138,16 @@ export const REGRAS_DIGIMON = {
   doNome: /^(?:x antibody|english exclusive|awakened)$/i
 };
 
+// One Piece: o codinome da Baroque Works vem entre parênteses e é o NOME da
+// carta ("Mr.2.Bon.Kurei(Bentham)", "Mr.3(Galdino)"), como o da Grandma Nyon e
+// o do Zephyr (Navy). Com `soArteBase` contava como arte, e a Release Event
+// ficava sem irmã. Medido em 27/12/2026 nas 15 Release Event e Pre-Release com
+// esses nomes que têm foto dos dois lados: mesma arte nas 15.
+export const REGRAS_ONEPIECE = {
+  ...REGRAS_BANDAI,
+  doNome: /^(?:bentham|galdino|daz\.bonez|babe|gem|zala|marianne|drophy|grandma nyon|navy|brownbeard)$/i
+};
+
 // Qualificadores que identificam a arte, ordenados, numa string comparável.
 // `doNome`: parêntese que faz parte do NOME da carta, não da versão. No Digimon
 // "Mamemon (X Antibody)" é outro Digimon, não uma arte do Mamemon; com
@@ -162,7 +178,7 @@ export function irmasComFoto(produtos, regras = {}) {
   const comFoto = new Map();
   const temFoto = new Set();
   for (const p of produtos) {
-    if (semFoto(p)) continue;
+    if (semFoto(p, pares)) continue;
     temFoto.add(p.productId);
     const k = chave(p);
     if (!comFoto.has(k)) comFoto.set(k, []);
@@ -170,7 +186,7 @@ export function irmasComFoto(produtos, regras = {}) {
   }
   const irmas = new Map();
   for (const p of produtos) {
-    if (!semFoto(p)) continue;
+    if (!semFoto(p, pares)) continue;
     const minhaArte = qualificadoresDeArte(p.name, regras);
     const conferida = (pares[p.productId] || {}).foto;
     const doPar = temFoto.has(conferida) ? conferida : null;
@@ -202,10 +218,20 @@ export function irmasComFoto(produtos, regras = {}) {
 // respondeu 200, ela fica com a dela. Erro de rede conta como "sem foto" (o
 // imageCount já disse isso).
 const UA = "Sleevu (sleevu.app) catalog sync";
+// "TCGPLAYER / Image Coming Soon": em vez de não ter foto, 30 produtos (22 do
+// One Piece e 8 do Digimon, medido em 27/12/2026) têm este cartaz no lugar
+// dela, com imageCount 1. A Nami ST01-007 aparecia assim no site. São três
+// gravações do mesmo desenho, todas de 32.552 bytes; o ETag do CDN é o md5 do
+// arquivo, então o HEAD já reconhece, e no dia em que a foto entrar ele muda.
+export const CARTAZES = new Set([
+  "6810409b5f6564ddf54aabf123f3819e",
+  "cadb07e32b4400ddd93be6206bffc7f6",
+  "6bf1b043ee6b171e9b1c2e87f790564a"
+]);
 export async function temFotoNoCdn(url) {
   try {
     const r = await fetch(url, { method: "HEAD", headers: { "User-Agent": UA } });
-    return r.ok;
+    return r.ok && !CARTAZES.has(String(r.headers.get("etag") || "").replace(/^W\/|"/g, ""));
   } catch {
     return false;
   }
@@ -234,10 +260,10 @@ export function fotosDasIrmas(regras = {}) {
           comIrma++;
         }
       }));
-      const semFoto = produtos.filter((p) => p.imageCount === 0).length;
-      const resumo = `Sem foto no TCGplayer: ${semFoto} cartas, ${comIrma} com a foto da irmã` +
+      const faltam = produtos.filter((p) => semFoto(p, regras.pares)).length;
+      const resumo = `Sem foto no TCGplayer: ${faltam} cartas, ${comIrma} com a foto da irmã` +
         (jaTinha ? ` (${jaTinha} já tinham a própria no CDN).` : ".");
-      return { semFoto, comIrma, jaTinha, resumo };
+      return { semFoto: faltam, comIrma, jaTinha, resumo };
     }
   };
 }

@@ -17,7 +17,9 @@
 // Produto sem foto no TCGplayer (imageCount 0) usa a da carta-irmã do mesmo
 // número: a "(Full Art)" e a "(Prerelease Promo)" têm a mesma ilustração da
 // comum; a "(Noir Promo)", em preto e branco, só pega outra Noir
-// (scripts/lib/imagem-da-irma.mjs).
+// (scripts/lib/imagem-da-irma.mjs). As dos World Champion Decks 2024, as
+// reimpressões do Starter Set: Heavensward e seis promos soltas vêm conferidas
+// uma a uma em scripts/data/fftcg-foto-de-outra-tiragem.json (27/12/2026).
 //
 // FULL ART é produto próprio no TCGplayer, com o MESMO número da carta comum
 // ("Tifa (Full Art)", 20-077L): vira carta própria, como o Hyperspace do Star
@@ -49,6 +51,7 @@
 // logo, o front desenha o NOME (política única do site).
 //
 //   node scripts/sync-fftcg.mjs
+import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dataDoGrupo, writeGameCatalog, readGlobalVar, preserveMissingCards, fetchJsonRetry, sleep } from "./lib/sync-common.mjs";
 import { nomeDoSet } from "./lib/nome-do-set.mjs";
@@ -59,6 +62,8 @@ const OUT = new URL("data/fftcg/", ROOT);
 const API = "https://tcgcsv.com/tcgplayer/24";
 const UA = "Sleevu (sleevu.app) catalog sync";
 const imagemDoProduto = (productId) => `https://tcgplayer-cdn.tcgplayer.com/product/${productId}_in_1000x1000.jpg`;
+// Mesma arte em outra tiragem, conferida na imagem (ver o "_" do arquivo).
+const { pares } = JSON.parse(await readFile(new URL("scripts/data/fftcg-foto-de-outra-tiragem.json", ROOT), "utf8"));
 
 // groupId -> setId (ver cabeçalho). Abreviação da fonte entre parênteses
 // quando ela diverge.
@@ -229,7 +234,7 @@ async function run() {
   const cards = [];
   const pricing = {}; // { id: { u, uf } } — USD market do TCGplayer
   // Produtos de TODOS os grupos: a irmã com foto pode estar em outro set.
-  const irmas = fotosDasIrmas({ arte: /noir/i });
+  const irmas = fotosDasIrmas({ arte: /noir/i, pares });
 
   for (const g of groups) {
     await sleep(120); // educado com o espelho comunitário
