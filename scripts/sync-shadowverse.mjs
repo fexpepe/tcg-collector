@@ -29,9 +29,9 @@
 // coberto pelo espelho R2. Três cartas por set, medidas em 13/11/2026: 716 px
 // de largura nos sets de jul/2026 em diante, 500 px na maioria e 459 px nos de
 // 2023. O site oficial (en.shadowverse-evolve.com/cards) serve 459×641 em
-// tudo, então não há fonte maior. 13 cartas sem foto no TCGplayer: ficam com o
-// endereço do CDN (o front cai no verso), sem regra de carta-irmã — não há
-// par conferido que só mude o carimbo.
+// tudo, então não há fonte maior. 11 cartas sem foto no TCGplayer em
+// 27/12/2026: sete usam a de outra tiragem (ver o fim do cabeçalho) e as
+// outras ficam com o endereço do CDN (o front cai no verso).
 //
 // setId: a abreviação da fonte, que é o CÓDIGO que a carta imprime antes do
 // hífen (BP01, SD01, CP01, CSD01, ECP01, GFB01, SDD01…), não falta em nenhum
@@ -52,10 +52,14 @@
 // Logo de set: nenhuma fonte conferida. Sem logo, o front desenha o NOME
 // (política única do site).
 //
+// Produto sem foto no TCGplayer usa a de outra tiragem com o mesmo desenho só
+// nos pares conferidos de scripts/data/shadowverse-foto-de-outra-tiragem.json.
+//
 //   node scripts/sync-shadowverse.mjs
 import { fileURLToPath } from "node:url";
 import { dataDoGrupo, writeGameCatalog, readGlobalVar, preserveMissingCards, fetchJsonRetry, sleep } from "./lib/sync-common.mjs";
 import { nomeDoSet } from "./lib/nome-do-set.mjs";
+import { fotosDasIrmas, paresConferidos } from "./lib/imagem-da-irma.mjs";
 
 const ROOT = new URL("../", import.meta.url);
 const OUT = new URL("data/shadowverse/", ROOT);
@@ -190,6 +194,8 @@ async function run() {
   const usados = new Set();
   const cards = [];
   const pricing = {}; // { id: { u } } — USD market do TCGplayer
+  // Só os pares conferidos: aqui nome e número não dizem a arte.
+  const irmas = fotosDasIrmas({ soPares: true, pares: await paresConferidos("shadowverse") });
 
   for (const { g, setCards, prices } of baixados) {
     const priceBy = new Map(); // productId -> Map(subType -> USD)
@@ -204,10 +210,13 @@ async function run() {
     for (const p of setCards) {
       const { card, price } = cardOf(p, g, setId, nomes.get(g.groupId), setCards.length, priceBy.get(p.productId));
       cards.push(card);
+      irmas.anota(p, g, card.number, card);
       if (price) pricing[card.id] = price;
     }
     console.log(`  ${setId} ${nomes.get(g.groupId)}: ${setCards.length} cartas`);
   }
+
+  console.log((await irmas.aplica(imagemDoProduto)).resumo);
 
   // União preservadora: carta que sumiu do espelho fica (do cards.js anterior).
   const prev = (await readGlobalVar(new URL("cards.js", OUT), "TCG_CARDS")) || [];

@@ -16,16 +16,22 @@
 // sets de HxH daqui são do Union Arena e vivem neste catálogo — sem colisão de
 // id, porque os prefixos são diferentes.
 //
+// Produto sem foto no TCGplayer usa a de outra tiragem com o mesmo desenho só
+// nos pares conferidos de scripts/data/unionarena-foto-de-outra-tiragem.json.
+//
 //   node scripts/sync-unionarena.mjs
 import { fileURLToPath } from "node:url";
 import { dataDoGrupo, writeGameCatalog, readGlobalVar, preserveMissingCards } from "./lib/sync-common.mjs";
 import { desempataSetIds } from "./lib/setid-unico.mjs";
 import { nomeDoSet } from "./lib/nome-do-set.mjs";
+import { fotosDasIrmas, paresConferidos } from "./lib/imagem-da-irma.mjs";
 
 const ROOT = new URL("../", import.meta.url);
 const OUT = new URL("data/unionarena/", ROOT);
 const API = "https://tcgcsv.com/tcgplayer/81";
 const UA = "Sleevu (sleevu.app) catalog sync";
+
+const imagemDoProduto = (productId) => `https://tcgplayer-cdn.tcgplayer.com/product/${productId}_in_1000x1000.jpg`;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -68,6 +74,8 @@ async function run() {
   const cards = [];
   const marcas = []; // onde começam as cartas de cada grupo (desempate de setId, depois do laço)
   const pricing = {}; // { id: { u, uf } } — USD market do TCGplayer
+  // Só os pares conferidos: aqui nome e número não dizem a arte.
+  const irmas = fotosDasIrmas({ soPares: true, pares: await paresConferidos("unionarena") });
 
   for (const g of groups) {
     await sleep(120);
@@ -106,7 +114,7 @@ async function run() {
 
       const present = new Set(by.keys());
       const variants = VARIANT_ORDER.filter((v) => present.has(v));
-      cards.push({
+      const card = {
         id,
         name: p.name,
         // Nome do grupo do TCGplayer sem o jogo na frente (2026-11-02):
@@ -119,7 +127,7 @@ async function run() {
         rarity: ext(p, "Rarity"),
         artist: "",
         language: "en",
-        image: `https://tcgplayer-cdn.tcgplayer.com/product/${p.productId}_in_1000x1000.jpg`,
+        image: imagemDoProduto(p.productId),
         variants: variants.length ? variants : ["Normal"],
         cardType: ext(p, "CardType") || null,
         // `color` é o nome que o índice de busca e o editor de decks esperam
@@ -132,10 +140,14 @@ async function run() {
         energy: ext(p, "GeneratedEnergy") || null,
         series: ext(p, "SeriesName") || null,
         trigger: triggerKeyword(ext(p, "Trigger")) || null
-      });
+      };
+      cards.push(card);
+      irmas.anota(p, g, card.number, card);
     }
     console.log(`  ${setId} ${g.name}: ${setCards.length} cartas`);
   }
+
+  console.log((await irmas.aplica(imagemDoProduto)).resumo);
 
   const prev = (await readGlobalVar(new URL("cards.js", OUT), "TCG_CARDS")) || [];
   // Dois grupos com a mesma abreviação não podem dividir um setId: um dos

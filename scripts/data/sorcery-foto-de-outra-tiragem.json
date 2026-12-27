@@ -1,0 +1,9 @@
+{
+  "_": "Sorcery: carta sem foto no TCGplayer que usa a foto de outra tiragem com o MESMO desenho (27/12/2026). O nome não diz a arte aqui (promo e box topper têm ilustrador próprio), então é par a par: cada uma foi conferida pelo ilustrador e pela linha de tipo na API oficial (api.sorcerytcg.com). São as três dos Preconstructed Decks do Alpha e a Spellslinger de promo, igual à do Draft Kit. A carta cujo Normal não tem foto e o Foil tem não está aqui: o cardOf do sync já usa a do Foil. `cartaz`: o TCGplayer diz que tem foto e o CDN responde 403. Ficou de fora a Sorcerer do Pledge Pack: o desenho é o da Dust, mas ela traz a assinatura no lugar do texto. No dia em que o TCGplayer subir a foto da própria carta, o sync usa a dela. Chave = productId sem foto; foto = productId de onde ela vem; carta e de = só pra leitura e pro teste.",
+  "pares": {
+    "522319": {"foto":522318,"carta":"Standing Stones (Preconstructed Deck) [Alpha]","de":"Standing Stones (Foil) [Alpha]"},
+    "522564": {"foto":522562,"carta":"Tide Naiads (Preconstructed Deck) [Alpha]","de":"Tide Naiads [Alpha]"},
+    "522579": {"foto":522575,"cartaz":true,"carta":"Wildfire (Preconstructed Deck) [Alpha]","de":"Wildfire [Alpha]"},
+    "625139": {"foto":625138,"cartaz":true,"carta":"Spellslinger (Promo) [Beta]","de":"Spellslinger (Draft Kit) [Beta]"}
+  }
+}

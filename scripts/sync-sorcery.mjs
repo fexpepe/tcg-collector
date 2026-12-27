@@ -51,15 +51,20 @@
 // PROÍBE servir imagem da CDN deles. Não é usada aqui; fica como fonte pro
 // artista, que a TCGCSV não tem.
 //
+// Produto sem foto no TCGplayer usa a de outra tiragem com o mesmo desenho só
+// nos pares conferidos de scripts/data/sorcery-foto-de-outra-tiragem.json.
+//
 //   node scripts/sync-sorcery.mjs
 import { fileURLToPath } from "node:url";
 import { dataDoGrupo, writeGameCatalog, readGlobalVar, preserveMissingCards, fetchJsonRetry, sleep } from "./lib/sync-common.mjs";
 import { nomeDoSet } from "./lib/nome-do-set.mjs";
+import { fotosDasIrmas, paresConferidos } from "./lib/imagem-da-irma.mjs";
 
 const ROOT = new URL("../", import.meta.url);
 const OUT = new URL("data/sorcery/", ROOT);
 const API = "https://tcgcsv.com/tcgplayer/77";
 const UA = "Sleevu (sleevu.app) catalog sync";
+const imagemDoProduto = (productId) => `https://tcgplayer-cdn.tcgplayer.com/product/${productId}_in_1000x1000.jpg`;
 
 // groupId -> setId (ver cabeçalho).
 export const ABREV_FIXA = {
@@ -130,6 +135,9 @@ const extPar = (pair, key) => ext(pair.n, key) || ext(pair.f, key);
 // `prevIds` = ids do catálogo anterior (id pegajoso, ver cabeçalho).
 export function cardOf(pair, g, setId, setTotal, priceBy = new Map(), prevIds = new Set()) {
   const main = pair.n || pair.f;
+  // Sem foto no Normal, vale a do Foil: é a mesma carta (27/12/2026, a Standing
+  // Stones do Alpha e a Silver Bullet do Grand Contest estavam em branco).
+  const daFoto = main.imageCount === 0 && pair.f && pair.f.imageCount > 0 ? pair.f : main;
   const ids = [pair.n, pair.f].filter(Boolean).map((p) => `sor-${p.productId}`);
   const id = ids.find((x) => prevIds.has(x)) || ids[0];
 
@@ -168,7 +176,7 @@ export function cardOf(pair, g, setId, setTotal, priceBy = new Map(), prevIds = 
     rarity: rarity === "None" ? "" : rarity,
     artist: "",
     language: "en",
-    image: `https://tcgplayer-cdn.tcgplayer.com/product/${main.productId}_in_1000x1000.jpg`,
+    image: imagemDoProduto(daFoto.productId),
     variants,
     // Minion/Magic/Artifact/Aura/Site/Avatar; o token só tem a categoria
     // ("Token"), e "Spell" sozinho não diz o tipo.
@@ -192,6 +200,8 @@ async function run() {
 
   const cards = [];
   const pricing = {}; // { id: { u, uf } } — USD market do TCGplayer
+  // Só os pares conferidos: aqui nome e número não dizem a arte.
+  const irmas = fotosDasIrmas({ soPares: true, pares: await paresConferidos("sorcery") });
 
   for (const g of groups) {
     await sleep(120);
@@ -219,11 +229,14 @@ async function run() {
     for (const pair of pairs) {
       const { card, price } = cardOf(pair, g, setId, pairs.length, priceBy, prevIds);
       cards.push(card);
+      for (const p of [pair.n, pair.f]) if (p) irmas.anota(p, g, "", card);
       if (price) pricing[card.id] = price;
     }
     const foils = pairs.filter((p) => p.f).length;
     console.log(`  ${setId} ${g.name}: ${pairs.length} cartas (${foils} com foil)`);
   }
+
+  console.log((await irmas.aplica(imagemDoProduto)).resumo);
 
   const merged = cards.concat(preserveMissingCards(prev, cards));
 

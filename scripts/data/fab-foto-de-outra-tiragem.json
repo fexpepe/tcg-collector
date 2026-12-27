@@ -1,0 +1,20 @@
+{
+  "_": "Flesh and Blood: carta sem foto no TCGplayer que usa a foto de outra tiragem com o MESMO desenho (27/12/2026). As 6 promos (Golden) usam a primeira tiragem da carta: nas 123 douradas que têm foto dos dois lados o desenho é o mesmo (muda a moldura e, em algumas, o corte da imagem). As FAB424, FAB479 e FAB480 e as dos Blitz Decks foram conferidas na base oficial (cardvault.fabtcg.com). O 1st Strike repete a carta do High Seas com o mesmo número. As duas fichas usam a face da frente em outra tiragem. `cartaz`: o TCGplayer diz que tem foto e o CDN responde 403. Ficaram de fora: os heróis HER168 e HER169 (promo de herói muitas vezes tem arte própria: em só 15 dos 26 pares medidos o desenho é claramente o mesmo), as Marvel TNP056 a TNP060 (o mesmo desenho sem moldura, a foto mostraria a carta comum), a War JDG059, a Evo Battery Pack e a Crash and Bash amarela (sem outra tiragem com foto). No dia em que o TCGplayer subir a foto da própria carta, o sync usa a dela. Chave = productId sem foto; foto = productId de onde ela vem; carta e de = só pra leitura e pro teste.",
+  "pares": {
+    "735941": {"foto":677669,"carta":"FAB424 High Current Currency - FAB424 [Flesh and Blood: Promo Cards]","de":"PEN323 High Current Currency (Blue) [Compendium of Rathe]"},
+    "736395": {"foto":695291,"carta":"FAB445 Fortitude Of Anvilheim - FAB445 (Golden) [Flesh and Blood: Promo Cards]","de":"OMN242 Fortitude Of Anvilheim [Omens of the Third Age]"},
+    "736394": {"foto":617895,"carta":"FAB451 Obsidian Fire Vein - FAB451 (Golden) [Flesh and Blood: Promo Cards]","de":"FNG002 Obsidian Fire Vein [Blitz Deck: The Hunted - Fang]"},
+    "736392": {"foto":453291,"carta":"FAB457 Steelbraid Buckler - FAB457 (Golden) [Flesh and Blood: Promo Cards]","de":"DYN027 Steelbraid Buckler [Dynasty]"},
+    "736393": {"foto":248534,"carta":"FAB460 Sutcliffe's Suede Hides - FAB460 (Golden) [Flesh and Blood: Promo Cards]","de":"ELE225 Sutcliffe's Suede Hides [Tales of Aria]"},
+    "736396": {"foto":633212,"carta":"FAB461 Unicycle - FAB461 (Golden) [Flesh and Blood: Promo Cards]","de":"SEA010 Unicycle [High Seas]"},
+    "736397": {"foto":502853,"carta":"FAB501 Hell Hammer - FAB501 (Golden) [Flesh and Blood: Promo Cards]","de":"DTD105 Hell Hammer [Dusk till Dawn]"},
+    "715713": {"foto":695245,"carta":"FAB479 Stormshatter (Yellow) - FAB479 [Flesh and Blood: Promo Cards]","de":"OMN191 Stormshatter (Yellow) [Omens of the Third Age]"},
+    "715715": {"foto":695246,"carta":"FAB480 Stormwhirl (Blue) - FAB480 [Omens of the Third Age]","de":"OMN192 Stormwhirl (Blue) [Omens of the Third Age]"},
+    "632114": {"foto":632643,"cartaz":true,"carta":"SEA016 Cloud City Steamboat (Yellow) [1st Strike]","de":"SEA016 Cloud City Steamboat (Yellow) [High Seas]"},
+    "632115": {"foto":632644,"cartaz":true,"carta":"SEA017 Cloud City Steamboat (Blue) [1st Strike]","de":"SEA017 Cloud City Steamboat (Blue) [High Seas]"},
+    "617892": {"foto":453412,"cartaz":true,"carta":"ARK003 Mask of Perdition [Blitz Deck: The Hunted - Arakni]","de":"DYN118 Mask of Perdition [Dynasty]"},
+    "618014": {"foto":616130,"cartaz":true,"carta":"CIN015 Hunt to the Ends of Rathe (Red) [Blitz Deck: The Hunted - Cindra]","de":"HNT152 Hunt to the Ends of Rathe [The Hunted]"},
+    "651392": {"foto":659609,"carta":"SEA245 Goldkiss Rum // Gold [High Seas]","de":"FAB354 Goldkiss Rum - FAB354 [Flesh and Blood: Promo Cards]"},
+    "726321": {"foto":715768,"carta":"IAR222 / IAR158 Gate to i'Arathael // Runechant [Usurp the Shadow Throne Pre-release Cards]","de":"SBW034 Gate to i'Arathael [Silver Age: Usurp the Shadow Throne]"}
+  }
+}

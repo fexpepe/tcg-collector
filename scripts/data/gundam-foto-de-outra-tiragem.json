@@ -1,0 +1,9 @@
+{
+  "_": "Gundam: as 4 cartas do Judge Pack 03 sem foto no TCGplayer, que usam a foto da mesma carta no Participation Pack Vol.2 do WCS 26-27 (27/12/2026). O Judge Pack só acrescenta um selo no canto: conferido nas 8 dos Judge Packs 01 e 02, iguais à carta do set. Ficou de fora a EX Base EXBP-037, que não tem outra tiragem. No dia em que o TCGplayer subir a foto da própria carta, o sync usa a dela. Chave = productId sem foto; foto = productId de onde ela vem; carta e de = só pra leitura e pro teste.",
+  "pares": {
+    "711502": {"foto":709364,"carta":"GD01-091 Chang Wufei (Judge Pack 03) [Gundam Promotional Cards]","de":"GD01-091 Chang Wufei (WCS 26-27 Participation Pack Vol.2) [Gundam Promotional Cards]"},
+    "711503": {"foto":709362,"carta":"GD04-008 Gundam (GD04-008) (Judge Pack 03) [Gundam Promotional Cards]","de":"GD04-008 Gundam (GD04-008) (WCS 26-27 Participation Pack Vol.2) [Gundam Promotional Cards]"},
+    "711501": {"foto":709361,"carta":"T-004 Leo (T-004) Token (Judge Pack 03) [Gundam Promotional Cards]","de":"T-004 Leo (T-004) Token (WCS 26-27 Participation Pack Vol.2) [Gundam Promotional Cards]"},
+    "711500": {"foto":709363,"carta":"T-005 Tallgeese (T-005) Token (Judge Pack 03) [Gundam Promotional Cards]","de":"T-005 Tallgeese (T-005) Token (WCS 26-27 Participation Pack Vol.2) [Gundam Promotional Cards]"}
+  }
+}
