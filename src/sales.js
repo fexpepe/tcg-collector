@@ -826,9 +826,9 @@
             <span class="sale-price-field"><span class="sale-cur">${esc(sym)}</span>
             <input type="text" inputmode="decimal" class="sale-price" id="soldPaidInput" value="${escA(shared.moneyInput(paidNow, 1))}" placeholder="${PRECO_ZERO}"></span></label>
           <p class="sold-confirm-hint">${esc(t("sales.sold.paidHint"))}</p>
-          <p class="sold-confirm-note">${esc(t("sales.sold.removeNote"))}</p>
         </div>
         <footer class="sales-picker-foot">
+          <p class="sold-confirm-note">${esc(t("sales.sold.removeNote"))}</p>
           <button type="button" class="secondary" data-sold-close>${esc(t("modal.close"))}</button>
           <button type="button" class="primary" data-sold-confirm>${esc(t("sales.sold.confirm"))}</button>
         </footer>
@@ -932,9 +932,8 @@
         <span class="sold-thumb">${thumb}</span>
         <span class="sold-info"><strong>${esc(card.name)}</strong><span>${esc(card.set)} · ${esc(it.variant)} · ${esc(it.cond)}</span></span>
         <span class="sold-paid">${it.paid > 0 ? esc(shared.formatMoney(cur, paid)) : "—"}</span>
-        <span class="sold-price">${esc(shared.formatMoney(cur, price))}${v.fee > 0
-          ? `<small class="sold-fee" title="${escA(t("sales.sold.feeHint", { v: shared.formatMoney(cur, v.fee) }))}">−${esc(shared.formatMoney(cur, v.fee))}</small>` : ""}</span>
-        ${pnlHtml}
+        <span class="sold-nums"><span class="sold-price">${esc(shared.formatMoney(cur, price))}${v.fee > 0
+          ? `<small class="sold-fee" title="${escA(t("sales.sold.feeHint", { v: shared.formatMoney(cur, v.fee) }))}">−${esc(shared.formatMoney(cur, v.fee))}</small>` : ""}</span>${pnlHtml}</span>
         <button type="button" class="sale-remove sold-del" data-sold-del title="${escA(t("sales.sold.delete"))}" aria-label="${escA(t("sales.sold.delete"))}">${shared.CLOSE_ICON}</button>
       </div>`;
     }).join("");
