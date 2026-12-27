@@ -14,22 +14,27 @@
 //
 // Imagens: CDN do TCGplayer (tcgplayer-cdn.tcgplayer.com, já liberado na CSP
 // e no SW por causa das cartas JP da PPT). _in_1000x1000 = alta resolução.
-// Produto sem foto no TCGplayer (imageCount 0) usa a da carta-irmã: aqui só a
-// Release Event/Pre-Release com a carta do mesmo set, porque o One Piece
+// Produto sem foto no TCGplayer (imageCount 0) usa a da carta-irmã: pela regra,
+// só a Release Event/Pre-Release com a carta do mesmo set, porque o One Piece
 // repete o número na arte alternativa e nas promos (scripts/lib/imagem-da-irma.mjs).
+// As dos decks prontos e as promos que só ganharam selo vêm conferidas uma a uma
+// em scripts/data/onepiece-foto-de-outra-tiragem.json, junto com as 22 em que o
+// TCGplayer mostra o cartaz "Image Coming Soon" no lugar da foto (27/12/2026).
 //
 //   node scripts/sync-onepiece.mjs
-import { writeFile, mkdir, access } from "node:fs/promises";
+import { readFile, writeFile, mkdir, access } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dataDoGrupo, writeGameCatalog } from "./lib/sync-common.mjs";
 import { desempataSetIds } from "./lib/setid-unico.mjs";
 import { nomeDoSet } from "./lib/nome-do-set.mjs";
-import { fotosDasIrmas, REGRAS_BANDAI } from "./lib/imagem-da-irma.mjs";
+import { fotosDasIrmas, REGRAS_ONEPIECE } from "./lib/imagem-da-irma.mjs";
 
 const ROOT = new URL("../", import.meta.url);
 const OUT = new URL("data/onepiece/", ROOT);
 const API = "https://tcgcsv.com/tcgplayer/68";
 const UA = "Sleevu (sleevu.app) catalog sync";
+// Mesma arte em outra tiragem, conferida na imagem (ver o "_" do arquivo).
+const { pares } = JSON.parse(await readFile(new URL("scripts/data/onepiece-foto-de-outra-tiragem.json", ROOT), "utf8"));
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const imagemDoProduto = (productId) => `https://tcgplayer-cdn.tcgplayer.com/product/${productId}_in_1000x1000.jpg`;
@@ -167,7 +172,7 @@ async function run() {
   const marcas = []; // onde começam as cartas de cada grupo (desempate de setId, depois do laço)
   const pricing = {}; // { id: { u, uf } } — USD market do TCGplayer
   // Produtos de TODOS os grupos: a irmã da Release Event está no set base.
-  const irmas = fotosDasIrmas(REGRAS_BANDAI);
+  const irmas = fotosDasIrmas({ ...REGRAS_ONEPIECE, pares });
 
   for (const g of groups) {
     await sleep(120); // educado com o espelho comunitário

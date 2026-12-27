@@ -5,7 +5,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { irmasComFoto, nomeBase, numeroBase, qualificadores, temLetraDeVariante, qualificadoresDeArte, setSemCarimbo, fotosDasIrmas, REGRAS_BANDAI, REGRAS_DIGIMON } from "../scripts/lib/imagem-da-irma.mjs";
+import { irmasComFoto, nomeBase, numeroBase, qualificadores, temLetraDeVariante, qualificadoresDeArte, setSemCarimbo, fotosDasIrmas, temFotoNoCdn, CARTAZES, REGRAS_BANDAI, REGRAS_DIGIMON, REGRAS_ONEPIECE } from "../scripts/lib/imagem-da-irma.mjs";
 
 const T1 = 24861, RAD = 24819, VEN = 24698, SFD = 24519, OGN = 24344, OPP = 24528;
 const p = (productId, groupId, name, number, imageCount) => ({ productId, groupId, name, number, imageCount });
@@ -245,5 +245,71 @@ test("digimon-foto-de-outra-tiragem.json: só Demo Deck e torneio de loja, mesma
     assert.equal(parte(carta), parte(de), carta);
     assert.equal(pares[foto], undefined, `${carta}: a foto é de uma carta sem foto`);
     assert.match(carta, /\[Demo Deck Exclusive Cards\]$|\(Store Tournament 2025 Vol\.4 (?:Winner|Participation) Pack\)/, carta);
+  }
+});
+
+test("One Piece: o codinome da Baroque Works é nome da carta, não versão de arte", () => {
+  const OP16 = g(24664, "The Time of Battle"), OP16RE = g(24677, "The Time of Battle Release Event Cards");
+  const produtos = [
+    q(696022, OP16, "Mr.2.Bon.Kurei(Bentham)", "OP16-036", 1),
+    q(696725, OP16RE, "Mr.2.Bon.Kurei(Bentham)", "OP16-036", 0),
+    q(696023, OP16, "Mr.3(Galdino) (Alternate Art)", "OP16-037", 1),
+    q(696726, OP16RE, "Mr.3(Galdino)", "OP16-037", 0)
+  ];
+  assert.equal(irmasComFoto(produtos, REGRAS_BANDAI).size, 0, "sem a regra do nome a Release Event ficava sem foto");
+  assert.deepEqual([...irmasComFoto(produtos, REGRAS_ONEPIECE)], [[696725, 696022]], "a (Alternate Art) continua sendo outra arte");
+});
+
+test("cartaz: 'Image Coming Soon' conta como sem foto e não serve de irmã", async () => {
+  const ST01 = g(3189, "ST-01: Starter Deck 1 Straw Hat Crew"), RP = g(24006, "Revision Pack Cards"), DD = g(24007, "One Piece Demo Deck Cards");
+  const produtos = [
+    q(288234, ST01, "Jinbe", "ST01-005", 1),
+    q(599777, RP, "Jinbe", "ST01-005", 1),
+    q(602798, DD, "Jinbe", "ST01-005", 0)
+  ];
+  const pares = { 288234: { foto: 599777, cartaz: true }, 602798: { foto: 288234 } };
+  assert.deepEqual([...irmasComFoto(produtos, { ...REGRAS_ONEPIECE, pares })], [[288234, 599777]], "o par que aponta pro cartaz não vale");
+  // O HEAD reconhece o cartaz pelo ETag; foto de verdade no lugar dele volta a valer.
+  const fetchReal = globalThis.fetch;
+  const responde = (status, etag) => { globalThis.fetch = async () => new Response(null, { status, headers: etag ? { etag } : {} }); };
+  try {
+    const [cartaz] = CARTAZES;
+    responde(200, `"${cartaz}"`);
+    assert.equal(await temFotoNoCdn("x"), false);
+    responde(200, `W/"${cartaz}"`);
+    assert.equal(await temFotoNoCdn("x"), false);
+    responde(200, '"16653c3e981549ea2125ed8040e6be37"');
+    assert.equal(await temFotoNoCdn("x"), true);
+    responde(200);
+    assert.equal(await temFotoNoCdn("x"), true, "sem ETag vale o status");
+    responde(403);
+    assert.equal(await temFotoNoCdn("x"), false);
+  } finally {
+    globalThis.fetch = fetchReal;
+  }
+});
+
+test("tabelas do Final Fantasy e do One Piece: mesma carta dos dois lados, só das famílias conferidas", () => {
+  const nome = (resto) => nomeBase(resto.replace(/ - [A-Z]+-?\d+(?:-\d+)?(?= \(|$)/, ""));
+  // "W24-004/21-102L" e "PR-123/16-140S" reimprimem a carta depois da barra.
+  const parte = (s) => {
+    const [, numero, resto] = /^(\S+) (.+) \[[^\]]+\]$/.exec(s);
+    return `${numero.split("/").pop()} ${nome(resto)}`.toLowerCase();
+  };
+  const FAMILIAS = {
+    fftcg: { minimo: 66, ok: /\[World Champion Decks 2024\]$|\[Starter Set: Heavensward\]$|\((?:October|November|April|March|June) 20\d\d[^)]*\)|Prerelease|^17-063R |^14-011H /, fora: /Deck Exclusive|Reprint\)/ },
+    onepiece: { minimo: 107, ok: /Learn Together Deck Set\]$|\[One Piece Demo Deck Cards\]$|\(Demo Deck 2023\)|Event Pack Finalist(?: Ver\.)?\)|\(Beginners Deck Party \[ST-31\] - \[ST-36\]\)|\(Judge Pack Vol\. 8\)|\[Revision Pack Cards\]$/, fora: /Welcome Pack|Full Art|Alternate Art|Parallel/ }
+  };
+  for (const [jogo, { minimo, ok, fora }] of Object.entries(FAMILIAS)) {
+    const { pares } = JSON.parse(readFileSync(new URL(`../scripts/data/${jogo}-foto-de-outra-tiragem.json`, import.meta.url), "utf8"));
+    assert.ok(Object.keys(pares).length >= minimo, jogo);
+    for (const [id, { foto, carta, de, cartaz }] of Object.entries(pares)) {
+      assert.ok(Number.isInteger(foto) && String(foto) !== id, carta);
+      assert.equal(parte(carta), parte(de), carta);
+      assert.equal(pares[foto], undefined, `${carta}: a foto é de uma carta sem foto`);
+      assert.doesNotMatch(carta, fora, carta);
+      if (!cartaz) assert.match(carta, ok, carta);
+      else assert.match(carta, /^ST0[1-4]-\d{3} /, `${carta}: cartaz só nos decks ST-01 a ST-04`);
+    }
   }
 });

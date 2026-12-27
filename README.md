@@ -46,7 +46,7 @@ histórico (não movemos nada).
 |---|---|---|---|
 | `pokemon` | Pokémon | TCGdex (en, ja, zh-cn, zh-tw, pt) + PokéAPI (tipos/nomes) + TCGCSV (promos EN, sets JP que a TCGdex não tem e sets EN recém-lançados, por pin) + Bulbapedia (enriquece o JA; sets exclusivos do chinês simplificado) + PokemonPriceTracker (graded) | TCGplayer USD **por impressão** (TCGCSV, diário) · Cardmarket EUR (TCGdex) · PPT (graded) · MYP (BR, pendente) |
 | `lorcana` | Lorcana | Lorcast | USD/EUR |
-| `onepiece` | One Piece | TCGCSV cat. 68 + vintage (Carddass Hyper Battle, OP Card Game 2002) | USD (moderno); vintage sem preço |
+| `onepiece` | One Piece | TCGCSV cat. 68 (carta sem foto lá pega a de outra tiragem com a mesma arte, par a par, em `scripts/data/onepiece-foto-de-outra-tiragem.json`) + vintage (Carddass Hyper Battle, OP Card Game 2002) | USD (moderno); vintage sem preço |
 | `magic` | Magic: The Gathering | Scryfall (catálogo EN; pt-BR é fase 2) | USD/EUR |
 | `fab` | Flesh and Blood | TCGCSV cat. 62 | USD |
 | `gundam` | Gundam Card Game | TCGCSV cat. 86 | USD |
@@ -55,7 +55,7 @@ histórico (não movemos nada).
 | `weiss` | Weiß Schwarz | TCGCSV cat. 20 (Bushiroad; só a edição inglesa, 2013+; paralelas SP/SSP/OFR = cartas próprias; setId fixo por groupId com o código impresso, `DDD-S118`; sem logo de set publicado; carta sem foto lá usa a do site oficial em inglês, carta a carta, em `scripts/data/weiss-imagens-conferidas.json`) | USD |
 | `duelmasters` | Duel Masters | Banco oficial da Takara Tomy (dm.takaratomy.co.jp/card/; o jogo japonês, 2002+; cada impressão = carta própria; setId = código do produto, `DM26-RP3`) ; preço DESLIGADO desde 14/11/2026 (ver a seção do jogo). Fora da TCGCSV: o TCGplayer não vende o jogo | — |
 | `vanguard` | Cardfight!! Vanguard | TCGCSV cat. 16 (Bushiroad 2011+; as cinco eras, só a edição inglesa; paralelas SP/FR/SEC = cartas próprias; setId do código impresso que abre o nome do grupo, `DZ-BT16`; sem logo de set) | USD |
-| `fftcg` | Final Fantasy TCG | TCGCSV cat. 24 (Square Enix 2016+, os Opus; Full Art = carta própria; setId fixo por groupId, `OP27`, porque a abreviação da fonte erra e repete; sem logo de set publicado) | USD |
+| `fftcg` | Final Fantasy TCG | TCGCSV cat. 24 (Square Enix 2016+, os Opus; Full Art = carta própria; setId fixo por groupId, `OP27`, porque a abreviação da fonte erra e repete; sem logo de set publicado; reimpressão sem foto pega a da mesma arte, par a par, em `scripts/data/fftcg-foto-de-outra-tiragem.json`) | USD |
 | `hololive` | hololive Official Card Game | TCGCSV cat. 87 (Bushiroad/COVER 2025+, só a edição EN; id do productId porque número e raridade repetem; cada produto é Normal ou Foil; sem logo de set) | USD |
 | `shadowverse` | Shadowverse: Evolve | TCGCSV cat. 73 (Bushiroad/Cygames 2023+, só a edição EN; id `shv-<productId>`; Premium, SL e Evolved = cartas próprias, só o subtipo Normal; sem logo de set) | USD |
 | `ikorr` | Rush of Ikorr | TCGCSV cat. 94 (Upper Deck 2025+, EN; id `ikr-<productId>`). O TCGplayer cadastra o Fracture Foil e o Rapture Foil como produtos à parte, sem foto e com o mesmo número: o sync junta os três na carta (versões Normal, Foil, Fracture Foil e Rapture Foil) e grava o preço de cada foil especial no `v`; setId fixo pelo código impresso (ROI, RMB, RLS, REJ); sem logo de set | USD |
