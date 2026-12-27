@@ -170,26 +170,36 @@
     });
   }
 
-  // Picker de adição: filtro de jogo + busca + raridade + ordenação sobre as
-  // cartas que você TEM. Cada toque adiciona 1 slab (PSA 10; edita depois).
+  // Picker de adição: busca + jogo + raridade + ordenação sobre as cartas que
+  // você TEM. Cada toque adiciona 1 slab (PSA 10; edita depois).
   function openPicker(ctx) {
     const { shared, graded, owned, prices } = ctx;
     const { t, debounce, escapeHtml, escapeAttribute } = shared;
     let modal = document.getElementById("gradedPickerModal");
     if (!modal) { modal = document.createElement("div"); modal.id = "gradedPickerModal"; modal.className = "sales-picker-modal"; document.body.appendChild(modal); }
-    let pickGame = ctx.gameFilter ? ctx.gameFilter() : "all";
     let pickRarity = "";
     // Ordenar: o mesmo de toda grade (src/ordenar.js).
     const ordenar = window.TCGOrdenar;
     const PICK_SORTS = "value set num name rarity release";
     let pickSort = ordenar.PADRAO;
     const cards = ctx.cards().filter((c) => !window.TCGEscondidos?.fora(c.game)); // controle dos pais
+    const ownedPool = cards.filter((c) => owned.has(c.id));
+    // Jogo num menu, só com os jogos em que você TEM carta: o mesmo do picker
+    // das Vendas. Era um botão por jogo do SITE (desde julho, quando eram
+    // poucos); com 51, os botões tomavam a janela e, no computador, não sobrava
+    // nenhuma carta pra tocar (2026-12-27).
+    const jogos = shared.GAME_SLUGS.filter((g) => ownedPool.some((c) => c.game === g));
+    // Abre no jogo do filtro da Coleção. Fora da lista (o "Vintage", que é um
+    // grupo de jogos, ou um jogo sem carta sua) abre em todos: mantido, a
+    // janela nasceria vazia e sem nada no menu que explicasse por quê.
+    const doFiltro = ctx.gameFilter ? ctx.gameFilter() : "all";
+    let pickGame = jogos.includes(doFiltro) ? doFiltro : "all";
     const updateCount = () => { const el = modal.querySelector(".sales-picker-count"); if (el) el.textContent = t("graded.pickerCount", { n: graded.list().length }); };
     const priceOf = (card, variant) => shared.cardValue(card, variant, prices, shared.DEFAULT_CONDITION).value || 0;
     const sortPairs = (pairs) => pairs.sort(ordenar.compara(pickSort, { preco: (p) => priceOf(p.card, p.variant) }));
     const renderList = () => {
       const q = modal.querySelector(".sales-picker-search").value;
-      const base = cards.filter((c) => owned.has(c.id) && (pickGame === "all" || c.game === pickGame));
+      const base = ownedPool.filter((c) => pickGame === "all" || c.game === pickGame);
       const pairs = sortPairs(shared.cardVariantPairs(base)
         .filter(({ card, variant }) => owned.variantTotal(card.id, variant) > 0)
         .filter(({ card }) => !pickRarity || window.TCGCapsula.nomeRaridade(card) === pickRarity)
@@ -209,7 +219,11 @@
       }).join("") || `<p class="empty-state">${escapeHtml(t("graded.pickerEmpty"))}</p>`;
       modal.querySelector(".sales-picker-results").innerHTML = html;
     };
-    const ownedPool = cards.filter((c) => owned.has(c.id));
+    // Um jogo só não tem o que filtrar: o campo nem aparece.
+    const gameField = jogos.length > 1
+      ? `<label class="sales-picker-field"><span>${escapeHtml(t("pfmi.game"))}</span>
+            <select class="sales-picker-select" id="gradedPickerGame"><option value="all">${escapeHtml(t("filter.gameAll"))}</option>${jogos.map((g) => `<option value="${g}"${g === pickGame ? " selected" : ""}>${escapeHtml(shared.gameLabel(g))}</option>`).join("")}</select></label>`
+      : "";
     const rarityOpts = `<option value="">${escapeHtml(t("filter.all.f"))}</option>`
       + window.TCGCapsula.opcoesRaridade(ownedPool).map((r) => `<option value="${escapeAttribute(r)}">${escapeHtml(window.TCGCapsula.rotuloRaridade(r))}</option>`).join("");
     const sortOpts = ordenar.opcoes(PICK_SORTS, pickSort);
@@ -218,11 +232,8 @@
         <header class="sales-picker-head"><strong>${escapeHtml(t("graded.add"))}</strong>
           <button type="button" class="preview-close" data-graded-picker-close aria-label="${escapeAttribute(t("modal.close"))}">${shared.CLOSE_ICON}</button></header>
         <div class="sales-picker-controls">
-          <div class="chip-filter game-filter" id="gradedPickerGame" role="group" aria-label="Jogo">
-            <button type="button" class="chip" data-pick-game="all" aria-pressed="${pickGame === "all"}">${escapeHtml(t("filter.gameAll"))}</button>
-            ${shared.GAME_SLUGS.map((g) => `<button type="button" class="chip" data-pick-game="${g}" aria-pressed="${pickGame === g}">${escapeHtml(shared.gameLabel(g))}</button>`).join("")}
-          </div>
-          <input type="search" class="sales-picker-search" placeholder="${escapeAttribute(t("search.placeholder.cards"))}">
+          <input type="search" class="sales-picker-search" placeholder="${escapeAttribute(t("search.placeholder.cards"))}" aria-label="${escapeAttribute(t("search.placeholder.cards"))}">
+          ${gameField}
           <label class="sales-picker-field"><span>${escapeHtml(t("toolbar.rarity"))}</span>
             <select class="sales-picker-select" id="gradedPickerRarity">${rarityOpts}</select></label>
           <label class="sales-picker-field srt-host"><span>${escapeHtml(t("sort.label"))}</span>
@@ -245,6 +256,8 @@
     renderList(); updateCount();
     modal.querySelector(".sales-picker-search").addEventListener("input", debounce(renderList, 200));
     modal.addEventListener("change", (event) => {
+      const jogo = event.target.closest("#gradedPickerGame");
+      if (jogo) { pickGame = jogo.value; renderList(); return; }
       const rar = event.target.closest("#gradedPickerRarity");
       if (rar) { pickRarity = rar.value; renderList(); return; }
       const srt = event.target.closest("#gradedPickerSort");
@@ -255,12 +268,6 @@
     document.addEventListener("keydown", noEsc);
     modal.addEventListener("click", (event) => {
       if (event.target.closest("[data-graded-picker-close]")) { fecha(); return; }
-      const gameChip = event.target.closest("[data-pick-game]");
-      if (gameChip) {
-        pickGame = gameChip.dataset.pickGame;
-        modal.querySelectorAll("#gradedPickerGame .chip").forEach((c) => c.setAttribute("aria-pressed", String(c === gameChip)));
-        renderList(); return;
-      }
       const pick = event.target.closest("[data-pick-card]");
       if (pick) {
         const id = pick.dataset.pickCard, v = pick.dataset.pickVariant;

@@ -1020,7 +1020,7 @@
       <section class="sales-picker-panel" role="dialog" aria-modal="true" aria-label="${escA(titulo)}">
         <header class="sales-picker-head"><strong>${esc(titulo)}</strong>
           <button type="button" class="preview-close" data-sales-picker-close aria-label="${escA(t("modal.close"))}">${shared.CLOSE_ICON}</button></header>
-        <div class="sales-picker-controls vnd-picker-controls">
+        <div class="sales-picker-controls">
           <input type="search" class="sales-picker-search" placeholder="${escA(t("search.placeholder.cards"))}" aria-label="${escA(t("search.placeholder.cards"))}">
           ${gameField}
           <label class="sales-picker-field"><span>${esc(t("toolbar.rarity"))}</span>
