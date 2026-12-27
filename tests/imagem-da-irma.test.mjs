@@ -233,18 +233,19 @@ test("Digimon: Celebration Event, (English Exclusive) e (Awakened) pegam a carta
   assert.deepEqual([...irmas], [[2, 1], [4, 3], [7, 6]]);
 });
 
-test("digimon-foto-de-outra-tiragem.json: só Demo Deck e torneio de loja, mesma carta dos dois lados", () => {
+test("digimon-foto-de-outra-tiragem.json: só Demo Deck, torneio de loja e cartaz do Revision Pack, mesma carta dos dois lados", () => {
   const { pares } = JSON.parse(readFileSync(new URL("../scripts/data/digimon-foto-de-outra-tiragem.json", import.meta.url), "utf8"));
   const parte = (s) => {
     const [, numero, resto] = /^(\S+) (.+) \[[^\]]+\]$/.exec(s);
     return `${numero} ${nomeBase(resto).replace(/ - [A-Z0-9]+-\d+$/, "")}`.toLowerCase();
   };
-  assert.ok(Object.keys(pares).length >= 26);
-  for (const [id, { foto, carta, de }] of Object.entries(pares)) {
+  assert.ok(Object.keys(pares).length >= 34);
+  assert.equal(Object.values(pares).filter((p) => p.cartaz).length, 8);
+  for (const [id, { foto, carta, de, cartaz }] of Object.entries(pares)) {
     assert.ok(Number.isInteger(foto) && String(foto) !== id, carta);
     assert.equal(parte(carta), parte(de), carta);
     assert.equal(pares[foto], undefined, `${carta}: a foto é de uma carta sem foto`);
-    assert.match(carta, /\[Demo Deck Exclusive Cards\]$|\(Store Tournament 2025 Vol\.4 (?:Winner|Participation) Pack\)/, carta);
+    assert.match(carta, cartaz ? /\[Revision Pack Cards\]$/ : /\[Demo Deck Exclusive Cards\]$|\(Store Tournament 2025 Vol\.4 (?:Winner|Participation) Pack\)/, carta);
   }
 });
 
