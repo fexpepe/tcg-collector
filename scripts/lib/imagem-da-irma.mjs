@@ -61,13 +61,19 @@
 //   - `cartaz: true` num par: o TCGplayer diz que a carta tem foto, mas o
 //     arquivo é o aviso "Image Coming Soon" (ver CARTAZES abaixo). A carta
 //     conta como sem foto e não serve de irmã pra ninguém.
+//   - `foilVizinha`: grupos em que a promo "(Foil)" tem o número logo depois
+//     do da comum de mesmo nome (D-PR/1101EN e D-PR/1100EN). A regra do
+//     número igual não as juntava. Aqui o imageCount também mente ao
+//     contrário: 28 delas diziam ter foto e o CDN respondia 403, então quem
+//     decide é o HEAD, na carta e na irmã.
 //
 // Quem usa: Riftbound (regra pura), Yu-Gi-Oh (`arte` e `pares`), Weiß (`arte`),
 // FFTCG (`arte`: a Noir, e `pares`), Palworld (regra pura), DBFW
 // (REGRAS_BANDAI), One Piece (REGRAS_ONEPIECE e `pares`), Digimon
-// (REGRAS_DIGIMON e `pares`), DBS Masters
-// (REGRAS_DBS). O Weiß tem ainda uma tabela própria, fora daqui, porque a
-// maioria vem do site oficial (aplicaConferidas no sync-weiss.mjs).
+// (REGRAS_DIGIMON e `pares`), DBS Masters (REGRAS_DBS), Vanguard
+// (REGRAS_VANGUARD e `pares`). O Weiß tem ainda uma tabela própria, fora
+// daqui, porque a maioria vem do site oficial (aplicaConferidas no
+// sync-weiss.mjs).
 // Ficaram de fora, medido no mesmo dia: Union Arena (as sem foto são as
 // paralelas "(SR*)", outra arte), Sorcery (sem número, e a promo tem arte
 // própria), Godzilla (o "+" do Promotion Pack é outra arte em 38 de 102
@@ -148,6 +154,12 @@ export const REGRAS_ONEPIECE = {
   doNome: /^(?:bentham|galdino|daz\.bonez|babe|gem|zala|marianne|drophy|grandma nyon|navy|brownbeard)$/i
 };
 
+// Vanguard: a promo D-PR sai em par, a comum e a "(Foil)" no número seguinte.
+// Medido em 27/12/2026: 185 pares com foto dos dois lados, mesma arte em todos
+// (72 vistos um a um, os de nota mais baixa; os outros acima de 0,99). Faltava
+// a foto de 81 "(Foil)". Só este grupo: nos outros a foil tem o mesmo número.
+export const REGRAS_VANGUARD = { foilVizinha: /^D Promo Cards$/ };
+
 // Qualificadores que identificam a arte, ordenados, numa string comparável.
 // `doNome`: parêntese que faz parte do NOME da carta, não da versão. No Digimon
 // "Mamemon (X Antibody)" é outro Digimon, não uma arte do Mamemon; com
@@ -211,6 +223,34 @@ export function irmasComFoto(produtos, regras = {}) {
   return irmas;
 }
 
+// "D-PR/1101EN" → ["D-PR/", 1101, "EN"]; nulo quando não tem número.
+function partesDoNumero(numero) {
+  const m = /^(.*?)(\d+)(\D.*)?$/.exec(numeroBase(numero));
+  return m ? [m[1], Number(m[2]), m[3] || ""] : null;
+}
+
+// Regra `foilVizinha`: Map productId da "(Foil)" → productId da comum de mesmo
+// nome, no mesmo grupo, com o número imediatamente anterior. Entra toda foil,
+// com ou sem imageCount: quem confere se falta foto é o `aplica`.
+export function foilsVizinhas(produtos, { foilVizinha = null, pares = {} } = {}) {
+  const achadas = new Map();
+  if (!foilVizinha) return achadas;
+  const doGrupo = produtos.filter((p) => foilVizinha.test(String(p.grupo || "")));
+  const foil = (p) => qualificadores(p.name).includes("foil");
+  for (const p of doGrupo.filter(foil)) {
+    const meu = partesDoNumero(p.number);
+    if (!meu) continue;
+    const comum = doGrupo.find((q) => {
+      if (q.groupId !== p.groupId || foil(q) || semFoto(q, pares)) return false;
+      if (nomeBase(q.name).toLowerCase() !== nomeBase(p.name).toLowerCase()) return false;
+      const dela = partesDoNumero(q.number);
+      return !!dela && dela[0] === meu[0] && dela[2] === meu[2] && dela[1] === meu[1] - 1;
+    });
+    if (comum) achadas.set(p.productId, comum.productId);
+  }
+  return achadas;
+}
+
 // O imageCount da TCGCSV atrasa. Em 12/11, 22 das 23 cartas do FB11 do DBFW
 // que a regra trocaria já tinham foto no CDN (subiu depois do espelho do dia),
 // e 56 Pre-Release antigas do Digimon têm a foto própria, com o selo, e
@@ -249,18 +289,27 @@ export function fotosDasIrmas(regras = {}) {
       cartaDoProduto.set(p.productId, carta);
     },
     async aplica(imagemDoProduto, { temFoto = temFotoNoCdn, paralelo = 8 } = {}) {
-      const fila = [...irmasComFoto(produtos, regras)];
+      const irmas = irmasComFoto(produtos, regras);
+      const fila = [...irmas];
+      for (const [id, comum] of foilsVizinhas(produtos, regras)) if (!irmas.has(id)) fila.push([id, comum, true]);
+      const dizSemFoto = new Set(produtos.filter((p) => semFoto(p, regras.pares)).map((p) => p.productId));
       let comIrma = 0;
       let jaTinha = 0;
+      let semArquivo = 0; // imageCount 1 e 403 no CDN
       await Promise.all(Array.from({ length: paralelo }, async () => {
         while (fila.length) {
-          const [productId, irma] = fila.shift();
-          if (await temFoto(imagemDoProduto(productId))) { jaTinha++; continue; }
+          const [productId, irma, vizinha] = fila.shift();
+          if (await temFoto(imagemDoProduto(productId))) {
+            if (dizSemFoto.has(productId)) jaTinha++;
+            continue;
+          }
+          if (!dizSemFoto.has(productId)) semArquivo++;
+          if (vizinha && !(await temFoto(imagemDoProduto(irma)))) continue;
           cartaDoProduto.get(productId).image = imagemDoProduto(irma);
           comIrma++;
         }
       }));
-      const faltam = produtos.filter((p) => semFoto(p, regras.pares)).length;
+      const faltam = dizSemFoto.size + semArquivo;
       const resumo = `Sem foto no TCGplayer: ${faltam} cartas, ${comIrma} com a foto da irmã` +
         (jaTinha ? ` (${jaTinha} já tinham a própria no CDN).` : ".");
       return { semFoto: faltam, comIrma, jaTinha, resumo };

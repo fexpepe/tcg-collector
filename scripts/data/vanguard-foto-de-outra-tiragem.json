@@ -1,0 +1,15 @@
+{
+  "_": "Vanguard: promo sem foto no TCGplayer que usa a foto de outra tiragem da MESMA carta, com o mesmo desenho, a mesma moldura e a mesma habilidade (27/12/2026). Conferidas uma a uma contra a imagem do site oficial, usada só pra comparar. Muda o código, o ano e, em algumas, a frase de ambientação ou a redação da habilidade. As promos D-PR (Foil) não estão aqui: a regra `foilVizinha` do scripts/lib/imagem-da-irma.mjs as resolve. Ficaram de fora: as (SP) dos sets G e V, porque a SP não tem a caixa de texto e a foto mostraria a comum; a Storm Rider, Eugen (B), que imprime 11.11.2018 e a (A) 11.10.2018; as Imaginary Gift de torneio, que só diferem na cor do foil; a Beloved Child of Superstring Theory, a Glory Maelstrom (XVR) e a Steam Maiden, Lasina-bel, com desenho próprio; as Energy e as que não têm outra tiragem. No dia em que o TCGplayer subir a foto da própria carta, o sync usa a dela.",
+  "pares": {
+    "97805": {"foto":114823,"carta":"PR/0176EN Steam Fighter, Mesh-he [Promo Cards]","de":"G-SD01/008EN Steam Fighter, Mesh-he [G-Start Deck 1: Odyssey of the Interspatial Dragon]"},
+    "111811": {"foto":126004,"carta":"G-TCB01/S06EN Exceptional Expertise, Rising Nova (SP) [G-TCB01: The RECKLESS RAMPAGE]","de":"G-BT09/S20EN Exceptional Expertise, Rising Nova (SP) [G-BT09: Divine Dragon Caper]"},
+    "243673": {"foto":263988,"carta":"V-PR/0191EN Knight of Chivalry, Rabol [V Promo Cards]","de":"D-VS03/004EN Knight of Chivalry, Rabol [D-VS03: V Clan Collection Vol.3]"},
+    "243675": {"foto":281801,"carta":"V-PR/0188EN Stealth Beast, Shishi Ressou [V Promo Cards]","de":"D-VS06/025EN Stealth Beast, Shishi Ressou [D-VS06: V Clan Collection Vol.6]"},
+    "243678": {"foto":254529,"carta":"V-PR/0187EN Werwolf Ketzer [V Promo Cards]","de":"D-VS02/056EN Werwolf Ketzer [D-VS02: V Clan Collection Vol.2]"},
+    "248152": {"foto":264580,"carta":"V-PR/0196EN Veteran Janitor, Siga [V Promo Cards]","de":"D-VS04/075EN Veteran Janitor, Siga [D-VS04: V Clan Collection Vol.4]"},
+    "248159": {"foto":264370,"carta":"V-PR/0194EN Vulgar Mutant, Stamping Red [V Promo Cards]","de":"D-VS03/082EN Vulgar Mutant, Stamping Red [D-VS03: V Clan Collection Vol.3]"},
+    "267963": {"foto":281861,"carta":"V-PR/0222EN 2022 Steam Performer, Kulm [V Promo Cards]","de":"D-VS06/060EN Steam Performer, Kulm [D-VS06: V Clan Collection Vol.6]"},
+    "504443": {"foto":70702,"carta":"PR/0308EN Majesty Lord Blaster [Promo Cards]","de":"BT05/002EN Majesty Lord Blaster [BT05: Awakening of Twin Blades]"},
+    "600382": {"foto":256694,"carta":"D-PR/587EN Knight of Heavenly Piercing, Esalta (Foil) [D Promo Cards]","de":"D-BT03/H39EN Knight of Heavenly Piercing, Esalta (Holo) [D-BT03: Advance of Intertwined Stars]"}
+  }
+}

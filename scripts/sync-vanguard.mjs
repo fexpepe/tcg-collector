@@ -22,11 +22,15 @@
 // já coberto pelo espelho R2. A resolução varia por era (amostra de 14 cartas
 // por era, 13/11/2026): DZ quase tudo 500×729, D 400×583, V de 400 a ~685 px,
 // G e a série original muito em 200×29x. Aceito pelo Fernando ("sim, tudo");
-// a busca de cartas do site oficial (en.cf-vanguard.com/cardlist) carrega por
-// JavaScript e o tamanho da imagem de lá não foi medido — fica pra uma fase
-// própria.
+// O site oficial (en.cf-vanguard.com/cardlist) tem a carta exata de quase
+// todas, mas NÃO serve de fonte: a regra de uso da Bushiroad
+// (en.cf-vanguard.com/vg_guideline) só libera uso sem fim comercial, conta
+// receita de anúncio como comercial e proíbe converter o arquivo (lida em
+// 27/12/2026). Usar só pra conferir arte e texto.
 // Produto sem foto no TCGplayer (imageCount 0) usa a da carta-irmã do mesmo
-// nome e número (a promo comum e a "(Foil)": scripts/lib/imagem-da-irma.mjs).
+// nome e número (scripts/lib/imagem-da-irma.mjs). A promo D-PR "(Foil)", que
+// tem o número seguinte ao da comum, usa a da comum; dez promos soltas vêm par
+// a par de scripts/data/vanguard-foto-de-outra-tiragem.json (27/12/2026).
 //
 // setId: o CÓDIGO IMPRESSO do produto, que abre o nome do grupo ("DZ-BT16:
 // Parallactic Dawn" -> DZ-BT16). Vale mais que a abreviação da fonte, que em 6
@@ -57,10 +61,11 @@
 //
 //   node scripts/sync-vanguard.mjs
 import { existsSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dataDoGrupo, writeGameCatalog, readGlobalVar, preserveMissingCards, fetchJsonRetry, sleep } from "./lib/sync-common.mjs";
 import { nomeDoSet } from "./lib/nome-do-set.mjs";
-import { fotosDasIrmas } from "./lib/imagem-da-irma.mjs";
+import { fotosDasIrmas, REGRAS_VANGUARD } from "./lib/imagem-da-irma.mjs";
 
 const ROOT = new URL("../", import.meta.url);
 const OUT = new URL("data/vanguard/", ROOT);
@@ -230,7 +235,8 @@ async function run() {
   const usados = new Set();
   const cards = [];
   const pricing = {}; // { id: { u } } — USD market do TCGplayer
-  const irmas = fotosDasIrmas();
+  const { pares } = JSON.parse(await readFile(new URL("scripts/data/vanguard-foto-de-outra-tiragem.json", ROOT), "utf8"));
+  const irmas = fotosDasIrmas({ ...REGRAS_VANGUARD, pares });
 
   for (const { g, setCards, prices } of baixados) {
     const priceBy = new Map(); // productId -> Map(subType -> USD)

@@ -5,7 +5,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { irmasComFoto, nomeBase, numeroBase, qualificadores, temLetraDeVariante, qualificadoresDeArte, setSemCarimbo, fotosDasIrmas, temFotoNoCdn, CARTAZES, REGRAS_BANDAI, REGRAS_DIGIMON, REGRAS_ONEPIECE } from "../scripts/lib/imagem-da-irma.mjs";
+import { irmasComFoto, nomeBase, numeroBase, qualificadores, temLetraDeVariante, qualificadoresDeArte, setSemCarimbo, fotosDasIrmas, temFotoNoCdn, CARTAZES, foilsVizinhas, REGRAS_BANDAI, REGRAS_DIGIMON, REGRAS_ONEPIECE, REGRAS_VANGUARD } from "../scripts/lib/imagem-da-irma.mjs";
 
 const T1 = 24861, RAD = 24819, VEN = 24698, SFD = 24519, OGN = 24344, OPP = 24528;
 const p = (productId, groupId, name, number, imageCount) => ({ productId, groupId, name, number, imageCount });
@@ -312,5 +312,67 @@ test("tabelas do Final Fantasy e do One Piece: mesma carta dos dois lados, só d
       if (!cartaz) assert.match(carta, ok, carta);
       else assert.match(carta, /^ST0[1-4]-\d{3} /, `${carta}: cartaz só nos decks ST-01 a ST-04`);
     }
+  }
+});
+
+// Vanguard (cat. 16), 27/12/2026: a promo "(Foil)" tem o número seguinte ao da
+// comum, e a regra do número igual não as juntava.
+const DPR = 2894;
+const promo = (productId, name, number, imageCount, grupo = "D Promo Cards", groupId = DPR) => ({ productId, groupId, grupo, name, number, imageCount });
+
+test("Vanguard: a promo (Foil) pega a comum de mesmo nome e número anterior, e só ela", () => {
+  const comum = promo(697620, "Great Ceremony Mage, Reduas", "D-PR/1100EN", 1);
+  const foil = promo(698303, "Great Ceremony Mage, Reduas (Foil)", "D-PR/1101EN", 0);
+  const acha = (lista) => foilsVizinhas(lista, REGRAS_VANGUARD);
+  assert.deepEqual([...acha([comum, foil])], [[698303, 697620]]);
+  // o número repetido no fim do nome não atrapalha, nem o ano depois do EN
+  assert.deepEqual([...acha([
+    promo(698306, "Blue-haired Prodigy, Receus (D-PR/1106EN)", "D-PR/1106EN", 1),
+    promo(698307, "Blue-haired Prodigy, Receus (Foil) (D-PR/1107EN)", "D-PR/1107EN", 0),
+    promo(489713, "Squalid Freaks", "D-PR/186EN 2023", 1),
+    promo(490046, "Squalid Freaks (Foil)", "D-PR/187EN 2023", 1)
+  ])], [[698307, 698306], [490046, 489713]]);
+  // outra carta no número anterior, número que não é o vizinho, comum sem foto,
+  // outro grupo e carta que não é foil: nada
+  assert.equal(acha([promo(1, "Fairoid", "D-PR/1100EN", 1), foil]).size, 0);
+  assert.equal(acha([{ ...comum, number: "D-PR/1098EN" }, foil]).size, 0);
+  assert.equal(acha([{ ...comum, number: "D-PR/1102EN" }, foil]).size, 0);
+  assert.equal(acha([{ ...comum, imageCount: 0 }, foil]).size, 0);
+  assert.equal(acha([{ ...comum, groupId: 1 }, foil]).size, 0);
+  assert.equal(acha([comum, { ...foil, name: "Great Ceremony Mage, Reduas" }]).size, 0);
+  assert.equal(acha([comum, foil].map((x) => ({ ...x, grupo: "V Promo Cards" }))).size, 0);
+  // jogo sem a regra não muda
+  assert.equal(foilsVizinhas([comum, foil], REGRAS_ONEPIECE).size, 0);
+});
+
+test("Vanguard: na foil quem decide é o CDN, porque o imageCount mente", async () => {
+  const cartas = {};
+  const irmas = fotosDasIrmas(REGRAS_VANGUARD);
+  const poe = (x) => { cartas[x.productId] = { image: `x/${x.productId}` }; irmas.anota(x, { groupId: x.groupId, name: x.grupo }, x.number, cartas[x.productId]); };
+  poe(promo(10, "Putzen", "D-PR/1104EN", 1));
+  poe(promo(11, "Putzen (Foil)", "D-PR/1105EN", 1)); // diz que tem, e o CDN não tem
+  poe(promo(20, "Friendship Fairy", "D-PR/240EN", 1));
+  poe(promo(21, "Friendship Fairy (Foil)", "D-PR/241EN", 1)); // tem a própria
+  poe(promo(30, "Raidon", "D-PR/296EN", 1)); // a comum também não tem
+  poe(promo(31, "Raidon (Foil)", "D-PR/297EN", 0));
+  const noCdn = new Set(["x/10", "x/20", "x/21"]);
+  const r = await irmas.aplica((id) => `x/${id}`, { temFoto: async (url) => noCdn.has(url) });
+  assert.equal(cartas[11].image, "x/10");
+  assert.equal(cartas[21].image, "x/21", "foto própria vence");
+  assert.equal(cartas[31].image, "x/31", "irmã sem arquivo não serve");
+  assert.deepEqual([r.semFoto, r.comIrma, r.jaTinha], [2, 1, 0]);
+});
+
+test("vanguard-foto-de-outra-tiragem.json: mesma carta dos dois lados, só promo e uma SP pela outra SP", () => {
+  const { pares } = JSON.parse(readFileSync(new URL("../scripts/data/vanguard-foto-de-outra-tiragem.json", import.meta.url), "utf8"));
+  const nome = (s) => nomeBase(s.replace(/^.*?EN(?: \d{4})? /, "").replace(/ \[[^\]]+\]$/, "")).toLowerCase();
+  assert.ok(Object.keys(pares).length >= 10);
+  for (const [id, { foto, carta, de }] of Object.entries(pares)) {
+    assert.ok(Number.isInteger(foto) && String(foto) !== id, carta);
+    assert.ok(nome(carta), carta);
+    assert.equal(nome(carta), nome(de), carta);
+    assert.equal(pares[foto], undefined, `${carta}: a foto é de uma carta sem foto`);
+    assert.equal(/\(SP\)/.test(carta), /\(SP\)/.test(de), `${carta}: a SP não tem a caixa de texto da comum`);
+    if (!/\(SP\)/.test(carta)) assert.match(carta, /Promo Cards\]$/, carta);
   }
 });
