@@ -265,5 +265,5 @@ test("a tela manda o pedaço certo, com prazo, e nunca de um quadro que já pass
   // Só se lê com "edicao" ou "certo" (aLer), e cada um tem o seu prazo.
   assert.match(scanSrc, /PRAZO_NUMERO = \{ edicao: \d+, certo: \d+ \};/);
   assert.match(scanSrc, /ok\(null\), PRAZO_NUMERO\[p\.diz\]\)/);
-  assert.match(scanSrc, /numero: funil\.numero, numeroOk: funil\.numeroOk/);
+  for (const campo of ["numero", "numeroOk"]) assert.ok(S.CONTAGENS.includes(campo), campo);
 });

@@ -139,5 +139,5 @@ test("durante a leitura, o pulo é a mesma conta do laço, e recomeça da cena n
 test("o relatório do diagnóstico conta cada olhar, e o resumo da sessão quantos resolveram", () => {
   const im = { jogo: "magic", estado: "certo", nota: 0.7, folga: 0.2, passadas: 3, ms: {}, achados: [], olhares: [{ estado: "duvida", nota: 0.45, folga: 0.004, ms: 700, pulos: 0, posto: 1 }, { estado: "certo", nota: 0.7, folga: 0.2, ms: 520, pulos: 1, posto: 0.0037 }] };
   assert.match(S.relatorio({ t: 0, imagem: im }), /olhares duvida 0\.45\/0\.004 700ms · certo 0\.70\/0\.200 520ms pulo 1 posto 0\.37%/);
-  assert.match(scanSrc, /denovo: funil\.denovo, denovoOk: funil\.denovoOk/);
+  for (const campo of ["denovo", "denovoOk"]) assert.ok(S.CONTAGENS.includes(campo), campo);
 });

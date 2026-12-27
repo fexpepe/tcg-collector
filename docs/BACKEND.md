@@ -346,8 +346,8 @@ coorte não volta pra ser medida depois. Daí mais cinco:
 
 | Evento | `props` | Responde |
 |---|---|---|
-| `scan_open` | — | denominador: quantos abriram o scanner |
-| `scan_done` | `n`, `lido`, `achou`, `add`, `ms`, `t1`, `amb`, `vis`, `troca`, `dig`, `auto`, `img`, `imgMs` | o funil inteiro da sessão: tentou → leu o código → achou no catálogo → virou carta; e a precisão (2026-09-28, somada pela `20260928b`): leituras com mais de uma carta pro código (`amb`), as que a foto reordenou (`vis`), as em que a pessoa trocou o 1º resultado (`troca`) e as buscas digitadas (`dig`); as leituras disparadas sozinhas, sem o toque (`auto`, ainda fora do painel); e as do motor da imagem (`img`) com a soma do tempo delas em ms (`imgMs`), 2026-12-23, também fora do painel. Desde 25/12/2026 o `img` conta também as que o laço faz sozinho e não mostra (a mesa vazia, a mesma carta relida); elas ficam fora de `n` e de `auto` |
+| `scan_open` | `ap` | denominador: quantos abriram o scanner, e em que aparelho (`ios`, `android` ou `pc`, com o app que abriu a página depois dos dois-pontos), desde 2026-12-27 |
+| `scan_done` | `n`, `lido`, `achou`, `add`, `ms`, `t1`, `amb`, `vis`, `troca`, `dig`, `auto`, `img`, `imgMs` | o funil inteiro da sessão: tentou → leu o código → achou no catálogo → virou carta; e a precisão (2026-09-28, somada pela `20260928b`): leituras com mais de uma carta pro código (`amb`), as que a foto reordenou (`vis`), as em que a pessoa trocou o 1º resultado (`troca`) e as buscas digitadas (`dig`); as leituras disparadas sozinhas, sem o toque (`auto`); e as do motor da imagem (`img`) com a soma do tempo delas em ms (`imgMs`), 2026-12-23. Desde 25/12/2026 o `img` conta também as que o laço faz sozinho e não mostra (a mesa vazia, a mesma carta relida); elas ficam fora de `n` e de `auto`. Desde 27/12/2026: `ap` (o aparelho), `cam` (`ok`, ou por que a câmera não abriu; vazio = saiu antes), `lt` (até onde o leitor chegou: `jogo`, `abrindo`, `img` ou `cod`), `j` (o jogo escolhido no scanner; o `game` do evento é o da página), `leMs` (a espera somada, do disparo ao resultado), `nImg` (leituras que saíram pela imagem) e `cont` (parte seguinte do mesmo uso). A lista toda é o `CONTAGENS` do `src/scan.js` |
 | `card_added` | `via`, `n`, `ms` | ritmo de cadastro por caminho (`n/ms` = cartas por minuto) |
 | `collection_first` | — | ativação: a primeira carta da vida daquele navegador |
 | `login_gate` | `p` | atrito: quem bateu no portão de login, e em qual página |
@@ -358,7 +358,7 @@ contém: 60 por minuto por VISITANTE e 600 pro IP inteiro) e descarta o resto co
 sem 4xx, sem nada. Um evento por carta (abriu/leu/achou/adicionou) estoura isso
 a partir de ~15 cartas/min, ou seja, apagaria justamente a medição de quem abre
 um booster inteiro: a pessoa que o funil existe pra enxergar. Então o scanner
-manda **um resumo ao fechar** e o cadastro manda **um resumo por rajada** (20s de
+manda **um resumo por uso** e o cadastro manda **um resumo por rajada** (20s de
 silêncio fecham uma), com os números em `props`. São ~4 eventos/min no pior
 caso. `tests/funil-ativacao.test.mjs` trava esse orçamento contra o limite lido
 da própria migração.
@@ -367,7 +367,20 @@ O `card_added` é disparado no `passouATer` do store da coleção — o gargalo 
 onde toda carta entra (scanner, busca, tile, CSV, lista) e que só dispara pra
 carta **nova**, não pra cópia a mais.
 
-No painel: aba **Produto**, alimentada pela RPC `admin_funnel(days)` — separada
+**O resumo do scanner sai em partes** (2026-12-27). Ele só saía no X, e quase ninguém
+fecha: em dezembro, 65 aberturas de visitantes mandaram 17 resumos, e quem sumia da
+conta era quem não tinha conseguido ler. Agora sai também quando a página vai pra trás
+ou fecha (`visibilitychange` e `pagehide`). Quem volta continua o mesmo uso: a parte
+seguinte leva só o que é novo, com `cont: 1`, e a soma das partes é o total. Conta de
+USO junta as partes (a `admin_scanner` faz isso); contar linhas de `scan_done` passa
+do número de usos.
+
+No painel, o scanner tem tela própria: **Engajamento › Scanner**, da RPC
+`admin_scanner(days)` (`20261227a`). Ela só conta de 23/12/2026 em diante, quando a
+leitura pela imagem entrou, e deixa de fora os aparelhos em que uma conta de admin já
+entrou: de 23 a 27/12 eles eram 40 das 47 aberturas.
+
+O resto está em **Engajamento › Funil**, alimentada pela RPC `admin_funnel(days)` — separada
 da `admin_dashboard` de propósito, porque reescrever uma função de 200 linhas
 pra somar uns campos é risco sem retorno. Enquanto a migração não for aplicada,
 a aba mostra um aviso com o nome do arquivo em vez de zeros (zero aqui se lê

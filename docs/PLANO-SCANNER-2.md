@@ -379,7 +379,8 @@ reflexo forte em cima da arte, 87%.
   passar disso nas difíceis. Saiu primeiro atrás de um parâmetro, à espera dessa
   medida, e foi ligado para todos no mesmo dia, sem ela, por decisão do Fernando. O
   `scan_done` leva a contagem e o tempo das leituras (`img`, `imgMs`): dá para ver nos
-  aparelhos de verdade. iPhone também não foi testado.
+  aparelhos de verdade. iPhone também não foi testado. Desde 27/12/2026 a espera, a câmera e
+  as dúvidas de quem usa, por aparelho, estão em `/admin` › Engajamento › Scanner.
 - **O download passou um pouco do combinado em dois jogos.** O motor saiu maior do que
   a proposta previa (3,8 MB, e não 2,4). O total fica em 13 a 14 MB na maioria dos
   jogos, 14,7 no Pokémon (quatro idiomas) e 16 no Magic. Todos os jogos: 27 MB, e só
@@ -671,7 +672,8 @@ carta soma menos à toa. Em 81 cenas sem troca nenhuma, foram de 1.244 para 551 
 - **Ainda soma à toa** quem puxa a carta até a metade e devolve (172 das 273, eram 216), gira 20°
   e volta (136, eram 190) ou anda com o celular mais de um terço da carta e volta (216, eram 238).
 - **Ainda falta** quem tira a de cima em um terço de segundo ou menos, e a carta quase sem desenho.
-- As cenas são simuladas em cima de fotos de verdade. **Falta conferir na mão.**
+- As cenas são simuladas em cima de fotos de verdade. O Fernando conferiu na mão em 27/12/2026,
+  no celular dele, e a pilha contou certo; não ficou anotado se era Android ou iPhone.
 
 ### Android
 

@@ -36,7 +36,7 @@
     { id: "usuarios", lado: "uso", nome: "Usuários", desc: "Contas, coleções, segmentos e denúncias.",
       abas: [["usuarios", "Perfil"], ["colecoes", "Maiores coleções"], ["segmentos", "Segmentos"], ["denuncias", "Denúncias"]] },
     { id: "engajamento", lado: "uso", nome: "Engajamento", desc: "Quem volta, onde desiste e o que usa.",
-      abas: [["retencao", "Retenção"], ["funil", "Funil"], ["tempo", "Tempo de uso"], ["produto", "Produto"], ["experimentos", "Experimentos"]] },
+      abas: [["retencao", "Retenção"], ["funil", "Funil"], ["scanner", "Scanner"], ["tempo", "Tempo de uso"], ["produto", "Produto"], ["experimentos", "Experimentos"]] },
     { id: "jogos", lado: "uso", nome: "Jogos e procura", desc: "Os jogos mais vistos e o que se busca.",
       abas: [["jogos", "Jogos"], ["conteudo", "Coleções"], ["demanda", "Demanda"], ["sets", "Sets"]] },
     { id: "catalogo", lado: "site", nome: "Catálogo", desc: "Cartas por jogo e onde falta imagem.",
@@ -432,7 +432,7 @@
       case "acessos": return [[fmt(hoje && hoje.visitantes), "visitantes hoje"], [a.visitas ? (a.pageviews / a.visitas).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) : "—", "páginas por visita"]];
       case "divulgacao": return (j ? j.canais || [] : []).slice(0, 2).map((x) => [pct(x[1], soma(j.canais)), CANAL[x[0]] || x[0]]);
       case "usuarios": return [[fmt(f.pessoas && f.pessoas.contas), "contas"], [fmt(f.pessoas && f.pessoas.colecionadores), "com coleção"]];
-      case "engajamento": return [[fmt(a.ativacoes), "guardaram a 1ª carta"], [fmt(a.scans), "cartas pelo scanner"]];
+      case "engajamento": return [[fmt(a.ativacoes), "guardaram a 1ª carta"], [fmt(a.scans), "aberturas do scanner"]];
       case "jogos": return (j ? j.jogos || [] : []).slice(0, 2).map((x) => [fmt(x[1]), jogoNome(x[0])]);
       case "catalogo": return r ? [[compacto(r.cartas), "cartas"], [fmt(r.semImagem), "sem imagem"]] : [];
       case "precos": {

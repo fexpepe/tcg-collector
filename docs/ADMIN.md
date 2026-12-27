@@ -23,6 +23,7 @@ atenção e um cartão por categoria. As categorias falam do **uso** (quem visit
 | `/admin/usuarios`, `/colecoes`, `/segmentos` | Perfil das contas, maiores coleções, grupos | `admin_users` |
 | `/admin/usuarios/denuncias` | Fila de denúncias e o que saiu do ar | `admin_denuncias` |
 | `/admin/engajamento`, `/funil`, `/tempo`, `/produto`, `/experimentos` | Retenção, funil, tempo de uso, uso das funções, testes A/B | `admin_retention`, `admin_funnel`, `admin_engagement`, `admin_dashboard`, `admin_experiments` |
+| `/admin/engajamento/scanner` | O scanner: se a câmera abriu, onde a pessoa parou, leituras em dúvida, espera, aparelho e jogo. Sem os aparelhos de quem é admin | `admin_scanner` |
 | `/admin/jogos`, `/conteudo`, `/demanda`, `/sets` | Visitas e coleções por jogo, o que se procura | `admin_jogos`, `admin_dashboard`, `admin_demand` |
 | `/admin/catalogo`, `/semimagem` | Cartas, sets e imagens por jogo; os sets onde falta mais | `data/admin-catalogo.generated.json` |
 | `/admin/precos`, `/sempreco` | O último dia em que o preço de cada jogo mudou; onde falta preço | `data/admin-catalogo.generated.json` |
