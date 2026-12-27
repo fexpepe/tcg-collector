@@ -1,0 +1,23 @@
+{
+  "_": "Godzilla: carta sem foto no TCGplayer que usa a foto da mesma carta em outro cadastro (27/12/2026). As 14 Rage de moldura dourada (EGZ03++ a EGZ28++) estão no Booster Set 2 do TCGplayer, mas a lista oficial (en.godzilla-cardgame.com/cardlist) tem uma só de cada número, nos Booster Sets 3 e 4, e é de lá que vem a foto. As 3 promos dos Starter Decks Battle Begins! são as do Promotion Pack Vol.7: as outras 4 do mesmo par têm foto dos dois lados e são idênticas. A Multi-purpose Fighting System-3 SP usa a comum do mesmo número: mesma cena e mesmo texto, conferida na imagem oficial; a SP tem as letras douradas. A regra por nome e número segue desligada neste jogo: o + do Promotion Pack é outra arte em 38 de 102 pares. No dia em que o TCGplayer subir a foto da própria carta, o sync usa a dela. Chave = productId sem foto; foto = productId de onde ela vem; carta e de = só pra leitura e pro teste.",
+  "pares": {
+    "659740": {"foto":675531,"carta":"EGZ03++ Rage (EGZ03++) [Booster Set 2: G: Monsters Raid Again]","de":"EGZ03++ Rage (EGZ03++) [Booster Set 3: Resonance of Rivals]"},
+    "659741": {"foto":675536,"carta":"EGZ04++ Rage (EGZ04++) [Booster Set 2: G: Monsters Raid Again]","de":"EGZ04++ Rage (EGZ04++) [Booster Set 3: Resonance of Rivals]"},
+    "659742": {"foto":675545,"carta":"EGZ05++ Rage (EGZ05++) [Booster Set 2: G: Monsters Raid Again]","de":"EGZ05++ Rage (EGZ05++) [Booster Set 3: Resonance of Rivals]"},
+    "659744": {"foto":694574,"carta":"EGZ07++ Rage (EGZ07++) [Booster Set 2: G: Monsters Raid Again]","de":"EGZ07++ Rage (EGZ07++) [Booster Set 4: Endless Wars]"},
+    "659745": {"foto":694576,"carta":"EGZ08++ Rage (EGZ08++) [Booster Set 2: G: Monsters Raid Again]","de":"EGZ08++ Rage (EGZ08++) [Booster Set 4: Endless Wars]"},
+    "659747": {"foto":694578,"carta":"EGZ11++ Rage (EGZ11++) [Booster Set 2: G: Monsters Raid Again]","de":"EGZ11++ Rage (EGZ11++) [Booster Set 4: Endless Wars]"},
+    "659749": {"foto":694580,"carta":"EGZ13++ Rage (EGZ13++) [Booster Set 2: G: Monsters Raid Again]","de":"EGZ13++ Rage (EGZ13++) [Booster Set 4: Endless Wars]"},
+    "659750": {"foto":675543,"carta":"EGZ15++ Rage (EGZ15++) [Booster Set 2: G: Monsters Raid Again]","de":"EGZ15++ Rage (EGZ15++) [Booster Set 3: Resonance of Rivals]"},
+    "659752": {"foto":675537,"carta":"EGZ20++ Rage (EGZ20++) [Booster Set 2: G: Monsters Raid Again]","de":"EGZ20++ Rage (EGZ20++) [Booster Set 3: Resonance of Rivals]"},
+    "659754": {"foto":694582,"carta":"EGZ22++ Rage (EGZ22++) [Booster Set 2: G: Monsters Raid Again]","de":"EGZ22++ Rage (EGZ22++) [Booster Set 4: Endless Wars]"},
+    "659755": {"foto":675530,"carta":"EGZ25++ Rage (EGZ25++) [Booster Set 2: G: Monsters Raid Again]","de":"EGZ25++ Rage (EGZ25++) [Booster Set 3: Resonance of Rivals]"},
+    "659756": {"foto":675534,"carta":"EGZ26++ Rage (EGZ26++) [Booster Set 2: G: Monsters Raid Again]","de":"EGZ26++ Rage (EGZ26++) [Booster Set 3: Resonance of Rivals]"},
+    "659757": {"foto":694584,"carta":"EGZ27++ Rage (EGZ27++) [Booster Set 2: G: Monsters Raid Again]","de":"EGZ27++ Rage (EGZ27++) [Booster Set 4: Endless Wars]"},
+    "659758": {"foto":694586,"carta":"EGZ28++ Rage (EGZ28++) [Booster Set 2: G: Monsters Raid Again]","de":"EGZ28++ Rage (EGZ28++) [Booster Set 4: Endless Wars]"},
+    "736067": {"foto":735330,"carta":"EBP01-077+ Oxygen Destroyer (EBP01-077+) [Starter Deck: Battle Begins! Destoroyah]","de":"EBP01-077 Oxygen Destroyer (EBP01-077) (Promotion Pack Vol.7) [Promo Cards]"},
+    "736025": {"foto":735334,"carta":"ESD05-003+ Dorat (ESD05-003+) [Starter Deck: Battle Begins! King Ghidorah]","de":"ESD05-003+ Dorat (ESD05-003+) (Promotion Pack Vol.7) [Promo Cards]"},
+    "736026": {"foto":735333,"carta":"ESD05-004+ Godzillasaurus (ESD05-004+) [Starter Deck: Battle Begins! King Ghidorah]","de":"ESD05-004+ Godzillasaurus (ESD05-004+) (Promotion Pack Vol.7) [Promo Cards]"},
+    "677191": {"foto":675412,"carta":"EBP03-007+ Multi-purpose Fighting System-3 (EBP03-007+) [Booster Set 3: Resonance of Rivals]","de":"EBP03-007 Multi-purpose Fighting System-3 (EBP03-007) [Booster Set 3: Resonance of Rivals]"}
+  }
+}

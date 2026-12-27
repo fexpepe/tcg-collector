@@ -10,7 +10,8 @@
 // carta própria pelo productId). Imagens: CDN do TCGplayer (_in_1000x1000).
 // Produto sem foto no TCGplayer (imageCount 0) usa a da carta-irmã: só a
 // Release Event/Pre-Release com a carta do mesmo set, porque o número se repete
-// na alt-art e no Manga Booster (scripts/lib/imagem-da-irma.mjs).
+// na alt-art e no Manga Booster (scripts/lib/imagem-da-irma.mjs). Oito promos de
+// juiz vêm da tabela scripts/data/dbfw-foto-de-outra-tiragem.json.
 //
 // ACABAMENTOS: Normal / Holofoil (2 slots do schema): u = Normal (ou Holofoil
 // se só houver foil — comum nas alt-art), uf = Holofoil.
@@ -20,7 +21,7 @@ import { fileURLToPath } from "node:url";
 import { dataDoGrupo, writeGameCatalog, readGlobalVar, preserveMissingCards } from "./lib/sync-common.mjs";
 import { desempataSetIds } from "./lib/setid-unico.mjs";
 import { nomeDoSet } from "./lib/nome-do-set.mjs";
-import { fotosDasIrmas, REGRAS_BANDAI } from "./lib/imagem-da-irma.mjs";
+import { fotosDasIrmas, paresConferidos, REGRAS_BANDAI } from "./lib/imagem-da-irma.mjs";
 
 // setIds FIXOS por groupId (vencem o desempate do scripts/lib/setid-unico.mjs).
 // 24311 = "New Adventure Alternate Art Reprints": a fonte repetiu a abreviação
@@ -65,7 +66,7 @@ async function run() {
   const marcas = []; // onde começam as cartas de cada grupo (desempate de setId, depois do laço)
   const pricing = {}; // { id: { u, uf } } — USD market do TCGplayer
   // Produtos de TODOS os grupos: a irmã com foto pode estar em outro set.
-  const irmas = fotosDasIrmas(REGRAS_BANDAI);
+  const irmas = fotosDasIrmas({ ...REGRAS_BANDAI, pares: await paresConferidos("dbfw") });
 
   for (const g of groups) {
     await sleep(120); // educado com o espelho comunitário

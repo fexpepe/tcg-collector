@@ -41,16 +41,21 @@
 // products/) só tem a foto da caixa de cada produto, não um logo do set. Sem
 // logo, o front desenha o NOME (política única do site).
 //
+// Produto sem foto no TCGplayer usa a de outra tiragem com o mesmo desenho só
+// nos pares conferidos de scripts/data/godzilla-foto-de-outra-tiragem.json.
+//
 //   node scripts/sync-godzilla.mjs
 import { fileURLToPath } from "node:url";
 import { dataDoGrupo, writeGameCatalog, readGlobalVar, preserveMissingCards, fetchJsonRetry, sleep } from "./lib/sync-common.mjs";
 import { desempataSetIds } from "./lib/setid-unico.mjs";
 import { nomeDoSet } from "./lib/nome-do-set.mjs";
+import { fotosDasIrmas, paresConferidos } from "./lib/imagem-da-irma.mjs";
 
 const ROOT = new URL("../", import.meta.url);
 const OUT = new URL("data/godzilla/", ROOT);
 const API = "https://tcgcsv.com/tcgplayer/88";
 const UA = "Sleevu (sleevu.app) catalog sync";
+const imagemDoProduto = (productId) => `https://tcgplayer-cdn.tcgplayer.com/product/${productId}_in_1000x1000.jpg`;
 
 // groupId -> setId (ver cabeçalho): o código que a carta imprime.
 export const ABREV_FIXA = {
@@ -149,7 +154,7 @@ export function cardOf(p, g, setId, setTotal, by = new Map(), subtipos = new Set
     rarity: ext(p, "Rarity"),
     artist: "", // nem a TCGCSV nem o site oficial publicam o ilustrador
     language: "en",
-    image: `https://tcgplayer-cdn.tcgplayer.com/product/${p.productId}_in_1000x1000.jpg`,
+    image: imagemDoProduto(p.productId),
     variants: variants.length ? variants : ["Normal"],
     // Monster / Battle / Strategy / Rage. Parte das Rage vem sem CardType na
     // fonte (as do Booster Set 2 e as paralelas do 4); o nome delas é
@@ -187,6 +192,8 @@ async function run() {
   const cards = [];
   const marcas = [];
   const pricing = {}; // { id: { u, uf } } — USD market do TCGplayer
+  // Só os pares conferidos: aqui nome e número não dizem a arte.
+  const irmas = fotosDasIrmas({ soPares: true, pares: await paresConferidos("godzilla") });
 
   for (const g of groups) {
     await sleep(120); // educado com o espelho comunitário
@@ -220,10 +227,13 @@ async function run() {
     for (const p of setCards) {
       const { card, price } = cardOf(p, g, setId, setCards.length, priceBy.get(p.productId), subtiposDe.get(p.productId));
       cards.push(card);
+      irmas.anota(p, g, card.number, card);
       if (price) pricing[card.id] = price;
     }
     console.log(`  ${setId} ${g.name}: ${setCards.length} cartas`);
   }
+
+  console.log((await irmas.aplica(imagemDoProduto)).resumo);
 
   desempataSetIds(cards, marcas, ABREV_FIXA);
   // União preservadora: carta que sumiu do espelho fica (do cards.js anterior).

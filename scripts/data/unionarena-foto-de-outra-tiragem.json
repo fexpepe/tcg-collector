@@ -1,0 +1,7 @@
+{
+  "_": "Union Arena: 2 cartas de Release Event do Bleach Vol.3 sem foto no TCGplayer, que usam a foto da mesma carta na versão (Gold Foil) (27/12/2026). Conferido nas 4 que têm foto dos dois lados: mesmo desenho e mesmo selo, muda a cor do metalizado. Ficaram de fora a Shinji Hirako e a Jushiro Ukitake do mesmo evento, que não têm a dourada: a carta de mesmo número no UE01NC tem outro desenho (0 de 8 iguais). No dia em que o TCGplayer subir a foto da própria carta, o sync usa a dela. Chave = productId sem foto; foto = productId de onde ela vem; carta e de = só pra leitura e pro teste.",
+  "pares": {
+    "733421": {"foto":735294,"carta":"UEPR/BLC-3-007 Shunsui Kyoraku [UEX08BT: BLEACH: Thousand-Year Blood War Vol.3 Release Event Cards]","de":"UEPR/BLC-3-007 Shunsui Kyoraku (Gold Foil) [UEX08BT: BLEACH: Thousand-Year Blood War Vol.3 Release Event Cards]"},
+    "733423": {"foto":735293,"carta":"UEPR/BLC-3-009 Toshiro Hitsugaya [UEX08BT: BLEACH: Thousand-Year Blood War Vol.3 Release Event Cards]","de":"UEPR/BLC-3-009 Toshiro Hitsugaya (Gold Foil) [UEX08BT: BLEACH: Thousand-Year Blood War Vol.3 Release Event Cards]"}
+  }
+}

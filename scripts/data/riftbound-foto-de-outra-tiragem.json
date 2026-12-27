@@ -1,0 +1,21 @@
+{
+  "_": "Riftbound: carta sem foto no TCGplayer que usa a foto de outra tiragem com o MESMO desenho (27/12/2026), onde a regra do scripts/lib/imagem-da-irma.mjs não chega. Runa com letra b ou c: o desenho muda de set pra set, mas a b do Unleashed é a do Spiritforged (4 de 4 com foto dos dois lados) e a c é a do Gift (4 de 4). Fichas de duas faces: a foto é da face da frente de outro set, conferida na galeria oficial (Bird, Sprite, Recruit, Gold), na outra Mech do mesmo set, ou na imagem de divulgação (Empowered). A Mech do Vendetta usa a do Radiance, que tem o desenho da do Spiritforged. O Jarvan IV assinado veio com o número errado (179* em vez de 176*), por isso a regra não o ligou à Overnumbered. `cartaz`: a promo da Ahri diz ter foto e o CDN responde 403. Ficaram de fora: as runas do Vendetta e a 214b do Origins (desenho próprio), as fichas Baron Pit, Brush, Reflection, XP Tracker e Sand Soldier (sem foto em tiragem nenhuma) e as promos Bird//Buff e Bird//Brush (sem como conferir). No dia em que o TCGplayer subir a foto da própria carta, o sync usa a dela. Chave = productId sem foto; foto = productId de onde ela vem; carta e de = só pra leitura e pro teste.",
+  "pares": {
+    "694650": {"foto":680331,"carta":"R03b Mind Rune (R03b) [Unleashed]","de":"R03b Mind Rune (R03b) [Spiritforged]"},
+    "694651": {"foto":680432,"carta":"R06b Order Rune (R06b) [Unleashed]","de":"R06b Order Rune (R06b) [Spiritforged]"},
+    "697496": {"foto":737990,"carta":"R03c Mind Rune (R03c) [Unleashed]","de":"R03c Mind Rune (R03c) [Gift of the Rift Bundle]"},
+    "697492": {"foto":737992,"carta":"R06c Order Rune (R06c) [Unleashed]","de":"R06c Order Rune (R06c) [Gift of the Rift Bundle]"},
+    "695875": {"foto":728162,"carta":"T02 // T04 Bird // Buff [Unleashed]","de":"T01 // T02 Bird // Bomb [Radiance]"},
+    "695876": {"foto":728162,"carta":"T02 // T05 Bird // Gold [Unleashed]","de":"T01 // T02 Bird // Bomb [Radiance]"},
+    "696622": {"foto":662994,"carta":"T07 // T04 Sprite // Buff [Unleashed]","de":"274/298 Sprite (274) // Buff [Origins]"},
+    "695877": {"foto":662994,"carta":"T07 // T05 Sprite // Gold [Unleashed]","de":"274/298 Sprite (274) // Buff [Origins]"},
+    "678186": {"foto":721767,"carta":"T01 Mech // Buff [Spiritforged]","de":"T01 // T03 Mech // Gold [Spiritforged]"},
+    "678188": {"foto":728169,"carta":"T03 Gold // Buff [Spiritforged]","de":"T05 // T06 Gold // Mech [Radiance]"},
+    "723243": {"foto":660170,"carta":"T04 // T01 Recruit // Empowered [Vendetta]","de":"272/298 Recruit (272) // Buff [Origins]"},
+    "724641": {"foto":722306,"carta":"179*/167 Jarvan IV, Exemplar of Demacia (Signature) [Radiance]","de":"176/167 Jarvan IV, Exemplar of Demacia (Overnumbered) [Radiance]"},
+    "662891": {"foto":653053,"cartaz":true,"carta":"255/298 Ahri, Nine-Tailed Fox [Riftbound Organized Play Promotional Cards]","de":"255/298 Ahri, Nine-Tailed Fox [Origins]"},
+    "709917": {"foto":729796,"carta":"T03 // T04 Mech // Recruit [Vendetta]","de":"T06 // T07 Mech // Recruit [Radiance]"},
+    "709918": {"foto":728168,"carta":"T01 // T02 Empowered // Gold [Vendetta]","de":"T04 // T07 Empowered // Recruit [Radiance]"},
+    "723244": {"foto":728168,"carta":"T01 // T03 Empowered // Mech [Vendetta]","de":"T04 // T07 Empowered // Recruit [Radiance]"}
+  }
+}

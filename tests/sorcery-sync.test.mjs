@@ -84,6 +84,18 @@ test("carta: só-foil tem o preço do foil nos dois slots e a versão Foil", () 
   assert.deepEqual(price, { u: 0.37, uf: 0.37 });
 });
 
+test("carta: Normal sem foto no TCGplayer usa a do Foil, e só nesse caso", () => {
+  const imagem = (n, f) => {
+    const [par] = pairProducts([{ ...prod(522312, "Standing Stones", RAIDER), imageCount: n }, { ...prod(522318, "Standing Stones (Foil)", RAIDER), imageCount: f }]);
+    const { card } = cardOf(par, GRUPO, "ALP", 1);
+    assert.equal(card.id, "sor-522312", "o id segue o do Normal");
+    return /product\/(\d+)_/.exec(card.image)[1];
+  };
+  assert.equal(imagem(0, 1), "522318");
+  assert.equal(imagem(1, 1), "522312");
+  assert.equal(imagem(0, 0), "522312", "sem foto nenhuma fica o endereço do Normal");
+});
+
 test("carta: raridade None vira vazia; tipo cai na categoria só quando ela diz algo", () => {
   const avatar = cardOf(pairProducts([prod(1, "Necromancer", { Rarity: "None", CardCategory: "Avatar" })])[0], GRUPO, "GOT", 1).card;
   assert.equal(avatar.rarity, "");

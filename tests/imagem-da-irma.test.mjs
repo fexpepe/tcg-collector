@@ -5,7 +5,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { irmasComFoto, nomeBase, numeroBase, qualificadores, temLetraDeVariante, qualificadoresDeArte, setSemCarimbo, fotosDasIrmas, temFotoNoCdn, CARTAZES, foilsVizinhas, REGRAS_BANDAI, REGRAS_DIGIMON, REGRAS_ONEPIECE, REGRAS_VANGUARD } from "../scripts/lib/imagem-da-irma.mjs";
+import { irmasComFoto, paresConferidos, nomeBase, numeroBase, qualificadores, temLetraDeVariante, qualificadoresDeArte, setSemCarimbo, fotosDasIrmas, temFotoNoCdn, CARTAZES, foilsVizinhas, REGRAS_BANDAI, REGRAS_DIGIMON, REGRAS_ONEPIECE, REGRAS_VANGUARD } from "../scripts/lib/imagem-da-irma.mjs";
 
 const T1 = 24861, RAD = 24819, VEN = 24698, SFD = 24519, OGN = 24344, OPP = 24528;
 const p = (productId, groupId, name, number, imageCount) => ({ productId, groupId, name, number, imageCount });
@@ -374,5 +374,54 @@ test("vanguard-foto-de-outra-tiragem.json: mesma carta dos dois lados, só promo
     assert.equal(pares[foto], undefined, `${carta}: a foto é de uma carta sem foto`);
     assert.equal(/\(SP\)/.test(carta), /\(SP\)/.test(de), `${carta}: a SP não tem a caixa de texto da comum`);
     if (!/\(SP\)/.test(carta)) assert.match(carta, /Promo Cards\]$/, carta);
+  }
+});
+
+// 27/12/2026: jogos em que o nome e o número não dizem a arte usam só a tabela.
+test("soPares: sem par na tabela, nem a irmã de mesmo nome e número entra", () => {
+  const UA = g(24602, "Union Arena Promos"), NC = g(24603, "BLEACH: Thousand-Year Blood War Vol. 3 New Card Selection");
+  const produtos = [
+    q(733424, UA, "Shinji Hirako", "UE20BT/BLC-3-010", 0),
+    q(1, NC, "Shinji Hirako", "UE20BT/BLC-3-010", 1),
+    q(733421, UA, "Shunsui Kyoraku", "UE20BT/BLC-3-020", 0),
+    q(735294, UA, "Shunsui Kyoraku (Gold Foil)", "UE20BT/BLC-3-020", 1),
+    q(733422, UA, "Sem Foto", "UE20BT/BLC-3-021", 0),
+    q(2, UA, "Sem Foto (Gold Foil)", "UE20BT/BLC-3-021", 0)
+  ];
+  const pares = { 733421: { foto: 735294 }, 733422: { foto: 2 } };
+  assert.deepEqual([...irmasComFoto(produtos, { soPares: true, pares })], [[733421, 735294]], "o par cuja foto não existe também não vale");
+  assert.equal(irmasComFoto(produtos, { pares }).get(733424), 1, "sem o soPares a regra juntaria as duas artes");
+});
+
+test("tabelas dos jogos menores: mesma carta dos dois lados e nenhuma das que ficaram de fora", async () => {
+  // Rótulo: "<número> <nome> [<set>]"; o Sorcery não tem número. O TCGplayer
+  // às vezes repete o número no nome ("- FAB424", "-P31 (Foil)").
+  const parte = (jogo, s) => {
+    const [, resto, set] = /^(.+) \[([^\]]+)\]$/.exec(s);
+    const [, numero, nome] = jogo === "sorcery" ? [null, "", resto] : /^(\S+(?: \/\/? \S+)?) (.+)$/.exec(resto);
+    return { numero, set, nome: nomeBase(nome.replace(/ \(Judge Pack .*$/, "").replace(/ - ?[A-Z]+\d*-?\d+(?:EN)?(?: \(.*)?$/, "")).toLowerCase() };
+  };
+  const frente = (nome) => nomeBase(nome.split(" // ")[0]);
+  const JOGOS = {
+    riftbound: { minimo: 16, fora: [709313, 709314, 709745, 709747, 662901, 695879, 695880, 678187, 701526, 702608] },
+    sorcery: { minimo: 4, fora: [530319] },
+    shadowverse: { minimo: 7, fora: [675223, 675233, 675220, 675230] },
+    dbfw: { minimo: 8, fora: [548282] },
+    gundam: { minimo: 4, fora: [723245] },
+    godzilla: { minimo: 18, fora: [] },
+    fab: { minimo: 15, fora: [711587, 711588, 701472, 517866, 646475] },
+    unionarena: { minimo: 2, fora: [733424, 733425, 727826] }
+  };
+  for (const [jogo, { minimo, fora }] of Object.entries(JOGOS)) {
+    const pares = await paresConferidos(jogo);
+    assert.ok(Object.keys(pares).length >= minimo, jogo);
+    for (const id of fora) assert.equal(pares[id], undefined, `${jogo} ${id}: sem outra tiragem com o mesmo desenho`);
+    for (const [id, { foto, carta, de }] of Object.entries(pares)) {
+      assert.ok(Number.isInteger(foto) && String(foto) !== id, carta);
+      assert.equal(pares[foto], undefined, `${carta}: a foto é de uma carta sem foto`);
+      const a = parte(jogo, carta), b = parte(jogo, de);
+      // Ficha de duas faces: a foto mostra a da frente.
+      assert.equal(frente(a.nome), frente(b.nome), carta);
+    }
   }
 });

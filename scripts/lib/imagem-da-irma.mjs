@@ -58,28 +58,36 @@
 //     torneio de loja (26/12/2026); no Final Fantasy, os decks do mundial e o
 //     Heavensward; no One Piece, os decks prontos e as promos com selo
 //     (27/12/2026).
+//   - `soPares`: a regra do nome e do número não vale neste jogo, só a tabela.
+//     São seis jogos, ligados em 27/12/2026 com os pares conferidos um a um.
 //   - `cartaz: true` num par: o TCGplayer diz que a carta tem foto, mas o
-//     arquivo é o aviso "Image Coming Soon" (ver CARTAZES abaixo). A carta
-//     conta como sem foto e não serve de irmã pra ninguém.
+//     arquivo é o aviso "Image Coming Soon" (ver CARTAZES abaixo) ou nem
+//     existe (403). A carta conta como sem foto e não serve de irmã pra
+//     ninguém.
 //   - `foilVizinha`: grupos em que a promo "(Foil)" tem o número logo depois
 //     do da comum de mesmo nome (D-PR/1101EN e D-PR/1100EN). A regra do
 //     número igual não as juntava. Aqui o imageCount também mente ao
 //     contrário: 28 delas diziam ter foto e o CDN respondia 403, então quem
 //     decide é o HEAD, na carta e na irmã.
 //
-// Quem usa: Riftbound (regra pura), Yu-Gi-Oh (`arte` e `pares`), Weiß (`arte`),
-// FFTCG (`arte`: a Noir, e `pares`), Palworld (regra pura), DBFW
-// (REGRAS_BANDAI), One Piece (REGRAS_ONEPIECE e `pares`), Digimon
+// Quem usa: Riftbound (regra pura e `pares`), Yu-Gi-Oh (`arte` e `pares`), Weiß
+// (`arte`), FFTCG (`arte`: a Noir, e `pares`), Palworld (regra pura), DBFW
+// (REGRAS_BANDAI e `pares`), One Piece (REGRAS_ONEPIECE e `pares`), Digimon
 // (REGRAS_DIGIMON e `pares`), DBS Masters (REGRAS_DBS), Vanguard
 // (REGRAS_VANGUARD e `pares`). O Weiß tem ainda uma tabela própria, fora
 // daqui, porque a maioria vem do site oficial (aplicaConferidas no
 // sync-weiss.mjs).
-// Ficaram de fora, medido no mesmo dia: Union Arena (as sem foto são as
-// paralelas "(SR*)", outra arte), Sorcery (sem número, e a promo tem arte
-// própria), Godzilla (o "+" do Promotion Pack é outra arte em 38 de 102
-// pares), Gundam (as 4 sem foto são "(Judge Pack 03)", sem par com foto pra
-// conferir a arte) e os jogos sem carta sem foto (Cyberpunk, WoW, Naruto) ou
-// sem irmã (FAB, SWU). Jogo novo: medir antes de ligar.
+// Só com a tabela (`soPares`), porque a regra erra ou não alcança: Union Arena
+// (o mesmo número no UE01NC é outra arte), Sorcery (sem número, e a promo tem
+// arte própria), Godzilla (o "+" do Promotion Pack é outra arte em 38 de 102
+// pares), Gundam (promo de juiz), Shadowverse (a ficha P07 é a T07 em foil) e
+// FAB (a promo dourada tem número próprio).
+// Ficaram de fora: Star Wars: Unlimited (medido em 27/12/2026: a promo e a do
+// Gift Box têm arte própria nos 11 pares vistos), Grand Archive, e os
+// jogos sem carta sem foto (Cyberpunk, WoW, Naruto). Jogo novo: medir antes de
+// ligar.
+
+import { readFile } from "node:fs/promises";
 
 const QUALIFICADORES_DO_FIM = /(\s*\([^()]*\))+\s*$/;
 // "(060)", "(OP17-119)", "(P-053)": código ou número repetido no nome, não
@@ -181,7 +189,7 @@ export function setSemCarimbo(grupo, carimbo) {
 // só a regra `carimbo` usa). Devolve Map productId sem foto → productId da
 // irmã com foto. `regras`: ver o cabeçalho.
 export function irmasComFoto(produtos, regras = {}) {
-  const { carimbo = null, soArteBase = false, pares = {} } = regras;
+  const { carimbo = null, soArteBase = false, soPares = false, pares = {} } = regras;
   const mesmoSet = (p, q) => {
     if (!carimbo) return true;
     const a = setSemCarimbo(p.grupo, carimbo);
@@ -204,7 +212,7 @@ export function irmasComFoto(produtos, regras = {}) {
     const doPar = temFoto.has(conferida) ? conferida : null;
     // O par vale também pra carta com qualificador ("(Level 2)"), que a regra
     // da arte base pula: foi conferido na imagem, não deduzido do nome.
-    if (soArteBase && minhaArte) {
+    if (soPares || (soArteBase && minhaArte)) {
       if (doPar) irmas.set(p.productId, doPar);
       continue;
     }
@@ -275,6 +283,12 @@ export async function temFotoNoCdn(url) {
   } catch {
     return false;
   }
+}
+
+// A tabela `pares` de um jogo: scripts/data/<jogo>-foto-de-outra-tiragem.json.
+export async function paresConferidos(jogo) {
+  const arquivo = new URL(`../data/${jogo}-foto-de-outra-tiragem.json`, import.meta.url);
+  return JSON.parse(await readFile(arquivo, "utf8")).pares;
 }
 
 // Jeito único de ligar a regra num sync: `anota` cada produto com a carta que
