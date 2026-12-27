@@ -202,6 +202,18 @@ import { medirShell } from "./lib/peso-shell.mjs";
 // cobria coleção, pastas e listas ainda passava 58 B. A main estava em
 // 86.354 (os filtros da #375 gastaram 115 B no mesmo dia) e fica em 86.633:
 // sobram 151 B. A saída de verdade segue sendo o MARKETS fora do núcleo.
+//
+// 2026-12-27: o teto do shared.js NÃO sobe. O MARKETS já tinha saído (é o
+// src/lojas.js) e os apelidos japoneses também (vão na carta, pelo build), e
+// mesmo assim a main chegou a 86.779, a 5 B do teto. Saíram os desenhos dos
+// gráficos de graduadas e do Preço da Comunidade, com a régua de tempo, pro
+// src/grafico-preco.js (-1.407 B). As cores de tipo voltaram pro detail.js, a
+// única tela que as usa, e as barras de distribuição da Coleção foram
+// apagadas: os cartões delas mudaram pro Painel e ninguém mais as desenhava
+// (-327 B). Ficou em 85.045, com 1.739 B livres. Próxima alavanca já medida: a imagem em canvas
+// pra compartilhar (canvasCardHelpers e baixarCanvasPng), ~520 B. Ficou no
+// núcleo porque a folha de compartilhar do celular só abre perto do toque da
+// pessoa, e um download no meio pode passar da hora.
 const final = process.argv[2] === "--final";
 const dir = final ? process.argv[3] || "." : process.argv[2] || "/tmp/ci-min";
 const shell = final ? medirShell(dir) : null;
