@@ -194,12 +194,18 @@ export const CODIGOS_FIXOS = {
 // Pack" aparecia igual às outras três listas da mesma página (conferido na
 // tela em 27/09/2026) — vira "Happy Set Reward Pack (Dragonite & Mewtwo &
 // Camerupt & Sinistcha)". Só palavras do wiki, reordenadas; nada inventado.
+//
+// Página de DOIS sets, com os nomes separados por barra ("Black Bolt Surge/
+// White Flare Burst", 2026-12-28): cada lista tem o nome da sua metade. Sem
+// isso o título caía no "a página já contém o título" e os dois sets saíam
+// com o nome da página inteira, iguais na tela e no endereço.
 const NOME_LONGO = 40;
 export function nomeDoSet(base, titulo, listas) {
   const t = String(titulo || "").replace(/\s*\(Simplified Chinese\)\s*$/i, "").trim();
   if (listas <= 1 || !t) return base;
   const norm = (x) => x.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
   const nb = norm(base), nt = norm(t);
+  if (base.includes("/") && base.split("/").some((metade) => norm(metade) === nt)) return t;
   if (nt.includes(nb) || nt.includes(nb.replace(/s$/, ""))) return t;
   if (nb.includes(nt)) return base;
   const bw = base.split(/\s+/), tw = t.split(/\s+/);
@@ -409,6 +415,16 @@ export function completarDatas(sets) {
   return sets;
 }
 
+// Set que ainda não saiu (2026-12-28). O wiki abre a página antes do
+// lançamento e vai preenchendo a lista conforme as cartas são reveladas: o
+// Mega Sky Streak estava com 57 das 251 a 18 dias de sair, e o Gem Pack Vol. 8
+// com 11. O merge só acrescenta e atualiza carta, nunca tira, então número
+// corrigido depois deixaria carta fantasma no catálogo. Entra na primeira
+// rodada depois da data. Set de promo fica: a data dele é a do começo da série.
+export function aindaNaoSaiu(set, hoje) {
+  return !!(set && !set.promo && set.release && String(set.release) > String(hoje));
+}
+
 // ── página de carta ─────────────────────────────────────────────────────────
 // Do infobox: espécie, estágio e as IMPRESSÕES ({{PokémoncardInfobox/
 // Expansion|expansion=…|rarity=…|cardno=…|jpexpansion=…|jprarity=…|jpcardno=…}}).
@@ -479,7 +495,7 @@ const especial = (p) => ESPECIAL.test(p.rarity || "") || ESPECIAL.test(p.jprarit
 //   4. senão null — melhor sem imagem do que a arte de OUTRA raridade (a SAR
 //      no lugar da RR).
 // Devolve { en: {set, number} | null, ja: {set, number} | null } ou null.
-export function escolherImpressao(prints, rarity, { promo = false } = {}) {
+export function escolherImpressao(prints, rarity, { promo = false, pokemon = true } = {}) {
   const ps = (prints || []).filter((p) => p && ((p.expansion && p.cardno) || (p.jpexpansion && p.jpcardno)));
   if (!ps.length) return null;
   const r = String(rarity || "").trim().toLowerCase();
@@ -488,6 +504,28 @@ export function escolherImpressao(prints, rarity, { promo = false } = {}) {
     ja: p.jpexpansion && p.jpcardno ? { set: p.jpexpansion, number: p.jpcardno.split("/")[0].trim() } : null
   });
   const comEn = (xs) => xs.find((p) => p.expansion && p.cardno) || xs[0];
+  // Gem Pack: a raridade diz o BRILHO, não a arte (2026-12-28, conferido numa
+  // amostra de cartas chinesas dos Vols. 1 a 7). As C, U, R e RR de um Pokémon
+  // são a arte comum com outro padrão no fundo (energia, Poké Ball, Master Ball,
+  // selo do pacote). A RRR é o VMAX comum ou a full art, igual à Illustration
+  // Rare quando a página tem UMA — sem ela é desenho só da China, e a arte comum
+  // ali seria outra carta. A R de página com impressão "S" pode ser a do Pokémon
+  // brilhante (a 01-06 do Vol. 1), que também não é a comum: fica sem imagem.
+  // Treinador também fica: a página junta 25 anos de reimpressões, e a primeira
+  // é a Poké Ball de 1999, não o desenho atual que a China imprimiu.
+  const gem = /^gem (c|u|r|rr|rrr)$/.exec(r);
+  if (gem) {
+    if (gem[1] === "rrr") {
+      const vmax = ps.filter((p) => /^rare vmax$/i.test(p.rarity));
+      const ars = ps.filter((p) => /^(AR|CHR)$/i.test(p.jprarity) || /^illustration rare$/i.test(p.rarity));
+      const uma = vmax.length ? vmax : ars;
+      return uma.length === 1 ? ref(uma[0]) : null;
+    }
+    if (ps.length > 1 && !pokemon) return null;
+    if (gem[1] === "r" && ps.some((p) => /^S$/i.test(p.jprarity))) return null;
+    const comuns = ps.filter((p) => !especial(p));
+    return comuns.length ? ref(comEn(comuns)) : null;
+  }
   const cand = r ? ps.filter((p) => p.jprarity && p.jprarity.toLowerCase() === r) : [];
   if (cand.length) return ref(comEn(cand));
   if (ps.length === 1) return ref(ps[0]);
