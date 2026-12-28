@@ -1533,7 +1533,12 @@ régua do japonês: ingestão LOCAL, cache versionado, build sem rede.
    `data/zh-import/<setId>.json` (uma carta por linha). O **código do set**
    sai do símbolo de cada lista (`SetSymbolCSM1a.png` → `CSM1aC`, o id que a
    TCGdex usa; `CS15` → `CS1.5C`), com `CODIGOS_FIXOS` pras listas sem
-   símbolo. Resultado da 1ª rodada: 115 sets, 12,2 mil cartas.
+   símbolo. Resultado da 1ª rodada: 115 sets, 12,2 mil cartas; da 2ª
+   (28/12/2026): 118 sets, 12,9 mil. Duas regras vieram dela: **set que ainda
+   não saiu fica de fora** (`aindaNaoSaiu`: o wiki abre a página meses antes,
+   com um pedaço da lista) e página de carta que faltava na rodada passada é
+   **relida sempre** — antes o "não existe" ficava no cache pra sempre, e foi
+   relendo que 1,4 mil cartas ganharam imagem.
 2. **`scripts/import-zh.mjs`** (build, sem rede, depois do `enrich-ja` e antes
    do merge): monta as cartas e grava `data/zh-newcards.generated.json`, que o
    merge injeta como as da TCGCSV (`prov: "bulbapedia"`, id
@@ -1551,10 +1556,15 @@ régua do japonês: ingestão LOCAL, cache versionado, build sem rede.
    primeiro, JA depois) — mesma regra do fallback da edição PT: arte igual,
    texto em outra língua. Medido na 1ª rodada: imagem em 81% das cartas
    (9,7 mil pela EN, 120 pela JA); a amostra conferida bateu SAR→SIR,
-   SR→Ultra Rare, HR→Rainbow, UR→Hyper/Secret, S→Shiny, K→Radiant.
+   SR→Ultra Rare, HR→Rainbow, UR→Hyper/Secret, S→Shiny, K→Radiant. Na 2ª
+   rodada, 92% (11,8 mil pela EN, 154 pela JA).
+   **Gem Pack** tem regra própria, porque lá a raridade diz o brilho e não a
+   arte: C, U, R e RR são a carta comum com outro padrão no fundo; a RRR é o
+   VMAX comum ou a Illustration Rare, e fica **sem imagem** quando a página não
+   tem uma (é full art que só a China imprimiu, como o Ponyta do Vol. 4).
 
-**Tela de Sets**: das 114 edições, 27 são as expansões de booster (18
-principais — contando Radiant/Verdant/Abundant e afins como sets separados,
+**Tela de Sets** (contagem da 1ª rodada): das 114 edições, 27 são as
+expansões de booster (18 principais — contando Radiant/Verdant/Abundant e afins como sets separados,
 porque cada versão tem código e lista próprios — e 9 subsets ".5"). Os 55
 decks, kits e caixas (`tipoDoSet` pelo título da página: starter deck, Battle
 Party, Happy Set, Master Strategy, Start Deck 100, "Gift Box") levam
@@ -1574,10 +1584,10 @@ mostra); série com o id/nome da TCGdex (`SM`/`太阳&月亮`, `S`/`剑&盾`,
 mesmo nas quatro versões (Journey/Hope/Surprise/Gathering), que só mudam a
 chance dos padrões.
 
-Fica de fora: **scan chinês** (os Gem Packs e parte dos sets novos não têm
-página de carta no wiki e ficam sem imagem; o Archives tem scans chineses
-esparsos, listáveis só da rede local), nome em chinês (a 52poke tem, mesma
-licença), variantes espelhada/Poké Ball/Master Ball (C/U saem Normal, o resto
+Fica de fora: **scan chinês** (a foto é da impressão EN/JA, sem o padrão do
+fundo dos Gem Packs, e as full arts exclusivas ficam sem imagem; o Archives tem
+scans chineses esparsos, listáveis só da rede local), nome em chinês (a
+52poke tem, mesma licença), variantes espelhada/Poké Ball/Master Ball (C/U saem Normal, o resto
 Holo) e **preço** — nenhuma fonte grátis cota esses sets (o PriceCharting tem
 os Gem Packs, mas só com licença comercial).
 

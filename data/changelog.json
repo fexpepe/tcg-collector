@@ -1,5 +1,23 @@
 [
  {
+  "d": "2026-12-28",
+  "k": "catalog",
+  "u": "/games/pokemon",
+  "h": {
+   "pt": "Pokémon chinês: três sets novos e mais 1.387 cartas com imagem",
+   "en": "Chinese Pokémon: three new sets and 1,387 more cards with a picture",
+   "es": "Pokémon chino: tres sets nuevos y 1.387 cartas más con imagen"
+  },
+  "cards": [
+   "https://assets.tcgdex.net/en/sv/sv10/202/high.webp",
+   "https://assets.tcgdex.net/en/sv/sv10.5b/172/high.webp",
+   "https://assets.tcgdex.net/en/sv/sv10.5w/173/high.webp"
+  ],
+  "pt": "Entraram o Gem Pack Vol. 7, o Black Bolt Surge e o White Flare Burst, lançados na China em novembro, e mais 185 promos. Os Gem Packs anteriores, que quase não tinham foto, agora têm. A foto é a da mesma carta em inglês ou japonês, sem o padrão do fundo chinês. As full arts que só saíram na China continuam sem imagem, e essas cartas ainda não têm preço.",
+  "en": "Gem Pack Vol. 7, Black Bolt Surge and White Flare Burst, released in China in November, are in, along with 185 more promos. The earlier Gem Packs, which had almost no pictures, now have them. The picture is the English or Japanese printing of the same card, without the Chinese background pattern. Full arts printed only in China still have no picture, and these cards have no price yet.",
+  "es": "Llegaron Gem Pack Vol. 7, Black Bolt Surge y White Flare Burst, lanzados en China en noviembre, y 185 promos más. Los Gem Packs anteriores, que casi no tenían foto, ahora la tienen. La foto es la de la misma carta en inglés o japonés, sin el patrón de fondo chino. Las full arts que solo salieron en China siguen sin imagen, y estas cartas todavía no tienen precio."
+ },
+ {
   "d": "2026-12-26",
   "k": "catalog",
   "u": "/vintage",

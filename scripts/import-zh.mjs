@@ -73,7 +73,7 @@ for (const { page, set, cards } of setsZh) {
   const cab = { ...set, logo: temLogo ? logo : "", kind: tipoDoSet(page) };
   const vistos = new Map();
   for (const raw of cards) {
-    const imp = escolherImpressao(expandirImpressoes(raw.prints), raw.rarity, { promo: /-PC$/.test(set.id) });
+    const imp = escolherImpressao(expandirImpressoes(raw.prints), raw.rarity, { promo: /-PC$/.test(set.id), pokemon: !!raw.dexId });
     const arte = imp ? arteDe(imp, idx) : null;
     const n = (vistos.get(raw.number) || 0) + 1;
     vistos.set(raw.number, n);
