@@ -1539,6 +1539,13 @@ régua do japonês: ingestão LOCAL, cache versionado, build sem rede.
    com um pedaço da lista) e página de carta que faltava na rodada passada é
    **relida sempre** — antes o "não existe" ficava no cache pra sempre, e foi
    relendo que 1,4 mil cartas ganharam imagem.
+   **Lista trocada na fonte**: o Kitakami Theme Pack (`CSVNC`) foi ao ar em
+   27/09/2026 com as 147 cartas do Travel Theme Pack (`CSVL2C`), erro da
+   página do wiki. A lista certa tem 44 e repete os números com outra carta, e
+   nem o sync nem o merge tiram carta publicada. Em 28/12/2026 o `CSVNC` foi
+   aposentado à mão no `card-id-merges.json`, apontando pro Travel (quem marcou
+   segue com a carta que marcou), e a lista certa entrou como `CSVN`
+   (`SETID_FIXO`). Id que já saiu com uma carta nunca passa pra outra.
 2. **`scripts/import-zh.mjs`** (build, sem rede, depois do `enrich-ja` e antes
    do merge): monta as cartas e grava `data/zh-newcards.generated.json`, que o
    merge injeta como as da TCGCSV (`prov: "bulbapedia"`, id
@@ -1562,6 +1569,9 @@ régua do japonês: ingestão LOCAL, cache versionado, build sem rede.
    arte: C, U, R e RR são a carta comum com outro padrão no fundo; a RRR é o
    VMAX comum ou a Illustration Rare, e fica **sem imagem** quando a página não
    tem uma (é full art que só a China imprimiu, como o Ponyta do Vol. 4).
+   Quando a lista não traz raridade e a foto da carta mostra outra arte, a
+   impressão é fixada à mão em `IMPRESSOES_FIXAS` (as quatro especiais e a 028
+   do Kitakami, conferidas no anúncio oficial).
 
 **Tela de Sets** (contagem da 1ª rodada): das 114 edições, 27 são as
 expansões de booster (18 principais — contando Radiant/Verdant/Abundant e afins como sets separados,

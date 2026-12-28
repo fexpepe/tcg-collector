@@ -183,6 +183,20 @@ export const CODIGOS_FIXOS = {
   "Master Strategy Deck Building Sets|Gholdengo ex Master Strategy Deck Building Set": "CSVM2c"
 };
 
+// setId que não é o código + "C", e por quê. Chave: o que a regra daria.
+//
+// CSVNC (Kitakami Theme Pack): em 27/09/2026 a página do wiki trazia, por
+// engano, a lista do Travel Theme Pack (CSVL2C), e as 147 cartas foram ao ar
+// com id CSVNC-*. A lista certa tem 44 e repete os números com OUTRA carta: a
+// 001 era Scyther e é Dipplin. Trocar só a lista transformaria em silêncio a
+// carta de quem marcou. Os ids CSVNC-* ficaram pra sempre com o que mostravam,
+// a carta do Travel (data/card-id-merges.json), e a lista certa entra como CSVN.
+const SETID_FIXO = { CSVNC: "CSVN" };
+
+// Nome que o wiki grafou errado na entrada da lista (a página da carta escreve
+// certo). Só o nome muda: o link da página tem de seguir como está lá.
+const GRAFIAS = { "HearthFlame Mask Ogerpon ex": "Hearthflame Mask Ogerpon ex" };
+
 // Nome do set a partir da página e do título da lista. Lista única = o nome
 // da PÁGINA (o wiki copia cabeçalho de outro set: a lista do Terastal
 // Gathering se chama "Stellar Crystal", a do Gem Pack Vol. 3 "Gem Pack Vol.
@@ -247,7 +261,7 @@ export function nomeDaEntrada(campo) {
   const id = templates(s, /^TCG ID$/i)[0];
   if (id && id.params.length >= 2) {
     const [set, nome, n] = id.params;
-    return { name: plain(nome), page: n ? `${plain(nome)} (${plain(set)} ${plain(n)})` : "" };
+    return { name: GRAFIAS[plain(nome)] || plain(nome), page: n ? `${plain(nome)} (${plain(set)} ${plain(n)})` : "" };
   }
   const l = /^\[\[([^\]|]+)(?:\|[^\]]*)?\]\]/.exec(s);
   if (l) return { name: l[1].replace(/\s*\([^)]*\)\s*$/, "").trim(), page: l[1].trim() };
@@ -339,7 +353,7 @@ export function parseSetPage(wikitext, title) {
   // lista. Nome e total por lista.
   const porSet = new Map();
   const add = (code, name, entry) => {
-    const setId = `${code}C`;
+    const setId = SETID_FIXO[`${code}C`] || `${code}C`;
     // `promo`: set de promo e a página É a lista oficial dele ("SV-P
     // Promotional cards") — quem junta páginas (o sync) dá preferência a ela.
     const promo = !!entry.promo;
@@ -538,6 +552,27 @@ export function escolherImpressao(prints, rarity, { promo = false, pokemon = tru
   return null;
 }
 
+// A impressão conferida na FOTO da carta chinesa, quando a lista não traz a
+// raridade e a regra acima cairia na arte de outra. Vence a escolherImpressao.
+//
+// Kitakami Theme Pack (28/12/2026): as quatro cartas acima do total (041 a 044
+// de 040) são artes especiais de cartas que o set já tem, e a lista do wiki não
+// diz isso. Sem a tabela saíam com a arte comum. Conferidas no anúncio oficial
+// de 17/04/2026 (pokemon.cn/tcg/product/19697.html, no Wayback). A 028 é o
+// contrário: a página do Pecharunt lista primeiro a promo 129, que é a arte da
+// 042, e a comum do set é a 149.
+const IMPRESSOES_FIXAS = {
+  "CSVN-028": ["SVP Black Star Promos", "149"],
+  "CSVN-041": ["SVP Black Star Promos", "123"],
+  "CSVN-042": ["SVP Black Star Promos", "129"],
+  "CSVN-043": ["Twilight Masquerade", "190"],
+  "CSVN-044": ["Twilight Masquerade", "217"]
+};
+export function impressaoFixa(setId, number) {
+  const f = IMPRESSOES_FIXAS[`${setId}-${number}`];
+  return f ? { en: { set: f[0], number: f[1] }, ja: null } : null;
+}
+
 // ── arte pela impressão EN/JP ───────────────────────────────────────────────
 // Nome de set comparável entre a Bulbapedia e o catálogo ("Pokémon Card 151",
 // "SVP Black Star Promos", "Sun & Moon").
@@ -627,7 +662,13 @@ export function categoriaDe({ type, subtype, name }) {
 // Poké Ball/Master Ball nas C/U/R — o catálogo não modela padrão, e chutar
 // "Reverse" em set cuja impressão não conhecemos criaria variante que não
 // existe; fica pra quando houver fonte.
-export function variantesDe(rarity) {
+//
+// Set sem raridade na lista mas com toda carta foil sai como Holo. O Kitakami
+// Theme Pack é o único conferido: o anúncio oficial diz que o pacote traz cinco
+// cartas brilhantes e lista os 44 tipos assim (a fonte é a do IMPRESSOES_FIXAS).
+const SETS_SO_HOLO = new Set(["CSVN"]);
+export function variantesDe(rarity, setId = "") {
+  if (SETS_SO_HOLO.has(setId)) return ["Holo"];
   const r = String(rarity || "").trim();
   if (!r || /^(C|U|Common|Uncommon)$/i.test(r)) return ["Normal"];
   return ["Holo"];
@@ -683,7 +724,7 @@ export function montarCarta(raw, set, { arte, revNames, sufixo } = {}) {
     image: (arte && arte.image) || "",
     // O acabamento que a lista anota (acabamentoDaEntrada) vence a regra pela
     // raridade: é o que separa as duas impressões da mesma promo.
-    variants: raw.acabamento ? [raw.acabamento] : variantesDe(raw.rarity)
+    variants: raw.acabamento ? [raw.acabamento] : variantesDe(raw.rarity, set.id)
   };
   if (cat.types) card.types = cat.types;
   if (cat.trainerType) card.trainerType = cat.trainerType;
