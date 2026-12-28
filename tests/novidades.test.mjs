@@ -23,6 +23,19 @@ test("ordena do mais novo pro mais antigo e mantém a ordem do arquivo no mesmo 
   assert.deepEqual(saida.map((x) => x.n), [2, 3, 1]);
 });
 
+// 2026-12-28: a cópia guardada pelo service worker era a lista de antes do
+// redesenho, e a tela escreveu "undefined" no lugar do ícone de toda nota.
+test("nota sem tipo (lista guardada de antes do redesenho) entra como site, nunca undefined", () => {
+  const saida = N.ordena([{ d: "2026-11-13", en: "x" }, { d: "2026-11-12", k: "outro" }, { d: "2026-11-11", k: "game" }]);
+  assert.deepEqual(saida.map((x) => x.k), ["site", "site", "game"]);
+});
+
+test("a lista vem da rede, e a cópia guardada só entra quando a rede falha", () => {
+  const rede = fonte.indexOf('le("data/changelog.json?sleevu_retry=1"');
+  const guardada = fonte.indexOf('.catch(() => le("data/changelog.json"))');
+  assert.ok(rede > 0 && guardada > rede, "pela rota comum do data/, o service worker entrega a lista da visita anterior");
+});
+
 test("a capa é a mais nova com carta ou print; logo sozinho não abre a página", () => {
   const logo = { d: "2026-11-13", logo: "x" };
   const print = { d: "2026-11-10", shot: "y" };

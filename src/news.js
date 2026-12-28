@@ -36,7 +36,11 @@
   const temArte = (it) => !!(it.cards || it.shot || it.logo);
   // Do mais novo pro mais antigo. O sort é estável: no mesmo dia vale a ordem do
   // arquivo, que é a do que importa mais.
-  const ordena = (itens) => itens.filter((it) => it && it.d).sort((a, b) => b.d.localeCompare(a.d));
+  // Nota sem tipo conhecido vira "site": o tipo escolhe o ícone e o rótulo, e sem
+  // ele a tela escrevia "undefined" por cima do texto (2026-12-28).
+  const ordena = (itens) => itens.filter((it) => it && it.d)
+    .map((it) => (TIPOS.includes(it.k) ? it : { ...it, k: "site" }))
+    .sort((a, b) => b.d.localeCompare(a.d));
   // A que abre a página: a mais nova com carta ou print. Logo sozinho não segura
   // meia tela.
   const destaque = (itens) => itens.find((it) => it.cards || it.shot) || null;
@@ -248,8 +252,14 @@
     lista.innerHTML = `<p class="empty-state">${escapeHtml(t("news.empty"))}</p>`;
     lista.removeAttribute("aria-busy");
   };
-  fetch("data/changelog.json")
-    .then((r) => (r.ok ? r.json() : []))
+  // O service worker responde data/ com a cópia guardada e só atualiza por trás:
+  // quem já tinha aberto as novidades via a lista da visita ANTERIOR, e depois do
+  // redesenho essa lista era a antiga, sem tipo nem ilustração (2026-12-28). O
+  // ?sleevu_retry=1 busca na rede e renova a cópia (recuperaArquivo, no sw.js);
+  // vale também pro SW velho que a pessoa ainda tem. Sem rede, serve a guardada.
+  const le = (url, op) => fetch(url, op).then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))));
+  le("data/changelog.json?sleevu_retry=1", { cache: "no-cache" })
+    .catch(() => le("data/changelog.json"))
     .then((lidos) => {
       itens = ordena(Array.isArray(lidos) ? lidos : []);
       if (!itens.length) { vazio(); return; }
