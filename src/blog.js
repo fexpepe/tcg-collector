@@ -86,6 +86,7 @@
     };
     let posts = [];
     let temMais = false;
+    let offset = 0; // Os guias locais não ocupam linhas no Supabase.
 
     // A mesma regra do aplicaFiltros da borda (functions/blog/index.js).
     const visiveis = () => {
@@ -146,9 +147,11 @@
     mais.addEventListener("click", async () => {
       mais.disabled = true;
       try {
-        const novos = await leituraPublica(`/rest/v1/posts?select=${COLUNAS_LISTA}&status=eq.published&order=published_at.desc&offset=${posts.length}&limit=${POR_PAGINA + 1}`);
+        const novos = await leituraPublica(`/rest/v1/posts?select=${COLUNAS_LISTA}&status=eq.published&order=published_at.desc&offset=${offset}&limit=${POR_PAGINA + 1}`);
         temMais = novos.length > POR_PAGINA;
-        posts = posts.concat(novos.slice(0, POR_PAGINA));
+        const pagina = novos.slice(0, POR_PAGINA);
+        offset += pagina.length;
+        posts = posts.concat(pagina.filter(p => !posts.some(atual => atual.slug === p.slug)));
         desenhaFiltros();
         desenhaLista();
       } catch (e) {
@@ -160,6 +163,7 @@
     if (daBorda && Array.isArray(daBorda.posts)) {
       // A borda já desenhou a lista (com os filtros da URL): só os controles.
       posts = daBorda.posts;
+      offset = daBorda.offset ?? posts.length;
       temMais = !!daBorda.temMais;
       desenhaFiltros();
       mais.hidden = !temMais;
@@ -171,6 +175,7 @@
         .then((linhas) => {
           temMais = linhas.length > POR_PAGINA;
           posts = linhas.slice(0, POR_PAGINA);
+          offset = posts.length;
           desenhaFiltros();
           desenhaLista();
         })
@@ -268,7 +273,7 @@
     if (cta && shared.getSession && shared.getSession()) cta.hidden = true;
     souEditor().then((sim) => {
       const botao = document.querySelector("[data-blog-manage]");
-      if (!sim || !botao) return;
+      if (!sim || !botao || !dados.id) return;
       botao.href = "blog-editor?id=" + encodeURIComponent(dados.id) + (dados.original && dados.lang !== dados.original ? "&versao=" + dados.lang : "");
       botao.hidden = false;
     });

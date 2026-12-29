@@ -14618,6 +14618,9 @@ fieldset.setting-pais-grupo legend { color: var(--text); font-weight: 700; }
 /* --- Números -------------------------------------------------------------- */
 /* Hairlines em cima e embaixo (as mesmas do og-image e do kit de parceiros),
    números alinhados à esquerda com divisória entre eles. */
+.lp-catalog-links { display: flex; flex-wrap: wrap; gap: 0 20px; margin-top: 8px; justify-content: center; }
+.lp-catalog-links a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; font-size: .93rem; text-underline-offset: 4px; color: var(--text); text-decoration: underline; }
+.lp-catalog-links a:hover { color: var(--accent-ink); }
 .lp-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .lp-stat { padding: clamp(18px, 2.4vw, 28px) clamp(14px, 2vw, 26px); }
 .lp-stat:first-child { padding-left: 0; }
@@ -16730,6 +16733,16 @@ html[data-iab="app"] [data-binder-tab-btn="print"] { display: none; }
    resposta ficarem lado a lado na leitura. */
 .vs-table tbody td:first-child { color: var(--muted); width: 26%; }
 .vs-table tbody tr:nth-child(odd) td { background: color-mix(in srgb, var(--panel-strong) 45%, transparent); }
+@media (max-width: 620px) {
+  .vs-table, .vs-table tbody { display: block; min-width: 0; }
+  .vs-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .vs-table tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 12px; border: 1px solid var(--line); }
+  .vs-table tbody td:first-child { grid-column: 1 / -1; width: auto; color: var(--text); font-weight: 700; background: var(--panel-strong); }
+  .vs-table tbody td + td { border: none; overflow-wrap: anywhere; }
+  .vs-table tbody td:nth-child(2)::before, .vs-table tbody td:nth-child(3)::before { display: block; font-weight: 700; margin-bottom: 4px; }
+  .vs-table tbody td:nth-child(2)::before { content: "Sleevu"; }
+  .vs-table tbody td:nth-child(3)::before { content: "Collectr"; }
+}
 .vs-stamp { color: var(--muted); font-size: 13px; border-left: 3px solid var(--line); padding-left: 12px; }
 
 /* ── Mercado do jogo (sets.html, src/mercado.js) ──────────────────────────

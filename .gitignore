@@ -136,3 +136,9 @@ scripts/og/.probe.html
 **/.impeccable/mocks/
 **/.impeccable/build/
 **/.impeccable/live/
+
+# Estatísticas e amostra geradas com /games
+/catalog-stats.html
+/pt-br/catalogo-tcg.html
+/catalog-stats.csv
+/catalog-sample.csv

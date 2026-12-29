@@ -212,6 +212,7 @@ export function pecasDoSet({ jogo, slug, nome, cartas, slugs, lang = "pt", texto
         <h2>${fixo("idx.cardsOf", fixos)} ${escapeHtml(nome)}</h2>
         <details><summary>${verLista(lista.length, fixos)}</summary><ul>${lista.map((c) =>
           `<li><a href="${escapeAttr(urlDaCarta(c))}">${escapeHtml(c.name)}</a>${codigo(c) ? ` <small>${escapeHtml(codigo(c))}</small>` : ""}</li>`).join("")}</ul></details>
+        <p><a href="/games/${escapeAttr(jogo.url)}">${fixo("idx.setsOf", fixos)} ${escapeHtml(jogo.nome)}</a> · <a href="/games">${fixo("idx.allLists", fixos)}</a></p>
       </section>` : "";
 
   return {
