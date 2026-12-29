@@ -217,6 +217,11 @@ test("os caminhos com nome de Início chegam aqui, e o logo de quem tem conta ta
   assert.ok(compartilhado.includes('if (brand) brand.setAttribute("href", getSession() ? "home" : "/");'));
 });
 
+test("a primeira abertura guarda a cópia do dia no cache que o service worker lê", () => {
+  const dados = ler("sw.js").match(/const DATA_CACHE = "([^"]+)"/)[1];
+  assert.ok(ler("src/hoje.js").includes(`caches.open("${dados}").then((c) => c.put("/data/hoje.generated.json", copia))`), "sem rede, a segunda abertura acha a página vazia");
+});
+
 test("mais vistas da semana: função do banco com limites, e a contagem antiga como reserva", () => {
   const sql = ler("supabase/migrations/20261229a_cartas_da_semana.sql");
   assert.match(sql, /security definer\nset search_path = public/);

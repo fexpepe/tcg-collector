@@ -429,7 +429,20 @@
   // O service worker responde data/ com a cópia guardada, que aqui é a de ontem;
   // o ?sleevu_retry=1 busca na rede e renova a cópia (recuperaArquivo, no sw.js).
   // Sem rede, serve a guardada, que diz de que dia é o preço.
-  const le = (url, op) => fetch(url, op).then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))));
+  const le = (url, op) => fetch(url, op).then((r) => {
+    if (!r.ok) throw new Error(String(r.status));
+    const copia = r.clone();
+    return r.json().then((dia) => { guardaCopia(copia); return dia; });
+  });
+  // Na primeira abertura o service worker ainda está se instalando e não vê este
+  // pedido: sem a cópia feita aqui, no cache de dados dele, quem abria o app uma vez
+  // e voltava sem rede achava a página vazia (bancada do app, 2026-12-29).
+  function guardaCopia(copia) {
+    try {
+      if (!navigator.serviceWorker || navigator.serviceWorker.controller) return;
+      caches.open("tcg-data-v1").then((c) => c.put("/data/hoje.generated.json", copia)).catch(() => {});
+    } catch (e) { /* sem Cache Storage: segue sem a cópia */ }
+  }
   le("data/hoje.generated.json?sleevu_retry=1", { cache: "no-cache" })
     .catch(() => le("data/hoje.generated.json"))
     .catch(() => null)
