@@ -3330,6 +3330,11 @@
     });
   }
 
+  // O "Início" do menu e da barra é o "Hoje no Sleevu" (/home). Só quem não tem
+  // conta e nunca viu a apresentação (a landing) passa por ela, uma vez: a regra e
+  // o data-estreia são do theme.js.
+  const inicio = document.documentElement.hasAttribute("data-estreia") ? "/" : "home";
+
   // Constrói a navegação das páginas: Início | Pokémon ▾ (Pokédex, Sets,
   // Artistas) | Coleção. O HTML só informa a página ativa via data-active-page.
   function initPageNav() {
@@ -3403,9 +3408,8 @@
     // Site único (sleevu.app): tudo é relativo. Menu ÚNICO e idêntico em todas as
     // páginas (sem ramo hub-vs-jogo). O jogo é a sessão do site; os links de
     // Explorar carregam ?game= pra ENTRAR no jogo escolhido.
-    const apexUrl = "/";
     const brand = document.querySelector(".brand");
-    if (brand) brand.setAttribute("href", apexUrl);
+    if (brand) brand.setAttribute("href", getSession() ? "home" : "/");
 
     // "Jogos" = grade dos jogos em atividade (hub); "Vintage" = o acervo dos
     // que saíram de linha; "Explorar" = busca GLOBAL multi-jogo.
@@ -3463,10 +3467,8 @@
     // de Vendas, que também é dinheiro), e o caminho principal passou a ser o
     // botão "Abrir o Portfólio" do cartão de patrimônio do Hub, que ganhou
     // destaque (.hb-cta) pra compensar.
-    // "Início" (2026-12-29): de quem entrou é o "Hoje no Sleevu" (/home); de
-    // quem não entrou, a landing, que continua no clique do logo pra todos.
     nav.innerHTML = `
-      ${loggedIn ? link("home", "nav.home", "hoje") : link(apexUrl, "nav.home", "home")}
+      ${link(inicio, "nav.home", "hoje")}
       ${exploreMega}
       ${link("decks", "nav.decks")}
       ${loggedIn ? collectionMega : ""}
@@ -3709,8 +3711,8 @@
     // (tinha saído da barra logada no mesmo dia; voltou a pedido — é o
     // caminho do catálogo). Perfil saiu da barra: virou o botão no canto
     // direito do header (ver initHeaderProfileButton).
-    // Deslogado não há Hub/Coleção: fica Jogos · Busca · Decks · Blog, com
-    // a Busca na MESMA 2ª posição, pra não mudar de lugar quando a pessoa entra.
+    // Deslogado não há Hub/Coleção, e a Busca fica na MESMA 2ª posição, pra não
+    // mudar de lugar quando a pessoa entra.
     // 2026-11-19 (pedido do Fernando): o Portfólio saiu da barra, como saiu do
     // menu do computador (pouca gente entrava; o caminho é o botão do cartão
     // de patrimônio do Hub), e a vaga foi pro Blog, entre Decks e Coleção.
@@ -3725,15 +3727,13 @@
     // 2026-12-29 (proposta aprovada pelo Fernando): o Início voltou, na 1ª
     // posição, e é o "Hoje no Sleevu" (/home). Seis é o que cabe: saiu o Blog,
     // que aparece dentro dele, e o Hub foi pro lado da Coleção. Logado:
-    // Início · Busca · Jogos · Decks · Hub · Coleção. No app sem conta, que
-    // também abre no Início: Início · Busca · Jogos · Decks · Blog. No site
-    // sem conta a barra não mudou.
+    // Início · Busca · Jogos · Decks · Hub · Coleção. Sem conta, no site e no
+    // app: Início · Busca · Jogos · Decks · Blog.
     const hubActive = collectionActive && active !== "collection";
-    const comInicio = logged || document.documentElement.getAttribute("data-iab") === "app";
     bar.innerHTML =
-      (comInicio ? tab("home", t("nav.home"), "home", active === "hoje") : tab("hub", t("nav.games"), "games", gamesActive))
+      tab(inicio, t("nav.home"), "home", active === "hoje")
       + tab("search", t("tabbar.search"), "search", active === "search")
-      + (comInicio ? tab("hub", t("nav.games"), "catalog", gamesActive) : "")
+      + tab("hub", t("nav.games"), "catalog", gamesActive)
       + tab("decks", t("nav.decks"), "decks", active === "decks")
       + (logged ? tab("dashboard", t("tabbar.hub"), "games", hubActive) + tab("collection", t("tabbar.collection"), "collection", active === "collection")
         : tab("blog", t("nav.blog"), "blog", active === "blog"));

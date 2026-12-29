@@ -164,33 +164,46 @@
     }
   } catch (e) { /* history bloqueado: segue com a URL como veio */ }
 
-  // --- Quem já tem conta e chega DE FORA vai pro "Hoje no Sleevu" (/home) --
-  // (2026-10-06, auditoria de aquisição.) O app instalado abre no start_url
-  // ("./", a landing), e a landing não olhava sessão: quem já usa o Sleevu
-  // abria o app e dava de cara com "Começar agora, é grátis" toda vez — igual
-  // a quem digita sleevu.app ou volta pelo Google. "De fora" = referrer vazio
-  // ou de outro site; o "Início" e o logo clicados DENTRO do site (referrer
-  // da própria origem) continuam mostrando a landing. Aqui, síncrono no
-  // <head>, pra a landing nem pintar antes de sair. A volta do link mágico
-  // (#access_token na home) fica de fora: quem consome o token é o shared.js,
-  // e ele já manda pro /home depois. Só a PRESENÇA da sessão (cookie ou o
-  // localStorage fora de *.sleevu.app, como o getSession do shared.js): se ela
-  // estiver vencida, a /home, que é pública, mostra o convite pra entrar.
-  // Até 2026-12-29 o destino era o Hub (/dashboard). Pedido do Fernando: quem
-  // volta todo dia vê o que mudou (mercado, sets, novidades), e o Hub continua
-  // a um toque, no menu e na faixa da coleção.
-  // A home em inglês (/en/, 2026-11-28) é a mesma landing: vale igual.
-  // A query vai junto (2026-12-08): quem já tem conta e toca num anúncio do
-  // Meta cai aqui com o ?utm_… do anúncio, e sem ela a visita paga chegava
-  // ao /admin como "direto". Quem lê e limpa a etiqueta é o shared.js, já na
-  // /home.
+  // --- Apresentação ("Começar agora") ou "Hoje no Sleevu" (/home)? --------
+  // Regra do Fernando (2026-12-29): na PRIMEIRA vez a pessoa tem que ver a
+  // apresentação, que é a landing (/); daí em diante, e pra quem tem conta, o
+  // começo do site é o /home. Aqui, síncrono no <head>, pra a landing nem pintar
+  // antes de sair.
+  //  - Com conta: a landing sempre passa pro /home, venha de onde vier (até
+  //    2026-12-29 o clique no logo ficava nela). Só a PRESENÇA da sessão conta
+  //    (cookie, ou o localStorage fora de *.sleevu.app, como o getSession do
+  //    shared.js): vencida, a /home, que é pública, mostra o convite.
+  //  - Sem conta: só passa quem já viu a landing neste aparelho e chega DE FORA
+  //    (referrer vazio ou de outro site). O clique no logo segue mostrando a
+  //    landing, e recarregar ou voltar também: trocar o idioma ou a moeda
+  //    recarrega a página, e tiraria dela quem está na primeira visita.
+  //  - Com #âncora (/#apoiar, ou o #access_token do link mágico, que quem
+  //    consome é o shared.js) ninguém sai.
+  // A query vai junto (2026-12-08): quem toca num anúncio do Meta cai aqui com o
+  // ?utm_… dele, e sem ela a visita paga chegava ao /admin como "direto". Quem lê
+  // e limpa a etiqueta é o shared.js, já na /home.
+  // A marca "sleevu-inicio-v1": "1" = já viu a landing, ou tem conta; "0" = só
+  // passou pela /home (link de alguém), e a landing ainda vai aparecer quando
+  // digitar sleevu.app. Sem marca nenhuma, o "Início" do menu leva à landing
+  // (data-estreia, lido pelo shared.js). Quem está na /home nunca é tirado dela
+  // pelo próprio Início, que foi o defeito da estreia.
+  var estreia = false;
   try {
-    if (/^\/(index(\.html)?|en\/?)?$/.test(location.pathname)
-      && !/access_token|error_description/.test(location.hash)
-      && (document.referrer || "").indexOf(location.origin + "/") !== 0
-      && (/(?:^|; )sleevu_session=/.test(document.cookie) || localStorage.getItem("tcg-supabase-session-v1"))) {
-      location.replace("/home" + location.search);
+    var temConta = /(?:^|; )sleevu_session=/.test(document.cookie) || !!localStorage.getItem("tcg-supabase-session-v1");
+    var marca = localStorage.getItem("sleevu-inicio-v1");
+    var ehLanding = /^\/(index(\.html)?|en\/?)?$/.test(location.pathname);
+    var ehHome = /^\/home(\.html)?$/.test(location.pathname);
+    var sair = false;
+    if (ehLanding && !location.hash) {
+      var deFora = (document.referrer || "").indexOf(location.origin + "/") !== 0;
+      var jeito = "navigate";
+      try { jeito = performance.getEntriesByType("navigation")[0].type; } catch (e) { /* sem a API: conta como chegada */ }
+      sair = temConta || (marca === "1" && deFora && jeito === "navigate");
     }
+    estreia = !temConta && !marca && !ehLanding && !ehHome;
+    var nova = temConta || ehLanding ? "1" : ehHome ? "0" : null;
+    if (nova && marca !== "1" && marca !== nova) localStorage.setItem("sleevu-inicio-v1", nova);
+    if (sair) location.replace("/home" + location.search);
   } catch (e) { /* cookie/armazenamento bloqueado: fica na landing */ }
 
   // --- Navegador embutido de app (Instagram, Facebook, TikTok…) -----------
@@ -218,6 +231,8 @@
                   : /LinkedInApp/.test(ua) ? "linkedin"
                     : /; wv\)/.test(ua) ? "webview" : "";
     if (iab) document.documentElement.setAttribute("data-iab", iab);
+    // No app não há apresentação: quem instalou já foi convencido.
+    if (estreia && iab !== "app") document.documentElement.setAttribute("data-estreia", "");
     // Dentro do app: a cola com o nativo (login, compartilhar, voltar), e a
     // tela de entrada. A casca abre em /hub, e daqui todo mundo cai no "Hoje no
     // Sleevu" (2026-12-29; antes era o Painel pra quem tem conta e o Hub dos
