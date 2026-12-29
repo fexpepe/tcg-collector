@@ -206,6 +206,22 @@ test("a home de quem tem conta não disputa o Google com a de divulgação", () 
   assert.doesNotMatch(ler("robots.txt"), /Disallow: \/home/, "bloqueada no robots, o Google nem lê o noindex");
 });
 
+// 2026-12-29, no dia da estreia: o Fernando abriu a página sem ter entrado, clicou
+// no Início e foi parar na landing, de onde nada levava de volta. A regra da
+// primeira vez está em home-abre-no-app.test.mjs; aqui, quem usa ela.
+test("os caminhos com nome de Início chegam aqui, e o logo de quem tem conta também", () => {
+  assert.match(ler("404.html"), /href="home" data-i18n="notfound\.home"/);
+  assert.match(ler("login.html"), /href="home" class="login-back"/);
+  const compartilhado = ler("src/shared.js");
+  assert.ok(compartilhado.includes('const inicio = document.documentElement.hasAttribute("data-estreia") ? "/" : "home";'));
+  assert.ok(compartilhado.includes('if (brand) brand.setAttribute("href", getSession() ? "home" : "/");'));
+});
+
+test("a primeira abertura guarda a cópia do dia no cache que o service worker lê", () => {
+  const dados = ler("sw.js").match(/const DATA_CACHE = "([^"]+)"/)[1];
+  assert.ok(ler("src/hoje.js").includes(`caches.open("${dados}").then((c) => c.put("/data/hoje.generated.json", copia))`), "sem rede, a segunda abertura acha a página vazia");
+});
+
 test("mais vistas da semana: função do banco com limites, e a contagem antiga como reserva", () => {
   const sql = ler("supabase/migrations/20261229a_cartas_da_semana.sql");
   assert.match(sql, /security definer\nset search_path = public/);

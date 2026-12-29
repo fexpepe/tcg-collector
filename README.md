@@ -1016,8 +1016,10 @@ avulsa — ver [docs/LISTAS.md](docs/LISTAS.md); `/listas` redireciona pra cá),
 "Hoje no Sleevu": `home` (2026-12-29), a página de entrada de **quem já tem conta**
 e do app: destaques, faixa da coleção, mercado do dia, próximos sets e os que
 saíram, novidades, cartas mais vistas da semana, acervo e blog. É pública (sem
-conta, a faixa vira o convite), e a landing (`/`) segue pra quem chega pela
-primeira vez e no clique do logo. O `src/theme.js` faz a troca antes de a landing
+conta, a faixa vira o convite) e é o "Início" do menu e da barra. A landing (`/`)
+é a apresentação: aparece na primeira vez de quem não tem conta (digitando o
+endereço ou tocando no Início) e no clique do logo; quem já a viu naquele
+aparelho, ou tem conta, cai na `/home`. O `src/theme.js` faz a troca antes de a landing
 pintar. Os dados vêm do `data/hoje.generated.json`, montado a cada deploy por
 `scripts/build-hoje.mjs` (regras em `scripts/lib/hoje.mjs`); as mais vistas, da
 função `cartas_da_semana` do Supabase; os posts, da tabela `posts`.
