@@ -195,6 +195,9 @@ console.log(`site ${SITE} | Android ${sh("getprop ro.build.version.release")} | 
 sh("logcat -G 16M"); sh("logcat -c");
 
 // ── roteiro ─────────────────────────────────────────────────────────────────
+// A casca abre em /hub, e o src/theme.js leva pro "Hoje no Sleevu" (2026-12-29).
+const ENTRADA = "/home";
+
 await confere("primeira abertura sem rede mostra o aviso, e a volta da rede abre o site", async () => {
   rede(false); await espera(3000);
   await abre();
@@ -203,7 +206,7 @@ await confere("primeira abertura sem rede mostra o aviso, e a volta da rede abre
   await espera(800); foto("1-sem-rede"); // o texto existe antes de estar pintado
   const pretos = iconesEscuros();
   rede(true);
-  await ate(async () => (await caminho()) === "/hub" && await montou(), "não voltou sozinho quando a rede voltou", 40000);
+  await ate(async () => (await caminho()) === ENTRADA && await montou(), "não voltou sozinho quando a rede voltou", 40000);
   exige(!pretos, "hora e botões pretos sobre o aviso, que é escuro");
 });
 
@@ -382,7 +385,8 @@ await confere("sem rede, o que já foi visto abre do aparelho", async () => {
   await vai("/games/pokemon"); await espera(4000);
   rede(false); await espera(3000);
   await abre();
-  await ate(async () => (await caminho()) === "/hub" && await montou(), "a entrada não abriu do aparelho", 25000);
+  await ate(async () => (await caminho()) === ENTRADA && await montou(), "a entrada não abriu do aparelho", 25000);
+  await ate(() => js("!document.querySelector('#hjDestaques[aria-busy], .hj-falhou')"), "a entrada abriu sem o conteúdo do dia");
   exige(!(await js("!!document.getElementById('acao')")), "o aviso cobriu a página guardada");
   await vai("/games/pokemon"); await fotoDaPagina("9-sem-rede-guardado");
   // O shared.js espera a rede pra sincronizar a coleção (evento "online").
