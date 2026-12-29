@@ -56,12 +56,14 @@ test("todo arquivo solto da raiz que vai pro site tira o Link de preload", () =>
   assert.ok(soltos.includes("favicon.svg") && soltos.includes("sw.js"), "a lista de arquivos da raiz veio vazia?");
   for (const nome of soltos) {
     // styles.css tem o bloco próprio (vira /styles* no deploy), conferido acima.
-    assert.ok(cabecalhosDoBloco(`/${nome}`).includes("! Link"), `/${nome} sem "! Link": a resposta dele leva o preload do CSS de um build que já saiu do ar`);
+    // O prerender local gera os mesmos sitemaps cobertos por /sitemap* no deploy.
+    const bloco = /^sitemap(?:-[a-z0-9-]+)?\.xml$/.test(nome) ? "/sitemap*" : `/${nome}`;
+    assert.ok(cabecalhosDoBloco(bloco).includes("! Link"), `/${nome} sem "! Link": a resposta dele leva o preload do CSS de um build que já saiu do ar`);
   }
 });
 
 test("o que nasce na raiz só no deploy também tira o Link (favicon.ico, sitemaps, .well-known, llms.txt)", () => {
-  for (const bloco of ["/favicon.ico", "/sitemap*", "/.well-known/*", "/lancamentos.ics", "/llms.txt"]) {
+  for (const bloco of ["/favicon.ico", "/sitemap*", "/.well-known/*", "/lancamentos.ics", "/llms.txt", "/catalog-stats.csv", "/catalog-sample.csv"]) {
     assert.ok(cabecalhosDoBloco(bloco).includes("! Link"), `${bloco} sem "! Link"`);
   }
 });

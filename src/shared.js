@@ -3881,6 +3881,8 @@
         </div>` : ""}
         <nav class="site-footer-links" aria-label="${escapeAttribute(t("footer.linksLabel"))}">
           <a href="about">${escapeHtml(t("footer.about"))}</a>
+          <a href="/games">${escapeHtml(t("idx.allLists"))}</a>
+          <a href="/comparar">Sleevu vs Collectr</a>
           <a href="blog">${escapeHtml(t("nav.blog"))}</a>
           <a href="tools">${escapeHtml(t("dash.tools"))}</a>
           <a href="whats-new">${escapeHtml(t("news.heading"))}</a>

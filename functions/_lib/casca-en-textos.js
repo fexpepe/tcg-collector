@@ -20,6 +20,7 @@ export const TEXTOS_CASCA_EN = {
   "filter.all.m": "All",
   "filter.groupVariants": "Group",
   "filters.show": "Filters",
+  "idx.allLists": "Card lists for all games",
   "idx.artistsTitle": "Artists with a page on Sleevu",
   "idx.cardWord": "card",
   "idx.cardsOf": "All cards of",

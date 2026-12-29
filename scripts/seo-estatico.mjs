@@ -202,6 +202,8 @@ export function llmsTxt({ jogos = JOGOS_URL, vintage, sobres = {}, sets = {}, po
     `- [Release calendar](${ORIGEM}/lancamentos): release dates of the upcoming sets`,
     `- [Tools](${ORIGEM}/tools): collector tools (card condition, centering)`,
     `- [FAQ](${ORIGEM}/faq)`,
+    `- [Catalog statistics](${ORIGEM}/catalog-stats)`,
+    `- [Sleevu vs Collectr](${ORIGEM}/comparar)`,
     `- [Help](${ORIGEM}/help)`,
     `- [About Sleevu](${ORIGEM}/about): what the site is and where its data comes from`,
     `- [Sitemap](${ORIGEM}/sitemap.xml): every game, set and card page`,
@@ -244,10 +246,33 @@ export function montaTudo(raiz = RAIZ) {
   };
 }
 
+// Aplica o mesmo snapshot do /games no artefato de publicação.
+export function atualizaContagem(html, admin, stats) {
+  const { cards, games, sets } = stats;
+  if (![cards, games, sets].every(n => Number.isInteger(n) && n > 0)) throw new Error("Contagem do catálogo inválida");
+  for (const [key, value] of Object.entries({ statCards: cards, statGames: games, statSets: sets })) {
+    const marker = '<span data-i18n="home.lp.' + key + '">';
+    const pos = html.indexOf(marker);
+    const start = html.lastIndexOf("<strong>", pos);
+    if (pos < 0 || start < 0 || !/^<strong>[0-9,.+]+<\/strong>$/.test(html.slice(start, pos))) throw new Error("Faltou home.lp." + key);
+    html = html.slice(0, start) + "<strong>" + value.toLocaleString("en-US") + "</strong>" + html.slice(pos);
+  }
+  const kit = /const KIT_CATALOGO = \{ cartas: "[^"]+", sets: "[^"]+" \}/;
+  if (!kit.test(admin)) throw new Error("Faltou KIT_CATALOGO");
+  admin = admin.replace(kit, `const KIT_CATALOGO = { cartas: "${cards.toLocaleString("pt-BR")}", sets: "${sets.toLocaleString("pt-BR")}" }`);
+  return { html, admin };
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const grava = process.argv.includes("--write");
   const r = montaTudo();
   if (grava) {
+    const stats = lerJson(RAIZ + "data/game-pages/stats.json");
+    if (stats) {
+      const { html, admin } = atualizaContagem(readFileSync(RAIZ + "index.html", "utf8"), readFileSync(RAIZ + "src/admin.js", "utf8"), stats);
+      writeFileSync(RAIZ + "index.html", html, "utf8");
+      writeFileSync(RAIZ + "src/admin.js", admin, "utf8");
+    }
     for (const p of r.paginas) writeFileSync(RAIZ + p.arquivo, p.html, "utf8");
     writeFileSync(RAIZ + "vintage.html", r.vintage.html, "utf8");
     writeFileSync(RAIZ + "llms.txt", r.llms, "utf8");

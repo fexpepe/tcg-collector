@@ -31,7 +31,7 @@
 // Textos que a BORDA escreve na tela (os índices de sets e de cartas, e os de
 // artistas e de decks no pé de /artists e /decks, em indices.js) e que a casca
 // não marca: vão na mesma tabela.
-export const CHAVES_DA_BORDA = ["idx.artistsTitle", "idx.cardWord", "idx.cardsOf", "idx.cardsWord", "idx.decksTitle", "idx.setsOf", "idx.viewList"];
+export const CHAVES_DA_BORDA = ["idx.allLists", "idx.artistsTitle", "idx.cardWord", "idx.cardsOf", "idx.cardsWord", "idx.decksTitle", "idx.setsOf", "idx.viewList"];
 
 const tem = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 // Tag de abertura por vez, com os atributos (aspas podem conter ">").

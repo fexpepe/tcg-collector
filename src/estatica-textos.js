@@ -57,8 +57,11 @@
       "nav.games": "Jogos",
 
       // /games
-      "jogos.titulo": "Jogos de cartas colecionáveis: sets e cartas | Sleevu",
-      "jogos.sub": (v) => `${v.n} jogos de cartas colecionáveis, com todos os sets e cartas. Escolha um pra ver a coleção completa.`,
+      "jogos.titulo": "Catálogo de cartas TCG e listas por coleção | Sleevu",
+      "jogos.h1": "Catálogo de cartas TCG e listas por coleção",
+      "jogos.stats": "Cobertura e preços por jogo",
+      "jogos.guide": "Como escolher um aplicativo",
+      "jogos.sub": (v) => `${v.n} jogos e ${v.extra} linhas adicionais. Consulte ${num("pt", v.cards)} itens de checklist em ${num("pt", v.sets)} coleções, de Pokémon e Magic a Carddass vintage.`,
       "jogos.meta": (v, l) => `${v.sets} ${pl(v.sets, "set", "sets")} · ${num(l, v.cartas)} ${pl(v.cartas, "carta", "cartas")}`,
 
       // /artist/<slug>
@@ -105,7 +108,7 @@
 
       // Só o prerender usa (descrição, og e JSON-LD): o robô lê o idioma do
       // HTML, e o navegador não troca o <head>.
-      "jogos.desc": (v) => `Pokémon, Magic, Lorcana, One Piece e mais: ${v.n} jogos de cartas colecionáveis, modernos e vintage, com todos os sets e cartas no Sleevu.`,
+      "jogos.desc": (v) => `${v.n} jogos e ${v.extra} linhas adicionais. Consulte ${num("pt", v.cards)} itens de checklist em ${num("pt", v.sets)} coleções, de Pokémon e Magic a Carddass vintage.`,
       "jogos.ldNome": "Jogos de cartas colecionáveis no Sleevu",
       "artista.desc": (v) => `${v.n} ${pl(v.n, "carta ilustrada", "cartas ilustradas")} por ${v.nome} em ${v.jogos}. Veja a arte, o set de cada uma e marque as que você tem.`,
       "deck.desc": (v) => `Lista completa do deck "${v.deck}" de ${v.jogo}: ${v.top}${v.mais ? "…" : "."}${v.preco ? ` Custo de referência: US$ ${v.preco}.` : ""} Veja a curva, o que falta na sua coleção e copie pra sua conta no Sleevu.`,
@@ -121,8 +124,11 @@
       "nav.explore": "Explore",
       "nav.games": "Games",
 
-      "jogos.titulo": "Trading card games: sets and cards | Sleevu",
-      "jogos.sub": (v) => `${v.n} trading card games, with every set and card. Pick one to see the full collection.`,
+      "jogos.titulo": "TCG card lists by game and set | Sleevu",
+      "jogos.h1": "TCG card lists by game and set",
+      "jogos.stats": "Catalog statistics and price coverage",
+      "jogos.guide": "Choosing a collection tracker",
+      "jogos.sub": (v) => `${v.n} games and ${v.extra} additional lines. Browse ${num("en", v.cards)} checklist entries across ${num("en", v.sets)} sets, from Pokémon and Magic to vintage Carddass.`,
       "jogos.meta": (v, l) => `${v.sets} ${pl(v.sets, "set", "sets")} · ${num(l, v.cartas)} ${pl(v.cartas, "card", "cards")}`,
 
       "artista.titulo": (v) => `Cards illustrated by ${v.nome} — Sleevu`,
@@ -164,7 +170,7 @@
       "deck.zona.lb": "LB Deck",
       "deck.zona.material": "Material Deck",
 
-      "jogos.desc": (v) => `Pokémon, Magic, Lorcana, One Piece and more: ${v.n} trading card games, modern and vintage, with every set and card on Sleevu.`,
+      "jogos.desc": (v) => `${v.n} games and ${v.extra} additional lines. Browse ${num("en", v.cards)} checklist entries across ${num("en", v.sets)} sets, from Pokémon and Magic to vintage Carddass.`,
       "jogos.ldNome": "Trading card games on Sleevu",
       "artista.desc": (v) => `${v.n} ${pl(v.n, "card", "cards")} illustrated by ${v.nome} in ${v.jogos}. See the art and the set of each one, and mark the ones you own.`,
       "deck.desc": (v) => `Full card list of the "${v.deck}" ${v.jogo} deck: ${v.top}${v.mais ? "…" : "."}${v.preco ? ` Reference cost: US$ ${v.preco}.` : ""} See the cost curve and what your collection is missing, and copy it to your account on Sleevu.`,
@@ -180,8 +186,11 @@
       "nav.explore": "Explorar",
       "nav.games": "Juegos",
 
-      "jogos.titulo": "Juegos de cartas coleccionables: sets y cartas | Sleevu",
-      "jogos.sub": (v) => `${v.n} juegos de cartas coleccionables, con todos los sets y cartas. Elige uno para ver la colección completa.`,
+      "jogos.titulo": "Catálogo de cartas TCG por juego y colección | Sleevu",
+      "jogos.h1": "Catálogo de cartas TCG por juego y colección",
+      "jogos.stats": "Estadísticas y precios por juego",
+      "jogos.guide": "Cómo elegir una aplicación",
+      "jogos.sub": (v) => `${v.n} juegos y ${v.extra} líneas adicionales. Explora ${num("es", v.cards)} entradas en ${num("es", v.sets)} colecciones, desde Pokémon y Magic hasta Carddass vintage.`,
       "jogos.meta": (v, l) => `${v.sets} ${pl(v.sets, "set", "sets")} · ${num(l, v.cartas)} ${pl(v.cartas, "carta", "cartas")}`,
 
       "artista.titulo": (v) => `Cartas ilustradas por ${v.nome} — Sleevu`,
@@ -223,7 +232,7 @@
       "deck.zona.lb": "Mazo LB",
       "deck.zona.material": "Mazo de Material",
 
-      "jogos.desc": (v) => `Pokémon, Magic, Lorcana, One Piece y más: ${v.n} juegos de cartas coleccionables, modernos y vintage, con todos los sets y cartas en Sleevu.`,
+      "jogos.desc": (v) => `${v.n} juegos y ${v.extra} líneas adicionales. Explora ${num("es", v.cards)} entradas en ${num("es", v.sets)} colecciones, desde Pokémon y Magic hasta Carddass vintage.`,
       "jogos.ldNome": "Juegos de cartas coleccionables en Sleevu",
       "artista.desc": (v) => `${v.n} ${pl(v.n, "carta ilustrada", "cartas ilustradas")} por ${v.nome} en ${v.jogos}. Mira el arte y el set de cada una y marca las que tienes.`,
       "deck.desc": (v) => `Lista completa del deck "${v.deck}" de ${v.jogo}: ${v.top}${v.mais ? "…" : "."}${v.preco ? ` Costo de referencia: US$ ${v.preco}.` : ""} Mira la curva y lo que le falta a tu colección, y cópialo a tu cuenta en Sleevu.`,

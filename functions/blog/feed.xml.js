@@ -6,6 +6,7 @@
 // Rota estática: vence o [slug].js pro caminho /blog/feed.xml.
 import { B, supabase, ORIGEM } from "./_comum.js";
 import { daBorda, guardaNaBorda, headDoGet } from "../_lib/borda.js";
+import { comGuias } from "./_guias.js";
 
 const MAX_ITENS = 30;
 const SEGUNDOS_NA_BORDA = 600;
@@ -61,7 +62,7 @@ export async function onRequestGet(context) {
   } catch (e) {
     return new Response("feed indisponível", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8", "Retry-After": "300", "Cache-Control": "no-store" } });
   }
-  const resposta = new Response(rssDoBlog(posts, new Date().toISOString()), {
+  const resposta = new Response(rssDoBlog(comGuias(posts), new Date().toISOString()), {
     status: 200,
     headers: {
       "Content-Type": "application/rss+xml; charset=utf-8",

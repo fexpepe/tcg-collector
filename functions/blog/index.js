@@ -9,6 +9,7 @@
 // filtrados daqui. A canonical é sempre /blog: filtro é navegação, não página
 // nova pro Google.
 import { B, supabase, COLUNAS_LISTA, setHtml, respostaFinal, daBorda, guardaNaBorda, chaveDaBorda } from "./_comum.js";
+import { comGuias } from "./_guias.js";
 import { jsonLdSeguro } from "../_lib/json-ld.js";
 
 // Blog sem post nenhum (2026-10-13): no lugar do "volte em breve" (tela em
@@ -69,14 +70,12 @@ export async function onRequestGet(context) {
     posts = (await supabase(env, `/rest/v1/posts?select=${COLUNAS_LISTA}&order=published_at.desc&limit=${POR_PAGINA + 1}`)) || [];
   } catch (e) { falhou = true; }
   const temMais = posts.length > POR_PAGINA;
-  posts = posts.slice(0, POR_PAGINA);
+  const offset = Math.min(posts.length, POR_PAGINA);
+  posts = comGuias(posts.slice(0, offset));
 
-  // Supabase fora: a casca vai sem lista e sem JSON; o src/blog.js busca do
-  // navegador. Sem cache, pra próxima visita tentar de novo.
-  if (falhou) return respostaFinal(shell, 200, 0);
-
+  // Em falha, os guias locais continuam acessíveis sem cachear a lista parcial.
   const visiveis = aplicaFiltros(posts, f);
-  const dados = { posts, temMais, filtros: f };
+  const dados = { posts, temMais, offset, filtros: f };
   // Lista vazia: o aviso sai com data-i18n, e o i18n do navegador põe no
   // idioma de quem lê (o texto aqui é o fallback em pt, igual ao do dicionário).
   const vazio = posts.length
@@ -91,7 +90,8 @@ export async function onRequestGet(context) {
   // build também o tira do sitemap). Com post e filtro sem resultado, não:
   // a canonical é o /blog, que tem post.
   if (!posts.length) rw = rw.on("head", { element(el) { el.append('<meta name="robots" content="noindex, follow">', { html: true }); } });
-  const resposta = respostaFinal(rw.transform(shell), 200, SEGUNDOS_NA_BORDA);
+  const resposta = respostaFinal(rw.transform(shell), 200, falhou ? 0 : SEGUNDOS_NA_BORDA);
+  if (falhou) return resposta;
   guardaNaBorda(waitUntil, chave, resposta);
   return resposta;
 }
