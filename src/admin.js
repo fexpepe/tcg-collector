@@ -68,7 +68,7 @@
     home: "Início", hub: "Hub", cards: "Cartas", sets: "Sets", search: "Busca", detail: "Detalhe",
     collection: "Coleção", wishlist: "Desejos", portfolio: "Portfólio", binders: "Fichários", decks: "Decks",
     "my-decks": "Meus decks", explore: "Explorar", pokedex: "Pokédex", artists: "Artistas", trainers: "Treinadores",
-    dashboard: "Painel", sales: "Vendas", graded: "Graded", badges: "Conquistas", profile: "Perfil",
+    hoje: "Hoje no Sleevu", dashboard: "Painel", sales: "Vendas", graded: "Graded", badges: "Conquistas", profile: "Perfil",
     settings: "Config.", account: "Conta", login: "Login", backup: "Backup", listas: "Listas", troca: "Trocas", sleeves: "Sleeves",
     // Ferramentas com endereço em inglês desde 2026-10-01 (/tools, /condition,
     // /centering); as chaves antigas ficam pro histórico de antes da troca.
@@ -93,7 +93,7 @@
   // a tela de set E a de carta (/games/<jogo>/<set>[/<carta>] viram a mesma
   // chave no cliente) — as duas são Catálogo.
   const AREAS = [
-    ["entrada", "Entrada e institucional", "#64748b", ["home", "about", "faq", "help", "privacy", "terms", "delete-account", "connect-ai", "parents", "404"]],
+    ["entrada", "Entrada e institucional", "#64748b", ["home", "hoje", "about", "faq", "help", "privacy", "terms", "delete-account", "connect-ai", "parents", "404"]],
     ["catalogo", "Catálogo", "#2563eb", ["cards", "sets", "detail", "search", "explore", "pokedex", "artists", "trainers", "lancamentos", "comparar", "lore", "card", "set"]],
     ["colecao", "Minha coleção", "#16a34a", ["hub", "dashboard", "collection", "wishlist", "portfolio", "binders", "pastas", "listas", "graded", "sales", "badges"]],
     ["decks", "Decks", "#7c3aed", ["decks", "my-decks", "deck"]],

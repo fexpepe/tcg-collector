@@ -211,31 +211,13 @@
     el.split.hidden = false;
   }
   // Variação do patrimônio em ~7 dias, em TEXTO (a sparkline que saiu em
-  // 2026-08-25 não volta). A base é o histórico do Portfólio: por jogo, o
-  // último ponto com data até 7 dias atrás (jogo que ainda não existia conta
-  // zero — o que entrou depois É crescimento do patrimônio). Sem ponto tão
-  // velho, vale o mais antigo, desde que tenha 2 dias ou mais: com menos, a
-  // "variação" seria só a carga de hoje contra a de ontem à noite.
-  const DIA = 86400000;
+  // 2026-08-25 não volta). A conta é a da /home (src/colecao-guardada.js).
   function renderDelta(agora) {
     if (!el.delta) return;
-    const hojeMs = Date.parse(new Date().toISOString().slice(0, 10));
-    const hists = shared.GAME_SLUGS.map((g) => shared.valueHistory(g)).filter((h) => h.length);
-    const datas = hists.map((h) => h[0].d).sort();
-    if (!datas.length) return;
-    const alvo = new Date(hojeMs - 7 * DIA).toISOString().slice(0, 10);
-    const base = datas[0] <= alvo ? alvo : datas[0];
-    const dias = Math.round((hojeMs - Date.parse(base)) / DIA);
-    let antes = 0;
-    hists.forEach((h) => {
-      for (let i = h.length - 1; i >= 0; i--) {
-        if (h[i].d <= base) { antes += (Number(h[i].c) || 0) + (Number(h[i].b) || 0); break; }
-      }
-    });
-    antes = shared.moneyToCurrent(antes, "BRL");
-    const dif = agora - antes;
-    const pctTxt = antes > 0 ? ` (${dif >= 0 ? "+" : "−"}${Math.abs((dif / antes) * 100).toLocaleString(shared.getLocale(), { maximumFractionDigits: 1 })}%)` : "";
-    if (dias < 2 || !(antes > 0) || Math.abs(dif) < 0.01) { el.delta.hidden = true; return; }
+    const v = window.TCGGuardada.variacaoEmDias(agora);
+    if (!v) { el.delta.hidden = true; return; }
+    const { dif, dias } = v;
+    const pctTxt = ` (${dif >= 0 ? "+" : "−"}${Math.abs(v.pct).toLocaleString(shared.getLocale(), { maximumFractionDigits: 1 })}%)`;
     const sobe = dif > 0;
     el.delta.className = `hb-delta hb-money ${sobe ? "is-up" : "is-down"}`;
     el.delta.innerHTML = `<span class="sensitive-value">${sobe ? "▲" : "▼"} ${sobe ? "+" : "−"}${escapeHtml(money(Math.abs(dif)))}</span>${escapeHtml(pctTxt)} <small>${escapeHtml(tn("dash.a.inDays", dias))}</small>`;

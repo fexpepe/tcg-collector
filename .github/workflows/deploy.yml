@@ -1498,6 +1498,14 @@ jobs:
       - name: Mercado do jogo (trilho de altas e quedas)
         run: node scripts/build-market.mjs
 
+      # "Hoje no Sleevu" (/home): o arquivo unico da pagina, com o mercado do dia
+      # ja cortado, os sets que sairam e os proximos (com tres cartas de cada), as
+      # ultimas novidades e o jogo vintage de cada dia. Le o que os passos acima e
+      # os syncs deixaram no disco, entao vem DEPOIS do calendario. Falhar aqui nao
+      # segura o site: a pagina esconde o bloco que nao veio.
+      - name: Hoje no Sleevu (arquivo da página /home)
+        run: node scripts/build-hoje.mjs || echo "::warning::sem o arquivo do dia; a /home abre sem mercado, sets e novidades"
+
       # Câmbio do dia como RESERVA do app (data/fx.generated.json): o navegador
       # busca o câmbio na AwesomeAPI sem chave, e quando ela nega (429, sem
       # CORS — visto em 02/10) o visitante novo via a carta sem cotação. O

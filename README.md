@@ -1013,6 +1013,15 @@ avulsa — ver [docs/LISTAS.md](docs/LISTAS.md); `/listas` redireciona pra cá),
 (galeria pública da comunidade), `dashboard` (hub pessoal), `badges`, `backup`,
 `profile`, `settings`, `login`.
 
+"Hoje no Sleevu": `home` (2026-12-29), a página de entrada de **quem já tem conta**
+e do app: destaques, faixa da coleção, mercado do dia, próximos sets e os que
+saíram, novidades, cartas mais vistas da semana, acervo e blog. É pública (sem
+conta, a faixa vira o convite), e a landing (`/`) segue pra quem chega pela
+primeira vez e no clique do logo. O `src/theme.js` faz a troca antes de a landing
+pintar. Os dados vêm do `data/hoje.generated.json`, montado a cada deploy por
+`scripts/build-hoje.mjs` (regras em `scripts/lib/hoje.mjs`); as mais vistas, da
+função `cartas_da_semana` do Supabase; os posts, da tabela `posts`.
+
 Conteúdo/institucional: `about`, `help`, `faq`, `privacy`, `terms`, `delete-account`
 (exigida pelas lojas de app: não mudar o endereço), `parents` (para pais e
 responsáveis; muda junto com o [docs/RISCOS-MENORES.md](docs/RISCOS-MENORES.md) e explica

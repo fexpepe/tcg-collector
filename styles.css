@@ -8818,6 +8818,315 @@ a.has-news::after { content: ""; display: inline-block; width: 8px; height: 8px;
   .nov-carta, .nov-print, .nov-ir svg, .nov-cta svg { transition: none; }
 }
 
+/* ═══ Hoje no Sleevu (home.html, 2026-12-29) ════════════════════════════════
+   A home de quem já tem conta. Folha própria no split-css (área "hoje"). A cor
+   vem da arte das cartas; o entorno fica neutro. Os banners são escuros nos
+   DOIS temas (texto branco sobre a carta desfocada e um degradê), então a tinta
+   deles é fixa, fora dos tokens. --c-w é a largura da carta em cada leque. */
+.hj-main { display: flex; flex-direction: column; }
+.hj-main ul, .hj-main ol { margin: 0; padding: 0; list-style: none; }
+.hj-main h2 { margin: 0; font-size: 24px; font-weight: 800; line-height: 1.2; letter-spacing: -.01em; }
+.hj-main a { text-decoration: none; }
+.hj-cab { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 22px; }
+.hj-data { font-size: 15px; }
+.hj-busca {
+  display: flex; align-items: center; gap: 10px; flex: 0 1 400px; min-width: 0; height: 48px; padding: 0 16px; box-sizing: border-box;
+  border: 1px solid var(--line); border-radius: 0; background: var(--panel); color: var(--muted); font: inherit; font-size: 16px; text-align: left; cursor: text;
+}
+.hj-busca:hover { border-color: var(--text); }
+.hj-busca svg { flex: none; width: 20px; height: 20px; }
+.hj-busca span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hj-busca kbd { flex: none; padding: 3px 7px; background: var(--panel-strong); font: inherit; font-size: 12px; font-weight: 600; }
+.hj-sec-cab { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
+.hj-sec-cab p { margin: 4px 0 0; font-size: 14px; line-height: 1.4; color: var(--muted); }
+.hj-mais { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 14px; font-weight: 700; color: var(--text); white-space: nowrap; }
+.hj-mais svg, .hj-b-ir svg, .hj-acervo-ir svg { flex: none; width: 16px; height: 16px; transition: transform .2s; }
+.hj-main .is-up { color: var(--up); }
+.hj-main .is-down { color: var(--down); }
+
+/* A carta: canto da carta de verdade. A deitada (.is-deitada, marcada quando a
+   imagem chega) aparece inteira em vez de cortada; no leque ela gira, como quem
+   segura a mão de cartas. Só o leque TODO deitado (.tem-deitada) fica deitado. */
+.hj-c { display: block; width: 100%; aspect-ratio: 63 / 88; object-fit: cover; border-radius: 4.8% / 3.4%; }
+.hj-c.is-deitada { object-fit: contain; border-radius: 0; }
+/* Só aparece quando carregou (o shared marca .is-loaded): a que falha de vez não
+   deixa ícone de imagem quebrada em cima da arte. */
+.hj-c:not(.is-loaded), .hj-fundo img:not(.is-loaded) { opacity: 0; }
+.hj-leque { position: relative; display: block; flex: none; width: calc(var(--c-w) * 1.88); height: calc(var(--c-w) * 1.42); }
+.hj-leque .hj-c {
+  position: absolute; left: 50%; top: 0; width: var(--c-w); margin-left: calc(var(--c-w) / -2);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .42); transform: rotate(var(--gira, 0deg)) scale(var(--cresce, 1)); transition: transform .28s cubic-bezier(.2, .7, .3, 1);
+}
+.hj-leque .is-esq { transform: translate(-44%, 4%) rotate(calc(-9deg + var(--gira, 0deg))) scale(var(--cresce, 1)); }
+.hj-leque .is-dir { transform: translate(44%, 4%) rotate(calc(9deg + var(--gira, 0deg))) scale(var(--cresce, 1)); }
+.hj-leque .is-deitada { --gira: -90deg; --cresce: 1.397; box-shadow: none; filter: drop-shadow(-7px 0 9px rgba(0, 0, 0, .42)); }
+.hj-leque.tem-deitada .hj-c { --gira: 0deg; --cresce: 1; top: 20%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 3.4% / 4.8%; box-shadow: 0 10px 24px rgba(0, 0, 0, .42); filter: none; }
+.hj-fundo { position: absolute; inset: 0; overflow: hidden; }
+.hj-fundo img { position: absolute; inset: -15%; width: 130%; max-width: none; height: 130%; object-fit: cover; filter: blur(26px); }
+.hj-fundo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8, 14, 20, .92) 0%, rgba(8, 14, 20, .74) 45%, rgba(8, 14, 20, .2) 100%); }
+
+/* Destaques: um grande e dois empilhados. No celular, três cartões que passam
+   com o dedo; nada roda sozinho. */
+.hj-destaques { display: grid; grid-template-columns: minmax(0, 1.95fr) minmax(0, 1fr); grid-template-rows: repeat(2, minmax(200px, 1fr)); gap: 16px; }
+.hj-banner {
+  position: relative; display: flex; align-items: center; justify-content: space-between; gap: 14px; min-width: 0; min-height: 200px; box-sizing: border-box;
+  padding: 20px 22px; border-radius: 14px; overflow: hidden; background: #16202a; color: #fff; --c-w: 92px;
+}
+.hj-esq { background: var(--panel); animation: skel-pulse 1.2s ease-in-out infinite; }
+.hj-b1 { grid-row: 1 / 3; min-height: 416px; padding: 40px 44px; gap: 24px; --c-w: 208px; }
+.hj-b1 + .hj-b2:last-child { grid-row: 1 / 3; }
+.hj-banner > .hj-leque { position: relative; }
+.hj-b1 > .hj-leque { margin-right: 12px; }
+.hj-b-txt { position: relative; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.hj-b-txt strong { font-size: 20px; font-weight: 800; line-height: 1.16; letter-spacing: -.01em; text-wrap: balance; overflow-wrap: anywhere; }
+.hj-b-sub { margin-top: 8px; font-size: 14px; line-height: 1.4; color: #dfe6ee; }
+.hj-b1 .hj-b-txt { max-width: 370px; }
+.hj-b1 .hj-b-txt strong { font-size: clamp(28px, 3.1vw, 42px); line-height: 1.08; letter-spacing: -.02em; }
+.hj-b1 .hj-b-sub { margin-top: 14px; font-size: 17px; line-height: 1.45; }
+.hj-b-logo { height: 38px; width: auto; max-width: 220px; object-fit: contain; object-position: left center; margin-bottom: 18px; filter: brightness(0) invert(1); }
+.hj-b-jogo { margin-bottom: 10px; font-size: 17px; font-weight: 700; color: #dfe6ee; }
+.hj-b-ir { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; margin-top: 24px; padding: 0 22px; background: #e3e7ee; color: #0a0c10; font-size: 15px; font-weight: 700; }
+/* Com foto (o post, o print de uma novidade) o cartão é o painel do tema. */
+.hj-banner.is-foto { align-items: stretch; padding: 0; background: var(--panel); color: var(--text); }
+.is-foto .hj-b-txt { flex: 1; justify-content: center; padding: 20px 0 20px 22px; }
+.is-foto .hj-b-sub { color: var(--muted); }
+.hj-b-foto { flex: none; width: 42%; height: auto; object-fit: cover; object-position: left top; }
+.hj-b-foto.is-capa { object-position: right center; }
+
+.hj-falhou { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; margin: 0; color: var(--muted); }
+.hj-falhou a { display: inline-flex; align-items: center; min-height: 44px; color: var(--text); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+/* A coleção, numa linha. Some no Modo Colecionador (é só dinheiro). */
+.hj-faixa { position: relative; display: flex; align-items: center; gap: 36px; min-height: 64px; box-sizing: border-box; margin-top: 16px; padding: 10px 24px; border-radius: 14px; background: var(--panel); }
+.hj-faixa h2 { font-size: 16px; font-weight: 700; letter-spacing: 0; }
+.hj-faixa p { margin: 0; font-size: 14px; color: var(--muted); }
+.hj-faixa-valor { display: flex; align-items: baseline; gap: 10px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.hj-faixa-valor strong { font-size: 22px; font-weight: 800; color: var(--money); }
+.hj-faixa-valor span { font-weight: 700; }
+.hj-faixa .hj-faixa-mudou { flex: 1; }
+.hj-faixa.is-convite { justify-content: space-between; padding: 18px 24px; }
+.is-convite h2 { font-size: 18px; font-weight: 800; }
+.is-convite p { margin-top: 4px; line-height: 1.45; }
+.hj-faixa-botoes { display: flex; gap: 10px; }
+.hj-faixa-botoes .cta { justify-content: center; font-size: 15px; font-weight: 700; white-space: nowrap; }
+
+/* Mercado e Em breve. */
+.hj-dupla { display: grid; grid-template-columns: minmax(0, 1.95fr) minmax(0, 1fr); gap: 16px; margin-top: 48px; }
+.hj-caixa { display: flex; flex-direction: column; min-width: 0; padding: 24px 24px 14px; border-radius: 14px; background: var(--panel); }
+.hj-caixa .hj-sec-cab { align-items: flex-start; margin-bottom: 20px; }
+.hj-jogo select { max-width: 190px; min-height: 44px; font-size: 14px; font-weight: 600; }
+.hj-abas { display: none; }
+.hj-abas svg, .hj-col h3 svg { flex: none; width: 18px; height: 18px; }
+.hj-colunas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+.hj-col { min-width: 0; }
+.hj-col ul { min-height: 385px; color: var(--text); }
+.hj-col h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 16px; font-weight: 700; }
+.hj-linha { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 9px 0; border-top: 1px solid var(--line); color: var(--text); }
+.hj-mini { flex: none; width: 42px; aspect-ratio: 63 / 88; }
+.hj-linha-txt { flex: 1; min-width: 0; }
+.hj-linha-txt strong { display: block; font-size: 15px; font-weight: 700; line-height: 1.3; }
+.hj-linha-txt span { display: block; margin-top: 2px; font-size: 13px; color: var(--muted); }
+.hj-mercado .hj-linha-txt > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hj-linha-val { flex: none; text-align: right; font-variant-numeric: tabular-nums; }
+.hj-linha-val strong { display: block; font-size: 15px; font-weight: 700; }
+.hj-pct { display: inline-block; margin-top: 3px; padding: 1px 6px; font-size: 13px; font-weight: 700; background: color-mix(in srgb, currentColor 13%, transparent); }
+.hj-nada { padding: 16px 0; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+.hj-breve ul { flex: 1; min-height: 340px; }
+.hj-breve .hj-linha { gap: 14px; }
+.hj-dia { flex: none; width: 46px; padding: 7px 0 6px; background: var(--panel-strong); text-align: center; }
+.hj-dia strong { display: block; font-size: 18px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.hj-dia span { display: block; margin-top: 3px; font-size: 12px; line-height: 1; color: var(--muted); }
+.hj-breve > .hj-mais { align-self: flex-start; margin-top: 6px; }
+/* Um dos dois sem o que mostrar (ou o mercado no Modo Colecionador): o outro
+   ocupa a largura, e a lista de datas vira grade. */
+.hj-dupla:has(> [hidden]) { grid-template-columns: minmax(0, 1fr); }
+.hj-dupla:has(> .hj-mercado[hidden]) .hj-breve ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 32px; min-height: 0; }
+
+.hj-sec { margin-top: 56px; }
+.hj-trilho { display: grid; gap: 16px; }
+.hj-sets .hj-trilho { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.hj-set { display: flex; flex-direction: column; height: 100%; border-radius: 14px; overflow: hidden; background: var(--panel); color: var(--text); --c-w: 76px; }
+.hj-set-arte { display: flex; align-items: center; justify-content: center; height: 146px; overflow: hidden; background: var(--panel-strong); }
+.hj-set-txt { display: block; padding: 14px 14px 16px; font-size: 13px; line-height: 1.45; color: var(--muted); }
+.hj-set-txt strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; min-height: 40px; margin-bottom: 8px; font-size: 16px; font-weight: 700; line-height: 1.25; color: var(--text); overflow-wrap: anywhere; }
+.hj-set-txt span { display: block; }
+.hj-set-jogo { color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Novo no Sleevu: três ilustradas e uma coluna de linhas. */
+.hj-novo-grade { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); gap: 24px; }
+.hj-novo .hj-trilho { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.hj-nota { display: block; color: var(--text); --c-w: 104px; }
+.hj-nota-arte { position: relative; display: flex; align-items: flex-end; justify-content: center; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: var(--panel-strong); box-shadow: 0 0 0 1px var(--line); }
+.hj-nota-arte .hj-leque { height: auto; align-self: stretch; margin-top: 7%; }
+.hj-nota-arte > img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: left top; }
+.hj-nota .hj-fundo::after { background: rgba(8, 14, 20, .35); }
+.hj-nota strong { display: block; margin-top: 12px; font-size: 16px; font-weight: 700; line-height: 1.3; }
+.hj-novo time, .hj-post time { display: block; margin-top: 4px; font-size: 13px; color: var(--muted); }
+.hj-novo-linhas a { display: block; padding: 11px 0 12px; border-top: 1px solid var(--line); color: var(--text); }
+.hj-novo-linhas strong { display: block; font-size: 15px; font-weight: 700; line-height: 1.3; }
+
+.hj-vistas .hj-trilho { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 18px; }
+.hj-vista { display: block; color: var(--text); }
+.hj-vista-img { display: block; aspect-ratio: 63 / 88; border-radius: 4.8% / 3.4%; background: var(--panel); }
+.hj-vista-txt { display: flex; gap: 8px; margin-top: 10px; }
+.hj-vista-txt > span:last-child { min-width: 0; }
+.hj-vista-txt span span, .hj-vista-txt strong { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hj-pos { font-size: 20px; font-weight: 800; line-height: 1.05; color: var(--muted); font-variant-numeric: tabular-nums; }
+.hj-vista strong { font-size: 14px; font-weight: 700; line-height: 1.25; }
+.hj-vista-txt span span { margin-top: 2px; font-size: 12px; color: var(--muted); }
+.hj-vista-txt .hj-preco { margin-top: 3px; font-size: 14px; font-weight: 700; color: var(--money); font-variant-numeric: tabular-nums; }
+
+/* Do acervo e do blog. */
+.hj-pe { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); align-items: center; gap: 32px; margin-top: 56px; }
+.hj-pe:has(> [hidden]) { grid-template-columns: minmax(0, 1fr); }
+.hj-acervo { min-width: 0; min-height: 300px; border-radius: 14px; background: var(--panel); }
+.hj-acervo-link { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 28px; min-height: 300px; box-sizing: border-box; padding: 32px 36px; border-radius: 14px; overflow: hidden; background: #2a1c10; color: #fff; }
+.hj-acervo .hj-fundo::after { background: linear-gradient(90deg, rgba(16, 12, 8, .93) 0%, rgba(16, 12, 8, .76) 55%, rgba(16, 12, 8, .34) 100%); }
+.hj-acervo-txt { position: relative; max-width: 380px; font-size: 15px; line-height: 1.5; color: #ece5da; }
+.hj-acervo-txt strong { display: block; margin-bottom: 10px; font-size: 24px; font-weight: 800; line-height: 1.2; color: #fff; text-wrap: balance; }
+.hj-acervo-ir { display: flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 10px; font-size: 14px; font-weight: 700; color: #f0d3a4; }
+.hj-acervo-cartas { position: relative; display: flex; flex: none; padding-right: 8px; }
+.hj-acervo-cartas .hj-c { width: 150px; box-shadow: 0 10px 24px rgba(0, 0, 0, .42); transform: rotate(-5deg); }
+.hj-acervo-cartas .hj-c + .hj-c { margin: 18px 0 0 -34px; transform: rotate(5deg); }
+.hj-acervo-cartas .is-deitada { box-shadow: none; filter: drop-shadow(-7px 0 9px rgba(0, 0, 0, .42)); transform: rotate(-95deg) scale(1.397); }
+.hj-acervo-cartas.tem-deitada { flex-direction: column; }
+.hj-acervo-cartas.tem-deitada .hj-c { width: 190px; aspect-ratio: 440 / 303; object-fit: cover; border-radius: 3.4% / 4.8%; box-shadow: 0 10px 24px rgba(0, 0, 0, .42); filter: none; transform: rotate(-5deg); }
+.hj-acervo-cartas.tem-deitada .hj-c + .hj-c { margin: -30px 0 0 96px; transform: rotate(4deg); }
+.hj-blog { min-width: 0; }
+.hj-blog ul { display: grid; gap: 20px; min-height: 218px; }
+.hj-post { display: flex; align-items: center; gap: 16px; color: var(--text); }
+.hj-post img { flex: none; width: 176px; height: auto; aspect-ratio: 16 / 9; border-radius: 12px; object-fit: cover; }
+.hj-post strong { display: block; font-size: 16px; font-weight: 700; line-height: 1.3; }
+
+/* Os blocos já têm esqueleto: o aviso "Carregando informações" do site ficaria
+   por cima da página pronta. Volta só pra conta sem carta no aparelho, que pode
+   estar esperando a coleção descer da nuvem. */
+.hj-quieta .page-loading { display: none; }
+
+/* Enquanto carrega, o bloco guarda o lugar: nada pula quando o arquivo chega. */
+.hj-sec[aria-busy="true"] .hj-trilho { min-height: 290px; border-radius: 14px; background: var(--panel); animation: skel-pulse 1.2s ease-in-out infinite; }
+.hj-acervo[aria-busy="true"] { animation: skel-pulse 1.2s ease-in-out infinite; }
+
+html[data-collector-mode] .hj-faixa:not(.is-convite), html[data-collector-mode] .hj-mercado, html[data-collector-mode] .hj-preco { display: none; }
+html[data-collector-mode] .hj-dupla { grid-template-columns: minmax(0, 1fr); }
+html[data-collector-mode] .hj-breve ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 32px; min-height: 0; }
+
+@media (hover: hover) {
+  .hj-main a:hover strong, .hj-mais:hover span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .hj-faixa a:hover strong, .hj-linha-val strong, .hj-dia strong { text-decoration: none !important; }
+  .hj-mais:hover svg, .hj-banner:hover .hj-b-ir svg, .hj-acervo-link:hover .hj-acervo-ir svg { transform: translateX(3px); }
+  .hj-banner:hover .hj-leque .is-esq, .hj-set:hover .is-esq, .hj-nota:hover .is-esq { transform: translate(-50%, 3%) rotate(calc(-12deg + var(--gira, 0deg))) scale(var(--cresce, 1)); }
+  .hj-banner:hover .hj-leque .is-dir, .hj-set:hover .is-dir, .hj-nota:hover .is-dir { transform: translate(50%, 3%) rotate(calc(12deg + var(--gira, 0deg))) scale(var(--cresce, 1)); }
+}
+
+@media (min-width: 861px) and (max-width: 1180px) {
+  .hj-b1 { padding: 32px; --c-w: 150px; }
+  .hj-dupla, .hj-pe { grid-template-columns: minmax(0, 1fr); }
+  .hj-breve ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; min-height: 0; }
+  .hj-sets .hj-trilho { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .hj-vistas .hj-trilho { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .hj-novo-grade { grid-template-columns: minmax(0, 1fr); }
+  .hj-novo-linhas { columns: 2; column-gap: 32px; }
+  .hj-novo-linhas li { break-inside: avoid; }
+  .hj-faixa { gap: 20px; }
+}
+
+/* Celular e tablet em pé (o corte da busca no cabeçalho, no shared.js). A ordem
+   muda: os sets que saíram vêm antes do calendário. */
+@media (max-width: 860px) {
+  .hj-cab { margin-bottom: 16px; }
+  .hj-busca { display: none; }
+  .hj-data { font-size: 14px; }
+  .hj-main h2 { font-size: 22px; }
+  .hj-destaques { order: 1; }
+  .hj-faixa { order: 2; }
+  .hj-dupla { display: contents; }
+  .hj-mercado { order: 3; }
+  .hj-sets { order: 4; }
+  .hj-breve { order: 5; }
+  .hj-novo { order: 6; }
+  .hj-vistas { order: 7; }
+  .hj-pe { order: 8; }
+  /* Trilhos: vão até a borda da tela e param em cada cartão. */
+  .hj-destaques, .hj-main .hj-trilho {
+    --borda: 20px; /* a calha do --content-w */
+    display: flex; gap: 12px; margin: 0 calc(var(--borda) * -1); padding: 0 var(--borda); scroll-padding: 0 var(--borda);
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+  }
+  .hj-destaques::-webkit-scrollbar, .hj-trilho::-webkit-scrollbar { display: none; }
+  .hj-destaques > *, .hj-trilho > * { flex: none; scroll-snap-align: start; }
+  .hj-banner, .hj-b1 { width: min(326px, 84vw); height: 404px; min-height: 0; flex-direction: column-reverse; align-items: stretch; gap: 16px; padding: 26px 20px 20px; --c-w: 128px; }
+  .hj-banner > .hj-leque { align-self: center; margin: 0; }
+  .hj-fundo::after { background: linear-gradient(180deg, rgba(8, 14, 20, .25) 0%, rgba(8, 14, 20, .6) 50%, rgba(8, 14, 20, .94) 100%); }
+  .hj-b-txt strong, .hj-b1 .hj-b-txt strong { font-size: 24px; line-height: 1.1; }
+  .hj-b1 .hj-b-txt { max-width: none; }
+  .hj-b1 .hj-b-sub { margin-top: 8px; font-size: 14px; line-height: 1.4; }
+  .hj-b-logo { height: 26px; margin-bottom: 10px; }
+  .hj-b-jogo { margin-bottom: 6px; font-size: 14px; }
+  .hj-b-ir { display: none; } /* o cartão inteiro é o botão */
+  .is-foto .hj-b-txt { flex: 1; justify-content: flex-start; padding: 18px 20px 20px; }
+  .hj-banner.is-foto { gap: 0; padding: 0; justify-content: flex-end; }
+  .hj-b-foto { width: 100%; aspect-ratio: 16 / 9; }
+
+  .hj-faixa { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; margin-top: 12px; padding: 14px 16px; }
+  .hj-faixa:not(.is-convite) h2 { font-size: 14px; font-weight: 400; color: var(--muted); }
+  .hj-faixa > .hj-mais { grid-column: 2; grid-row: 1 / 3; justify-content: flex-end; min-width: 44px; }
+  .hj-faixa > .hj-mais::after { content: ""; position: absolute; inset: 0; }
+  .hj-faixa > .hj-mais span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .hj-faixa > .hj-mais svg { width: 20px; height: 20px; }
+  .hj-faixa .hj-faixa-mudou { grid-column: 1 / 3; margin-top: 4px; font-size: 13px; }
+  .hj-faixa-mudou:empty { display: none; }
+  .hj-faixa.is-convite { display: block; padding: 18px 16px 16px; }
+  .hj-faixa-botoes { margin-top: 14px; }
+  .hj-faixa-botoes .cta { flex: 1; padding: 0 12px; }
+
+  .hj-caixa { margin-top: 40px; padding: 0; border-radius: 0; background: none; }
+  .hj-caixa .hj-sec-cab { margin-bottom: 14px; }
+  .hj-mercado .hj-sec-cab { display: block; }
+  .hj-jogo { display: block; margin-top: 12px; }
+  .hj-jogo select { width: 100%; max-width: none; font-size: 16px; }
+  .hj-abas { display: flex; padding: 3px; background: var(--panel-strong); }
+  .hj-abas button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border: 0; border-radius: 0; background: none; color: var(--muted); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+  .hj-abas button[aria-pressed="true"] { background: var(--panel); }
+  .hj-abas [data-hj-lado="up"][aria-pressed="true"] { color: var(--up); }
+  .hj-abas [data-hj-lado="down"][aria-pressed="true"] { color: var(--down); }
+  .hj-colunas { display: block; margin-top: 4px; }
+  .hj-col h3 { display: none; } /* a aba já diz */
+  .hj-col li:first-child > * { border-top: 0; }
+  .hj-mercado[data-lado="up"] .is-down.hj-col, .hj-mercado[data-lado="down"] .is-up.hj-col { display: none; }
+  .hj-breve ul { min-height: 0; }
+  .hj-breve li:nth-child(n + 5) { display: none; }
+  .hj-dupla:has(> .hj-mercado[hidden]) .hj-breve ul, html[data-collector-mode] .hj-breve ul { display: block; }
+
+  .hj-sec, .hj-pe { margin-top: 40px; }
+  .hj-sets li { width: 168px; }
+  .hj-set { --c-w: 72px; }
+  .hj-novo-grade { display: block; }
+  .hj-novo .hj-trilho { gap: 12px; }
+  .hj-novo .hj-trilho li { width: 272px; }
+  .hj-main .hj-novo-linhas { margin-top: 18px; }
+  .hj-novo-linhas li:nth-child(n + 4) { display: none; }
+  .hj-vistas .hj-trilho { gap: 12px; }
+  .hj-vistas li { width: 126px; }
+
+  .hj-pe { display: block; }
+  .hj-acervo-link { flex-direction: column-reverse; align-items: stretch; gap: 26px; padding: 28px 20px 14px; }
+  .hj-acervo .hj-fundo::after { background: linear-gradient(180deg, rgba(16, 12, 8, .4) 0%, rgba(16, 12, 8, .93) 55%, rgba(16, 12, 8, .96) 100%); }
+  .hj-acervo-txt { max-width: none; }
+  .hj-acervo-txt strong { font-size: 20px; }
+  .hj-acervo-cartas { align-self: center; padding: 0; }
+  .hj-acervo-cartas .hj-c { width: 128px; }
+  .hj-acervo-cartas.tem-deitada .hj-c { width: 150px; }
+  .hj-blog { margin-top: 40px; }
+  .hj-blog ul { gap: 18px; min-height: 158px; }
+  .hj-post img { width: 124px; }
+  .hj-post strong { font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hj-leque .hj-c, .hj-mais svg, .hj-b-ir svg, .hj-acervo-ir svg { transition: none; }
+  .hj-esq, .hj-main [aria-busy="true"] .hj-trilho, .hj-acervo[aria-busy="true"] { animation: none; }
+}
+
 /* ═══ Blog (2026-09-30) — lista (/blog), post (/blog/<slug>) e a prévia do
    editor. Tudo com prefixo blog-: no deploy vai pra styles-blog.css (ver
    scripts/lib/css-areas.mjs), que só as três páginas carregam.

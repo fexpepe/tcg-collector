@@ -8,6 +8,15 @@ poucos.)
 
 ## Pendentes de aplicar
 
+- `20261229a` — **"Hoje no Sleevu" (/home): as cartas mais vistas da semana**
+  (`20261229a_cartas_da_semana.sql`). A `card_views`, pública, só soma desde o
+  começo: as mesmas cartas ficam no topo para sempre. A `cartas_da_semana(p_dias,
+  p_limite)` soma as visitas por dia (`card_views_daily`, que segue fechada) dos
+  últimos dias e devolve só jogo, carta e contagem. De 1 a 30 dias, até 200 cartas,
+  sem carta de uma visita só. Nada que já existe muda. Sem ordem com o JS: sem ela a
+  página usa a contagem de sempre. Pode aplicar duas vezes. **Aplicada em
+  2026-12-29** pelo Claude no SQL Editor: responde para visitante sem conta, e a
+  tabela por dia segue recusada para ele.
 - `20261227a` — **/admin: a tela do scanner** (`20261227a_admin_scanner.sql`).
   A `admin_scanner(days)` conta, por uso do scanner, se a câmera abriu, se alguma
   carta foi lida, quantas leituras ficaram em dúvida, a espera, o aparelho e o jogo

@@ -164,7 +164,7 @@
     }
   } catch (e) { /* history bloqueado: segue com a URL como veio */ }
 
-  // --- Quem já tem conta e chega DE FORA no Início vai pro Hub pessoal ----
+  // --- Quem já tem conta e chega DE FORA vai pro "Hoje no Sleevu" (/home) --
   // (2026-10-06, auditoria de aquisição.) O app instalado abre no start_url
   // ("./", a landing), e a landing não olhava sessão: quem já usa o Sleevu
   // abria o app e dava de cara com "Começar agora, é grátis" toda vez — igual
@@ -173,20 +173,23 @@
   // da própria origem) continuam mostrando a landing. Aqui, síncrono no
   // <head>, pra a landing nem pintar antes de sair. A volta do link mágico
   // (#access_token na home) fica de fora: quem consome o token é o shared.js,
-  // e ele já manda pro /dashboard depois. Só a PRESENÇA da sessão (cookie ou
-  // o localStorage fora de *.sleevu.app, como o getSession do shared.js): se
-  // ela estiver vencida, o portão do /dashboard resolve como sempre.
+  // e ele já manda pro /home depois. Só a PRESENÇA da sessão (cookie ou o
+  // localStorage fora de *.sleevu.app, como o getSession do shared.js): se ela
+  // estiver vencida, a /home, que é pública, mostra o convite pra entrar.
+  // Até 2026-12-29 o destino era o Hub (/dashboard). Pedido do Fernando: quem
+  // volta todo dia vê o que mudou (mercado, sets, novidades), e o Hub continua
+  // a um toque, no menu e na faixa da coleção.
   // A home em inglês (/en/, 2026-11-28) é a mesma landing: vale igual.
   // A query vai junto (2026-12-08): quem já tem conta e toca num anúncio do
   // Meta cai aqui com o ?utm_… do anúncio, e sem ela a visita paga chegava
-  // ao /admin como "direto". Quem lê e limpa a etiqueta é o shared.js, já no
-  // /dashboard.
+  // ao /admin como "direto". Quem lê e limpa a etiqueta é o shared.js, já na
+  // /home.
   try {
     if (/^\/(index(\.html)?|en\/?)?$/.test(location.pathname)
       && !/access_token|error_description/.test(location.hash)
       && (document.referrer || "").indexOf(location.origin + "/") !== 0
       && (/(?:^|; )sleevu_session=/.test(document.cookie) || localStorage.getItem("tcg-supabase-session-v1"))) {
-      location.replace("/dashboard" + location.search);
+      location.replace("/home" + location.search);
     }
   } catch (e) { /* cookie/armazenamento bloqueado: fica na landing */ }
 
@@ -216,19 +219,20 @@
                     : /; wv\)/.test(ua) ? "webview" : "";
     if (iab) document.documentElement.setAttribute("data-iab", iab);
     // Dentro do app: a cola com o nativo (login, compartilhar, voltar), e a
-    // tela de entrada. A casca abre em /hub; quem tem conta cai no Painel, e a
-    // home de divulgação não faz sentido pra quem já instalou. Só na abertura:
-    // o sessionStorage do WebView morre com o app, então marca uma vez por uso
-    // e depois disso o Hub abre normal.
+    // tela de entrada. A casca abre em /hub, e daqui todo mundo cai no "Hoje no
+    // Sleevu" (2026-12-29; antes era o Painel pra quem tem conta e o Hub dos
+    // jogos pra quem não tem): é do site, então o app já instalado muda junto,
+    // sem versão nova na loja. A home de divulgação não faz sentido pra quem já
+    // instalou. Só na abertura: o sessionStorage do WebView morre com o app,
+    // então marca uma vez por uso e depois disso o Hub abre normal.
     if (iab === "app") {
       var cola = document.createElement("script");
       cola.src = "/src/app-casca.js";
       document.head.appendChild(cola);
       var abrindo = !sessionStorage.getItem("sleevu-app-aberto");
       sessionStorage.setItem("sleevu-app-aberto", "1");
-      var logado = /(?:^|; )sleevu_session=/.test(document.cookie);
-      var naHome = /^\/(index(\.html)?)?$/.test(location.pathname) && !location.hash;
-      if (naHome || (abrindo && logado && /^\/hub(\.html)?$/.test(location.pathname))) location.replace(logado ? "/dashboard" : "/hub");
+      var naLanding = /^\/(index(\.html)?)?$/.test(location.pathname) && !location.hash;
+      if (naLanding || (abrindo && /^\/hub(\.html)?$/.test(location.pathname))) location.replace("/home");
     }
   } catch (e) { /* sem user-agent: segue como navegador comum */ }
 

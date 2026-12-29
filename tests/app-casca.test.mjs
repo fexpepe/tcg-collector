@@ -623,17 +623,20 @@ function tema({ href, nativo = true, cookie = "", sessao = makeLocalStorage() })
   return r;
 }
 
-test("tela de entrada: com conta abre no Painel, sem conta nos Jogos; a home de divulgação não aparece no app", () => {
+test("tela de entrada: abre no Hoje no Sleevu, com ou sem conta; a home de divulgação não aparece no app", () => {
   const conta = "sleevu_session=abc";
   const sessao = makeLocalStorage();
   const r = tema({ href: "https://sleevu.app/hub", cookie: conta, sessao });
   assert.equal(r.attrs["data-iab"], "app");
   assert.ok(r.scripts.includes("/src/app-casca.js"));
-  assert.equal(r.foi, "/dashboard");
+  assert.equal(r.foi, "/home");
   assert.equal(tema({ href: "https://sleevu.app/hub", cookie: conta, sessao }).foi, null, "na mesma abertura, o Hub tocado na barra abre o Hub");
-  assert.equal(tema({ href: "https://sleevu.app/hub" }).foi, null);
-  assert.equal(tema({ href: "https://sleevu.app/" }).foi, "/hub");
-  assert.equal(tema({ href: "https://sleevu.app/", cookie: conta }).foi, "/dashboard");
+  const semConta = makeLocalStorage();
+  assert.equal(tema({ href: "https://sleevu.app/hub", sessao: semConta }).foi, "/home");
+  assert.equal(tema({ href: "https://sleevu.app/hub", sessao: semConta }).foi, null, "sem conta também: o Jogos da barra abre os Jogos");
+  assert.equal(tema({ href: "https://sleevu.app/" }).foi, "/home");
+  assert.equal(tema({ href: "https://sleevu.app/", cookie: conta }).foi, "/home");
+  assert.equal(tema({ href: "https://sleevu.app/home", cookie: conta }).foi, null, "a própria tela não se manda pra ela mesma");
   assert.equal(tema({ href: "https://sleevu.app/games/pokemon", cookie: conta }).foi, null, "link aberto fica onde está");
   const site = tema({ href: "https://sleevu.app/", nativo: false });
   assert.equal(site.foi, null);

@@ -2256,6 +2256,8 @@
       }
       if (e.key === "Escape" && overlay) close();
     });
+    // O campo do topo da /home é um botão que abre a paleta (2026-12-29).
+    document.querySelector("[data-cmdk-open]")?.addEventListener("click", () => open());
     // Sem foco no toque: focar = teclado aberto na hora, tapando metade da
     // tela (inclusive o botão do scanner). No desktop o teclado é o caminho.
     if (pagina) open({ semFoco: window.matchMedia("(pointer: coarse)").matches });
@@ -3461,8 +3463,10 @@
     // de Vendas, que também é dinheiro), e o caminho principal passou a ser o
     // botão "Abrir o Portfólio" do cartão de patrimônio do Hub, que ganhou
     // destaque (.hb-cta) pra compensar.
+    // "Início" (2026-12-29): de quem entrou é o "Hoje no Sleevu" (/home); de
+    // quem não entrou, a landing, que continua no clique do logo pra todos.
     nav.innerHTML = `
-      ${link(apexUrl, "nav.home", "home")}
+      ${loggedIn ? link("home", "nav.home", "hoje") : link(apexUrl, "nav.home", "home")}
       ${exploreMega}
       ${link("decks", "nav.decks")}
       ${loggedIn ? collectionMega : ""}
@@ -3660,8 +3664,8 @@
   //
   // Seis destinos (lista de 2026-09-14; a de hoje está no comentário da
   // ordem, dentro da função): Coleção · Jogos (hub) · Decks · Busca
-  // (search.html) · Portfólio · Perfil (account.html). Início saiu (2026-09-14): a marca no
-  // header já leva pra lá, e a vaga virou o Perfil — que substitui o
+  // (search.html) · Portfólio · Perfil (account.html). Início saiu (2026-09-14; voltou
+  // em 2026-12-29 como outra página) e a vaga virou o Perfil — que substitui o
   // hambúrguer no celular (preferências, conta, Sair).
   // Hub aponta pro dashboard (o hub PESSOAL), como no desktop; Coleção vai
   // direto pra collection.html (Toda Coleção), a visão mais usada de dentro dele.
@@ -3718,14 +3722,21 @@
     // Ícones: Hub usa o mesmo desenho de grade do item "Hub" do mega-menu da
     // Coleção (desktop); Jogos, o de cartas lado a lado — antes os dois
     // dividiam a grade e, na mesma barra, ficariam iguais.
+    // 2026-12-29 (proposta aprovada pelo Fernando): o Início voltou, na 1ª
+    // posição, e é o "Hoje no Sleevu" (/home). Seis é o que cabe: saiu o Blog,
+    // que aparece dentro dele, e o Hub foi pro lado da Coleção. Logado:
+    // Início · Busca · Jogos · Decks · Hub · Coleção. No app sem conta, que
+    // também abre no Início: Início · Busca · Jogos · Decks · Blog. No site
+    // sem conta a barra não mudou.
     const hubActive = collectionActive && active !== "collection";
+    const comInicio = logged || document.documentElement.getAttribute("data-iab") === "app";
     bar.innerHTML =
-      (logged ? tab("dashboard", t("tabbar.hub"), "games", hubActive) : tab("hub", t("nav.games"), "games", gamesActive))
+      (comInicio ? tab("home", t("nav.home"), "home", active === "hoje") : tab("hub", t("nav.games"), "games", gamesActive))
       + tab("search", t("tabbar.search"), "search", active === "search")
-      + (logged ? tab("hub", t("nav.games"), "catalog", gamesActive) : "")
+      + (comInicio ? tab("hub", t("nav.games"), "catalog", gamesActive) : "")
       + tab("decks", t("nav.decks"), "decks", active === "decks")
-      + tab("blog", t("nav.blog"), "blog", active === "blog")
-      + (logged ? tab("collection", t("tabbar.collection"), "collection", active === "collection") : "");
+      + (logged ? tab("dashboard", t("tabbar.hub"), "games", hubActive) + tab("collection", t("tabbar.collection"), "collection", active === "collection")
+        : tab("blog", t("nav.blog"), "blog", active === "blog"));
     document.body.appendChild(bar);
   }
 
@@ -3844,7 +3855,7 @@
     // fontes de dados saíram daqui em 2026-08-05 — as duas já viviam, mais
     // completas e nos três idiomas, em Termos § Marcas e Sobre § De onde vêm os
     // dados. Repetidas no rodapé viravam um paredão de texto no pé da Início.
-    const FOOTER_PAGES = ["", "index", "about", "whats-new", "blog", "tools", "condition", "centering", "troca", "lancamentos", "comparar", "faq", "help", "settings", "backup", "privacy", "terms", "login", "404"];
+    const FOOTER_PAGES = ["", "index", "home", "about", "whats-new", "blog", "tools", "condition", "centering", "troca", "lancamentos", "comparar", "faq", "help", "settings", "backup", "privacy", "terms", "login", "404"];
     const page = (window.location.pathname.split("/").pop() || "").replace(/\.html$/, "");
     if (!FOOTER_PAGES.includes(page)) return;
     if (document.querySelector(".site-footer")) return;
@@ -4222,7 +4233,8 @@
   function analyticsPath() {
     const partes = location.pathname.replace(/^\/+|\/+$/g, "").split("/");
     const seg = partes[0].replace(/\.html$/, "");
-    return seg === "games" ? (partes[2] ? "detail" : "sets") : seg || "home";
+    // "home" já é a landing no /admin desde sempre; a /home entra como "hoje".
+    return seg === "games" ? (partes[2] ? "detail" : "sets") : seg === "home" ? "hoje" : seg || "home";
   }
   // Envio de evento — o mesmo cano do pageview e dos eventos de produto (E6).
   //
@@ -10679,6 +10691,7 @@
     mostraErroDeCatalogo,
     vibrar,
     compartilharLink,
+    loadPriceDeltas,
     loadPriceDeltas7d,
     basePricingId,
     sameCardKey,
@@ -12853,13 +12866,13 @@
         // formulário por um instante. A marca mantém a tela de "entrando" de
         // pé até o redirect; o login.js a apaga quando mostra o formulário.
         try { sessionStorage.setItem("sleevu-entrando", "1"); } catch (e) { /* ignora */ }
-        // Link mágico que aterrissa na HOME (Site URL do Supabase) segue pro
-        // Hub pessoal: quem acabou de logar quer as suas coisas, não a landing.
+        // Link mágico que aterrissa na landing (Site URL do Supabase) segue pro
+        // "Hoje no Sleevu": quem acabou de logar já não precisa da divulgação.
         // /login recarrega em si (o login.js redireciona honrando o
         // tcg-login-return de quem foi barrado numa página); página funda
         // recarrega nela mesma — link profundo continua valendo.
         const pousou = (window.location.pathname.split("/").pop() || "").replace(/\.html$/, "");
-        if (pousou === "" || pousou === "index") window.location.replace("/dashboard");
+        if (pousou === "" || pousou === "index") window.location.replace("/home");
         else window.location.reload();
         return;
       }

@@ -70,6 +70,8 @@ export const AREAS = [
   { nome: "lancamentos", prefixos: ["rel-"],                       paginas: ["lancamentos.html"] },
   // nov- (2026-12-24): as Novidades. Só o src/news.js e o whats-new.html desenham.
   { nome: "novidades", prefixos: ["nov-"],                         paginas: ["whats-new.html"] },
+  // hj- (2026-12-29): "Hoje no Sleevu", a home de quem já tem conta.
+  { nome: "hoje",      prefixos: ["hj-"],                          paginas: ["home.html"] },
   // pnl- (2026-12-25) é a moldura do /admin 2.0: o Painel de entrada, o cabeçalho
   // com as telas da categoria e as telas do site. Fora da "conta" porque settings,
   // profile e o portal da loja carregam aquela folha e não desenham nada disto.

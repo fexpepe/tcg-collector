@@ -51,16 +51,16 @@ function destino({ pathname = "/", hash = "", referrer = "", cookie = "", sessao
 
 const COOKIE = "outra=1; sleevu_session=%7B%22access_token%22%3A%22x%22%7D; tcg-consent=1";
 
-test("app instalado / endereço digitado com sessão: vai pro Hub pessoal", () => {
-  assert.equal(destino({ cookie: COOKIE }), "/dashboard");
-  assert.equal(destino({ pathname: "/index.html", cookie: COOKIE }), "/dashboard");
-  assert.equal(destino({ pathname: "/index", cookie: COOKIE }), "/dashboard");
+test("app instalado / endereço digitado com sessão: vai pro Hoje no Sleevu", () => {
+  assert.equal(destino({ cookie: COOKIE }), "/home");
+  assert.equal(destino({ pathname: "/index.html", cookie: COOKIE }), "/home");
+  assert.equal(destino({ pathname: "/index", cookie: COOKIE }), "/home");
 });
 
-test("volta pelo Google (referrer de outro site) com sessão: Hub pessoal", () => {
-  assert.equal(destino({ cookie: COOKIE, referrer: "https://www.google.com/" }), "/dashboard");
+test("volta pelo Google (referrer de outro site) com sessão: Hoje no Sleevu", () => {
+  assert.equal(destino({ cookie: COOKIE, referrer: "https://www.google.com/" }), "/home");
   // Domínio parecido não conta como "de dentro".
-  assert.equal(destino({ cookie: COOKIE, referrer: "https://sleevu.app.evil.example/" }), "/dashboard");
+  assert.equal(destino({ cookie: COOKIE, referrer: "https://sleevu.app.evil.example/" }), "/home");
 });
 
 test("Início clicado dentro do site continua na landing", () => {
@@ -74,7 +74,7 @@ test("sem sessão, a landing fica", () => {
 });
 
 test("fora de *.sleevu.app a sessão vem do localStorage", () => {
-  assert.equal(destino({ origin: "http://localhost:4173", sessaoLocal: "{\"access_token\":\"x\"}" }), "/dashboard");
+  assert.equal(destino({ origin: "http://localhost:4173", sessaoLocal: "{\"access_token\":\"x\"}" }), "/home");
 });
 
 test("a volta do link mágico na home fica com o shared.js", () => {
@@ -83,7 +83,7 @@ test("a volta do link mágico na home fica com o shared.js", () => {
 });
 
 test("só a home: as outras páginas não são redirecionadas", () => {
-  for (const pathname of ["/sets", "/login", "/hub", "/users/fexpepe", "/games/pokemon", "/dashboard"]) {
+  for (const pathname of ["/sets", "/login", "/hub", "/home", "/users/fexpepe", "/games/pokemon", "/dashboard"]) {
     assert.equal(destino({ pathname, cookie: COOKIE }), null, pathname);
   }
 });

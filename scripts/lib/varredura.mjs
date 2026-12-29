@@ -27,6 +27,7 @@ export const APARELHOS = [
 // A carta é o Charizard 4/102, a mesma da medição de laboratório do S8.
 export const PAGINAS_PRODUCAO = [
   { rotulo: "home", caminho: "/" },
+  { rotulo: "hoje", caminho: "/home", cls: true },
   { rotulo: "hub", caminho: "/hub" },
   { rotulo: "sets", caminho: "/games/pokemon", cls: true },
   { rotulo: "set", caminho: "/games/pokemon/base-set", cls: true },
@@ -44,6 +45,7 @@ export const PAGINAS_PRODUCAO = [
 // produção (sem o índice que a borda escreve no HTML, o set não pula igual).
 export const PAGINAS_LOCAIS = [
   { rotulo: "home", caminho: "/index.html" },
+  { rotulo: "hoje", caminho: "/home.html", cls: true },
   { rotulo: "hub", caminho: "/hub.html" },
   { rotulo: "sets", caminho: "/sets.html?game=pokemon", cls: true },
   { rotulo: "set", caminho: "/detail.html?type=set&name=Base+Set&game=pokemon", cls: true },

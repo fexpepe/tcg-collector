@@ -267,7 +267,7 @@ ${regra.vintage ? "" : '.hub-switch,.hub-porta,nav a[href$="vintage"]{display:no
   const bolso = () => `<div class="binder-slot binder-slot-empty" role="img" aria-label="${textos().carta}" title="${textos().carta}">${CADEADO}</div>`;
   // As telas por onde se entra e se procura. Nas outras o que falta é só o que
   // já se sabe que falta.
-  const COM_AVISO = /^\/(hub|vintage|explore|search|decks|lancamentos|games|dashboard|collection)(\.html)?\/?$/;
+  const COM_AVISO = /^\/(home|hub|vintage|explore|search|decks|lancamentos|games|dashboard|collection)(\.html)?\/?$/;
   let pronto = !COM_AVISO.test(location.pathname);
   function poeAviso() {
     const main = !pronto && document.querySelector("main");
