@@ -205,9 +205,9 @@
   };
   // metrica = a série do gráfico principal do Resumo; pct = barras
   // empilhadas em % (participação) em vez de número; areaFiltro = a área
-  // escolhida em Todas as páginas.
+  // escolhida em Todas as páginas; blogPost = o post do mapa do Blog ("" = todos).
   const state = { tab: "geral", days: painel.dias(), cache: {}, inflight: {}, falha: {}, errors: undefined, pages: {}, names: {}, meta: {}, metaPendente: false, marca: null, aparelho: "todos", grupoErro: "todos",
-    metrica: "visitantes", pct: false, areaFiltro: "todas" };
+    metrica: "visitantes", pct: false, areaFiltro: "todas", blogPost: "" };
   const ICON = {
     prev: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>`,
     next: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>`,
@@ -2244,7 +2244,7 @@ if (v === "b") { /* versão nova */ }</pre>
   // da VISITA em que foi lido, o tempo com a aba à vista, o que a pessoa fez
   // depois, e o mesmo por tipo (categoria, jogo, assunto). Sem histórico:
   // antes do deploy o evento não guardou o post.
-  const pedeBlog = (oque) => `<p class="adm-banner">${esc(oque)} precisa da migração <code>supabase/migrations/20261121a_admin_blog.sql</code> — aplique no SQL Editor. Nada se perde enquanto isso: o site já grava o post de cada leitura desde o deploy desta mudança, e aparece tudo desde então quando ela entrar.</p>`;
+  const pedeBlog = (oque) => `<p class="adm-banner">${esc(oque)} precisa da migração <code>supabase/migrations/20261231a_admin_blog_paises.sql</code> — aplique no SQL Editor. Nada se perde enquanto isso: o site já grava o post de cada leitura desde o deploy desta mudança, e aparece tudo desde então quando ela entrar.</p>`;
   // Nome das categorias: o pt do CATEGORIAS do src/blog-render.js, que o
   // /admin não carrega. tests/admin-blog.test.mjs trava as duas listas iguais.
   const BLOG_CAT = { guias: "Guias", mercado: "Mercado & Preços", lancamentos: "Lançamentos", historia: "História & Vintage", noticias: "Notícias" };
@@ -2252,6 +2252,40 @@ if (v === "b") { /* versão nova */ }</pre>
   // "(geral)" é o post sem jogo: não é um jogo, então nome e cor neutros.
   const blogJogoNome = (g) => (g === "(geral)" ? "Geral (sem jogo)" : gameName(g));
   const blogJogoChip = (g) => `<span class="adm-game" style="--g:${esc(g === "(geral)" ? "#64748b" : gameColor(g))}">${esc(blogJogoNome(g))}</span>`;
+  // De que PAÍS são os leitores, no blog inteiro ou num post só (2026-12-31,
+  // 20261231a): saber que se lê o blog nos EUA e no Brasil não diz qual post se
+  // lê em cada um, e é isso que decide o idioma e o assunto do próximo. A
+  // pergunta de cada post fica no seletor; a lista de posts leva o resumo.
+  function secaoPaisesBlog(bl) {
+    const titulo = "De que países são os leitores";
+    const porPost = Array.isArray(bl.post_paises);
+    const lidos = (bl.posts || []).filter((p) => p.leitores > 0);
+    const post = porPost ? lidos.find((p) => p.slug === state.blogPost) : null;
+    const doPost = post && bl.post_paises.find((x) => x.slug === post.slug);
+    const ps = post ? (doPost ? doPost.paises : []) : (bl.paises || []).map((x) => [x.co, x.leitores]);
+    const leitores = Number(post ? post.leitores : (bl.atual || {}).leitores) || 0;
+    const tot = ps.reduce((t, x) => t + x[1], 0), max = ps.length ? ps[0][1] : 0;
+    const opcao = (v, txt) => `<option value="${esc(v)}"${(post ? post.slug : "") === v ? " selected" : ""}>${esc(txt)}</option>`;
+    const seletor = porPost && lidos.length
+      ? `<label class="adm-post-sel"><span class="sr-only">Post do mapa</span><select class="adm-select" data-blog-post>${opcao("", "Todos os posts")}${lidos.map((p) => opcao(p.slug, `${p.title || p.slug} (${fmt(p.leitores)})`)).join("")}</select></label>` : "";
+    const falta = porPost ? "" : `<p class="adm-banner">O país por post precisa da migração <code>supabase/migrations/20261231a_admin_blog_paises.sql</code>: aplique no SQL Editor. As leituras que já aconteceram entram na conta. Até lá, o mapa é o do blog inteiro, com os 15 primeiros países.</p>`;
+    const mapa = mapaMundo(ps.map((x) => ({ co: x[0], value: x[1] })), MUNDO,
+      { ponto: NARROW() ? 26 : 12, unidade: "leitores", aria: post ? `Mapa-múndi: leitores de "${post.title || post.slug}" por país` : "Mapa-múndi: leitores do blog por país" });
+    const linhas = ps.slice(0, 8).map(([co, n]) => `<li><span class="adm-hbar-label"><span class="adm-co">${esc(co)}</span>${esc(nomePais(co))}<small>${esc(pct(n, tot))} dos leitores com país</small></span><span class="adm-hbar-track"><span class="adm-hbar-fill" style="width:${((100 * n) / max).toFixed(1)}%"></span></span><span class="adm-hbar-val">${esc(fmt(n))}</span></li>`).join("");
+    const resto = ps.slice(8);
+    // Quem ficou sem país só se conta com a 20261231a: a versão de antes cortava
+    // a lista em 15 e a sobra não seria "sem país".
+    const sem = porPost ? Math.max(0, leitores - tot) : 0;
+    const lista = ps.length
+      ? `<ul class="adm-hbars adm-hbars-pais">${linhas}</ul>${resto.length ? `<p class="admin-note">E mais ${esc(fmt(resto.length))}: ${resto.map(([co, n]) => `${esc(nomePais(co))} ${esc(fmt(n))}`).join(", ")}.</p>` : ""}`
+      : `<p class="admin-empty">${leitores ? "Nenhuma leitura com país no período." : "Nenhuma leitura no período."}</p>`;
+    return `<section class="admin-section">
+        <div class="adm-sec-head"><div><h2>${esc(titulo)}</h2><p class="adm-sec-sub">${esc(fmt(ps.length))} ${ps.length === 1 ? "país" : "países"} · ${esc(fmt(leitores))} ${leitores === 1 ? "leitor" : "leitores"}${sem ? ` · ${esc(fmt(sem))} sem país` : ""}</p></div>${seletor}</div>
+        ${falta}
+        <div class="adm-mapa-grade">${mapa}<div class="adm-mapa-lista">${lista}</div></div>
+        <p class="admin-note">Mais forte = mais leitores; cada faixa de cor é ~3× a anterior. Cada leitor conta em um país só, o das leituras dele no período. Fica sem país quem lê pelo app das lojas (de propósito) e quem a borda da rede não reconhece. Só existe a sigla do país: cidade e estado não são gravados.</p>
+      </section>`;
+  }
   const media = (a, b) => (b ? (a / b).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) : "—");
   function tabBlog(bl) {
     const n = bl.days || state.days;
@@ -2274,6 +2308,16 @@ if (v === "b") { /* versão nova */ }</pre>
     const canaisDe = Object.create(null), origensDe = Object.create(null);
     (bl.post_canal || []).forEach((x) => (canaisDe[x.slug] = canaisDe[x.slug] || []).push(x));
     (bl.post_origem || []).forEach((x) => (origensDe[x.slug] = origensDe[x.slug] || []).push(x));
+    // Os três países que mais leram cada post; o resto está no mapa.
+    const paisesDe = Object.create(null);
+    (bl.post_paises || []).forEach((x) => { paisesDe[x.slug] = x.paises; });
+    const quePais = (p) => {
+      const ps = paisesDe[p.slug] || [];
+      if (!ps.length) return "—";
+      const tot = ps.reduce((t, x) => t + x[1], 0);
+      return `${ps.slice(0, 3).map(([co, n]) => `${esc(nomePais(co))} <small>${esc(pct(n, tot))}</small>`).join("<br>")}${ps.length > 3 ? `<br><small>e mais ${esc(fmt(ps.length - 3))}</small>` : ""}`;
+    };
+    const colPais = Array.isArray(bl.post_paises);
     const deOnde = (p) => {
       const cs = (canaisDe[p.slug] || []).slice().sort((x, y) => y.n - x.n);
       if (!cs.length) return "—";
@@ -2289,6 +2333,7 @@ if (v === "b") { /* versão nova */ }</pre>
       <td class="num">${esc(taxaTxt(p.seguiram, p.leitores))} <small>${esc(fmt(p.seguiram))}</small></td>
       <td class="num">${p.cartas || p.lojas ? `${esc(fmt(p.cartas))} <small>cartas</small><br>${esc(fmt(p.lojas))} <small>lojas</small>` : "—"}</td>
       <td class="num">${p.cadastros ? esc(fmt(p.cadastros)) : "—"}</td>
+      ${colPais ? `<td class="adm-pais">${quePais(p)}</td>` : ""}
       <td>${deOnde(p)}</td></tr>`;
     const tipo = (rotulo, lista, chip) => table([{ t: rotulo }, { t: "Posts", num: true }, { t: "Leitores", num: true }, { t: "Leituras", num: true }, { t: "Leituras por post", num: true }, { t: "Seguiram pro site", num: true }],
       (lista || []).map((x) => `<tr><td>${chip(x.k)}</td><td class="num">${esc(fmt(x.posts))}</td><td class="num">${esc(fmt(x.leitores))}${dL(x.leitores, x.leitores_ant)}</td><td class="num">${esc(fmt(x.leituras))}</td><td class="num">${esc(media(x.leituras, x.posts))}</td><td class="num">${esc(taxaTxt(x.seguiram, x.leitores))}</td></tr>`));
@@ -2320,9 +2365,10 @@ if (v === "b") { /* versão nova */ }</pre>
         { key: "leituras", label: "Leituras", color: "#9aa3ae" },
         { key: "leitores", label: "Leitores", color: "var(--accent)" }
       ], Object.assign(CW(), { aria: "Leitores e leituras do blog por dia" })))}
-      ${section("Post por post", paged("blogposts", [{ t: "Post" }, { t: "Leitores", num: true }, { t: "Leituras", num: true }, { t: "Tempo de leitura", num: true }, { t: "Chegaram por ele", num: true }, { t: "Seguiram pro site", num: true }, { t: "Na página", num: true }, { t: "Contas", num: true }, { t: "De onde veio" }],
+      ${section("Post por post", paged("blogposts", [{ t: "Post" }, { t: "Leitores", num: true }, { t: "Leituras", num: true }, { t: "Tempo de leitura", num: true }, { t: "Chegaram por ele", num: true }, { t: "Seguiram pro site", num: true }, { t: "Na página", num: true }, { t: "Contas", num: true }].concat(colPais ? [{ t: "Países" }] : [], [{ t: "De onde veio" }]),
         posts.map(linha), 12),
-        "Todo post publicado, do mais lido pro menos (o zerado também é resposta). Leitores = navegadores que abriram o post; leituras = páginas (quem volta conta de novo). Tempo = mediana, entre os leitores, do tempo com a aba à vista, ao lado do tempo estimado do texto; no celular é um piso (a última página da visita às vezes não manda o tempo). Chegaram por ele = leituras que foram a 1ª página da visita: o post trouxe a pessoa (busca, rede social, link). Seguiram pro site = leitores que, na mesma visita, abriram alguma página fora do blog depois. Na página = cartas marcadas com \"Tenho\" e cliques em loja feitos no próprio post. Contas = leitores que criaram conta depois da 1ª leitura, no período. De onde veio = o canal da visita em que o post foi lido, com os sites de origem embaixo.")}
+        "Todo post publicado, do mais lido pro menos (o zerado também é resposta). Leitores = navegadores que abriram o post; leituras = páginas (quem volta conta de novo). Tempo = mediana, entre os leitores, do tempo com a aba à vista, ao lado do tempo estimado do texto; no celular é um piso (a última página da visita às vezes não manda o tempo). Chegaram por ele = leituras que foram a 1ª página da visita: o post trouxe a pessoa (busca, rede social, link). Seguiram pro site = leitores que, na mesma visita, abriram alguma página fora do blog depois. Na página = cartas marcadas com \"Tenho\" e cliques em loja feitos no próprio post. Contas = leitores que criaram conta depois da 1ª leitura, no período. Países = os que mais leram o post, em parte dos leitores com país (o mapa abaixo mostra todos). De onde veio = o canal da visita em que o post foi lido, com os sites de origem embaixo.")}
+      ${secaoPaisesBlog(bl)}
       <div class="adm-grid-2">
         ${section("Por categoria", tipo("Categoria", bl.categorias, (k) => esc(catNome(k))),
           "Que tipo de post rende: \"leituras por post\" divide as leituras pelos posts publicados da categoria, pra a que tem mais posts não ganhar só por volume. Um leitor de dois posts da mesma categoria conta uma vez.")}
@@ -2343,8 +2389,7 @@ if (v === "b") { /* versão nova */ }</pre>
         ${section("Sites e campanhas de origem", hbars((bl.origens || []).map((x) => ({ label: x.origem === "(direto)" ? "Direto (sem origem)" : x.origem, value: x.leitores, sub: `${CANAL[x.canal] || x.canal} · ${fmt(x.leituras)} leituras` }))),
           "Só o domínio de onde a visita veio, ou a etiqueta utm_source do link. Pra saber qual publicação de rede social trouxe gente, divulgue o post com ?utm_source=instagram&utm_campaign=nome-do-post.")}
       </div>
-      <div class="adm-grid-3">
-        ${section("País", hbars((bl.paises || []).map((x) => ({ label: nomePais(x.co), value: x.leitores }))), "Leitores por país (só no site; o app das lojas não grava país).")}
+      <div class="adm-grid-2">
         ${section("Aparelho", partes((bl.aparelhos || []).map((x, i) => ({ label: DEVICE[x.k] || x.k, value: x.leitores, color: colorAt(i) })), { aria: "Leitores do blog por tipo de aparelho" }))}
         ${section("Idioma da versão lida", partes((bl.versoes || []).map((x, i) => ({ label: LANG[x.lang] || x.lang, value: x.leitores, color: colorAt(i) })), { aria: "Leitores do blog por idioma da versão lida" }),
           "A versão do post que a pessoa abriu (original ou tradução), não o idioma do navegador.")}
@@ -2817,7 +2862,7 @@ if (v === "b") { /* versão nova */ }</pre>
     erros: "20261003a_erros_v2.sql",
     pulso: "20261009a_admin_v3.sql", paginas: "20261009a_admin_v3.sql", plataformas: "20261009a_admin_v3.sql",
     descartes: "20261009a_admin_v3.sql", notas: "20261009a_admin_v3.sql", anunciosutm: "20261009a_admin_v3.sql",
-    geo: "20261110a_admin_geo.sql", jogos: "20261111g_admin_jogos.sql", blog: "20261121a_admin_blog.sql",
+    geo: "20261110a_admin_geo.sql", jogos: "20261111g_admin_jogos.sql", blog: "20261231a_admin_blog_paises.sql",
     pago: "20261208a_admin_pago.sql",
     robos: "20261216a_robo_raspador_sg_cn.sql e depois 20261216b_admin_robos.sql",
     denuncias: "20261223a_denuncias_bloqueio.sql",
@@ -2968,6 +3013,12 @@ if (v === "b") { /* versão nova */ }</pre>
   function onChange(e) {
     const s = e.target;
     if (s.matches && s.matches("select[data-metrica-sel]")) { state.metrica = s.value; render(true); }
+    // O repinte troca o seletor por outro igual: o foco volta pra ele, senão quem
+    // escolhe pelo teclado cai no começo da página a cada post.
+    else if (s.matches && s.matches("select[data-blog-post]")) {
+      state.blogPost = s.value;
+      render(true).then(() => { const novo = root.querySelector("select[data-blog-post]"); if (novo) novo.focus({ preventScroll: true }); });
+    }
   }
 
   // `suave` = repinta a aba com o que já está em cache (trocar a métrica do
