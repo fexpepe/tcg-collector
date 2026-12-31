@@ -11,8 +11,8 @@ const VISTO = "tcg-convite-conta-v1";
 
 // Página de mentira: só o que o módulo toca. `passa()` roda o relógio até o fim
 // do que está agendado (com limite, porque com janela aberta ele se reagenda).
-function monta({ cartas = 1, sessao = null, guardado = {}, janela = null } = {}) {
-  const p = { cartas, sessao, janela, guardado: { ...guardado }, avisos: [], fila: [], gravou: 0 };
+function monta({ cartas = 1, sessao = null, guardado = {}, janela = null, daConta = null, faixa = false } = {}) {
+  const p = { faixa, cartas, sessao, janela, guardado: { ...guardado }, avisos: [], fila: [], gravou: 0 };
   const el = () => {
     const ouvintes = {};
     const alvo = (sel) => ({ addEventListener: (_, f) => { ouvintes[sel] = f; } });
@@ -22,12 +22,12 @@ function monta({ cartas = 1, sessao = null, guardado = {}, janela = null } = {})
   const document = {
     createElement: el,
     body: { appendChild: (e) => p.avisos.push(e) },
-    querySelector: (sel) => (sel === ".pwa-invite" ? p.avisos[0] || null : null),
+    querySelector: (sel) => (sel.includes(".pwa-invite") && p.avisos[0]) || (p.faixa && sel.includes(".backup-banner") ? {} : null),
     querySelectorAll: () => (p.janela ? [{ closest: (s) => (p.janela === s ? {} : null), getClientRects: () => [1] }] : [])
   };
   const window = { TCGShared: {
     t: (k, v) => (v ? `${k}:${v.n}` : k), escapeHtml: (x) => x, getSession: () => p.sessao,
-    collectionCounts: () => ({ distinct: p.cartas }), _nucleo: { flushWrites: () => { p.gravou += 1; } }
+    collectionCounts: () => ({ distinct: p.cartas }), _nucleo: { flushWrites: () => { p.gravou += 1; }, contaDoAparelho: () => daConta }
   } };
   const localStorage = { getItem: (k) => (k in p.guardado ? p.guardado[k] : null), setItem: (k, v) => { p.guardado[k] = String(v); } };
   const ctx = { window, document, localStorage, setTimeout: (f) => { p.fila = [f]; return 1; }, clearTimeout: () => { p.fila = []; } };
@@ -67,6 +67,18 @@ test("quem tem conta nunca vê, e quem desmarcou logo não gasta o aviso", () =>
   assert.equal(VISTO in desfez.guardado, false);
   desfez.marca(1);
   assert.equal(desfez.titulo(), "conta.titulo");
+});
+
+// Quem saiu da conta lia "Crie sua conta grátis pra não perder", por cima da faixa
+// que já dizia a mesma coisa (2026-12-30).
+test("um aviso por vez, e nenhum convite pra carta que já é de uma conta", () => {
+  const comFaixa = monta({ faixa: true });
+  comFaixa.passa();
+  assert.equal(comFaixa.titulo(), null);
+  assert.equal(VISTO in comFaixa.guardado, false, "não gastou o aviso");
+  const daConta = monta({ daConta: "u1" });
+  daConta.passa();
+  assert.equal(daConta.titulo(), null);
 });
 
 test("com o scanner aberto espera fechar; a tela da carta não segura o aviso", () => {

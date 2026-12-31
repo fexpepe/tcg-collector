@@ -7,7 +7,7 @@ pela Fase 1.
 | Fase | Situação |
 |---|---|
 | 1A a 1D | Feitas (21/12/2026), testes em `tests/sync-nao-perde.test.mjs` |
-| 1E | Feita (21/12/2026), `src/troca-de-conta.js` |
+| 1E | Feita (21/12/2026), `src/troca-de-conta.js`. Completada em 30/12/2026: sair da conta tira as cartas do aparelho (D1) |
 | 2A | Feita (21/12/2026), PR #509 |
 | 2B | Feita (21/12/2026), PR #511. Falta medir no D1 de produção depois do deploy |
 | 2C | Feita (21/12/2026), PR #512 |
@@ -149,6 +149,7 @@ Pronto quando: as oito buscas acima acham a carta. Acompanhar por 30 dias: leitu
 ## 4. Decisões do Fernando
 
 - **D1. Aparelho compartilhado.** **Decidida em 21/12/2026: perguntar.** Pergunta quando entrar uma conta diferente da última: "Juntar as cartas deste aparelho à sua conta?" A alternativa é limpar o aparelho ao sair.
+  **Completada em 30/12/2026: as duas coisas.** Sair agora também tira as cartas do aparelho, depois de conferir que a nuvem tem todas; sem conseguir conferir, pergunta, e quem sai mesmo assim reencontra as cartas no próximo login. O motivo: quem saía com tudo na nuvem lia "salvas SÓ neste aparelho", com convite pra criar conta. A pergunta de antes continua pra quando a sessão vence sozinha e outra conta entra, e passou a valer também pra carta marcada sem conta depois de alguém sair. "Juntar" agora soma os dois lados (até aqui valia "o mais novo vence", e uma pasta feita sem conta apagava as pastas da conta). Enquanto o dono do aparelho muda, nenhuma outra aba nem pedido que já estava no ar grava ou envia nada (`fechaSeVelha`, no `src/shared.js`). Testes em `tests/sair-da-conta.test.mjs` e `tests/troca-em-voo.test.mjs`.
 - **D2. Aviso de anúncios.** **Decidida em 21/12/2026: manter o aviso.** A recomendação era outra: se o AdSense ainda não aprovou o site, desligar o aviso até aprovar. Não conferi o estado atual da aprovação.
 - **D3. Cloudflare.** **Decidida em 22/12/2026: ligar o Smart Tiered Cache e aplicar os redirecionamentos.** O token da purga é o Fernando quem cria.
 

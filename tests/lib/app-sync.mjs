@@ -50,6 +50,10 @@ export function montaApp({ seed = {}, hash = "", pullOk = true, linhas = [], pus
   // O "juntar as cartas?" (src/troca-de-conta.js) roda de verdade; `responde`
   // aperta um dos dois botões. rede.semScript = o arquivo não baixou.
   const perguntas = [];
+  // A janela do "Sair" (TCGSair, no mesmo arquivo) também roda de verdade;
+  // `naSaida("tenta" | "sai" | "fica")` toca num botão dela.
+  const saidas = [];
+  const naSaida = (acao) => saidas[saidas.length - 1].ouve.click({ target: { closest: () => ({ dataset: { sair: acao } }) } });
   // A escolha do @ (src/escolha-do-arroba.js) só conta quantas vezes abriu.
   // `perfil`: a linha da conta em `profiles` (null = conta sem perfil; sem o
   // parâmetro, a leitura falha, que é a rede fora no meio do login).
@@ -149,7 +153,7 @@ export function montaApp({ seed = {}, hash = "", pullOk = true, linhas = [], pus
       querySelector: (sel) => (sel === ".app-header" ? cabecalho : /page-nav/.test(sel) ? nav : /header-actions/.test(sel) ? acoes : null), querySelectorAll: () => [],
       getElementById: () => null, createElement: () => { const ouve = {}; return makeEl({ ouve, addEventListener: (tipo, fn) => { ouve[tipo] = fn; } }); }, createTextNode: () => makeEl(), createDocumentFragment: () => makeEl(),
       addEventListener: ouve, removeEventListener: noop, dispatchEvent: noop,
-      documentElement: html, body: makeEl({ appendChild: (el) => { if (el.id === "trocaContaModal") perguntas.push(el); return el; } }), head: makeEl({ appendChild: injeta }), title: "", cookie: "", referrer: "", visibilityState: "visible", readyState: "loading",
+      documentElement: html, body: makeEl({ appendChild: (el) => { if (el.id === "trocaContaModal") perguntas.push(el); if (el.id === "sairModal") saidas.push(el); return el; } }), head: makeEl({ appendChild: injeta }), title: "", cookie: "", referrer: "", visibilityState: "visible", readyState: "loading",
       scripts: [], currentScript: null
     },
     localStorage: ls, sessionStorage: { getItem: () => null, setItem: noop, removeItem: noop },
@@ -178,7 +182,7 @@ export function montaApp({ seed = {}, hash = "", pullOk = true, linhas = [], pus
   const espera = async () => { for (let i = 0; i < 60; i++) await new Promise((r) => setImmediate(r)); };
   const dispara = (tipo, evento = {}) => (ouvintes[tipo] || []).forEach((fn) => fn({ type: tipo, ...evento }));
   const pendencia = () => { const p = ls.getItem(PENDENCIA); return p ? JSON.parse(p) : null; };
-  return { arroba, publicados, rede, faixas, perguntas, responde, sandbox, t: sandbox.__t, ls, pushes, gets, tokens, nuvem, store, reloads, intervalos, espera, dispara, pendencia };
+  return { arroba, publicados, rede, faixas, perguntas, responde, saidas, naSaida, sandbox, t: sandbox.__t, ls, pushes, gets, tokens, nuvem, store, reloads, intervalos, espera, dispara, pendencia };
 }
 
 export const comSessao = (extra = {}, uid = UID) => ({
@@ -191,7 +195,8 @@ export const comSessao = (extra = {}, uid = UID) => ({
 // como o navegador faz (nunca na própria aba).
 export function ligaAbas(a, b) {
   [[a, b], [b, a]].forEach(([de, para]) => {
-    const grava = de.ls.setItem;
+    const grava = de.ls.setItem, tira = de.ls.removeItem;
     de.ls.setItem = (k, v) => { const antes = de.ls.getItem(k); grava(k, v); if (antes !== String(v)) para.dispara("storage", { key: k }); };
+    de.ls.removeItem = (k) => { const antes = de.ls.getItem(k); tira(k); if (antes !== null) para.dispara("storage", { key: k }); };
   });
 }

@@ -10,7 +10,9 @@
 //
 // Sob demanda: o shared.js chama a cada carta nova enquanto não houver sessão e
 // a marca não disser "2". Usa a caixa do convite de instalar (.pwa-invite), e um
-// não aparece por cima do outro.
+// não aparece por cima do outro. Também não sai com a faixa do topo na tela
+// (avisaSemConta, no shared.js), nem pra carta que é de uma conta: a sessão caiu,
+// e quem fala com essa pessoa é a faixa (2026-12-30).
 (function () {
   const S = window.TCGShared;
   if (!S || window.TCGConviteConta) return;
@@ -30,7 +32,7 @@
   }
 
   function tenta() {
-    if (S.getSession() || document.querySelector(".pwa-invite")) return;
+    if (S.getSession() || S._nucleo.contaDoAparelho() || document.querySelector(".pwa-invite, .backup-banner")) return;
     if (janelaAberta()) { agenda(1000); return; }
     let visto;
     try { visto = localStorage.getItem(VISTO); } catch (e) { return; }
