@@ -28,7 +28,8 @@ import java.util.Collections;
 // A conta que vai junto para o celular novo (Restore Credentials, exigida pela Google
 // Play a partir de abril de 2027). O Google Play Services guarda uma chave deste app e a
 // leva na cópia do aparelho, sem abrir tela nenhuma. Quem conversa com o Supabase é a
-// página (src/app-casca.js): aqui só entra e sai o JSON do WebAuthn.
+// página (src/app-casca.js): aqui só entra e sai o JSON do WebAuthn. Os três métodos
+// seguram qualquer erro: no Capacitor, exceção solta num plugin derruba o app.
 @CapacitorPlugin(name = "Restaura")
 public class Restaura extends Plugin {
 
@@ -58,8 +59,8 @@ public class Restaura extends Plugin {
                         else call.reject(e.getType(), e);
                     }
                 });
-        } catch (RuntimeException e) {
-            call.reject("pedido inválido", e);
+        } catch (Exception e) {
+            call.reject("não deu", e);
         }
     }
 
@@ -84,25 +85,29 @@ public class Restaura extends Plugin {
                         else call.reject(e.getType(), e);
                     }
                 });
-        } catch (RuntimeException e) {
-            call.reject("pedido inválido", e);
+        } catch (Exception e) {
+            call.reject("não deu", e);
         }
     }
 
     @PluginMethod
     public void apaga(PluginCall call) {
-        chaves().clearCredentialStateAsync(new ClearCredentialStateRequest(ClearCredentialStateRequest.TYPE_CLEAR_RESTORE_CREDENTIAL), null, ContextCompat.getMainExecutor(getContext()),
-            new CredentialManagerCallback<Void, ClearCredentialException>() {
-                @Override
-                public void onResult(Void nada) {
-                    call.resolve();
-                }
+        try {
+            chaves().clearCredentialStateAsync(new ClearCredentialStateRequest(ClearCredentialStateRequest.TYPE_CLEAR_RESTORE_CREDENTIAL), null, ContextCompat.getMainExecutor(getContext()),
+                new CredentialManagerCallback<Void, ClearCredentialException>() {
+                    @Override
+                    public void onResult(Void nada) {
+                        call.resolve();
+                    }
 
-                @Override
-                public void onError(@NonNull ClearCredentialException e) {
-                    call.reject(e.getType(), e);
-                }
-            });
+                    @Override
+                    public void onError(@NonNull ClearCredentialException e) {
+                        call.reject(e.getType(), e);
+                    }
+                });
+        } catch (Exception e) {
+            call.reject("não deu", e);
+        }
     }
 
     private CredentialManager chaves() {

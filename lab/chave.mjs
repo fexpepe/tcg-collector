@@ -31,6 +31,7 @@ async function ate(faz, porque, ms = 45000) {
 
 // ── a página do app, pelo DevTools ──────────────────────────────────────────
 let ws = null, id = 0; const pendentes = new Map();
+let recusa = null; // ["GET /passkeys", 503]: o pedido que o servidor "não atende"
 let rede = []; // o que a cola pediu ao Supabase: "POST /passkeys/… 200"
 const cdp = (method, params = {}) => new Promise((ok, no) => {
   const n = ++id; pendentes.set(n, { ok, no }); ws.send(JSON.stringify({ id: n, method, params }));
@@ -41,6 +42,7 @@ async function desvia({ requestId, request }) {
   const cab = [{ name: "Access-Control-Allow-Origin", value: "https://localhost" }, { name: "Access-Control-Allow-Headers", value: "apikey, authorization, content-type" }, { name: "Access-Control-Allow-Methods", value: "GET, POST, DELETE" }];
   if (request.method === "OPTIONS") return cdp("Fetch.fulfillRequest", { requestId, responseCode: 204, responseHeaders: cab });
   const rota = request.url.replace("https://auth.invalid/auth/v1", ""), autoriza = request.headers.Authorization || request.headers.authorization;
+  if (recusa && `${request.method} ${rota}` === recusa[0]) { rede.push(`${recusa[0]} ${recusa[1]}`); return cdp("Fetch.fulfillRequest", { requestId, responseCode: recusa[1], responseHeaders: [...cab, { name: "Content-Type", value: "application/json" }], body: Buffer.from("{}").toString("base64") }); }
   const r = await fetch(AUTH + rota, { method: request.method, headers: { "Content-Type": "application/json", ...(autoriza && { Authorization: autoriza }) }, body: request.postData });
   const corpo = Buffer.from(await r.arrayBuffer());
   rede.push(`${request.method} ${rota.replace(/[0-9a-f-]{36}/, "{id}")} ${r.status}${r.status >= 400 ? ` ${corpo.toString("utf8").slice(0, 160)}` : ""}`);
@@ -95,15 +97,16 @@ function preparaCola() {
   const troca = (de, para) => { exige(t.split(de).length === 2, `a cola mudou: ${de}`); t = t.replace(de, () => para); };
   troca("https://dlnalopazitfdgnmdguu.supabase.co", "https://auth.invalid");
   troca("0x4AAAAAAD5d9S3IBkZHZ2-G", TS_PASSA);
-  troca("const cuida = () => cuidaDaChave().catch(", "const cuida = () => (window.__cuida = cuidaDaChave().then(() => 'fim', (e) => { window.__erro = String(e && e.message || e); throw e; })).catch(");
+  troca("const cuida = (denovo) => cuidaDaChave(denovo).catch(", "const cuida = (denovo) => (window.__cuida = cuidaDaChave(denovo).then(() => 'fim', (e) => { window.__erro = String(e && e.message || e); throw e; })).catch(");
   return t;
 }
 const COLA = preparaCola();
 // Uma página do app. `sessao`: a conta aberta nela (null = ninguém). `abertura`: app fechado
 // e aberto de novo. Devolve como a cola terminou e o que ela pediu ao servidor.
-async function pagina(sessao, { abertura = false, limpa = false, prazo = 60000 } = {}) {
+async function pagina(sessao, { abertura = false, limpa = false, prazo = 60000, caminho = "/", turnstile = false } = {}) {
   // (limpar e matar o app em seguida perde a limpeza: o WebView grava com segundos de atraso)
-  if (abertura) { await abre(); if (limpa) await js("localStorage.clear(), sessionStorage.clear(), 0"); } else { await js("location.replace('/'), true").catch(() => {}); await espera(700); await ate(() => js("location.pathname === '/' && !window.__cuida && document.readyState === 'complete' && !!window.Capacitor?.Plugins?.Restaura"), "a página não recarregou"); }
+  if (abertura) { await abre(); if (limpa) await js("localStorage.clear(), sessionStorage.clear(), 0"); } else { await js(`location.href = '${caminho}', true`).catch(() => {}); await espera(700); await ate(() => js(`location.pathname === '${caminho}' && !location.hash && !window.__cuida && document.readyState === 'complete' && !!window.Capacitor?.Plugins?.Restaura`), "a página não recarregou"); }
+  if (turnstile) await js("new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js'; s.onload = () => ok(1); s.onerror = () => no(new Error('turnstile')); document.head.append(s); })");
   rede = [];
   await js(`window.TCGShared = { getSession: () => (${JSON.stringify(sessao)}), t: (k) => (k === "login.entering" ? "Entrando…" : k) }; 0`);
   const t0 = Date.now(); await js(`${COLA}\n;0`);
@@ -186,6 +189,7 @@ await ponto("servidor de login de pé, com passkey ligada e cobrando captcha", a
 });
 await ponto("plugin: sem chave responde vazio; cria, o Supabase aceita, e ela devolve a mesma conta", async () => {
   await abre();
+  const nada = await plugin("apaga"); exige(nada.ok, { apagarSemChave: nada });
   const vazio = await plugin("le", DESAFIO()); exige(vazio.ok && !vazio.resposta, vazio);
   const op = await api("/passkeys/registration/options", {}, ana.token); exige(op.status === 200, op); delete op.corpo.options.excludeCredentials;
   const c = await plugin("cria", op.corpo.options); exige(c.ok, c); const cred = JSON.parse(c.resposta);
@@ -195,7 +199,7 @@ await ponto("plugin: sem chave responde vazio; cria, o Supabase aceita, e ela de
   const e = await api("/passkeys/authentication/verify", { challenge_id: od.corpo.challenge_id, credential: JSON.parse(l.resposta) }); exige(e.corpo.user?.id === ana.id && e.corpo.refresh_token, e);
   const a = await plugin("apaga"); exige(a.ok, a); const fim = await plugin("le", DESAFIO()); exige(fim.ok && !fim.resposta, fim);
   await api(`/passkeys/${v.corpo.id}`, undefined, ana.token, "DELETE");
-  return { ms: { vazio: vazio.ms, cria: c.ms, le: l.ms, apaga: a.ms }, nuvem: c.nuvem, origemCerta: cliente(cred).origin === `android:apk-key-hash:${process.env.HASH_APP}`, sinais: sinais(autDoRegistro(cred)) };
+  return { ms: { apagarSemChave: nada.ms, vazio: vazio.ms, cria: c.ms, le: l.ms, apaga: a.ms }, nuvem: c.nuvem, origemCerta: cliente(cred).origin === `android:apk-key-hash:${process.env.HASH_APP}`, sinais: sinais(autDoRegistro(cred)) };
 });
 
 // ── 2. a cola de verdade ────────────────────────────────────────────────────
@@ -215,7 +219,15 @@ await ponto("cola: celular novo (memória do app vazia, chave no aparelho): entr
   const a = await pagina(null, { abertura: true, limpa: true }); exige(a.fim === "entrou", a);
   const p = new URLSearchParams(a.url.split("#")[1]), eu = await api("/user", undefined, p.get("access_token"), "GET"); exige(eu.corpo.id === ana.id && p.get("refresh_token"), eu);
   const turnstile = await js("!!document.querySelector('script[src*=turnstile]')").catch(() => "página nova");
-  return { ms: a.ms, rede: a.rede, turnstile, recado: await js('sessionStorage.getItem("sleevu-app-chave")') };
+  const destino = await js('localStorage.getItem("tcg-login-return")'); exige(destino === "/", `destino: ${destino}`);
+  return { ms: a.ms, rede: a.rede, turnstile, destino, recado: await js('sessionStorage.getItem("sleevu-app-chave")') };
+});
+await ponto("cola: na tela de entrar, com o Turnstile já carregado, a chave também entra", async () => {
+  await abre(); await js("localStorage.clear(), sessionStorage.clear(), 0");
+  const a = await pagina(null, { caminho: "/login", turnstile: true }); exige(a.fim === "entrou", a);
+  const eu = await api("/user", undefined, new URLSearchParams(a.url.split("#")[1]).get("access_token"), "GET"); exige(eu.corpo.id === ana.id, eu);
+  const destino = await js('localStorage.getItem("tcg-login-return")'); exige(destino === null, `destino: ${destino}`);
+  return { ms: a.ms, rede: a.rede };
 });
 await ponto("cola: 90 dias depois troca a chave, e o Supabase esquece a antiga", async () => {
   const [velha] = await chavesDe(ana);
@@ -232,8 +244,15 @@ await ponto("cola: saiu da conta, ninguém volta sozinho; entrou de novo, ganha 
   const e = await pagina(ana.sessao); exige(e.fim === "fim", e); const lista = await chavesDe(ana); exige(lista.length === 1 && lista[0].id !== m.id, { e, lista });
   return { sair: s.ms, volta: e.rede };
 });
+await ponto("cola: outra conta por cima, e a criação falha: a chave da primeira sai do aparelho", async () => {
+  const antes = await plugin("le", DESAFIO()); exige(antes.resposta, "não havia chave");
+  bia = await novaConta(); recusa = ["GET /passkeys", 503]; const a = await pagina(bia.sessao); recusa = null;
+  const depois = await plugin("le", DESAFIO()), m = await marca(); exige(a.rede.length === 1 && depois.ok && !depois.resposta && m.conta === bia.id, { a, depois, m });
+  await js(`localStorage.setItem("sleevu-app-chave", ${JSON.stringify(JSON.stringify({ conta: bia.id, id: m.id }))}), 0`); // passou o dia
+  return { rede: a.rede, horas: Math.round((m.volta - Date.now()) / 36e5) };
+});
 await ponto("cola: outra conta no mesmo aparelho fica com a chave dela", async () => {
-  bia = await novaConta(); const a = await pagina(bia.sessao); const lista = await chavesDe(bia), m = await marca();
+  const a = await pagina(bia.sessao); const lista = await chavesDe(bia), m = await marca();
   exige(lista.length === 1 && m.conta === bia.id && m.id === lista[0].id, { a, lista, m });
   const e = await pagina(null, { abertura: true, limpa: true }); exige(e.fim === "entrou", e);
   const eu = await api("/user", undefined, new URLSearchParams(e.url.split("#")[1]).get("access_token"), "GET"); exige(eu.corpo.id === bia.id, "entrou na conta errada");

@@ -129,7 +129,7 @@
   // app e a leva na cópia do aparelho (Restaura.java); a metade pública fica no Supabase,
   // como passkey. Nada aparece na tela. Sem o plugin (app mais velho, iPhone), sem o Play
   // Services ou com as passkeys desligadas no Supabase, a pessoa entra como sempre.
-  const CHAVE = "sleevu-app-chave"; // { conta, id, volta }: a chave deste aparelho e quando mexer nela
+  const CHAVE = "sleevu-app-chave"; // { conta, id, volta }: de quem é a chave daqui e quando mexer nela
   const DIA = 864e5;
   const anota = (m) => localStorage.setItem(CHAVE, JSON.stringify(m));
 
@@ -139,8 +139,9 @@
       headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json", ...(token && { Authorization: `Bearer ${token}` }) },
       body: method === "POST" ? JSON.stringify(corpo) : undefined
     });
-    if (!r.ok) throw Object.assign(new Error(`passkeys${rota}: ${r.status}`), { status: r.status });
-    return method === "DELETE" ? null : r.json();
+    if (r.ok) return method === "DELETE" ? null : r.json();
+    const { error_code: codigo } = await r.json().catch(() => ({}));
+    throw Object.assign(new Error(`passkeys${rota}: ${r.status}`), { codigo });
   }
 
   // Num celular recém-configurado o Play Services se atualiza e se reinicia sozinho, e a
@@ -164,10 +165,14 @@
     for (const k of todas.sort((a, b) => uso(b) - uso(a)).slice(8)) await apaga(k.id);
     const { challenge_id, options } = await passkeys("/registration/options", { token });
     delete options.excludeCredentials; // o Google pede sem: a que já está no aparelho vai ser trocada
-    const { resposta } = await noAparelho("cria", options);
+    const { resposta, nuvem } = await noAparelho("cria", options);
     const { id } = await passkeys("/registration/verify", { token, challenge_id, credential: JSON.parse(resposta) });
-    anota({ conta, id, volta: Date.now() + 90 * DIA });
-    if (anterior) await apaga(anterior); // a nova tomou o lugar dela no aparelho
+    // Sem bloqueio de tela ou com a cópia do Google desligada, a chave não vai pra nuvem:
+    // em uma semana tenta de novo.
+    anota({ conta, id, volta: Date.now() + (nuvem ? 90 : 7) * DIA });
+    // A nova tomou o lugar da anterior no aparelho. Se ela era de outra conta, o Supabase
+    // não deixa apagar, e tudo bem.
+    if (anterior) await apaga(anterior).catch(() => {});
   }
 
   // Sem conta aberta: se o aparelho trouxe uma chave, ela entra.
@@ -179,27 +184,33 @@
     if (!(await noAparelho("le", inventado)).resposta || await menorDe13()) return;
     const { challenge_id, options } = await passkeys("/authentication/options", { gotrue_meta_security: { captcha_token: await captcha() } });
     const { resposta } = await noAparelho("le", options);
+    let sessao;
     try {
-      entraCom(await passkeys("/authentication/verify", { challenge_id, credential: JSON.parse(resposta) }));
+      sessao = await passkeys("/authentication/verify", { challenge_id, credential: JSON.parse(resposta) });
     } catch (e) {
       // Conta apagada, ou chave que o Supabase não tem mais: ela não serve pra mais nada.
-      if (e.status < 500 && e.status !== 429) await plugins.Restaura.apaga();
+      // Qualquer outro erro passa (o desafio vence em 5 minutos, com o app em segundo
+      // plano), e a chave fica pra próxima abertura.
+      if (e.codigo === "webauthn_verification_failed") await plugins.Restaura.apaga();
       throw e;
     }
+    // Volta pra tela que a pessoa abriu. A de entrar já tem o destino de quem foi barrado.
+    if (!noLogin()) try { localStorage.setItem("tcg-login-return", location.pathname + location.search); } catch (e) { /* cheio: volta pro início */ }
+    entraCom(sessao);
   }
 
   // O Turnstile, que o Supabase cobra antes de dar o desafio. Quase sempre passa sozinho;
   // quando pede um toque, vira um cartão no pé da tela dizendo o que está acontecendo.
   function captcha() {
     return new Promise((ok, no) => {
-      const cartao = document.createElement("div"), s = document.createElement("script");
+      const cartao = document.createElement("div");
       cartao.style.cssText = "position:fixed;left:0;right:0;bottom:calc(104px + env(safe-area-inset-bottom,0px));margin:auto;width:max-content;z-index:300";
       const fim = (token) => { cartao.remove(); if (token) ok(token); else no(new Error("captcha")); };
-      s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
-      s.onerror = () => fim();
-      s.onload = () => window.turnstile.render(cartao, {
+      const nao = () => fim();
+      const pede = () => window.turnstile.render(cartao, {
         sitekey: "0x4AAAAAAD5d9S3IBkZHZ2-G", action: "turnstile-spin-v2", appearance: "interaction-only",
-        theme: document.documentElement.getAttribute("data-theme") || "dark", callback: fim, "error-callback": () => fim(),
+        theme: document.documentElement.getAttribute("data-theme") || "dark",
+        callback: fim, "error-callback": nao, "timeout-callback": nao, "unsupported-callback": nao,
         "before-interactive-callback": () => {
           sessionStorage.setItem(CHAVE, "1"); // quem deixar o cartão pra lá não o vê de novo a cada tela
           // 300 px é a largura fixa da caixa da Cloudflare: com esta borda cabe até em 320.
@@ -207,36 +218,52 @@
           cartao.prepend(window.TCGShared.t("login.entering"));
         }
       });
-      document.body.append(cartao, s);
+      setTimeout(nao, 6e4); // sem resposta (ou com a pessoa deixando pra lá), desiste e sai da frente
+      document.body.append(cartao);
+      if (window.turnstile) return pede(); // a tela de entrar já o carregou
+      const s = document.createElement("script");
+      s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+      s.onerror = nao; s.onload = pede;
+      document.body.append(s);
     });
   }
 
-  async function cuidaDaChave() {
+  async function cuidaDaChave(denovo) {
     if (!window.TCGShared) return; // página sem o shared.js não sabe se há conta
     const s = window.TCGShared.getSession();
     let m = {};
     try { m = JSON.parse(localStorage.getItem(CHAVE)) || {}; } catch (e) { /* gravação pela metade */ }
     if (s && s.user) {
-      // Uma vez por conta, refeita a cada 90 dias. A que falhou fica pro dia seguinte: a
-      // marca vai antes. Token perto de vencer espera a próxima página, que já traz o novo.
-      if (m.conta === s.user.id && Date.now() < m.volta) return;
-      if (Date.now() - s.ts > 50 * 6e4) return;
-      anota({ conta: s.user.id, id: m.id, volta: Date.now() + DIA });
-      await criaChave(s.access_token, s.user.id, m.id);
+      // A chave que está aqui pode ser de outra conta: sai já, antes de qualquer outra
+      // coisa falhar, senão o próximo celular desta pessoa abriria na conta da outra. E só
+      // há chave com a marca gravada: sem ela (armazenamento cheio), sair não a apagaria.
+      if (m.conta !== s.user.id) {
+        await plugins.Restaura.apaga();
+        anota(m = { conta: s.user.id, id: m.id });
+      }
+      // Criar leva uns segundos, e a tela de entrar troca de página assim que a conta abre.
+      if (noLogin() || Date.now() < m.volta) return;
+      // Token perto de vencer: o shared.js o renova logo depois do load. Olha mais uma vez.
+      if (Date.now() - s.ts > 50 * 6e4) { if (!denovo) setTimeout(() => cuida(true), 5000); return; }
+      // A marca vai antes, curta: se a pessoa trocar de tela no meio, a tela de daqui a um
+      // minuto recomeça. Só a que falhou mesmo fica pro dia seguinte.
+      anota({ ...m, volta: Date.now() + 6e4 });
+      try { await criaChave(s.access_token, s.user.id, m.id); } catch (e) { anota({ ...m, volta: Date.now() + DIA }); }
     } else if (m.conta) {
       // Saiu da conta: a chave sai do aparelho e da cópia do Google, e ninguém volta
       // sozinho. O id fica, pro Supabase esquecer a dele na próxima vez que entrar.
       await plugins.Restaura.apaga();
       anota({ id: m.id });
-    } else if (!noLogin() && !sessionStorage.getItem(CHAVE)) {
-      // Uma vez por abertura do app. A marca vem depois: se a pessoa trocar de tela no
-      // meio, a próxima página recomeça.
+    } else if (!sessionStorage.getItem(CHAVE) && !document.documentElement.getAttribute("data-entering")) {
+      // Uma vez por abertura do app, até na tela de entrar (um link da Coleção cai nela),
+      // menos com um login chegando: quem manda é ele. A marca vem depois: se a pessoa
+      // trocar de tela no meio, a próxima página recomeça.
       try { await trazConta(); } finally { sessionStorage.setItem(CHAVE, "1"); }
     }
   }
+  const cuida = (denovo) => cuidaDaChave(denovo).catch(() => { /* a pessoa entra como sempre */ });
   if (tem("Restaura", "le")) {
-    const cuida = () => cuidaDaChave().catch(() => { /* a pessoa entra como sempre */ });
-    if (document.readyState === "complete") cuida(); else window.addEventListener("load", cuida);
+    if (document.readyState === "complete") cuida(); else window.addEventListener("load", () => cuida());
   }
 
   // ── Voltar do Android ──────────────────────────────────────────────────────
