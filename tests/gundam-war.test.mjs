@@ -6,9 +6,10 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { parseListaAntiga, parseListaAtual, assignIds, cartasDoJogo, raridade, meiaLargura, SETS, CATEGORIAS, ID_PREFIX } from "../scripts/sync-gundam-war.mjs";
+import { parseListaAntiga, parseListaAtual, assignIds, cartasDoJogo, fotoDoSuruga, raridade, meiaLargura, SETS, CATEGORIAS, ID_PREFIX } from "../scripts/sync-gundam-war.mjs";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
+const FOTOS = JSON.parse(readFileSync(join(RAIZ, "data/vintage/gundam-war-imagens.json"), "utf8")).cartas;
 
 // Lista antiga: a âncora da seção dá o tipo; o fundo da linha, a cor. A
 // segunda linha de cada carta é o texto (ignorado).
@@ -119,7 +120,15 @@ test("catálogo: data/gw/ bate com o snapshot, todo id com o prefixo, vintage e 
   assert.equal(cartas.length, snap.sets.reduce((n, s) => n + s.cards.length, 0));
   assert.equal(new Set(cartas.map((c) => c.id)).size, cartas.length);
   assert.ok(cartas.every((c) => c.id.startsWith(ID_PREFIX) && c.vintage === true && c.language === "ja"));
-  assert.ok(cartas.every((c) => c.image === "" || c.image.startsWith("/assets/cards/gw/")));
+  const ids = new Set(cartas.map((c) => c.id));
+  assert.ok(Object.entries(FOTOS).every(([id, cod]) => ids.has(id) && /^[A-Z]{1,2}\d{6,9}$/.test(cod)));
+  assert.equal(new Set(Object.values(FOTOS)).size, Object.keys(FOTOS).length, "um anúncio pra cada carta");
+  // Scan curado do dono, ou a foto do anúncio que o de-para dá pra ESTA carta
+  // (data/vintage/gundam-war-imagens.json); carta fora dos dois fica sem imagem.
+  for (const c of cartas) {
+    if (c.image.startsWith("/assets/cards/gw/")) continue;
+    assert.equal(c.image, fotoDoSuruga(FOTOS[c.id]), c.id);
+  }
   // O mesmo build a partir do snapshot devolve as mesmas cartas (sem rede).
   assert.deepEqual(cartasDoJogo(snap).map((c) => c.id), cartas.map((c) => c.id));
 });

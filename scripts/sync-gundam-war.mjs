@@ -39,10 +39,15 @@
 // (ベースドブースター, EXTENSION BOOSTER…) não aparecem lá, e esses sets mostram
 // só as cartas novas. A lista atual mostra a reedição inteira.
 //
-// Imagem: nenhuma. A lista atual tem miniatura de 129×180 e a antiga só nas
-// promos (100×140), abaixo da largura útil de 440 px do contrato de imagem
-// (README, "Imagem de carta: contrato pra jogo novo"). Scan curado entra por
-// assets/cards/gw/<id>.webp, sem mexer no sync.
+// Imagem: a do site oficial não serve (a lista atual tem miniatura de 129×180
+// e a antiga só nas promos, 100×140). Desde 2027-01-01 a foto é a do anúncio
+// do Suruga-ya, liberada pelo Fernando pra este jogo: o scan da frente da carta
+// avulsa, já cortado na borda, de 273 a 730 px de largura. O de-para carta ->
+// código do anúncio mora em data/vintage/gundam-war-imagens.json, casado por
+// set + cor + número e conferido pelo nome. As fotos NÃO entram no repositório:
+// são milhares, e o deploy do Pages para em 19.000 arquivos. A URL vai pelo
+// wsrv.nl, como a dos outros vintages, e o job do espelho copia pro R2
+// (docs/BACKEND.md). Scan curado em assets/cards/gw/<id>.webp vence a foto.
 //
 // IDs: gw-<set>-<cor>-<número impresso> (gw-s01-b-u-1 = 第1弾, 青 U-1). O
 // número se repete entre cores no mesmo set (cada cor tem seu U-1), então a cor
@@ -52,7 +57,7 @@
 //
 //   node scripts/sync-gundam-war.mjs             # fetch (se der) + build
 //   node scripts/sync-gundam-war.mjs --no-fetch  # só build do snapshot
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { readGlobalVar, readSnapshot, writeSnapshot, snapshotCardCount, writeGameCatalog, decodeEntities, sleep } from "./lib/sync-common.mjs";
 import { renovaPrecosVendas } from "./lib/precos-vendas.mjs";
@@ -61,6 +66,7 @@ const ROOT = new URL("../", import.meta.url);
 const GAME = "gw";
 const OUT = new URL(`data/${GAME}/`, ROOT);
 const SNAP = new URL("data/vintage/gundam-war.json", ROOT);
+const FOTOS = JSON.parse(readFileSync(new URL("data/vintage/gundam-war-imagens.json", ROOT), "utf8")).cartas;
 const UA = { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Sleevu/1.0 (+sleevu.app)" };
 const NO_FETCH = process.argv.includes("--no-fetch");
 const BASE = "https://www.carddass.com/cdmasters/gundamwar";
@@ -406,7 +412,10 @@ async function refreshSnapshot(existing) {
   return (await readSnapshot(SNAP)) || candidate;
 }
 
-// Imagem CURADA do dono (mesmo mecanismo dos outros vintages); sem ela, sem imagem.
+// Foto do anúncio no Suruga-ya, pelo código dele (G9002565).
+export const fotoDoSuruga = (codigo) => (codigo ? `https://wsrv.nl/?url=${encodeURIComponent(`cdn.suruga-ya.jp/database/pics/game/${codigo.toLowerCase()}.jpg`)}&w=440&output=webp` : "");
+
+// Imagem CURADA do dono (mesmo mecanismo dos outros vintages); sem ela, a foto do anúncio.
 function curatedImg(id) {
   for (const ext of ["webp", "jpg", "png"]) {
     if (existsSync(fileURLToPath(new URL(`assets/cards/${GAME}/${id}.${ext}`, ROOT)))) return `/assets/cards/${GAME}/${id}.${ext}`;
@@ -440,7 +449,7 @@ export function cartasDoJogo(snapshot) {
         ...(c.cor === "dual" ? { dual: true } : {}),
         artist: c.artist || "",
         language: "ja",
-        image: curatedImg(c.id),
+        image: curatedImg(c.id) || fotoDoSuruga(FOTOS[c.id]),
         variants: ["Normal"],
         // Sem logo: nenhum produto tem logo próprio no catálogo, e o cartão
         // do set mostra o nome (contrato 3 do docs/CATALOGO.md).

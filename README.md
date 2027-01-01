@@ -552,8 +552,14 @@ o Gundam M.S. War americano e o NEX-A (2012) ficam de fora.
   nenhum set grava `setTotal`.
 - **Raridade**: a da fonte (C, U, R, AR, GR, SR, IR). A lista antiga deixa
   vazia a carta sem marca, e ela fica vazia (sem chute de "comum").
-- **Sem imagem**: as miniaturas do site (100–129 px) não passam da largura
-  útil de 440 px. Scan curado entra por `assets/cards/gw/<id>.webp`.
+- **Imagem**: a foto do anúncio da carta avulsa no Suruga-ya (o scan da frente,
+  já cortado, de 273 a 730 px), liberada pelo Fernando pra este jogo em
+  2027-01-01. O de-para carta → código do anúncio está em
+  `data/vintage/gundam-war-imagens.json`, casado por set + cor + número com o
+  nome conferido. A URL sai pelo wsrv.nl e o job do espelho copia pro R2: são
+  milhares de fotos, e em `assets/` passariam da trava de arquivos do Pages. As
+  miniaturas do site oficial (100–129 px) não servem. Scan curado em
+  `assets/cards/gw/<id>.webp` vence a foto.
 - **Faltam** (sem lista carta a carta no site): o 第24弾 e o 第25弾 (2010), a
   セレクテッドブースター「赤い彗星 シャア編」, o 入門用スターター, o
   乱世に生きる漢たち, a コラボレーションブースター2, a DXウイナーズスターター e
