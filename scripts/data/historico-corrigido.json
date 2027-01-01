@@ -1,0 +1,17 @@
+{
+ "_": "Cartas cujo preço era de OUTRO produto e foi corrigido de um dia pro outro. O sync-price-history recomeça a série delas quando o preço certo entra, senão a correção sai como queda no gráfico, no Mercado e no aviso da wishlist (recomecaCorrigidas, no price-history-retention.mjs). Chave = a correção; cada série é recomeçada uma vez por chave.",
+ "data": {
+  "carimbo-2027-01": [
+   "M6-075-ja",
+   "basep-19", "basep-32", "basep-37", "basep-51", "basep-52",
+   "dpp-DP48",
+   "mep-001", "mep-002", "mep-003", "mep-004", "mep-014", "mep-015", "mep-016", "mep-017", "mep-064", "mep-065", "mep-066", "mep-067", "mep-074", "mep-075", "mep-076", "mep-077", "mep-082", "mep-083", "mep-084", "mep-085", "mep-092", "mep-101", "mep-111", "mep-112", "mep-113", "mep-114",
+   "sH-042-ja", "sH-044-ja",
+   "smI-033-ja",
+   "smp-SM10", "smp-SM11", "smp-SM115", "smp-SM116", "smp-SM117", "smp-SM118", "smp-SM12", "smp-SM129", "smp-SM13", "smp-SM130", "smp-SM131", "smp-SM132", "smp-SM148", "smp-SM149", "smp-SM150", "smp-SM151", "smp-SM152", "smp-SM158", "smp-SM159", "smp-SM160", "smp-SM179", "smp-SM18", "smp-SM180", "smp-SM181", "smp-SM19", "smp-SM20", "smp-SM202", "smp-SM203", "smp-SM204", "smp-SM205", "smp-SM21", "smp-SM218", "smp-SM220", "smp-SM221", "smp-SM231", "smp-SM46", "smp-SM47", "smp-SM48", "smp-SM49", "smp-SM72", "smp-SM73", "smp-SM74", "smp-SM75", "smp-SM78", "smp-SM94", "smp-SM96", "smp-SM97",
+   "svp-005", "svp-006", "svp-007", "svp-008", "svp-019", "svp-020", "svp-021", "svp-022", "svp-036", "svp-037", "svp-038", "svp-039", "svp-045", "svp-057", "svp-058", "svp-059", "svp-060", "svp-089", "svp-090", "svp-091", "svp-092", "svp-134", "svp-150", "svp-181", "svp-182", "svp-183", "svp-184", "svp-225",
+   "swshp-SWSH006", "swshp-SWSH007", "swshp-SWSH008", "swshp-SWSH009", "swshp-SWSH022", "swshp-SWSH023", "swshp-SWSH024", "swshp-SWSH025", "swshp-SWSH035", "swshp-SWSH036", "swshp-SWSH037", "swshp-SWSH038", "swshp-SWSH066", "swshp-SWSH067", "swshp-SWSH069", "swshp-SWSH218", "swshp-SWSH240", "swshp-SWSH241", "swshp-SWSH269", "swshp-SWSH270", "swshp-SWSH271", "swshp-SWSH272",
+   "xyp-XY10", "xyp-XY127", "xyp-XY129", "xyp-XY13", "xyp-XY130", "xyp-XY144", "xyp-XY145", "xyp-XY147", "xyp-XY21", "xyp-XY27", "xyp-XY39", "xyp-XY46", "xyp-XY60", "xyp-XY68", "xyp-XY91", "xyp-XY94"
+  ]
+ }
+}
