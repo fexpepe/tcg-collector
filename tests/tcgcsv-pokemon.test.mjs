@@ -65,6 +65,44 @@ test("pickMainProduct: arte base (sem parêntese) ganha do padrão Poke Ball, em
   assert.equal(pickMainProduct([b, c], (p) => (p.productId === 3 ? 90 : 10)).productId, 3);
 });
 
+// Até 2027-01-01 o preço desempatava sozinho, e 148 promos do Pokémon estavam no
+// ar com o da versão de equipe ou de prêmio (Charizard SWSH066: US$ 651 × 99).
+test("pickMainProduct: a comum ganha da carimbada ([Staff], [Winner], [Top 16]…), mesmo mais barata ou sem preço", () => {
+  const escolhe = (nomes, precos, vendas) => {
+    const i = pickMainProduct(nomes.map((name, productId) => ({ productId, name })), (p) => precos[p.productId], vendas && ((p) => vendas[p.productId])).productId;
+    return nomes[i];
+  };
+  const comum = "Charizard - SWSH066 (Prerelease)";
+  assert.equal(escolhe([comum + " [Staff]", comum], [650, 99]), comum);
+  assert.equal(escolhe(["Gengar - SWSH241 (Prerelease) (Staff)", "Gengar - SWSH241 (Prerelease)"], [2199, 26]), "Gengar - SWSH241 (Prerelease)");
+  // Sem parêntese nem colchete fora do carimbo: o "[Staff]" passava por arte base.
+  assert.equal(escolhe(["Toxtricity - 017 [Staff]", "Toxtricity (Prerelease)"], [42, 10]), "Toxtricity (Prerelease)");
+  assert.equal(escolhe(["Finneon - SWSH240 (Prerelease Staff)", "Finneon - SWSH240 (Prerelease)"], [99, 1]), "Finneon - SWSH240 (Prerelease)");
+  assert.equal(escolhe(["Brock's Vulpix [W Stamped]", "Hitmontop"], [32, 9]), "Hitmontop");
+  assert.equal(escolhe(["Ho-oh [Pokemon Center NY]", "Ho-oh"], [170, 62]), "Ho-oh");
+  // A comum sem preço: fica sem, e não com o da carimbada.
+  const mundial = "Paradise Resort - 045 (World Championships 2023)";
+  assert.equal(escolhe([mundial + " [Staff]", mundial, mundial + " [Top 16]"], [691, 0, 900]), mundial);
+  // Colchete que é nome de carta não é carimbo.
+  assert.equal(escolhe(["Professor's Research [Professor Oak]", "Professor's Research (Cosmos Holo)"], [1, 5]), "Professor's Research [Professor Oak]");
+  // Todas carimbadas (Victory Cup BW29): a que tem venda ganha do anúncio caro.
+  const taca = (s) => `Victory Cup - BW29 (Battle Road ${s}) [3rd Place]`;
+  assert.equal(escolhe([taca("Spring 2012"), taca("Autumn 2011"), taca("Autumn 2012")], [602, 74, 40], [false, true, true]), taca("Autumn 2011"));
+});
+
+test("matchGroup: as promos BW casam pelo número com prefixo, sem levar a carta 12/99 de outro set", async () => {
+  const pins = JSON.parse(await (await import("node:fs/promises")).readFile(new URL("../data/tcgcsv-set-map.json", import.meta.url), "utf8"));
+  assert.equal(pins.en.bwp, 1407);
+  const n = (productId, name, value) => ({ productId, name, extendedData: [{ name: "Number", value }] });
+  const usd = (productId, marketPrice) => ({ productId, subTypeName: "Holofoil", marketPrice });
+  const m = matchGroup([{ id: "bwp-BW12", number: "BW12" }, { id: "bwp-BW40", number: "BW40" }],
+    [n(1, "Zorua - BW12", "BW12"), n(2, "Arcanine - 12/99 (Prerelease) [Staff]", "12/99"), n(3, "Volcarona - BW40 (Prerelease)", "BW40"), n(4, "Volcarona - BW40 (Prerelease) [Staff]", "BW40")],
+    [usd(1, 76.32), usd(2, 300), usd(3, 32.88), usd(4, 220.99)], { setId: "bwp", lang: "en" });
+  assert.equal(m.entries["bwp-BW12"].u, 76.32);
+  assert.equal(m.entries["bwp-BW40"].u, 32.88);
+  assert.equal(m.misses.length, 0);
+});
+
 const CHUNK = [
   { id: "swshp-SWSH001", number: "SWSH001", rarity: "Promo", image: "https://assets.tcgdex.net/1.png", set: "SWSH Black Star Promos", setId: "swshp", setLogo: "L", setTotal: 307 },
   { id: "swshp-SWSH002", number: "SWSH002", rarity: "Promo", image: "https://assets.tcgdex.net/2.png", set: "SWSH Black Star Promos", setId: "swshp" },

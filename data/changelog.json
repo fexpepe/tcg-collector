@@ -1,5 +1,47 @@
 [
  {
+  "d": "2027-01-01",
+  "k": "catalog",
+  "u": "/games/pokemon/bw-black-star-promos",
+  "h": {
+   "pt": "Promos do Pokémon com o preço certo",
+   "en": "Pokémon promos with the right price",
+   "es": "Promos de Pokémon con el precio correcto"
+  },
+  "cards": [
+   "https://assets.tcgdex.net/en/bw/bwp/BW93/high.webp",
+   "https://assets.tcgdex.net/en/bw/bwp/BW54/high.webp",
+   "https://assets.tcgdex.net/en/bw/bwp/BW98/high.webp"
+  ],
+  "pt": "As promos BW em inglês, de 2011 a 2013, estavam sem preço e agora têm. E quase 150 promos de outras épocas mostravam o preço da versão Staff, a que só a equipe dos eventos recebia, no lugar da comum. Corrigimos: o Charizard SWSH066, por exemplo, aparecia a US$ 651 e vale cerca de US$ 99. Se você tem alguma dessas cartas, o valor da sua coleção pode ter mudado, e o gráfico delas recomeça agora.",
+  "en": "The English BW promos, from 2011 to 2013, had no price and now they do. Also, almost 150 promos from other eras were showing the price of the Staff version, given only to event staff, instead of the regular one. That's fixed: Charizard SWSH066, for example, was listed at US$651 and is worth about US$99. If you own any of these cards, the value of your collection may have changed, and their price chart starts over now.",
+  "es": "Las promos BW en inglés, de 2011 a 2013, no tenían precio y ahora lo tienen. Además, casi 150 promos de otras épocas mostraban el precio de la versión Staff, la que solo recibía el equipo de los eventos, en lugar del de la común. Ya está corregido: el Charizard SWSH066, por ejemplo, aparecía a US$ 651 y vale cerca de US$ 99. Si tienes alguna de estas cartas, el valor de tu colección puede haber cambiado, y su gráfico empieza de nuevo ahora."
+ },
+ {
+  "d": "2026-12-31",
+  "k": "site",
+  "h": {
+   "pt": "Entrar num aparelho novo soma as suas coleções",
+   "en": "Signing in on a new device adds your collections together",
+   "es": "Iniciar sesión en un dispositivo nuevo suma tus colecciones"
+  },
+  "pt": "Marcou cartas sem conta e depois entrou? As pastas, vendas, cartas graduadas, selados e tags do aparelho agora se somam às que já estavam na sua conta. Antes, ficava só o lado alterado por último.",
+  "en": "Marked cards without an account and then signed in? The folders, sales, graded cards, sealed products and tags on that device are now added to the ones already in your account. Before, only the side changed last was kept.",
+  "es": "¿Marcaste cartas sin cuenta y después iniciaste sesión? Las carpetas, ventas, cartas graduadas, productos sellados y etiquetas del dispositivo ahora se suman a las que ya estaban en tu cuenta. Antes solo se conservaba el lado modificado por último."
+ },
+ {
+  "d": "2026-12-30",
+  "k": "site",
+  "h": {
+   "pt": "Sair da conta tira suas cartas do aparelho",
+   "en": "Signing out removes your cards from the device",
+   "es": "Cerrar sesión quita tus cartas del dispositivo"
+  },
+  "pt": "Antes de sair, o site confere se tudo está salvo na sua conta e só então tira a coleção da tela. Ao entrar de novo, ela volta. Se alguma alteração ainda não tiver subido, você é avisado e pode tentar de novo. O aviso de que as cartas estavam só naquele aparelho, que aparecia até para quem tinha tudo na conta, foi corrigido.",
+  "en": "Before signing you out, the site checks that everything is saved to your account, and only then removes your collection from the screen. Sign in again and it comes back. If a change hasn't been uploaded yet, you get a warning and can try again. The notice saying your cards were only on that device, which showed up even when everything was in your account, is fixed.",
+  "es": "Antes de cerrar la sesión, el sitio comprueba que todo esté guardado en tu cuenta y solo entonces quita tu colección de la pantalla. Al iniciar sesión de nuevo, vuelve. Si algún cambio todavía no se subió, te avisamos y puedes intentarlo otra vez. Se corrigió el aviso de que las cartas estaban solo en ese dispositivo, que aparecía incluso con todo en la cuenta."
+ },
+ {
   "d": "2026-12-29",
   "k": "feature",
   "u": "/home",

@@ -225,7 +225,11 @@ Na ordem do que mais pesa, medido na bancada e no S10:
    WebView. Testar levar os arquivos com hash dentro do app para a primeira
    abertura não depender da rede. No Android 15 em diante, a tela já pintada ainda pula
    49 px ao abrir, porque o app só descobre tarde que a página fica atrás das barras.
-   Consertado na casca em 26/12/2026: sai na próxima versão da loja.
+   Consertado na casca em 26/12/2026: sai na próxima versão da loja. Em 01/01/2027 sobrava
+   um pulo, em 6 de 80 aberturas no emulador: a casca abria em `/hub` e o site trocava por
+   `/home`, e a pergunta do Capacitor sobre uma página caía na outra. Agora ela abre direto
+   em `/home` e não pergunta mais. De quebra, a tela pinta em cerca de 1 s no emulador, onde
+   levava cerca de 6 s. Falta medir num celular. Sai na mesma versão da loja.
 2. **Imagem principal dos Sets. No alvo em 26/12/2026.** A meta era sair de 1,5 s, na
    bancada, para perto de 0,7 s. No S10, com o site no ar: 0,5 s no Wi-Fi, e de 0,7 a
    0,8 s no 4G simulado (12 Mbps) com o logo ainda fora da memória. A tela também deixou

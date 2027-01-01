@@ -29,7 +29,7 @@ não adianta. Testando no celular, espere esse tempo antes de achar que não che
 |---|---|
 | `capacitor.config.json` | Id **`app.sleevu`** (permanente nas lojas), o endereço que o app abre e como ele nasce no Android: com a página atrás das barras do sistema e a hora clara, porque a abertura é escura |
 | `android/.../MainActivity.java` | Tela de abertura, "voltar" instantâneo, download, versão mínima do WebView |
-| `android/.../ClienteDoApp.java` | O que fazer sem rede e quando a página cai |
+| `android/.../ClienteDoApp.java` | O que fazer sem rede e quando a página cai. Página nova precisa de `viewport-fit=cover`: o app não pergunta, conta com ele |
 | `android/.../Idade.java` | A faixa de idade que a Google Play informa |
 | `android/.../Restaura.java` | A chave que leva a conta para o celular novo |
 | `android/.../res/raw/aviso.html` | A tela "sem internet" e a "atualize o WebView" |
@@ -46,7 +46,7 @@ alcance de um JavaScript estranho.
 
 ## O que o app faz diferente do site
 
-- **Entra direto:** com conta no Painel, sem conta nos Jogos.
+- **Entra direto** no "Hoje no Sleevu" (`/home`), com ou sem conta.
 - **Compartilhar e salvar** (CSV, imagem, backup) usam a folha do sistema, porque
   o WebView não tem `navigator.share` nem download.
 - **Botão voltar do Android** fecha primeiro a janela ou o menu que estiver aberto.

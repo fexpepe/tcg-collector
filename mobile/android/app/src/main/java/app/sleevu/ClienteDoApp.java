@@ -82,9 +82,15 @@ final class ClienteDoApp extends BridgeWebViewClient {
         aoPintar.run();
     }
 
+    // SEM o super, de propósito. Nele o Capacitor pergunta à página se ela tem
+    // viewport-fit=cover, e quem responde é a que estiver lá NA HORA. Com duas
+    // navegações seguidas, a pergunta da primeira caía na segunda ainda sem <head>:
+    // vinha "não", a página encolhia pra fora das barras, e até quase 9 s depois a
+    // tela pulava de volta (6 de 80 aberturas no Android 17, 2027-01-01). Toda
+    // página nossa tem o cover, o aviso.html também, e é o que o
+    // capacitor.config.json já diz (initialViewportFitValueHint): não há o que perguntar.
     @Override
     public void onPageCommitVisible(WebView view, String url) {
-        super.onPageCommitVisible(view, url);
         if (falhou == null) aoPintar.run();
     }
 

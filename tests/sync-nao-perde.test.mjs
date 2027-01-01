@@ -104,14 +104,7 @@ test("sair da conta envia antes o que falta", async () => {
   assert.deepEqual(cartasNaNuvem(app), ["base1-1", "base1-4"]);
 });
 
-test("sair da conta sem rede não trava, e a carta fica devendo pra mesma conta", async () => {
-  const app = await aparelho(conta(linhaPokemon("base1-1")));
-  adiciona(app, "base1-4");
-  app.rede.cai = true;
-  await app.t.authSignOut();
-  assert.deepEqual(app.pendencia(), { u: UID, g: ["pokemon"] });
-  assert.deepEqual(cartasNoAparelho(app), ["base1-1", "base1-4"]);
-});
+// O resto da saída (limpar o aparelho, perguntar sem rede): tests/sair-da-conta.test.mjs
 
 test("nuvem fora do ar no boot: quando volta, a mesma página sobe a edição", async () => {
   const nuvem = conta(linhaPokemon("base1-1"));
