@@ -38,7 +38,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        maquina: [1, 2, 3, 4, 5, 6, 7, 8]
+        maquina: [1]
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
@@ -70,7 +70,7 @@ jobs:
           ram-size: 6144M
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back emulated
-          script: adb install -r apk/app-debug.apk && node mobile/lab/pulo.mjs lab-saida
+          script: adb install -r apk/app-debug.apk && node mobile/lab/agente.mjs lab-saida
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
         with:
