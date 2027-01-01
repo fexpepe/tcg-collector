@@ -181,6 +181,16 @@ junto. Sem isso, o endereço antigo das cartas movidas dá 404.
   quando a data real tem fonte, ela entra no `DATA_FIXA` do sync (Final
   Fantasy, Grand Archive e WoW já têm). O
   `tests/tcgcsv-data-do-grupo.test.mjs` barra a leitura crua.
+- **Set sem pin no Naruto Mythos** (2027-01-01): a fonte não dá a data, então
+  o set novo entra sozinho com o nome dela e sem data, e o `lint-catalog` avisa
+  no deploy e nos checks de toda PR até alguém pôr a chave (`S4E1`) no `SETS` do
+  [scripts/sync-narutomythos.mjs](../scripts/sync-narutomythos.mjs), com nome e
+  data do site oficial. Depois do pin, rodar o sync e commitar o catálogo junto:
+  o teste do jogo reprova set pinado com nome ou data diferentes do `SETS`. É
+  aviso e não erro porque o `setId` já é o definitivo e o snapshot do catálogo
+  não roda o CI: o erro cairia na PR seguinte, que não tem culpa. Raridade nova
+  também passa crua (o Set 3 trouxe `KIMONO`): entra no `RARIDADE` e na escada
+  do [src/detail.js](../src/detail.js).
 - **Set renomeado** (mudança de sync, ou a fonte trocou o nome): o slug de
   `/games/<jogo>/<set>` sai do nome, então o endereço do set e o das cartas
   mudam. O 301 cobre sozinho o nome que só GANHOU prefixo (`setRenomeado` em

@@ -5,7 +5,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { SETS, RARIDADE, lerSku, setDaChave, nomeDaCarta, cardOf, montaCatalogo } from "../scripts/sync-narutomythos.mjs";
+import { SETS, RARIDADE, lerSku, setDaChave, setsSemPin, nomeDaCarta, cardOf, montaCatalogo } from "../scripts/sync-narutomythos.mjs";
 
 const catalogo = () => {
   const s = readFileSync(new URL("../data/narutomythos/cards.js", import.meta.url), "utf8");
@@ -35,6 +35,17 @@ test("set pela chave do SKU: pinado, 2ª edição no formato da régua e promos 
   assert.deepEqual(setDaChave(lerSku("NM-S9E2-C001V1"), "Set 9: Kaguya"), { setId: "nmy-s9-2e", nome: "Kaguya (2nd Edition)", data: "", novo: true });
   assert.equal(setDaChave(lerSku("NM-S9E0-M001V1"), "Set 9: Kaguya").nome, "Kaguya Promos");
   assert.equal(setDaChave(lerSku("NM-S9E3-C001V1"), "Set 9: Kaguya").nome, "Kaguya (3rd Edition)");
+});
+
+test("SETS: o setId pinado é o mesmo que o set teria sem pin (pinar não muda id publicado)", () => {
+  // É o que deixa o set novo entrar só com aviso: quem marcou carta antes do
+  // pin continua com o mesmo set depois dele.
+  for (const [chave, def] of Object.entries(SETS)) {
+    const sku = lerSku(`NM-${chave}-C001V1`);
+    assert.equal(def.setId, setDaChave({ ...sku, chave: "sem-pin" }, def.nome).setId, chave);
+    assert.match(def.data, /^\d{4}-\d{2}-\d{2}$/, `${chave}: data`);
+  }
+  assert.equal(new Set(Object.values(SETS).map((s) => s.setId)).size, Object.keys(SETS).length, "setId repetido");
 });
 
 test("a 2ª edição cai na régua de edição do site (seletor Edição na página do set)", () => {
@@ -74,6 +85,8 @@ test("cardOf: número impresso, raridade por extenso, acabamento e imagem pelo p
   assert.deepEqual(cardOf(registro({ SKU: "NM-S2E1-C079HV1", Variant: "Holo" })).card.variants, ["Foil"]);
   assert.equal(cardOf(registro({ Rarity: "ZZ" })).card.rarity, "ZZ");
   assert.equal(cardOf(registro({ Rarity: "SV" })).card.rarity, RARIDADE.SV);
+  assert.equal(cardOf(registro({ Rarity: "KIMONO" })).card.rarity, "Kimono");
+  assert.equal(cardOf(registro({ Rarity: "ULTRARARE" })).card.rarity, "Ultra Rare");
   assert.equal(cardOf(registro({ SKU: "" })), null);
 });
 
@@ -83,27 +96,57 @@ test("montaCatalogo: ordem da galeria dentro do set, total por set, SKU repetido
     registro({ SKU: "NM-S1E1-C003FAV1", Order: 2 }),
     registro({ SKU: "NM-S1E1-C003FAV1", Order: 3 }),
     registro({ SKU: "NM-S1E2-C003FAV1", Order: 1 }),
-    registro({ SKU: "NM-S9E1-C001V1", Set: "Set 9: Kaguya", Order: 0 }),
+    registro({ SKU: "NM-S9E1-C001V1", Set: "Set 9: Kaguya", Rarity: "ZZ", Order: 0 }),
     registro({ SKU: "sem-sku" })
   ]);
   assert.deepEqual(cards.map((c) => c.id), ["nmy-s1e1-c003fav1", "nmy-s1e1-r104v1", "nmy-s1e2-c003fav1", "nmy-s9e1-c001v1"]);
   assert.equal(cards[0].setTotal, 2);
   assert.equal(cards[2].setTotal, 1);
-  assert.equal(avisos.length, 2);
+  assert.equal(avisos.length, 3);
+  assert.match(avisos.join("\n"), /raridade sem nome: "ZZ"/);
   assert.match(avisos.join("\n"), /set sem pin: S9E1 -> nmy-s9 "Kaguya"/);
   assert.match(avisos.join("\n"), /1 registro\(s\) sem SKU/);
+});
+
+test("setsSemPin: acusa o set que entrou sozinho e cala sobre os pinados", () => {
+  const { cards } = montaCatalogo([
+    registro({ SKU: "NM-S1E1-C003FAV1" }),
+    registro({ SKU: "NM-S9E1-C001V1", Set: "Set 9: Kaguya" }),
+    registro({ SKU: "NM-S9E1-C002V1", Set: "Set 9: Kaguya" }),
+    registro({ SKU: "NM-S9E0-M001V1", Set: "Set 9: Kaguya" })
+  ]);
+  assert.deepEqual(setsSemPin(cards), [
+    { chave: "S9E1", setId: "nmy-s9", set: "Kaguya", cartas: 2 },
+    { chave: "S9E0", setId: "nmy-s9-promo", set: "Kaguya Promos", cartas: 1 }
+  ]);
+  assert.deepEqual(setsSemPin([]), []);
+  // O aviso só serve se alguém o vê: o lint roda no CI de toda PR e no deploy.
+  const lint = readFileSync(new URL("../scripts/lint-catalog.mjs", import.meta.url), "utf8");
+  assert.match(lint, /setsSemPin\(cards\)/);
 });
 
 // O snapshot do build traz sozinho o set que a galeria publicar, antes de alguém o pinar
 // no SETS: aqui só se cobra que a carta esteja no set do SKU dela. Até 2027-01-01 cobrava
 // o pin, e as 12 primeiras cartas do Set 3 deixaram o CI da main, e o de toda PR, vermelho.
+// Quem avisa do set sem pin é o lint-catalog. O que reprova é erro NOSSO: carta no set
+// errado, set pinado com nome ou data diferentes do pin (pin mudado sem regravar o
+// catálogo) e set novo com nome cru ou com data que ninguém conferiu.
 test("catálogo versionado: ids únicos e em ASCII, cada carta no set do SKU dela, tudo com imagem", () => {
   const cards = catalogo();
   assert.ok(cards.length >= 646, `${cards.length} cartas`);
   assert.equal(new Set(cards.map((c) => c.id)).size, cards.length, "id repetido");
   for (const c of cards) {
     assert.match(c.id, /^nmy-s\d+e\d+-[a-z0-9-]+$/, c.id);
-    assert.equal(c.setId, setDaChave(lerSku(c.id.replace(/^nmy/, "NM"))).setId, `${c.id} no set errado`);
+    const sku = lerSku(c.id.replace(/^nmy/, "NM"));
+    const pin = SETS[sku.chave];
+    assert.equal(c.setId, setDaChave(sku).setId, `${c.id} no set errado`);
+    if (pin) {
+      assert.equal(c.set, pin.nome, `${c.id}: nome do set diferente do SETS`);
+      assert.equal(c.setReleaseDate, pin.data, `${c.id}: data diferente do SETS`);
+    } else {
+      assert.ok(c.set && !/^Set\s*\d+\s*:/i.test(c.set), `${c.id}: nome de set "${c.set}"`);
+      assert.equal(c.setReleaseDate, "", `${c.id}: data sem pin`);
+    }
     assert.ok(c.image.startsWith("https://wsrv.nl/?url=cards.narutotcgmythos.com"), `${c.id} sem imagem`);
     assert.ok(c.name && c.number && c.rarity, `${c.id}: nome, número ou raridade vazios`);
   }
