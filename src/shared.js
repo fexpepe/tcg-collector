@@ -141,6 +141,9 @@
       if (key && k !== key) return;
       try { if (fn()) mudou = true; } catch (e) { /* store corrompido: mantém a memória */ }
     });
+    // Página aberta sem conta, e uma entrou noutra aba: as cartas daqui passam a
+    // ser dela. Sem isto, quando ela saísse, esta aba gravava tudo de volta.
+    donoDaPagina = donoDaPagina || donoDoAparelho();
     // Avisa a página pra ela se redesenhar (quem não escuta, ao menos não perde
     // o dado — que é o ponto principal deste bloco).
     if (mudou) document.dispatchEvent(new CustomEvent("sleevu:data-rehydrated", { detail: { key: key || null } }));
@@ -12284,10 +12287,15 @@
   // Quem sai da conta deixa o aparelho com o "visitante" (2026-12-30): o que for
   // marcado dali em diante não é da conta que saiu, e o próximo login pergunta
   // antes de juntar. Aparelho em que ninguém nunca entrou não tem dono nenhum, e
-  // aí o login junta sem perguntar, como sempre.
+  // aí o login junta sem perguntar.
+  // No primeiro login o registro nasce com o dono em branco ({ u: null }) e só
+  // ganha a conta quando os dois lados foram SOMADOS (primeiroLogin, no
+  // src/troca-de-conta.js). Até lá o aparelho conta como de outra: nada desce nem
+  // sobe pela regra do sync, em que a pasta feita aqui apagava todas as da conta
+  // (2026-12-31).
   const VISITANTE = "visitante";
   const contaDoAparelho = () => { const d = donoDoAparelho(); return d === VISITANTE ? null : d; };
-  const outraConta = (uid) => { const d = donoDoAparelho(); return !!d && d !== uid; };
+  const outraConta = (uid) => donoDoAparelho() !== uid && !!localStorage.getItem(VISTO_KEY);
   const trocouDeConta = (uid) => outraConta(uid) || Object.keys(localStorage).some((k) => k.startsWith(`tcg-aparte-${uid}|`));
   // O que estava aqui não foi conferido com a nuvem desta conta: deve tudo.
   function assumeAparelho(uid) {
@@ -12298,9 +12306,11 @@
   }
   async function resolveTroca(uid) {
     const ok = (await injectScript("/src/troca-de-conta.js")) && window.TCGTroca && await window.TCGTroca(uid);
-    // Sem como perguntar, não mistura: sai da conta e a pessoa entra de novo.
-    if (!ok || trocouDeConta(uid)) { setSession(null); window.alert(t("ts.syncError")); return false; }
-    return true;
+    if (ok && !trocouDeConta(uid)) return ok;
+    // Sem como perguntar, não mistura: sai da conta e a pessoa entra de novo. No
+    // primeiro login não há pergunta: fica na conta, e a soma tenta de novo.
+    if (donoDoAparelho()) { setSession(null); window.alert(t("ts.syncError")); }
+    return false;
   }
   // Jogos com linha na nuvem (o boot conta pelas marcas; o push confirmado soma).
   const naNuvem = new Set();
@@ -12308,7 +12318,9 @@
     const v = leVisto(uid);
     // Nunca pra trás: envio velho que responde depois do novo.
     jogos.forEach((g) => { naNuvem.add(g); v[g] = Math.max(v[g] || 0, Date.parse(quando)); });
-    gravaVisto(uid, v);
+    // Aparelho cheio manda a soma do primeiro login direto: o jogo que subiu
+    // sozinho não faz o aparelho ser da conta.
+    if (!outraConta(uid)) gravaVisto(uid, v);
   }
   // Versão do próximo envio: sempre maior que a vista, mesmo com o relógio
   // deste aparelho atrasado em relação ao do outro.
@@ -12499,7 +12511,10 @@
   // Token do Supabase dura ~1h: renova antes, senão o sync morre calado.
   async function sessaoValida() {
     const s = getSession();
-    if (s && outraConta(s.user.id)) return null; // outra aba está perguntando de quem são as cartas
+    if (s && outraConta(s.user.id)) {
+      if (donoDoAparelho()) return null; // outra aba está perguntando de quem são as cartas
+      if (!(await resolveTroca(s.user.id))) { falhas++; return null; } // primeiro login ainda por somar
+    }
     return s && Date.now() - (s.ts || 0) > 50 * 60 * 1000 ? (await refreshSession()) || getSession() : s;
   }
   async function rodadaDeSync(keepalive) {
@@ -12632,7 +12647,7 @@
     const fail = (msg) => { if (btn) { btn.disabled = false; btn.textContent = label; } window.alert(msg); };
     session = (await refreshSession()) || session;
     if (!getSession()) { fail(t("ts.syncNeedsLogin")); return; }
-    const remoteAll = await pullAllRemote(session.access_token, session.user.id);
+    const remoteAll = await sessaoValida() && await pullAllRemote(session.access_token, session.user.id);
     if (!remoteAll) { fail(t("ts.syncError")); return; }
     if (!(await mesclaESobe(session, remoteAll))) { fail(t("ts.syncError")); return; }
     window.location.reload();
@@ -12938,10 +12953,18 @@
       // 1) Acabou de voltar do e-mail? Cria sessão, sincroniza e recarrega.
       const fresh = await consumeAuthRedirect();
       if (fresh) {
+        const uid = fresh.user.id;
         renderLoggedIn(fresh);
-        if (trocouDeConta(fresh.user.id) && !(await resolveTroca(fresh.user.id))) { window.location.reload(); return; }
+        // Nenhuma conta sincronizou aqui antes: fica anotado que falta somar (ver
+        // VISITANTE), antes de qualquer espera. Com registro de sync e sem dono, o
+        // aparelho é de antes de o dono ser anotado (2026-10-08): o que há nele é
+        // cópia da própria conta, e a regra do sync está certa.
+        if (!donoDoAparelho() && !getSyncStatus()) { gravaPendencia(uid, GAME_SLUGS); gravaVisto(null, {}); }
+        const troca = !trocouDeConta(uid) || await resolveTroca(uid);
+        if (!troca && donoDoAparelho()) { window.location.reload(); return; }
         pageLoading(true); // sync inicial da conta (a página recarrega no fim)
-        const remoteAll = await pullAllRemote(fresh.access_token, fresh.user.id);
+        // A soma do primeiro login já baixou a conta, e a devolve somada.
+        const remoteAll = troca === true ? await pullAllRemote(fresh.access_token, uid) : troca;
         if (remoteAll) {
           await mesclaESobe(fresh, remoteAll);
         } else {
@@ -12950,7 +12973,7 @@
           // pelo que este aparelho tem — num celular novo, a coleção vazia por
           // cima da nuvem (2026-10-08). Todos os jogos ficam devendo e o boot
           // da próxima página faz o merge e sobe quando a nuvem responder.
-          gravaPendencia(fresh.user.id, GAME_SLUGS);
+          gravaPendencia(uid, GAME_SLUGS);
         }
         const respondeu = await pullProfile();
         // Sem @ depois de puxar o perfil = primeiro login (ou conta antiga que
@@ -12990,8 +13013,10 @@
       if (Date.now() - (session.ts || 0) > 50 * 60 * 1000) session = await refreshSession() || session;
       if (!getSession()) { renderLoggedOut(); avisaSemConta(); return; }
       renderLoggedIn(session);
-      // A página do login fechou sem resposta: pergunta aqui.
-      if (trocouDeConta(session.user.id)) { await resolveTroca(session.user.id); window.location.reload(); return; }
+      // A página do login fechou sem resposta: pergunta aqui. O primeiro login que
+      // ficou sem somar tenta de novo; não deu, segue como se a nuvem não
+      // respondesse, e quem tenta outra vez é o laço (sessaoValida).
+      if (trocouDeConta(session.user.id) && (await resolveTroca(session.user.id) || donoDoAparelho() || !getSession())) { window.location.reload(); return; }
       if (session.user.lang !== currentLanguage) gravaIdiomaDoEmail(session);
       const uid = session.user.id;
       // O que a moderação tirou do ar, e por quê: pergunta uma vez por dia.
@@ -12999,7 +13024,7 @@
       let changed = false;
       const aSubir = {};
       pageLoading(true); // puxando a coleção da nuvem (1º acesso pode demorar)
-      let marcas = await marcasDaNuvem(session.access_token, uid);
+      let marcas = outraConta(uid) ? null : await marcasDaNuvem(session.access_token, uid);
       if (marcas === 401) {
         const nova = await refreshSession();
         if (!nova) { pageLoading(false); renderLoggedOut(); avisaSemConta(); return; }
@@ -13350,7 +13375,7 @@
   // aqueles arquivos usavam quando ainda viviam neste closure. Montado aqui,
   // antes do boot, porque SYNC_KEYS e afins são `const` declaradas acima (TDZ
   // se fosse no export).
-  window.TCGShared._nucleo = { SYNC_KEYS, GAME_SLUGS, syncKeysFor, localSnapshot, writeSnapshot, mergeData, rehydrateCrossTab, donoDoAparelho, contaDoAparelho, assumeAparelho, VISITANTE, fechaAparelho, lePendencia, injectScript, envios, linhasQueSobem, naNuvem, nuvemJaTem, pullAllRemote, pushAllRemote, sessaoValida, refreshSession, derrubaSessao, syncPush, ligaPokemonQuery, paddedCardQuery, brSearchName, cardSearchQuery, currentGame, currentGameSlug, fetchCollectionApi, flushWrites, freezeWritesUntilReload, isUnsafeKey, mergeBinders, mergeCollection, mergeCosts, mergeDecks, mergeFolders, mergeGraded, mergeLists, mergeManual, mergePrices, mergeSales, mergeSold, mergeTags, mergeWishTargets, mergeWishlist, normalizeMeta, readObject };
+  window.TCGShared._nucleo = { SYNC_KEYS, GAME_SLUGS, syncKeysFor, localSnapshot, writeSnapshot, mergeData, rehydrateCrossTab, donoDoAparelho, contaDoAparelho, outraConta, assumeAparelho, VISITANTE, fechaAparelho, lePendencia, injectScript, envios, linhasQueSobem, naNuvem, nuvemJaTem, pullAllRemote, pushAllRemote, sessaoValida, refreshSession, derrubaSessao, syncPush, ligaPokemonQuery, paddedCardQuery, brSearchName, cardSearchQuery, currentGame, currentGameSlug, fetchCollectionApi, flushWrites, freezeWritesUntilReload, isUnsafeKey, mergeBinders, mergeCollection, mergeCosts, mergeDecks, mergeFolders, mergeGraded, mergeLists, mergeManual, mergePrices, mergeSales, mergeSold, mergeTags, mergeWishTargets, mergeWishlist, normalizeMeta, readObject };
 
   // Link de carta com id APOSENTADO (?card=cel30-001, compartilhado ou salvo
   // nos dias em que o set tinha o id velho): reescreve pro id novo ANTES de

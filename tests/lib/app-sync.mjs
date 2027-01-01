@@ -177,7 +177,7 @@ export function montaApp({ seed = {}, hash = "", pullOk = true, linhas = [], pus
   };
   sandbox.window = sandbox; sandbox.self = sandbox; sandbox.globalThis = sandbox;
   vm.createContext(sandbox);
-  const fonte = FONTE.replace("window.TCGShared = {", "window.__t = { GAME_SLUGS, createCollectionStore, createIdStore, createSoldStore, createCostsStore, createListStore, createManualItemsStore, createPriceStore, flushWrites, snapshotKeys, authSignOut, mergeData, marcaSuja, getSyncStatus, get comKeepalive() { return comKeepalive; } };\nwindow.TCGShared = {");
+  const fonte = FONTE.replace("window.TCGShared = {", "window.__t = { GAME_SLUGS, createCollectionStore, createIdStore, createSoldStore, createCostsStore, createListStore, createManualItemsStore, createPriceStore, flushWrites, snapshotKeys, authSignOut, mergeData, marcaSuja, getSyncStatus, get comKeepalive() { return comKeepalive; }, forceSync };\nwindow.TCGShared = {");
   vm.runInContext(fonte, sandbox, { filename: "shared.js" });
   const espera = async () => { for (let i = 0; i < 60; i++) await new Promise((r) => setImmediate(r)); };
   const dispara = (tipo, evento = {}) => (ouvintes[tipo] || []).forEach((fn) => fn({ type: tipo, ...evento }));
