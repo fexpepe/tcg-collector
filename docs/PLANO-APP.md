@@ -211,8 +211,11 @@ melhorar durante. O primeiro envio é à mão.
 **25/12/2026:** a 1.0.0 está no teste interno, só com o Fernando. Instalada pela
 Play no S10, abre do zero em 0,75 s. Login e scanner passaram nela, com duas fotos de
 carta e as duas certas; falta uma carta na mão. À noite, com os formulários completos, o
-teste fechado foi enviado ao Google. Está em análise (`mobile/loja/README.md`), e os 14
-dias só contam depois da aprovação, com os 12 testadores dentro.
+teste fechado foi enviado ao Google.
+
+**29/12/2026: aprovado.** O teste fechado está no ar, sem nenhum problema apontado. Os 14
+dias só contam com os 12 testadores dentro, e em 01/01/2027 ainda não havia nenhum
+(`mobile/loja/README.md`).
 
 ### Fase 4. Melhor que a web
 
@@ -231,8 +234,8 @@ Na ordem do que mais pesa, medido na bancada e no S10:
    primeira vez, e pediria repetir no servidor as regras que escolhem o destaque: não
    compensa.
 3. **Login por código:** seis números do e-mail digitados no app, sem sair dele.
-   Depois, Google pelo seletor do Android. Esperar o fim da revisão do teste fechado: a
-   equipe do Google entra por essa mesma tela.
+   Depois, Google pelo seletor do Android. A equipe do Google entra por essa mesma tela e
+   volta a revisar no pedido de produção: a entrada por senha continua.
 4. Vibração na leitura do scanner e tela acesa durante a sessão. **Feito em
    24/12/2026:** o site já vibrava, e no app faltava só a permissão. A tela já
    ficava acesa: medido no S10, o vídeo da câmera a segura (sem o scanner ela

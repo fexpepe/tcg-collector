@@ -175,8 +175,8 @@ npx cap open android
   keystore de upload `sleevu_upload` e, para o iPhone, a integração `sleevu_asc`.
   O envio para a Play é à mão; como automatizar está no `codemagic.yaml`.
 - **Google Play, conta pessoal**: app criado em 25/12/2026, com a 1.0.0 no teste
-  interno e o teste fechado enviado ao Google no mesmo dia. Antes da produção, 12
-  testadores por 14 dias seguidos. A situação está em `loja/README.md`.
+  interno e, desde 29/12/2026, no teste fechado. Antes da produção, 12 testadores por
+  14 dias seguidos. A situação está em `loja/README.md`.
 
 ## Falta
 
