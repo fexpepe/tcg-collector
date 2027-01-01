@@ -234,12 +234,14 @@
     // No app não há apresentação: quem instalou já foi convencido.
     if (estreia && iab !== "app") document.documentElement.setAttribute("data-estreia", "");
     // Dentro do app: a cola com o nativo (login, compartilhar, voltar), e a
-    // tela de entrada. A casca abre em /hub, e daqui todo mundo cai no "Hoje no
+    // tela de entrada. A 1.0.0 abre em /hub, e daqui todo mundo cai no "Hoje no
     // Sleevu" (2026-12-29; antes era o Painel pra quem tem conta e o Hub dos
     // jogos pra quem não tem): é do site, então o app já instalado muda junto,
-    // sem versão nova na loja. A home de divulgação não faz sentido pra quem já
-    // instalou. Só na abertura: o sessionStorage do WebView morre com o app,
-    // então marca uma vez por uso e depois disso o Hub abre normal.
+    // sem versão nova na loja. As versões depois dela já abrem no /home: o salto
+    // custava uma navegação e fazia a tela pular (2027-01-01, ClienteDoApp.java).
+    // A home de divulgação não faz sentido pra quem já instalou. Só na abertura: o
+    // sessionStorage do WebView morre com o app, então marca uma vez por uso e
+    // depois disso o Hub abre normal.
     if (iab === "app") {
       var cola = document.createElement("script");
       cola.src = "/src/app-casca.js";

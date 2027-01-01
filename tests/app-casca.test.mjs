@@ -682,7 +682,7 @@ test("a cola usa o mesmo Supabase do site, e o precache dela é só do app", () 
 test("a casca: abre o site ao vivo, sem Capgo, e o mesmo id nos três lugares", () => {
   const cfg = JSON.parse(ler("mobile/capacitor.config.json"));
   assert.equal(cfg.appId, "app.sleevu");
-  assert.equal(cfg.server.url, "https://sleevu.app/hub");
+  assert.equal(cfg.server.url, "https://sleevu.app/home");
   assert.equal(cfg.server.errorPath, undefined, "a tela de erro pronta cobre a página guardada no aparelho (ClienteDoApp.java)");
   // A abertura e o "Sem internet" são escuros nos dois temas do celular, e ali a cola não chega.
   assert.equal(cfg.plugins.SystemBars.style, "DARK", "hora e botões claros até o site assumir");
@@ -696,6 +696,29 @@ test("a casca: abre o site ao vivo, sem Capgo, e o mesmo id nos três lugares", 
   }
   const automacao = [...readdirSync(join(RAIZ, ".github/workflows")).map((f) => `.github/workflows/${f}`), "codemagic.yaml", "mobile/package.json"];
   for (const f of automacao) assert.doesNotMatch(ler(f), /capgo/i, `${f} ainda cita o Capgo`);
+});
+
+// 2027-01-01: a casca abria em /hub e o theme.js trocava por /home. A cada página o Capacitor
+// perguntava pelo viewport-fit=cover, e a pergunta do /hub caía no /home sem <head>: "não", a
+// página encolhia e a tela pulava. Repetido 40 vezes por versão na bancada (Android 17).
+test("a abertura é uma navegação só, e o recuo das barras não depende de resposta da página", () => {
+  const cfg = JSON.parse(ler("mobile/capacitor.config.json")), entrada = new URL(cfg.server.url).pathname;
+  const sessao = makeLocalStorage();
+  assert.equal(tema({ href: cfg.server.url, sessao }).foi, null, "a tela de entrada não manda pra outra");
+  assert.equal(tema({ href: "https://sleevu.app/hub", sessao }).foi, null, "e depois dela o Jogos da barra abre os Jogos");
+  const aviso = ler("mobile/android/app/src/main/res/raw/aviso.html");
+  assert.deepEqual([...aviso.matchAll(/https:\/\/sleevu\.app[^"]*/g)].map((x) => x[0]), [cfg.server.url, cfg.server.url], "o Sem internet volta pra mesma tela");
+  assert.ok(ler(".github/workflows/app-nativo.yml").includes(`c.server.url=process.env.ENDERECO+"${entrada}"`), "a bancada abre a mesma tela");
+  assert.ok(ler("mobile/bancada.mjs").includes(`const ENTRADA = "${entrada}";`));
+  // Sem a pergunta, o app conta com o cover em TODA página: uma sem ele ficaria com o topo embaixo da hora.
+  assert.equal(cfg.plugins.SystemBars.initialViewportFitValueHint, "cover");
+  assert.doesNotMatch(ler("mobile/android/app/src/main/java/app/sleevu/ClienteDoApp.java").replace(/\/\/.*$/gm, ""), /super\.onPageCommitVisible/);
+  const paginas = ["mobile/android/app/src/main/res/raw/aviso.html", "scripts/prerender-catalog.mjs", "scripts/lib/catalog-stats.mjs", ...readdirSync(RAIZ).filter((f) => f.endsWith(".html"))];
+  for (const f of paginas) {
+    const metas = [...ler(f).matchAll(/<meta name="viewport"[^>]*>/g)].map((x) => x[0]);
+    if (/<html[\s>]/.test(ler(f))) assert.ok(metas.length, `${f} sem viewport`);
+    for (const m of metas) assert.match(m, /viewport-fit=cover/, f);
+  }
 });
 
 test("Android: sessão fora do backup, sem acesso a arquivos do aparelho, e a queda da página não fecha o app", () => {

@@ -195,7 +195,8 @@ console.log(`site ${SITE} | Android ${sh("getprop ro.build.version.release")} | 
 sh("logcat -G 16M"); sh("logcat -c");
 
 // ── roteiro ─────────────────────────────────────────────────────────────────
-// A casca abre em /hub, e o src/theme.js leva pro "Hoje no Sleevu" (2026-12-29).
+// A mesma tela do server.url (capacitor.config.json). A 1.0.0 abre em /hub, e o
+// src/theme.js leva pra cá.
 const ENTRADA = "/home";
 
 await confere("primeira abertura sem rede mostra o aviso, e a volta da rede abre o site", async () => {
