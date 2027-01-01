@@ -111,14 +111,28 @@ export function cleanProductName(name) {
   return s.replace(/\s{2,}/g, " ").trim();
 }
 
+// Versão de prêmio ou de equipe, que o TCGplayer vende como produto à parte com
+// o MESMO número da carta comum: "[Staff]", "(Prerelease Staff)", "[Winner]",
+// "[Top 16]", "[2nd Place]", "[W Stamped]", "[Pokemon Center NY]", "[Set of 4]".
+// Lista fechada de propósito: colchete também é nome de carta ("Professor's
+// Research [Professor Oak]", "Unown [A]").
+const CARIMBO = /[[(][^\])]*\b(?:staff|winner|champion|(?:semi-|quarter[- ])?finalist|top (?:\d+|sixteen|thirty-two)|\d(?:st|nd|rd|th) place|w stamped|pokemon center|set of \d+)\b/i;
+
 // Produto "principal" entre vários do mesmo número (arte base × "Poke Ball
-// Pattern" × "Master Ball Pattern"…): o de nome sem parêntese; empate pelo
-// maior preço (é a impressão que existe de verdade no mercado).
-export function pickMainProduct(products, priceOf) {
+// Pattern" × "Master Ball Pattern"…), nesta ordem:
+//   1. sem carimbo de prêmio ou de equipe. Até 2027-01-01 só o preço desempatava,
+//      e a promo de pré-lançamento levava o da [Staff], 5 a 40 vezes maior: a
+//      Charizard SWSH066 saía a US$ 651 no lugar de US$ 99. Se a comum não tem
+//      preço lá, a carta fica sem, e não com o da carimbada;
+//   2. nome sem parêntese;
+//   3. com preço de mercado (venda): o pedido de um anúncio parado não ganha de
+//      venda de verdade;
+//   4. o maior preço (é a impressão que existe de verdade no mercado).
+export function pickMainProduct(products, priceOf, temVenda = () => false) {
   let best = null, bestScore = -1;
   for (const p of products) {
-    const plain = /\(/.test(String(p.name || "")) ? 0 : 1;
-    const score = plain * 1e9 + (priceOf(p) || 0);
+    const nome = String(p.name || "");
+    const score = (CARIMBO.test(nome) ? 0 : 4e9) + (/\(/.test(nome) ? 0 : 2e9) + (temVenda(p) ? 1e9 : 0) + (priceOf(p) || 0);
     if (score > bestScore) { best = p; bestScore = score; }
   }
   return best;
@@ -151,6 +165,7 @@ export function matchGroup(chunk, products, prices, { setId, lang, extraNumbers,
     rowsByProduct.get(p.productId).push(p);
   }
   const priceOf = (p) => { const c = compactTcgcsvPrice(rowsByProduct.get(p.productId)); return c ? c.u : 0; };
+  const temVenda = (p) => (rowsByProduct.get(p.productId) || []).some((r) => Number(r.marketPrice) > 0);
   const entries = {};
   const byNumber = new Map();
   for (const p of products || []) {
@@ -179,7 +194,7 @@ export function matchGroup(chunk, products, prices, { setId, lang, extraNumbers,
   for (const [k, list] of byNumber) {
     const buckets = importMode ? splitByDenominator(list) : [{ den: "", list }];
     buckets.forEach((b, i) => {
-      const main = pickMainProduct(b.list, priceOf);
+      const main = pickMainProduct(b.list, priceOf, temVenda);
       const compact = compactTcgcsvPrice(rowsByProduct.get(main.productId));
       const img = productImage(main);
       const ourId = byKey.get(k);

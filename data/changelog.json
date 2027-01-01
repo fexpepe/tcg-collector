@@ -1,5 +1,23 @@
 [
  {
+  "d": "2027-01-01",
+  "k": "catalog",
+  "u": "/games/pokemon/bw-black-star-promos",
+  "h": {
+   "pt": "Promos do Pokémon com o preço certo",
+   "en": "Pokémon promos with the right price",
+   "es": "Promos de Pokémon con el precio correcto"
+  },
+  "cards": [
+   "https://assets.tcgdex.net/en/bw/bwp/BW93/high.webp",
+   "https://assets.tcgdex.net/en/bw/bwp/BW54/high.webp",
+   "https://assets.tcgdex.net/en/bw/bwp/BW98/high.webp"
+  ],
+  "pt": "As promos BW em inglês, de 2011 a 2013, estavam sem preço e agora têm. E quase 150 promos de outras épocas mostravam o preço da versão Staff, a que só a equipe dos eventos recebia, no lugar da comum. Corrigimos: o Charizard SWSH066, por exemplo, aparecia a US$ 651 e vale cerca de US$ 99. Se você tem alguma dessas cartas, o valor da sua coleção pode ter mudado, e o gráfico delas recomeça agora.",
+  "en": "The English BW promos, from 2011 to 2013, had no price and now they do. Also, almost 150 promos from other eras were showing the price of the Staff version, given only to event staff, instead of the regular one. That's fixed: Charizard SWSH066, for example, was listed at US$651 and is worth about US$99. If you own any of these cards, the value of your collection may have changed, and their price chart starts over now.",
+  "es": "Las promos BW en inglés, de 2011 a 2013, no tenían precio y ahora lo tienen. Además, casi 150 promos de otras épocas mostraban el precio de la versión Staff, la que solo recibía el equipo de los eventos, en lugar del de la común. Ya está corregido: el Charizard SWSH066, por ejemplo, aparecía a US$ 651 y vale cerca de US$ 99. Si tienes alguna de estas cartas, el valor de tu colección puede haber cambiado, y su gráfico empieza de nuevo ahora."
+ },
+ {
   "d": "2026-12-30",
   "k": "site",
   "h": {

@@ -37,7 +37,7 @@
 // Sem pricing local (dev), busca o de produção. Sai com sucesso se nada existir.
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
-import { podarHistorico, podarGraded, caberEmBytes, migrarIdsDoHistorico, serieMaisAdiantada, HERDA, herdaSeries, DIAS_DIARIO, DIAS_SEMANAL, MAX_BYTES } from "./lib/price-history-retention.mjs";
+import { podarHistorico, podarGraded, caberEmBytes, migrarIdsDoHistorico, recomecaCorrigidas, serieMaisAdiantada, HERDA, herdaSeries, DIAS_DIARIO, DIAS_SEMANAL, MAX_BYTES } from "./lib/price-history-retention.mjs";
 import { clienteR2 } from "./lib/r2.mjs";
 
 const PROD = "https://tcg-collector.pages.dev";
@@ -178,6 +178,10 @@ const today = new Date().toISOString().slice(0, 10);
 const replacing = hist.d.length && hist.d[hist.d.length - 1] === today; // build no mesmo dia: substitui
 if (!replacing) hist.d.push(today);
 const idx = hist.d.length - 1;
+let CORRIGIDAS = {};
+try { CORRIGIDAS = JSON.parse(await readFile(new URL("data/historico-corrigido.json", import.meta.url), "utf8")).data || {}; } catch { /* sem correção de preço */ }
+const recomecadas = recomecaCorrigidas(hist, CORRIGIDAS, (id) => refOf(pricing[id]), idx);
+if (recomecadas) console.log(`[price-history] ${dir}: ${recomecadas} série(s) recomeçam hoje (preço corrigido, historico-corrigido.json)`);
 
 // Anexa o ponto de hoje. Fonte mudou (ex.: carta ganhou preço BR) -> série
 // recomeça na fonte nova (comparar moedas diferentes daria delta sem sentido).

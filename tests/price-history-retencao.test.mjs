@@ -16,7 +16,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   marcarMantidos, podarHistorico, podarGraded, DIAS_DIARIO, DIAS_SEMANAL,
-  migrarIdsDoHistorico, serieMaisAdiantada
+  migrarIdsDoHistorico, serieMaisAdiantada, recomecaCorrigidas
 } from "../scripts/lib/price-history-retention.mjs";
 
 const DIA = 86400000;
@@ -333,4 +333,24 @@ test("herdaSeries: o jogo novo leva só as séries do prefixo, com as datas", as
   assert.equal(naruto.d.length, 2, "não mexe nas datas do acervo de origem");
   assert.equal(herdaSeries(naruto, "gcd-"), null);
   assert.equal(herdaSeries({ v: 1, d: [], c: {} }, "nrt-ncg-"), null);
+});
+
+test("recomecaCorrigidas: a série do preço trocado recomeça uma vez, quando o preço certo entra", () => {
+  const corr = { x: ["a", "b", "c", "d", "sumiu"] };
+  const hist = { d: ["1", "2", "3"], c: { a: { s: "u", p: [650, 651] }, b: { s: "u", p: [50, 50] }, c: { s: "u", p: [90, 91] }, d: { s: "u", p: [40, 41] }, z: { s: "u", p: [100, 100] } } };
+  const preco = { a: ["u", 99], b: ["u", 50], c: ["e", 20], d: null, z: ["u", 10] };
+  const roda = () => recomecaCorrigidas(hist, corr, (id) => preco[id] || null, 2);
+  assert.equal(roda(), 1, "só a que mudou de preço na mesma moeda");
+  assert.deepEqual(hist.c.a, { s: "u", p: [null, null], k: "x" });
+  assert.deepEqual(hist.c.b.p, [50, 50], "a TCGCSV falhou neste build: o preço ainda é o antigo, espera o próximo");
+  assert.deepEqual(hist.c.c.p, [90, 91], "moeda nova recomeça sozinha no sync");
+  assert.deepEqual(hist.c.z.p, [100, 100], "carta fora da lista não é tocada");
+  // No dia seguinte a queda de verdade fica no gráfico.
+  hist.c.a.p = [null, null, 99]; preco.a = ["u", 60]; preco.b = ["u", 9];
+  assert.equal(recomecaCorrigidas(hist, corr, (id) => preco[id] || null, 3), 1, "agora é a vez da b");
+  assert.deepEqual(hist.c.a.p, [null, null, 99]);
+  // Rebuild no mesmo dia com o ponto errado já gravado: compara com o de ontem.
+  const h2 = { d: ["1", "2"], c: { a: { s: "u", p: [650, 650] } } };
+  assert.equal(recomecaCorrigidas(h2, corr, () => ["u", 99], 1), 1);
+  assert.deepEqual(h2.c.a.p, [null, null]);
 });

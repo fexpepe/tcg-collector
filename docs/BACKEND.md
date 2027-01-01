@@ -446,8 +446,8 @@ no contrato:
   `store_click` feitos no post; o erro de JS fica sem. O guard não muda. A
   `admin_blog(days)` tira a barra do fim e o prefixo de idioma, casa com o
   `slug` de um post publicado (o resto fica de fora) e devolve os números
-  por post, por tipo (categoria, jogo, assunto) e por origem da visita —
-  lida em Divulgação › Blog. Sem histórico de antes do deploy. Ver
+  por post, por tipo (categoria, jogo, assunto), por origem da visita e por
+  país (`post_paises`, desde a `20261231a`) — lida em Divulgação › Blog. Sem histórico de antes do deploy. Ver
   `docs/BLOG.md`, "Quem lê o quê".
 - **Linha da página (`20261112b`).** O `game` de um evento junta as linhas
   da marca (o `naruto` é o Card Game 2002~2006, o Data Carddass, o CCG e o

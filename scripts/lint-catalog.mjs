@@ -15,7 +15,8 @@
 // AVISO (exit 0): contagem caiu vs a régua (data/catalog-baseline.json), % de
 //   imagem baixou muito, id renumerado, id de produto do TCGplayer que a fonte
 //   mudou de set (mesma carta) — pode ser legítimo, então não bloqueia, mas
-//   fica gritante no log do deploy.
+//   fica gritante no log do deploy. Set do Naruto Mythos sem pin também é aviso,
+//   e vira ::warning:: no Actions: aparece nos checks da PR sem reprovar.
 //
 // POR QUE A ESTABILIDADE DE ID É ERRO DURO: coleção, wishlist, decks, binders,
 // vendas e custos são todos indexados por cardId — no localStorage de cada
@@ -32,6 +33,7 @@ import { resolveMergedId } from "./lib/set-supersede.mjs";
 import { classificaMudanca, assinatura, idiomaDe, numDe, setIdsComVariosNomes } from "./lib/id-stability.mjs";
 import { avaliaRegua, medeCatalogo } from "./lib/regua-catalogo.mjs";
 import { setsComLogoDeCarta } from "./lib/logo-de-carta.mjs";
+import { setsSemPin } from "./sync-narutomythos.mjs";
 
 const ROOT = new URL("../", import.meta.url);
 const BASELINE = new URL("data/catalog-baseline.json", ROOT);
@@ -127,6 +129,19 @@ for (const [game, dir] of Object.entries(GAMES)) {
   for (const [sig, nomes] of setIdsComVariosNomes(cards)) {
     // No Godzilla cada grupo tem código fixo, inclusive os starters de reimpressões.
     (game === "godzilla" ? errors : warnings).push(`${game}: setId "${sig}" com ${nomes.length} nomes de set (${nomes.slice(0, 3).map(([n, q]) => `${n}: ${q}`).join(" · ")}) — só um deles ganha cartão na tela de Sets`);
+  }
+
+  // Set novo do Naruto Mythos, que entrou pela fonte com o nome dela e sem data
+  // (o SETS do sync não o conhece). O id e o setId já são os definitivos, então
+  // não há o que barrar: falta só conferir nome e data no site oficial. O
+  // snapshot do catálogo não roda o CI, e um erro aqui cairia na PR seguinte,
+  // que não tem culpa (foi o que o Set 3 fez em 01/01/2027, pelo teste).
+  if (game === "narutomythos") {
+    for (const s of setsSemPin(cards)) {
+      const msg = `${game}: set "${s.set}" (${s.setId}, ${s.cartas} carta(s)) sem pin — conferir nome e data no site oficial e pôr ${s.chave} no SETS do scripts/sync-narutomythos.mjs`;
+      warnings.push(msg);
+      if (process.env.GITHUB_ACTIONS) console.log(`::warning title=Set novo sem pin::${msg}`);
+    }
   }
   lidos[game] = cards;                        // reaproveitado pela trava de id
   const sample = regua.amostra;

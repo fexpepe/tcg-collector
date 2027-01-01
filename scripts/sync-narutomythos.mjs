@@ -29,18 +29,28 @@
 //     Championship, Regional, Release Event) e de feira. Viram "<set> Promos",
 //     que a página de Sets põe como chip no cartão do set.
 // Set ou edição que a fonte publicar e não estiver no SETS entra sozinho, com
-// o nome da fonte e sem data, e o log avisa pra pinar.
+// o nome da fonte e sem data. Quem avisa pra pinar é o log daqui e o
+// lint-catalog (setsSemPin), que roda no CI de toda PR e no deploy: é aviso, não
+// erro. Até 01/01/2027 era o teste do catálogo que reprovava, e o Set 3, que
+// entrou pelo snapshot, deixou vermelha toda PR que não tinha nada com isso.
 //
 // DATAS, do site oficial: Konoha Shidō em 13/03/2026 (notícia de 11/12/2025 e
 // o roadmap); a 2ª edição em 26/06/2026, a data do Booster Display (notícia de
 // 26/03/2026; vale pra Europa, Reino Unido e Turquia); Shinobi Shiren em
-// 04/09/2026 (notícia de 17/04/2026, atualizada). As promos levam a data do
-// set delas: a fonte não diz o dia de cada evento.
+// 04/09/2026 (notícia de 17/04/2026, atualizada); Akatsuki Tōrai em 29/01/2027,
+// no mundo todo no mesmo dia (roadmap de 2027, notícia de 10/12/2026:
+// narutotcgmythos.com/naruto-mythos-tcg-official-roadmap-2027). As promos levam
+// a data do set delas: a fonte não diz o dia de cada evento. A galeria publica
+// as primeiras cartas antes do lançamento (12 do Set 3 em 31/12/2026), e o
+// setTotal conta o que ela já mostra.
 //
 // RARIDADE: por extenso, como o site e o guia de coleção escrevem (Common,
-// Uncommon, Rare, Rare Art, Special, Chibi, Shinobi, POP, Secret, Secret
+// Uncommon, Rare, Rare Art, Special, Kimono, Chibi, Shinobi, POP, Secret, Secret
 // Variant, Legendary, Mythos). "Mission" é o que a fonte põe no campo das
-// cartas de missão.
+// cartas de missão. A Kimono estreia no Set 3, e a fonte a escreve em maiúsculas.
+// A galeria já tem a Ultra Rare pronta pro Set 3, com os dois códigos que aceita
+// (UR e ULTRARARE; EXTRA_RARITIES no HTML dela, conferido em 2027-01-01). Código
+// fora do RARIDADE passa cru e o log avisa.
 //
 // ACABAMENTO: a galeria tem UMA entrada por número nas Common e Uncommon, com
 // a arte Full Art (ou a holográfica, nos Attachments do Set 2), e o guia do
@@ -75,12 +85,15 @@ export const SETS = {
   S1E2: { setId: "nmy-s1-2e", nome: "Konoha Shidō (2nd Edition)", data: "2026-06-26" },
   S1E0: { setId: "nmy-s1-promo", nome: "Konoha Shidō Promos", data: "2026-03-13" },
   S2E1: { setId: "nmy-s2", nome: "Shinobi Shiren", data: "2026-09-04" },
-  S2E0: { setId: "nmy-s2-promo", nome: "Shinobi Shiren Promos", data: "2026-09-04" }
+  S2E0: { setId: "nmy-s2-promo", nome: "Shinobi Shiren Promos", data: "2026-09-04" },
+  S3E1: { setId: "nmy-s3", nome: "Akatsuki Tōrai", data: "2027-01-29" },
+  S3E0: { setId: "nmy-s3-promo", nome: "Akatsuki Tōrai Promos", data: "2027-01-29" }
 };
 
 export const RARIDADE = {
-  C: "Common", UC: "Uncommon", R: "Rare", RA: "Rare Art", SP: "Special", CHIBI: "Chibi", Shinobi: "Shinobi",
-  POP: "POP", S: "Secret", SV: "Secret Variant", L: "Legendary", M: "Mythos", Mission: "Mission"
+  C: "Common", UC: "Uncommon", R: "Rare", RA: "Rare Art", SP: "Special", KIMONO: "Kimono", CHIBI: "Chibi", Shinobi: "Shinobi",
+  POP: "POP", S: "Secret", SV: "Secret Variant", L: "Legendary", UR: "Ultra Rare", ULTRARARE: "Ultra Rare",
+  M: "Mythos", Mission: "Mission"
 };
 
 // "NM-S1E1-C003FAV1" -> { chave: "S1E1", set: 1, edicao: 1, id: "nmy-s1e1-c003fav1" }.
@@ -100,6 +113,20 @@ export function setDaChave(sku, nomeDaFonte) {
   if (sku.edicao === 0) return { setId: `nmy-s${sku.set}-promo`, nome: `${base} Promos`, data: "", novo: true };
   if (sku.edicao === 1) return { setId: `nmy-s${sku.set}`, nome: base, data: "", novo: true };
   return { setId: `nmy-s${sku.set}-${sku.edicao}e`, nome: `${base} (${ORDINAL(sku.edicao)} Edition)`, data: "", novo: true };
+}
+
+// Os sets do catálogo que ninguém pinou ainda: [{ chave, setId, set, cartas }].
+// Lê a chave do próprio id (nmy-s3e1-… -> S3E1). É o que o lint-catalog avisa.
+export function setsSemPin(cards) {
+  const fora = new Map();
+  for (const c of cards || []) {
+    const sku = lerSku(String((c && c.id) || "").replace(/^nmy-/, "NM-"));
+    if (!sku || SETS[sku.chave]) continue;
+    const s = fora.get(sku.chave) || { chave: sku.chave, setId: c.setId, set: c.set, cartas: 0 };
+    s.cartas++;
+    fora.set(sku.chave, s);
+  }
+  return [...fora.values()];
 }
 
 // "Naruto Uzumaki" + "I'll be the greatest Hokage" -> "Naruto Uzumaki - I'll be
@@ -156,6 +183,7 @@ export function montaCatalogo(registros) {
     if (vistos.has(x.card.id)) continue;
     vistos.add(x.card.id);
     if (x.setNovo) avisos.add(`set sem pin: ${x.setNovo} (pinar no SETS, com a data)`);
+    if (r.Rarity && !RARIDADE[r.Rarity]) avisos.add(`raridade sem nome: "${r.Rarity}" (pôr no RARIDADE e na escada do detail.js)`);
     linhas.push(x);
   }
   if (semSku) avisos.add(`${semSku} registro(s) sem SKU no formato NM-S<set>E<edição>-… ficaram de fora`);
