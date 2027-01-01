@@ -18,7 +18,7 @@ atenção e um cartão por categoria. As categorias falam do **uso** (quem visit
 | `/admin/acessos/areas`, `/paginas`, `/caminhos` | Visitas por área, por página e o caminho entre elas | `admin_paginas` |
 | `/admin/divulgacao` | Canais de chegada e quanto cada um retém | `admin_retention`, `admin_growth`, `admin_pago` |
 | `/admin/divulgacao/campanhas` | Campanhas e links curtos | `admin_campaigns`, `admin_anuncios` |
-| `/admin/divulgacao/blog` | Leitura por post e por tipo | `admin_blog` |
+| `/admin/divulgacao/blog` | Leitura por post e por tipo; de que país se lê cada post | `admin_blog` |
 | `/admin/divulgacao/parceiros` | O PDF pra loja e anunciante | várias |
 | `/admin/usuarios`, `/colecoes`, `/segmentos` | Perfil das contas, maiores coleções, grupos | `admin_users` |
 | `/admin/usuarios/denuncias` | Fila de denúncias e o que saiu do ar | `admin_denuncias` |
