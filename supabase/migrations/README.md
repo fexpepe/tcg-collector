@@ -8,6 +8,43 @@ poucos.)
 
 ## Pendentes de aplicar
 
+- `20261231a` — **/admin: o blog por país, post por post**
+  (`20261231a_admin_blog_paises.sql`). É a `admin_blog` da `20261121a` com
+  `post_paises` (os países de cada post), `paises` sem o corte em 15 e um país só
+  por leitor, como na `admin_geo`. Só lê: nenhuma tabela muda. Conta também as
+  leituras que já aconteceram (o país é gravado desde a `20261110a`, o post desde a
+  `20261121a`). Sem ordem com o JS: sem ela, a tela mostra o mapa do blog inteiro e
+  pede a migração. Pode aplicar duas vezes. **Não reaplicar a `20261121a` depois
+  desta**: volta a função sem o país por post (é também o jeito de desfazer).
+  Ensaiada no PGlite (2026-12-31): casos à mão (quem volta, quem lê de dois países,
+  app sem país, robô, rascunho, sigla inválida); 60 mil eventos sorteados com a
+  conta refeita fora do banco em 1, 7, 30 e 90 dias, e todo o resto da resposta
+  igual ao da versão antiga; conta comum recebe null, visitante é recusado; com
+  260 mil eventos, 2,0 s em 30 dias (a antiga, 1,9 s). Conferir:
+  ```sql
+  select pg_get_functiondef('public.admin_blog(int)'::regprocedure) ~ 'post_paises' as pais_por_post;  -- true
+  ```
+- `20261229a` — **"Hoje no Sleevu" (/home): as cartas mais vistas da semana**
+  (`20261229a_cartas_da_semana.sql`). A `card_views`, pública, só soma desde o
+  começo: as mesmas cartas ficam no topo para sempre. A `cartas_da_semana(p_dias,
+  p_limite)` soma as visitas por dia (`card_views_daily`, que segue fechada) dos
+  últimos dias e devolve só jogo, carta e contagem. De 1 a 30 dias, até 200 cartas,
+  sem carta de uma visita só. Nada que já existe muda. Sem ordem com o JS: sem ela a
+  página usa a contagem de sempre. Pode aplicar duas vezes. **Aplicada em
+  2026-12-29** pelo Claude no SQL Editor: responde para visitante sem conta, e a
+  tabela por dia segue recusada para ele.
+- `20261227a` — **/admin: a tela do scanner** (`20261227a_admin_scanner.sql`).
+  A `admin_scanner(days)` conta, por uso do scanner, se a câmera abriu, se alguma
+  carta foi lida, quantas leituras ficaram em dúvida, a espera, o aparelho e o jogo
+  escolhido, e onde parou quem não leu nada. Só lê a `events`, de 23/12/2026 (o
+  leitor pela imagem) em diante, sem os navegadores em que uma conta de
+  administrador já entrou. Nada que já existe muda. Sem ordem com o JS: sem ela a
+  tela pede a migração. Pode aplicar duas vezes. Ensaiada no PGlite (2026-12-27):
+  casos conhecidos; igual a uma conta feita fora do banco em 1, 2, 3, 7, 30, 90 e
+  365 dias; conta comum recebe null, visitante é recusado; reaplicar e desfazer; de
+  16 a 25 ms com 380 mil eventos. **Aplicada em 2026-12-27** pelo Claude no SQL
+  Editor: 0,3 s na primeira chamada, visitante sem conta recusado, e os números
+  iguais aos de uma consulta feita antes, mais a abertura que chegou no meio.
 - `20261225b` — **conector de IA, 3ª etapa: quanto a pessoa pagou**
   (`20261225b_ia_custo.sql`). Com uma permissão separada da da coleção, que nasce
   desligada em toda IA, a IA lê e anota o "Paguei". Duas colunas novas
@@ -425,6 +462,7 @@ poucos.)
   nada foi aplicado até a versão corrigida.
 
 - `20261121a` — /admin: o BLOG post por post (`20261121a_admin_blog.sql`).
+  A `20261231a` refaz esta função: não reaplicar depois dela.
   O `path` do evento é o 1º segmento do endereço, então `/blog` (a lista) e
   `/blog/<post>` viravam o mesmo "blog": o painel sabia quanta gente passou
   pelo blog e nada de qual post. Desde o deploy da mesma PR o cliente manda

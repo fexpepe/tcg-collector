@@ -20,6 +20,7 @@ function imgFalso(src, cadeia) {
     pedidos,
     isConnected: true,
     classList: { contains: () => false },
+    closest: () => null,
     getAttribute: (k) => (attrs.has(k) ? attrs.get(k) : null),
     setAttribute: (k, v) => attrs.set(k, String(v)),
     removeAttribute: (k) => attrs.delete(k),
@@ -69,11 +70,21 @@ test("imagem que carregou ou saiu da tela antes do retry não é pedida de novo"
 });
 
 // Carta cuja imagem falhou de vez vira o verso da Sleevu (2026-11-12), igual à
-// carta sem URL nenhuma — só na grade (.image-open) e nas impressões
-// (.print-art). Antes ficava a caixa cinza do carregamento, sem aviso.
-function comPai(img, classe) {
-  img.parentNode = { classList: { contains: (c) => c === classe } };
+// carta sem URL nenhuma — na grade (.image-open), nas impressões (.print-art)
+// e, desde 27/12/2026, na tela da carta (.preview-image-stack). Antes ficava a
+// caixa cinza do carregamento (ou o ícone de imagem quebrada), sem aviso.
+// `minhas` são as classes da própria <img>; `irmaCarregou`, se a outra imagem da
+// pilha (a miniatura por baixo da grande) já apareceu.
+function comPai(img, classe, { minhas = [], irmaCarregou = false } = {}) {
+  const pai = { outerHTML: null, querySelector: (s) => (s === ".is-loaded" && irmaCarregou ? {} : null) };
+  img.parentNode = pai;
   img.outerHTML = null;
+  img.querySelector = () => null; // <img> não tem filhos
+  img.closest = (seletor) => {
+    const classes = seletor.split(",").map((s) => s.trim().slice(1));
+    if (classes.some((c) => minhas.includes(c))) return img;
+    return classes.includes(classe) ? pai : null;
+  };
   return img;
 }
 
@@ -95,9 +106,36 @@ test("cadeia de um host só: o verso só entra depois da nova tentativa", () => 
   assert.match(String(img.outerHTML), /class="card-back"/);
 });
 
-test("fora da grade e das impressões a <img> que falhou fica como está", () => {
+const SEM_FOTO = ["https://img.sleevu.app/op/OP18-023.webp", ["https://tcgplayer-cdn.tcgplayer.com/product/1_in_400x400.jpg"]];
+
+test("tela da carta: a grande falhou e não há miniatura, a pilha inteira vira o verso", () => {
   const sandbox = loadShared();
-  const img = comPai(imgFalso("https://img.sleevu.app/op/OP18-023.webp", ["https://tcgplayer-cdn.tcgplayer.com/product/1_in_400x400.jpg"]), "preview-image-stack");
+  const img = comPai(imgFalso(...SEM_FOTO), "preview-image-stack");
+  falhaTudo(sandbox, img);
+  assert.match(String(img.parentNode.outerHTML), /class="card-back"/);
+  assert.equal(img.outerHTML, null, "troca a pilha, não só a imagem grande");
+});
+
+test("tela da carta: com a miniatura na tela, a grande que falhou não a apaga", () => {
+  const sandbox = loadShared();
+  const img = comPai(imgFalso(...SEM_FOTO), "preview-image-stack", { irmaCarregou: true });
+  falhaTudo(sandbox, img);
+  assert.equal(img.parentNode.outerHTML, null);
+  assert.equal(img.outerHTML, null);
+});
+
+test("tela da carta: a miniatura que falha espera a imagem grande", () => {
+  const sandbox = loadShared();
+  const img = comPai(imgFalso(...SEM_FOTO), "preview-image-stack", { minhas: ["preview-image-thumb"] });
+  falhaTudo(sandbox, img);
+  assert.equal(img.parentNode.outerHTML, null);
+  assert.equal(img.outerHTML, null);
+});
+
+test("fora desses lugares (hover, listas) a <img> que falhou fica como está", () => {
+  const sandbox = loadShared();
+  const img = comPai(imgFalso(...SEM_FOTO), "hover-thumb");
   falhaTudo(sandbox, img);
   assert.equal(img.outerHTML, null);
+  assert.equal(img.parentNode.outerHTML, null);
 });

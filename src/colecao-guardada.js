@@ -30,12 +30,13 @@
 //
 // As cópias (uma por NOME; tela que divide o nome faz o mesmo pedido, senão
 // uma pinta só um pedaço da cópia da outra e a regrava a cada abertura):
-//   "colecao"  possuídas + as que estão em slab: Coleção, Painel, Badges e
-//              Vendas (2026-12-22);
+//   "colecao"  possuídas + as que estão em slab: Coleção, Painel, Badges,
+//              Vendas (2026-12-22) e Hoje no Sleevu (2026-12-29);
 //   "vendas"   as de cima + as já vendidas que saíram da coleção: só Vendas, e
 //              só pra quem tem alguma;
 //   "desejos"  as de cima + as desejadas: Portfólio e Lista de Desejos;
 //   "explorar" as mais vistas do Explorar;
+//   "hoje"     as mais vistas da semana, da /home;
 //   "fichario" as cartas do último fichário aberto (só os preços dependem
 //              dela: os bolsos já desenham do aparelho).
 (function () {
@@ -174,6 +175,33 @@
     });
   }
 
+  // Variação do patrimônio em ~7 dias, contra `agora` (na moeda da tela). A base
+  // é o histórico do Portfólio: por jogo, o último ponto com data até 7 dias atrás
+  // (jogo que ainda não existia conta zero — o que entrou depois É crescimento do
+  // patrimônio). Sem ponto tão velho, vale o mais antigo, desde que tenha 2 dias
+  // ou mais: com menos, a "variação" seria só a carga de hoje contra a de ontem à
+  // noite. null = nada a dizer. Uma conta só pro Hub e pra /home (2026-12-29).
+  function variacaoEmDias(agora) {
+    const DIA = 86400000;
+    const hojeMs = Date.parse(new Date().toISOString().slice(0, 10));
+    const hists = shared.GAME_SLUGS.map((g) => shared.valueHistory(g)).filter((h) => h.length);
+    const datas = hists.map((h) => h[0].d).sort();
+    if (!datas.length) return null;
+    const alvo = new Date(hojeMs - 7 * DIA).toISOString().slice(0, 10);
+    const base = datas[0] <= alvo ? alvo : datas[0];
+    const dias = Math.round((hojeMs - Date.parse(base)) / DIA);
+    let antes = 0;
+    hists.forEach((h) => {
+      for (let i = h.length - 1; i >= 0; i--) {
+        if (h[i].d <= base) { antes += (Number(h[i].c) || 0) + (Number(h[i].b) || 0); break; }
+      }
+    });
+    antes = shared.moneyToCurrent(antes, "BRL");
+    const dif = agora - antes;
+    if (dias < 2 || !(antes > 0) || Math.abs(dif) < 0.01) return null;
+    return { dif, pct: (dif / antes) * 100, dias };
+  }
+
   // Prefixos que identificam um único catálogo. Sem correspondência, manter
   // a descoberta por jogo dos fichários e das listas de compra.
   const PREFIXO_JOGO = [
@@ -189,5 +217,5 @@
     return PREFIXO_JOGO.find(([pre]) => String(id).startsWith(pre))?.[1];
   }
 
-  window.TCGGuardada = { carrega, valoresPorJogo, jogoPorPrefixo };
+  window.TCGGuardada = { carrega, valoresPorJogo, variacaoEmDias, jogoPorPrefixo };
 })();

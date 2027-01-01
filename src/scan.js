@@ -1145,27 +1145,27 @@
   // URLs da imagem de um candidato que dão um canvas LEGÍVEL, na largura da
   // grade: a cadeia de sempre do site (cardImgChain: o espelho img.sleevu.app,
   // que manda CORS pra sleevu.app, e depois a origem — TCGdex, TCGplayer,
-  // Scryfall e pokemontcg.io mandam CORS aberto) e, por último, o proxy
-  // wsrv.nl, pra fonte sem CORS (o Lorcast). Todas com "sx=1": a folha e a
+  // Scryfall e o wsrv.nl da pokemontcg.io mandam CORS aberto) e, por último, o
+  // proxy wsrv.nl, pra fonte sem CORS (o Lorcast). Todas com "sx=1": a folha e a
   // grade já carregaram a MESMA URL sem crossOrigin, e o cache devolveria essa
   // cópia, que suja o canvas (o mesmo motivo do canvasCardHelpers do shared.js).
   //
-  // SEM o `fallback` do cardImageSources fora do Pokémon (2026-11-10): ele é
-  // um palpite de URL no pokemontcg.io montado com set e número
-  // ("…/12/71.png"), que pra carta de outro jogo aponta — quando aponta — pra
-  // um POKÉMON qualquer, e o pokemontcg.io manda CORS aberto. Na grade isso é
-  // só uma imagem errada de último recurso; aqui virava a REFERÊNCIA: a
-  // miniatura do Lorcast não tem CORS, o palpite carregava, e a foto de uma
-  // carta do Lorcana lida certo era comparada com um Pokémon. Enquanto a foto
-  // só desempatava versões, ninguém via; como verificador, derrubava a
-  // leitura certa.
+  // A carta vai COM o jogo do achado (comJogo): a que vem do chunk do set não
+  // traz `game`, e sem ele o cardImageSources supõe o jogo da página. Numa
+  // página do Pokémon, a carta de Lorcana ganhava o palpite de URL do
+  // pokemontcg.io, que responde 404 com o verso do Pokémon no corpo e CORS
+  // aberto. Aqui essa figura virava a REFERÊNCIA (a miniatura do Lorcast não
+  // tem CORS), e a carta lida certo era comparada com ela e derrubada. De
+  // 2026-11-10 a 27/12/2026 o palpite era filtrado aqui; agora a regra é uma
+  // só, a do shared.js. E numa página de outro jogo, a carta do Pokémon que só
+  // tem foto lá continua com ela.
   const comSx = (u) => u + (u.indexOf("?") >= 0 ? "&" : "?") + "sx=1";
+  const comJogo = (card, game) => (card.game || !game ? card : Object.assign({}, card, { game }));
   function urlsDaCarta(card, game) {
-    const src = shared.cardImageSources(card);
+    const src = shared.cardImageSources(comJogo(card, game));
     if (!src.url || !shared.cardImgChain) return [];
-    const pokemon = (game || card.game || "pokemon") === "pokemon";
-    const c = shared.cardImgChain(src.url, { thumb: true, fallback: pokemon ? src.fallback : "" });
-    const urls = [c.src].concat(c.chain || []).filter((u) => u && !/^data:/.test(u) && (pokemon || !/\/\/images\.pokemontcg\.io\//.test(u)));
+    const c = shared.cardImgChain(src.url, { thumb: true, fallback: src.fallback });
+    const urls = [c.src].concat(c.chain || []).filter((u) => u && !/^data:/.test(u));
     const origem = urls.find((u) => /^https:\/\//.test(u) && !/\/\/(img\.sleevu\.app|wsrv\.nl)\//.test(u));
     if (origem) urls.push(`https://wsrv.nl/?url=${encodeURIComponent(origem)}&w=300&output=webp`);
     return urls.map(comSx);
@@ -1174,8 +1174,8 @@
   // absolutos): a de 450 px do espelho — a de 300 da grade não mostra o número, a de
   // 1000 pesa o triplo e não acerta mais — e a origem de reserva, pra carta de hoje que
   // ainda não foi espelhada. "sx=1": ver urlsDaCarta.
-  function urlsDaEdicao(card) {
-    const src = shared.cardImageSources(card);
+  function urlsDaEdicao(card, game) {
+    const src = shared.cardImageSources(comJogo(card, game));
     if (!src.url || !shared.cardImgChain) return [];
     const c = shared.cardImgChain(src.url), m = /^https:\/\/img\.sleevu\.app\/([^/]+)\//.exec(c.src);
     const larga = m && ((window.SLEEVU || {}).imgMirror450 || []).indexOf(m[1]) >= 0 ? "@450" : "@600";
@@ -1364,9 +1364,14 @@
     contraste: 18, brilho: 40,              // conteúdo e luz (0-255)
     penumbra: { contraste: 8, brilho: 20 }, // os mesmos, com a carta achada e o motor da imagem
     parece: 0.5, quase: 0.75,               // semelhança com a foto lida: abaixo de 0,5, a carta não está mais ali; abaixo de 0,75, talvez
+    limpa: 0.85,                            // e com a cena guardada, pra a de agora tomar o lugar dela (ver passoAuto)
     mudou: 0.45,                            // diferença pra foto lida, quando a foto não tinha carta
-    vaza: 0.9, saiu: 0.1, pulou: 0.25, trocou: 0.6 // quanto a cena andou (ver passoAuto)
+    vaza: 0.9, saiu: 0.1, pulou: 0.25, trocou: 0.8, // quanto a cena andou (ver passoAuto)
+    outra: 0.4                              // quanto da carta virou outra coisa (ver outraCoisa)
   };
+  // `trocou` e `outra` eram 0,6 e 0,23 até 2026-12-27. Numa pilha de cartas iguais eram a única
+  // pista da troca, e por isso ficavam baixos: um tranco também passava. Com duasNaCena olhando
+  // a pilha, eles só respondem pela troca em que a mesa aparece.
   // `semCarta` (2026-11-10): sem CARTA achada no quadro, o disparo espera esse tanto de
   // amostras paradas em vez de três. O "tem conteúdo" de antes era só contraste, e
   // toalha estampada, tapete de jogo e a mão parada passavam. Não vira proibição porque
@@ -1455,18 +1460,190 @@
     }
     return maior;
   }
-  // Tem CARTA na amostra de 192×264? No escuro a borda dela fica abaixo da força mínima do
-  // acharCarta: antes de procurar, a amostra é clareada até a luz de uma sala (4× no máximo).
-  function temCarta(q, brilho) {
+  // Quanto da carta da cena `a` virou OUTRA COISA em `b`, de 0 a 1: os quadradinhos de 4×4
+  // pontos em que o desenho dela sumiu. Ela pode ter andado até cinco pontos, e cada quadradinho
+  // tem mais um de folga, que a mão gira. Lavado de luz não conta: é um reflexo na mesma carta.
+  function outraCoisa(a, b) {
+    const w = CENA_L, n = 4, N = n * n, S = 5, P = 2 * S + 3, blocos = [], sumiu = new Uint8Array(P * P);
+    for (let y0 = 2; y0 + n < CENA_A; y0 += n) {
+      for (let x0 = 2; x0 + n < w; x0 += n) {
+        let s = 0, s2 = 0, ga = 0, gb = 0;
+        for (let y = y0; y < y0 + n; y++) for (let i = y * w + x0, f = i + n; i < f; i++) { s += a.tracos[i]; s2 += a.tracos[i] * a.tracos[i]; ga += a.g[i]; gb += b.g[i]; }
+        blocos.push({ x0, y0, media: s / N, varia: s2 / N - (s / N) * (s / N), luz: gb > 200 * N && gb > ga + 20 * N });
+      }
+    }
+    // Parte lisa da carta não diz nada: só contam os que têm desenho.
+    const meio = blocos.map((q) => q.varia).sort((p, q) => p - q)[blocos.length >> 1], uteis = blocos.filter((q) => q.varia > Math.max(1, meio * 0.1));
+    for (const q of uteis) {
+      if (q.luz) continue;
+      const bate = new Uint8Array(P * P); // os deslocamentos em que ele bate, com a folga
+      for (let dy = Math.max(-S, -q.y0); dy <= Math.min(S, CENA_A - n - q.y0); dy++) {
+        for (let dx = Math.max(-S, -q.x0); dx <= Math.min(S, w - n - q.x0); dx++) {
+          let s = 0, s2 = 0, sab = 0;
+          for (let y = q.y0; y < q.y0 + n; y++) for (let i = y * w + q.x0, j = i + dy * w + dx, f = i + n; i < f; i++, j++) { const v = b.tracos[j]; s += v; s2 += v * v; sab += a.tracos[i] * v; }
+          if ((sab - q.media * s) / N <= 0.6 * Math.sqrt(q.varia * Math.max(0.5, s2 / N - (s / N) * (s / N)))) continue;
+          for (let v = 0; v < 3; v++) bate.fill(1, (dy + S + v) * P + dx + S, (dy + S + v) * P + dx + S + 3);
+        }
+      }
+      for (let i = 0; i < P * P; i++) if (!bate[i]) sumiu[i]++;
+    }
+    let menor = uteis.length;
+    for (let y = 1; y < P - 1; y++) for (let x = 1; x < P - 1; x++) menor = Math.min(menor, sumiu[y * P + x]);
+    return uteis.length ? menor / uteis.length : 0;
+  }
+  // Onde está a CARTA na amostra de 192×264: [x0, y0, x1, y1] em pontos da cena, ou null. No
+  // escuro a borda dela fica abaixo da força mínima do acharCarta: antes de procurar, a amostra
+  // é clareada até a luz de uma sala (4× no máximo).
+  function cartaNaCena(q, brilho) {
     const g = reduz(q, 192, 264, 2), f = Math.min(4, 100 / Math.max(1, brilho));
     if (f > 1.05) for (let i = 0; i < g.length; i++) g[i] = Math.min(255, g[i] * f);
-    return !!acharCarta(g, 96, 132, 0.22);
+    const a = acharCarta(g, 96, 132, 0.22);
+    return a && caixaDe(a.cantos.map((p) => [p[0] / 4, p[1] / 4]));
+  }
+  const temCarta = (q, brilho) => !!cartaNaCena(q, brilho);
+  // A caixa em volta dos quatro cantos, sem sair da cena.
+  function caixaDe(cantos) {
+    const xs = cantos.map((p) => Math.max(0, Math.min(CENA_L, p[0]))), ys = cantos.map((p) => Math.max(0, Math.min(CENA_A, p[1])));
+    return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+  }
+  // A mesma caixa pelos cantos que o motor da imagem achou, que erra menos em carta torta ou
+  // com reflexo. `quad`: os oito números dele, no pedaço do quadro que recebeu (`de`: ver
+  // quadroDaImagem); `rec`: o recorte da cena.
+  function caixaDoMotor(quad, de, rec) {
+    return caixaDe([0, 2, 4, 6].map((i) => [((de[0] + quad[i] / de[2] - rec.sx) / rec.sw) * CENA_L, ((de[1] + quad[i + 1] / de[3] - rec.sy) / rec.sh) * CENA_A]));
   }
 
-  // O ESTADO do laço: { armado, parados, lida, vazia, andou, pico, talvez, cega }.
+  // ── A MESMA CARTA DUAS VEZES NA CENA (2026-12-27; tests/scan-pilha.test.mjs) ──
+  // Numa pilha de cartas IGUAIS, tirar a de cima não muda a cena: a de baixo tem a mesma cara,
+  // no mesmo lugar. Pelo tanto que a cena andou, a segunda cópia só contava em metade das
+  // vezes, e um tranco no celular às vezes contava também. O que essa troca tem de só dela: por
+  // um instante a carta está DUAS vezes no quadro, uma parada no lugar e a outra saindo de cima
+  // (ou chegando, de quem empilha). O tranco leva a carta inteira, e reflexo não desenha outra.
+  //
+  // A carta da cena guardada vira quadradinhos de 6×6 pontos, de 3 em 3, e cada um é procurado
+  // na cena de agora. São duas quando a carta aparece andada de D e, no pedaço que ela deixou
+  // descoberto, a mesma carta aparece no lugar.
+  const DUAS = {
+    alcance: 15,         // até onde se procura a que anda, em pontos (a carta tem uns 18 de largura)
+    perto: 5, longe: 14, // a distância entre as duas: mais perto que isso, é uma só tremida
+    folga: 2,            // quanto a do lugar pode ter escorregado com a mão
+    noLugar: 0.75,       // semelhança do pedaço descoberto com a carta que estava ali
+    inteira: 0.8,        // a do lugar aparece inteira: no quadro tremido as duas saem apagadas
+    nota: 0.16           // daqui pra cima são duas
+  };
+  const DUAS_L = 2 * DUAS.alcance + 1, DUAS_N = DUAS_L * DUAS_L; // os deslocamentos: por linha, e todos
+  // Quanto uma semelhança prova: 0,5 quase nada (0,3), 0,9 bastante (1,7).
+  const indicio = (r) => (r > 0 ? -Math.log(1 - Math.min(0.98, r * r)) : 0);
+  // Em cada um dos `n` valores de cada deslocamento, o maior a até um ponto dali.
+  function emVolta(T, n) {
+    for (const passo of [1, DUAS_L]) {
+      const V = T;
+      T = new Float32Array(V.length);
+      for (let D = 0, k = 0; D < DUAS_N; D++) {
+        const p = passo === 1 ? D % DUAS_L : (D / DUAS_L) | 0, antes = p > 0 ? -passo * n : 0, depois = p < DUAS_L - 1 ? passo * n : 0;
+        for (const f = k + n; k < f; k++) T[k] = Math.max(V[k], V[k + antes], V[k + depois]);
+      }
+    }
+    return T;
+  }
+  // Prepara a cena guardada, com a carta em `caixa`, e devolve a função que dá a NOTA de outra
+  // cena: o indício mais fraco dos dois (a que anda e a do lugar), cada um valendo pelo tanto de
+  // carta que mostra.
+  function duasNaCena(cena, caixa) {
+    const a = cena.tracos, w = CENA_L, h = CENA_A, R = DUAS.alcance, [cx0, cy0, cx1, cy1] = caixa || [1, 1, w - 1, h - 1];
+    const qs = [];
+    for (let y = 0; y + 6 <= h; y += 3) {
+      for (let x = 0; x + 6 <= w; x += 3) {
+        if (x + 3 < cx0 || x + 3 > cx1 || y + 3 < cy0 || y + 3 > cy1) continue; // é mesa
+        let e = 0, luz = 0;
+        for (let v = y; v < y + 6; v++) for (let i = v * w + x, f = i + 6; i < f; i++) { e += a[i] * a[i]; luz += cena.g[i] + 1; }
+        if (e >= 36) qs.push({ x, y, e, luz }); // parte lisa da carta não diz nada
+      }
+    }
+    // Tabelas de soma: o total de qualquer quadradinho sai de quatro pontos delas.
+    const n = qs.length, W1 = w + 1, [I, J, G] = [0, 0, 0].map(() => new Float64Array(W1 * (h + 1)));
+    const soma = (S, x, y) => S[(y + 6) * W1 + x + 6] - S[(y + 6) * W1 + x] - S[y * W1 + x + 6] + S[y * W1 + x];
+    // `T`: a correlação de cada quadradinho com a cena `c`, em cada deslocamento (-2: caiu fora
+    // do quadro), já com um ponto de folga, que a carta gira e se levanta um pouco. `foi`: o
+    // quanto a carta do lugar escorregou, que é onde a carta inteira bate melhor.
+    const procura = (c) => {
+      const b = c.tracos, T = new Float32Array(DUAS_N * n).fill(-2);
+      let foi = [0, 0], melhor = -Infinity;
+      for (let y = 0, i = 0, o = W1 + 1; y < h; y++, o++) for (let x = 0, s = 0, l = 0; x < w; x++, i++, o++) { s += b[i] * b[i]; l += c.g[i] + 1; J[o] = J[o - W1] + s; G[o] = G[o - W1] + l; }
+      for (let D = 0; D < DUAS_N; D++) {
+        const dx = (D % DUAS_L) - R, dy = ((D / DUAS_L) | 0) - R, anda = Math.max(Math.abs(dx), Math.abs(dy));
+        const x0 = Math.max(0, -dx), x1 = Math.min(w, w - dx), y0 = Math.max(0, -dy), y1 = Math.min(h, h - dy);
+        I.fill(0, y0 * W1, (y0 + 1) * W1);
+        for (let y = y0; y < y1; y++) {
+          I[(y + 1) * W1 + x0] = 0;
+          for (let x = x0, s = 0, i = y * w + x0, j = i + dy * w + dx, o = (y + 1) * W1 + x0 + 1; x < x1; x++, i++, j++, o++) { s += a[i] * b[j]; I[o] = I[o - W1] + s; }
+        }
+        let s = 0, k = 0;
+        for (let q = 0; q < n; q++) {
+          const { x, y, e, luz } = qs[q];
+          if (x < x0 || x + 6 > x1 || y < y0 || y + 6 > y1) continue;
+          // No lugar, ela tem de aparecer com a força de antes, descontada a luz: a mão faz sombra e a
+          // câmera se ajusta quando ela entra. Sem isso, ali, uma em cada cinco pilhas não contava.
+          const piso = anda < DUAS.folga + 3 ? DUAS.inteira * (soma(G, x + dx, y + dy) / luz) ** 2 : 0.02;
+          s += T[D * n + q] = soma(I, x, y) / Math.sqrt(e * Math.max(soma(J, x + dx, y + dy), e * piso));
+          k++;
+        }
+        if (anda <= DUAS.folga && k && s / k > melhor) { melhor = s / k; foi = [dx, dy]; }
+      }
+      return { T: emVolta(T, n), foi };
+    };
+    // De cada deslocamento: quanto da carta ainda cabe no quadro; quanto e o que dela esse passo
+    // descobre; e o ECO, o tanto que a carta sozinha já se parece com ela mesma andada (moldura,
+    // linhas de texto, listras), que não prova nada.
+    const E = procura(cena).T, cabe = new Float32Array(DUAS_N), solta = new Float32Array(DUAS_N), livre = new Uint8Array(DUAS_N * n);
+    let eco = new Float32Array(DUAS_N);
+    for (let D = 0, k = 0; D < DUAS_N; D++) {
+      const dx = (D % DUAS_L) - R, dy = ((D / DUAS_L) | 0) - R;
+      let s = 0, c = 0;
+      for (const { x, y } of qs) {
+        if (E[k] > -2) { s += E[k]; c++; }
+        if ((dx > 0 && x + 6 <= cx0 + 0.5 + dx) || (dx < 0 && x >= cx1 - 0.5 + dx) || (dy > 0 && y + 6 <= cy0 + 0.5 + dy) || (dy < 0 && y >= cy1 - 0.5 + dy)) { livre[k] = 1; solta[D] += 1 / n; }
+        k++;
+      }
+      eco[D] = c ? indicio(s / c) : 0;
+      cabe[D] = c / (n || 1);
+    }
+    eco = emVolta(eco, 1);
+    return (agora) => {
+      const { T, foi } = procura(agora);
+      let maior = 0;
+      for (let D = 0; D < DUAS_N; D++) {
+        let s = 0, c = 0;
+        for (let k = D * n, f = k + n; k < f; k++) if (T[k] > -2) { s += T[k]; c++; }
+        const X = D % DUAS_L, Y = (D / DUAS_L) | 0, ex = X - foi[0], ey = Y - foi[1], anda = indicio(s / c);
+        const sozinha = ex >= 0 && ey >= 0 && ex < DUAS_L && ey < DUAS_L ? eco[ey * DUAS_L + ex] : 0;
+        if ((anda - sozinha) * cabe[D] <= maior) continue;
+        for (let y = ey - 1; y < ey + 2; y++) {
+          for (let x = ex - 1; x < ex + 2; x++) {
+            const longe = Math.max(Math.abs(x - R), Math.abs(y - R)), A = y * DUAS_L + x;
+            if (longe < DUAS.perto || longe > DUAS.longe) continue;
+            // No lugar: o pedaço descoberto, e o resto, que tem de ter sumido embaixo da outra.
+            let s1 = 0, c1 = 0, s2 = 0, c2 = 0;
+            for (let q = 0, k = ((Y - y + R) * DUAS_L + X - x + R) * n, l = A * n; q < n; q++, k++, l++) {
+              if (T[k] === -2) continue;
+              if (livre[l]) { s1 += T[k]; c1++; } else { s2 += T[k]; c2++; }
+            }
+            if (s1 > DUAS.noLugar * c1) maior = Math.max(maior, Math.min(indicio(s1 / c1) * solta[A], (anda - Math.max(sozinha, c2 ? indicio(s2 / c2) : 0)) * cabe[D]));
+          }
+        }
+      }
+      return maior;
+    };
+  }
+
+  // O ESTADO do laço: { armado, parados, lida, vazia, base, andou, pico, outra, dupla, talvez, cega }.
   //   lida: a cena da última foto lida; `vazia`: a leitura dela não achou carta;
+  //   base: { cena, caixa }, a última cena limpa e parada com a carta no lugar, e onde ela
+  //     está ali; `dupla`: a carta já apareceu duas vezes depois disso (ver duasNaCena);
   //   andou: quanto a cena se mexeu há pouco: soma o que passa da mão parada e perde um
-  //     décimo a cada amostra; `pico`: o maior `andou` desde aquela foto;
+  //     décimo a cada amostra; `pico`: o maior `andou` desde aquela foto; `outra`: nesse meio
+  //     tempo apareceu outra coisa no lugar da carta. Zeram os três quando a cena para com ela
+  //     ainda ali;
   //   talvez: rearmou sem ter certeza de que a carta saiu;
   //   cega: o último disparo saiu sem ver carta no quadro.
   // A carta lida SAIU do quadro (ou trocou)? Não basta a cena de agora não se parecer com a
@@ -1477,10 +1654,19 @@
   // moldura, e trocar uma pela outra sem a mesa aparecer no meio deixava a segunda sem ler em
   // 68 de 468 pares (2026-12-26). Lê de novo, e conta como a mesma cópia se for a mesma carta.
   function saiuDoQuadro(st, cena, c) {
+    if (st.dupla) return "saiu"; // a de cima da pilha saiu, e a de baixo tem a mesma cara
     const s = semelhancaDeCena(st.lida, cena);
     if (st.vazia) return s < c.parece || diferenca(cena.g, st.lida.g, CENA_L, CENA_A) > c.mudou ? "saiu" : "";
     if (s < c.parece && st.andou > c.saiu) return "saiu";
     return s < c.quase && st.andou > c.pulou ? "talvez" : "";
+  }
+  // A carta lida está duas vezes nesta cena? Só importa com ela ainda no lugar, e antes de outra
+  // conta já ter dito que a próxima é outra cópia.
+  const podeSerDupla = (st) => !!st.lida && !st.vazia && !!st.base && (!st.armado || mesmaCopia(st));
+  function vendoDuas(st, cena) {
+    if (!podeSerDupla(st)) return false;
+    st.base.nota = st.base.nota || duasNaCena(st.base.cena, st.base.caixa); // preparar custa mais que comparar: só quando a cena se mexe
+    return st.base.nota(cena) > DUAS.nota;
   }
   // Um passo da máquina de estados. Armado, conta amostras paradas e boas; na terceira
   // seguida, dispara e desarma. Desarmado (acabou de ler), espera a carta sair pra armar de
@@ -1490,11 +1676,25 @@
   function passoAuto(st, m, cfg) {
     const c = cfg || AUTO, andou = (st.andou || 0) * c.vaza + Math.max(0, (m.movimento || 0) - c.parada);
     const s = Object.assign({}, st, { andou, pico: Math.max(st.pico || 0, andou) });
+    if (s.lida && !s.vazia && !s.outra && andou > c.saiu) s.outra = outraCoisa(s.lida, m.cena) > c.outra;
+    if (m.movimento >= c.parada && vendoDuas(s, m.cena)) s.dupla = true;
     if (!st.armado || st.talvez) {
       const saiu = s.lida ? saiuDoQuadro(s, m.cena, c) : "";
-      if (!s.lida) s.lida = m.cena; // leu uma foto da galeria: a cena da câmera começa a contar daqui
+      // Leu uma foto da galeria, ou a lanterna mudou a luz: a cena da câmera começa a contar daqui.
+      if (!s.lida) Object.assign(s, { lida: m.cena, base: { cena: m.cena, caixa: s.base && s.base.caixa } });
       if (saiu) s.talvez = saiu === "talvez";
-      if (!st.armado) return { st: Object.assign(s, { armado: !!saiu, parados: 0 }), disparar: false };
+      if (!st.armado) {
+        // Parou, e a carta não saiu: o tranco acabou ali. Guardado, ele fazia o reflexo de
+        // segundos depois passar por outra cópia, em até 53 das 273 fotos de teste (2026-12-26).
+        s.parados = !saiu && m.movimento < c.parada ? (st.parados || 0) + 1 : 0;
+        if (s.parados >= c.quadros) {
+          Object.assign(s, { andou: 0, pico: 0, outra: false });
+          // A mão escorrega: a cena guardada passa a ser esta. Com um reflexo em cima, não: ele
+          // vai embora, e a carta que aparece embaixo dele passaria por outra.
+          if (s.base && semelhancaDeCena(s.base.cena, m.cena) > c.limpa) s.base = { cena: m.cena, caixa: s.base.caixa };
+        }
+        return { st: Object.assign(s, { armado: !!saiu }), disparar: false };
+      }
     }
     const luz = (m.contraste > c.contraste && m.brilho > c.brilho)
       || (!!m.imagem && m.carta === true && m.contraste > c.penumbra.contraste && m.brilho > c.penumbra.brilho);
@@ -1504,16 +1704,28 @@
   }
   // A leitura que vai começar é da mesma cópia que a anterior? A cena andou pouco demais pra
   // alguém ter tirado uma carta e posto outra (foi um reflexo que passou, ou ela inclinada),
-  // ou nunca deixou de lembrar a foto.
-  const mesmaCopia = (st) => !!st.lida && !st.vazia && (!!st.talvez || (st.pico || 0) <= AUTO.trocou);
+  // ou nunca deixou de lembrar a foto. E o reflexo que passa depressa anda tanto quanto uma
+  // troca, mas não põe nada no lugar da carta: sem olhar isso ele contava mais uma em até 60
+  // das 273 fotos (2026-12-26). Vista duas vezes na cena, é outra e pronto (ver duasNaCena).
+  const mesmaCopia = (st) => !!st.lida && !st.vazia && !st.dupla && (!!st.talvez || (st.pico || 0) <= AUTO.trocou || !st.outra);
+  // A LANTERNA acendeu ou apagou com a carta já lida: a cena dá um pulo, e a carta é a mesma.
+  // Vale a cena que vier, sem reler à toa nem contar outra cópia (até 60 das 273, 2026-12-26). Só
+  // lê de novo com a tela em `duvida`, que a luz nova pode tirar. Esperando carta, ou depois de
+  // uma foto sem nenhuma, nada muda: a cena nova já faz ler.
+  function outraLuz(st, duvida) {
+    if (!st.lida || st.vazia || (st.armado && !st.talvez)) return st;
+    const le = st.armado || !!duvida;
+    return Object.assign({}, st, { armado: le, talvez: le, parados: 0, lida: null, andou: 0, pico: 0, outra: false });
+  }
   // O estado depois de uma leitura. `foto`, `agora`: as cenas da foto lida e deste momento;
-  // `pulou`: a carta da foto saiu do quadro durante a leitura. Se ela continua ali, vale a
-  // cena de agora, e o que se mexer conta daqui. Se saiu, vale a foto: a próxima amostra já
-  // arma, e a carta que vier é outra cópia. `talvez`: houve um pulo daqueles no meio.
-  function depoisDeLer(foto, agora, pulou, vazia, talvez) {
-    const st = { armado: false, parados: 0, lida: foto || agora || null, vazia: !!vazia, andou: 0, pico: 0 };
+  // `pulou`: a carta da foto saiu do quadro durante a leitura ("dupla": era a de cima de uma
+  // pilha de iguais). Se ela continua ali, vale a cena de agora, e o que se mexer conta daqui.
+  // Se saiu, vale a foto: a próxima amostra já arma, e a carta que vier é outra cópia.
+  // `talvez`: houve um pulo daqueles no meio. `caixa`: onde a carta está na foto.
+  function depoisDeLer(foto, agora, pulou, vazia, talvez, caixa) {
+    const lida = foto || agora || null, st = { armado: false, parados: 0, lida, vazia: !!vazia, base: lida && { cena: lida, caixa: caixa || lida.caixa }, andou: 0, pico: 0 };
     if (!foto || !agora) return st;
-    if (pulou || (vazia && saiuDoQuadro(st, agora, AUTO))) { st.andou = st.pico = AUTO.trocou + 0.01; return st; }
+    if (pulou || (vazia && saiuDoQuadro(st, agora, AUTO))) return Object.assign(st, { andou: AUTO.trocou + 0.01, pico: AUTO.trocou + 0.01, outra: true, dupla: pulou === "dupla" });
     st.lida = agora;
     if (talvez && !vazia && semelhancaDeCena(foto, agora) < AUTO.quase) st.armado = st.talvez = true;
     return st;
@@ -2526,8 +2738,8 @@
       o.stop(t0 + ini + dur + 0.03);
     });
   }
-  function miniatura(card) {
-    const src = shared.cardImageSources(card);
+  function miniatura(h) {
+    const src = shared.cardImageSources(comJogo(h.card, h.game));
     return shared.localizedImg(src.url, { alt: "", fallback: src.fallback, loading: "lazy", thumb: true });
   }
 
@@ -2659,6 +2871,46 @@
         : /NotReadable|TrackStart|Abort/.test(nome) ? "ocupada" : "erro";
   }
 
+  const ehIOS = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  // Em que aparelho: "ios", "android" ou "pc" e, depois dos dois-pontos, o app que abriu a
+  // página (data-iab, do theme.js; "app" é o nosso). O pageview só sabe que é um celular, e
+  // não dava pra dizer se o scanner vai bem no iPhone de quem visita.
+  function aparelho() {
+    const iab = document.documentElement.getAttribute("data-iab");
+    return (ehIOS() ? "ios" : /Android/.test(navigator.userAgent) ? "android" : "pc") + (iab ? `:${iab}` : "");
+  }
+
+  // ── O RESUMO DO USO (2026-12-27) ───────────────────────────────────────────
+  // Os contadores de um uso do scanner (ver `funil`, no abrir) vão num evento só, o
+  // `scan_done`, e ele saía no fechar(). Mas quase ninguém fecha: em dezembro, 65 aberturas
+  // de visitantes mandaram 17 resumos. Quem larga o scanner aberto e fecha a aba é
+  // justamente quem não conseguiu ler, e sumia da conta. Agora sai também quando a página
+  // some da frente, que no celular é o último aviso garantido.
+  // Quem volta segue no mesmo uso: os contadores recomeçam do zero, e a parte seguinte leva
+  // `cont`, pra não contar como outro. Contador novo entra NESTA lista: é ela que manda e
+  // que zera, e o que ficasse de fora contaria duas vezes.
+  const CONTAGENS = ["n", "lido", "achou", "add", "amb", "vis", "troca", "dig", "auto", "luz", "luzOk", "duv", "corr", "neg", "arte",
+    "foto", "nome", "img", "imgMs", "denovo", "denovoOk", "numero", "numeroOk", "leMs", "nImg"];
+  function novoUso(agora) {
+    const f = { cam: "", t0: agora, desde: agora, t1: 0, partes: 0, sinal: "" };
+    CONTAGENS.forEach((k) => { f[k] = 0; });
+    return f;
+  }
+  // A parte a mandar agora, já zerando o que ela leva. `estado` é como o scanner está neste
+  // momento: { ap, cam, lt, j }. null = nada de novo desde a parte anterior.
+  function parteDoUso(f, estado, agora) {
+    const sinal = JSON.stringify(estado);
+    if (f.partes && sinal === f.sinal && !CONTAGENS.some((k) => f[k])) return null;
+    const p = { ms: Math.max(0, agora - f.desde), t1: Math.max(0, f.t1) };
+    CONTAGENS.forEach((k) => { p[k] = f[k]; f[k] = 0; });
+    if (f.partes) p.cont = 1;
+    if (f.t1) f.t1 = -1; // o tempo até a 1ª carta vai uma vez só
+    f.partes += 1;
+    f.sinal = sinal;
+    f.desde = agora;
+    return Object.assign(p, estado);
+  }
+
   // `opc.set` ({ game, setId, set, lang }): já abre travado nesse set — quem
   // chama de dentro de um set sabe qual é.
   function abrir(opc) {
@@ -2678,10 +2930,10 @@
     let ultimoTexto = ""; // texto do último OCR: a busca manual reaproveita as pistas
     let ultimasOrigens = {}; // código -> onde foi lido ("topo"/"base"), pista do jogo
     // ── Funil (item 7) ───────────────────────────────────────────────────────
-    // Contadores da SESSÃO de scanner, mandados num resumo só ao fechar. Não é
-    // um evento por leitura de propósito: o banco aceita 60 eventos/min por IP
-    // e descarta o resto calado, então medir por carta apagaria exatamente a
-    // pessoa que abre um booster inteiro — que é quem importa enxergar.
+    // Contadores da SESSÃO de scanner, mandados num resumo só ao fechar ou ao sair da
+    // página (ver parteDoUso). Não é um evento por leitura de propósito: o banco aceita 60
+    // eventos/min por pessoa e descarta o resto calado, então medir por carta apagaria
+    // exatamente quem abre um booster inteiro — que é quem importa enxergar.
     // PRECISÃO (2026-09-28): "achou" diz que o código casou com ALGUMA carta,
     // não que era a certa. `amb` conta leituras com mais de uma carta pro
     // mesmo código, `vis` as em que a foto mudou qual vem primeiro, `troca` as
@@ -2702,12 +2954,16 @@
     // pessoas abriram o scanner e saíram 7 leituras, sem como saber onde parou.
     // `img`, `imgMs` (2026-12-23): leituras do motor da imagem e a soma do tempo delas.
     // `foto`: fotos escolhidas na galeria; `nome`: saiu pela busca por nome.
-    const funil = { cam: "", foto: 0, nome: 0, n: 0, lido: 0, achou: 0, t0: Date.now(), t1: 0, amb: 0, vis: 0, troca: 0, dig: 0, auto: 0, luz: 0, luzOk: 0, duv: 0, corr: 0, neg: 0, arte: 0, img: 0, imgMs: 0, denovo: 0, denovoOk: 0, numero: 0, numeroOk: 0 };
+    // `leMs` (2026-12-27): a espera inteira das leituras de `n`, do disparo ao resultado. O
+    // `imgMs` é só o motor: fica sem os quadros do disparo, a segunda olhada e o número.
+    // `nImg`: quantas de `n` saíram pela imagem (`img` conta cada olhar do motor).
+    const funil = novoUso(Date.now());
+    const ap = aparelho(); // uma vez só: com a página já indo embora, a resposta pode ser outra
     // O resultado na tela não foi confirmado pela foto: "carta" (pode nem ser ela) ou
     // "edicao" (a carta é essa, falta saber a edição). Vazio = confirmado.
     let emDuvida = "";
     let trocaConta = false; // a próxima troca de candidato ainda conta como erro desta leitura
-    shared.logEvento("scan_open");
+    shared.logEvento("scan_open", { ap });
     // Toda carta que entrar daqui conta como cadastro por scanner (o store não
     // sabe de onde veio o clique). Volta pra "ui" no fechar.
     shared.setOrigemCadastro("scan");
@@ -2883,7 +3139,8 @@
     // resultado que a pessoa está usando não pode sumir pra virar "Lendo…" e voltar igual: a
     // tela só muda se aparecer outra carta. Enquanto é quieta, `quieta` é a função que põe o
     // cartão "lendo" e a torna uma leitura como as outras. `repete`: é a da mesma cópia.
-    let quieta = null, repete = false;
+    // `volta`: o laço ficou um tempo sem olhar, e a carta pode ser a última lida (ver aoVoltar).
+    let quieta = null, repete = false, volta = false;
     let tocou = false; // tocaram no disparador durante uma leitura do laço: se ela não mostrar carta, lê de novo
     const aviso = (msg) => {
       if (quieta) return;
@@ -3207,6 +3464,7 @@
     }
     function registrar(achados, foto, duvida) {
       itemAtual = somarItem(achados[0], 1, !!duvida || (achados.length > 1 && !(foto && foto.claro)), achados);
+      itemAtual.era = null;
       salvarLista();
       pintarBotaoLista();
     }
@@ -3223,6 +3481,7 @@
       if (it.qtd <= 0) lista.splice(lista.indexOf(it), 1);
       const novo = somarItem(h, mover, false, it.alternativas);
       novo.conferir = false;
+      novo.era = it.era || it; // lida de novo, a carta pode sair como a errada (ver ehDaUltima)
       salvarLista();
       pintarBotaoLista();
       return novo;
@@ -3241,7 +3500,7 @@
         const conf = it.conferir ? `<button type="button" class="scan-item-conf" data-scan-conferir="${i}">${escapeHtml(t("scan.check"))}</button>` : "";
         const variante = shared.variantDisplayLabel ? shared.variantDisplayLabel(it.card, it.variante) : it.variante;
         return `<div class="scan-item${it.conferir ? " is-conferir" : ""}">
-            <span class="scan-item-thumb">${miniatura(it.card)}</span>
+            <span class="scan-item-thumb">${miniatura(it)}</span>
             <span class="scan-item-txt">
               <span class="scan-item-nome">${escapeHtml(it.card.name)}</span>
               <span class="scan-item-sub">${escapeHtml(shared.dotJoin(it.card.set, it.card.number, variante))}</span>
@@ -3260,7 +3519,11 @@
       desarmarLimpar();
     }
     const folhas = () => [folha, folhaSom, folhaLista, folhaSets, folhaJogos];
-    const atualizarFundo = () => { fundo.hidden = folhas().every((f) => f.hidden); };
+    const atualizarFundo = () => {
+      const tinha = !fundo.hidden;
+      fundo.hidden = folhas().every((f) => f.hidden);
+      if (tinha && fundo.hidden) aoVoltar(); // com a folha aberta o laço não olhava
+    };
     const fecharOutras = (esta) => folhas().forEach((f) => { if (f !== esta) f.hidden = true; });
     function abrirLista() {
       fecharOutras(folhaLista);
@@ -3284,6 +3547,7 @@
       if (!total) return;
       if (!funil.t1) funil.t1 = Math.max(1, Date.now() - funil.t0);
       lote += total;
+      funil.add += total;
       shared.vibrar(20);
       salvarLista();
       pintarBotaoLista();
@@ -3377,23 +3641,46 @@
       btnAuto.setAttribute("aria-label", rot);
       btnAuto.title = rot;
     }
+    // A ESPIADA: com a cena se mexendo, os dois laços olham também no meio do intervalo, só pra
+    // achar a carta duas vezes. Quem tem pressa tira a de cima da pilha em meio segundo, e as
+    // três ou quatro amostras nem sempre pegavam um bom pedaço das duas: com a espiada contam
+    // nove pilhas a mais em cada cem.
+    function espiar(st, rec) {
+      if (vendoDuas(st, amostrar(rec).cena)) st.dupla = true;
+    }
     // A CENA vigiada durante uma leitura, quando o laço está parado: conta os PULOS (a carta
     // da `foto`, uma amostra, saiu do quadro, trocou ou foi mexida depressa) com a régua dele.
     // A cada pulo a conta recomeça da cena nova. Inclinar devagar não é pulo, e o "talvez" do
-    // laço fica pro fim da leitura.
+    // laço fica pro fim da leitura. SAÍDAS são os pulos que andaram o bastante pra vir outra
+    // cópia (ver mesmaCopia); os menores também ficam em "talvez": o reflexo que some no meio
+    // da leitura contava mais uma em até 57 das 273 (2026-12-26). A lanterna idem, e a dica
+    // de pouca luz manda acendê-la bem nessa hora (ver outraLuz). `dupla`: alguma saída foi de
+    // uma pilha de iguais.
     function vigiarCena(rec, foto) {
-      let a = foto, pulos = 0, tm = 0, st = { armado: false, lida: foto && foto.cena };
-      const mede = () => {
+      let a = foto, pulos = 0, saidas = 0, dupla = false, tm = 0, st = depoisDeLer(foto && foto.cena);
+      const mede = (espia) => {
+        let mexe = false;
         try {
-          a = amostrar(rec, a && a.g);
-          st = passoAuto(st, Object.assign(a.m, { cena: a.cena })).st;
-          if (st.armado && !st.talvez) { pulos += 1; st = { armado: false, lida: a.cena }; }
+          if (espia) espiar(st, rec);
+          else {
+            a = amostrar(rec, a && a.g);
+            st = Date.now() < calmaAte ? { armado: false, lida: a.cena, talvez: true } : passoAuto(st, Object.assign(a.m, { cena: a.cena })).st;
+            if (st.armado && !st.talvez) {
+              // Pulo pequeno, mas sem carta no quadro: ela foi tirada, e a que vier é outra.
+              const mesma = mesmaCopia(st) && temCarta(a.q, a.m.brilho);
+              pulos += 1;
+              if (!mesma) saidas += 1;
+              dupla = dupla || !!st.dupla;
+              st = { armado: false, lida: a.cena, base: st.base, talvez: mesma };
+            }
+            mexe = a.m.movimento >= AUTO.parada && podeSerDupla(st);
+          }
         } catch (e) { /* o vídeo caiu: fica a última medida */ }
-        tm = setTimeout(mede, AUTO.intervalo);
+        tm = setTimeout(mede, espia || mexe ? AUTO.intervalo / 2 : AUTO.intervalo, mexe);
       };
       mede();
       return {
-        pulos: () => pulos, talvez: () => !!st.talvez, mexendo: () => !!a && a.m.movimento > AUTO.parada, amostra: () => a, para: () => clearTimeout(tm),
+        pulos: () => pulos, saidas: () => saidas, dupla: () => dupla, talvez: () => !!st.talvez, mexendo: () => !!a && a.m.movimento > AUTO.parada, amostra: () => a, para: () => clearTimeout(tm),
         longe: (f) => (a && f ? diferenca(a.cena.g, f.cena.g, CENA_L, CENA_A) : NaN) // quanto a cena está diferente da daquela foto
       };
     }
@@ -3401,12 +3688,15 @@
     // DESLIGADA também (2026-11-01): antes o laço inteiro parava, e quem usa o
     // disparador — o caso de luz ruim, em que a pessoa mira com calma — ficava
     // sem aviso nenhum. Desligada, só não dispara.
-    function tickAuto() {
+    function tickAuto(espia) {
       tmAuto = 0;
       if (!wrap.isConnected) return;
       const pausado = !motorPronto || !stream || !video.videoWidth || ocupado || disparando
         || !fundo.hidden || document.hidden || Date.now() < calmaAte;
-      if (!pausado) {
+      let mexe = false;
+      if (!pausado && espia) {
+        try { espiar(estAuto, recorteDaGuia(video, wrap, guia)); } catch (e) { /* o vídeo ainda não tem quadro */ }
+      } else if (!pausado) {
         try {
           const { q, g, m, cena } = amostrar(recorteDaGuia(video, wrap, guia), amostraAnt);
           amostraAnt = g;
@@ -3424,17 +3714,22 @@
           const dq = chaveDica ? t(escuro && btnTorch.hidden ? "scan.hint.darkNoTorch" : chaveDica) : "";
           sugerirLanterna(escuro);
           let r = null;
-          if (autoLigado) {
+          // Na volta o vídeo demora a andar. A amostra idêntica não prova que a carta já lida
+          // continua no lugar.
+          if (autoLigado && !(m.movimento === 0 && !estAuto.armado && Date.now() < voltaAte)) {
             r = passoAuto(estAuto, m);
             // A cena mudou (carta trocada): a dica da leitura que falhou sai.
             if (!estAuto.armado && r.st.armado && dicaFalha) { dicaFalha = ""; if (!dq) pronto(); }
             estAuto = r.st;
+            mexe = m.movimento >= AUTO.parada && podeSerDupla(estAuto);
+            // A última carta lida está no lugar, parada: a próxima já é outra cópia.
+            if (!estAuto.armado && !estAuto.vazia && estAuto.parados >= AUTO.quadros) voltaAte = 0;
           }
           if (dq !== dicaQuadro) { dicaQuadro = dq; pronto(); }
           if (r && r.disparar) lerAgora(true);
         } catch (e) { /* o vídeo ainda não tem quadro */ }
       }
-      tmAuto = setTimeout(tickAuto, AUTO.intervalo);
+      tmAuto = setTimeout(tickAuto, espia || mexe ? AUTO.intervalo / 2 : AUTO.intervalo, mexe);
     }
     // Jogos permitidos na busca: o escolhido no seletor, ou o que a carta diz.
     function jogosDaBusca(codigos) {
@@ -3593,7 +3888,7 @@
         if (faltam.length && !acabou) (await cartasDoMotor(faltam)).forEach((h) => tem.set(chave(h), h));
         const hs = quais.map((q) => tem.get(`${q.jogo}:${q.id}`)).filter((h) => h && (!tr || chaveSet(h) === tr.chave));
         if (!hs.length || acabou) return null;
-        const p = await motor.pede({ op: "perto", n: r.n, livre: !!mais, cartas: hs.map((h) => ({ jogo: h.game, id: h.card.id, nome: h.card.name || "", set: h.card.set || "", setId: h.card.setId || "", numero: h.card.number || "", urls: urlsDaEdicao(h.card), emprestada: imagemEmprestada(h.card) })) });
+        const p = await motor.pede({ op: "perto", n: r.n, livre: !!mais, cartas: hs.map((h) => ({ jogo: h.game, id: h.card.id, nome: h.card.name || "", set: h.card.set || "", setId: h.card.setId || "", numero: h.card.number || "", urls: urlsDaEdicao(h.card, h.game), emprestada: imagemEmprestada(h.card) })) });
         if (p && p.alinhou) r.contorno = true; // a imagem oficial encaixou: é carta, mesmo com a borda sumida na mesa
         return p && Object.assign(p, { todas: hs, cartas: p.ordem.map((o) => Object.assign({}, hs[o.i], { mesma: true, empate: o.empate })) });
       };
@@ -3660,7 +3955,7 @@
       // a leitura: vão as mais parecidas, marcadas como dúvida. Sem o contorno de uma carta
       // no quadro (ver contorno, no worker), sozinho ele só mostra a certeza que a imagem
       // oficial provar: mesa e mão também saem parecidas com alguma carta.
-      const nada = auto && (r.estado === "nada" || (!r.contorno && !repete && r.estado !== "certo"));
+      const nada = auto && (r.estado === "nada" || (!r.contorno && !repete && !volta && r.estado !== "certo"));
       let t1 = performance.now();
       let doMotor = nada ? [] : await cartasDoMotor(quaisDaImagem(r));
       // Set travado cuja lista não baixou: o motor procurou no jogo inteiro, e aqui sai
@@ -3668,7 +3963,7 @@
       if (tr) doMotor = doMotor.filter((h) => chaveSet(h) === tr.chave);
       const cartas = performance.now() - t1;
       // Relida, a carta que já está na tela vale mesmo sem contorno.
-      const aMesma = repete && doMotor.some(ehDaUltima), semCarta = () => auto && !r.contorno && !aMesma;
+      const aMesma = (repete || volta) && doMotor.some(ehDaUltima), semCarta = () => auto && !r.contorno && !aMesma;
       if (semCarta() && r.estado !== "certo") doMotor = [];
       // A leitura quieta achou o que mostrar: outra carta, ou uma que o laço não tinha visto.
       if (quieta && r.contorno && !aMesma && (doMotor.length || !repete)) quieta();
@@ -3685,7 +3980,7 @@
         perto = await lerNumero(perto, fonte, q, r.n);
       }
       if (semCarta()) { perto = null; doMotor = []; }
-      return { r, res: resultadoDaImagem(r, perto ? perto.cartas : doMotor, idiomaPref, perto), perto, quadro, cartas, ms: performance.now() - t0, pulos: 0, antes: 0, posto: 1 };
+      return { r, res: resultadoDaImagem(r, perto ? perto.cartas : doMotor, idiomaPref, perto), perto, quadro, cartas, caixa: r.contorno ? caixaDoMotor(r.quad, q.de, rec) : null, ms: performance.now() - t0, pulos: 0, antes: 0, posto: 1 };
     }
     // Enquanto não se sabe qual é a CARTA, a câmera olha de novo (ver DE_NOVO), e fica o
     // melhor olhar. O "nada" também tenta: quem segue o aviso e afasta o reflexo devagar
@@ -3706,7 +4001,7 @@
         cedo = ha() + DE_NOVO.parado;
         // Um pulo no meio da rajada conta contra os dois lados: pode ser outra carta na foto,
         // e pode ser outra depois dela.
-        const antes = cena.pulos(), cap = await rajada(rec, RAJADA.auto, tela), pulos = cena.pulos();
+        const antes = cena.saidas(), cap = await rajada(rec, RAJADA.auto, tela), pulos = cena.pulos();
         const n = cap && segue() ? await olhar(tela, rec, auto, tr, so, o) : null;
         if (!n) break;
         foto = cap.amostra;
@@ -3733,12 +4028,14 @@
     async function lerPelaImagem(fonte, rec, auto, dg) {
       const cena = rec.galeria || !stream ? null : vigiarCena(rec, captura && captura.amostra);
       try {
-        if (!motorPronto) aviso(t("scan.img.opening"));
+        const abrindo = !motorPronto;
+        if (abrindo) aviso(t("scan.img.opening"));
         // Trocar de jogo com a leitura esperando o download aposenta aquela espera: vale a
         // do jogo novo, não o leitor de código.
         let espera, deu;
         do { espera = prepararImagem(); deu = await espera; } while (!deu && porImagem && wrap.isConnected && imgPronto && espera !== imgPronto && jogoDaImagem() !== null);
         if (!deu) return null;
+        if (abrindo) disparo = performance.now(); // baixar o índice não é tempo de leitura
         aviso(t("scan.status.reading"));
         const tr = trava, cartas = tr ? await tr.cartas : null, so = cartas ? cartas.map((c) => c.id) : null;
         let o = await olhar(fonte, rec, auto, tr, so);
@@ -3750,7 +4047,8 @@
           // mesma carta outra vez. A releitura que não reconheceu nada, com o contorno ali, não
           // é quadro vazio: a carta já lida continua no lugar.
           const foto = captura && captura.amostra, agora = cena.amostra(), vazia = !o.res.achados.length && !(repete && o.r.contorno);
-          estAuto = depoisDeLer(foto && foto.cena, agora && agora.cena, cena.pulos() !== o.antes, vazia, cena.talvez());
+          const saiu = cena.saidas() !== o.antes && (cena.dupla() ? "dupla" : "saiu");
+          estAuto = depoisDeLer(foto && foto.cena, agora && agora.cena, saiu, vazia, cena.talvez(), o.caixa);
           amostraAnt = agora && agora.g;
         }
         if (dg) dg.imagem = Object.assign({}, o.r, { jogo: imgJogo, quadro: o.quadro, cartas: o.cartas, achados: o.r.achados.slice(0, 6), perto: o.perto, olhares: o.olhares });
@@ -3764,6 +4062,7 @@
     const jogoSabido = () => (trava ? trava.game : (jogoFixo() || sessao));
     let poi = "";            // ponto de foco/luz pedido à câmera ("x,y" do quadro), pro relatório
     let disparando = false;  // a rajada do disparo está colhendo quadros
+    let disparo = 0;         // quando a leitura em curso começou (ver `leMs`)
     let captura = null;      // a rajada da leitura em curso: { quadros, escolhido, amostra, ruim }
     // FOCO E LUZ NA FAIXA DO CÓDIGO (2026-11-01), onde o Android/Chrome deixa
     // pedir (pointsOfInterest, coordenadas 0-1 do quadro). Sem isso a câmera
@@ -3847,6 +4146,7 @@
         }
       }
       if (escolhido < 0) { c.width = c.height = 0; return null; }
+      amostra.cena.caixa = cartaNaCena(amostra.q, amostra.m.brilho);
       return { canvas: c, quadros, escolhido, amostra, ruim: !!dicaDoQuadro(quadros[escolhido]) };
     }
 
@@ -3950,19 +4250,24 @@
     const olhoNaDica = window.ResizeObserver ? new ResizeObserver(posicionaDica) : null;
     if (olhoNaDica) { olhoNaDica.observe(resCard); olhoNaDica.observe(dica); }
 
+    // Onde o leitor está, pra saber em que ponto parou quem não leu nada: esperando a
+    // pessoa escolher o jogo ("jogo"), ainda abrindo ("abrindo"), ou pronto, pela imagem
+    // ("img") ou pelo código ("cod").
+    const ondeOLeitorEsta = () => (motorPronto ? (comImagem() ? "img" : "cod") : porImagem && jogoDaImagem() === null ? "jogo" : "abrindo");
+    function mandarResumo() {
+      const p = parteDoUso(funil, { ap, cam: funil.cam, lt: ondeOLeitorEsta(), j: trava ? trava.game : selJogo.value }, Date.now());
+      if (p) shared.logEvento("scan_done", p);
+    }
+    // O tempo longe da página não é tempo de scanner: na volta o relógio da parte recomeça.
+    const aoSumir = () => { if (document.hidden) mandarResumo(); else funil.desde = Date.now(); };
+    document.addEventListener("visibilitychange", aoSumir);
+    window.addEventListener("pagehide", mandarResumo);
+
     function fechar() {
       shared.setOrigemCadastro("ui");
-      // Resumo da sessão: o funil inteiro (abriu -> leu -> achou -> adicionou)
-      // e a precisão num evento só, com o tempo pra dar o ritmo de cadastro.
-      shared.logEvento("scan_done", {
-        n: funil.n, lido: funil.lido, achou: funil.achou, add: lote,
-        ms: Math.max(0, Date.now() - funil.t0), t1: funil.t1 || 0,
-        amb: funil.amb, vis: funil.vis, troca: funil.troca, dig: funil.dig, auto: funil.auto,
-        luz: funil.luz, luzOk: funil.luzOk,
-        duv: funil.duv, corr: funil.corr, neg: funil.neg, arte: funil.arte,
-        cam: funil.cam, foto: funil.foto, nome: funil.nome, img: funil.img, imgMs: funil.imgMs,
-        denovo: funil.denovo, denovoOk: funil.denovoOk, numero: funil.numero, numeroOk: funil.numeroOk
-      });
+      mandarResumo();
+      document.removeEventListener("visibilitychange", aoSumir);
+      window.removeEventListener("pagehide", mandarResumo);
       clearTimeout(tmAuto);
       clearTimeout(tmLimpar);
       clearTimeout(tmDiagAviso);
@@ -4024,11 +4329,19 @@
     // <camera-fora>
     let voltaCamera = false; // saiu com a câmera ligada: reabre na volta
     let abertaEm = 0;        // quando a câmera atual abriu
-    let calmaAte = 0;        // a leitura automática espera a imagem assentar
+    let calmaAte = 0;        // até quando a leitura automática espera a imagem assentar
+    // O LAÇO FICOU SEM OLHAR: a pessoa foi a outro app, ou abriu uma folha (a lista, a
+    // correção). O celular anda nesse meio tempo, e a volta é um pulo só, igual ao de trocar
+    // de carta: a que já estava lida contava outra vez. Fechar a lista com ele 30 % fora do
+    // lugar somava em 18 de 22 (2026-12-26). Até `voltaAte`, ou até a carta aparecer parada,
+    // a última lida ainda é ela: a de antes, ou uma nova lida com a pessoa ainda mirando. Vale
+    // também pra que a pessoa acabou de tirar da lista: ela não volta sozinha.
+    const FOLGA_VOLTA = 10000;
+    let voltaAte = 0;
+    function aoVoltar() { voltaAte = Date.now() + FOLGA_VOLTA; estAuto.parados = 0; }
     // No iPhone quem pausa e retoma a câmera é o sistema, e pedir de novo pode
     // reabrir a pergunta de permissão: lá só se reabre se ela tiver morrido.
-    const sistemaPausa = /iP(hone|ad|od)/.test(navigator.userAgent)
-      || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const sistemaPausa = ehIOS();
     function desligarCamera() {
       if (stream) stream.getTracks().forEach((tr) => tr.stop());
       stream = null;
@@ -4037,10 +4350,10 @@
     function aoMudarVista() {
       if (document.hidden) {
         if (stream && !sistemaPausa) { voltaCamera = true; desligarCamera(); }
-      } else if (voltaCamera) {
-        voltaCamera = false;
-        abrirCamera();
+        return;
       }
+      aoVoltar();
+      if (voltaCamera) { voltaCamera = false; abrirCamera(); }
     }
     // A câmera caiu sem ninguém pedir (outro app tomou, ou o aparelho cortou).
     // Tenta de novo uma vez; se a que caiu mal tinha aberto, insistir viraria
@@ -4077,7 +4390,11 @@
       aoMudarVista(); // saiu enquanto a câmera abria: desliga já, e reabre na volta
       if (!stream) return;
       funil.cam = "ok";
+      // Câmera religada: por um instante o vídeo não tem imagem, e a amostra repetia a de antes
+      // de sair. O laço dava a carta por parada no lugar, e ela contava de novo. Só olha depois
+      // de o vídeo novo tocar.
       const reabriu = !!video.srcObject;
+      if (reabriu) calmaAte = Date.now() + 5000;
       abertaEm = Date.now();
       stream.getTracks().forEach((tr) => tr.addEventListener("ended", () => aoCairCamera(tr)));
       video.srcObject = stream;
@@ -4092,10 +4409,11 @@
       await new Promise((r) => { if (video.readyState >= 1) r(); else video.onloadedmetadata = () => r(); });
       try { await video.play(); } catch (e) { /* autoplay já cuidou */ }
       if (!stream) return; // saiu de novo antes de o vídeo tocar
-      // Câmera religada começa escura e clareia: pra leitura automática isso
-      // é "a carta mudou", e a que já estava lida contaria duas vezes. Com a
-      // pausa, a comparação é com o último quadro de antes de sair.
-      if (reabriu) calmaAte = Date.now() + 1000;
+      // E ela começa escura e clareia: pra leitura automática isso é "a carta mudou". Com a
+      // pausa, a comparação é com o último quadro de antes de sair. A folga da volta conta
+      // daqui: tem celular que leva segundos pra abrir a câmera, e a que caiu sozinha também
+      // deixou o laço sem olhar.
+      if (reabriu) { calmaAte = Date.now() + 1000; aoVoltar(); }
       focarNoCodigo();
       if (ocupado) return; // lendo uma foto: quem libera o botão é o fim dela
       btnLer.disabled = false;
@@ -4104,10 +4422,19 @@
     btnTorch.addEventListener("click", async () => {
       if (!stream) return;
       const on = btnTorch.getAttribute("aria-pressed") !== "true";
+      calmaAte = Date.now() + 3000; // o laço não olha enquanto a luz muda
       try {
         await stream.getVideoTracks()[0].applyConstraints({ advanced: [{ torch: on }] });
         btnTorch.setAttribute("aria-pressed", on ? "true" : "false");
+        amostraAnt = null;
+        sugerirLanterna(false);
+        // No meio de uma leitura, quem vê a luz mudar é a vigia da cena (vigiarCena).
+        if (!ocupado && !disparando) {
+          estAuto = outraLuz(estAuto, emDuvida);
+          if (dicaQuadro) { dicaQuadro = ""; pronto(); } // a dica era da luz de antes
+        }
       } catch (e) { /* aparelho recusou */ }
+      calmaAte = Date.now() + 700; // e a câmera ainda acerta a exposição
     });
 
     // ── Resultado e folha ────────────────────────────────────────────────────
@@ -4161,7 +4488,7 @@
         : sinal === "wl" ? `<span class="scan-res-wl">${ICO.heart}${escapeHtml(t("scan.inWishlist"))}</span>` : "";
       resCard.innerHTML = `
         <button type="button" class="scan-res-open" data-scan-open>
-          <span class="scan-res-thumb">${miniatura(h.card)}</span>
+          <span class="scan-res-thumb">${miniatura(h)}</span>
           <span class="scan-res-text">
             <span class="scan-res-name">${escapeHtml(h.card.name)}<span class="scan-res-game">${escapeHtml(shared.gameLabel(h.game))}</span></span>
             <span class="scan-res-sub">${escapeHtml(shared.dotJoin(h.card.set, h.card.number))}</span>
@@ -4185,7 +4512,7 @@
       cands.innerHTML = resultados.map((h, i) => {
         const preco = valorDe(h.card);
         return `<button type="button" class="scan-cand${i === primario ? " is-on" : ""}" data-scan-cand="${i}">
-            <span class="scan-cand-img">${miniatura(h.card)}</span>
+            <span class="scan-cand-img">${miniatura(h)}</span>
             <span class="scan-cand-name">${escapeHtml(h.card.name)}</span>
             <span class="scan-cand-set">${escapeHtml(h.card.set || "")}</span>
             ${h.card.number ? `<span class="scan-cand-sub">${escapeHtml(h.card.number)}</span>` : ""}
@@ -4248,7 +4575,8 @@
     const FOLGA_INCLINADA = 4000;
     let inclinadaAte = 0;
     // `h` é a carta da última leitura? Com ela em dúvida, vale qualquer das opções que deu.
-    const ehDaUltima = (h) => (emDuvida ? resultados : [resultados[primario], itemAtual]).some((x) => !!x && x.game === h.game && x.card.id === h.card.id);
+    // Se a pessoa corrigiu a carta, vale também a errada: a leitura pode insistir nela.
+    const ehDaUltima = (h) => (emDuvida ? resultados : [resultados[primario], itemAtual, itemAtual && itemAtual.era]).some((x) => !!x && x.game === h.game && x.card.id === h.card.id);
     function entregar(r, auto) {
       const codigo = r.codigo, achados = r.achados || [], foto = r.foto || null;
       const duvida = r.estado === "duvida";
@@ -4256,13 +4584,22 @@
       // cartão, e não só marcar na lista. Outra edição tem outro preço e outro set.
       const incerta = duvida ? "carta" : r.imagem && achados.length > 1 && !(foto && foto.claro) ? "edicao" : "";
       // A mesma cópia, lida de novo. O que está na tela só muda se ela estava em dúvida e agora
-      // não está mais.
-      const denovo = repete && achados.some(ehDaUltima);
-      if (quieta && (!achados.length || (denovo && (!emDuvida || incerta)))) return;
+      // não está mais. Na volta, a leitura que não achou carta nenhuma também não apaga a de
+      // antes: a pessoa ainda está mirando, e a mesa passa na frente.
+      const nada = !achados.length, denovo = (repete || volta) && achados.some(ehDaUltima);
+      if (nada ? quieta || (volta && !(codigo && r.forte)) : denovo && (!emDuvida || incerta)) {
+        if (quieta) return;
+        if (r.inclinou) inclinadaAte = Date.now() + FOLGA_INCLINADA;
+        pintarResultado(); // sai o "lendo", e volta a carta que estava ali
+        if (nada) { if (!repete) estAuto.vazia = true; dicaFalha = t(r.imagem ? "scan.img.retry" : "scan.hint.retry"); }
+        return;
+      }
       if (achados.length) tocou = false; // é a carta que ele queria
       const mesma = auto && (denovo || (Date.now() < inclinadaAte && !!achados.length && ehDaUltima(achados[0])));
       funil.n += 1;
+      funil.leMs += Math.round(performance.now() - disparo); // a espera, do disparo até aqui
       porqueImagem = !!r.imagem;
+      if (r.imagem) funil.nImg += 1;
       if (codigo || (r.imagem && achados.length)) funil.lido += 1; // o OCR extraiu um código (ou a imagem apontou carta)
       if (achados.length) funil.achou += 1;     // e ele casou com o catálogo
       if (achados.length > 1) funil.amb += 1;   // com mais de uma carta
@@ -4323,6 +4660,7 @@
       // "quanto demora pra o scanner servir pra alguma coisa".
       if (!funil.t1) funil.t1 = Math.max(1, Date.now() - funil.t0);
       lote += 1;
+      funil.add += 1;
       // Na lista, a cópia desta leitura passa a "na coleção".
       const it = lista.find((x) => x.chave === chaveItem(h.game, h.card, v));
       if (it) { it.adicionadas = Math.min(it.qtd, it.adicionadas + 1); salvarLista(); pintarBotaoLista(); }
@@ -4634,6 +4972,7 @@
       if (ocupado) return;
       ocupado = true;
       repete = auto && mesmaCopia(estAuto);
+      volta = auto && !!resultados.length && Date.now() < voltaAte;
       quieta = auto && comImagem() && (repete || estAuto.cega) ? () => { quieta = null; btnLer.disabled = true; pintarLendo(fonte, rec); } : null;
       // Qualquer leitura (automática ou no toque) desarma o laço: ele só volta
       // a ler quando a carta desta foto sair do quadro — senão lia a mesma de novo.
@@ -4647,6 +4986,7 @@
       // Diagnóstico desta leitura (só com o modo ligado): vira o `diagAtual`
       // já no começo, e cada etapa preenche o seu pedaço.
       const t0 = performance.now();
+      if (rec.galeria) disparo = t0;
       const dg = diagLigado ? {
         t: Date.now(), modo: rec.galeria ? "galeria" : auto ? "auto" : "toque",
         fonte: [fonte.videoWidth || fonte.width || 0, fonte.videoHeight || fonte.height || 0],
@@ -4778,7 +5118,7 @@
         ocupado = false;
         if (!quieta || resultados.length) jaLeu = true;
         quieta = null;
-        repete = false;
+        repete = volta = false;
         lendoTexto = null;
         aviso("");
         guia.classList.remove("is-lendo");
@@ -4835,6 +5175,7 @@
       if (!stream || !video.videoWidth || ocupado || disparando) return;
       if (porImagem && jogoDaImagem() === null) { abrirJogos(); return; }
       const rec = recorteDaGuia(video, wrap, guia);
+      disparo = performance.now();
       disparando = true;
       btnLer.disabled = !auto;
       guia.classList.add("is-lendo");
@@ -5048,9 +5389,9 @@
     numeroDe, noSet,
     casaCodigo, chaveDoSet, filtrarPorIndice, orfaosDoIndice, escolherPelaArte, filtrarSets, vizinhosDoNumero, vizinhosDoSet, estadoDaFoto, cartasPelasPalavras, montarIndice,
     faixaDePreco, configSom, SONS, VIBRA,
-    reduz, diferenca, medirQuadro, cenaDe, semelhancaDeCena, temCarta, passoAuto, mesmaCopia, depoisDeLer, dicaDoQuadro, varianteDe, AUTO,
+    reduz, diferenca, medirQuadro, cenaDe, semelhancaDeCena, outraCoisa, temCarta, cartaNaCena, caixaDoMotor, duasNaCena, DUAS, podeSerDupla, vendoDuas, passoAuto, mesmaCopia, outraLuz, depoisDeLer, dicaDoQuadro, varianteDe, AUTO,
     cinzaDe, nitidez, relatorio,
-    motivoSemCamera, acharCarta, realcarLocal, planoDasPassadas,
+    motivoSemCamera, aparelho, CONTAGENS, novoUso, parteDoUso, acharCarta, realcarLocal, planoDasPassadas,
     casasDoTotal, medidaDaGuia, topoDaDica, pilhaDoVoltar, voltou: voltar.voltou, CORES_DO_JOGO, coresDoEscuro,
     imagemLigada, molduraDaImagem, quadroDaImagem, pedacoDoQuadro, comNumero, idiomaNaFrente, resultadoDaImagem, quaisDaImagem, urlsDaEdicao, imagemEmprestada, DE_NOVO, horaDeOlhar, mesmaCarta, olharMelhor
   };

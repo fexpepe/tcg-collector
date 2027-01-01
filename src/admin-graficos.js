@@ -268,6 +268,13 @@
     const passo = [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find((f) => f * mag >= v - 1e-9);
     return passo * mag;
   }
+  // As marcas do eixo Y: o teto em partes iguais de número inteiro. Cortado sempre ao meio,
+  // o teto 3 riscava a linha em 1,5 e escrevia "2" (Aberturas por dia do scanner,
+  // 2026-12-27), e a barra do dia com 2 passava por cima da linha do 2.
+  function marcasDoEixo(max) {
+    const n = [2, 3, 5].find((k) => Number.isInteger(max / k)) || 1;
+    return Array.from({ length: n + 1 }, (_, i) => (max * i) / n);
+  }
 
   // Número curto pra cartão de destaque: "4,36 mi", "612 mil" (três dígitos
   // significativos). Abaixo de 100 mil fica exato (5.214 visitantes convence
@@ -296,9 +303,9 @@
     const y = (v) => P.t + ih - (Math.max(0, Number(v)) / max) * ih;
     const chao = (P.t + ih).toFixed(1);
     const linha = pts.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(p.v).toFixed(1)}`).join("");
-    const grade = [0, 0.5, 1].map((f) => {
-      const yy = y(max * f).toFixed(1);
-      return `<line x1="${P.l}" x2="${o.w - P.r}" y1="${yy}" y2="${yy}" class="adm-grid"/><text x="${P.l - 8}" y="${(Number(yy) + 3.5).toFixed(1)}" text-anchor="end" class="adm-axis">${esc(compacto(max * f))}</text>`;
+    const grade = marcasDoEixo(max).map((v) => {
+      const yy = y(v).toFixed(1);
+      return `<line x1="${P.l}" x2="${o.w - P.r}" y1="${yy}" y2="${yy}" class="adm-grid"/><text x="${P.l - 8}" y="${(Number(yy) + 3.5).toFixed(1)}" text-anchor="end" class="adm-axis">${esc(compacto(v))}</text>`;
     }).join("");
     const meses = pts.map((p, i) => [p, i]).filter(([p]) => String(p.day).slice(8, 10) === "01").map(([p, i]) => {
       const nome = new Date(`${String(p.day).slice(0, 10)}T12:00:00`).toLocaleDateString("pt-BR", { month: "short" }).replace(".", "");
@@ -401,9 +408,9 @@
     const bw = iw / n;
     const cx = (i) => P.l + i * bw + bw / 2;
     const y = (v) => P.t + ih - (Math.max(0, v) / max) * ih;
-    const grade = [0, 0.5, 1].map((f) => {
-      const yy = y(max * f).toFixed(1);
-      return `<line x1="${P.l}" x2="${o.w - P.r}" y1="${yy}" y2="${yy}" class="adm-grid"/><text x="${P.l - 6}" y="${(Number(yy) + 3.5).toFixed(1)}" text-anchor="end" class="adm-axis">${esc(compacto(max * f))}</text>`;
+    const grade = marcasDoEixo(max).map((v) => {
+      const yy = y(v).toFixed(1);
+      return `<line x1="${P.l}" x2="${o.w - P.r}" y1="${yy}" y2="${yy}" class="adm-grid"/><text x="${P.l - 6}" y="${(Number(yy) + 3.5).toFixed(1)}" text-anchor="end" class="adm-axis">${esc(compacto(v))}</text>`;
     }).join("");
     const barras = pts.map((p, i) => {
       const yy = y(vals[i]), w = Math.max(1, bw - (n > 60 ? 1 : 2));
@@ -465,9 +472,9 @@
     const iw = o.w - P.l - P.r, ih = o.h - P.t - P.b, n = dias.length, bw = iw / n;
     const tot = dias.map((d) => series.reduce((s, se) => s + (Number(d[se.key]) || 0), 0));
     const max = o.pct ? 1 : niceMax(Math.max(1, ...tot));
-    const grade = [0, 0.5, 1].map((f) => {
-      const yy = (P.t + ih - f * ih).toFixed(1);
-      return `<line x1="${P.l}" x2="${o.w - P.r}" y1="${yy}" y2="${yy}" class="adm-grid"/><text x="${P.l - 6}" y="${(Number(yy) + 3.5).toFixed(1)}" text-anchor="end" class="adm-axis">${esc(o.pct ? `${Math.round(f * 100)}%` : compacto(max * f))}</text>`;
+    const grade = (o.pct ? [0, 0.5, 1] : marcasDoEixo(max)).map((v) => {
+      const yy = (P.t + ih - (v / max) * ih).toFixed(1);
+      return `<line x1="${P.l}" x2="${o.w - P.r}" y1="${yy}" y2="${yy}" class="adm-grid"/><text x="${P.l - 6}" y="${(Number(yy) + 3.5).toFixed(1)}" text-anchor="end" class="adm-axis">${esc(o.pct ? `${Math.round(v * 100)}%` : compacto(v))}</text>`;
     }).join("");
     const col = dias.map((d, i) => {
       let acc = 0;
@@ -733,7 +740,7 @@
 
   window.TCGAdminCharts = {
     grupoErro, diagnostico, squarify, treemap, segmentos, partes, nomePais, faixasMapa, mapaMundo, dailyBars, lines, columns, hbars, funnel, esc, fmt, pct,
-    pageSlice, toCsv, monthly, niceMax, compacto, area, variacao, mediaMovel, movimentos, diaCurto, sparkline, serieTempo, mapaCalor, matriz,
+    pageSlice, toCsv, monthly, niceMax, marcasDoEixo, compacto, area, variacao, mediaMovel, movimentos, diaCurto, sparkline, serieTempo, mapaCalor, matriz,
     barrasEmpilhadas, marcosSvg, buscasDoKit, logosDoKit, fatiaPaga, colorAt, GRUPOS_ERRO, sinal, SETA, deltaChip, ligaDica
   };
 })();

@@ -113,9 +113,8 @@ test("o set travado aprende as artes e a leitura as consulta antes do OCR", () =
   assert.match(scanSrc, /if \(st\) travarEm\(\{ game: st\.game, setId: st\.id, set: st\.name, lang: st\.lang \}\);/);
   // A foto continua sem sair do aparelho: o que desce são miniaturas do catálogo.
   assert.match(scanSrc, /assinaturaDaCarta\(\{ card, game: tr\.game \}, Date\.now\(\) \+ 20000\)/);
-  // scan_done conta as leituras resolvidas pela arte.
-  const m = /logEvento\("scan_done",\s*\{([\s\S]{0,640}?)\}\)/.exec(scanSrc);
-  assert.ok(m && /\barte: funil\.arte/.test(m[1]), "scan_done sem arte");
+  // O resumo conta as leituras resolvidas pela arte.
+  assert.ok(S.CONTAGENS.includes("arte"), "scan_done sem arte");
 });
 
 test("os textos novos do scanner existem em pt, en e es", () => {

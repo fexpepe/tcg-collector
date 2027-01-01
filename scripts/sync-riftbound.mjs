@@ -6,14 +6,15 @@
 // Identidade: id = "rb-<productId>". Imagens: CDN do TCGplayer (_in_1000x1000),
 // host já liberado na CSP e no SW. Acabamentos: Normal / Foil (u/uf).
 // Produto que o TCGplayer cadastrou sem foto (imageCount 0) usa a foto da
-// carta-irmã com a mesma arte (scripts/lib/imagem-da-irma.mjs).
+// carta-irmã com a mesma arte (scripts/lib/imagem-da-irma.mjs). Fichas de duas
+// faces e runas com letra vêm da tabela scripts/data/riftbound-foto-de-outra-tiragem.json.
 //
 //   node scripts/sync-riftbound.mjs
 import { fileURLToPath } from "node:url";
 import { dataDoGrupo, writeGameCatalog, readGlobalVar, preserveMissingCards } from "./lib/sync-common.mjs";
 import { desempataSetIds } from "./lib/setid-unico.mjs";
 import { nomeDoSet } from "./lib/nome-do-set.mjs";
-import { fotosDasIrmas } from "./lib/imagem-da-irma.mjs";
+import { fotosDasIrmas, paresConferidos } from "./lib/imagem-da-irma.mjs";
 
 const imagemDoProduto = (productId) => `https://tcgplayer-cdn.tcgplayer.com/product/${productId}_in_1000x1000.jpg`;
 
@@ -54,7 +55,7 @@ async function run() {
   const pricing = {}; // { id: { u, uf } } — USD market do TCGplayer
   // Produtos de TODOS os grupos, pra achar a irmã com foto depois do laço: a
   // da promo de evento (OPP) está no set de origem.
-  const irmas = fotosDasIrmas();
+  const irmas = fotosDasIrmas({ pares: await paresConferidos("riftbound") });
 
   for (const g of groups) {
     await sleep(120);

@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title data-i18n="hoje.title">Today on Sleevu</title>
+    <meta name="description" content="What changed in the card world today: price moves, new and upcoming sets, the most viewed cards and what is new on Sleevu.">
+    <!-- A home de quem já usa o Sleevu. A de divulgação (/) é a que o Google
+         indexa; esta muda todo dia e repete o que já tem página própria. -->
+    <meta name="robots" content="noindex">
+    <link rel="canonical" href="https://sleevu.app/home">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+    <link rel="preconnect" href="https://img.sleevu.app">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <!-- Duas tags com media: o primeiro paint ja acerta a barra do navegador
+         pelo tema do SISTEMA. Quando a pessoa ESCOLHE um tema, o applyTheme
+         (shared.js) troca por uma tag unica sem media, que vence as duas. -->
+    <meta name="theme-color" content="#e8ecf1" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#101218" media="(prefers-color-scheme: dark)">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Sleevu">
+    <script src="src/theme.js"></script>
+    <script src="src/game.js"></script>
+    <!-- Página neutra (sessão hub): o de-para de setIds é estático e o fallback
+         de imagem EN das mais vistas precisa dele. -->
+    <script src="data/set-id-map.js"></script>
+    <!-- A fonte só seria descoberta depois de baixar e parsear o styles.css
+         (o @font-face mora lá). O preload a coloca na fila junto com o CSS.
+         crossorigin é OBRIGATORIO mesmo sendo mesma origem: fonte é sempre
+         buscada em modo CORS, e sem o atributo o preload nao casa com a
+         requisicao do CSS e o arquivo desce DUAS vezes. -->
+    <link rel="preload" href="assets/fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <!-- Saída de emergência: só aparece se o app não subir (ver .falha-boot no styles.css). -->
+    <div class="falha-boot" hidden>
+      <p data-i18n="boot.stuck"></p>
+      <a class="primary" href="" data-i18n="boot.retry"></a>
+      <a class="secondary" href="/" data-i18n="boot.home"></a>
+    </div>
+    <header class="app-header">
+      <div class="app-header-inner">
+        <a class="brand" href="/">Sleevu</a>
+        <nav class="page-nav" data-i18n-aria="aria.pages" aria-label="Pages" data-active-page="hoje"></nav>
+        <div class="header-actions">
+          <select id="languageSwitcher" class="lang-select"></select>
+        </div>
+      </div>
+    </header>
+
+    <!-- "Hoje no Sleevu" (2026-12-29, pedido do Fernando): a segunda home, pra
+         quem já conhece o site. A de divulgação (index.html) segue em / e no
+         logo. Tudo aqui é preenchido pelo src/hoje.js: o que é de todo mundo
+         vem do data/hoje.generated.json (scripts/build-hoje.mjs); o que é da
+         pessoa, do aparelho. Cada bloco nasce com o lugar guardado, e o que
+         não tiver o que mostrar some. Classes hj- (folha "hoje"). -->
+    <main class="hj-main" id="hoje">
+      <div class="page-head hj-cab">
+        <div>
+          <h1 data-i18n="hoje.heading">Today on Sleevu</h1>
+          <p class="page-head-sub hj-data" id="hjData">&nbsp;</p>
+        </div>
+        <!-- Só no computador: no celular o cabeçalho do site já tem a busca. -->
+        <button type="button" class="hj-busca" data-cmdk-open>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+          <span data-i18n="hoje.search">Search a card, set or game</span>
+          <kbd aria-hidden="true">Ctrl K</kbd>
+        </button>
+      </div>
+
+      <section class="hj-destaques" id="hjDestaques" data-i18n-aria="hoje.destaques" aria-label="Highlights" aria-busy="true">
+        <div class="hj-banner hj-b1 hj-esq" aria-hidden="true"></div>
+        <div class="hj-banner hj-b2 hj-esq" aria-hidden="true"></div>
+        <div class="hj-banner hj-b3 hj-esq" aria-hidden="true"></div>
+      </section>
+
+      <!-- Faixa fina da coleção (com conta) ou o convite (sem conta). -->
+      <section class="hj-faixa" id="hjFaixa" data-i18n-aria="hoje.colecao" aria-label="Your collection"></section>
+
+      <div class="hj-dupla">
+        <section class="hj-caixa hj-mercado" id="hjMercado" data-lado="up" aria-labelledby="hjMercadoT" aria-busy="true">
+          <div class="hj-sec-cab">
+            <div>
+              <h2 id="hjMercadoT" data-i18n="hoje.mercado">Market today</h2>
+              <p id="hjMercadoSub">&nbsp;</p>
+            </div>
+            <label class="hj-jogo">
+              <span class="sr-only" data-i18n="hoje.filtro">Filter by game</span>
+              <select id="hjJogo"><option value="" data-i18n="cmdk.allGames">All games</option></select>
+            </label>
+          </div>
+          <div class="hj-abas" role="group" aria-labelledby="hjMercadoT">
+            <button type="button" data-hj-lado="up" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 17 6-6 4 4 6-8"/><path d="M15 7h5v5"/></svg><span data-i18n="hoje.alta">Rising</span></button>
+            <button type="button" data-hj-lado="down" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 7 6 6 4-4 6 8"/><path d="M15 17h5v-5"/></svg><span data-i18n="hoje.queda">Falling</span></button>
+          </div>
+          <div class="hj-colunas">
+            <div class="hj-col is-up">
+              <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 17 6-6 4 4 6-8"/><path d="M15 7h5v5"/></svg><span data-i18n="hoje.alta">Rising</span></h3>
+              <ul id="hjAltas"></ul>
+            </div>
+            <div class="hj-col is-down">
+              <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 7 6 6 4-4 6 8"/><path d="M15 17h5v-5"/></svg><span data-i18n="hoje.queda">Falling</span></h3>
+              <ul id="hjQuedas"></ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="hj-caixa hj-breve" id="hjBreve" aria-labelledby="hjBreveT" aria-busy="true">
+          <div class="hj-sec-cab">
+            <div>
+              <h2 id="hjBreveT" data-i18n="hoje.breve">Coming soon</h2>
+              <p data-i18n="hoje.breveSub">The next sets, by release date.</p>
+            </div>
+          </div>
+          <ul id="hjBreveLista"></ul>
+          <a class="hj-mais" href="lancamentos"><span data-i18n="hoje.calendario">See the calendar</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </section>
+      </div>
+
+      <section class="hj-sec hj-sets" id="hjSets" aria-labelledby="hjSetsT" aria-busy="true">
+        <div class="hj-sec-cab">
+          <h2 id="hjSetsT" data-i18n="hoje.sairam">Just released</h2>
+          <a class="hj-mais" href="lancamentos#saiu"><span data-i18n="hoje.sairamTodos">See all</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+        <ul class="hj-trilho" id="hjSetsLista"></ul>
+      </section>
+
+      <section class="hj-sec hj-novo" id="hjNovo" aria-labelledby="hjNovoT" aria-busy="true">
+        <div class="hj-sec-cab">
+          <h2 id="hjNovoT" data-i18n="hoje.novo">New on Sleevu</h2>
+          <a class="hj-mais" href="/whats-new"><span data-i18n="hoje.novoTodas">See all</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+        <div class="hj-novo-grade">
+          <ul class="hj-trilho" id="hjNovoCartoes"></ul>
+          <ul class="hj-novo-linhas" id="hjNovoLinhas"></ul>
+        </div>
+      </section>
+
+      <section class="hj-sec hj-vistas" id="hjVistas" aria-labelledby="hjVistasT" aria-busy="true">
+        <div class="hj-sec-cab">
+          <div>
+            <h2 id="hjVistasT" data-i18n="hoje.vistas">Most viewed cards</h2>
+            <p id="hjVistasSub" data-i18n="hoje.vistasSub">In the last 7 days, across Sleevu.</p>
+          </div>
+          <a class="hj-mais" href="explore"><span data-i18n="hoje.explorar">Open Explore</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+        <ol class="hj-trilho" id="hjVistasLista"></ol>
+      </section>
+
+      <div class="hj-pe">
+        <div class="hj-acervo" id="hjAcervo" aria-busy="true"></div>
+        <section class="hj-blog" id="hjBlog" aria-labelledby="hjBlogT" aria-busy="true">
+          <div class="hj-sec-cab">
+            <h2 id="hjBlogT" data-i18n="hoje.blog">From the blog</h2>
+            <a class="hj-mais" href="blog"><span data-i18n="hoje.blogTodos">See the blog</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          </div>
+          <ul id="hjBlogLista"></ul>
+        </section>
+      </div>
+    </main>
+
+    <script defer src="src/i18n.js"></script>
+    <script defer src="src/i18n-hoje.js"></script>
+    <script defer src="src/shared.js" fetchpriority="high"></script>
+    <script defer src="src/colecao-guardada.js"></script>
+    <script defer src="src/hoje.js"></script>
+  </body>
+</html>

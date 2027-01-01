@@ -148,6 +148,18 @@
 /llms.txt
   ! Link
 
+/catalog-stats.csv
+  ! Link
+  Content-Type: text/csv; charset=utf-8
+  Content-Disposition: attachment; filename="catalog-stats.csv"
+  X-Robots-Tag: noindex
+
+/catalog-sample.csv
+  ! Link
+  Content-Type: text/csv; charset=utf-8
+  Content-Disposition: attachment; filename="catalog-sample.csv"
+  X-Robots-Tag: noindex
+
 # Catálogo (data/*): sem regra, caía no default do Pages (max-age=0,
 # must-revalidate) e toda revisita pagava uma requisição condicional por chunk —
 # 648 no Magic, 200 no Pokémon EN. 1h fresco + 1 dia servindo stale enquanto

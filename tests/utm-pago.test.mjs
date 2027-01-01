@@ -103,7 +103,7 @@ test("a etiqueta é lida antes de a barra ser limpa", () => {
   assert.ok(f.indexOf("history.replaceState(") > f.indexOf("p.k = k"), "limpar antes de ler perderia a campanha");
 });
 
-// ── Home → /dashboard leva a query ───────────────────────────────────────────
+// ── Landing → /home leva a query ───────────────────────────────────────────
 function destinoTheme(search) {
   const THEME = ler("src/theme.js");
   const dados = { "tcg-supabase-session-v1": "{\"access_token\":\"x\"}" };
@@ -125,9 +125,9 @@ function destinoTheme(search) {
   return foi;
 }
 
-test("quem tem conta e toca no anúncio vai pro /dashboard com a etiqueta", () => {
-  assert.equal(destinoTheme(ANUNCIO), "/dashboard" + ANUNCIO);
-  assert.equal(destinoTheme(""), "/dashboard");
+test("quem tem conta e toca no anúncio vai pra /home com a etiqueta", () => {
+  assert.equal(destinoTheme(ANUNCIO), "/home" + ANUNCIO);
+  assert.equal(destinoTheme(""), "/home");
 });
 
 // ── Admin ────────────────────────────────────────────────────────────────────

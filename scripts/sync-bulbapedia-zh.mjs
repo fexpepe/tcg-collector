@@ -23,7 +23,8 @@
 //
 // Educação: uma requisição por vez, ~1,1 s entre elas, User-Agent
 // identificado. A rodada completa são ~250 requisições (~11 min). Página de
-// carta já lida fica no cache e não é pedida de novo (--force refaz).
+// carta já lida fica no cache e não é pedida de novo (--force refaz); a que o
+// wiki ainda não tinha é pedida em toda rodada.
 //
 //   node scripts/sync-bulbapedia-zh.mjs                 # tudo
 //   node scripts/sync-bulbapedia-zh.mjs --set CSV9.5C,CBB6C
@@ -33,7 +34,7 @@
 import { readdir, readFile, writeFile, mkdir } from "node:fs/promises";
 import { API, UA } from "./lib/bulbapedia.mjs";
 import { sharpDoAmbiente, logoNoPadrao } from "./lib/logo-espelho.mjs";
-import { TEMPLATE, releasePages, parseSetPage, juntarSets, completarDatas, parseCardPage, desambiguacao, compactarImpressoes, ordemNumero } from "./lib/bulbapedia-zh.mjs";
+import { TEMPLATE, releasePages, parseSetPage, juntarSets, completarDatas, aindaNaoSaiu, parseCardPage, desambiguacao, compactarImpressoes, ordemNumero } from "./lib/bulbapedia-zh.mjs";
 import { fetchJsonRetry, sleep } from "./lib/sync-common.mjs";
 
 const RAIZ = new URL("../", import.meta.url);
@@ -99,6 +100,9 @@ for (const p of paginas) {
   for (const s of r.listas) brutos.push({ ...s, page: p.title, serieId: p.era ? p.era.id : "", serieName: p.era ? p.era.name : "" });
 }
 let sets = completarDatas(juntarSets(brutos));
+const futuros = sets.filter((s) => aindaNaoSaiu(s, HOJE));
+for (const s of futuros) avisos.push(`ainda não saiu (pulado): ${s.setId} ${s.name} — ${s.release}, ${s.entries.length} carta(s) na lista por enquanto`);
+sets = sets.filter((s) => !futuros.includes(s));
 if (SO.size) sets = sets.filter((s) => SO.has(s.setId));
 console.log(`${sets.length} set(s), ${sets.reduce((n, s) => n + s.entries.length, 0)} carta(s) nas listas`);
 
@@ -115,7 +119,11 @@ const pedir = [];
 if (!has("--no-cards")) {
   for (const s of sets) for (const e of s.entries) {
     if (!e.page) continue;
-    if (!has("--force") && anteriores.has(e.page)) continue;
+    // "Sem página" não é resposta definitiva: o wiki cria a página da carta
+    // semanas depois da lista. Em 27/09/2026 os Gem Packs 2 a 6 não tinham
+    // nenhuma e em 28/12 tinham todas, mas o cache nunca mais perguntava e as
+    // cartas seguiam sem imagem. São ~40 requisições a mais por rodada.
+    if (!has("--force") && anteriores.has(e.page) && !anteriores.get(e.page).semPagina) continue;
     pedir.push(e.page);
   }
 }

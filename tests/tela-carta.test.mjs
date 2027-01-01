@@ -49,6 +49,25 @@ test("celular: a fileira −/Tenho/+ fica presa no pé, com folga do gesto de ho
   assert.ok(barra.includes("max(12px, var(--tabbar-lift, 12px))"));
 });
 
+// 2026-12-26: no app em Android 15+ o X abria com 75% embaixo da bateria. A bancada
+// (mobile/bancada.mjs) mede isto num Android de verdade, mas não roda em PR que só mexe
+// no styles.css. A gaveta de configurações do editor do blog tem o X no mesmo canto.
+test("botão de fechar no canto de cima desconta as barras do sistema", () => {
+  const x = regra("#cardPreviewModal .cs-lightbox .preview-close"), caixa = regra("\n.cs-lightbox");
+  assert.ok(x.includes("top: calc(16px + env(safe-area-inset-top, 0px));"), "o X embaixo da hora e da bateria");
+  assert.ok(x.includes("right: calc(16px + env(safe-area-inset-right, 0px));"), "o X embaixo dos três botões, com o celular deitado");
+  for (const lado of ["top", "right", "bottom", "left"]) assert.ok(caixa.includes(`max(24px, env(safe-area-inset-${lado}, 0px))`), `a carta embaixo da barra: ${lado}`);
+  // Na linha automática do grid o max-height da foto não vale: ela abre no tamanho do
+  // arquivo e perde o pé em toda tela mais baixa que ela.
+  assert.ok(caixa.includes("grid-template: minmax(0, 1fr) / minmax(0, 1fr);"), "a carta inteira na tela");
+  assert.ok(regra("\n.bed-config").includes("padding: calc(18px + env(safe-area-inset-top, 0px)) calc(20px + env(safe-area-inset-right, 0px))"), "editor do blog");
+  // O ‹ da folha: sem o flex: none a coluna espreme a barra do topo e o recuo some.
+  const topo = regra("  #cardPreviewModal .cs-bar", css.indexOf("/* TELA DA CARTA no celular"));
+  assert.ok(topo.includes("flex: none;") && topo.includes("padding: env(safe-area-inset-top, 0px) 8px 0;"), "o ‹ da folha embaixo da hora");
+  const carta = regra("  .cs-art", css.indexOf("/* TELA DA CARTA no celular"));
+  for (const altura of ["50vh", "50dvh"]) assert.ok(carta.includes(`calc((${altura} - env(safe-area-inset-top, 0px)) * 63 / 88)`), `o valor fora da primeira dobra: ${altura}`);
+});
+
 test("as notas PSA aparecem uma vez só (na seção de graduadas)", () => {
   assert.ok(!shared.includes("gradedHtml("), "a cotação não monta mais o bloco graded");
   assert.ok(shared.includes('<section class="cs-sec graded-price" data-graded-price hidden></section>'));
@@ -77,4 +96,31 @@ test("o valor em destaque é o MESMO cardValue do tile", () => {
   const i = shared.indexOf("function precoHeroiHtml() {");
   const corpo = shared.slice(i, shared.indexOf("\n    }\n", i));
   assert.ok(corpo.includes("cardValue(activeCard, v, prices)"));
+});
+
+// 2026-12-26: o ponto é um ::before e entrava na bandeira (20px, overflow: hidden): em toda
+// carta sem o botão de idioma só 37% do desenho aparecia. A conta é de QUEM leva o ponto na
+// linha, e não do texto da regra, pra valer também se ela for escrita de outro jeito.
+function casa(seletor, linha, i) {
+  const partes = seletor.trim().split(/\s*\+\s*(?![^(]*\))/), alvo = partes.pop();
+  if (partes.length && (i === 0 || !casa(partes.join(" + "), linha, i - 1))) return false;
+  for (const [, qual, lista] of alvo.matchAll(/:(is|not)\(([^()]*)\)/g)) {
+    if (lista.split(",").some((s) => casa(s, linha, i)) !== (qual === "is")) return false;
+  }
+  const [tag, ...classes] = alvo.replace(/:(is|not)\([^()]*\)/g, "").split("."), [meuTag, ...minhas] = linha[i].split(".");
+  return (!tag || tag === meuTag) && classes.every((c) => minhas.includes(c));
+}
+
+test("linha do set: o ponto separa set, número e ano, e não entra na bandeira nem no selo da nota", () => {
+  const regras = [...css.matchAll(/^\s*\.cs-eyebrow > ([^{}\n]*)::before \{[^}]*content: "·"/gm)].map((m) => m[1]);
+  assert.ok(regras.length, "sumiu o ponto da linha do set");
+  const comPonto = (linha) => linha.filter((_, i) => regras.some((r) => casa(r, linha, i)));
+  const inicio = ["a.preview-set-link", "span", "span.preview-year"], nota = ["span.graded-badge", "span.preview-graded-price"];
+  const certo = ["span", "span.preview-year", "span.preview-graded-price"];
+  assert.deepEqual(comPonto([...inicio, "button.preview-lang-btn", ...nota]), certo, "carta com o botão de idioma");
+  // A mesma linha com a bandeira e a sigla soltas, como o langButtonHtml as devolve.
+  assert.ok(shared.includes("return `${flag}<span>${sigla}</span>`;"));
+  assert.deepEqual(comPonto([...inicio, "span.card-flag", "span", ...nota]), certo, "carta sem o botão de idioma");
+  // A bandeira guarda o lugar da sigla: sem isso a linha quebra entre as duas.
+  assert.ok(regra(".cs-eyebrow > .card-flag").includes("margin-right: 28px;") && regra(".cs-eyebrow > .card-flag + span").includes("margin-left: -31px;"), "a sigla sozinha na linha de baixo");
 });

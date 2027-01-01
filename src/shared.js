@@ -191,7 +191,7 @@
   //      marcou a mesma carta duas vezes, então vale a maior quantidade;
   //   v: { versão: "id id id" } das cartas que a fonte listava como Normal e só
   //      existem naquela versão (alimenta o VARIANTES_RENOMEADAS, abaixo).
-  const ID_MERGES = {"s":{"cel30":"30th","cel30cc":"30th-c","nrt-nf-s09":"nrt-nf-s06","nrt-nf-s11":"nrt-nf-s07","nrt-nx-s20":"nrt-nx-s21","nrt-nf-s02":"nrt-dc-s16","delta-reign":"me06","swsh9.5tg":"swsh9tg","swsh10.5tg":"swsh10tg","swsh11.5tg":"swsh11tg","swsh12.5tg":"swsh12tg","svpj":"SV-P"},"p":{"cel30":"30th","swsh9.5tg":"swsh9tg","swsh10.5tg":"swsh10tg","swsh11.5tg":"swsh11tg","swsh12.5tg":"swsh12tg","svpj":"SV-P"},"c":{"cel30cc-99":"30th-c-019","cel30cc-100":"30th-c-020","cel30cc-101":"30th-c-021","cel30cc-106":"30th-c-024","cel30cc-106-106":"30th-c-022","cel30cc-106-160":"30th-c-023","cel30cc-108":"30th-c-025","cel30cc-11":"30th-c-004","cel30cc-11-113":"30th-c-003","cel30cc-114":"30th-c-026","cel30cc-123":"30th-c-027","cel30cc-138":"30th-c-028","cel30cc-149":"30th-c-029","cel30cc-18":"30th-c-005","cel30cc-19":"30th-c-006","cel30cc-203":"30th-c-030","cel30cc-25":"30th-c-007","cel30cc-33":"30th-c-008","cel30cc-4":"30th-c-001","cel30cc-41":"30th-c-009","cel30cc-43":"30th-c-010","cel30cc-47":"30th-c-011","cel30cc-5":"30th-c-002","cel30cc-050":"30th-c-012","cel30cc-57":"30th-c-013","cel30cc-58":"30th-c-014","cel30cc-69":"30th-c-015","cel30cc-85":"30th-c-016","cel30cc-89":"30th-c-017","cel30cc-94":"30th-c-018","nrt-nf-can-001":"nrt-dc-can-001","delta-reign-100":"me06-100","delta-reign-101":"me06-101","delta-reign-102":"me06-102","delta-reign-130":"me06-130","delta-reign-103":"me06-103","delta-reign-131":"me06-131","delta-reign-140":"me06-140","delta-reign-003":"me06-003","delta-reign-104":"me06-104","delta-reign-012":"me06-012","delta-reign-105":"me06-105","delta-reign-018":"me06-018","delta-reign-106":"me06-106","delta-reign-21":"me06-021","delta-reign-107":"me06-107","delta-reign-036":"me06-036","delta-reign-109":"me06-109","delta-reign-011":"me06-011","delta-reign-118":"me06-118","delta-reign-135":"me06-135","delta-reign-48":"me06-048","delta-reign-110":"me06-110","delta-reign-053":"me06-053","delta-reign-111":"me06-111","delta-reign-66":"me06-066","delta-reign-112":"me06-112","delta-reign-078":"me06-078","delta-reign-114":"me06-114","delta-reign-080":"me06-080","delta-reign-115":"me06-115","delta-reign-083":"me06-083","delta-reign-117":"me06-117","delta-reign-089":"me06-089","delta-reign-125":"me06-125","delta-reign-139":"me06-139","delta-reign-090":"me06-090","delta-reign-126":"me06-126","delta-reign-091":"me06-091","delta-reign-127":"me06-127","delta-reign-092":"me06-092","delta-reign-128":"me06-128","delta-reign-013":"me06-013","delta-reign-033":"me06-033","delta-reign-121":"me06-121","delta-reign-136":"me06-136","delta-reign-014":"me06-014","delta-reign-019":"me06-019","delta-reign-023":"me06-023","delta-reign-119":"me06-119","delta-reign-026":"me06-026","delta-reign-029":"me06-029","delta-reign-120":"me06-120","delta-reign-031":"me06-031","delta-reign-108":"me06-108","delta-reign-032":"me06-032","delta-reign-035":"me06-035","delta-reign-044":"me06-044","delta-reign-045":"me06-045","delta-reign-047":"me06-047","delta-reign-122":"me06-122","delta-reign-137":"me06-137","delta-reign-054":"me06-054","delta-reign-055":"me06-055","delta-reign-058":"me06-058","delta-reign-060":"me06-060","delta-reign-069":"me06-069","delta-reign-123":"me06-123","delta-reign-070":"me06-070","delta-reign-071":"me06-071","delta-reign-072":"me06-072","delta-reign-075":"me06-075","delta-reign-079":"me06-079","delta-reign-084":"me06-084","delta-reign-138":"me06-138","delta-reign-141":"me06-141","delta-reign-085":"me06-085","delta-reign-009":"me06-009","delta-reign-093":"me06-093","delta-reign-1":"me06-001","delta-reign-10":"me06-010","delta-reign-15":"me06-015","delta-reign-16":"me06-016","delta-reign-17":"me06-017","delta-reign-2":"me06-002","delta-reign-20":"me06-020","delta-reign-22":"me06-022","delta-reign-24":"me06-024","delta-reign-25":"me06-025","delta-reign-27":"me06-027","delta-reign-28":"me06-028","delta-reign-30":"me06-030","delta-reign-34":"me06-034","delta-reign-37":"me06-037","delta-reign-38":"me06-038","delta-reign-39":"me06-039","delta-reign-4":"me06-004","delta-reign-40":"me06-040","delta-reign-5":"me06-005","delta-reign-6":"me06-006","delta-reign-7":"me06-007","delta-reign-8":"me06-008","delta-reign-68":"me06-068","delta-reign-113":"me06-113","delta-reign-82":"me06-082","delta-reign-116":"me06-116","delta-reign-88":"me06-088","delta-reign-124":"me06-124","delta-reign-129":"me06-129","delta-reign-41":"me06-041","delta-reign-42":"me06-042","delta-reign-43":"me06-043","delta-reign-46":"me06-046","delta-reign-49":"me06-049","delta-reign-50":"me06-050","delta-reign-51":"me06-051","delta-reign-52":"me06-052","delta-reign-56":"me06-056","delta-reign-57":"me06-057","delta-reign-59":"me06-059","delta-reign-61":"me06-061","delta-reign-62":"me06-062","delta-reign-63":"me06-063","delta-reign-64":"me06-064","delta-reign-65":"me06-065","delta-reign-67":"me06-067","delta-reign-73":"me06-073","delta-reign-74":"me06-074","delta-reign-76":"me06-076","delta-reign-77":"me06-077","delta-reign-81":"me06-081","delta-reign-86":"me06-086","delta-reign-87":"me06-087","delta-reign-094":"me06-094","delta-reign-095":"me06-095","delta-reign-096":"me06-096","delta-reign-097":"me06-097","delta-reign-098":"me06-098","delta-reign-99":"me06-099","delta-reign-132":"me06-132","delta-reign-133":"me06-133","delta-reign-134":"me06-134","mtg-plst-mm2-48-2":"mtg-plst-mm2-48","mtg-plst-vis-79-2":"mtg-plst-vis-79","mtg-plst-soi-117-2":"mtg-plst-soi-117","mtg-plst-bro-136-2":"mtg-plst-bro-136","mtg-plst-fut-157-2":"mtg-plst-fut-157","mtg-plst-vow-180-2":"mtg-plst-vow-180","mtg-plst-cmm-944-2":"mtg-plst-cmm-944","mtg-sld-1935-2":"mtg-sld-1935","mtg-sld-2766-2":"mtg-sld-2766","mtg-sld-2767-2":"mtg-sld-2767","mtg-sld-2768-2":"mtg-sld-2768","mtg-sld-2769-2":"mtg-sld-2769","mtg-sld-2770-2":"mtg-sld-2770","mtg-trk-221-2":"mtg-trk-221","mtg-trk-224-2":"mtg-trk-224","mtg-trk-225-2":"mtg-trk-225","mtg-trk-226-2":"mtg-trk-226","mtg-trk-227-2":"mtg-trk-227","mtg-trk-228-2":"mtg-trk-228","mtg-trk-229-2":"mtg-trk-229","mtg-trk-230-2":"mtg-trk-230","opcd-H36-grand-box-dx":"opcd-H36","mep-89":"mep-089","mep-90":"mep-090","mep-91":"mep-091","mep-55":"mep-055","mep-56":"mep-056","mep-57":"mep-057","mep-58":"mep-058","mep-59":"mep-059","mep-60":"mep-060","mep-61":"mep-061","mep-62":"mep-062","mep-63":"mep-063","mep-93":"mep-093","mep-94":"mep-094","mep-95":"mep-095","mep-96":"mep-096","mep-97":"mep-097","mep-98":"mep-098","mep-99":"mep-099","mtg-plst-all-16":"mtg-plst-cst-16","mtg-plst-drk-21":"mtg-plst-2xm-40","mtg-plst-dmc-175":"mtg-plst-c20-18","mtg-pmei-2025-1":"mtg-pmei-2024-9","mtg-pmei-2025-4":"mtg-pmei-2024-11","mtg-pmei-2025-7":"mtg-pmei-2024-10","mtg-pmei-2026-08":"mtg-pmei-2026-8","mtg-pmei-2026-09":"mtg-pmei-2026-9","mtg-pwcs-2026-05":"mtg-pwcs-2026-5","mtg-sld-2343":"mtg-sld-2433","mtg-sld-2344":"mtg-sld-2434","gcd-wd13-500b":"gcd-wd13-500","svpj-057-ja":"SV-P-057-zh-tw"},"m":["SV-P"],"v":{"Holo":"SV-P-057-zh-tw SV-P-289-ja SV-P-288-ja SV-P-279-ja SV-P-271-ja SV-P-261-ja SV-P-260-ja SV-P-259-ja SV-P-232-ja SV-P-218-ja SV-P-217-ja SV-P-216-ja SV-P-215-ja SV-P-214-ja SV-P-213-ja SV-P-210-ja SV-P-201-ja SV-P-199-ja SV-P-196-ja SV-P-193-ja SV-P-192-ja SV-P-184-ja SV-P-173-ja SV-P-165-ja SV-P-162-ja SV-P-155-ja SV-P-148-ja SV-P-134-ja SV-P-133-ja SV-P-129-ja SV-P-124-ja SV-P-119-ja SV-P-115-ja SV-P-098-ja SV-P-096-ja SV-P-089-ja SV-P-088-ja SV-P-087-ja SV-P-070-ja SV-P-069-ja SV-P-068-ja SV-P-067-ja SV-P-066-ja SV-P-065-ja SV-P-064-ja SV-P-063-ja SV-P-062-ja SV-P-061-ja SV-P-060-ja SV-P-059-ja SV-P-034-ja SV-P-033-ja SV-P-031-ja SV-P-027-ja SV-P-009-ja SV-P-008-ja SV-P-007-ja SV-P-006-ja SV-P-005-ja SV-P-004-ja SV-P-003-ja SV-P-002-ja SV-P-001-ja SV-P-149-ja SV-P-032-ja"}}; /* SLEEVU_ID_MERGES */
+  const ID_MERGES = {"s":{"cel30":"30th","cel30cc":"30th-c","nrt-nf-s09":"nrt-nf-s06","nrt-nf-s11":"nrt-nf-s07","nrt-nx-s20":"nrt-nx-s21","nrt-nf-s02":"nrt-dc-s16","delta-reign":"me06","swsh9.5tg":"swsh9tg","swsh10.5tg":"swsh10tg","swsh11.5tg":"swsh11tg","swsh12.5tg":"swsh12tg","svpj":"SV-P","CSVNC":"CSVL2C"},"p":{"cel30":"30th","swsh9.5tg":"swsh9tg","swsh10.5tg":"swsh10tg","swsh11.5tg":"swsh11tg","swsh12.5tg":"swsh12tg","svpj":"SV-P","CSVNC":"CSVL2C"},"c":{"cel30cc-99":"30th-c-019","cel30cc-100":"30th-c-020","cel30cc-101":"30th-c-021","cel30cc-106":"30th-c-024","cel30cc-106-106":"30th-c-022","cel30cc-106-160":"30th-c-023","cel30cc-108":"30th-c-025","cel30cc-11":"30th-c-004","cel30cc-11-113":"30th-c-003","cel30cc-114":"30th-c-026","cel30cc-123":"30th-c-027","cel30cc-138":"30th-c-028","cel30cc-149":"30th-c-029","cel30cc-18":"30th-c-005","cel30cc-19":"30th-c-006","cel30cc-203":"30th-c-030","cel30cc-25":"30th-c-007","cel30cc-33":"30th-c-008","cel30cc-4":"30th-c-001","cel30cc-41":"30th-c-009","cel30cc-43":"30th-c-010","cel30cc-47":"30th-c-011","cel30cc-5":"30th-c-002","cel30cc-050":"30th-c-012","cel30cc-57":"30th-c-013","cel30cc-58":"30th-c-014","cel30cc-69":"30th-c-015","cel30cc-85":"30th-c-016","cel30cc-89":"30th-c-017","cel30cc-94":"30th-c-018","nrt-nf-can-001":"nrt-dc-can-001","delta-reign-100":"me06-100","delta-reign-101":"me06-101","delta-reign-102":"me06-102","delta-reign-130":"me06-130","delta-reign-103":"me06-103","delta-reign-131":"me06-131","delta-reign-140":"me06-140","delta-reign-003":"me06-003","delta-reign-104":"me06-104","delta-reign-012":"me06-012","delta-reign-105":"me06-105","delta-reign-018":"me06-018","delta-reign-106":"me06-106","delta-reign-21":"me06-021","delta-reign-107":"me06-107","delta-reign-036":"me06-036","delta-reign-109":"me06-109","delta-reign-011":"me06-011","delta-reign-118":"me06-118","delta-reign-135":"me06-135","delta-reign-48":"me06-048","delta-reign-110":"me06-110","delta-reign-053":"me06-053","delta-reign-111":"me06-111","delta-reign-66":"me06-066","delta-reign-112":"me06-112","delta-reign-078":"me06-078","delta-reign-114":"me06-114","delta-reign-080":"me06-080","delta-reign-115":"me06-115","delta-reign-083":"me06-083","delta-reign-117":"me06-117","delta-reign-089":"me06-089","delta-reign-125":"me06-125","delta-reign-139":"me06-139","delta-reign-090":"me06-090","delta-reign-126":"me06-126","delta-reign-091":"me06-091","delta-reign-127":"me06-127","delta-reign-092":"me06-092","delta-reign-128":"me06-128","delta-reign-013":"me06-013","delta-reign-033":"me06-033","delta-reign-121":"me06-121","delta-reign-136":"me06-136","delta-reign-014":"me06-014","delta-reign-019":"me06-019","delta-reign-023":"me06-023","delta-reign-119":"me06-119","delta-reign-026":"me06-026","delta-reign-029":"me06-029","delta-reign-120":"me06-120","delta-reign-031":"me06-031","delta-reign-108":"me06-108","delta-reign-032":"me06-032","delta-reign-035":"me06-035","delta-reign-044":"me06-044","delta-reign-045":"me06-045","delta-reign-047":"me06-047","delta-reign-122":"me06-122","delta-reign-137":"me06-137","delta-reign-054":"me06-054","delta-reign-055":"me06-055","delta-reign-058":"me06-058","delta-reign-060":"me06-060","delta-reign-069":"me06-069","delta-reign-123":"me06-123","delta-reign-070":"me06-070","delta-reign-071":"me06-071","delta-reign-072":"me06-072","delta-reign-075":"me06-075","delta-reign-079":"me06-079","delta-reign-084":"me06-084","delta-reign-138":"me06-138","delta-reign-141":"me06-141","delta-reign-085":"me06-085","delta-reign-009":"me06-009","delta-reign-093":"me06-093","delta-reign-1":"me06-001","delta-reign-10":"me06-010","delta-reign-15":"me06-015","delta-reign-16":"me06-016","delta-reign-17":"me06-017","delta-reign-2":"me06-002","delta-reign-20":"me06-020","delta-reign-22":"me06-022","delta-reign-24":"me06-024","delta-reign-25":"me06-025","delta-reign-27":"me06-027","delta-reign-28":"me06-028","delta-reign-30":"me06-030","delta-reign-34":"me06-034","delta-reign-37":"me06-037","delta-reign-38":"me06-038","delta-reign-39":"me06-039","delta-reign-4":"me06-004","delta-reign-40":"me06-040","delta-reign-5":"me06-005","delta-reign-6":"me06-006","delta-reign-7":"me06-007","delta-reign-8":"me06-008","delta-reign-68":"me06-068","delta-reign-113":"me06-113","delta-reign-82":"me06-082","delta-reign-116":"me06-116","delta-reign-88":"me06-088","delta-reign-124":"me06-124","delta-reign-129":"me06-129","delta-reign-41":"me06-041","delta-reign-42":"me06-042","delta-reign-43":"me06-043","delta-reign-46":"me06-046","delta-reign-49":"me06-049","delta-reign-50":"me06-050","delta-reign-51":"me06-051","delta-reign-52":"me06-052","delta-reign-56":"me06-056","delta-reign-57":"me06-057","delta-reign-59":"me06-059","delta-reign-61":"me06-061","delta-reign-62":"me06-062","delta-reign-63":"me06-063","delta-reign-64":"me06-064","delta-reign-65":"me06-065","delta-reign-67":"me06-067","delta-reign-73":"me06-073","delta-reign-74":"me06-074","delta-reign-76":"me06-076","delta-reign-77":"me06-077","delta-reign-81":"me06-081","delta-reign-86":"me06-086","delta-reign-87":"me06-087","delta-reign-094":"me06-094","delta-reign-095":"me06-095","delta-reign-096":"me06-096","delta-reign-097":"me06-097","delta-reign-098":"me06-098","delta-reign-99":"me06-099","delta-reign-132":"me06-132","delta-reign-133":"me06-133","delta-reign-134":"me06-134","mtg-plst-mm2-48-2":"mtg-plst-mm2-48","mtg-plst-vis-79-2":"mtg-plst-vis-79","mtg-plst-soi-117-2":"mtg-plst-soi-117","mtg-plst-bro-136-2":"mtg-plst-bro-136","mtg-plst-fut-157-2":"mtg-plst-fut-157","mtg-plst-vow-180-2":"mtg-plst-vow-180","mtg-plst-cmm-944-2":"mtg-plst-cmm-944","mtg-sld-1935-2":"mtg-sld-1935","mtg-sld-2766-2":"mtg-sld-2766","mtg-sld-2767-2":"mtg-sld-2767","mtg-sld-2768-2":"mtg-sld-2768","mtg-sld-2769-2":"mtg-sld-2769","mtg-sld-2770-2":"mtg-sld-2770","mtg-trk-221-2":"mtg-trk-221","mtg-trk-224-2":"mtg-trk-224","mtg-trk-225-2":"mtg-trk-225","mtg-trk-226-2":"mtg-trk-226","mtg-trk-227-2":"mtg-trk-227","mtg-trk-228-2":"mtg-trk-228","mtg-trk-229-2":"mtg-trk-229","mtg-trk-230-2":"mtg-trk-230","opcd-H36-grand-box-dx":"opcd-H36","mep-89":"mep-089","mep-90":"mep-090","mep-91":"mep-091","mep-55":"mep-055","mep-56":"mep-056","mep-57":"mep-057","mep-58":"mep-058","mep-59":"mep-059","mep-60":"mep-060","mep-61":"mep-061","mep-62":"mep-062","mep-63":"mep-063","mep-93":"mep-093","mep-94":"mep-094","mep-95":"mep-095","mep-96":"mep-096","mep-97":"mep-097","mep-98":"mep-098","mep-99":"mep-099","mtg-plst-all-16":"mtg-plst-cst-16","mtg-plst-drk-21":"mtg-plst-2xm-40","mtg-plst-dmc-175":"mtg-plst-c20-18","mtg-pmei-2025-1":"mtg-pmei-2024-9","mtg-pmei-2025-4":"mtg-pmei-2024-11","mtg-pmei-2025-7":"mtg-pmei-2024-10","mtg-pmei-2026-08":"mtg-pmei-2026-8","mtg-pmei-2026-09":"mtg-pmei-2026-9","mtg-pwcs-2026-05":"mtg-pwcs-2026-5","mtg-sld-2343":"mtg-sld-2433","mtg-sld-2344":"mtg-sld-2434","gcd-wd13-500b":"gcd-wd13-500","svpj-057-ja":"SV-P-057-zh-tw"},"m":["SV-P"],"v":{"Holo":"SV-P-057-zh-tw SV-P-289-ja SV-P-288-ja SV-P-279-ja SV-P-271-ja SV-P-261-ja SV-P-260-ja SV-P-259-ja SV-P-232-ja SV-P-218-ja SV-P-217-ja SV-P-216-ja SV-P-215-ja SV-P-214-ja SV-P-213-ja SV-P-210-ja SV-P-201-ja SV-P-199-ja SV-P-196-ja SV-P-193-ja SV-P-192-ja SV-P-184-ja SV-P-173-ja SV-P-165-ja SV-P-162-ja SV-P-155-ja SV-P-148-ja SV-P-134-ja SV-P-133-ja SV-P-129-ja SV-P-124-ja SV-P-119-ja SV-P-115-ja SV-P-098-ja SV-P-096-ja SV-P-089-ja SV-P-088-ja SV-P-087-ja SV-P-070-ja SV-P-069-ja SV-P-068-ja SV-P-067-ja SV-P-066-ja SV-P-065-ja SV-P-064-ja SV-P-063-ja SV-P-062-ja SV-P-061-ja SV-P-060-ja SV-P-059-ja SV-P-034-ja SV-P-033-ja SV-P-031-ja SV-P-027-ja SV-P-009-ja SV-P-008-ja SV-P-007-ja SV-P-006-ja SV-P-005-ja SV-P-004-ja SV-P-003-ja SV-P-002-ja SV-P-001-ja SV-P-149-ja SV-P-032-ja"}}; /* SLEEVU_ID_MERGES */
   const ID_MERGES_KEY = "tcg-collector-id-merges-v1";
   const ID_MERGES_PREFIXOS = Object.keys(ID_MERGES.p);
   const TEM_ID_MERGES = ID_MERGES_PREFIXOS.length > 0 || Object.keys(ID_MERGES.c).length > 0;
@@ -2256,6 +2256,8 @@
       }
       if (e.key === "Escape" && overlay) close();
     });
+    // O campo do topo da /home é um botão que abre a paleta (2026-12-29).
+    document.querySelector("[data-cmdk-open]")?.addEventListener("click", () => open());
     // Sem foco no toque: focar = teclado aberto na hora, tapando metade da
     // tela (inclusive o botão do scanner). No desktop o teclado é o caminho.
     if (pagina) open({ semFoco: window.matchMedia("(pointer: coarse)").matches });
@@ -3328,6 +3330,11 @@
     });
   }
 
+  // O "Início" do menu e da barra é o "Hoje no Sleevu" (/home). Só quem não tem
+  // conta e nunca viu a apresentação (a landing) passa por ela, uma vez: a regra e
+  // o data-estreia são do theme.js.
+  const inicio = document.documentElement.hasAttribute("data-estreia") ? "/" : "home";
+
   // Constrói a navegação das páginas: Início | Pokémon ▾ (Pokédex, Sets,
   // Artistas) | Coleção. O HTML só informa a página ativa via data-active-page.
   function initPageNav() {
@@ -3401,9 +3408,8 @@
     // Site único (sleevu.app): tudo é relativo. Menu ÚNICO e idêntico em todas as
     // páginas (sem ramo hub-vs-jogo). O jogo é a sessão do site; os links de
     // Explorar carregam ?game= pra ENTRAR no jogo escolhido.
-    const apexUrl = "/";
     const brand = document.querySelector(".brand");
-    if (brand) brand.setAttribute("href", apexUrl);
+    if (brand) brand.setAttribute("href", getSession() ? "home" : "/");
 
     // "Jogos" = grade dos jogos em atividade (hub); "Vintage" = o acervo dos
     // que saíram de linha; "Explorar" = busca GLOBAL multi-jogo.
@@ -3462,7 +3468,7 @@
     // botão "Abrir o Portfólio" do cartão de patrimônio do Hub, que ganhou
     // destaque (.hb-cta) pra compensar.
     nav.innerHTML = `
-      ${link(apexUrl, "nav.home", "home")}
+      ${link(inicio, "nav.home", "hoje")}
       ${exploreMega}
       ${link("decks", "nav.decks")}
       ${loggedIn ? collectionMega : ""}
@@ -3660,8 +3666,8 @@
   //
   // Seis destinos (lista de 2026-09-14; a de hoje está no comentário da
   // ordem, dentro da função): Coleção · Jogos (hub) · Decks · Busca
-  // (search.html) · Portfólio · Perfil (account.html). Início saiu (2026-09-14): a marca no
-  // header já leva pra lá, e a vaga virou o Perfil — que substitui o
+  // (search.html) · Portfólio · Perfil (account.html). Início saiu (2026-09-14; voltou
+  // em 2026-12-29 como outra página) e a vaga virou o Perfil — que substitui o
   // hambúrguer no celular (preferências, conta, Sair).
   // Hub aponta pro dashboard (o hub PESSOAL), como no desktop; Coleção vai
   // direto pra collection.html (Toda Coleção), a visão mais usada de dentro dele.
@@ -3705,8 +3711,8 @@
     // (tinha saído da barra logada no mesmo dia; voltou a pedido — é o
     // caminho do catálogo). Perfil saiu da barra: virou o botão no canto
     // direito do header (ver initHeaderProfileButton).
-    // Deslogado não há Hub/Coleção: fica Jogos · Busca · Decks · Blog, com
-    // a Busca na MESMA 2ª posição, pra não mudar de lugar quando a pessoa entra.
+    // Deslogado não há Hub/Coleção, e a Busca fica na MESMA 2ª posição, pra não
+    // mudar de lugar quando a pessoa entra.
     // 2026-11-19 (pedido do Fernando): o Portfólio saiu da barra, como saiu do
     // menu do computador (pouca gente entrava; o caminho é o botão do cartão
     // de patrimônio do Hub), e a vaga foi pro Blog, entre Decks e Coleção.
@@ -3718,14 +3724,19 @@
     // Ícones: Hub usa o mesmo desenho de grade do item "Hub" do mega-menu da
     // Coleção (desktop); Jogos, o de cartas lado a lado — antes os dois
     // dividiam a grade e, na mesma barra, ficariam iguais.
+    // 2026-12-29 (proposta aprovada pelo Fernando): o Início voltou, na 1ª
+    // posição, e é o "Hoje no Sleevu" (/home). Seis é o que cabe: saiu o Blog,
+    // que aparece dentro dele, e o Hub foi pro lado da Coleção. Logado:
+    // Início · Busca · Jogos · Decks · Hub · Coleção. Sem conta, no site e no
+    // app: Início · Busca · Jogos · Decks · Blog.
     const hubActive = collectionActive && active !== "collection";
     bar.innerHTML =
-      (logged ? tab("dashboard", t("tabbar.hub"), "games", hubActive) : tab("hub", t("nav.games"), "games", gamesActive))
+      tab(inicio, t("nav.home"), "home", active === "hoje")
       + tab("search", t("tabbar.search"), "search", active === "search")
-      + (logged ? tab("hub", t("nav.games"), "catalog", gamesActive) : "")
+      + tab("hub", t("nav.games"), "catalog", gamesActive)
       + tab("decks", t("nav.decks"), "decks", active === "decks")
-      + tab("blog", t("nav.blog"), "blog", active === "blog")
-      + (logged ? tab("collection", t("tabbar.collection"), "collection", active === "collection") : "");
+      + (logged ? tab("dashboard", t("tabbar.hub"), "games", hubActive) + tab("collection", t("tabbar.collection"), "collection", active === "collection")
+        : tab("blog", t("nav.blog"), "blog", active === "blog"));
     document.body.appendChild(bar);
   }
 
@@ -3844,7 +3855,7 @@
     // fontes de dados saíram daqui em 2026-08-05 — as duas já viviam, mais
     // completas e nos três idiomas, em Termos § Marcas e Sobre § De onde vêm os
     // dados. Repetidas no rodapé viravam um paredão de texto no pé da Início.
-    const FOOTER_PAGES = ["", "index", "about", "whats-new", "blog", "tools", "condition", "centering", "troca", "lancamentos", "comparar", "faq", "help", "settings", "backup", "privacy", "terms", "login", "404"];
+    const FOOTER_PAGES = ["", "index", "home", "about", "whats-new", "blog", "tools", "condition", "centering", "troca", "lancamentos", "comparar", "faq", "help", "settings", "backup", "privacy", "terms", "login", "404"];
     const page = (window.location.pathname.split("/").pop() || "").replace(/\.html$/, "");
     if (!FOOTER_PAGES.includes(page)) return;
     if (document.querySelector(".site-footer")) return;
@@ -3870,6 +3881,8 @@
         </div>` : ""}
         <nav class="site-footer-links" aria-label="${escapeAttribute(t("footer.linksLabel"))}">
           <a href="about">${escapeHtml(t("footer.about"))}</a>
+          <a href="/games">${escapeHtml(t("idx.allLists"))}</a>
+          <a href="/comparar">Sleevu vs Collectr</a>
           <a href="blog">${escapeHtml(t("nav.blog"))}</a>
           <a href="tools">${escapeHtml(t("dash.tools"))}</a>
           <a href="whats-new">${escapeHtml(t("news.heading"))}</a>
@@ -4222,7 +4235,8 @@
   function analyticsPath() {
     const partes = location.pathname.replace(/^\/+|\/+$/g, "").split("/");
     const seg = partes[0].replace(/\.html$/, "");
-    return seg === "games" ? (partes[2] ? "detail" : "sets") : seg || "home";
+    // "home" já é a landing no /admin desde sempre; a /home entra como "hoje".
+    return seg === "games" ? (partes[2] ? "detail" : "sets") : seg === "home" ? "hoje" : seg || "home";
   }
   // Envio de evento — o mesmo cano do pageview e dos eventos de produto (E6).
   //
@@ -5330,12 +5344,13 @@
   // impressões (.print-art), onde o verso já é o "sem imagem" de quem não tem
   // URL, a imagem que falhou vira o MESMO verso. Até 2026-11-12 ficava só a
   // caixa cinza do carregamento, sem aviso, igual a uma carta ainda chegando.
-  // Fora desses dois lugares (hover, popup, listas) o elemento fica como está.
+  // Na tela da carta (27/12/2026) quem decide é a imagem grande: sem ela e sem a
+  // miniatura, a pilha inteira vira o verso; antes ficava o ícone de imagem
+  // quebrada. O botão em volta fica, e o styles.css tira a lupa dele.
+  // Fora desses lugares (hover, listas) o elemento fica como está.
   function semImagem(img) {
-    const pai = img.parentNode;
-    if (pai && pai.classList && (pai.classList.contains("image-open") || pai.classList.contains("print-art"))) {
-      img.outerHTML = cardBackPlaceholder();
-    }
+    const alvo = img.closest(".image-open,.print-art") ? img : !img.closest(".preview-image-thumb") && img.closest(".preview-image-stack");
+    if (alvo && !alvo.querySelector(".is-loaded")) alvo.outerHTML = cardBackPlaceholder();
   }
   const TCGImg = {
     fallback(img) {
@@ -5399,7 +5414,7 @@
     // carta pela metade. Marca o stack e o CSS troca a moldura pela proporção
     // da própria imagem (30/09/2026).
     const pai = img.parentNode;
-    if (!pai || !pai.classList || !pai.classList.contains("preview-image-stack")) return;
+    if (!pai?.classList?.contains("preview-image-stack")) return;
     if (img.naturalWidth > img.naturalHeight) pai.classList.add("is-landscape");
     // A grande chegou: a miniatura de baixo sai (2026-10-10). Ela só serve de
     // placeholder, e qualquer diferença entre as duas — a grande caindo pra
@@ -5424,12 +5439,16 @@
   // URL da carta na pokemontcg.io (fallback para cartas EN durante um outage
   // da TCGdex). Só vale para cartas EN com número puramente numérico; sets/
   // numerações que não batem simplesmente não geram fallback.
+  // SÓ do Pokémon: até 27/12/2026 a carta de qualquer jogo ganhava o palpite, e
+  // a de Riftbound sem foto aparecia com o verso do Pokémon (o 404 de lá vem
+  // com figura, ver ptcgSemFigura). As páginas de todos os jogos marcam
+  // card.game; sem a marca, a carta é do jogo da página.
   function pokemontcgImageUrl(card, hires) {
     // EN e PT-BR: os sets PT espelham a numeração EN (151, Fogo Branco, Raio
     // Preto…), então a arte EN do pokemontcg.io serve de fallback quando a
     // TCGdex está fora. JA/ZH têm numeração própria — sem fallback (imagem
     // errada é pior que o verso).
-    if (!card || (card.language !== "en" && card.language !== "pt")) return "";
+    if (!card || (card.game || currentGameSlug()) !== "pokemon" || !/^(en|pt)$/.test(card.language)) return "";
     const setId = pokemontcgSetId(card.setId);
     // O número vai COMO ESTÁ pra pokemontcg.io — inclusive prefixos de letra:
     // H29 (Aquapolis holo), SM240/SVP196 (promos), TG12 (Trainer Gallery), GG05
@@ -5437,7 +5456,7 @@
     // dessas, e o filtro só-numérico de antes barrava TODAS — agora elas caem no
     // fallback e aparecem. Zeros à esquerda só somem de número puramente numérico
     // (pokemontcg.io usa "196", mas mantém "TG05"). URL errada é inócua: 404 →
-    // onerror → placeholder, igual a hoje.
+    // próxima da cadeia → verso (ver ptcgSemFigura).
     let number = String(card.number || "").split("/")[0].trim();
     if (/^\d+$/.test(number)) number = number.replace(/^0+/, "");
     // Holos H dos sets e-card: a TCGdex zero-preenche (H07) e a pokemontcg.io
@@ -5657,6 +5676,15 @@
     return navigator.clipboard.writeText(texto).then(() => true, manual);
   }
 
+  // A pokemontcg.io responde 404 COM figura: o verso do Pokémon no corpo. O
+  // navegador desenha e dispara `load`, não `error`, e a cadeia parava ali: em
+  // 27/12/2026, 165 cartas do Pokémon sem foto em lugar nenhum mostravam o verso
+  // de lá em vez do da Sleevu. Pelo wsrv.nl o 404 vem sem figura, e a foto que
+  // existe vem igual. Vale também pra reserva já gravada em fichário e
+  // publicação, que passa por aqui. Reconhecer a figura pela largura (640 px)
+  // não serve: o Chrome guarda a densidade do srcset anterior e diz 426.
+  const ptcgSemFigura = (u) => u.replace(/^https:..(?=images\.poke)/, "https://wsrv.nl/?output=webp&url=");
+
   // src + cadeia de fallback de uma imagem de carta: webp da TCGdex (low se
   // `thumb`), depois o png original do mesmo host, depois `fallback` (outro
   // host, ex.: pokemontcg.io) e, por último, a mesma carta na outra língua do
@@ -5700,7 +5728,7 @@
       const m450 = ((window.SLEEVU || {}).imgMirror450 || []).indexOf((/^https:\/\/([^/?#]+)/.exec(url) || [])[1]) >= 0 ? `, ${mirrorImg(url, 450)} 450w` : "";
       srcset = thumb && sizes ? `${m} 300w${m450}, ${mirrorImg(url, 600)} 600w` : "";
     }
-    return { src, chain, srcset };
+    return { src: ptcgSemFigura(src), chain: chain.map(ptcgSemFigura), srcset };
   }
 
   function localizedImg(url, options) {
@@ -6195,37 +6223,6 @@
     const url = `${gameDataDir(g)}history-shards/${fragmentoDoSet(card.setId, n)}.json`;
     return fragmentoPorUrl[url] || (fragmentoPorUrl[url] = fetch(url).then((r) => (r.ok ? r.json() : null)).catch(() => null));
   }
-  // ── Eixo X por TEMPO dos gráficos de série do card ────────────────────────
-  // Uma régua só, usada pelo gráfico de preço e pelo de graded — a conta vivia
-  // duplicada nos dois, e duas cópias divergem (esse bug já custou caro no
-  // total da Coleção; ver a decisão "a borda devolve dado, não total").
-  //
-  // Por que não é a posição na lista: até 19/09/2026 os pontos eram
-  // equidistantes, o que só não mentia porque a série era uma janela diária de
-  // 60 dias. Desde que o histórico passa a envelhecer por faixas (diário 60d,
-  // semanal até 1 ano, mensal depois — scripts/lib/price-history-retention.mjs),
-  // um salto de um MÊS ocuparia a mesma largura de um de um dia: a parte antiga
-  // da linha, que é justamente o que o acervo longo existe pra mostrar, sairia
-  // com a forma errada. O gráfico de patrimônio do Portfólio já fazia por tempo.
-  //
-  // Devolve { X, pontoEmX }: X(i) é o x no viewBox do ponto i, e pontoEmX(vx) é
-  // a volta — com pontos não equidistantes o índice não sai de regra de três,
-  // então o crosshair procura o ponto mais PRÓXIMO do dedo.
-  function eixoTemporal(datas, W, P) {
-    const ms = datas.map((d) => Date.parse(d + "T00:00:00Z"));
-    const t0 = ms.length ? ms[0] : 0;
-    const span = ms.length ? ms[ms.length - 1] - t0 : 0;
-    const util = W - 2 * P;
-    // span <= 0: série de um ponto só, ou todas as datas iguais — centraliza em
-    // vez de dividir por zero.
-    const X = (i) => P + (span <= 0 ? util / 2 : ((ms[i] - t0) / span) * util);
-    const pontoEmX = (vx) => {
-      let melhor = 0, dist = Infinity;
-      for (let i = 0; i < ms.length; i++) { const d = Math.abs(X(i) - vx); if (d < dist) { dist = d; melhor = i; } }
-      return melhor;
-    };
-    return { X, pontoEmX };
-  }
 
   const priceHistoryByGame = {};
   function loadPriceHistory(game) {
@@ -6235,6 +6232,16 @@
         .then((r) => (r.ok ? r.json() : null)).catch(() => null);
     }
     return priceHistoryByGame[g];
+  }
+  // O DESENHO dos três gráficos da carta (preço, graduadas e comunidade) mora em
+  // src/grafico-preco.js e desce na primeira carta com série: o do preço saiu
+  // do núcleo em 2026-11-12 e os outros dois em 2026-12-27, quando sobravam 5 B
+  // no teto do check-size. Aqui fica só o DADO: sem série não há download, e
+  // sem o arquivo não há gráfico. Os três dividem o mesmo download.
+  let graficosCarregando;
+  function graficosDaCarta() {
+    return window.TCGGraficoPreco || (graficosCarregando = graficosCarregando
+      || injectScript("/src/grafico-preco.js").then(() => { graficosCarregando = null; return window.TCGGraficoPreco; }));
   }
   // Moeda da série pelo `s` da fonte (u=TCGplayer USD, e=Cardmarket EUR, b=MYP BRL).
   const HISTORY_CUR = { u: "USD", e: "EUR", b: "BRL" };
@@ -6251,13 +6258,10 @@
     // Onde o gráfico mora: embaixo do VALOR, na tela da carta (é o par que a
     // pessoa lê junto); sem ela, no fim da cotação, como antes.
     const alvo = document.querySelector("#cardPreviewModal [data-cs-chart]") || section;
-    // O DESENHO (eixos, períodos, crosshair) mora em src/grafico-preco.js e
-    // desce na primeira carta com série (2026-11-12): o núcleo não tinha
-    // espaço pra revisão no molde do Collectr. Sem o arquivo, sem gráfico.
-    if (!window.TCGGraficoPreco) await injectScript("/src/grafico-preco.js");
-    if (!window.TCGGraficoPreco || !section.isConnected || alvo.querySelector(".price-history")) return;
+    const G = await graficosDaCarta();
+    if (!G || !section.isConnected || alvo.querySelector(".price-history")) return;
     alvo.insertAdjacentHTML("beforeend", '<div class="price-history"></div>');
-    window.TCGGraficoPreco(alvo.lastChild, pts, getCurrency());
+    G.preco(alvo.lastChild, pts, getCurrency());
   }
 
   // ── Preço da Comunidade no card (F3 de docs/COMMUNITY-PRICES.md) ───────────
@@ -6275,7 +6279,8 @@
     return communityByCard[k];
   }
 
-  // Desenha as DUAS séries mensais (cadastrados × vendas) da variante aberta.
+  // As DUAS séries mensais (cadastrados × vendas) da variante aberta; o desenho
+  // é o `comunidade` do src/grafico-preco.js.
   // O número exibido é a MEDIANA (decisão do Fernando): resiste a troll e a
   // dedo gordo, diferente da média. Só entram linhas RAW (company vazio) —
   // graded tem bloco próprio, e misturar slab com carta solta no mesmo gráfico
@@ -6285,66 +6290,10 @@
     const section = document.querySelector("#cardPreviewModal [data-community-price]");
     if (!section || !card) return;
     const rows = await loadCommunityPrice(card.game || currentGame(), card.id);
-    if (!section.isConnected) return;
     const v = variant || defaultVariant(card);
     const mine = (rows || []).filter((r) => r && !r.company && r.variant === v);
-    if (!mine.length) { section.hidden = true; return; }
-
-    const cur = getCurrency();
-    const conv = (brl) => { const r = convertMoney(brl, "BRL", cur); return r == null ? brl : r; };
-    const serie = (kind) => {
-      const byMonth = new Map();
-      mine.filter((r) => r.kind === kind).forEach((r) => {
-        // Mesma variante pode ter várias condições no mês; a série do card é a
-        // NM quando existe, senão a de mais contribuições (mais representativa).
-        const prev = byMonth.get(r.month);
-        const melhor = !prev || r.cond === DEFAULT_CONDITION || (prev.cond !== DEFAULT_CONDITION && r.n > prev.n);
-        if (melhor) byMonth.set(r.month, r);
-      });
-      return [...byMonth.entries()].sort((a, b) => String(a[0]).localeCompare(String(b[0])))
-        .map(([month, r]) => ({ month, v: conv(Number(r.median) || 0), n: Number(r.n) || 0 }));
-    };
-    const listed = serie("listed");
-    const sold = serie("sold");
-    if (!listed.length && !sold.length) { section.hidden = true; return; }
-
-    const meses = [...new Set([].concat(listed, sold).map((p) => p.month))].sort();
-    const todos = [].concat(listed, sold).map((p) => p.v).filter((x) => x > 0);
-    let mn = Math.min.apply(null, todos), mx = Math.max.apply(null, todos);
-    if (!(mx > 0)) { section.hidden = true; return; }
-    if (mn === mx) { mn *= 0.95; mx = mx * 1.05 || 1; }
-    const W = 560, H = 120, P = 6;
-    const X = (m) => P + (meses.length < 2 ? (W - 2 * P) / 2 : (meses.indexOf(m) / (meses.length - 1)) * (W - 2 * P));
-    const Y = (val) => H - P - ((val - mn) / (mx - mn)) * (H - 2 * P);
-    // Um ponto só não vira linha: marca com círculo pra não sumir do gráfico.
-    const path = (pts, color) => {
-      if (!pts.length) return "";
-      if (pts.length === 1) return `<circle cx="${X(pts[0].month).toFixed(1)}" cy="${Y(pts[0].v).toFixed(1)}" r="4" fill="${color}"/>`;
-      return `<polyline points="${pts.map((p) => `${X(p.month).toFixed(1)},${Y(p.v).toFixed(1)}`).join(" ")}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round"/>`;
-    };
-    const C_LISTED = "#7aa2ff", C_SOLD = "#34d399";
-    const fmtMonth = (s) => { const m = /^(\d{4})-(\d{2})/.exec(s); return m ? `${m[2]}/${m[1].slice(2)}` : s; };
-    const ultimo = (pts) => (pts.length ? pts[pts.length - 1] : null);
-    const legenda = (rot, color, pts) => {
-      const u = ultimo(pts);
-      if (!u) return "";
-      return `<span class="cp-leg"><span class="cp-dot" style="background:${color}"></span>${escapeHtml(rot)}`
-        + `<strong>${escapeHtml(fmtMoney(cur, u.v))}</strong>`
-        + `<span class="cp-n">${escapeHtml(t("community.fromN", { n: u.n }))}</span></span>`;
-    };
-
-    section.innerHTML = `<div class="market-quote-head">${tituloSecao(escapeHtml(t("community.title")))}
-        <span class="cp-hint" title="${escapeAttribute(t("community.hint"))}">?</span></div>
-      <div class="price-history-chart">
-        <div class="price-history-plot">
-          <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${escapeAttribute(t("community.title"))}">
-            ${path(listed, C_LISTED)}${path(sold, C_SOLD)}
-          </svg>
-        </div>
-        <div class="price-history-meta"><span>${escapeHtml(fmtMonth(meses[0]))}</span><span>${escapeHtml(fmtMonth(meses[meses.length - 1]))}</span></div>
-      </div>
-      <div class="cp-legend">${legenda(t("community.listed"), C_LISTED, listed)}${legenda(t("community.sold"), C_SOLD, sold)}</div>`;
-    section.hidden = false;
+    const G = mine.length && await graficosDaCarta();
+    if (G && section.isConnected) G.comunidade(section, mine);
   }
 
   // ── Valores GRADED no card (F4a de docs/COMMUNITY-PRICES.md) ───────────────
@@ -6436,57 +6385,9 @@
   async function fillGradedHistory(section, card) {
     const f = await fragmentoDaCarta(card); // o graded vem no mesmo fragmento (gd, g)
     const h = f === undefined ? await loadGradedHistory(card.game || currentGame()) : f && { d: f.gd, c: f.g };
-    if (!h || !h.c || !section.isConnected || section.querySelector(".gp-history")) return;
-    const entry = h.c[card.id] || h.c[basePricingId(card.id)];
-    if (!entry) return;
-    const cur = getCurrency();
-    const conv = (usd) => { const r = convertMoney(usd, "USD", cur); return r == null ? usd : r; };
-    const datas = h.d || [];
-    const series = Object.keys(entry)
-      .sort((a, b) => parseFloat(b) - parseFloat(a))
-      .map((nota) => {
-        const pts = [];
-        (entry[nota] || []).forEach((v, i) => { if (v != null && v > 0 && datas[i]) pts.push({ i, v: conv(v) }); });
-        return { nota, pts };
-      })
-      .filter((sr) => sr.pts.length >= 2);
-    if (!series.length) return;
-    const todos = [].concat.apply([], series.map((sr) => sr.pts.map((p) => p.v)));
-    let mn = Math.min.apply(null, todos), mx = Math.max.apply(null, todos);
-    if (mn === mx) { mn *= 0.95; mx = mx * 1.05 || 1; }
-    const iMin = Math.min.apply(null, series.map((sr) => sr.pts[0].i));
-    const iMax = Math.max.apply(null, series.map((sr) => sr.pts[sr.pts.length - 1].i));
-    const W = 560, H = 120, P = 6;
-    // Mesma régua do gráfico de preço. Aqui o índice é posição em `datas` e a
-    // janela vai de iMin a iMax (as séries por nota começam em dias diferentes),
-    // então a régua é montada sobre essa fatia e o índice é deslocado.
-    const fatia = datas.slice(iMin, iMax + 1);
-    const eixo = eixoTemporal(fatia, W, P);
-    const X = (i) => eixo.X(i - iMin);
-    const Y = (v) => H - P - ((v - mn) / (mx - mn)) * (H - 2 * P);
-    // PSA 10 na cor dourada do site (é o que a pessoa procura); as demais
-    // seguem a paleta das outras séries do card.
-    const CORES = ["#f5c451", "#7aa2ff", "#34d399", "#f0883e"];
-    const fmtDay = (d) => { const m = /^\d{4}-(\d{2})-(\d{2})/.exec(d); return m ? `${m[2]}/${m[1]}` : d; };
-    const linhas = series.map((sr, k) =>
-      `<polyline points="${sr.pts.map((p) => `${X(p.i).toFixed(1)},${Y(p.v).toFixed(1)}`).join(" ")}" fill="none" stroke="${CORES[k % CORES.length]}" stroke-width="2" stroke-linejoin="round"/>`).join("");
-    const legenda = series.map((sr, k) => {
-      const u = sr.pts[sr.pts.length - 1];
-      return `<span class="cp-leg"><span class="cp-dot" style="background:${CORES[k % CORES.length]}"></span>PSA ${escapeHtml(sr.nota)}<strong>${escapeHtml(fmtMoney(cur, u.v))}</strong></span>`;
-    }).join("");
-    const n = Math.max.apply(null, series.map((sr) => sr.pts.length));
-    const rotulo = t("graded.history", { n });
-    const html = `<div class="gp-history"><span class="market-finish-label">${escapeHtml(rotulo)}</span>
-      <div class="price-history-chart">
-        <div class="price-history-plot">
-          <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${escapeAttribute(rotulo)}">${linhas}</svg>
-        </div>
-        <div class="price-history-meta"><span>${escapeHtml(fmtDay(datas[iMin]))}</span><span>${escapeHtml(fmtDay(datas[iMax]))}</span></div>
-      </div>
-      <div class="cp-legend">${legenda}</div></div>`;
-    // Antes da nota de fonte: ela vale pra tabela E pro gráfico.
-    const fonte = section.querySelector(".market-source");
-    if (fonte) fonte.insertAdjacentHTML("beforebegin", html); else section.insertAdjacentHTML("beforeend", html);
+    const entry = h && h.c && (h.c[card.id] || h.c[basePricingId(card.id)]);
+    const G = entry && await graficosDaCarta();
+    if (G && section.isConnected) G.graduadas(section, entry, h.d || []);
   }
 
   // Busca cotação + câmbio e preenche a seção no modal (some se não houver).
@@ -6620,10 +6521,7 @@
     // illustration rares do 151, por exemplo), e só com a URL crua do banco a
     // miniatura saía quebrada. A linha da busca não é uma carta do catálogo —
     // language/setId saem do id (JA e ZH não têm espelho: numeração própria).
-    const printFallback = (x) => {
-      if ((x.g || game) !== "pokemon") return "";
-      return pokemontcgImageUrl({ language: cardLanguageFromId(x.i), setId: setIdForCard(basePricingId(x.i), setIds || []), number: x.u }, false);
-    };
+    const printFallback = (x) => pokemontcgImageUrl({ game: x.g || game, language: cardLanguageFromId(x.i), setId: setIdForCard(basePricingId(x.i), setIds || []), number: x.u }, false);
     list.innerHTML = rows.map((x) => {
       const yr = /^\d{4}/.test(String(x.d || "")) ? String(x.d).slice(0, 4) : "";
       const meta = `#${x.u || "?"}${yr ? ` · ${yr}` : ""}`;
@@ -6656,20 +6554,6 @@
   // não na moeda do header: quem vê em dólar continua digitando reais aqui.
   function brCurrencySymbol() {
     return fmtMoney("BRL", 1).replace(/[\d.,\s ]/g, "") || "R$";
-  }
-
-  // Barras de distribuição dos dashboards (label + barra proporcional + n).
-  // `label` pode trazer HTML — quem chama escapa o que for dinâmico. Antes vivia
-  // copiado em coleção/vendas/graded; uma fonte só.
-  function distBarsHtml(rows) {
-    const shown = rows.filter((r) => r.n > 0);
-    if (!shown.length) return `<p class="dash-empty">${escapeHtml(t("dash.empty"))}</p>`;
-    const max = Math.max(1, ...shown.map((r) => r.n));
-    return shown.map((r) => `<div class="dash-dist-row">
-        <span class="dash-dist-label">${r.label}</span>
-        <span class="dash-dist-track"><span class="dash-dist-fill" style="width:${Math.round((r.n / max) * 100)}%;background:${r.color}"></span></span>
-        <span class="dash-dist-n">${r.n}</span>
-      </div>`).join("");
   }
 
   // Memoiza uma função de valor por item (Map por identidade). Comparadores de
@@ -10380,19 +10264,12 @@
       .trim();
   }
 
-  // Tipos de Pokémon (slugs em inglês, na ordem canônica) e cores associadas.
+  // Tipos de Pokémon (slugs em inglês, na ordem canônica). As cores moram no
+  // detail.js, a única tela que pinta o selo de tipo.
   const POKEMON_TYPES = [
     "normal", "fire", "water", "electric", "grass", "ice", "fighting", "poison",
     "ground", "flying", "psychic", "bug", "rock", "ghost", "dragon", "dark", "steel", "fairy"
   ];
-
-  const TYPE_COLORS = {
-    normal: "#9fa19f", fire: "#e62829", water: "#2980ef", electric: "#fac000",
-    grass: "#3fa129", ice: "#3dcef3", fighting: "#ff8000", poison: "#9141cb",
-    ground: "#915121", flying: "#81b9ef", psychic: "#ef4179", bug: "#91a119",
-    rock: "#afa981", ghost: "#704170", dragon: "#5060e1", dark: "#50413f",
-    steel: "#60a1b8", fairy: "#ef70ef"
-  };
 
   const REGION_BY_GENERATION = {
     1: "Kanto", 2: "Johto", 3: "Hoenn", 4: "Sinnoh", 5: "Unova",
@@ -10787,7 +10664,6 @@
     saneiaHistorico,
     recordValueSnapshot,
     currencySymbol: saleCurrencySymbol,
-    distBarsHtml,
     memoValue,
     createSoldStore,
     createCostsStore,
@@ -10817,6 +10693,7 @@
     mostraErroDeCatalogo,
     vibrar,
     compartilharLink,
+    loadPriceDeltas,
     loadPriceDeltas7d,
     basePricingId,
     sameCardKey,
@@ -10836,7 +10713,6 @@
     cardLanguageFromId,
     spriteUrl,
     POKEMON_TYPES,
-    TYPE_COLORS,
     REGION_BY_GENERATION,
     typeLabel,
     regionForGeneration,
@@ -11854,7 +11730,9 @@
     // Cache-buster: o tile/preview pode ter carregado a MESMA imagem SEM
     // crossOrigin, poluindo o cache — e aí a carga com crossOrigin reusa a
     // versão poluída e "taint"a o canvas. Uma query nova força um fetch CORS limpo.
-    const bust = (u) => (u ? u + (u.indexOf("?") >= 0 ? "&" : "?") + "sx=1" : u);
+    // Passa pelo ptcgSemFigura: a carta do Pokémon sem foto em lugar nenhum saía
+    // na imagem com o verso do Pokémon.
+    const bust = (u) => (u ? (u = ptcgSemFigura(u)) + (u.indexOf("?") >= 0 ? "&" : "?") + "sx=1" : u);
     const loadImage = (url, cross) => new Promise((res) => {
       if (!url) return res(null);
       const im = new Image();
@@ -11880,8 +11758,7 @@
       ctx.closePath();
     };
     // Lorcana (cards.lorcast.io) e One Piece (tcgplayer-cdn) NÃO mandam CORS →
-    // o crossOrigin falhava e caía no fallback (que é uma URL de Pokémon!).
-    // Roteia pela wsrv.nl (proxy com CORS) e NÃO usa o fallback nesses casos.
+    // o crossOrigin falhava. Roteia pela wsrv.nl (proxy com CORS).
     // O espelho (img.sleevu.app) manda CORS pra sleevu.app: quando a carta está
     // nele, é a primeira tentativa de QUALQUER jogo — sem proxy no caminho.
     const imagemDaCarta = async (card) => {
@@ -11892,11 +11769,9 @@
       if (card.game === "lorcana" || card.game === "onepiece") {
         return loadImage(`https://wsrv.nl/?url=${encodeURIComponent(src.url)}&output=webp`, true);
       }
-      const img = await loadImage(bust(src.url), true);
-      if (img || !src.fallback) return img;
-      return loadImage(bust(src.fallback), true);
+      return await loadImage(bust(src.url), true) || loadImage(bust(src.fallback), true);
     };
-    return { bust, loadImage, drawCover, roundRect, imagemDaCarta };
+    return { drawCover, roundRect, imagemDaCarta };
   }
   // Fecha a vitrine: blob → compartilhar (celular) ou baixar. `onTainted` cobre
   // o caso de uma imagem sem CORS ter sujado o canvas (toBlob devolve null).
@@ -12993,13 +12868,13 @@
         // formulário por um instante. A marca mantém a tela de "entrando" de
         // pé até o redirect; o login.js a apaga quando mostra o formulário.
         try { sessionStorage.setItem("sleevu-entrando", "1"); } catch (e) { /* ignora */ }
-        // Link mágico que aterrissa na HOME (Site URL do Supabase) segue pro
-        // Hub pessoal: quem acabou de logar quer as suas coisas, não a landing.
+        // Link mágico que aterrissa na landing (Site URL do Supabase) segue pro
+        // "Hoje no Sleevu": quem acabou de logar já não precisa da divulgação.
         // /login recarrega em si (o login.js redireciona honrando o
         // tcg-login-return de quem foi barrado numa página); página funda
         // recarrega nela mesma — link profundo continua valendo.
         const pousou = (window.location.pathname.split("/").pop() || "").replace(/\.html$/, "");
-        if (pousou === "" || pousou === "index") window.location.replace("/dashboard");
+        if (pousou === "" || pousou === "index") window.location.replace("/home");
         else window.location.reload();
         return;
       }
@@ -13419,7 +13294,7 @@
   // aqueles arquivos usavam quando ainda viviam neste closure. Montado aqui,
   // antes do boot, porque SYNC_KEYS e afins são `const` declaradas acima (TDZ
   // se fosse no export).
-  window.TCGShared._nucleo = { SYNC_KEYS, GAME_SLUGS, syncKeysFor, localSnapshot, writeSnapshot, mergeData, rehydrateCrossTab, donoDoAparelho, assumeAparelho, ligaPokemonQuery, paddedCardQuery, brSearchName, cardSearchQuery, currentGame, currentGameSlug, eixoTemporal, fetchCollectionApi, flushWrites, freezeWritesUntilReload, isUnsafeKey, mergeBinders, mergeCollection, mergeCosts, mergeDecks, mergeFolders, mergeGraded, mergeLists, mergeManual, mergePrices, mergeSales, mergeSold, mergeTags, mergeWishTargets, mergeWishlist, normalizeMeta, readObject };
+  window.TCGShared._nucleo = { SYNC_KEYS, GAME_SLUGS, syncKeysFor, localSnapshot, writeSnapshot, mergeData, rehydrateCrossTab, donoDoAparelho, assumeAparelho, ligaPokemonQuery, paddedCardQuery, brSearchName, cardSearchQuery, currentGame, currentGameSlug, fetchCollectionApi, flushWrites, freezeWritesUntilReload, isUnsafeKey, mergeBinders, mergeCollection, mergeCosts, mergeDecks, mergeFolders, mergeGraded, mergeLists, mergeManual, mergePrices, mergeSales, mergeSold, mergeTags, mergeWishTargets, mergeWishlist, normalizeMeta, readObject };
 
   // Link de carta com id APOSENTADO (?card=cel30-001, compartilhado ou salvo
   // nos dias em que o set tinha o id velho): reescreve pro id novo ANTES de

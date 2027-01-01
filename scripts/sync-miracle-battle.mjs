@@ -34,6 +34,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { readGlobalVar, readSnapshot, writeSnapshot, snapshotCardCount, writeGameCatalog, sleep } from "./lib/sync-common.mjs";
+import { renovaPrecosVendas } from "./lib/precos-vendas.mjs";
 
 const ROOT = new URL("../", import.meta.url);
 const SNAP = new URL("data/vintage/miracle-battle.json", ROOT);
@@ -283,6 +284,8 @@ async function run() {
   const existing = (await readGlobalVar(new URL("cards.js", outDir), "TCG_CARDS")) || [];
   const merged = line.concat(existing.filter((c) => c && c.id && !have.has(c.id)));
   const pricing = (await readGlobalVar(new URL("pricing.js", outDir), "TCG_PRICING")) || {};
+  // Preço só de vendas reais (data/vintage/precos-vendas.json, feito à mão).
+  await renovaPrecosVendas(pricing, merged);
   await writeGameCatalog(outDir, { cards: merged, pricing, webDir: `data/${GAME}/` });
   console.log(`  ${GAME}: ${line.length} cartas (${(snap.sets || []).filter((s) => seriesOf(s.code)).length} sets) -> ${merged.length} totais`);
 

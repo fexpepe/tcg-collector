@@ -21,10 +21,13 @@ const sh = (c) => adb("shell", c);
 const foto = (nome) => writeFileSync(`${saida}/${nome}.png`, execFileSync("adb", ["exec-out", "screencap", "-p"], { maxBuffer: 64e6, timeout: 30000 }));
 const naFrente = () => (sh("dumpsys activity activities | grep -E 'topResumedActivity|mResumedActivity' | head -1").match(/ ([\w.]+)\/([\w.$]+)/) || []).slice(1).join("/");
 // A cor da hora, da bateria e dos botões, lida da janela do Android: o plugin não conta.
+// São dois avisos, um por barra. Se discordam, devolve o desencontro, que reprova sempre.
 const iconesEscuros = () => {
   const t = sh("dumpsys window windows"), i = t.indexOf(TELA);
   if (i < 0) throw new Error("a janela do app não está aberta");
-  return /apr=[A-Z_ ]*LIGHT_STATUS_BARS/.test(t.slice(i, i + 3000));
+  const cores = (/apr=([A-Z_ ]*)/.exec(t.slice(i, i + 3000)) || ["", ""])[1];
+  const hora = cores.includes("LIGHT_STATUS_BARS"), botoes = cores.includes("LIGHT_NAVIGATION_BARS");
+  return hora === botoes ? hora : `hora ${hora ? "preta" : "branca"} e botões ${botoes ? "pretos" : "brancos"}`;
 };
 const rede = (liga) => { for (const r of ["wifi", "data"]) sh(`svc ${r} ${liga ? "enable" : "disable"}`); };
 
@@ -107,6 +110,71 @@ async function abre() {
   await conecta();
 }
 
+// ── A hora e os botões em cima da tela ──────────────────────────────────────
+// Página clara que passa atrás das barras pede ícone escuro. Tela escura pede claro, e o
+// fundo da casca também: é ele que fica atrás delas no WebView antigo, onde o recuo é zero.
+async function paginaClara() {
+  const recuo = () => js(`(() => {
+    const el = document.createElement('div');
+    el.style.cssText = 'position:fixed;visibility:hidden;height:env(safe-area-inset-top,0px)';
+    document.body.append(el); const h = el.offsetHeight; el.remove(); return h;
+  })()`);
+  if (webview >= 140) await ate(recuo, "a página não foi pra trás das barras");
+  return (await recuo()) > 0 && await js("document.documentElement.getAttribute('data-theme') === 'light'");
+}
+const leem = (sobreClaro, onde) => ate(() => iconesEscuros() === sobreClaro, `${onde}: a hora ou os botões ${sobreClaro ? "brancos sobre a página clara" : "pretos sobre fundo escuro"}`, 8000);
+async function fotoDaPagina(nome) { await leem(await paginaClara(), nome); foto(nome); }
+// Tela escura nos dois temas que cobre a página inteira, barras inclusive: clareia os
+// ícones e devolve a cor ao fechar. No tema claro eles ficavam pretos em cima (2026-12-25).
+async function porCima(nome, abrir, aberta, arquivo, comElaAberta) {
+  const claro = await paginaClara();
+  await leem(claro, `antes de abrir ${nome}`);
+  await js(abrir); await ate(() => js(aberta), `${nome} não abriu`);
+  await leem(false, nome); await espera(800); foto(arquivo);
+  const visto = comElaAberta && await comElaAberta();
+  sh("input keyevent 4"); await ate(() => js(`!(${aberta})`), `o voltar não fechou ${nome}`);
+  await leem(claro, `depois de fechar ${nome}`);
+  return visto;
+}
+// O X da carta ampliada abria com 75% embaixo da bateria (2026-12-26). Mede a área livre e
+// cada parte da tela: [topo, direita, base, esquerda], em px da página. No WebView antigo o
+// recuo é zero, e a área livre é a janela inteira.
+async function foraDasBarras(onde, partes) {
+  const r = await js(`(() => {
+    const area = document.createElement('div'), r = {};
+    area.style.cssText = 'position:fixed;visibility:hidden;inset:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';
+    document.body.append(area);
+    const lados = (el) => { const c = el.getBoundingClientRect(); return [c.top, c.right, c.bottom, c.left].map(Math.round); };
+    r.livre = lados(area); area.remove();
+    for (const [nome, seletor] of ${JSON.stringify(Object.entries(partes))}) r[nome] = lados(document.querySelector(seletor));
+    return r;
+  })()`);
+  const [topo, direita, base, esquerda] = r.livre;
+  for (const nome of Object.keys(partes)) {
+    const [t, d, b, e] = r[nome]; // 1 px de folga: o arredondamento
+    exige(t >= topo - 1 && d <= direita + 1 && b <= base + 1 && e >= esquerda - 1, `${onde}: ${nome} embaixo das barras, ${JSON.stringify(r)}`);
+  }
+  return r;
+}
+// Deitado, os três botões vão pra um lado da tela, a câmera pro outro, e a altura cai pela metade.
+async function deitado(faz) {
+  const gira = (v) => sh(`settings put system user_rotation ${v}`);
+  let visto;
+  sh("settings put system accelerometer_rotation 0"); gira(1);
+  try {
+    await ate(() => js("innerWidth > innerHeight"), "a tela não deitou");
+    // O recuo novo chega um instante depois do tamanho: com o de antes, a medida passaria à toa.
+    // Quem avisa são os botões, que vão pra direita. A câmera não serve de aviso: o emulador
+    // às vezes liga sem o recorte dela, e a espera não acabava mais (2026-12-26).
+    await ate(async () => { const [topo, direita] = (await foraDasBarras("", {})).livre; return !topo || direita < await js("innerWidth"); }, "o recuo das barras não acompanhou o giro");
+    // Sem placa de vídeo, o emulador leva até uns 3 s pra desenhar a página girada: antes
+    // disso a foto sai com o X em cima dos botões (2026-12-26).
+    await espera(4000); visto = await faz();
+  } finally { gira(0); }
+  await ate(() => js("innerWidth < innerHeight"), "a tela não voltou a ficar em pé");
+  return visto;
+}
+
 // ── preparo ─────────────────────────────────────────────────────────────────
 adb("root"); await espera(2500); adb("wait-for-device");
 const bloqueio = ["*.supabase.co", "*.cloudflareinsights.com", "*.googlesyndication.com"].map((h) => `MAP ${h} 0.0.0.0`).join(", ");
@@ -127,6 +195,9 @@ console.log(`site ${SITE} | Android ${sh("getprop ro.build.version.release")} | 
 sh("logcat -G 16M"); sh("logcat -c");
 
 // ── roteiro ─────────────────────────────────────────────────────────────────
+// A casca abre em /hub, e o src/theme.js leva pro "Hoje no Sleevu" (2026-12-29).
+const ENTRADA = "/home";
+
 await confere("primeira abertura sem rede mostra o aviso, e a volta da rede abre o site", async () => {
   rede(false); await espera(3000);
   await abre();
@@ -135,7 +206,7 @@ await confere("primeira abertura sem rede mostra o aviso, e a volta da rede abre
   await espera(800); foto("1-sem-rede"); // o texto existe antes de estar pintado
   const pretos = iconesEscuros();
   rede(true);
-  await ate(async () => (await caminho()) === "/hub" && await montou(), "não voltou sozinho quando a rede voltou", 40000);
+  await ate(async () => (await caminho()) === ENTRADA && await montou(), "não voltou sozinho quando a rede voltou", 40000);
   exige(!pretos, "hora e botões pretos sobre o aviso, que é escuro");
 });
 
@@ -155,7 +226,7 @@ await confere("na abertura a tela não pula, e a hora e os botões do Android le
   if (webview >= 140) await ate(async () => (await mede()).topo > 0, "a página não foi pra trás das barras");
   await espera(2500);
   const r = await mede(), claro = r.tema === "light" && r.topo > 0;
-  await ate(() => iconesEscuros() === claro, `hora e botões ${claro ? "brancos sobre a página clara" : "pretos sobre fundo escuro"}`, 8000);
+  await leem(claro, "na abertura");
   foto("10-abertura");
   exige(!r.saltos.length, `a tela pulou: ${r.saltos.join(", ")}`);
   // Os três botões (48 px) pedem fundo, senão somem em cima das cartas.
@@ -171,15 +242,15 @@ await confere("o site sabe que está no app, e o app fala com o nativo", async (
   exige(r.share === "function", "sem compartilhar");
   exige(r.info.id === PKG, `getInfo devolveu ${JSON.stringify(r.info)}`);
   exige(!r.aviso, "o aviso de anúncio apareceu no app");
-  foto("2-jogos");
+  await fotoDaPagina("2-jogos");
   return r.plugins;
 });
 
 await confere("sets, set e carta abrem", async () => {
-  await vai("/games/pokemon"); await ate(() => js("document.querySelectorAll('main img').length > 6"), "sets sem imagem"); foto("3-sets");
+  await vai("/games/pokemon"); await ate(() => js("document.querySelectorAll('main img').length > 6"), "sets sem imagem"); await fotoDaPagina("3-sets");
   await vai("/games/pokemon/black-bolt"); await ate(() => js("document.querySelectorAll('[data-tile-card-id]').length > 20"), "set sem cartas");
   // Id com ponto (sv10.5b-172): quebrava no app de outubro.
-  await vai("/games/pokemon/black-bolt/zekrom-ex-172-86"); await ate(() => js("/Zekrom/.test(document.title)"), "a carta não abriu"); await espera(1200); foto("4-carta");
+  await vai("/games/pokemon/black-bolt/zekrom-ex-172-86"); await ate(() => js("/Zekrom/.test(document.title)"), "a carta não abriu"); await espera(1200); await fotoDaPagina("4-carta");
 });
 
 await confere("voltar: instantâneo onde o WebView deixa, e o botão do Android segue vivo depois", async () => {
@@ -199,14 +270,54 @@ await confere("scanner abre com a câmera ligada", async () => {
   sh(`pm grant ${PKG} android.permission.CAMERA`);
   await vai("/cards?game=onepiece");
   await ate(() => js("!!document.querySelector('.scan-btn')"), "sem botão da câmera");
+  const claro = await paginaClara(); await leem(claro, "antes de abrir o scanner");
   await js("document.querySelector('.scan-btn').click()");
   const v = await ate(() => js("(() => { const v = document.querySelector('video'); return v && v.videoWidth && !v.paused ? v.videoWidth + 'x' + v.videoHeight : ''; })()"), "a câmera não ligou", 25000);
-  await espera(800); foto("5-scanner");
+  await leem(false, "o scanner"); await espera(800); foto("5-scanner");
   // O voltar fecha só o scanner. Até 2026-12-25 trocava a página por baixo da câmera.
   const onde = await caminho(); sh("input keyevent 4");
   await ate(() => js("!document.querySelector('.scan-modal')"), "o voltar não fechou o scanner");
   await espera(800); exige((await caminho()) === onde, "o voltar trocou a página junto com o scanner");
+  await leem(claro, "depois de fechar o scanner");
   return v;
+});
+
+// O ‹ é o fechar da folha no celular. Ela espremia a própria barra do topo, o recuo sumia
+// e 43% dele ficava embaixo da hora (2026-12-26).
+await confere("folha da carta: o ‹ do topo fica fora das barras e fecha a folha", async () => {
+  const volta = "#cardPreviewModal .cs-back", tile = ".image-open[data-preview-card-id]";
+  await vai("/games/pokemon/black-bolt"); await ate(() => js(`!!document.querySelector('${tile}')`), "set sem cartas");
+  await js(`document.querySelector('${tile}').click()`); await ate(() => js(`!!document.querySelector('${volta}')`), "a folha não abriu");
+  await espera(800); await fotoDaPagina("14-folha-da-carta");
+  const r = await foraDasBarras("em pé", { volta });
+  await js(`document.querySelector('${volta}').click()`);
+  await ate(() => js("!document.getElementById('cardPreviewModal') && !location.search"), "o ‹ não fechou a folha");
+  exige((await caminho()) === "/games/pokemon/black-bolt", "o ‹ saiu do set junto com a folha");
+  return r;
+});
+
+await confere("carta ampliada: a hora e os botões leem por cima, o X e a carta ficam fora das barras, e o voltar fecha só a foto", async () => {
+  const zoom = "#cardPreviewModal [data-cs-zoom]", partes = { x: ".cs-lightbox .preview-close", carta: ".cs-lightbox img" };
+  await vai("/games/pokemon/black-bolt/zekrom-ex-172-86"); await ate(() => js(`!!document.querySelector('${zoom}')`), "a carta não abriu");
+  // Aberta é com a foto carregada: antes disso ela não tem tamanho pra medir.
+  const r = await porCima("a carta ampliada", `document.querySelector('${zoom}').click()`, "document.querySelector('.cs-lightbox img')?.naturalWidth > 0", "11-carta-ampliada", async () => ({
+    emPe: await foraDasBarras("em pé", partes),
+    deitada: await deitado(() => { foto("13-carta-ampliada-deitada"); return foraDasBarras("deitado", partes); }),
+  }));
+  exige((await caminho()).endsWith("/zekrom-ex-172-86"), "o voltar saiu da carta junto com a foto");
+  return r;
+});
+
+await confere("editor de centralização: a hora e os botões leem por cima, e o voltar fecha só ele", async () => {
+  await vai("/centering");
+  // Ele só abre com uma foto: uma carta desenhada aqui mesmo, sobre a mesa escura.
+  await porCima("o editor de centralização", `(async () => {
+    const c = Object.assign(document.createElement('canvas'), { width: 900, height: 1200 }), g = c.getContext('2d'), d = new DataTransfer();
+    for (const [cor, ...area] of [['#3a3430', 0, 0, 900, 1200], ['#f6f4ec', 170, 210, 560, 782], ['#285aaa', 204, 244, 484, 708]]) { g.fillStyle = cor; g.fillRect(...area); }
+    d.items.add(new File([await new Promise((ok) => c.toBlob(ok))], 'carta.png', { type: 'image/png' }));
+    const campo = document.getElementById('ctrInGaleria'); campo.files = d.files; campo.dispatchEvent(new Event('change', { bubbles: true }));
+  })()`, "!!document.querySelector('.ctr-editor[aria-modal=\"true\"]')", "12-editor");
+  exige((await caminho()) === "/centering", "o voltar saiu do Centering junto com o editor");
 });
 
 await confere("arquivo gerado na página abre a folha de compartilhar do Android", async () => {
@@ -267,16 +378,17 @@ await confere("login: abre no navegador, e a volta pelo app.sleevu:// chega na p
   sh("am start -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d 'app.sleevu://login?code=bancada'");
   await ate(() => naFrente().startsWith(PKG), "o link não trouxe o app de volta");
   await ate(async () => (await caminho()) === "/login" && await js("sessionStorage.getItem('sleevu-app-volta') === 'app.sleevu://login?code=bancada' && localStorage.getItem('sleevu-app-pkce') === null"), "a volta não chegou na página", 20000);
-  await espera(1500); foto("8-login-volta");
+  await espera(1500); await fotoDaPagina("8-login-volta");
 });
 
 await confere("sem rede, o que já foi visto abre do aparelho", async () => {
   await vai("/games/pokemon"); await espera(4000);
   rede(false); await espera(3000);
   await abre();
-  await ate(async () => (await caminho()) === "/hub" && await montou(), "a entrada não abriu do aparelho", 25000);
+  await ate(async () => (await caminho()) === ENTRADA && await montou(), "a entrada não abriu do aparelho", 25000);
+  await ate(() => js("!document.querySelector('#hjDestaques[aria-busy], .hj-falhou')"), "a entrada abriu sem o conteúdo do dia");
   exige(!(await js("!!document.getElementById('acao')")), "o aviso cobriu a página guardada");
-  await vai("/games/pokemon"); foto("9-sem-rede-guardado");
+  await vai("/games/pokemon"); await fotoDaPagina("9-sem-rede-guardado");
   // O shared.js espera a rede pra sincronizar a coleção (evento "online").
   exige(await js("navigator.onLine === false"), "o site não percebe que está sem rede");
   rede(true);

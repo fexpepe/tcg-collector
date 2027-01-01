@@ -114,9 +114,9 @@ test("o disparo lê o quadro mais nítido da rajada, e o congelar() de um quadro
 });
 
 test("as dicas de luz valem com a leitura automática desligada; ela só não dispara", () => {
-  const tick = /function tickAuto\(\) \{[\s\S]*?\n    \}\n/.exec(scanSrc)[0];
+  const tick = /function tickAuto\(espia\) \{[\s\S]*?\n    \}\n/.exec(scanSrc)[0];
   assert.doesNotMatch(tick, /const pausado = !autoLigado/);
-  assert.match(tick, /if \(autoLigado\) \{\s*r = passoAuto\(estAuto, m\);/);
+  assert.match(tick, /if \(autoLigado && [^\n]*\) \{\s*r = passoAuto\(estAuto, m\);/);
   assert.match(tick, /if \(r && r\.disparar\) lerAgora\(true\);/);
   assert.match(tick, /sugerirLanterna\(escuro\);/);
 });
@@ -129,8 +129,7 @@ test("diagnóstico: toque longo liga, fica só na memória, e o scan_done conta 
   assert.ok(sets.length >= 1);
   for (const s of sets) assert.doesNotMatch(s, /diagAtual|relatorio|canvas/);
   assert.match(scanSrc, /diagAtual = null; \/\/ as miniaturas do diagnóstico morrem com o scanner/);
-  const m = /logEvento\("scan_done",\s*\{([\s\S]{0,560}?)\}\)/.exec(scanSrc);
-  assert.ok(m && /\bluz: funil\.luz, luzOk: funil\.luzOk/.test(m[1]), "scan_done sem luz/luzOk");
+  for (const campo of ["luz", "luzOk"]) assert.ok(S.CONTAGENS.includes(campo), `scan_done sem ${campo}`);
   assert.match(scanSrc, /if \(captura && captura\.ruim\) \{[^\n]*\n\s*funil\.luz \+= 1;\s*if \(achados\.length\) funil\.luzOk \+= 1;/);
 });
 

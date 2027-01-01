@@ -24,6 +24,7 @@
 import { B, supabase, cartasDoD1, COLUNAS_POST, COLUNAS_LISTA, ORIGEM,
   setMeta, setHref, setText, remove, setHtml, naoAchou, respostaFinal, daBorda, guardaNaBorda, chaveDaBorda } from "./_comum.js";
 import { jsonLdSeguro } from "../_lib/json-ld.js";
+import { guias, comGuias } from "./_guias.js";
 import { headDoGet } from "../_lib/borda.js";
 
 const SEGUNDOS_NA_BORDA = 120;
@@ -121,16 +122,18 @@ export async function paginaDoPost(context, pedido) {
   const guardada = await daBorda(chave, fresco);
   if (guardada) return guardada;
 
-  let post;
-  try {
-    const linhas = await supabase(env, `/rest/v1/posts?slug=eq.${slug}&select=${COLUNAS_POST}&limit=1`);
-    post = linhas && linhas[0];
-  } catch (e) {
-    // Supabase fora: a casca sem miolo, com 503. O src/blog.js percebe o miolo
-    // vazio e busca o post do navegador.
-    const r = respostaFinal(cascaDoPost.nova(), 503, 0);
-    r.headers.set("Retry-After", "60");
-    return r;
+  let post = guias.find(g => g.slug === slug);
+  if (!post) {
+    try {
+      const linhas = await supabase(env, `/rest/v1/posts?slug=eq.${slug}&select=${COLUNAS_POST}&limit=1`);
+      post = linhas && linhas[0];
+    } catch (e) {
+      // Supabase fora: a casca sem miolo, com 503. O src/blog.js percebe o miolo
+      // vazio e busca o post do navegador.
+      const r = respostaFinal(cascaDoPost.nova(), 503, 0);
+      r.headers.set("Retry-After", "60");
+      return r;
+    }
   }
 
   if (!post) {
@@ -163,7 +166,7 @@ export async function paginaDoPost(context, pedido) {
 
   const card = (ref) => cartas.get(ref) || null;
   const r = B.render(v.body_md, { lang, card, ancora: v.caminho });
-  const miolo = B.paginaDoPostHtml(v, r, { card }) + B.relacionadosHtml(escolheRelacionados(post, lista), lang);
+  const miolo = B.paginaDoPostHtml(v, r, { card }) + B.relacionadosHtml(escolheRelacionados(post, comGuias(lista || [])), lang);
   const meta = metaDoPost(v);
   // O que o navegador precisa pra acordar a página (preço na moeda de quem lê,
   // Tenho/Quero, editar, versões) sem reparsear o HTML.

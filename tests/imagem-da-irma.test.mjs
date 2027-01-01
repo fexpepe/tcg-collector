@@ -5,7 +5,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { irmasComFoto, nomeBase, numeroBase, qualificadores, temLetraDeVariante, qualificadoresDeArte, setSemCarimbo, fotosDasIrmas, REGRAS_BANDAI, REGRAS_DIGIMON } from "../scripts/lib/imagem-da-irma.mjs";
+import { irmasComFoto, paresConferidos, nomeBase, numeroBase, qualificadores, temLetraDeVariante, qualificadoresDeArte, setSemCarimbo, fotosDasIrmas, temFotoNoCdn, CARTAZES, foilsVizinhas, REGRAS_BANDAI, REGRAS_DIGIMON, REGRAS_ONEPIECE, REGRAS_VANGUARD } from "../scripts/lib/imagem-da-irma.mjs";
 
 const T1 = 24861, RAD = 24819, VEN = 24698, SFD = 24519, OGN = 24344, OPP = 24528;
 const p = (productId, groupId, name, number, imageCount) => ({ productId, groupId, name, number, imageCount });
@@ -212,4 +212,216 @@ test("carta sem número só pega irmã do mesmo set (Palworld)", () => {
   assert.equal(irmas.get(3), 4, "a 2ª edição pega a 1ª do mesmo set");
   assert.equal(irmas.get(2), 4);
   assert.equal(irmasComFoto([q(1, PC, "Soul", "", 1), q(2, BP01, "Soul (SSS)", "", 0)]).size, 0, "o Soul das Prototype Cards é outra arte");
+});
+
+test("Digimon: Celebration Event, (English Exclusive) e (Awakened) pegam a carta do set", () => {
+  const RSB = g(23994, "Release Special Booster 2.5");
+  const CEL = g(24076, "Release Special Booster 2.5 Celebration Event Cards");
+  const EX = g(23200, "Exceed Apocalypse");
+  const EXPR = g(23201, "Exceed Apocalypse Pre-Release Cards");
+  const irmas = irmasComFoto([
+    q(1, RSB, "Guilmon", "BT19-007 U", 1),
+    q(2, CEL, "Guilmon", "BT19-007 U", 0),
+    q(3, RSB, "Sistermon Ciel (Awakened)", "BT20-084 R", 1),
+    q(4, CEL, "Sistermon Ciel (Awakened)", "BT20-084 R", 0),
+    q(5, RSB, "Sistermon Ciel", "BT20-084 R", 1),
+    q(6, EX, "Jellymon (English Exclusive)", "LM-002 U", 1),
+    q(7, EXPR, "Jellymon (English Exclusive)", "LM-002 U", 0),
+    // a alt-art segue sendo outra arte
+    q(8, CEL, "Guilmon (Alternate Art)", "BT19-007 U", 0)
+  ], REGRAS_DIGIMON);
+  assert.deepEqual([...irmas], [[2, 1], [4, 3], [7, 6]]);
+});
+
+test("digimon-foto-de-outra-tiragem.json: só Demo Deck, torneio de loja e cartaz do Revision Pack, mesma carta dos dois lados", () => {
+  const { pares } = JSON.parse(readFileSync(new URL("../scripts/data/digimon-foto-de-outra-tiragem.json", import.meta.url), "utf8"));
+  const parte = (s) => {
+    const [, numero, resto] = /^(\S+) (.+) \[[^\]]+\]$/.exec(s);
+    return `${numero} ${nomeBase(resto).replace(/ - [A-Z0-9]+-\d+$/, "")}`.toLowerCase();
+  };
+  assert.ok(Object.keys(pares).length >= 34);
+  assert.equal(Object.values(pares).filter((p) => p.cartaz).length, 8);
+  for (const [id, { foto, carta, de, cartaz }] of Object.entries(pares)) {
+    assert.ok(Number.isInteger(foto) && String(foto) !== id, carta);
+    assert.equal(parte(carta), parte(de), carta);
+    assert.equal(pares[foto], undefined, `${carta}: a foto é de uma carta sem foto`);
+    assert.match(carta, cartaz ? /\[Revision Pack Cards\]$/ : /\[Demo Deck Exclusive Cards\]$|\(Store Tournament 2025 Vol\.4 (?:Winner|Participation) Pack\)/, carta);
+  }
+});
+
+test("One Piece: o codinome da Baroque Works é nome da carta, não versão de arte", () => {
+  const OP16 = g(24664, "The Time of Battle"), OP16RE = g(24677, "The Time of Battle Release Event Cards");
+  const produtos = [
+    q(696022, OP16, "Mr.2.Bon.Kurei(Bentham)", "OP16-036", 1),
+    q(696725, OP16RE, "Mr.2.Bon.Kurei(Bentham)", "OP16-036", 0),
+    q(696023, OP16, "Mr.3(Galdino) (Alternate Art)", "OP16-037", 1),
+    q(696726, OP16RE, "Mr.3(Galdino)", "OP16-037", 0)
+  ];
+  assert.equal(irmasComFoto(produtos, REGRAS_BANDAI).size, 0, "sem a regra do nome a Release Event ficava sem foto");
+  assert.deepEqual([...irmasComFoto(produtos, REGRAS_ONEPIECE)], [[696725, 696022]], "a (Alternate Art) continua sendo outra arte");
+});
+
+test("cartaz: 'Image Coming Soon' conta como sem foto e não serve de irmã", async () => {
+  const ST01 = g(3189, "ST-01: Starter Deck 1 Straw Hat Crew"), RP = g(24006, "Revision Pack Cards"), DD = g(24007, "One Piece Demo Deck Cards");
+  const produtos = [
+    q(288234, ST01, "Jinbe", "ST01-005", 1),
+    q(599777, RP, "Jinbe", "ST01-005", 1),
+    q(602798, DD, "Jinbe", "ST01-005", 0)
+  ];
+  const pares = { 288234: { foto: 599777, cartaz: true }, 602798: { foto: 288234 } };
+  assert.deepEqual([...irmasComFoto(produtos, { ...REGRAS_ONEPIECE, pares })], [[288234, 599777]], "o par que aponta pro cartaz não vale");
+  // O HEAD reconhece o cartaz pelo ETag; foto de verdade no lugar dele volta a valer.
+  const fetchReal = globalThis.fetch;
+  const responde = (status, etag) => { globalThis.fetch = async () => new Response(null, { status, headers: etag ? { etag } : {} }); };
+  try {
+    const [cartaz] = CARTAZES;
+    responde(200, `"${cartaz}"`);
+    assert.equal(await temFotoNoCdn("x"), false);
+    responde(200, `W/"${cartaz}"`);
+    assert.equal(await temFotoNoCdn("x"), false);
+    responde(200, '"16653c3e981549ea2125ed8040e6be37"');
+    assert.equal(await temFotoNoCdn("x"), true);
+    responde(200);
+    assert.equal(await temFotoNoCdn("x"), true, "sem ETag vale o status");
+    responde(403);
+    assert.equal(await temFotoNoCdn("x"), false);
+  } finally {
+    globalThis.fetch = fetchReal;
+  }
+});
+
+test("tabelas do Final Fantasy e do One Piece: mesma carta dos dois lados, só das famílias conferidas", () => {
+  const nome = (resto) => nomeBase(resto.replace(/ - [A-Z]+-?\d+(?:-\d+)?(?= \(|$)/, ""));
+  // "W24-004/21-102L" e "PR-123/16-140S" reimprimem a carta depois da barra.
+  const parte = (s) => {
+    const [, numero, resto] = /^(\S+) (.+) \[[^\]]+\]$/.exec(s);
+    return `${numero.split("/").pop()} ${nome(resto)}`.toLowerCase();
+  };
+  const FAMILIAS = {
+    fftcg: { minimo: 66, ok: /\[World Champion Decks 2024\]$|\[Starter Set: Heavensward\]$|\((?:October|November|April|March|June) 20\d\d[^)]*\)|Prerelease|^17-063R |^14-011H /, fora: /Deck Exclusive|Reprint\)/ },
+    onepiece: { minimo: 107, ok: /Learn Together Deck Set\]$|\[One Piece Demo Deck Cards\]$|\(Demo Deck 2023\)|Event Pack Finalist(?: Ver\.)?\)|\(Beginners Deck Party \[ST-31\] - \[ST-36\]\)|\(Judge Pack Vol\. 8\)|\[Revision Pack Cards\]$/, fora: /Welcome Pack|Full Art|Alternate Art|Parallel/ }
+  };
+  for (const [jogo, { minimo, ok, fora }] of Object.entries(FAMILIAS)) {
+    const { pares } = JSON.parse(readFileSync(new URL(`../scripts/data/${jogo}-foto-de-outra-tiragem.json`, import.meta.url), "utf8"));
+    assert.ok(Object.keys(pares).length >= minimo, jogo);
+    for (const [id, { foto, carta, de, cartaz }] of Object.entries(pares)) {
+      assert.ok(Number.isInteger(foto) && String(foto) !== id, carta);
+      assert.equal(parte(carta), parte(de), carta);
+      assert.equal(pares[foto], undefined, `${carta}: a foto é de uma carta sem foto`);
+      assert.doesNotMatch(carta, fora, carta);
+      if (!cartaz) assert.match(carta, ok, carta);
+      else assert.match(carta, /^ST0[1-4]-\d{3} /, `${carta}: cartaz só nos decks ST-01 a ST-04`);
+    }
+  }
+});
+
+// Vanguard (cat. 16), 27/12/2026: a promo "(Foil)" tem o número seguinte ao da
+// comum, e a regra do número igual não as juntava.
+const DPR = 2894;
+const promo = (productId, name, number, imageCount, grupo = "D Promo Cards", groupId = DPR) => ({ productId, groupId, grupo, name, number, imageCount });
+
+test("Vanguard: a promo (Foil) pega a comum de mesmo nome e número anterior, e só ela", () => {
+  const comum = promo(697620, "Great Ceremony Mage, Reduas", "D-PR/1100EN", 1);
+  const foil = promo(698303, "Great Ceremony Mage, Reduas (Foil)", "D-PR/1101EN", 0);
+  const acha = (lista) => foilsVizinhas(lista, REGRAS_VANGUARD);
+  assert.deepEqual([...acha([comum, foil])], [[698303, 697620]]);
+  // o número repetido no fim do nome não atrapalha, nem o ano depois do EN
+  assert.deepEqual([...acha([
+    promo(698306, "Blue-haired Prodigy, Receus (D-PR/1106EN)", "D-PR/1106EN", 1),
+    promo(698307, "Blue-haired Prodigy, Receus (Foil) (D-PR/1107EN)", "D-PR/1107EN", 0),
+    promo(489713, "Squalid Freaks", "D-PR/186EN 2023", 1),
+    promo(490046, "Squalid Freaks (Foil)", "D-PR/187EN 2023", 1)
+  ])], [[698307, 698306], [490046, 489713]]);
+  // outra carta no número anterior, número que não é o vizinho, comum sem foto,
+  // outro grupo e carta que não é foil: nada
+  assert.equal(acha([promo(1, "Fairoid", "D-PR/1100EN", 1), foil]).size, 0);
+  assert.equal(acha([{ ...comum, number: "D-PR/1098EN" }, foil]).size, 0);
+  assert.equal(acha([{ ...comum, number: "D-PR/1102EN" }, foil]).size, 0);
+  assert.equal(acha([{ ...comum, imageCount: 0 }, foil]).size, 0);
+  assert.equal(acha([{ ...comum, groupId: 1 }, foil]).size, 0);
+  assert.equal(acha([comum, { ...foil, name: "Great Ceremony Mage, Reduas" }]).size, 0);
+  assert.equal(acha([comum, foil].map((x) => ({ ...x, grupo: "V Promo Cards" }))).size, 0);
+  // jogo sem a regra não muda
+  assert.equal(foilsVizinhas([comum, foil], REGRAS_ONEPIECE).size, 0);
+});
+
+test("Vanguard: na foil quem decide é o CDN, porque o imageCount mente", async () => {
+  const cartas = {};
+  const irmas = fotosDasIrmas(REGRAS_VANGUARD);
+  const poe = (x) => { cartas[x.productId] = { image: `x/${x.productId}` }; irmas.anota(x, { groupId: x.groupId, name: x.grupo }, x.number, cartas[x.productId]); };
+  poe(promo(10, "Putzen", "D-PR/1104EN", 1));
+  poe(promo(11, "Putzen (Foil)", "D-PR/1105EN", 1)); // diz que tem, e o CDN não tem
+  poe(promo(20, "Friendship Fairy", "D-PR/240EN", 1));
+  poe(promo(21, "Friendship Fairy (Foil)", "D-PR/241EN", 1)); // tem a própria
+  poe(promo(30, "Raidon", "D-PR/296EN", 1)); // a comum também não tem
+  poe(promo(31, "Raidon (Foil)", "D-PR/297EN", 0));
+  const noCdn = new Set(["x/10", "x/20", "x/21"]);
+  const r = await irmas.aplica((id) => `x/${id}`, { temFoto: async (url) => noCdn.has(url) });
+  assert.equal(cartas[11].image, "x/10");
+  assert.equal(cartas[21].image, "x/21", "foto própria vence");
+  assert.equal(cartas[31].image, "x/31", "irmã sem arquivo não serve");
+  assert.deepEqual([r.semFoto, r.comIrma, r.jaTinha], [2, 1, 0]);
+});
+
+test("vanguard-foto-de-outra-tiragem.json: mesma carta dos dois lados, só promo e uma SP pela outra SP", () => {
+  const { pares } = JSON.parse(readFileSync(new URL("../scripts/data/vanguard-foto-de-outra-tiragem.json", import.meta.url), "utf8"));
+  const nome = (s) => nomeBase(s.replace(/^.*?EN(?: \d{4})? /, "").replace(/ \[[^\]]+\]$/, "")).toLowerCase();
+  assert.ok(Object.keys(pares).length >= 10);
+  for (const [id, { foto, carta, de }] of Object.entries(pares)) {
+    assert.ok(Number.isInteger(foto) && String(foto) !== id, carta);
+    assert.ok(nome(carta), carta);
+    assert.equal(nome(carta), nome(de), carta);
+    assert.equal(pares[foto], undefined, `${carta}: a foto é de uma carta sem foto`);
+    assert.equal(/\(SP\)/.test(carta), /\(SP\)/.test(de), `${carta}: a SP não tem a caixa de texto da comum`);
+    if (!/\(SP\)/.test(carta)) assert.match(carta, /Promo Cards\]$/, carta);
+  }
+});
+
+// 27/12/2026: jogos em que o nome e o número não dizem a arte usam só a tabela.
+test("soPares: sem par na tabela, nem a irmã de mesmo nome e número entra", () => {
+  const UA = g(24602, "Union Arena Promos"), NC = g(24603, "BLEACH: Thousand-Year Blood War Vol. 3 New Card Selection");
+  const produtos = [
+    q(733424, UA, "Shinji Hirako", "UE20BT/BLC-3-010", 0),
+    q(1, NC, "Shinji Hirako", "UE20BT/BLC-3-010", 1),
+    q(733421, UA, "Shunsui Kyoraku", "UE20BT/BLC-3-020", 0),
+    q(735294, UA, "Shunsui Kyoraku (Gold Foil)", "UE20BT/BLC-3-020", 1),
+    q(733422, UA, "Sem Foto", "UE20BT/BLC-3-021", 0),
+    q(2, UA, "Sem Foto (Gold Foil)", "UE20BT/BLC-3-021", 0)
+  ];
+  const pares = { 733421: { foto: 735294 }, 733422: { foto: 2 } };
+  assert.deepEqual([...irmasComFoto(produtos, { soPares: true, pares })], [[733421, 735294]], "o par cuja foto não existe também não vale");
+  assert.equal(irmasComFoto(produtos, { pares }).get(733424), 1, "sem o soPares a regra juntaria as duas artes");
+});
+
+test("tabelas dos jogos menores: mesma carta dos dois lados e nenhuma das que ficaram de fora", async () => {
+  // Rótulo: "<número> <nome> [<set>]"; o Sorcery não tem número. O TCGplayer
+  // às vezes repete o número no nome ("- FAB424", "-P31 (Foil)").
+  const parte = (jogo, s) => {
+    const [, resto, set] = /^(.+) \[([^\]]+)\]$/.exec(s);
+    const [, numero, nome] = jogo === "sorcery" ? [null, "", resto] : /^(\S+(?: \/\/? \S+)?) (.+)$/.exec(resto);
+    return { numero, set, nome: nomeBase(nome.replace(/ \(Judge Pack .*$/, "").replace(/ - ?[A-Z]+\d*-?\d+(?:EN)?(?: \(.*)?$/, "")).toLowerCase() };
+  };
+  const frente = (nome) => nomeBase(nome.split(" // ")[0]);
+  const JOGOS = {
+    riftbound: { minimo: 16, fora: [709313, 709314, 709745, 709747, 662901, 695879, 695880, 678187, 701526, 702608] },
+    sorcery: { minimo: 4, fora: [530319] },
+    shadowverse: { minimo: 7, fora: [675223, 675233, 675220, 675230] },
+    dbfw: { minimo: 8, fora: [548282] },
+    gundam: { minimo: 4, fora: [723245] },
+    godzilla: { minimo: 18, fora: [] },
+    fab: { minimo: 15, fora: [711587, 711588, 701472, 517866, 646475] },
+    unionarena: { minimo: 2, fora: [733424, 733425, 727826] }
+  };
+  for (const [jogo, { minimo, fora }] of Object.entries(JOGOS)) {
+    const pares = await paresConferidos(jogo);
+    assert.ok(Object.keys(pares).length >= minimo, jogo);
+    for (const id of fora) assert.equal(pares[id], undefined, `${jogo} ${id}: sem outra tiragem com o mesmo desenho`);
+    for (const [id, { foto, carta, de }] of Object.entries(pares)) {
+      assert.ok(Number.isInteger(foto) && String(foto) !== id, carta);
+      assert.equal(pares[foto], undefined, `${carta}: a foto é de uma carta sem foto`);
+      const a = parte(jogo, carta), b = parte(jogo, de);
+      // Ficha de duas faces: a foto mostra a da frente.
+      assert.equal(frente(a.nome), frente(b.nome), carta);
+    }
+  }
 });

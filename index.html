@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title data-i18n="title.home">Sleevu — TCG collection tracker: Pokémon, Magic, Lorcana &amp; more</title>
-    <meta name="description" content="Catalog by variant and condition, build decks, track value over time and sync across all your devices. Pokémon, Lorcana, One Piece and many other games. From yesterday's release to 1988 Carddass. All for free.">
+    <meta name="description" content="Sleevu is a free TCG collection tracker and card catalog. Organize Pokémon, Magic, One Piece and vintage Carddass by variant and condition. Track your collection’s value.">
     <link rel="canonical" href="https://sleevu.app/">
     <!-- Sem hreflang (2026-12-04, passo 4 da troca de público): a home é uma só,
          em inglês, e o português e o espanhol são tradução de interface no
@@ -16,13 +16,13 @@
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://sleevu.app/">
     <meta property="og:title" content="Sleevu — TCG collection tracker: Pokémon, Magic, Lorcana &amp; more">
-    <meta property="og:description" content="Catalog by variant and condition, build decks, track value over time and sync across all your devices. Pokémon, Lorcana, One Piece and many other games. From yesterday's release to 1988 Carddass. All for free.">
+    <meta property="og:description" content="Sleevu is a free TCG collection tracker and card catalog. Organize Pokémon, Magic, One Piece and vintage Carddass by variant and condition. Track your collection’s value.">
     <meta property="og:image" content="https://sleevu.app/og-image.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Sleevu — TCG collection tracker: Pokémon, Magic, Lorcana &amp; more">
-    <meta name="twitter:description" content="Catalog by variant and condition, build decks, track value over time and sync across all your devices. Pokémon, Lorcana, One Piece and many other games. From yesterday's release to 1988 Carddass. All for free.">
+    <meta name="twitter:description" content="Sleevu is a free TCG collection tracker and card catalog. Organize Pokémon, Magic, One Piece and vintage Carddass by variant and condition. Track your collection’s value.">
     <meta name="twitter:image" content="https://sleevu.app/og-image.png">
     <!-- Dados estruturados da MARCA (2026-09-30). O Google tira o nome do site
          (o "Sleevu" em cima de cada resultado) do WebSite da HOME, e só dela.
@@ -41,7 +41,7 @@
           "url": "https://sleevu.app/",
           "name": "Sleevu",
           "alternateName": ["Sleevu App", "sleevu.app"],
-          "description": "Catalog by variant and condition, build decks, track value over time and sync across all your devices. Pokémon, Lorcana, One Piece and many other games. From yesterday's release to 1988 Carddass. All for free.",
+          "description": "Sleevu is a free TCG collection tracker and card catalog. Organize Pokémon, Magic, One Piece and vintage Carddass by variant and condition. Track your collection’s value.",
           "inLanguage": "en",
           "publisher": { "@id": "https://sleevu.app/#organization" }
         },
@@ -140,7 +140,7 @@
                SVG (bonito, mas o buscador só lê o aria-label "Sleevu", que não
                diz o que o site faz). -->
           <h1 class="lp-tagline" data-i18n="home.lp.tagline">Your card collection, taken seriously. 100% free!</h1>
-          <p class="lp-sub" data-i18n="home.lp.sub">Catalog by variant and condition, build decks, track value over time and sync across all your devices. Pokémon, Lorcana, One Piece and many other games. From yesterday's release to 1988 Carddass. All for free.</p>
+          <p class="lp-sub" data-i18n="home.lp.sub">Sleevu is a free TCG collection tracker and card catalog. Organize Pokémon, Magic, One Piece and vintage Carddass by variant and condition. Track your collection’s value.</p>
           <div class="lp-ctas">
             <a class="cta" href="hub" data-i18n="home.lp.cta">Start now, it's free</a>
             <a class="cta secondary-cta" href="login" data-i18n="home.lp.ctaLogin">I have an account</a>
@@ -217,24 +217,11 @@
 
       <!-- NÚMEROS -->
       <section class="lp-stats" data-i18n-aria="aria.sleevuNumbers" aria-label="Sleevu in numbers">
-        <!-- Números REAIS do catálogo (recontados em 2026-08-03: 235.993
-             cartas e 2.236 sets somando os manifests dos 12 jogos; o mais
-             antigo é o Pokémon japonês de 1996). Em 2026-08-07 entrou o Union
-             Arena, 13º jogo: +6.485 cartas e +72 sets. Em 2026-10-01, com o Weiß
-             Schwarz (21º jogo, +31.209 cartas e +169 sets), o recontado deu
-             ~320 mil cartas e ~2.880 sets (régua do lint-catalog + Pokémon de
-             produção): 300.000+ e 2.800+. Em 2026-11-25, com 49 jogos
-             (Vanguard, Duel Masters, Shadowverse, as linhas do Naruto…), o
-             lint-catalog deu 446.114 cartas e 4.294 sets: 440.000+ e
-             4.200+ (arredondado pra baixo, pro "+" ser verdade). O mais
-             antigo segue sendo o Carddass de 1988. Ao recontar: soma dos
-             lint-catalog + manifest do Pokémon em produção — e mude também o
-             og-image (scripts/og/og-image.html e og-image-pt.html) e o KIT_CATALOGO do kit de
-             parceiros (src/admin.js); o tests/admin-charts.test.mjs cobra. -->
-        <div class="lp-stat"><strong>440,000+</strong><span data-i18n="home.lp.statCards">cards cataloged</span></div>
+        <!-- Piso das prévias. No deploy, seo-estatico substitui os três números pelos totais de /games. -->
+        <div class="lp-stat"><strong>420,000+</strong><span data-i18n="home.lp.statCards">cards cataloged</span></div>
         <div class="lp-stat"><strong>51</strong><span data-i18n="home.lp.statGames">games — modern and vintage</span></div>
         <div class="lp-stat"><strong>4,200+</strong><span data-i18n="home.lp.statSets">sets, from 1988 to today</span></div>
-        <div class="lp-stat"><strong>R$ · $ · €</strong><span data-i18n="home.lp.statPrices">BR, US and EU prices</span></div>
+        <div class="lp-stat"><strong>R$ · $ · €</strong><span data-i18n="home.lp.statPrices">display currencies</span></div>
       </section>
 
       <!-- JOGOS: vitrine de logos, não o catálogo inteiro. Eram os 27 modernos
@@ -248,6 +235,7 @@
         <div class="lp-cab">
           <h2 data-i18n="home.lp.gamesTitle">One app, all your games</h2>
           <p data-i18n="home.lp.gamesLead">From this week's release to Japanese classics from the 80s and 90s. Pick a game to see its sets.</p>
+          <div class="lp-catalog-links" data-i18n-html="home.lp.catalogLinks"><a href="/games">Card lists by game</a> <a href="/catalog-stats">Cards, languages and prices</a> <a href="/blog/en/alternativas-ao-collectr">Collectr alternatives</a> <a href="/comparar">Sleevu vs Collectr</a></div>
         </div>
         <ul class="lp-logos">
           <li data-game-accent="pokemon"><a href="/games/pokemon"><img src="assets/games/game_pokemon.webp" alt="Pokémon TCG" loading="lazy" decoding="async"></a></li>
@@ -408,7 +396,7 @@
           <div class="lp-cab">
             <h2 data-i18n="home.sources.title">Prices from real marketplaces</h2>
           </div>
-          <p class="lp-precos-lead" data-i18n-html="home.sources.lead">Values come straight from the market's biggest sources — nothing made up. And on <strong>every card</strong> you get store links to compare and buy at the best place.</p>
+          <p class="lp-precos-lead" data-i18n-html="home.sources.lead">Check the price source. BRL values can come from <strong>MYP Cards</strong> or a currency conversion. Compare the same edition and condition across stores.</p>
           <ul class="lp-sources-row">
             <li><a href="https://www.tcgplayer.com" target="_blank" rel="noopener">TCGplayer</a></li>
             <li><a href="https://www.cardmarket.com" target="_blank" rel="noopener">Cardmarket</a></li>

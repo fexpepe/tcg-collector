@@ -23,18 +23,24 @@
 // pública estável (diferente da Bandai) — setLogo fica vazio e a tela mostra
 // o nome do set (o que não tem logo curado em data/fab/set-logos/).
 //
+// Produto sem foto no TCGplayer usa a de outra tiragem com o mesmo desenho só
+// nos pares conferidos de scripts/data/fab-foto-de-outra-tiragem.json.
+//
 //   node scripts/sync-fab.mjs
 import { fileURLToPath } from "node:url";
 import { existsSync } from "node:fs";
 import { dataDoGrupo, writeGameCatalog, readGlobalVar, preserveMissingCards, winSafeName } from "./lib/sync-common.mjs";
 import { desempataSetIds } from "./lib/setid-unico.mjs";
 import { nomeDoSet } from "./lib/nome-do-set.mjs";
+import { fotosDasIrmas, paresConferidos } from "./lib/imagem-da-irma.mjs";
 import { codigoDoSet } from "./lib/codigo-do-set.mjs";
 
 const ROOT = new URL("../", import.meta.url);
 const OUT = new URL("data/fab/", ROOT);
 const API = "https://tcgcsv.com/tcgplayer/62";
 const UA = "Sleevu (sleevu.app) catalog sync";
+
+const imagemDoProduto = (productId) => `https://tcgplayer-cdn.tcgplayer.com/product/${productId}_in_1000x1000.jpg`;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -96,6 +102,8 @@ async function run() {
   const cards = [];
   const marcas = []; // onde começam as cartas de cada grupo (desempate de setId, depois do laço)
   const pricing = {}; // { id: { u, uf } } — USD market do TCGplayer
+  // Só os pares conferidos: aqui nome e número não dizem a arte.
+  const irmas = fotosDasIrmas({ soPares: true, pares: await paresConferidos("fab") });
 
   for (const g of groups) {
     await sleep(120); // educado com o espelho comunitário
@@ -139,7 +147,7 @@ async function run() {
 
       const present = new Set(by.keys());
       const variants = VARIANT_ORDER.filter((v) => present.has(v));
-      cards.push({
+      const card = {
         id,
         name: p.name.replace(/\s*\((?:Rainbow|Cold) Foil\)\s*/gi, " ").replace(/\s{2,}/g, " ").trim(),
         // Nome do grupo do TCGplayer sem o jogo na frente (2026-11-02):
@@ -152,16 +160,20 @@ async function run() {
         rarity: ext(p, "Rarity"),
         artist: "", // o TCGplayer não expõe ilustrador do FAB
         language: "en", // a LSS só imprime em inglês desde 2022
-        image: `https://tcgplayer-cdn.tcgplayer.com/product/${p.productId}_in_1000x1000.jpg`,
+        image: imagemDoProduto(p.productId),
         variants: variants.length ? variants : ["Normal"],
         // extras do FAB (detalhe/busca futura; pequenos):
         cardType: ext(p, "CardType") || null,
         pitch: ext(p, "Pitch Value") || null,
         talent: ext(p, "Talent") || null
-      });
+      };
+      cards.push(card);
+      irmas.anota(p, g, card.number, card);
     }
     console.log(`  ${setId} ${g.name}: ${setCards.length} cartas`);
   }
+
+  console.log((await irmas.aplica(imagemDoProduto)).resumo);
 
   // União preservadora: carta que sumiu do espelho fica (do cards.js anterior).
   const prev = (await readGlobalVar(new URL("cards.js", OUT), "TCG_CARDS")) || [];

@@ -40,7 +40,9 @@ test("carta PT termina tentando o scan EN (simétrico)", () => {
 test("o espelho da pokemontcg.io vem antes da troca de língua", () => {
   const ptcg = "https://images.pokemontcg.io/me5/1.png";
   const chain = cadeia(localizedImg(EN, { thumb: true, fallback: ptcg }));
-  assert.ok(chain.indexOf(ptcg) < chain.indexOf(PT));
+  // Pelo wsrv.nl desde 27/12/2026 (ver verso-pokemon-outro-jogo.test.mjs).
+  const noWsrv = "https://wsrv.nl/?output=webp&url=images.pokemontcg.io/me5/1.png";
+  assert.ok(chain.indexOf(noWsrv) >= 0 && chain.indexOf(noWsrv) < chain.indexOf(PT));
   assert.equal(chain[chain.length - 1], PT);
 });
 

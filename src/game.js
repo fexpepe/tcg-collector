@@ -207,7 +207,7 @@
   // e o /condition público saía com ?game= no link que a pessoa copia.
   function isNeutralPage() {
     var p = (location.pathname || "").replace(/\/+$/, "");
-    return p === "" || /\/(index|hub|vintage|explore|search|account|dashboard|badges|backup|decks|my-decks|collection|portfolio|sales|binders|wishlist|graded|troca|tools|condition|centering|sleeves)(\.html)?$/i.test(p);
+    return p === "" || /\/(index|home|hub|vintage|explore|search|account|dashboard|badges|backup|decks|my-decks|collection|portfolio|sales|binders|wishlist|graded|troca|tools|condition|centering|sleeves)(\.html)?$/i.test(p);
   }
   // Porta de entrada (Início/HUB): a única neutra onde ?game= grava a sessão.
   function isEntryPage() {
@@ -317,7 +317,7 @@
   // qualquer endereço que não existe), por isso ela se marca no próprio <html>
   // com data-sem-jogo. Em /games/… o jogo é o do endereço: num apelido aberto sem
   // rede, o sufixo dizia outro (/games/swu?game=pokemon).
-  var SEM_CARIMBO = /^\/(users|blog|admin|games)\/|^\/(login|about|faq|help|privacy|terms|comparar|settings|whats-new|lancamentos|blog|blog-post|blog-editor|admin|parceiro|scanner-fotos)(\.html)?\/?$/i;
+  var SEM_CARIMBO = /^\/(users|blog|admin|games)\/|^\/(home|login|about|faq|help|privacy|terms|comparar|settings|whats-new|lancamentos|blog|blog-post|blog-editor|admin|parceiro|scanner-fotos)(\.html)?\/?$/i;
   function stampGame(slug) {
     try {
       var url = new URL(location.href);

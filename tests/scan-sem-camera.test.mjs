@@ -40,8 +40,8 @@ test("as saídas da tela sem câmera têm texto: foto, nome da carta e tentar de
 });
 
 test("o scan_done leva o motivo, e quem busca pelo nome fecha a sessão antes de sair", () => {
-  const m = /logEvento\("scan_done",\s*\{([\s\S]*?)\}\)/.exec(scanSrc)[1];
-  assert.match(m, /cam: funil\.cam, foto: funil\.foto, nome: funil\.nome/);
+  assert.match(scanSrc, /parteDoUso\(funil, \{[^\n]*\bcam: funil\.cam\b/);
+  for (const campo of ["foto", "nome"]) assert.ok(sandbox.TCGScan.CONTAGENS.includes(campo), campo);
   assert.match(scanSrc, /funil\.nome = 1;\s*sair\(`\/explore\?q=/);
   assert.match(scanSrc, /const sair = \(url\) => \{ fechar\(\);/);
 });

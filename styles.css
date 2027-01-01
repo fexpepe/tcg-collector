@@ -2106,7 +2106,7 @@ input::placeholder {
   .graded-pristine { min-height: 44px; }
 }
 /* Etiqueta de graduadora na view compartilhada (?s= / perfil): banda escura sobre o topo. */
-.sales-picker-hint { margin: 0 0 8px; font-size: 12px; color: var(--subtle); }
+.sales-picker-hint { margin: 0; font-size: 12px; color: var(--subtle); }
 
 /* Grade de Vendas: cartas um pouco menores que a coleção. */
 /* Grade de Vendas: 6 colunas (tiles maiores = mais espaço pro preço). */
@@ -2170,30 +2170,54 @@ input::placeholder {
 /* Preço de venda no share (?s= de uma lista de vendas) */
 .tile-price.sale-price-tag { color: var(--gold-ink); font-weight: 800; }
 
-/* Picker de adicionar cartas à venda */
-.sales-picker-modal { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px; }
+/* Janela "Adicionar cartas", a mesma nas Vendas (sales.js) e nas Graduadas
+   (graded-ui.js). A confirmação de venda (.sold-confirm-panel) usa a moldura. */
+.sales-picker-modal {
+  --vao: 16px;
+  position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center;
+  padding: calc(var(--vao) + env(safe-area-inset-top, 0px)) var(--vao) calc(var(--vao) + env(safe-area-inset-bottom, 0px));
+}
 .sales-picker-backdrop { position: absolute; inset: 0; background: rgba(8, 10, 14, 0.55); }
+/* overflow-y: se a soma passar da altura, rola a janela, com o título e o
+   "Concluir" grudados nas pontas. Antes a sobra saía por baixo, e o rodapé ia
+   junto. */
 .sales-picker-panel {
   position: relative; z-index: 1; width: min(720px, 96vw); max-height: 88vh; max-height: 88dvh;
   display: flex; flex-direction: column; gap: 12px;
+  overflow-y: auto; overscroll-behavior: contain;
   background: var(--surface); border: 1px solid var(--line);
   box-shadow: var(--shadow-pop); padding: 16px;
 }
-.sales-picker-head { display: flex; align-items: center; justify-content: space-between; }
-.sales-picker-head .preview-close { position: relative; box-shadow: none; }
+/* Os 16px negativos são o padding da janela: sem eles passava uma nesga de
+   carta entre a barra e a borda. z-index 2: acima do ::after do Ordenar
+   (.srt-host), que senão recebia o toque do X ao rolar por baixo dele. */
+.sales-picker-head, .sales-picker-foot { position: sticky; z-index: 2; background: var(--surface); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sales-picker-head { top: -16px; margin: -16px 0 -8px; padding: 16px 0 8px; }
+/* top/right auto: com os deslocamentos de canto do .preview-close, no celular o
+   X descia pra cima do primeiro campo. */
+.sales-picker-head .preview-close { flex: none; position: relative; top: auto; right: auto; box-shadow: none; }
 .sales-picker-head strong { font-size: 17px; }
-.sales-picker-controls { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: flex-end; }
-.sales-picker-search { flex: 1; min-width: 160px; font: inherit; padding: 9px 12px; border: 1px solid var(--line); background: var(--panel); color: var(--text); }
-/* Campos Raridade/Ordenar: rótulo em cima do select (width:auto vence o
-   select{width:100%} global, que senão estouraria a linha). */
-.sales-picker-field { display: flex; flex-direction: column; gap: 3px; font-size: 11px; font-weight: 700; color: var(--subtle); }
-.sales-picker-select { width: auto; font: inherit; font-weight: 600; font-size: 13px; color: var(--text); padding: 8px 9px; border: 1px solid var(--line); background: var(--panel); cursor: pointer; }
+/* Busca + Jogo + Raridade + Ordenar numa GRADE com os pés alinhados (em
+   flex-wrap cada um tinha a largura do conteúdo e, no celular, virava uma
+   escada). minmax(0, …): nome de jogo comprido aperta os campos, em vez de
+   empurrar o Ordenar pra fora da janela. */
+.sales-picker-controls {
+  display: grid; grid-auto-flow: column; gap: 8px 10px; align-items: end;
+  grid-template-columns: minmax(160px, 1fr); grid-auto-columns: minmax(0, max-content);
+}
+.sales-picker-search { font: inherit; padding: 9px 12px; border: 1px solid var(--line); background: var(--panel); color: var(--text); text-overflow: ellipsis; }
+/* Campo: rótulo em cima do select. */
+.sales-picker-field { display: flex; flex-direction: column; gap: 3px; margin: 0; font-size: 11px; font-weight: 700; color: var(--subtle); }
+.sales-picker-select { font: inherit; font-weight: 600; font-size: 13px; color: var(--text); padding: 8px 9px; border: 1px solid var(--line); background: var(--panel); text-overflow: ellipsis; cursor: pointer; }
 .sales-picker-select:focus { outline: none; border-color: var(--accent); }
-/* align-content:start + min-height:0 = linhas no tamanho do conteúdo e rolagem
-   funcional; a imagem vai num WRAPPER com aspect-ratio (não no <button>, que
-   colapsava e deixava a imagem transbordar/encavalar). */
+/* align-content:start = linhas no tamanho do conteúdo; a imagem vai num WRAPPER
+   com aspect-ratio (não no <button>, que colapsava e deixava a imagem
+   transbordar/encavalar).
+   min-height = uma carta inteira. Era 0, e a lista cedia toda a altura pro que
+   viesse em cima: com um botão por jogo do site ali, ficou com 0px a 1366×768 e
+   ninguém notou (2026-12-27). Se os campos crescerem de novo, rola a janela. */
 .sales-picker-results {
-  flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  flex: 1 1 auto; min-height: 250px; overflow-y: auto;
   display: grid; gap: 10px; align-content: start;
   grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
 }
@@ -2218,8 +2242,35 @@ input::placeholder {
 /* Condição da cópia no picker (cada cópia que você tem vira um tile). */
 .sales-pick-cond { padding: 0 5px; background: var(--line); color: var(--text); font-weight: 800; font-size: 11px; }
 .sales-pick:hover { border-color: var(--accent); }
-.sales-picker-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); padding-top: 12px; }
+.sales-picker-foot { bottom: -16px; margin-bottom: -16px; padding: 12px 0 16px; border-top: 1px solid var(--line); }
 .sales-picker-count { font-size: 13px; font-weight: 700; color: var(--subtle); }
+@media (pointer: coarse), (max-width: 700px) {
+  .sales-picker-search, .sales-picker-select, .sales-picker-foot button { min-height: 44px; }
+}
+/* Celular e janela baixa: a altura toda, menos o vão do modal. */
+@media (max-width: 700px), (max-height: 700px) {
+  .sales-picker-panel { max-height: 100%; }
+  /* A das Graduadas tem duas linhas a mais que a das Vendas (a dica e a caixa
+     de tirar a cópia solta) e, rolando só a lista, sobrava uma fresta pra ela.
+     Aqui rola a janela INTEIRA, como a tela da carta no celular. */
+  #gradedPickerModal .sales-picker-results { flex: none; overflow: visible; }
+}
+@media (max-width: 700px) {
+  .sales-picker-modal { --vao: 8px; }
+  .sales-picker-panel { gap: 10px; }
+  .sales-picker-head .preview-close { margin: -8px -8px -8px 0; }
+  /* A busca na linha toda e os selects dois a dois; o último sozinho ocupa a
+     linha (Ordenar, quando há o de Jogo), com o rótulo ao lado. */
+  .sales-picker-controls { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sales-picker-search { grid-column: 1 / -1; }
+  .sales-picker-controls > :last-child:nth-child(even) { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 8px; }
+}
+/* Três cartas por linha em todo celular, com o nome em até 4 linhas: é o que
+   deixa uma fileira inteira à vista a 360×640 nas Graduadas. */
+@media (max-width: 460px) {
+  .sales-picker-results { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sales-pick-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+}
 
 .card-grid {
   display: grid;
@@ -4198,19 +4249,31 @@ html[data-detail="set"]:not([data-set-pronto]):not([data-carta]) body:not(.carta
 }
 .cs-art:hover .cs-zoom-ico,
 .cs-art:focus-visible .cs-zoom-ico { opacity: 1; }
-/* Ampliada: a carta sozinha na tela, tocar em qualquer lugar fecha. */
+/* A imagem falhou de vez e o shared.js trocou a pilha pelo verso (semImagem):
+   o botão continua ali, mas sem lupa e sem toque, que não há o que ampliar. */
+button.cs-art:has(> .card-back) { pointer-events: none; }
+.card-back + .cs-zoom-ico { display: none; }
+/* Ampliada: a carta sozinha na tela, tocar em qualquer lugar fecha.
+   A trilha minmax(0, 1fr) é o que faz o max-height da foto valer: na linha
+   automática ela abria no tamanho do arquivo e passava do pé da tela com o
+   celular deitado e no computador.
+   Barras do sistema (2026-12-26): no app em Android 15+ e no site instalado no
+   iPhone a página passa por baixo delas, e 75% do X ficava embaixo da bateria.
+   O X soma o recuo aos 16px dele. A carta fica com o maior dos dois, os 24px ou
+   a barra, porque deitado a altura é curta e somar encolheria a foto à toa. */
 .cs-lightbox {
   position: fixed;
   inset: 0;
   z-index: 70;
   display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
-  padding: 24px;
+  padding: max(24px, env(safe-area-inset-top, 0px)) max(24px, env(safe-area-inset-right, 0px)) max(24px, env(safe-area-inset-bottom, 0px)) max(24px, env(safe-area-inset-left, 0px));
   background: rgba(0, 0, 0, 0.92);
   cursor: zoom-out;
 }
 .cs-lightbox img { max-width: 100%; max-height: 100%; width: auto; height: auto; border-radius: 4.8% / 3.4%; }
-#cardPreviewModal .cs-lightbox .preview-close { position: absolute; top: 16px; right: 16px; }
+#cardPreviewModal .cs-lightbox .preview-close { position: absolute; top: calc(16px + env(safe-area-inset-top, 0px)); right: calc(16px + env(safe-area-inset-right, 0px)); }
 
 /* Coluna da direita: UMA coluna em fluxo (a folha é quem rola). */
 #cardPreviewModal .preview-content {
@@ -4242,7 +4305,17 @@ html[data-detail="set"]:not([data-set-pronto]):not([data-carta]) body:not(.carta
   font-size: 14px;
   font-weight: 700;
 }
-.cs-eyebrow > :is(span, a) + :is(span, a)::before { content: "·"; margin-right: 10px; color: var(--subtle); }
+/* O ponto separa set, número e ano, e é desenhado DENTRO do item. Na bandeira,
+   que tem 20px e corta o que passa, ele empurrava o desenho 13px e só 37%
+   aparecia; no selo da nota saía em cima da cor (2026-12-26). Os dois ficam sem
+   ponto, e a sigla também, que é da bandeira e não outro dado. */
+.cs-eyebrow > :is(span, a) + :is(span, a):not(.card-flag, .card-flag + span, .graded-badge)::before { content: "·"; margin-right: 10px; color: var(--subtle); }
+/* Só a carta com versão em outro idioma tem o botão em volta da bandeira e da
+   sigla; nas outras as duas vêm soltas (langButtonHtml). O vão é o do botão,
+   7px, e a bandeira guarda o lugar da sigla mais larga, 21px: sem isso a linha
+   quebrava entre as duas e o "EN" caía sozinho embaixo, a 390px. */
+.cs-eyebrow > .card-flag { margin-right: 28px; }
+.cs-eyebrow > .card-flag + span { margin-left: -31px; }
 .cs-eyebrow .preview-set-link { color: var(--accent-ink); }
 .preview-set-link { color: inherit; text-decoration: none; }
 .preview-set-link:hover,
@@ -4969,7 +5042,11 @@ html[data-carta] main > :not(#cardPreviewModal):not(.cs-more):not(.cs-esqueleto)
     overflow-y: auto;
   }
   #cardPreviewModal.is-entering .card-preview-panel { animation: cs-push 0.24s cubic-bezier(0.2, 0.8, 0.25, 1) both; }
+  /* flex: none porque a folha é uma coluna flex: ela espremia esta barra até os
+     56px, o recuo de cima sumia e 43% do voltar, que aqui é o fechar, ficava
+     embaixo da hora no app em Android 15+ (2026-12-26). */
   #cardPreviewModal .cs-bar {
+    flex: none;
     gap: 4px;
     min-height: 56px;
     margin: 0 -16px 4px;
@@ -4995,7 +5072,12 @@ html[data-carta] main > :not(#cardPreviewModal):not(.cs-more):not(.cs-esqueleto)
      primeira dobra, acima da barra de ação. */
   .cs-media,
   #cardPreviewModal.is-page .cs-media { position: relative; top: auto; padding: 6px 0 2px; }
-  .cs-art { width: min(100%, calc(50vh * 63 / 88)); width: min(100%, calc(50dvh * 63 / 88)); }
+  /* A carta encolhe o tamanho da barra do sistema: sem isso o valor desceria pra
+     fora da primeira dobra. */
+  .cs-art {
+    width: min(100%, calc((50vh - env(safe-area-inset-top, 0px)) * 63 / 88));
+    width: min(100%, calc((50dvh - env(safe-area-inset-top, 0px)) * 63 / 88));
+  }
   .cs-zoom-ico { opacity: 0.85; width: 34px; height: 34px; }
   #cardPreviewModal .preview-content { gap: 18px; padding-top: 10px; }
   .cs-head { gap: 8px; }
@@ -6811,17 +6893,6 @@ a.setting-open {
 .adm-axis { fill: var(--subtle); font-size: 11px; }
 .adm-bar-a { fill: var(--accent); }
 .adm-bar-b { fill: var(--subtle); opacity: 0.7; }
-/* Funil de ativação da aba Produto. Barras em HTML e não em SVG como o resto
-   do painel: cada passo tem rótulo, número e uma nota embaixo, e empilhar isso
-   num SVG custaria posicionamento manual pra não ganhar nada. A largura é
-   fração do PRIMEIRO passo (não do anterior), senão toda barra ficaria quase
-   cheia e a queda — que é a informação — sumiria. */
-.adm-funil { display: flex; flex-direction: column; gap: 12px; }
-.adm-funil-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 13px; }
-.adm-funil-head strong { font-size: 15px; font-variant-numeric: tabular-nums; }
-.adm-funil-barra { height: 10px; border-radius: 999px; background: var(--line); overflow: hidden; margin: 4px 0 3px; }
-.adm-funil-barra span { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
-.adm-funil-hint { font-size: 11px; color: var(--subtle); line-height: 1.35; }
 .adm-swatch { width: 10px; height: 10px; border-radius: 0; display: inline-block; flex: none; }
 .adm-swatch-a { background: var(--accent); }
 .adm-swatch-b { background: var(--subtle); opacity: 0.7; }
@@ -6837,6 +6908,7 @@ a.setting-open {
 .adm-seg-bar { display: flex; gap: 2px; height: 12px; border-radius: 999px; overflow: hidden; }
 .adm-seg-bar span { flex: 0 1 0; min-width: 3px; }
 .adm-partes .adm-legend { margin-top: 12px; gap: 6px; }
+.adm-partes + .adm-kpis-caixa { margin-top: 18px; }
 .adm-partes .adm-legend-label { white-space: normal; overflow: visible; }
 .adm-treemap svg { width: 100%; height: auto; display: block; }
 .adm-tm-label { font-size: 13px; font-weight: 700; }
@@ -6901,6 +6973,7 @@ a.setting-open {
    tabela já rola de lado, .adm-scroll) e o tempo de leitura sem quebrar no
    meio de "3min 51s". */
 .admin-table td.adm-post { min-width: 200px; }
+.admin-table td.adm-ap { min-width: 128px; }
 .admin-table td.adm-tempo { white-space: nowrap; }
 /* Botões com ícone (CSV, imprimir). */
 .adm-actions { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -6988,6 +7061,9 @@ a.setting-open {
 .adm-kpis-caixa { container-type: inline-size; }
 @container (min-width: 740px) { .adm-kpis-resumo { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @container (min-width: 1116px) { .adm-kpis-resumo { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+/* A mesma ideia com 6 cartões (Engajamento › Scanner, 2026-12-27): 3 + 3 ou os 6. */
+@container (min-width: 552px) { .adm-kpis-seis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@container (min-width: 1116px) { .adm-kpis-seis { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 .adm-kpi { gap: 6px; }
 .adm-kpi .admin-stat-label { margin: 0; font-weight: 700; }
 .adm-kpi-cmp { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; font-size: 12px; color: var(--subtle); }
@@ -7127,6 +7203,10 @@ a.setting-open {
 .adm-mapa-escala { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .adm-mapa-escala li { display: inline-flex; align-items: center; gap: 6px; }
 .adm-geo-cor { width: 14px; height: 10px; border-radius: 0; background: var(--c); flex: none; }
+/* Post do mapa (Divulgação › Blog, 2026-12-31): à direita do título; o nome do
+   post é comprido e o campo não pode empurrar o título pra outra linha. */
+.adm-post-sel { flex: 0 1 380px; min-width: 0; }
+@media (max-width: 700px) { .adm-post-sel { flex-basis: 100%; } }
 /* Mapa à esquerda, ranking à direita; abaixo de 900px de cartão, empilha. */
 .adm-mapa-grade { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(250px, 1fr); gap: 20px 28px; align-items: center; }
 .adm-mapa-lista { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
@@ -8449,6 +8529,7 @@ html[data-sem-carta] .ajuda-mais:has(~ .empty-state:not([hidden])) { display: no
   align-items: center;
   gap: 8px;
   min-height: 44px;
+  margin: 0;
   padding: 0 2px;
   font-size: 13px;
   color: var(--muted);
@@ -8739,6 +8820,315 @@ a.has-news::after { content: ""; display: inline-block; width: 8px; height: 8px;
 }
 @media (prefers-reduced-motion: reduce) {
   .nov-carta, .nov-print, .nov-ir svg, .nov-cta svg { transition: none; }
+}
+
+/* ═══ Hoje no Sleevu (home.html, 2026-12-29) ════════════════════════════════
+   A home de quem já tem conta. Folha própria no split-css (área "hoje"). A cor
+   vem da arte das cartas; o entorno fica neutro. Os banners são escuros nos
+   DOIS temas (texto branco sobre a carta desfocada e um degradê), então a tinta
+   deles é fixa, fora dos tokens. --c-w é a largura da carta em cada leque. */
+.hj-main { display: flex; flex-direction: column; }
+.hj-main ul, .hj-main ol { margin: 0; padding: 0; list-style: none; }
+.hj-main h2 { margin: 0; font-size: 24px; font-weight: 800; line-height: 1.2; letter-spacing: -.01em; }
+.hj-main a { text-decoration: none; }
+.hj-cab { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 22px; }
+.hj-data { font-size: 15px; }
+.hj-busca {
+  display: flex; align-items: center; gap: 10px; flex: 0 1 400px; min-width: 0; height: 48px; padding: 0 16px; box-sizing: border-box;
+  border: 1px solid var(--line); border-radius: 0; background: var(--panel); color: var(--muted); font: inherit; font-size: 16px; text-align: left; cursor: text;
+}
+.hj-busca:hover { border-color: var(--text); }
+.hj-busca svg { flex: none; width: 20px; height: 20px; }
+.hj-busca span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hj-busca kbd { flex: none; padding: 3px 7px; background: var(--panel-strong); font: inherit; font-size: 12px; font-weight: 600; }
+.hj-sec-cab { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
+.hj-sec-cab p { margin: 4px 0 0; font-size: 14px; line-height: 1.4; color: var(--muted); }
+.hj-mais { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 14px; font-weight: 700; color: var(--text); white-space: nowrap; }
+.hj-mais svg, .hj-b-ir svg, .hj-acervo-ir svg { flex: none; width: 16px; height: 16px; transition: transform .2s; }
+.hj-main .is-up { color: var(--up); }
+.hj-main .is-down { color: var(--down); }
+
+/* A carta: canto da carta de verdade. A deitada (.is-deitada, marcada quando a
+   imagem chega) aparece inteira em vez de cortada; no leque ela gira, como quem
+   segura a mão de cartas. Só o leque TODO deitado (.tem-deitada) fica deitado. */
+.hj-c { display: block; width: 100%; aspect-ratio: 63 / 88; object-fit: cover; border-radius: 4.8% / 3.4%; }
+.hj-c.is-deitada { object-fit: contain; border-radius: 0; }
+/* Só aparece quando carregou (o shared marca .is-loaded): a que falha de vez não
+   deixa ícone de imagem quebrada em cima da arte. */
+.hj-c:not(.is-loaded), .hj-fundo img:not(.is-loaded) { opacity: 0; }
+.hj-leque { position: relative; display: block; flex: none; width: calc(var(--c-w) * 1.88); height: calc(var(--c-w) * 1.42); }
+.hj-leque .hj-c {
+  position: absolute; left: 50%; top: 0; width: var(--c-w); margin-left: calc(var(--c-w) / -2);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .42); transform: rotate(var(--gira, 0deg)) scale(var(--cresce, 1)); transition: transform .28s cubic-bezier(.2, .7, .3, 1);
+}
+.hj-leque .is-esq { transform: translate(-44%, 4%) rotate(calc(-9deg + var(--gira, 0deg))) scale(var(--cresce, 1)); }
+.hj-leque .is-dir { transform: translate(44%, 4%) rotate(calc(9deg + var(--gira, 0deg))) scale(var(--cresce, 1)); }
+.hj-leque .is-deitada { --gira: -90deg; --cresce: 1.397; box-shadow: none; filter: drop-shadow(-7px 0 9px rgba(0, 0, 0, .42)); }
+.hj-leque.tem-deitada .hj-c { --gira: 0deg; --cresce: 1; top: 20%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 3.4% / 4.8%; box-shadow: 0 10px 24px rgba(0, 0, 0, .42); filter: none; }
+.hj-fundo { position: absolute; inset: 0; overflow: hidden; }
+.hj-fundo img { position: absolute; inset: -15%; width: 130%; max-width: none; height: 130%; object-fit: cover; filter: blur(26px); }
+.hj-fundo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8, 14, 20, .92) 0%, rgba(8, 14, 20, .74) 45%, rgba(8, 14, 20, .2) 100%); }
+
+/* Destaques: um grande e dois empilhados. No celular, três cartões que passam
+   com o dedo; nada roda sozinho. */
+.hj-destaques { display: grid; grid-template-columns: minmax(0, 1.95fr) minmax(0, 1fr); grid-template-rows: repeat(2, minmax(200px, 1fr)); gap: 16px; }
+.hj-banner {
+  position: relative; display: flex; align-items: center; justify-content: space-between; gap: 14px; min-width: 0; min-height: 200px; box-sizing: border-box;
+  padding: 20px 22px; border-radius: 14px; overflow: hidden; background: #16202a; color: #fff; --c-w: 92px;
+}
+.hj-esq { background: var(--panel); animation: skel-pulse 1.2s ease-in-out infinite; }
+.hj-b1 { grid-row: 1 / 3; min-height: 416px; padding: 40px 44px; gap: 24px; --c-w: 208px; }
+.hj-b1 + .hj-b2:last-child { grid-row: 1 / 3; }
+.hj-banner > .hj-leque { position: relative; }
+.hj-b1 > .hj-leque { margin-right: 12px; }
+.hj-b-txt { position: relative; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.hj-b-txt strong { font-size: 20px; font-weight: 800; line-height: 1.16; letter-spacing: -.01em; text-wrap: balance; overflow-wrap: anywhere; }
+.hj-b-sub { margin-top: 8px; font-size: 14px; line-height: 1.4; color: #dfe6ee; }
+.hj-b1 .hj-b-txt { max-width: 370px; }
+.hj-b1 .hj-b-txt strong { font-size: clamp(28px, 3.1vw, 42px); line-height: 1.08; letter-spacing: -.02em; }
+.hj-b1 .hj-b-sub { margin-top: 14px; font-size: 17px; line-height: 1.45; }
+.hj-b-logo { height: 38px; width: auto; max-width: 220px; object-fit: contain; object-position: left center; margin-bottom: 18px; filter: brightness(0) invert(1); }
+.hj-b-jogo { margin-bottom: 10px; font-size: 17px; font-weight: 700; color: #dfe6ee; }
+.hj-b-ir { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; margin-top: 24px; padding: 0 22px; background: #e3e7ee; color: #0a0c10; font-size: 15px; font-weight: 700; }
+/* Com foto (o post, o print de uma novidade) o cartão é o painel do tema. */
+.hj-banner.is-foto { align-items: stretch; padding: 0; background: var(--panel); color: var(--text); }
+.is-foto .hj-b-txt { flex: 1; justify-content: center; padding: 20px 0 20px 22px; }
+.is-foto .hj-b-sub { color: var(--muted); }
+.hj-b-foto { flex: none; width: 42%; height: auto; object-fit: cover; object-position: left top; }
+.hj-b-foto.is-capa { object-position: right center; }
+
+.hj-falhou { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; margin: 0; color: var(--muted); }
+.hj-falhou a { display: inline-flex; align-items: center; min-height: 44px; color: var(--text); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+/* A coleção, numa linha. Some no Modo Colecionador (é só dinheiro). */
+.hj-faixa { position: relative; display: flex; align-items: center; gap: 36px; min-height: 64px; box-sizing: border-box; margin-top: 16px; padding: 10px 24px; border-radius: 14px; background: var(--panel); }
+.hj-faixa h2 { font-size: 16px; font-weight: 700; letter-spacing: 0; }
+.hj-faixa p { margin: 0; font-size: 14px; color: var(--muted); }
+.hj-faixa-valor { display: flex; align-items: baseline; gap: 10px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.hj-faixa-valor strong { font-size: 22px; font-weight: 800; color: var(--money); }
+.hj-faixa-valor span { font-weight: 700; }
+.hj-faixa .hj-faixa-mudou { flex: 1; }
+.hj-faixa.is-convite { justify-content: space-between; padding: 18px 24px; }
+.is-convite h2 { font-size: 18px; font-weight: 800; }
+.is-convite p { margin-top: 4px; line-height: 1.45; }
+.hj-faixa-botoes { display: flex; gap: 10px; }
+.hj-faixa-botoes .cta { justify-content: center; font-size: 15px; font-weight: 700; white-space: nowrap; }
+
+/* Mercado e Em breve. */
+.hj-dupla { display: grid; grid-template-columns: minmax(0, 1.95fr) minmax(0, 1fr); gap: 16px; margin-top: 48px; }
+.hj-caixa { display: flex; flex-direction: column; min-width: 0; padding: 24px 24px 14px; border-radius: 14px; background: var(--panel); }
+.hj-caixa .hj-sec-cab { align-items: flex-start; margin-bottom: 20px; }
+.hj-jogo select { max-width: 190px; min-height: 44px; font-size: 14px; font-weight: 600; }
+.hj-abas { display: none; }
+.hj-abas svg, .hj-col h3 svg { flex: none; width: 18px; height: 18px; }
+.hj-colunas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+.hj-col { min-width: 0; }
+.hj-col ul { min-height: 385px; color: var(--text); }
+.hj-col h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 16px; font-weight: 700; }
+.hj-linha { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 9px 0; border-top: 1px solid var(--line); color: var(--text); }
+.hj-mini { flex: none; width: 42px; aspect-ratio: 63 / 88; }
+.hj-linha-txt { flex: 1; min-width: 0; }
+.hj-linha-txt strong { display: block; font-size: 15px; font-weight: 700; line-height: 1.3; }
+.hj-linha-txt span { display: block; margin-top: 2px; font-size: 13px; color: var(--muted); }
+.hj-mercado .hj-linha-txt > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hj-linha-val { flex: none; text-align: right; font-variant-numeric: tabular-nums; }
+.hj-linha-val strong { display: block; font-size: 15px; font-weight: 700; }
+.hj-pct { display: inline-block; margin-top: 3px; padding: 1px 6px; font-size: 13px; font-weight: 700; background: color-mix(in srgb, currentColor 13%, transparent); }
+.hj-nada { padding: 16px 0; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+.hj-breve ul { flex: 1; min-height: 340px; }
+.hj-breve .hj-linha { gap: 14px; }
+.hj-dia { flex: none; width: 46px; padding: 7px 0 6px; background: var(--panel-strong); text-align: center; }
+.hj-dia strong { display: block; font-size: 18px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.hj-dia span { display: block; margin-top: 3px; font-size: 12px; line-height: 1; color: var(--muted); }
+.hj-breve > .hj-mais { align-self: flex-start; margin-top: 6px; }
+/* Um dos dois sem o que mostrar (ou o mercado no Modo Colecionador): o outro
+   ocupa a largura, e a lista de datas vira grade. */
+.hj-dupla:has(> [hidden]) { grid-template-columns: minmax(0, 1fr); }
+.hj-dupla:has(> .hj-mercado[hidden]) .hj-breve ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 32px; min-height: 0; }
+
+.hj-sec { margin-top: 56px; }
+.hj-trilho { display: grid; gap: 16px; }
+.hj-sets .hj-trilho { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.hj-set { display: flex; flex-direction: column; height: 100%; border-radius: 14px; overflow: hidden; background: var(--panel); color: var(--text); --c-w: 76px; }
+.hj-set-arte { display: flex; align-items: center; justify-content: center; height: 146px; overflow: hidden; background: var(--panel-strong); }
+.hj-set-txt { display: block; padding: 14px 14px 16px; font-size: 13px; line-height: 1.45; color: var(--muted); }
+.hj-set-txt strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; min-height: 40px; margin-bottom: 8px; font-size: 16px; font-weight: 700; line-height: 1.25; color: var(--text); overflow-wrap: anywhere; }
+.hj-set-txt span { display: block; }
+.hj-set-jogo { color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Novo no Sleevu: três ilustradas e uma coluna de linhas. */
+.hj-novo-grade { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); gap: 24px; }
+.hj-novo .hj-trilho { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.hj-nota { display: block; color: var(--text); --c-w: 104px; }
+.hj-nota-arte { position: relative; display: flex; align-items: flex-end; justify-content: center; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: var(--panel-strong); box-shadow: 0 0 0 1px var(--line); }
+.hj-nota-arte .hj-leque { height: auto; align-self: stretch; margin-top: 7%; }
+.hj-nota-arte > img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: left top; }
+.hj-nota .hj-fundo::after { background: rgba(8, 14, 20, .35); }
+.hj-nota strong { display: block; margin-top: 12px; font-size: 16px; font-weight: 700; line-height: 1.3; }
+.hj-novo time, .hj-post time { display: block; margin-top: 4px; font-size: 13px; color: var(--muted); }
+.hj-novo-linhas a { display: block; padding: 11px 0 12px; border-top: 1px solid var(--line); color: var(--text); }
+.hj-novo-linhas strong { display: block; font-size: 15px; font-weight: 700; line-height: 1.3; }
+
+.hj-vistas .hj-trilho { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 18px; }
+.hj-vista { display: block; color: var(--text); }
+.hj-vista-img { display: block; aspect-ratio: 63 / 88; border-radius: 4.8% / 3.4%; background: var(--panel); }
+.hj-vista-txt { display: flex; gap: 8px; margin-top: 10px; }
+.hj-vista-txt > span:last-child { min-width: 0; }
+.hj-vista-txt span span, .hj-vista-txt strong { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hj-pos { font-size: 20px; font-weight: 800; line-height: 1.05; color: var(--muted); font-variant-numeric: tabular-nums; }
+.hj-vista strong { font-size: 14px; font-weight: 700; line-height: 1.25; }
+.hj-vista-txt span span { margin-top: 2px; font-size: 12px; color: var(--muted); }
+.hj-vista-txt .hj-preco { margin-top: 3px; font-size: 14px; font-weight: 700; color: var(--money); font-variant-numeric: tabular-nums; }
+
+/* Do acervo e do blog. */
+.hj-pe { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); align-items: center; gap: 32px; margin-top: 56px; }
+.hj-pe:has(> [hidden]) { grid-template-columns: minmax(0, 1fr); }
+.hj-acervo { min-width: 0; min-height: 300px; border-radius: 14px; background: var(--panel); }
+.hj-acervo-link { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 28px; min-height: 300px; box-sizing: border-box; padding: 32px 36px; border-radius: 14px; overflow: hidden; background: #2a1c10; color: #fff; }
+.hj-acervo .hj-fundo::after { background: linear-gradient(90deg, rgba(16, 12, 8, .93) 0%, rgba(16, 12, 8, .76) 55%, rgba(16, 12, 8, .34) 100%); }
+.hj-acervo-txt { position: relative; max-width: 380px; font-size: 15px; line-height: 1.5; color: #ece5da; }
+.hj-acervo-txt strong { display: block; margin-bottom: 10px; font-size: 24px; font-weight: 800; line-height: 1.2; color: #fff; text-wrap: balance; }
+.hj-acervo-ir { display: flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 10px; font-size: 14px; font-weight: 700; color: #f0d3a4; }
+.hj-acervo-cartas { position: relative; display: flex; flex: none; padding-right: 8px; }
+.hj-acervo-cartas .hj-c { width: 150px; box-shadow: 0 10px 24px rgba(0, 0, 0, .42); transform: rotate(-5deg); }
+.hj-acervo-cartas .hj-c + .hj-c { margin: 18px 0 0 -34px; transform: rotate(5deg); }
+.hj-acervo-cartas .is-deitada { box-shadow: none; filter: drop-shadow(-7px 0 9px rgba(0, 0, 0, .42)); transform: rotate(-95deg) scale(1.397); }
+.hj-acervo-cartas.tem-deitada { flex-direction: column; }
+.hj-acervo-cartas.tem-deitada .hj-c { width: 190px; aspect-ratio: 440 / 303; object-fit: cover; border-radius: 3.4% / 4.8%; box-shadow: 0 10px 24px rgba(0, 0, 0, .42); filter: none; transform: rotate(-5deg); }
+.hj-acervo-cartas.tem-deitada .hj-c + .hj-c { margin: -30px 0 0 96px; transform: rotate(4deg); }
+.hj-blog { min-width: 0; }
+.hj-blog ul { display: grid; gap: 20px; min-height: 218px; }
+.hj-post { display: flex; align-items: center; gap: 16px; color: var(--text); }
+.hj-post img { flex: none; width: 176px; height: auto; aspect-ratio: 16 / 9; border-radius: 12px; object-fit: cover; }
+.hj-post strong { display: block; font-size: 16px; font-weight: 700; line-height: 1.3; }
+
+/* Os blocos já têm esqueleto: o aviso "Carregando informações" do site ficaria
+   por cima da página pronta. Volta só pra conta sem carta no aparelho, que pode
+   estar esperando a coleção descer da nuvem. */
+.hj-quieta .page-loading { display: none; }
+
+/* Enquanto carrega, o bloco guarda o lugar: nada pula quando o arquivo chega. */
+.hj-sec[aria-busy="true"] .hj-trilho { min-height: 290px; border-radius: 14px; background: var(--panel); animation: skel-pulse 1.2s ease-in-out infinite; }
+.hj-acervo[aria-busy="true"] { animation: skel-pulse 1.2s ease-in-out infinite; }
+
+html[data-collector-mode] .hj-faixa:not(.is-convite), html[data-collector-mode] .hj-mercado, html[data-collector-mode] .hj-preco { display: none; }
+html[data-collector-mode] .hj-dupla { grid-template-columns: minmax(0, 1fr); }
+html[data-collector-mode] .hj-breve ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 32px; min-height: 0; }
+
+@media (hover: hover) {
+  .hj-main a:hover strong, .hj-mais:hover span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .hj-faixa a:hover strong, .hj-linha-val strong, .hj-dia strong { text-decoration: none !important; }
+  .hj-mais:hover svg, .hj-banner:hover .hj-b-ir svg, .hj-acervo-link:hover .hj-acervo-ir svg { transform: translateX(3px); }
+  .hj-banner:hover .hj-leque .is-esq, .hj-set:hover .is-esq, .hj-nota:hover .is-esq { transform: translate(-50%, 3%) rotate(calc(-12deg + var(--gira, 0deg))) scale(var(--cresce, 1)); }
+  .hj-banner:hover .hj-leque .is-dir, .hj-set:hover .is-dir, .hj-nota:hover .is-dir { transform: translate(50%, 3%) rotate(calc(12deg + var(--gira, 0deg))) scale(var(--cresce, 1)); }
+}
+
+@media (min-width: 861px) and (max-width: 1180px) {
+  .hj-b1 { padding: 32px; --c-w: 150px; }
+  .hj-dupla, .hj-pe { grid-template-columns: minmax(0, 1fr); }
+  .hj-breve ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; min-height: 0; }
+  .hj-sets .hj-trilho { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .hj-vistas .hj-trilho { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .hj-novo-grade { grid-template-columns: minmax(0, 1fr); }
+  .hj-novo-linhas { columns: 2; column-gap: 32px; }
+  .hj-novo-linhas li { break-inside: avoid; }
+  .hj-faixa { gap: 20px; }
+}
+
+/* Celular e tablet em pé (o corte da busca no cabeçalho, no shared.js). A ordem
+   muda: os sets que saíram vêm antes do calendário. */
+@media (max-width: 860px) {
+  .hj-cab { margin-bottom: 16px; }
+  .hj-busca { display: none; }
+  .hj-data { font-size: 14px; }
+  .hj-main h2 { font-size: 22px; }
+  .hj-destaques { order: 1; }
+  .hj-faixa { order: 2; }
+  .hj-dupla { display: contents; }
+  .hj-mercado { order: 3; }
+  .hj-sets { order: 4; }
+  .hj-breve { order: 5; }
+  .hj-novo { order: 6; }
+  .hj-vistas { order: 7; }
+  .hj-pe { order: 8; }
+  /* Trilhos: vão até a borda da tela e param em cada cartão. */
+  .hj-destaques, .hj-main .hj-trilho {
+    --borda: 20px; /* a calha do --content-w */
+    display: flex; gap: 12px; margin: 0 calc(var(--borda) * -1); padding: 0 var(--borda); scroll-padding: 0 var(--borda);
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+  }
+  .hj-destaques::-webkit-scrollbar, .hj-trilho::-webkit-scrollbar { display: none; }
+  .hj-destaques > *, .hj-trilho > * { flex: none; scroll-snap-align: start; }
+  .hj-banner, .hj-b1 { width: min(326px, 84vw); height: 404px; min-height: 0; flex-direction: column-reverse; align-items: stretch; gap: 16px; padding: 26px 20px 20px; --c-w: 128px; }
+  .hj-banner > .hj-leque { align-self: center; margin: 0; }
+  .hj-fundo::after { background: linear-gradient(180deg, rgba(8, 14, 20, .25) 0%, rgba(8, 14, 20, .6) 50%, rgba(8, 14, 20, .94) 100%); }
+  .hj-b-txt strong, .hj-b1 .hj-b-txt strong { font-size: 24px; line-height: 1.1; }
+  .hj-b1 .hj-b-txt { max-width: none; }
+  .hj-b1 .hj-b-sub { margin-top: 8px; font-size: 14px; line-height: 1.4; }
+  .hj-b-logo { height: 26px; margin-bottom: 10px; }
+  .hj-b-jogo { margin-bottom: 6px; font-size: 14px; }
+  .hj-b-ir { display: none; } /* o cartão inteiro é o botão */
+  .is-foto .hj-b-txt { flex: 1; justify-content: flex-start; padding: 18px 20px 20px; }
+  .hj-banner.is-foto { gap: 0; padding: 0; justify-content: flex-end; }
+  .hj-b-foto { width: 100%; aspect-ratio: 16 / 9; }
+
+  .hj-faixa { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; margin-top: 12px; padding: 14px 16px; }
+  .hj-faixa:not(.is-convite) h2 { font-size: 14px; font-weight: 400; color: var(--muted); }
+  .hj-faixa > .hj-mais { grid-column: 2; grid-row: 1 / 3; justify-content: flex-end; min-width: 44px; }
+  .hj-faixa > .hj-mais::after { content: ""; position: absolute; inset: 0; }
+  .hj-faixa > .hj-mais span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .hj-faixa > .hj-mais svg { width: 20px; height: 20px; }
+  .hj-faixa .hj-faixa-mudou { grid-column: 1 / 3; margin-top: 4px; font-size: 13px; }
+  .hj-faixa-mudou:empty { display: none; }
+  .hj-faixa.is-convite { display: block; padding: 18px 16px 16px; }
+  .hj-faixa-botoes { margin-top: 14px; }
+  .hj-faixa-botoes .cta { flex: 1; padding: 0 12px; }
+
+  .hj-caixa { margin-top: 40px; padding: 0; border-radius: 0; background: none; }
+  .hj-caixa .hj-sec-cab { margin-bottom: 14px; }
+  .hj-mercado .hj-sec-cab { display: block; }
+  .hj-jogo { display: block; margin-top: 12px; }
+  .hj-jogo select { width: 100%; max-width: none; font-size: 16px; }
+  .hj-abas { display: flex; padding: 3px; background: var(--panel-strong); }
+  .hj-abas button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border: 0; border-radius: 0; background: none; color: var(--muted); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+  .hj-abas button[aria-pressed="true"] { background: var(--panel); }
+  .hj-abas [data-hj-lado="up"][aria-pressed="true"] { color: var(--up); }
+  .hj-abas [data-hj-lado="down"][aria-pressed="true"] { color: var(--down); }
+  .hj-colunas { display: block; margin-top: 4px; }
+  .hj-col h3 { display: none; } /* a aba já diz */
+  .hj-col li:first-child > * { border-top: 0; }
+  .hj-mercado[data-lado="up"] .is-down.hj-col, .hj-mercado[data-lado="down"] .is-up.hj-col { display: none; }
+  .hj-breve ul { min-height: 0; }
+  .hj-breve li:nth-child(n + 5) { display: none; }
+  .hj-dupla:has(> .hj-mercado[hidden]) .hj-breve ul, html[data-collector-mode] .hj-breve ul { display: block; }
+
+  .hj-sec, .hj-pe { margin-top: 40px; }
+  .hj-sets li { width: 168px; }
+  .hj-set { --c-w: 72px; }
+  .hj-novo-grade { display: block; }
+  .hj-novo .hj-trilho { gap: 12px; }
+  .hj-novo .hj-trilho li { width: 272px; }
+  .hj-main .hj-novo-linhas { margin-top: 18px; }
+  .hj-novo-linhas li:nth-child(n + 4) { display: none; }
+  .hj-vistas .hj-trilho { gap: 12px; }
+  .hj-vistas li { width: 126px; }
+
+  .hj-pe { display: block; }
+  .hj-acervo-link { flex-direction: column-reverse; align-items: stretch; gap: 26px; padding: 28px 20px 14px; }
+  .hj-acervo .hj-fundo::after { background: linear-gradient(180deg, rgba(16, 12, 8, .4) 0%, rgba(16, 12, 8, .93) 55%, rgba(16, 12, 8, .96) 100%); }
+  .hj-acervo-txt { max-width: none; }
+  .hj-acervo-txt strong { font-size: 20px; }
+  .hj-acervo-cartas { align-self: center; padding: 0; }
+  .hj-acervo-cartas .hj-c { width: 128px; }
+  .hj-acervo-cartas.tem-deitada .hj-c { width: 150px; }
+  .hj-blog { margin-top: 40px; }
+  .hj-blog ul { gap: 18px; min-height: 158px; }
+  .hj-post img { width: 124px; }
+  .hj-post strong { font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hj-leque .hj-c, .hj-mais svg, .hj-b-ir svg, .hj-acervo-ir svg { transition: none; }
+  .hj-esq, .hj-main [aria-busy="true"] .hj-trilho, .hj-acervo[aria-busy="true"] { animation: none; }
 }
 
 /* ═══ Blog (2026-09-30) — lista (/blog), post (/blog/<slug>) e a prévia do
@@ -9243,9 +9633,12 @@ select.bed-input { padding: 0 10px; }
 .bed-preview-scroll { flex: 1; overflow: auto; padding: 22px 26px 40px; }
 .bed-edit.is-cheia .bed-body { grid-template-columns: minmax(0, 1fr); }
 .bed-edit.is-cheia .bed-write { display: none; }
+/* O recuo das barras do sistema entra no topo e na direita: o X de fechar mora
+   nesse canto, e com o aparelho deitado ficava embaixo delas (2026-12-26). */
 .bed-config {
   position: fixed; top: 0; right: 0; bottom: 0; z-index: 30; width: min(420px, 100vw); overflow: auto;
-  padding: 18px 20px 40px; border-left: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow-pop);
+  padding: calc(18px + env(safe-area-inset-top, 0px)) calc(20px + env(safe-area-inset-right, 0px)) 40px 20px;
+  border-left: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow-pop);
   transform: translateX(105%); visibility: hidden; transition: transform 0.2s ease, visibility 0.2s;
 }
 .bed-edit.is-config .bed-config { transform: none; visibility: visible; }
@@ -10534,7 +10927,12 @@ html:not([lang^="en"]) .sx-sobre[data-idioma="en"] { visibility: hidden; }
    que caía a 2.9 — lint do hallmark, 2026-12-07. */
 .sale-sold-btn:hover { background: color-mix(in srgb, var(--up-fill) 80%, #000); }
 /* Popup de confirmação (reusa o shell do picker). */
-.sold-confirm-panel { max-width: 420px; }
+/* A altura toda: os 88% da moldura deixavam 11px de fora a 1366×768, e a janela
+   ganhava barra de rolagem à toa.
+   scroll-padding: o título (até 68px) e o rodapé (até 117px) são grudados, e o
+   campo que ganhava o foco numa tela baixa (deitado, ou com o teclado aberto)
+   parava atrás de um deles. */
+.sold-confirm-panel { max-width: 420px; max-height: 100%; scroll-padding: 76px 0 126px; }
 .sold-confirm-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
 .sold-confirm-card { display: flex; align-items: center; gap: 10px; }
 .sold-confirm-thumb { flex: none; width: 52px; overflow: hidden; }
@@ -10544,7 +10942,15 @@ html:not([lang^="en"]) .sx-sobre[data-idioma="en"] { visibility: hidden; }
 .sold-confirm-field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; color: var(--subtle); }
 .sold-confirm-field .sale-price-field { display: flex; }
 .sold-confirm-field input[type="date"] { height: 38px; border: 1px solid var(--line); background: var(--surface); color: var(--text); padding: 0 10px; font: inherit; }
-.sold-confirm-note { margin: 0; font-size: 13px; font-weight: 700; color: var(--danger); }
+/* Os dois campos da taxa (% e dinheiro) dividem a linha. Estas duas regras e a
+   .sold-fee, do histórico, moravam no bloco do Portfólio e foram embora com ele
+   em 2026-10-09: os campos ficaram empilhados e colados, e a janela cresceu. */
+.sold-fee-fields { display: flex; gap: 8px; }
+.sold-fee-pct { flex: 0 0 78px; }
+/* O aviso mora no rodapé, que é grudado. No corpo, numa tela baixa (360×640),
+   ele ficava atrás dos botões, e dava pra confirmar sem ter visto. */
+.sold-confirm-panel .sales-picker-foot { flex-wrap: wrap; }
+.sold-confirm-note { flex: 1 0 100%; margin: 0; font-size: 13px; font-weight: 700; color: var(--danger); }
 /* Histórico de vendas realizadas: linhas compactas. */
 .sold-header { display: flex; align-items: baseline; gap: 12px; margin-top: 26px; }
 .sold-summary { color: var(--muted); font-size: 13px; font-weight: 700; }
@@ -10561,17 +10967,28 @@ html:not([lang^="en"]) .sx-sobre[data-idioma="en"] { visibility: hidden; }
 .sold-info { display: flex; flex-direction: column; min-width: 0; }
 .sold-info strong { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sold-info span { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Preço e resultado: duas colunas no computador (o bloco não conta na grade) e
+   uma pilha no celular. */
+.sold-nums { display: contents; }
 .sold-paid, .sold-price { font-size: 13px; font-weight: 700; text-align: right; }
 .sold-price { font-weight: 800; }
+/* A taxa descontada, embaixo do preço bruto. */
+.sold-fee { display: block; font-size: 11px; font-weight: 700; color: var(--subtle); cursor: help; }
 .sold-pnl { font-size: 13px; font-weight: 800; text-align: right; }
 .sold-pnl.is-up { color: var(--up); }
 .sold-pnl.is-down { color: var(--down); }
 .sold-pnl.is-na { color: var(--subtle); font-weight: 600; }
 .sold-del { position: static; }
 @media (max-width: 700px) {
-  .sold-row { grid-template-columns: 34px minmax(0, 1fr) 90px 30px; }
+  /* Uma coluna por item que aparece. Eram quatro para cinco, e o X caía pra uma
+     segunda linha, embaixo da foto. */
+  .sold-row { grid-template-columns: 34px minmax(0, 1fr) auto 44px; }
   .sold-date, .sold-paid { display: none; }
   .sold-row-head { display: none; }
+  .sold-nums { display: flex; flex-direction: column; gap: 2px; white-space: nowrap; }
+  /* Sem o cabeçalho da tabela, um "—" solto não diz nada. */
+  .sold-pnl.is-na { display: none; }
+  .sold-del { min-height: 44px; padding: 0; }
 }
 /* Wishlist: cartas desejadas à venda por outros colecionadores (trade matching). */
 .wish-sellers { margin: 4px 0 14px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
@@ -11683,6 +12100,11 @@ button.pf-alloc-row:hover .pf-alloc-name, a.pf-alloc-row:hover .pf-alloc-name { 
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12);
   vertical-align: middle;
 }
+/* O contorno branco some no tema claro: o campo branco da bandeira do Japão se
+   juntava com o painel e sobrava só o círculo vermelho (2026-12-27). Aqui ele é
+   escuro, no tom do fio das etiquetas da ficha (.cap-etq), e vai por DENTRO da
+   caixa: por fora, a pizza e as barras do Painel cortavam o lado esquerdo. */
+[data-theme="light"] .card-flag { box-shadow: none; outline: 1px solid color-mix(in srgb, var(--text) 22%, transparent); outline-offset: -1px; }
 
 /* A <img> de data: URI da bandeira (cardFlag no shared.js, desde 2026-10-08). */
 .card-flag > * {
@@ -13467,6 +13889,7 @@ html[data-detail="set"] .page-head-bar.page-head-stack,
 .binder-result-flag .card-flag {
   width: 22px;
   height: 15px;
+  outline: none; /* o contorno aqui é o de cima, da etiqueta: com o do tema claro ficava linha dupla */
 }
 /* Valor de referência da carta, embaixo. */
 .binder-result-meta {
@@ -14199,6 +14622,9 @@ fieldset.setting-pais-grupo legend { color: var(--text); font-weight: 700; }
 /* --- Números -------------------------------------------------------------- */
 /* Hairlines em cima e embaixo (as mesmas do og-image e do kit de parceiros),
    números alinhados à esquerda com divisória entre eles. */
+.lp-catalog-links { display: flex; flex-wrap: wrap; gap: 0 20px; margin-top: 8px; justify-content: center; }
+.lp-catalog-links a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; font-size: .93rem; text-underline-offset: 4px; color: var(--text); text-decoration: underline; }
+.lp-catalog-links a:hover { color: var(--accent-ink); }
 .lp-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .lp-stat { padding: clamp(18px, 2.4vw, 28px) clamp(14px, 2vw, 26px); }
 .lp-stat:first-child { padding-left: 0; }
@@ -15732,14 +16158,6 @@ fieldset.setting-pais-grupo legend { color: var(--text); font-weight: 700; }
    que aqui não existem). A dica é a frase longa, então ganha largura. */
 .vnd-new-card.is-vazio { flex-basis: 100%; min-height: 0; padding: 32px 20px; }
 .vnd-new-card.is-vazio span:last-child { max-width: 46ch; font-size: 14px; line-height: 1.45; }
-/* Picker: busca + Jogo + Raridade + Ordenar numa GRADE com os pés alinhados
-   (em flex-wrap cada um tinha a largura do conteúdo e, no celular, virava uma
-   escada de caixas de tamanhos diferentes). */
-.vnd-picker-controls { display: grid; grid-auto-flow: column; grid-template-columns: minmax(160px, 1fr); grid-auto-columns: max-content; align-items: end; }
-.vnd-picker-controls .sales-picker-search,
-.vnd-picker-controls .sales-picker-field { height: auto; margin: 0; }
-.vnd-picker-controls .sales-picker-search { height: 42px; }
-.vnd-picker-controls .sales-picker-select { width: 100%; height: 42px; }
 /* Picker: carta com as cópias em OUTRA pasta (tocar traz pra cá). */
 .sales-pick.vnd-elsewhere { opacity: 0.72; }
 .vnd-pick-where { display: block; margin-top: 3px; font-size: 11px; font-weight: 700; color: var(--accent-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -15757,11 +16175,6 @@ fieldset.setting-pais-grupo legend { color: var(--text); font-weight: 700; }
   /* Card da pasta com 2 por linha: o compartilhar sai do rodapé (fica no
      "⋯", como "Copiar link") pra o valor caber inteiro. */
   .vnd-folder .coll-card-acts [data-vnd-share] { display: none; }
-  /* Picker: a busca na linha toda e os selects dois a dois; o último sozinho
-     ocupa a linha (Ordenar, quando há o de Jogo). */
-  .vnd-picker-controls { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-columns: auto; }
-  .vnd-picker-controls .sales-picker-search,
-  .vnd-picker-controls > :last-child:nth-child(even) { grid-column: 1 / -1; }
 }
 
 /* Seletor de versão inline: ocupa a largura toda da linha (grid-column: 1/-1),
@@ -16324,6 +16737,16 @@ html[data-iab="app"] [data-binder-tab-btn="print"] { display: none; }
    resposta ficarem lado a lado na leitura. */
 .vs-table tbody td:first-child { color: var(--muted); width: 26%; }
 .vs-table tbody tr:nth-child(odd) td { background: color-mix(in srgb, var(--panel-strong) 45%, transparent); }
+@media (max-width: 620px) {
+  .vs-table, .vs-table tbody { display: block; min-width: 0; }
+  .vs-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .vs-table tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 12px; border: 1px solid var(--line); }
+  .vs-table tbody td:first-child { grid-column: 1 / -1; width: auto; color: var(--text); font-weight: 700; background: var(--panel-strong); }
+  .vs-table tbody td + td { border: none; overflow-wrap: anywhere; }
+  .vs-table tbody td:nth-child(2)::before, .vs-table tbody td:nth-child(3)::before { display: block; font-weight: 700; margin-bottom: 4px; }
+  .vs-table tbody td:nth-child(2)::before { content: "Sleevu"; }
+  .vs-table tbody td:nth-child(3)::before { content: "Collectr"; }
+}
 .vs-stamp { color: var(--muted); font-size: 13px; border-left: 3px solid var(--line); padding-left: 12px; }
 
 /* ── Mercado do jogo (sets.html, src/mercado.js) ──────────────────────────

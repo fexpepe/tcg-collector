@@ -54,17 +54,40 @@
 //     achou irmã e a foto do par existe. No Yu-Gi-Oh o número muda de set pra
 //     set, e o nome sozinho erra: a Raigeki do Rarity Collection 5 tem texto
 //     japonês sobre o desenho e o nome não avisa. No Dragon Ball Super Masters
-//     é a promo que só muda o carimbo (26/12/2026).
+//     é a promo que só muda o carimbo; no Digimon, o Demo Deck e os packs de
+//     torneio de loja (26/12/2026); no Final Fantasy, os decks do mundial e o
+//     Heavensward; no One Piece, os decks prontos e as promos com selo
+//     (27/12/2026).
+//   - `soPares`: a regra do nome e do número não vale neste jogo, só a tabela.
+//     São seis jogos, ligados em 27/12/2026 com os pares conferidos um a um.
+//   - `cartaz: true` num par: o TCGplayer diz que a carta tem foto, mas o
+//     arquivo é o aviso "Image Coming Soon" (ver CARTAZES abaixo) ou nem
+//     existe (403). A carta conta como sem foto e não serve de irmã pra
+//     ninguém.
+//   - `foilVizinha`: grupos em que a promo "(Foil)" tem o número logo depois
+//     do da comum de mesmo nome (D-PR/1101EN e D-PR/1100EN). A regra do
+//     número igual não as juntava. Aqui o imageCount também mente ao
+//     contrário: 28 delas diziam ter foto e o CDN respondia 403, então quem
+//     decide é o HEAD, na carta e na irmã.
 //
-// Quem usa: Riftbound (regra pura), Yu-Gi-Oh (`arte` e `pares`), Weiß (`arte`),
-// FFTCG (`arte`: a Noir), Palworld (regra pura), One Piece e DBFW
-// (REGRAS_BANDAI), Digimon (REGRAS_DIGIMON), DBS Masters (REGRAS_DBS).
-// Ficaram de fora, medido no mesmo dia: Union Arena (as sem foto são as
-// paralelas "(SR*)", outra arte), Sorcery (sem número, e a promo tem arte
-// própria), Godzilla (o "+" do Promotion Pack é outra arte em 38 de 102
-// pares), Gundam (as 4 sem foto são "(Judge Pack 03)", sem par com foto pra
-// conferir a arte) e os jogos sem carta sem foto (Cyberpunk, WoW, Naruto) ou
-// sem irmã (FAB, SWU). Jogo novo: medir antes de ligar.
+// Quem usa: Riftbound (regra pura e `pares`), Yu-Gi-Oh (`arte` e `pares`), Weiß
+// (`arte`), FFTCG (`arte`: a Noir, e `pares`), Palworld (regra pura), DBFW
+// (REGRAS_BANDAI e `pares`), One Piece (REGRAS_ONEPIECE e `pares`), Digimon
+// (REGRAS_DIGIMON e `pares`), DBS Masters (REGRAS_DBS), Vanguard
+// (REGRAS_VANGUARD e `pares`). O Weiß tem ainda uma tabela própria, fora
+// daqui, porque a maioria vem do site oficial (aplicaConferidas no
+// sync-weiss.mjs).
+// Só com a tabela (`soPares`), porque a regra erra ou não alcança: Union Arena
+// (o mesmo número no UE01NC é outra arte), Sorcery (sem número, e a promo tem
+// arte própria), Godzilla (o "+" do Promotion Pack é outra arte em 38 de 102
+// pares), Gundam (promo de juiz), Shadowverse (a ficha P07 é a T07 em foil) e
+// FAB (a promo dourada tem número próprio).
+// Ficaram de fora: Star Wars: Unlimited (medido em 27/12/2026: a promo e a do
+// Gift Box têm arte própria nos 11 pares vistos), Grand Archive, e os
+// jogos sem carta sem foto (Cyberpunk, WoW, Naruto). Jogo novo: medir antes de
+// ligar.
+
+import { readFile } from "node:fs/promises";
 
 const QUALIFICADORES_DO_FIM = /(\s*\([^()]*\))+\s*$/;
 // "(060)", "(OP17-119)", "(P-053)": código ou número repetido no nome, não
@@ -92,7 +115,7 @@ export function temLetraDeVariante(numero) {
   return /\d[a-z](?=\/|$)/i.test(numeroBase(numero));
 }
 
-const semFoto = (p) => p.imageCount === 0;
+const semFoto = (p, pares = {}) => p.imageCount === 0 || !!(pares[p.productId] || {}).cartaz;
 const chave = (p) => `${nomeBase(p.name).toLowerCase()}|${numeroBase(p.number).toLowerCase()}`;
 
 function distancia(a, b) {
@@ -117,7 +140,33 @@ export const REGRAS_BANDAI = {
 // (ver `doNome` abaixo). Medido em 14/12/2026 nas 31 "(X Antibody)" de Release
 // Event e Pre-Release que TÊM foto: a regra acha a carta do set nas 31, e nos
 // 8 pares conferidos na imagem a arte é a mesma, só muda o selo.
-export const REGRAS_DIGIMON = { ...REGRAS_BANDAI, doNome: /^x antibody$/i };
+//
+// Em 26/12/2026 entraram os "Celebration Event Cards" (edição com selo dos
+// Release Special Booster) e, como parte do nome, "(English Exclusive)" e
+// "(Awakened)": 85 cartas sem foto. Conferido nos 115 pares com foto dos dois
+// lados (66 do Celebration 2.0, 1 do 2.5, 48 do Exceed Apocalypse): mesma arte
+// em todos.
+export const REGRAS_DIGIMON = {
+  soArteBase: true,
+  carimbo: /\s*(?:(?:Release|Celebration) Event Cards|Pre-Release Cards|:?\s*\d+\w* Anniversary Tournament Cards)\s*$/i,
+  doNome: /^(?:x antibody|english exclusive|awakened)$/i
+};
+
+// One Piece: o codinome da Baroque Works vem entre parênteses e é o NOME da
+// carta ("Mr.2.Bon.Kurei(Bentham)", "Mr.3(Galdino)"), como o da Grandma Nyon e
+// o do Zephyr (Navy). Com `soArteBase` contava como arte, e a Release Event
+// ficava sem irmã. Medido em 27/12/2026 nas 15 Release Event e Pre-Release com
+// esses nomes que têm foto dos dois lados: mesma arte nas 15.
+export const REGRAS_ONEPIECE = {
+  ...REGRAS_BANDAI,
+  doNome: /^(?:bentham|galdino|daz\.bonez|babe|gem|zala|marianne|drophy|grandma nyon|navy|brownbeard)$/i
+};
+
+// Vanguard: a promo D-PR sai em par, a comum e a "(Foil)" no número seguinte.
+// Medido em 27/12/2026: 185 pares com foto dos dois lados, mesma arte em todos
+// (72 vistos um a um, os de nota mais baixa; os outros acima de 0,99). Faltava
+// a foto de 81 "(Foil)". Só este grupo: nos outros a foil tem o mesmo número.
+export const REGRAS_VANGUARD = { foilVizinha: /^D Promo Cards$/ };
 
 // Qualificadores que identificam a arte, ordenados, numa string comparável.
 // `doNome`: parêntese que faz parte do NOME da carta, não da versão. No Digimon
@@ -140,7 +189,7 @@ export function setSemCarimbo(grupo, carimbo) {
 // só a regra `carimbo` usa). Devolve Map productId sem foto → productId da
 // irmã com foto. `regras`: ver o cabeçalho.
 export function irmasComFoto(produtos, regras = {}) {
-  const { carimbo = null, soArteBase = false, pares = {} } = regras;
+  const { carimbo = null, soArteBase = false, soPares = false, pares = {} } = regras;
   const mesmoSet = (p, q) => {
     if (!carimbo) return true;
     const a = setSemCarimbo(p.grupo, carimbo);
@@ -149,7 +198,7 @@ export function irmasComFoto(produtos, regras = {}) {
   const comFoto = new Map();
   const temFoto = new Set();
   for (const p of produtos) {
-    if (semFoto(p)) continue;
+    if (semFoto(p, pares)) continue;
     temFoto.add(p.productId);
     const k = chave(p);
     if (!comFoto.has(k)) comFoto.set(k, []);
@@ -157,13 +206,13 @@ export function irmasComFoto(produtos, regras = {}) {
   }
   const irmas = new Map();
   for (const p of produtos) {
-    if (!semFoto(p)) continue;
+    if (!semFoto(p, pares)) continue;
     const minhaArte = qualificadoresDeArte(p.name, regras);
     const conferida = (pares[p.productId] || {}).foto;
     const doPar = temFoto.has(conferida) ? conferida : null;
     // O par vale também pra carta com qualificador ("(Level 2)"), que a regra
     // da arte base pula: foi conferido na imagem, não deduzido do nome.
-    if (soArteBase && minhaArte) {
+    if (soPares || (soArteBase && minhaArte)) {
       if (doPar) irmas.set(p.productId, doPar);
       continue;
     }
@@ -182,6 +231,34 @@ export function irmasComFoto(produtos, regras = {}) {
   return irmas;
 }
 
+// "D-PR/1101EN" → ["D-PR/", 1101, "EN"]; nulo quando não tem número.
+function partesDoNumero(numero) {
+  const m = /^(.*?)(\d+)(\D.*)?$/.exec(numeroBase(numero));
+  return m ? [m[1], Number(m[2]), m[3] || ""] : null;
+}
+
+// Regra `foilVizinha`: Map productId da "(Foil)" → productId da comum de mesmo
+// nome, no mesmo grupo, com o número imediatamente anterior. Entra toda foil,
+// com ou sem imageCount: quem confere se falta foto é o `aplica`.
+export function foilsVizinhas(produtos, { foilVizinha = null, pares = {} } = {}) {
+  const achadas = new Map();
+  if (!foilVizinha) return achadas;
+  const doGrupo = produtos.filter((p) => foilVizinha.test(String(p.grupo || "")));
+  const foil = (p) => qualificadores(p.name).includes("foil");
+  for (const p of doGrupo.filter(foil)) {
+    const meu = partesDoNumero(p.number);
+    if (!meu) continue;
+    const comum = doGrupo.find((q) => {
+      if (q.groupId !== p.groupId || foil(q) || semFoto(q, pares)) return false;
+      if (nomeBase(q.name).toLowerCase() !== nomeBase(p.name).toLowerCase()) return false;
+      const dela = partesDoNumero(q.number);
+      return !!dela && dela[0] === meu[0] && dela[2] === meu[2] && dela[1] === meu[1] - 1;
+    });
+    if (comum) achadas.set(p.productId, comum.productId);
+  }
+  return achadas;
+}
+
 // O imageCount da TCGCSV atrasa. Em 12/11, 22 das 23 cartas do FB11 do DBFW
 // que a regra trocaria já tinham foto no CDN (subiu depois do espelho do dia),
 // e 56 Pre-Release antigas do Digimon têm a foto própria, com o selo, e
@@ -189,13 +266,29 @@ export function irmasComFoto(produtos, regras = {}) {
 // respondeu 200, ela fica com a dela. Erro de rede conta como "sem foto" (o
 // imageCount já disse isso).
 const UA = "Sleevu (sleevu.app) catalog sync";
+// "TCGPLAYER / Image Coming Soon": em vez de não ter foto, 30 produtos (22 do
+// One Piece e 8 do Digimon, medido em 27/12/2026) têm este cartaz no lugar
+// dela, com imageCount 1. A Nami ST01-007 aparecia assim no site. São três
+// gravações do mesmo desenho, todas de 32.552 bytes; o ETag do CDN é o md5 do
+// arquivo, então o HEAD já reconhece, e no dia em que a foto entrar ele muda.
+export const CARTAZES = new Set([
+  "6810409b5f6564ddf54aabf123f3819e",
+  "cadb07e32b4400ddd93be6206bffc7f6",
+  "6bf1b043ee6b171e9b1c2e87f790564a"
+]);
 export async function temFotoNoCdn(url) {
   try {
     const r = await fetch(url, { method: "HEAD", headers: { "User-Agent": UA } });
-    return r.ok;
+    return r.ok && !CARTAZES.has(String(r.headers.get("etag") || "").replace(/^W\/|"/g, ""));
   } catch {
     return false;
   }
+}
+
+// A tabela `pares` de um jogo: scripts/data/<jogo>-foto-de-outra-tiragem.json.
+export async function paresConferidos(jogo) {
+  const arquivo = new URL(`../data/${jogo}-foto-de-outra-tiragem.json`, import.meta.url);
+  return JSON.parse(await readFile(arquivo, "utf8")).pares;
 }
 
 // Jeito único de ligar a regra num sync: `anota` cada produto com a carta que
@@ -210,21 +303,30 @@ export function fotosDasIrmas(regras = {}) {
       cartaDoProduto.set(p.productId, carta);
     },
     async aplica(imagemDoProduto, { temFoto = temFotoNoCdn, paralelo = 8 } = {}) {
-      const fila = [...irmasComFoto(produtos, regras)];
+      const irmas = irmasComFoto(produtos, regras);
+      const fila = [...irmas];
+      for (const [id, comum] of foilsVizinhas(produtos, regras)) if (!irmas.has(id)) fila.push([id, comum, true]);
+      const dizSemFoto = new Set(produtos.filter((p) => semFoto(p, regras.pares)).map((p) => p.productId));
       let comIrma = 0;
       let jaTinha = 0;
+      let semArquivo = 0; // imageCount 1 e 403 no CDN
       await Promise.all(Array.from({ length: paralelo }, async () => {
         while (fila.length) {
-          const [productId, irma] = fila.shift();
-          if (await temFoto(imagemDoProduto(productId))) { jaTinha++; continue; }
+          const [productId, irma, vizinha] = fila.shift();
+          if (await temFoto(imagemDoProduto(productId))) {
+            if (dizSemFoto.has(productId)) jaTinha++;
+            continue;
+          }
+          if (!dizSemFoto.has(productId)) semArquivo++;
+          if (vizinha && !(await temFoto(imagemDoProduto(irma)))) continue;
           cartaDoProduto.get(productId).image = imagemDoProduto(irma);
           comIrma++;
         }
       }));
-      const semFoto = produtos.filter((p) => p.imageCount === 0).length;
-      const resumo = `Sem foto no TCGplayer: ${semFoto} cartas, ${comIrma} com a foto da irmã` +
+      const faltam = dizSemFoto.size + semArquivo;
+      const resumo = `Sem foto no TCGplayer: ${faltam} cartas, ${comIrma} com a foto da irmã` +
         (jaTinha ? ` (${jaTinha} já tinham a própria no CDN).` : ".");
-      return { semFoto, comIrma, jaTinha, resumo };
+      return { semFoto: faltam, comIrma, jaTinha, resumo };
     }
   };
 }

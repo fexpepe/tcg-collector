@@ -37,7 +37,7 @@
     if (/\d\s?[〜~]\s?[A-Z]{0,3}\d+(?!\d|\s*日)/.test(s)) return "lote";
     const q = s.match(/(?<![A-Z0-9.])(\d+)\s*-?\s*(枚|点|CARDS?\b|PCS\b)/);
     if (/\bLOTS?\b|SET OF|COMPLETE SET|FULL SET|BUNDLE|まとめ|セット|コンプ|全\s*\d+\s*種|\d\s*種|各種|大量|バラ売り|複数|など|リクエスト|引退|×\s*[2-9](?![0-9])|(?<![他一])他(?:$|[\s★】\]、。等])/.test(s) || (q && +q[1] >= 2 && +q[1] < 1900)) return "lote";
-    if (/未開封|未開$|(?<![A-Z])BOX(?![A-Z])|ボックス|台紙|シート(?!ス)|ファイル|バインダー|アルバム|スターター(?!版)|デッキ|スリーブ|ローダー(?!付)|ポスター|ディスプレイ|(?:ブースター|拡張)?パック(?!版|から|出)|ケース(?!付)|筐体|(?<![A-Z])LSI(?![A-Z])|ポケットクラブ|ゲームウォッチ|動作(?:品|確認)|自販機|説明書|ルール紙|広告|チラシ|カードスタンド|下敷|ガシャポン|ガチャ(?!版)|フィギュア|消しゴム|ステッカー|シール|ウエハース|食玩|森永|ジグソー|テレカ|テレホン|ポストカード|ぬりえ|ソフト(?!ロ|サ)|カセット|DVD|VHS|コミック|攻略本|図鑑|カタログ|写真集/.test(s)) return "outro-produto";
+    if (/未開封|未開$|(?<![A-Z])BOX(?![A-Z])|ボックス(?!特典)|台紙|シート(?!ス)|ファイル|バインダー|アルバム|スターター(?!版)|デッキ|スリーブ|ローダー(?!付)|ポスター|ディスプレイ|(?:ブースター|拡張)?パック(?!版|から|出)|ケース(?!付)|筐体|(?<![A-Z])LSI(?![A-Z])|ポケットクラブ|ゲームウォッチ|動作(?:品|確認)|自販機|説明書|ルール紙|広告|チラシ|カードスタンド|下敷|ガシャポン|ガチャ(?!版)|フィギュア|消しゴム|ステッカー|シール|ウエハース|食玩|森永|ジグソー|テレカ|テレホン|ポストカード|ぬりえ|ソフト(?!ロ|サ)|カセット|DVD|VHS|コミック|攻略本|図鑑|カタログ|写真集/.test(s)) return "outro-produto";
     if (/PROXY|FAKE|REPLICA|オリカ|レプリカ|CUSTOM|複製|偽物|自作|ファンアート/.test(s)) return "replica";
     return "";
   }
@@ -85,7 +85,7 @@
         // "[35]HUNTER×HUNTER", "[D87-I18 ]": a etiqueta de estoque do vendedor.
         S.N = (s) => (s || "").replace(/[\u2460-\u2473]/g, L.circulo === "copia" ? " " : "$&").replace(/\d\uFE0F?\u20E3/g, " ").normalize("NFKC").toUpperCase()
           .replace(/^(?:\S{0,8}\*\S{0,8}?様\s*)+/, " ").replace(/^\s*\[(?:\d{1,4}|[A-Z]\d+-[A-Z]\d+)\s*\]/, " ").replace(/[\s(（【\[★☆]*検索用?[:：].*$/, "");
-        S.cards.forEach((c) => { c.jp = c.jp || (cjk(c.en) ? c.en : ""); });
+        S.cards.forEach((c) => { c.jp = L.nomeJp ? L.nomeJp(c) : c.jp || (cjk(c.en) ? c.en : ""); });
         S.pad = L.zeroConta ? (n) => String(n) : L.prefixos ? (n) => forma(String(n).toUpperCase()) : (n) => String(n).toUpperCase().replace(/(?<![0-9])0+(?=\d)/g, "");
         const conhecidos = new Set(S.cards.map((c) => S.pad(c.n)));
         const rivais = new Map();
@@ -117,7 +117,7 @@
         // Nome de outra carta no título, sem o desta.
         const deOutra = (t, c) => { const a = citados(t); return a.length > 0 && !!c.jp && !S.temNome(t, c); };
         S.nomeDeOutra = (titulo, c) => deOutra(L.apelidos ? L.apelidos(S.N(titulo)) : S.N(titulo), c);
-        S.pedeFoto = L.pedeFoto;
+        S.pedeFoto = L.pedeFoto && ((c, t) => L.pedeFoto(c, t));
         S.fotoManda = true;
 
         // --- Números ---
@@ -127,7 +127,9 @@
         const lidos = (t) => {
           const c = marcada(t);
           if (c) return { ns: [S.pad(c.n)], forte: true };
-          const fortes = [...doJogo(t), ...[...t.matchAll(NUMERADO)].flatMap((m) => lista(m[1])), ...[...t.matchAll(/(?<![0-9第])(\d{1,3})\s*番|(?<=[^0-9/]\/)(\d{1,3})(?=\/)/g)].map((m) => m[1] || m[2])].map(S.pad);
+          const codigos = doJogo(t);
+          if (L.soCodigos && codigos.length) return { ns: [...new Set(codigos.map(S.pad))], forte: true };
+          const fortes = [...codigos, ...[...t.matchAll(NUMERADO)].flatMap((m) => lista(m[1])), ...[...t.matchAll(/(?<![0-9第])(\d{1,3})\s*番|(?<=[^0-9/]\/)(\d{1,3})(?=\/)/g)].map((m) => m[1] || m[2])].map(S.pad);
           if (fortes.length) return { ns: [...new Set(fortes)], forte: true };
           if (L.solto === false) return { ns: [], forte: false };
           const x = (L.limpa ? L.limpa(t) : t).replace(L.tira || /(?!)/g, " ").replace(/(?<![0-9])(?:19[89]\d|20[0-3]\d)(?![0-9])\s*年?/g, " ");
@@ -174,7 +176,9 @@
           const t = S.N(titulo), anos = anosDe(t);
           return setDiz(t, c) >= 0 && !anos.some((y) => !anoServe(y, c)) && !(L.soCom && L.soCom(c) && !L.soCom(c).test(t));
         };
-        S.serie = (c) => c.s;
+        S.serie = (c) => c.s + (L.cor ? L.cor(c) : "");
+        // Cartas de mesma arte que só a cor separa (pcd): "g", "r" ou "".
+        S.corDe = L.cor;
         S.precoServe = L.precoServe;
         S.corteFoto = L.corteFoto || { nota: 0.5, folga: 0.13 };
         // Título sem nome de carta nenhuma: só a foto muito segura decide.
@@ -236,6 +240,10 @@
   const DB = /ドラゴンボール|DRAGON ?BALL|(?<![A-Z])DB(?:Z|GT)?(?![A-Z0-9])/;
   const DB_FORA = "アマダ\\s*(?:NO\\.?\\s*)?\\d|PP ?カード|P\\.P\\.? ?カード|ハーフ|ミニカード|ジャンボ|JUMBO|エポック|EPOCH|ヒーローズ|HEROES|フュージョンワールド|データカードダス|DATA ?CARDDASS|ICカードダス|爆裂|ミラクルバトル|ミラバト|カードゲーム";
   const DB_PRODUTO = /ドラゴンボール(?: ?Z| ?GT)?|DRAGON ?BALL(?: ?Z| ?GT)?|カードダス|CARDDASS|スーパー ?バトル|ビジュアル ?アドベンチャー|(?:スーパー)?バーコード ?ウォーズ/g;
+
+  // Os nomes impressos nas Etching 2 e 3, na ordem e na grafia de lá.
+  const ETCHING = { NARUTO: "うずまきナルト", SASUKE: "うちはサスケ", SAKURA: "春野サクラ", KAKASHI: "はたけカカシ", IRUKA: "うみのイルカ", JIRAIYA: "自来也", OROCHIMARU: "大蛇丸", TSUNADE: "綱手", ITACHI: "うちはイタチ", GARA: "我愛羅", GAARA: "我愛羅", GAI: "マイト・ガイ", ASUMA: "猿飛アスマ", KURENAI: "夕日紅", KABUTO: "薬師カブト", PAKKUN: "パックン", TENTEN: "テンテン", INO: "山中いの", HINATA: "日向ヒナタ", NEJI: "日向ネジ", SHINO: "油女シノ", KIBA: "犬塚キバ", AKAMARU: "赤丸", TEMARI: "テマリ", KANKURO: "カンクロウ", SHIKAMARU: "奈良シカマル", CHOJI: "秋道チョウジ", SHIZUNE: "シズネ", YONDAIME: "四代目火影", SHODAI: "初代火影", LEE: "ロック・リー", HAKU: "白", ZABUZA: "桃地再不斬", KYUBINOYOUKO: "九尾の妖狐", IBIKI: "森乃イビキ", BAKI: "バキ", GENMA: "不知火ゲンマ" };
+  const L_COR = /-([gr])-/;
 
   const LINHAS = {
     // --- Dragon Ball Super Battle (1991–1997): dbsb ---
@@ -405,6 +413,121 @@
       foraMenos: (t) => (/(?:忍伝|術伝|作伝)\s*-?\s*学?\d/.test(t) ? t.replace(/データカードダス|ナルティメット(?:クロス|ミッション|フォーメーション)?|百花繚乱|第.幕スターター/g, " ") : t),
       fora: /データカードダス|DATA ?CARDDASS|ナルティメット|NARUTIMATE|フォーメーション|クロス|ミッション|ミラクルバトル|ミラバト|BORUTO|KAYOU|CCG|語版|ENGLISH|海外|韓国版|中国版|(?<![A-Z])N[XFM]P?-|任務完遂|NRCC|3D|プラカード|百花繚乱|VIBRATION/,
       corteFoto: { nota: 0.45, folga: 0.08 }, fotoBasta: null,
+    },
+    // --- ポケモン カードダス (1996–1997): pcd ---
+    // Os 151 saíram três vezes: em 1996 em VERDE e em VERMELHO (Partes 1 e 2, "No.025",
+    // MONSTERS COLLECTION), com a mesma arte e só a faixa de baixo mudando, e em
+    // 1997 com arte nova ("FILE No.025", Partes 3 e 4). O nome do Pokémon já dá o
+    // número; o título ou a foto dizem qual das três é.
+    pcd: {
+      id: "pk", termo: "ポケモン カードダス", jogo: /ポケモン|ポケットモンスター|POKEMON|POCKET ?MONSTERS?/, linha: /カードダス|CARDDASS|MONSTERS? ?COLLECTION|モンスターズ? ?コレクション|FILE ?NO/, numero: /./, dan: false, confirma: "nome",
+      produto: /ポケモン|ポケットモンスター|カードダス|モンスターズ? ?コレクション|POCKET ?MONSTERS?|MONSTERS? ?COLLECTION/g,
+      codigos(t, S) {
+        if (/(?<![0-9])(?:0\d\d|1[0-5]\d)(?![0-9円])/.test(t) || /(?<![A-Z])NO\.?\s*\d/.test(t)) return [];
+        const ditos = S.personagensDo(t);
+        return [...new Set(S.cards.filter((c) => ditos.includes(so(S.N(c.jp)))).map((c) => c.n))];
+      },
+      cor: (c) => (L_COR.exec(c.k) || [])[1] || "",
+      anoServe: (y) => y >= 1995 && y <= 1997,
+      diz(titulo, c) {
+        // As evoluções por troca trazem impresso o nome da OUTRA versão: a Gengar
+        // vermelha diz "EXCHANGED from GREEN VERSION", e o vendedor copia no título.
+        const t = titulo.replace(/EXCHANGED?\s*FROM\s*(?:RED|GREEN)\s*VERSION/g, " ");
+        const nova = /^p[34]$/.test(c.s), file = /FILE/.test(t), verde = /緑|グリーン|(?<![A-Z])GREEN/.test(t), vermelha = /赤|(?<![A-Z])RED(?![A-Z])/.test(t);
+        const velha = /MONSTERS? ?COLLECTION|モンスターズ? ?コレクション|[赤緑]\s*(?:版|VER|バージョン|背景)|背景\s*[赤緑]/.test(t);
+        let v = 0;
+        // "FILE" só está escrito nas de 1997, e 1997 nunca está nas de 1996. O
+        // contrário não vale: a de 1997 traz "©1995·1996" no verso, e o vendedor copia.
+        if (file !== velha) { if (file !== nova) return -1; v = 1; } else if (!file && /1997/.test(t)) { if (!nova) return -1; v = 1; }
+        if (!nova && verde !== vermelha) { if ((L_COR.exec(c.k) || [])[1] !== (verde ? "g" : "r")) return -1; v = 1; }
+        return v;
+      },
+      fora: /アニメ|アニコレ|MOVIE|ミニカード|トップサン|シールダス|ジャンボ|JUMBO|ずかん|図鑑|メイジ|明治|カルビー|アドバンス|ダイヤモンド|ステッカー|クエスト|海外|裏[青緑赤]|裏面|旧裏|メンコ|金・?銀|(?<![A-Z])[DB]P(?![A-Z])|(?<![A-Z])BW|(?<![A-Z])XY/,
+    },
+    // --- ミラクルバトルカードダス (2009–2015): mbc ---
+    // Sete séries num jogo só, e cada pacote recomeça do 1: "SR 45 ルフィ" são
+    // várias, e o catálogo só tem uma parte das que existem. Título nenhum basta:
+    // a foto tem que mostrar a mesma carta.
+    mbc: {
+      id: "mbc", ids: ["db", "op", "nr", "hxh"], termo: "ミラクルバトルカードダス", jogo: /ミラバト|ミラクル ?バトル|MIRACLE ?BATTLE/, linha: /ミラバト|ミラクル ?バトル|MIRACLE ?BATTLE/, numero: /./, dan: false, confirma: true, soCodigos: true,
+      pedeFoto: () => true,
+      produto: /ミラクル ?バトル ?カードダス|ミラバト|ドラゴンボール(?:改|Z)?|ワンピース|ONE ?PIECE|NARUTO|ナルト ?疾風伝|HUNTER ?[×X] ?HUNTER/g,
+      codigos(t) {
+        const out = [];
+        const tira = (re, f) => { t = t.replace(re, (...m) => { const n = f(...m); if (n) out.push(n); return " "; }); };
+        tira(/(?<![A-Z0-9])[A-Z]\d{4}[A-Z](?![A-Z0-9])/g, () => ""); // "C2527Y", o estoque do vendedor
+        tira(/(?<![A-Z])V[\s.-]*(DB|OP|TR|HH|NR)[\s.-]*0*(\d{1,3})(?![0-9])/g, (_, s, n) => "V " + s + " " + n); // o prêmio de vitória, que não está aqui
+        tira(/(?<![A-Z])P[\s.\-:]*(DB|OP|TR|HH|NR)[\s.-]*0*(\d{1,3})(?![0-9])/g, (_, s, n) => s + " " + n);
+        tira(/(?<![A-Z])(DB|OP|TR|HH|NR)[\s.-]*0*(\d{1,3})\s*\[?P\]?(?![A-Z])/g, (_, s, n) => s + " " + n);
+        tira(/(?<![A-Z])AS[\s-]*(0\d\d)(?![0-9])/g, (_, n) => "AS-" + n);
+        tira(/(?<![A-Z])JS\s*0?([12])[\s-]+(\d\d)(?![0-9])/g, (_, a, n) => "JS0" + a + " " + n);
+        tira(/([超神]?)\s*(?:Ω|オメガ)\s*0*(\d{1,2})(?![0-9]|\s*枚)/g, (_, a, n) => a + "Ω" + n);
+        tira(/(?<![0-9])(\d{1,3})\s*\/\s*\d{2,3}(?![0-9])/g, (_, n) => n);
+        tira(/(?<![A-Z])(?:DBS|DB|OPS|OPC|OP|TR|HHS|HHEX|HH|NRS|NR|KB|DAS|AS)\s*-?\s*\d{2}(?:\s*[\s-]\s*(\d{2,3}))?(?![0-9])/g, (_, n) => n || "");
+        tira(/(?<![A-Z])(?:SR|UR|[CURMB])\s*[.:-]?\s*0*(\d{1,3})(?![0-9])/g, (_, n) => n);
+        return out;
+      },
+      diz(t, c) {
+        const cod = c.s.replace(/^mb-/, "").toUpperCase(), minha = { D: "DB", O: "OP", T: "TR", H: "HH", N: "NR", K: "KB" }[cod === "DAS02" ? "" : cod[0]] || "";
+        const marcas = { DB: /ドラゴンボール|DRAGON ?BALL/, OP: /ワンピース|ONE ?PIECE/, TR: /トリコ/, HH: /HUNTER|ハンター/, NR: /NARUTO|ナルト(?! ?ス)/, KB: /黒子の/ };
+        const ditas = Object.keys(marcas).filter((k) => marcas[k].test(t));
+        if (minha && ditas.length === 1 && ditas[0] !== minha) return -1;
+        const cods = [...t.replace(/(?<![A-Z])[PV][\s.\-:]*(?:DB|OP|TR|HH|NR)[\s.-]*\d+/g, " ").matchAll(/(?<![A-Z])(DBS|DB|OPS|OPC|OP|TR|HHS|HHEX|HH|NRS|NR|KB|DAS|AS)\s*-?\s*(\d{2})(?![0-9]|\s*\[?P\]?(?![A-Z]))/g)].map((m) => m[1] + m[2]);
+        return !cods.length || !/\d/.test(cod) ? 0 : cods.includes(cod) ? 1 : -1;
+      },
+      // A promo de torneio saiu em duas versões: a de participação e a de prêmio, com
+      // letras em folha metálica, que vale dez vezes mais. O catálogo tem a primeira.
+      fora: /箔押|上位|OPLOG|ベリーマッチ|クロスワールド|データカードダス|ハイパーバトル|アクスタ|英語版|DVD|手帳|ブルーレイ/,
+    },
+    // --- 聖闘士星矢 トレーディングコレクション (天田/AMADA, 2000–2003): seiyatc ---
+    // Cinco coleções que recomeçam a conta, e o catálogo não tem o nome delas em
+    // japonês (as descrições são nossas): o número vem do título, e a foto confirma
+    // quando ele não diz a letra e a coleção juntas ("H13 … 第2弾" basta, e o brilho do
+    // holo atrapalha a foto). As do 真紅の少年伝説 são as "III" do 第2弾, e as do
+    // 最終聖戦の戦士たち, as "IV". As "描き起こし" são as SP-1–6 da coleção da TV.
+    seiyatc: {
+      id: "ss", termo: "聖闘士星矢 トレーディングコレクション", jogo: /聖闘士|セイント|SAINT ?SEIYA/, linha: /トレーディング|TRADING|トレカ|ホロ|アマダ|天田|AMADA|劇場版|MOVIE|ハーデス/, numero: /./, dan: false, soCodigos: true,
+      nomeJp: () => "", fotoBasta: { nota: 0.55, folga: 0.2 },
+      // S-, III-, IV- e as SP de 7 em diante só existem numa coleção: o código já diz qual.
+      pedeFoto(c, t) { return !/^(?:S|III|IV|BOX)-|^SP-0?[7-9]$/.test(c.n) && (!/^[A-Z]/.test(c.n) || this.diz(t.normalize("NFKC").toUpperCase(), c) <= 0); },
+      codigos(t) {
+        const out = [];
+        const tira = (re, f) => { t = t.replace(re, (...m) => { out.push(f(...m)); return " "; }); };
+        const extra = /(描き起こし|ボックス特典).*?(?<![0-9])0?(\d)(?![0-9])/.exec(t);
+        if (extra) return [extra[1] === "ボックス特典" ? "BOX-" + extra[2] : "SP-" + (+extra[2] + (/クロス/.test(t) ? 3 : 0))];
+        tira(/(?<![A-Z])(III|IV)\s*[-.]?\s*0*(\d{1,3})(?![0-9])/g, (_, a, n) => a + "-" + n);
+        tira(/(?<![A-Z])SP\s*[-.]?\s*0*(\d{1,2})(?![0-9])/g, (_, n) => "SP-" + n);
+        tira(/(?:(?<![A-Z])H(?:OLO)?|ホロ(?:グラム)? ?(?:カード)?)\s*[-.]?\s*0*(\d{1,2})(?![0-9枚])/g, (_, n) => "H-" + n);
+        tira(/(?<![A-Z])S\s*[-.]?\s*0*(\d{1,2})(?![0-9])/g, (_, n) => "S-" + n);
+        if (out.length) return out;
+        const filme = /真紅の少年/.test(t) ? "III-" : /最終聖戦/.test(t) ? "IV-" : "";
+        const n = filme && /(?<![0-9])(\d{3})(?![0-9])/.exec(t.replace(/(?:19|20)\d\d/g, " "));
+        return n ? [filme + +n[1]] : [];
+      },
+      diz(t, c) {
+        const s = c.s.replace(/p$/, "");
+        const dito = /(?:AMADA|アマダ) ?2000|2000 ?TRADING|2000 ?トレーディング/.test(t) ? "2000" : /完全版/.test(t) ? "hd" : /(?:TV|テレビ) ?シリーズ/.test(t) ? "tv"
+          : /第?\s*2\s*弾|真紅の少年|最終聖戦/.test(t) ? "m2" : /第?\s*1\s*弾|神々の熱き|エリス/.test(t) ? "m1" : "";
+        return !dito ? 0 : dito === s ? 1 : -1;
+      },
+      fora: /KAYOU|星承包|コスモ ?カード|COSMO|クルセイド|CRUSADE|不二家|FUJIYA|セイカノート|P\.?P\.? ?カード|音楽集|グライダー|デラックス|クリアカード|カードゲーム|ラミネート|ブロマイド|生写真|マグネット|シール|メンコ|缶バッジ|フィギュア|聖衣神話|海外|台湾|SSR|(?<![A-Z])UR(?![A-Z])/,
+    },
+    // --- NARUTO エッチングカード 1–3 + 忍術大全 (2004–2005): narutotc ---
+    // Conta corrida do 1 ao 135 nas três de エッチング, com as Pa., SP. e V.; o 忍術大全
+    // tem a dele (1–56, SP.01–10). As coleções seguintes (No.136 em diante, SP.19 em
+    // diante, o 第2弾 do 忍術大全) o catálogo não tem. Nas 2 e 3 o nome está em inglês
+    // de máquina ("KAKASHI SASUKE"): vira japonês aqui pra conferir com o título.
+    narutotc: {
+      id: "nr", termo: "NARUTO エッチングカード", jogo: /NARUTO|ナルト/, linha: /エッチン|エッヂング|エンディング|アマダ|AMADA|忍術大全/, numero: /./, soCodigos: true, nomeManda: true,
+      anoServe: (y) => y >= 2002 && y <= 2006,
+      // Carta do 忍術大全 também é anunciada como エッチングカード: aí decide o nome ou a foto.
+      diz: (t, c) => (/忍術/.test(t) ? (/^ntz/.test(c.s) ? 1 : -1) : /エッチン/.test(t) && !/^ntz/.test(c.s) ? 1 : 0),
+      produto: /NARUTO|-?(?<![ぁ-ヿ一-龯])ナルト(?=エッチング|[^ぁ-ヿ一-龯]|$)-?|エッチング ?カード ?(?:コレクション)?|トレーディング ?(?:カード|コレクション)|忍術大全/g,
+      nomeJp: (c) => (/^ecc[23]/.test(c.k) ? c.en.split(/\s+/).map((p) => ETCHING[p] || "").filter(Boolean).join("&") : (c.jp || "").replace(/\s*\((.*)\)$/, "&$1").replace(/・(?=赤丸|イルカ|サスケ|ナルト|サクラ)/g, "&")),
+      // "パラレル No.13" é a Pa.13.
+      codigos: (t) => [...t.replace(/パラレル\s*(?:PA|NO)?[\s.]*(?=\d)/g, "PA.").matchAll(/(?<![A-Z])(SP|PA|V|NO)\s*[-.:]?\s*0*(\d{1,3})(?![0-9]|\s*(?:枚|点))/g)].map((m) => (m[1] === "NO" ? "" : m[1] + ".") + m[2]),
+      // O 疾風絵巻集 (2008) e o カードガム são outras coleções de エッチング, com número próprio.
+      fora: /疾風|J-SP|カード ?ガム|ブロマイド|ラミネート|KAYOU|カードゲーム|ミラバト|ミラクル|BORUTO|シール|映画|劇場/,
     },
   };
   for (const [nome, L] of Object.entries(LINHAS)) N.PERFIS[nome] = linha(L);

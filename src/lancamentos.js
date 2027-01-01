@@ -211,7 +211,8 @@
       porAba = separa(((dados && dados.sets) || []).filter((s) => !window.TCGEscondidos?.fora(s.g)), hojeISO());
       logos = (dados && dados.logos) || {};
       // Sem nada marcado pela frente, a página abre direto nos que saíram.
-      if (!porAba.breve.length && porAba.saiu.length) aba = "saiu";
+      // "#saiu" é o "Todos os lançamentos" da /home (2026-12-29).
+      if ((!porAba.breve.length || location.hash === "#saiu") && porAba.saiu.length) aba = "saiu";
       pinta();
     })
     .catch(() => { lista.innerHTML = `<p class="empty-state">${escapeHtml(t("rel.empty"))}</p>`; });

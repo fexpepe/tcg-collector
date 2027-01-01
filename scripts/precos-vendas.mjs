@@ -88,7 +88,8 @@ export async function leColetas() {
 export const JOGOS_DO_PREFIXO = [
   ["opcd-", "onepiece"], ["op2002-", "onepiece"], ["nrt-", "naruto"], ["gcd-", "gcd"], ["hxh-", "hxh"],
   ["dbc-", "dbc"], ["dbc-", "dbsb"], ["dbc-", "dbva"], ["dbc-", "dbbw"],
-  ["ss-", "seiya"], ["sscr-", "seiyacr"], ["fma-", "fma"], ["cdm-", "cdm"], ["gw-", "gw"], ["pcda-", "pcda"]
+  ["ss-", "seiya"], ["sscr-", "seiyacr"], ["fma-", "fma"], ["cdm-", "cdm"], ["gw-", "gw"], ["pcda-", "pcda"],
+  ["pcd-", "pcd"], ["sstc-", "seiyatc"], ["ntc-", "narutotc"], ["mb-", "mbc"], ["op-mb-", "mbc"], ["hxh-mb-", "mbc"], ["nrt-mb-", "mbc"]
 ];
 
 // Escreve os preços no pricing.js do jogo. É o mesmo que o sync de cada jogo
@@ -113,7 +114,7 @@ async function principal() {
   const prefixo = iPrefixo >= 0 ? args[iPrefixo + 1] : null;
   const pasta = args.find((a, i) => !a.startsWith("--") && (iPrefixo < 0 || i !== iPrefixo + 1));
   if (pasta) {
-    if (!prefixo || !dataDaPasta(pasta)) {
+    if (prefixo == null || !dataDaPasta(pasta)) {
       console.error("uso: node scripts/precos-vendas.mjs [<pasta-da-coleta-AAAA-MM-DD> --prefixo <ex.: opcd-> [--exclusiva]]");
       process.exit(1);
     }

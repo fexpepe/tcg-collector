@@ -46,32 +46,32 @@ histórico (não movemos nada).
 |---|---|---|---|
 | `pokemon` | Pokémon | TCGdex (en, ja, zh-cn, zh-tw, pt) + PokéAPI (tipos/nomes) + TCGCSV (promos EN, sets JP que a TCGdex não tem e sets EN recém-lançados, por pin) + Bulbapedia (enriquece o JA; sets exclusivos do chinês simplificado) + PokemonPriceTracker (graded) | TCGplayer USD **por impressão** (TCGCSV, diário) · Cardmarket EUR (TCGdex) · PPT (graded) · MYP (BR, pendente) |
 | `lorcana` | Lorcana | Lorcast | USD/EUR |
-| `onepiece` | One Piece | TCGCSV cat. 68 + vintage (Carddass Hyper Battle, OP Card Game 2002) | USD (moderno); vintage sem preço |
+| `onepiece` | One Piece | TCGCSV cat. 68 (carta sem foto lá pega a de outra tiragem com a mesma arte, par a par, em `scripts/data/onepiece-foto-de-outra-tiragem.json`) + vintage (Carddass Hyper Battle, OP Card Game 2002) | USD (moderno); vintage sem preço |
 | `magic` | Magic: The Gathering | Scryfall (catálogo EN; pt-BR é fase 2) | USD/EUR |
-| `fab` | Flesh and Blood | TCGCSV cat. 62 | USD |
-| `gundam` | Gundam Card Game | TCGCSV cat. 86 | USD |
+| `fab` | Flesh and Blood | TCGCSV cat. 62 (carta sem foto lá pega a de outra tiragem com o mesmo desenho, par a par, em `scripts/data/fab-foto-de-outra-tiragem.json`) | USD |
+| `gundam` | Gundam Card Game | TCGCSV cat. 86 (carta sem foto lá pega a de outra tiragem com o mesmo desenho, par a par, em `scripts/data/gundam-foto-de-outra-tiragem.json`) | USD |
 | `swu` | Star Wars: Unlimited | TCGCSV cat. 79 (FFG; Hyperspace/Showcase = cartas próprias) + logos de set do site oficial (`mirror-swu-set-logos.mjs`) | USD |
 | `cyberpunk` | Cyberpunk TCG | TCGCSV cat. 92 (Weird Co.; edições Beta e Retail = sets próprios, setId fixo por groupId) + logo do Welcome to Night City curado do site oficial | USD |
-| `weiss` | Weiß Schwarz | TCGCSV cat. 20 (Bushiroad; só a edição inglesa, 2013+; paralelas SP/SSP/OFR = cartas próprias; setId fixo por groupId com o código impresso, `DDD-S118`; sem logo de set publicado) | USD |
+| `weiss` | Weiß Schwarz | TCGCSV cat. 20 (Bushiroad; só a edição inglesa, 2013+; paralelas SP/SSP/OFR = cartas próprias; setId fixo por groupId com o código impresso, `DDD-S118`; sem logo de set publicado; carta sem foto lá usa a do site oficial em inglês, carta a carta, em `scripts/data/weiss-imagens-conferidas.json`) | USD |
 | `duelmasters` | Duel Masters | Banco oficial da Takara Tomy (dm.takaratomy.co.jp/card/; o jogo japonês, 2002+; cada impressão = carta própria; setId = código do produto, `DM26-RP3`) ; preço DESLIGADO desde 14/11/2026 (ver a seção do jogo). Fora da TCGCSV: o TCGplayer não vende o jogo | — |
 | `vanguard` | Cardfight!! Vanguard | TCGCSV cat. 16 (Bushiroad 2011+; as cinco eras, só a edição inglesa; paralelas SP/FR/SEC = cartas próprias; setId do código impresso que abre o nome do grupo, `DZ-BT16`; sem logo de set) | USD |
-| `fftcg` | Final Fantasy TCG | TCGCSV cat. 24 (Square Enix 2016+, os Opus; Full Art = carta própria; setId fixo por groupId, `OP27`, porque a abreviação da fonte erra e repete; sem logo de set publicado) | USD |
+| `fftcg` | Final Fantasy TCG | TCGCSV cat. 24 (Square Enix 2016+, os Opus; Full Art = carta própria; setId fixo por groupId, `OP27`, porque a abreviação da fonte erra e repete; sem logo de set publicado; reimpressão sem foto pega a da mesma arte, par a par, em `scripts/data/fftcg-foto-de-outra-tiragem.json`) | USD |
 | `hololive` | hololive Official Card Game | TCGCSV cat. 87 (Bushiroad/COVER 2025+, só a edição EN; id do productId porque número e raridade repetem; cada produto é Normal ou Foil; sem logo de set) | USD |
-| `shadowverse` | Shadowverse: Evolve | TCGCSV cat. 73 (Bushiroad/Cygames 2023+, só a edição EN; id `shv-<productId>`; Premium, SL e Evolved = cartas próprias, só o subtipo Normal; sem logo de set) | USD |
+| `shadowverse` | Shadowverse: Evolve | TCGCSV cat. 73 (Bushiroad/Cygames 2023+, só a edição EN; id `shv-<productId>`; Premium, SL e Evolved = cartas próprias, só o subtipo Normal; sem logo de set; carta sem foto lá pega a de outra tiragem com o mesmo desenho, par a par, em `scripts/data/shadowverse-foto-de-outra-tiragem.json`) | USD |
 | `ikorr` | Rush of Ikorr | TCGCSV cat. 94 (Upper Deck 2025+, EN; id `ikr-<productId>`). O TCGplayer cadastra o Fracture Foil e o Rapture Foil como produtos à parte, sem foto e com o mesmo número: o sync junta os três na carta (versões Normal, Foil, Fracture Foil e Rapture Foil) e grava o preço de cada foil especial no `v`; setId fixo pelo código impresso (ROI, RMB, RLS, REJ); sem logo de set | USD |
 | `grandarchive` | Grand Archive TCG | TCGCSV cat. 74 (Weebs of the Shore 2023+; Normal/Foil no mesmo produto; id do productId porque o número repete dentro do set; sem logo de set) | USD |
-| `godzilla` | Godzilla Card Game | TCGCSV cat. 88 (Bushiroad/Yuhodo 2025; só a edição inglesa; paralelas +/++/+++ = cartas próprias; setId fixo por groupId com o código impresso, `EBP01`; sem logo de set publicado) | USD |
+| `godzilla` | Godzilla Card Game | TCGCSV cat. 88 (Bushiroad/Yuhodo 2025; só a edição inglesa; paralelas +/++/+++ = cartas próprias; setId fixo por groupId com o código impresso, `EBP01`; sem logo de set publicado; carta sem foto lá pega a de outra tiragem com o mesmo desenho, par a par, em `scripts/data/godzilla-foto-de-outra-tiragem.json`) | USD |
 | `narutomythos` | Naruto Mythos TCG | a galeria oficial do jogo (narutotcgmythos.com, JSON público; Cicaboom, 2026+, EN). Id pelo SKU oficial (`nmy-s1e1-c003fav1`); a 2ª edição do Set 1 vira o set "Konoha Shidō (2nd Edition)" e as cartas de torneio, "<set> Promos"; raridade por extenso; sem logo de set | sem preço |
 | `herorush` | Marvel Hero Rush | a API pública do site oficial (marvelherorush.com: lista de cartas e de produtos; 2026+, EN). Id pelo número e pela raridade impressos (`mhr-bp01-001-mr`; a mesma carta sai em várias raridades, cada uma com arte própria); set = produto, com o código na frente dos nomes genéricos ("PB01-A — Promotion Pack"). A URL de imagem da fonte é assinada e vence em um dia: o catálogo guarda a chave e a imagem vem só do espelho (`scripts/lib/herorush-fonte.mjs`); sem logo de set | sem preço |
 | `narutokayou` | Naruto Kayou | as páginas de série do site oficial da Kayou (kayouofficial.com/en-US), lidas do payload do HTML; só a edição em inglês (2025+), 8 séries pinadas no sync. Id com a série e o código impresso (`nky-hs1-nrsa01-se-001l5`; a paralela ◇ vira `-par`); raridade pela sigla; imagem com a marca KAYOU da fabricante. A linha chinesa de 2021 fica de fora (só tem lista de fã, ofuscada) | sem preço |
 | `palworld` | Palworld Official Card Game | TCGCSV cat. 91 (Bushiroad com a Pocketpair, 2026; paralelas SR/OSR/SP/SSP = cartas próprias, com a raridade no número impresso, `EBP01-001OSR`; a 2ª edição do BP01, que o TCGplayer cadastra no grupo da 1ª, vira o set `EBP01-2E`; setId do código impresso, fixo por groupId; sem logo de set publicado) | USD |
-| `sorcery` | Sorcery: Contested Realm | TCGCSV cat. 77 (Erik's Curiosa 2023; foil é outro produto no TCGplayer e o sync junta o par, sem número de coleção, setId fixo por groupId) | USD |
-| `dbfw` | Dragon Ball Fusion World | TCGCSV cat. 80 (≠ Masters) | USD |
+| `sorcery` | Sorcery: Contested Realm | TCGCSV cat. 77 (Erik's Curiosa 2023; foil é outro produto no TCGplayer e o sync junta o par, sem número de coleção, setId fixo por groupId; Normal sem foto usa a do Foil; carta sem foto lá pega a de outra tiragem com o mesmo desenho, par a par, em `scripts/data/sorcery-foto-de-outra-tiragem.json`) | USD |
+| `dbfw` | Dragon Ball Fusion World | TCGCSV cat. 80 (≠ Masters; carta sem foto lá pega a de outra tiragem com o mesmo desenho, par a par, em `scripts/data/dbfw-foto-de-outra-tiragem.json`) | USD |
 | `dbs` | Dragon Ball Super Card Game Masters | TCGCSV cat. 27 (Bandai 2017+, "Masters" desde 2022; só a edição EN; id do productId, porque o número repete na Pre-Release, na Release Event, na 2nd Edition e nas promos; essas três sem foto pegam a da carta-irmã do set de origem, e a promo que só muda o carimbo usa a de outra tiragem, par a par, em `scripts/data/dbs-foto-de-outra-tiragem.json`; o BT26 das Pre-Release fica fixo como BT26_PR) | USD |
 | `ygo` | Yu-Gi-Oh! | TCGCSV cat. 2 (~46k impressões — o maior; reimpressão sem foto lá usa a da mesma carta em outro set, par a par, em `scripts/data/ygo-foto-de-outro-set.json`) | USD |
-| `digimon` | Digimon Card Game | TCGCSV cat. 63 | USD |
-| `riftbound` | Riftbound | TCGCSV cat. 89 (Riot) | USD |
-| `unionarena` | Union Arena | TCGCSV cat. 81 (Bandai; um anime por set) | USD |
+| `digimon` | Digimon Card Game | TCGCSV cat. 63 (carta com selo de evento sem foto lá pega a da carta do set; Demo Deck e torneio de loja, par a par, em `scripts/data/digimon-foto-de-outra-tiragem.json`) | USD |
+| `riftbound` | Riftbound | TCGCSV cat. 89 (Riot; carta sem foto lá pega a de outra tiragem com o mesmo desenho, par a par, em `scripts/data/riftbound-foto-de-outra-tiragem.json`) | USD |
+| `unionarena` | Union Arena | TCGCSV cat. 81 (Bandai; um anime por set; carta sem foto lá pega a de outra tiragem com o mesmo desenho, par a par, em `scripts/data/unionarena-foto-de-outra-tiragem.json`) | USD |
 | `narutocg` | Naruto Card Game (2027) | o NARUTO CARD GAME da Bandai, lançamento mundial em 2027: curadoria das promos de evento (a Chakra Card da Gen Con 2026, scan próprio) + TCGCSV cat. 93, diária (padrão do sync desde 2026-11-22; a variável `NARUTO_TCGCSV_CATEGORY` só troca a categoria ou, com `0`, desliga). Foi a linha `nrt-ncg` do `naruto` até 2026-11-11; ids `nrt-ncg-` mantidos, `src/migra-mbc.js` leva a coleção de quem marcou e o histórico de preço é herdado do acervo do Naruto | USD |
 | `narutoboruto` | Naruto Boruto Card Game | vintage Bandai 2019–2020, o primeiro jogo do Chrono Clash System: as Tournament Pack Cards (as versões foil de torneio), da TCGCSV cat. 60, snapshot `data/vintage/naruto-boruto.json`; id `nb-<productId>`; as caixas NB01–NB04 não têm lista carta a carta | sem preço |
 | `narutotc` | Naruto Trading Cards | vintage Amada/Ensky 2004–2005, as cartas de coleção japonesas (não é jogo de mesa): Etching Card Collection 1–3 e 忍術大全, uma seção por produto; número, nome e raridade pela lista do 火の国庵 (site de fã), snapshot `data/vintage/naruto-trading-cards.json`; id `ntc-<produto>-<número>`; imagem em 195, foto de anúncio do Suruga-ya em `assets/cards/narutotc/` (procedência em `data/vintage/imagens-lojas.json`) | sem preço |
@@ -229,8 +229,12 @@ cartas (13/11/2026), o segundo maior catálogo da família TCGCSV.
   gatilho que a carta imprime. Nação no `color`, clã no `clan` (só as eras
   antigas), grau no `grade`.
 - **Imagem pequena nas eras antigas**: 200 px de largura em muita carta da
-  série original e da G (o que o TCGplayer tem). A busca de cartas do site
-  oficial carrega por JavaScript e o tamanho da imagem de lá não foi medido.
+  série original e da G (o que o TCGplayer tem). O site oficial não serve
+  de fonte: a regra de uso da Bushiroad só libera uso sem fim comercial, conta
+  receita de anúncio como comercial e proíbe converter o arquivo.
+- **Promo sem foto**: a D-PR "(Foil)" usa a foto da comum, que tem o número
+  anterior e a mesma arte; dez promos soltas vêm par a par de
+  `scripts/data/vanguard-foto-de-outra-tiragem.json`.
 - **Fora do catálogo**: 45 produtos com raridade e sem número (Energy,
   Fighter's Counter, marcadores).
 - Sets no formato dos modernos da Bandai (`SECOES_BANDAI`): os Booster Sets
@@ -1009,6 +1013,17 @@ avulsa — ver [docs/LISTAS.md](docs/LISTAS.md); `/listas` redireciona pra cá),
 (galeria pública da comunidade), `dashboard` (hub pessoal), `badges`, `backup`,
 `profile`, `settings`, `login`.
 
+"Hoje no Sleevu": `home` (2026-12-29), a página de entrada de **quem já tem conta**
+e do app: destaques, faixa da coleção, mercado do dia, próximos sets e os que
+saíram, novidades, cartas mais vistas da semana, acervo e blog. É pública (sem
+conta, a faixa vira o convite) e é o "Início" do menu e da barra. A landing (`/`)
+é a apresentação: aparece na primeira vez de quem não tem conta (digitando o
+endereço ou tocando no Início) e no clique do logo; quem já a viu naquele
+aparelho, ou tem conta, cai na `/home`. O `src/theme.js` faz a troca antes de a landing
+pintar. Os dados vêm do `data/hoje.generated.json`, montado a cada deploy por
+`scripts/build-hoje.mjs` (regras em `scripts/lib/hoje.mjs`); as mais vistas, da
+função `cartas_da_semana` do Supabase; os posts, da tabela `posts`.
+
 Conteúdo/institucional: `about`, `help`, `faq`, `privacy`, `terms`, `delete-account`
 (exigida pelas lojas de app: não mudar o endereço), `parents` (para pais e
 responsáveis; muda junto com o [docs/RISCOS-MENORES.md](docs/RISCOS-MENORES.md) e explica
@@ -1289,8 +1304,8 @@ As fontes, da pior pra melhor (a última a escrever vence no merge):
    (`matchGroupByProduct`). Seis deles (Base, Fossil, Rocket, Neo 1, 2 e 4) têm
    marca d'água na foto de lá e usam a imagem curada de `assets/cards/pokemon/`,
    que o merge põe só em carta sem imagem, ou com a do TCGplayer (é o caso do
-   `SVM`, importado sem foto nenhuma); o par deles vale só pro preço
-   (`semFoto`). Em EN o mesmo vale, em `data/tcgcsv-en-produtos.json`,
+   `SVM` e das caixas `smB`, `smK` e `SVN`, importados sem foto); o par deles
+   vale só pro preço (`semFoto`). Em EN o mesmo vale, em `data/tcgcsv-en-produtos.json`,
    pros sets que o nome não acha (McDonald's, energias, promos soltas) e pros
    Trainer Kits, em que um grupo do TCGplayer vale pelas duas metades. Em JP o código do grupo ("SV4a: …",
    "S-P Promotional Cards") é o `setId`; código sem chunk nosso = set que a TCGdex
@@ -1529,7 +1544,19 @@ régua do japonês: ingestão LOCAL, cache versionado, build sem rede.
    `data/zh-import/<setId>.json` (uma carta por linha). O **código do set**
    sai do símbolo de cada lista (`SetSymbolCSM1a.png` → `CSM1aC`, o id que a
    TCGdex usa; `CS15` → `CS1.5C`), com `CODIGOS_FIXOS` pras listas sem
-   símbolo. Resultado da 1ª rodada: 115 sets, 12,2 mil cartas.
+   símbolo. Resultado da 1ª rodada: 115 sets, 12,2 mil cartas; da 2ª
+   (28/12/2026): 118 sets, 12,9 mil. Duas regras vieram dela: **set que ainda
+   não saiu fica de fora** (`aindaNaoSaiu`: o wiki abre a página meses antes,
+   com um pedaço da lista) e página de carta que faltava na rodada passada é
+   **relida sempre** — antes o "não existe" ficava no cache pra sempre, e foi
+   relendo que 1,4 mil cartas ganharam imagem.
+   **Lista trocada na fonte**: o Kitakami Theme Pack (`CSVNC`) foi ao ar em
+   27/09/2026 com as 147 cartas do Travel Theme Pack (`CSVL2C`), erro da
+   página do wiki. A lista certa tem 44 e repete os números com outra carta, e
+   nem o sync nem o merge tiram carta publicada. Em 28/12/2026 o `CSVNC` foi
+   aposentado à mão no `card-id-merges.json`, apontando pro Travel (quem marcou
+   segue com a carta que marcou), e a lista certa entrou como `CSVN`
+   (`SETID_FIXO`). Id que já saiu com uma carta nunca passa pra outra.
 2. **`scripts/import-zh.mjs`** (build, sem rede, depois do `enrich-ja` e antes
    do merge): monta as cartas e grava `data/zh-newcards.generated.json`, que o
    merge injeta como as da TCGCSV (`prov: "bulbapedia"`, id
@@ -1547,10 +1574,18 @@ régua do japonês: ingestão LOCAL, cache versionado, build sem rede.
    primeiro, JA depois) — mesma regra do fallback da edição PT: arte igual,
    texto em outra língua. Medido na 1ª rodada: imagem em 81% das cartas
    (9,7 mil pela EN, 120 pela JA); a amostra conferida bateu SAR→SIR,
-   SR→Ultra Rare, HR→Rainbow, UR→Hyper/Secret, S→Shiny, K→Radiant.
+   SR→Ultra Rare, HR→Rainbow, UR→Hyper/Secret, S→Shiny, K→Radiant. Na 2ª
+   rodada, 92% (11,8 mil pela EN, 154 pela JA).
+   **Gem Pack** tem regra própria, porque lá a raridade diz o brilho e não a
+   arte: C, U, R e RR são a carta comum com outro padrão no fundo; a RRR é o
+   VMAX comum ou a Illustration Rare, e fica **sem imagem** quando a página não
+   tem uma (é full art que só a China imprimiu, como o Ponyta do Vol. 4).
+   Quando a lista não traz raridade e a foto da carta mostra outra arte, a
+   impressão é fixada à mão em `IMPRESSOES_FIXAS` (as quatro especiais e a 028
+   do Kitakami, conferidas no anúncio oficial).
 
-**Tela de Sets**: das 114 edições, 27 são as expansões de booster (18
-principais — contando Radiant/Verdant/Abundant e afins como sets separados,
+**Tela de Sets** (contagem da 1ª rodada): das 114 edições, 27 são as
+expansões de booster (18 principais — contando Radiant/Verdant/Abundant e afins como sets separados,
 porque cada versão tem código e lista próprios — e 9 subsets ".5"). Os 55
 decks, kits e caixas (`tipoDoSet` pelo título da página: starter deck, Battle
 Party, Happy Set, Master Strategy, Start Deck 100, "Gift Box") levam
@@ -1570,10 +1605,10 @@ mostra); série com o id/nome da TCGdex (`SM`/`太阳&月亮`, `S`/`剑&盾`,
 mesmo nas quatro versões (Journey/Hope/Surprise/Gathering), que só mudam a
 chance dos padrões.
 
-Fica de fora: **scan chinês** (os Gem Packs e parte dos sets novos não têm
-página de carta no wiki e ficam sem imagem; o Archives tem scans chineses
-esparsos, listáveis só da rede local), nome em chinês (a 52poke tem, mesma
-licença), variantes espelhada/Poké Ball/Master Ball (C/U saem Normal, o resto
+Fica de fora: **scan chinês** (a foto é da impressão EN/JA, sem o padrão do
+fundo dos Gem Packs, e as full arts exclusivas ficam sem imagem; o Archives tem
+scans chineses esparsos, listáveis só da rede local), nome em chinês (a
+52poke tem, mesma licença), variantes espelhada/Poké Ball/Master Ball (C/U saem Normal, o resto
 Holo) e **preço** — nenhuma fonte grátis cota esses sets (o PriceCharting tem
 os Gem Packs, mas só com licença comercial).
 

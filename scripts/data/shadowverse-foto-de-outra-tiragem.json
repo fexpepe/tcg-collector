@@ -1,0 +1,12 @@
+{
+  "_": "Shadowverse: carta sem foto no TCGplayer que usa a foto de outra tiragem com o MESMO desenho (27/12/2026). São as fichas Premium (P07 no lugar de T07, a mesma ficha em foil) e a reimpressão R103 do CP02. Conferido nas da mesma família que têm foto dos dois lados: mesma arte nos 26 pares P×T e nas 18 reimpressões. Ficaram de fora a Ravenous Sweetness (PR18 e PR28), porque a única tiragem com foto imprime outro nome (Sweetness of Voracity), e a Scream Diffusion (PR15 e PR25), sem outra tiragem. No dia em que o TCGplayer subir a foto da própria carta, o sync usa a dela. Chave = productId sem foto; foto = productId de onde ela vem; carta e de = só pra leitura e pro teste.",
+  "pares": {
+    "675000": {"foto":675030,"carta":"BP14-P29EN Sootspawn - P29 (Foil) [BP14: Banquet of Dreams]","de":"BP14-T01EN Sootspawn [BP14: Banquet of Dreams]"},
+    "675001": {"foto":675032,"carta":"BP14-P30EN Flame General's Regalia - P30 (Foil) [BP14: Banquet of Dreams]","de":"BP14-T03EN Flame General's Regalia [BP14: Banquet of Dreams]"},
+    "675002": {"foto":675033,"carta":"BP14-P31EN Tidal Tyranny -P31 (Foil) [BP14: Banquet of Dreams]","de":"BP14-T04EN Tidal Tyranny [BP14: Banquet of Dreams]"},
+    "675003": {"foto":675034,"carta":"BP14-P32EN Wolfling's Struggle - P32 (Foil) [BP14: Banquet of Dreams]","de":"BP14-T05EN Wolfling's Struggle [BP14: Banquet of Dreams]"},
+    "675004": {"foto":675036,"carta":"BP14-P33EN Mercurial Might - P33 (Foil) [BP14: Banquet of Dreams]","de":"BP14-T07EN Mercurial Might [BP14: Banquet of Dreams]"},
+    "675203": {"foto":675269,"carta":"BP15-P32EN Rulenye, Echoing Scream - P32 (Foil) [BP15: Trial of the Omens]","de":"BP15-T04EN Rulenye, Echoing Scream [BP15: Trial of the Omens]"},
+    "693145": {"foto":586305,"carta":"CP02-R103EN New Generations (Reprint) [ECP02: THE IDOLM@STER CINDERELLA GIRLS]","de":"CP02-103EN New Generations [CP02: THE IDOLM@STER CINDERELLA GIRLS]"}
+  }
+}

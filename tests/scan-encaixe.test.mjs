@@ -202,9 +202,9 @@ test("set travado: as palavras do texto que são número de carta do set", () =>
 
 test("a busca da leitura passa TODA tentativa pela foto, na ordem certa", () => {
   // A miniatura de referência nunca é o palpite do pokemontcg.io fora do
-  // Pokémon: ele carrega com CORS aberto e é a imagem de OUTRA carta.
-  assert.match(scanSrc, /const pokemon = \(game \|\| card\.game \|\| "pokemon"\) === "pokemon";/);
-  assert.match(scanSrc, /fallback: pokemon \? src\.fallback : ""/);
+  // Pokémon: a regra mora no shared.js, e o scanner só diz o jogo do achado
+  // (o comportamento está em verso-pokemon-outro-jogo.test.mjs).
+  assert.match(scanSrc, /shared\.cardImageSources\(comJogo\(card, game\)\)/);
   assert.match(scanSrc, /function assinaturaDaCarta\(h, ate\) \{\s*const urls = urlsDaCarta\(h\.card, h\.game\);/);
   // Com o jogo impresso na carta, resultado de OUTRO jogo só entra confirmado.
   assert.match(scanSrc, /const exigeFoto = \(k\) => k > 0 && deteccao\.confiante && !jogoFixo\(\);/);

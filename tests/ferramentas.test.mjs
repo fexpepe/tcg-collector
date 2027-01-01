@@ -209,13 +209,19 @@ test("o menu de topo FECHA com o Mais, depois da Coleção, do Portfólio e do B
   const colecao = src.match(/const collectionMega = mega\(([\s\S]*?)\);\n/)[1];
   assert.ok(colecao.includes('link("portfolio", "nav.portfolio")'), "link do Portfólio no painel da Coleção");
   assert.ok(JSON.parse(src.match(/const collectionActive = (\[[^\]]*\])\.includes/)[1]).includes("portfolio"), "o Portfólio acende a Coleção");
-  // Celular: a barra de baixo troca o Portfólio pelo Blog, entre Decks e Coleção.
+  // O "Início" (2026-12-29): a /home. Na estreia era a landing pra quem não tinha
+  // entrado, e a página nova ficou sem link nenhum pra essa pessoa.
+  assert.ok(corpo.includes('      ${link(inicio, "nav.home", "hoje")}\n'), "o Início do menu segue a regra da primeira vez");
+  // Celular: a barra de baixo não tem o Portfólio. Desde 2026-12-29 ela começa no
+  // Início, e quem entrou tem o Hub ao lado da Coleção; o Blog, que mora dentro do
+  // Início, fica na barra de quem não entrou.
   const barra = src.match(/bar\.innerHTML =([\s\S]*?);\n/)[1];
   assert.ok(!/portfolio/.test(barra), "o Portfólio saiu da barra do celular");
-  const abas = ['tab("decks"', 'tab("blog"', 'tab("collection"'].map((k) => barra.indexOf(k));
+  const abas = ['tab(inicio', 'tab("search"', 'tab("hub"', 'tab("decks"', 'tab("dashboard"', 'tab("collection"', 'tab("blog"'].map((k) => barra.indexOf(k));
   abas.forEach((i) => assert.ok(i >= 0, "aba sumiu da barra do celular"));
-  assert.deepEqual([...abas].sort((a, b) => a - b), abas, "no celular o Blog fica entre Decks e Coleção");
-  assert.ok(/\+ tab\("blog"/.test(barra), "a aba do Blog não pode depender de login");
+  assert.deepEqual([...abas].sort((a, b) => a - b), abas, "ordem da barra: Início, Busca, Jogos, Decks, Hub, Coleção");
+  assert.ok(/\+ \(logged \? tab\("dashboard"[\s\S]*: tab\("blog"/.test(barra), "sem conta, o Blog fica no lugar do Hub e da Coleção");
+  assert.match(barra, /^\s*tab\(inicio,/, "a barra começa no Início com ou sem conta, no site e no app");
   // Fora do trecho que só aparece com login: o Blog é público.
   assert.ok(!/loggedIn \?[^:]*nav\.blog/.test(corpo), "o Blog não pode depender de login");
   const mais = src.match(/const moreMega = mega\(([\s\S]*?)\);\n/)[1];

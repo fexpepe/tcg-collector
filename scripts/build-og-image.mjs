@@ -23,7 +23,7 @@
 import { readFileSync, writeFileSync, unlinkSync, existsSync, statSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { inflateSync, deflateSync, crc32 } from "node:zlib";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { dirname, join, resolve } from "node:path";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -63,6 +63,7 @@ function achaChrome() {
 }
 
 const chrome = achaChrome();
+const containerFlags = process.platform === "linux" && process.getuid?.() === 0 ? ["--no-sandbox"] : [];
 if (!chrome) {
   console.error(
     "Não achei um Chrome/Chromium pra renderizar.\n" +
@@ -96,9 +97,9 @@ function medeFolga(alturaJanela, pasta) {
   );
   const r = spawnSync(
     chrome,
-    ["--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars",
+    ["--headless=new", ...containerFlags, "--disable-gpu", "--hide-scrollbars",
      "--force-device-scale-factor=1", `--window-size=800,${alturaJanela}`,
-     "--virtual-time-budget=1500", "--dump-dom", `file://${probe}`],
+     "--virtual-time-budget=1500", "--dump-dom", pathToFileURL(probe).href],
     { encoding: "utf8", maxBuffer: 8 * 1024 * 1024 }
   );
   try { unlinkSync(probe); } catch {}
@@ -173,7 +174,7 @@ function gera(SRC, OUT) {
   const folga = medeFolga(ALTURA, dirname(SRC));
   const flags = [
     "--headless=new",
-    "--no-sandbox", // em container não há usuário pra sandbox
+    ...containerFlags,
     "--disable-gpu",
     "--hide-scrollbars",
     "--force-device-scale-factor=1",
@@ -186,7 +187,7 @@ function gera(SRC, OUT) {
     "--virtual-time-budget=4000",
     `--window-size=${LARGURA},${ALTURA + folga}`,
     `--screenshot=${OUT}`,
-    `file://${tmpHtml}`,
+    pathToFileURL(tmpHtml).href,
   ];
 
   const r = spawnSync(chrome, flags, { encoding: "utf8" });

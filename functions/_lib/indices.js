@@ -31,6 +31,7 @@ const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 // /artists e /decks são de páginas da raiz, em inglês desde o passo 4 da
 // troca de público (2026-12-04): a tabela é o padrão deles.
 const FIXOS_PT = {
+  "idx.allLists": "Listas de cartas de todos os jogos",
   "idx.viewList": "Ver a lista",
   "idx.cardWord": "carta",
   "idx.cardsWord": "cartas",

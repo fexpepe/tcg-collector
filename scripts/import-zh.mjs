@@ -18,7 +18,7 @@
 //   node scripts/import-zh.mjs             # grava o artefato
 //   node scripts/import-zh.mjs --dry-run   # só conta
 import { readdir, readFile, writeFile } from "node:fs/promises";
-import { montarCarta, indiceArte, arteDe, escolherImpressao, expandirImpressoes, tipoDoSet, LANG } from "./lib/bulbapedia-zh.mjs";
+import { montarCarta, indiceArte, arteDe, escolherImpressao, impressaoFixa, expandirImpressoes, tipoDoSet, LANG } from "./lib/bulbapedia-zh.mjs";
 
 const RAIZ = new URL("../", import.meta.url);
 const DATA = new URL("data/", RAIZ);
@@ -73,7 +73,7 @@ for (const { page, set, cards } of setsZh) {
   const cab = { ...set, logo: temLogo ? logo : "", kind: tipoDoSet(page) };
   const vistos = new Map();
   for (const raw of cards) {
-    const imp = escolherImpressao(expandirImpressoes(raw.prints), raw.rarity, { promo: /-PC$/.test(set.id) });
+    const imp = impressaoFixa(set.id, raw.number) || escolherImpressao(expandirImpressoes(raw.prints), raw.rarity, { promo: /-PC$/.test(set.id), pokemon: !!raw.dexId });
     const arte = imp ? arteDe(imp, idx) : null;
     const n = (vistos.get(raw.number) || 0) + 1;
     vistos.set(raw.number, n);

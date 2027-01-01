@@ -1,0 +1,13 @@
+{
+  "_": "Dragon Ball Fusion World: 8 promos do Judge Pack (Event Judge) 01 e 02 sem foto no TCGplayer, que usam a foto da mesma promo no Judge Pack (Store Judge) (27/12/2026). O desenho e a moldura são os mesmos, só muda o carimbo (JUDGE STORE em vez de JUDGE EVENT): conferido nas 12 dos mesmos dois packs que têm foto dos dois lados. A regra do scripts/lib/imagem-da-irma.mjs não as alcança porque neste jogo o número não diz a arte. Ficou de fora a Earth-Destroying Blow FB02-104, cuja única outra tiragem é a Alternate Art. No dia em que o TCGplayer subir a foto da própria carta, o sync usa a dela. Chave = productId sem foto; foto = productId de onde ela vem; carta e de = só pra leitura e pro teste.",
+  "pares": {
+    "596711": {"foto":543935,"carta":"FB01-007 Cabba (Judge Pack (Event Judge) 01) [Tournament and Championship Promos]","de":"FB01-007 Cabba (Judge Pack (Store Judge) 01) [Tournament and Championship Promos]"},
+    "596718": {"foto":543937,"carta":"FB01-008 Krillin - FB01-008 (Judge Pack (Event Judge) 01) [Tournament and Championship Promos]","de":"FB01-008 Krillin - FB01-008 (Judge Pack (Store Judge) 01) [Tournament and Championship Promos]"},
+    "596724": {"foto":543938,"carta":"FB01-016 Son Gohan : Adolescence (Judge Pack (Event Judge) 01) [Tournament and Championship Promos]","de":"FB01-016 Son Gohan : Adolescence (Judge Pack (Store Judge) 01) [Tournament and Championship Promos]"},
+    "596729": {"foto":543940,"carta":"FB01-081 Android 18 - FB01-081 (Judge Pack (Event Judge) 01) [Tournament and Championship Promos]","de":"FB01-081 Android 18 - FB01-081 (Judge Pack (Store Judge) 01) [Tournament and Championship Promos]"},
+    "596735": {"foto":543945,"carta":"FS04-09 Cheelai : BR (Judge Pack (Event Judge) 01) [Tournament and Championship Promos]","de":"FS04-09 Cheelai : BR (Judge Pack (Store Judge) 01) [Tournament and Championship Promos]"},
+    "586678": {"foto":578159,"carta":"FB03-036 Son Goku - FB03-036 (Judge Pack (Event Judge) 02) [Tournament and Championship Promos]","de":"FB03-036 Son Goku - FB03-036 (Judge Pack (Store Judge) 02) [Tournament and Championship Promos]"},
+    "586677": {"foto":578160,"carta":"FB03-066 Son Gohan : Youth - FB03-066 (Judge Pack (Event Judge) 02) [Tournament and Championship Promos]","de":"FB03-066 Son Gohan : Youth - FB03-066 (Judge Pack (Store Judge) 02) [Tournament and Championship Promos]"},
+    "586679": {"foto":578166,"carta":"FS05-13 Frieza - FS05-13 (Judge Pack (Event Judge) 02) [Tournament and Championship Promos]","de":"FS05-13 Frieza - FS05-13 (Judge Pack (Store Judge) 02) [Tournament and Championship Promos]"}
+  }
+}

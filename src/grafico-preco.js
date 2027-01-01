@@ -6,28 +6,32 @@
 // o núcleo estava a 12 B do teto do check-size, e o desenho só roda quando
 // uma carta com série é aberta.
 //
-// Divisão de trabalho: o shared.js (fillPriceHistory) segue dono do DADO —
-// busca o fragmento, tira a série da carta e converte a moeda. Este arquivo
-// só desenha e cuida da leitura ponto a ponto.
+// Em 2026-12-27 vieram pra cá os outros dois desenhos da carta, o das
+// graduadas (uma linha por nota PSA) e o do Preço da Comunidade, mais a régua
+// de tempo que eles dividem: o núcleo estava a 5 B do teto. Quem tem histórico
+// de graduada tem o de preço, então quase nunca é um download a mais.
 //
-// Decisões de leitura:
+// Divisão de trabalho: o shared.js (fillPriceHistory, fillGradedHistory e
+// fillCommunityPrice) segue dono do DADO — busca o fragmento ou a RPC e tira o
+// que é da carta. Este arquivo só desenha e cuida da leitura ponto a ponto.
+//
+// Decisões do gráfico de preço (os outros dois seguem no traço antigo):
+//
 // - O eixo Y começa no ZERO. Antes ia do mínimo ao máximo da janela, e uma
 //   variação de 1% (R$ 8.286 → R$ 8.206) ocupava a altura inteira: parecia
 //   um tombo. Com o zero e os valores do lado, a altura é proporcional ao
 //   preço, como no Collectr, e a área sombreada não mente; o detalhe fino
 //   fica no crosshair.
-// - O eixo X é por TEMPO (eixoTemporal, a régua única dos gráficos do card,
-//   no shared.js): o histórico envelhece por faixas e os pontos não são
-//   equidistantes.
+// - O eixo X é por TEMPO (eixoTemporal, logo abaixo): o histórico envelhece
+//   por faixas e os pontos não são equidistantes.
 // - Os quatro períodos ficam SEMPRE no lugar. O que não mostraria nada novo
 //   (o histórico é mais curto que o período anterior) aparece apagado, com a
 //   data de início no title, e acende sozinho conforme o acumulador cresce.
 //   "Tudo" só entra quando a série passa de um ano.
 (function () {
   const S = window.TCGShared;
-  if (!S || !S._nucleo) return;
-  const { t, escapeHtml, escapeAttribute, getLocale, formatMoney } = S;
-  const { eixoTemporal } = S._nucleo;
+  if (!S) return;
+  const { t, escapeHtml, escapeAttribute, getLocale, getCurrency, formatMoney, convertMoney, DEFAULT_CONDITION } = S;
   const DIA = 864e5;
   // viewBox: o svg estica (preserveAspectRatio=none), então todo TEXTO fica
   // fora dele, em HTML posicionado por %, e não deforma em largura nenhuma.
@@ -80,9 +84,45 @@
     return s;
   }
 
+  // ── Eixo X por TEMPO dos gráficos de série do card ────────────────────────
+  // Uma régua só, usada pelo gráfico de preço e pelo de graded — a conta vivia
+  // duplicada nos dois, e duas cópias divergem (esse bug já custou caro no
+  // total da Coleção; ver a decisão "a borda devolve dado, não total").
+  //
+  // Por que não é a posição na lista: até 19/09/2026 os pontos eram
+  // equidistantes, o que só não mentia porque a série era uma janela diária de
+  // 60 dias. Desde que o histórico passa a envelhecer por faixas (diário 60d,
+  // semanal até 1 ano, mensal depois — scripts/lib/price-history-retention.mjs),
+  // um salto de um MÊS ocuparia a mesma largura de um de um dia: a parte antiga
+  // da linha, que é justamente o que o acervo longo existe pra mostrar, sairia
+  // com a forma errada. O gráfico de patrimônio do Portfólio já fazia por tempo.
+  //
+  // Devolve { X, pontoEmX }: X(i) é o x no viewBox do ponto i, e pontoEmX(vx) é
+  // a volta — com pontos não equidistantes o índice não sai de regra de três,
+  // então o crosshair procura o ponto mais PRÓXIMO do dedo.
+  function eixoTemporal(datas, W, P) {
+    const ms = datas.map((d) => Date.parse(d + "T00:00:00Z"));
+    const t0 = ms.length ? ms[0] : 0;
+    const span = ms.length ? ms[ms.length - 1] - t0 : 0;
+    const util = W - 2 * P;
+    // span <= 0: série de um ponto só, ou todas as datas iguais — centraliza em
+    // vez de dividir por zero.
+    const X = (i) => P + (span <= 0 ? util / 2 : ((ms[i] - t0) / span) * util);
+    const pontoEmX = (vx) => {
+      let melhor = 0, dist = Infinity;
+      for (let i = 0; i < ms.length; i++) { const d = Math.abs(X(i) - vx); if (d < dist) { dist = d; melhor = i; } }
+      return melhor;
+    };
+    return { X, pontoEmX };
+  }
+
+  // Título de seção: h2 na página da carta (o nome é o h1), h3 na camada por
+  // cima de outra tela (o nome é h2).
+  const tagDoTitulo = () => (document.body.classList.contains("carta-pagina") ? "h2" : "h3");
+
   // bloco: o .price-history vazio que o shared.js pôs no lugar do gráfico.
   // pts: [[data ISO, valor JÁ na moeda escolhida]], em ordem, 3+ pontos.
-  window.TCGGraficoPreco = function (bloco, pts, cur) {
+  function preco(bloco, pts, cur) {
     const ini = ms(pts[0][0]), fim = ms(pts[pts.length - 1][0]);
     const dias = (fim - ini) / DIA;
     // Um período só acende se mostrar algo que o anterior não mostra.
@@ -126,8 +166,7 @@
       // 74 pontos podem ser 500 dias.
       const rotulo = t("market.history", { n: Math.round((b - a) / DIA) + 1 });
       const ult = vals.length - 1;
-      // h2 na página da carta (o nome é o h1), h3 na camada (o nome é h2).
-      const h = document.body.classList.contains("carta-pagina") ? "h2" : "h3";
+      const h = tagDoTitulo();
       bloco.innerHTML = `<div class="ph-head"><${h} class="ph-tit">${ICONE}<span>${escapeHtml(rotulo)}</span></${h}>
         <span class="ph-ranges" role="group">${faixas.map((x) => `<button type="button" class="ph-range${x.d === faixa ? " is-on" : ""}" data-ph-range="${x.d}" aria-pressed="${x.d === faixa}"${x.ok ? "" : ` aria-disabled="true" title="${escapeAttribute(desde)}"`}>${escapeHtml(t(ROT[x.d]))}</button>`).join("")}</span></div>
         <div class="ph-grafico">
@@ -150,7 +189,7 @@
       if (b && b.getAttribute("aria-disabled") !== "true") { faixa = Number(b.dataset.phRange); desenha(); }
     });
     desenha();
-  };
+  }
 
   // Crosshair + tooltip. Overlay em HTML (não dentro do SVG): o viewBox estica
   // com preserveAspectRatio=none e distorceria o raio do ponto; posições em %
@@ -183,4 +222,121 @@
     svg.addEventListener("pointercancel", hide);
     svg.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") hide(); });
   }
+
+  // Histórico das GRADUADAS, embaixo da tabela de notas: uma linha por nota.
+  // entry: { "10": [usd], "9": [usd] }, na ordem de `datas` (dias ISO).
+  function graduadas(section, entry, datas) {
+    if (section.querySelector(".gp-history")) return;
+    const cur = getCurrency();
+    const conv = (usd) => { const r = convertMoney(usd, "USD", cur); return r == null ? usd : r; };
+    const series = Object.keys(entry)
+      .sort((a, b) => parseFloat(b) - parseFloat(a))
+      .map((nota) => {
+        const pts = [];
+        (entry[nota] || []).forEach((v, i) => { if (v != null && v > 0 && datas[i]) pts.push({ i, v: conv(v) }); });
+        return { nota, pts };
+      })
+      .filter((sr) => sr.pts.length >= 2);
+    if (!series.length) return;
+    const todos = [].concat.apply([], series.map((sr) => sr.pts.map((p) => p.v)));
+    let mn = Math.min.apply(null, todos), mx = Math.max.apply(null, todos);
+    if (mn === mx) { mn *= 0.95; mx = mx * 1.05 || 1; }
+    const iMin = Math.min.apply(null, series.map((sr) => sr.pts[0].i));
+    const iMax = Math.max.apply(null, series.map((sr) => sr.pts[sr.pts.length - 1].i));
+    const W = 560, H = 120, P = 6;
+    // Mesma régua do gráfico de preço. Aqui o índice é posição em `datas` e a
+    // janela vai de iMin a iMax (as séries por nota começam em dias diferentes),
+    // então a régua é montada sobre essa fatia e o índice é deslocado.
+    const fatia = datas.slice(iMin, iMax + 1);
+    const eixo = eixoTemporal(fatia, W, P);
+    const X = (i) => eixo.X(i - iMin);
+    const Y = (v) => H - P - ((v - mn) / (mx - mn)) * (H - 2 * P);
+    // PSA 10 na cor dourada do site (é o que a pessoa procura); as demais
+    // seguem a paleta das outras séries do card.
+    const CORES = ["#f5c451", "#7aa2ff", "#34d399", "#f0883e"];
+    const fmtDay = (d) => { const m = /^\d{4}-(\d{2})-(\d{2})/.exec(d); return m ? `${m[2]}/${m[1]}` : d; };
+    const linhas = series.map((sr, k) =>
+      `<polyline points="${sr.pts.map((p) => `${X(p.i).toFixed(1)},${Y(p.v).toFixed(1)}`).join(" ")}" fill="none" stroke="${CORES[k % CORES.length]}" stroke-width="2" stroke-linejoin="round"/>`).join("");
+    const legenda = series.map((sr, k) => {
+      const u = sr.pts[sr.pts.length - 1];
+      return `<span class="cp-leg"><span class="cp-dot" style="background:${CORES[k % CORES.length]}"></span>PSA ${escapeHtml(sr.nota)}<strong>${escapeHtml(formatMoney(cur, u.v))}</strong></span>`;
+    }).join("");
+    const n = Math.max.apply(null, series.map((sr) => sr.pts.length));
+    const rotulo = t("graded.history", { n });
+    const html = `<div class="gp-history"><span class="market-finish-label">${escapeHtml(rotulo)}</span>
+      <div class="price-history-chart">
+        <div class="price-history-plot">
+          <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${escapeAttribute(rotulo)}">${linhas}</svg>
+        </div>
+        <div class="price-history-meta"><span>${escapeHtml(fmtDay(datas[iMin]))}</span><span>${escapeHtml(fmtDay(datas[iMax]))}</span></div>
+      </div>
+      <div class="cp-legend">${legenda}</div></div>`;
+    // Antes da nota de fonte: ela vale pra tabela E pro gráfico.
+    const fonte = section.querySelector(".market-source");
+    if (fonte) fonte.insertAdjacentHTML("beforebegin", html); else section.insertAdjacentHTML("beforeend", html);
+  }
+
+  // Preço da COMUNIDADE: as duas séries mensais (cadastrados × vendas) da
+  // variante aberta. mine: as linhas da RPC que são dela, só carta crua. A
+  // seção nasce escondida e só aparece quando há o que desenhar.
+  function comunidade(section, mine) {
+    const cur = getCurrency();
+    const conv = (brl) => { const r = convertMoney(brl, "BRL", cur); return r == null ? brl : r; };
+    const serie = (kind) => {
+      const byMonth = new Map();
+      mine.filter((r) => r.kind === kind).forEach((r) => {
+        // Mesma variante pode ter várias condições no mês; a série do card é a
+        // NM quando existe, senão a de mais contribuições (mais representativa).
+        const prev = byMonth.get(r.month);
+        const melhor = !prev || r.cond === DEFAULT_CONDITION || (prev.cond !== DEFAULT_CONDITION && r.n > prev.n);
+        if (melhor) byMonth.set(r.month, r);
+      });
+      return [...byMonth.entries()].sort((a, b) => String(a[0]).localeCompare(String(b[0])))
+        .map(([month, r]) => ({ month, v: conv(Number(r.median) || 0), n: Number(r.n) || 0 }));
+    };
+    const listed = serie("listed");
+    const sold = serie("sold");
+    if (!listed.length && !sold.length) return;
+
+    const meses = [...new Set([].concat(listed, sold).map((p) => p.month))].sort();
+    const todos = [].concat(listed, sold).map((p) => p.v).filter((x) => x > 0);
+    let mn = Math.min.apply(null, todos), mx = Math.max.apply(null, todos);
+    if (!(mx > 0)) return;
+    if (mn === mx) { mn *= 0.95; mx = mx * 1.05 || 1; }
+    const W = 560, H = 120, P = 6;
+    const X = (m) => P + (meses.length < 2 ? (W - 2 * P) / 2 : (meses.indexOf(m) / (meses.length - 1)) * (W - 2 * P));
+    const Y = (val) => H - P - ((val - mn) / (mx - mn)) * (H - 2 * P);
+    // Um ponto só não vira linha: marca com círculo pra não sumir do gráfico.
+    const path = (pts, color) => {
+      if (!pts.length) return "";
+      if (pts.length === 1) return `<circle cx="${X(pts[0].month).toFixed(1)}" cy="${Y(pts[0].v).toFixed(1)}" r="4" fill="${color}"/>`;
+      return `<polyline points="${pts.map((p) => `${X(p.month).toFixed(1)},${Y(p.v).toFixed(1)}`).join(" ")}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round"/>`;
+    };
+    const C_LISTED = "#7aa2ff", C_SOLD = "#34d399";
+    const fmtMonth = (s) => { const m = /^(\d{4})-(\d{2})/.exec(s); return m ? `${m[2]}/${m[1].slice(2)}` : s; };
+    const ultimo = (pts) => (pts.length ? pts[pts.length - 1] : null);
+    const legenda = (rot, color, pts) => {
+      const u = ultimo(pts);
+      if (!u) return "";
+      return `<span class="cp-leg"><span class="cp-dot" style="background:${color}"></span>${escapeHtml(rot)}`
+        + `<strong>${escapeHtml(formatMoney(cur, u.v))}</strong>`
+        + `<span class="cp-n">${escapeHtml(t("community.fromN", { n: u.n }))}</span></span>`;
+    };
+
+    const h = tagDoTitulo();
+    section.innerHTML = `<div class="market-quote-head"><${h}>${escapeHtml(t("community.title"))}</${h}>
+        <span class="cp-hint" title="${escapeAttribute(t("community.hint"))}">?</span></div>
+      <div class="price-history-chart">
+        <div class="price-history-plot">
+          <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${escapeAttribute(t("community.title"))}">
+            ${path(listed, C_LISTED)}${path(sold, C_SOLD)}
+          </svg>
+        </div>
+        <div class="price-history-meta"><span>${escapeHtml(fmtMonth(meses[0]))}</span><span>${escapeHtml(fmtMonth(meses[meses.length - 1]))}</span></div>
+      </div>
+      <div class="cp-legend">${legenda(t("community.listed"), C_LISTED, listed)}${legenda(t("community.sold"), C_SOLD, sold)}</div>`;
+    section.hidden = false;
+  }
+
+  window.TCGGraficoPreco = { preco, graduadas, comunidade };
 })();

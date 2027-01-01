@@ -92,7 +92,9 @@ export function leituraDaFoto(N, S, v, foto) {
   // A foto não confirma o número, e o título traz o nome de outra carta ("スーパー
   // バトル 612 孫悟空" era do 本弾; a 612 é o セル): são duas provas contra uma.
   // E o set que divide os números com outra série só vale com a foto (S.pedeFoto).
-  const lidas = S.cartasDo(v.t);
+  // Quando todas pedem a foto, só conta a que o título aceita: "ミラバト ナミ①" é a 01
+  // de vinte sets, e o palpite fraco da foto por um deles não confirma a Nami de outro.
+  const todas = S.cartasDo(v.t), aceitas = todas.every((x) => S.pedeFoto(x, v.t)) ? todas.filter((x) => S.classifica(v.t, x).b !== "x") : [], lidas = aceitas.length ? aceitas : todas;
   if (lidas.length && !lidas.some((x) => iguais.includes(x)) && lidas.every((x) => S.pedeFoto(x, v.t) || (foto && S.nomeDeOutra(v.t, x)))) return { fora: "foto-nao-confirma" };
   if (!c) return { titulo: v.t };
   const cortado = N.cortadoNoNumero(v.t);
@@ -173,10 +175,13 @@ export function exportaVarredura(N, lista, lojas, agora, { jpy = N.JPY, fotos = 
   }
   // Sem número E sem nome no título, a foto pode ser da carta de cima de uma caixa
   // fechada ("ビジュアルアドベンチャー'95EX カードダス100", ¥296.000): precisa caber no
-  // que a carta vale com número, ou ser barata.
+  // que a carta vale com número, ou ser barata. A carta sem número impresso (a
+  // "Special Carddass" do Pokémon, ¥22.900 a ¥143.000) nunca teria com o que
+  // comparar: nela a foto é a única prova que existe.
+  const semNumero = new Set(S.cards.filter((c) => !/\d/.test(c.n)).map((c) => c.k));
   const estranho = (k, jpyVenda, semNome) => {
     const a = (comCodigo.get(k) || []).sort((x, y) => x - y), meio = a[a.length >> 1];
-    if (semNome && jpyVenda > Math.max(8000, 5 * (meio || 0))) return true;
+    if (semNome && !semNumero.has(k) && jpyVenda > Math.max(8000, 5 * (meio || 0))) return true;
     return a.length >= 3 && (jpyVenda > meio * 5 || jpyVenda < meio / 8);
   };
   for (const [loja, vendas] of Object.entries(lojas)) {

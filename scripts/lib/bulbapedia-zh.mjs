@@ -183,6 +183,20 @@ export const CODIGOS_FIXOS = {
   "Master Strategy Deck Building Sets|Gholdengo ex Master Strategy Deck Building Set": "CSVM2c"
 };
 
+// setId que não é o código + "C", e por quê. Chave: o que a regra daria.
+//
+// CSVNC (Kitakami Theme Pack): em 27/09/2026 a página do wiki trazia, por
+// engano, a lista do Travel Theme Pack (CSVL2C), e as 147 cartas foram ao ar
+// com id CSVNC-*. A lista certa tem 44 e repete os números com OUTRA carta: a
+// 001 era Scyther e é Dipplin. Trocar só a lista transformaria em silêncio a
+// carta de quem marcou. Os ids CSVNC-* ficaram pra sempre com o que mostravam,
+// a carta do Travel (data/card-id-merges.json), e a lista certa entra como CSVN.
+const SETID_FIXO = { CSVNC: "CSVN" };
+
+// Nome que o wiki grafou errado na entrada da lista (a página da carta escreve
+// certo). Só o nome muda: o link da página tem de seguir como está lá.
+const GRAFIAS = { "HearthFlame Mask Ogerpon ex": "Hearthflame Mask Ogerpon ex" };
+
 // Nome do set a partir da página e do título da lista. Lista única = o nome
 // da PÁGINA (o wiki copia cabeçalho de outro set: a lista do Terastal
 // Gathering se chama "Stellar Crystal", a do Gem Pack Vol. 3 "Gem Pack Vol.
@@ -194,12 +208,18 @@ export const CODIGOS_FIXOS = {
 // Pack" aparecia igual às outras três listas da mesma página (conferido na
 // tela em 27/09/2026) — vira "Happy Set Reward Pack (Dragonite & Mewtwo &
 // Camerupt & Sinistcha)". Só palavras do wiki, reordenadas; nada inventado.
+//
+// Página de DOIS sets, com os nomes separados por barra ("Black Bolt Surge/
+// White Flare Burst", 2026-12-28): cada lista tem o nome da sua metade. Sem
+// isso o título caía no "a página já contém o título" e os dois sets saíam
+// com o nome da página inteira, iguais na tela e no endereço.
 const NOME_LONGO = 40;
 export function nomeDoSet(base, titulo, listas) {
   const t = String(titulo || "").replace(/\s*\(Simplified Chinese\)\s*$/i, "").trim();
   if (listas <= 1 || !t) return base;
   const norm = (x) => x.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
   const nb = norm(base), nt = norm(t);
+  if (base.includes("/") && base.split("/").some((metade) => norm(metade) === nt)) return t;
   if (nt.includes(nb) || nt.includes(nb.replace(/s$/, ""))) return t;
   if (nb.includes(nt)) return base;
   const bw = base.split(/\s+/), tw = t.split(/\s+/);
@@ -241,7 +261,7 @@ export function nomeDaEntrada(campo) {
   const id = templates(s, /^TCG ID$/i)[0];
   if (id && id.params.length >= 2) {
     const [set, nome, n] = id.params;
-    return { name: plain(nome), page: n ? `${plain(nome)} (${plain(set)} ${plain(n)})` : "" };
+    return { name: GRAFIAS[plain(nome)] || plain(nome), page: n ? `${plain(nome)} (${plain(set)} ${plain(n)})` : "" };
   }
   const l = /^\[\[([^\]|]+)(?:\|[^\]]*)?\]\]/.exec(s);
   if (l) return { name: l[1].replace(/\s*\([^)]*\)\s*$/, "").trim(), page: l[1].trim() };
@@ -333,7 +353,7 @@ export function parseSetPage(wikitext, title) {
   // lista. Nome e total por lista.
   const porSet = new Map();
   const add = (code, name, entry) => {
-    const setId = `${code}C`;
+    const setId = SETID_FIXO[`${code}C`] || `${code}C`;
     // `promo`: set de promo e a página É a lista oficial dele ("SV-P
     // Promotional cards") — quem junta páginas (o sync) dá preferência a ela.
     const promo = !!entry.promo;
@@ -409,6 +429,16 @@ export function completarDatas(sets) {
   return sets;
 }
 
+// Set que ainda não saiu (2026-12-28). O wiki abre a página antes do
+// lançamento e vai preenchendo a lista conforme as cartas são reveladas: o
+// Mega Sky Streak estava com 57 das 251 a 18 dias de sair, e o Gem Pack Vol. 8
+// com 11. O merge só acrescenta e atualiza carta, nunca tira, então número
+// corrigido depois deixaria carta fantasma no catálogo. Entra na primeira
+// rodada depois da data. Set de promo fica: a data dele é a do começo da série.
+export function aindaNaoSaiu(set, hoje) {
+  return !!(set && !set.promo && set.release && String(set.release) > String(hoje));
+}
+
 // ── página de carta ─────────────────────────────────────────────────────────
 // Do infobox: espécie, estágio e as IMPRESSÕES ({{PokémoncardInfobox/
 // Expansion|expansion=…|rarity=…|cardno=…|jpexpansion=…|jprarity=…|jpcardno=…}}).
@@ -479,7 +509,7 @@ const especial = (p) => ESPECIAL.test(p.rarity || "") || ESPECIAL.test(p.jprarit
 //   4. senão null — melhor sem imagem do que a arte de OUTRA raridade (a SAR
 //      no lugar da RR).
 // Devolve { en: {set, number} | null, ja: {set, number} | null } ou null.
-export function escolherImpressao(prints, rarity, { promo = false } = {}) {
+export function escolherImpressao(prints, rarity, { promo = false, pokemon = true } = {}) {
   const ps = (prints || []).filter((p) => p && ((p.expansion && p.cardno) || (p.jpexpansion && p.jpcardno)));
   if (!ps.length) return null;
   const r = String(rarity || "").trim().toLowerCase();
@@ -488,6 +518,28 @@ export function escolherImpressao(prints, rarity, { promo = false } = {}) {
     ja: p.jpexpansion && p.jpcardno ? { set: p.jpexpansion, number: p.jpcardno.split("/")[0].trim() } : null
   });
   const comEn = (xs) => xs.find((p) => p.expansion && p.cardno) || xs[0];
+  // Gem Pack: a raridade diz o BRILHO, não a arte (2026-12-28, conferido numa
+  // amostra de cartas chinesas dos Vols. 1 a 7). As C, U, R e RR de um Pokémon
+  // são a arte comum com outro padrão no fundo (energia, Poké Ball, Master Ball,
+  // selo do pacote). A RRR é o VMAX comum ou a full art, igual à Illustration
+  // Rare quando a página tem UMA — sem ela é desenho só da China, e a arte comum
+  // ali seria outra carta. A R de página com impressão "S" pode ser a do Pokémon
+  // brilhante (a 01-06 do Vol. 1), que também não é a comum: fica sem imagem.
+  // Treinador também fica: a página junta 25 anos de reimpressões, e a primeira
+  // é a Poké Ball de 1999, não o desenho atual que a China imprimiu.
+  const gem = /^gem (c|u|r|rr|rrr)$/.exec(r);
+  if (gem) {
+    if (gem[1] === "rrr") {
+      const vmax = ps.filter((p) => /^rare vmax$/i.test(p.rarity));
+      const ars = ps.filter((p) => /^(AR|CHR)$/i.test(p.jprarity) || /^illustration rare$/i.test(p.rarity));
+      const uma = vmax.length ? vmax : ars;
+      return uma.length === 1 ? ref(uma[0]) : null;
+    }
+    if (ps.length > 1 && !pokemon) return null;
+    if (gem[1] === "r" && ps.some((p) => /^S$/i.test(p.jprarity))) return null;
+    const comuns = ps.filter((p) => !especial(p));
+    return comuns.length ? ref(comEn(comuns)) : null;
+  }
   const cand = r ? ps.filter((p) => p.jprarity && p.jprarity.toLowerCase() === r) : [];
   if (cand.length) return ref(comEn(cand));
   if (ps.length === 1) return ref(ps[0]);
@@ -498,6 +550,27 @@ export function escolherImpressao(prints, rarity, { promo = false } = {}) {
     if (regs.length) return ref(comEn(regs));
   }
   return null;
+}
+
+// A impressão conferida na FOTO da carta chinesa, quando a lista não traz a
+// raridade e a regra acima cairia na arte de outra. Vence a escolherImpressao.
+//
+// Kitakami Theme Pack (28/12/2026): as quatro cartas acima do total (041 a 044
+// de 040) são artes especiais de cartas que o set já tem, e a lista do wiki não
+// diz isso. Sem a tabela saíam com a arte comum. Conferidas no anúncio oficial
+// de 17/04/2026 (pokemon.cn/tcg/product/19697.html, no Wayback). A 028 é o
+// contrário: a página do Pecharunt lista primeiro a promo 129, que é a arte da
+// 042, e a comum do set é a 149.
+const IMPRESSOES_FIXAS = {
+  "CSVN-028": ["SVP Black Star Promos", "149"],
+  "CSVN-041": ["SVP Black Star Promos", "123"],
+  "CSVN-042": ["SVP Black Star Promos", "129"],
+  "CSVN-043": ["Twilight Masquerade", "190"],
+  "CSVN-044": ["Twilight Masquerade", "217"]
+};
+export function impressaoFixa(setId, number) {
+  const f = IMPRESSOES_FIXAS[`${setId}-${number}`];
+  return f ? { en: { set: f[0], number: f[1] }, ja: null } : null;
 }
 
 // ── arte pela impressão EN/JP ───────────────────────────────────────────────
@@ -589,7 +662,13 @@ export function categoriaDe({ type, subtype, name }) {
 // Poké Ball/Master Ball nas C/U/R — o catálogo não modela padrão, e chutar
 // "Reverse" em set cuja impressão não conhecemos criaria variante que não
 // existe; fica pra quando houver fonte.
-export function variantesDe(rarity) {
+//
+// Set sem raridade na lista mas com toda carta foil sai como Holo. O Kitakami
+// Theme Pack é o único conferido: o anúncio oficial diz que o pacote traz cinco
+// cartas brilhantes e lista os 44 tipos assim (a fonte é a do IMPRESSOES_FIXAS).
+const SETS_SO_HOLO = new Set(["CSVN"]);
+export function variantesDe(rarity, setId = "") {
+  if (SETS_SO_HOLO.has(setId)) return ["Holo"];
   const r = String(rarity || "").trim();
   if (!r || /^(C|U|Common|Uncommon)$/i.test(r)) return ["Normal"];
   return ["Holo"];
@@ -645,7 +724,7 @@ export function montarCarta(raw, set, { arte, revNames, sufixo } = {}) {
     image: (arte && arte.image) || "",
     // O acabamento que a lista anota (acabamentoDaEntrada) vence a regra pela
     // raridade: é o que separa as duas impressões da mesma promo.
-    variants: raw.acabamento ? [raw.acabamento] : variantesDe(raw.rarity)
+    variants: raw.acabamento ? [raw.acabamento] : variantesDe(raw.rarity, set.id)
   };
   if (cat.types) card.types = cat.types;
   if (cat.trainerType) card.trainerType = cat.trainerType;

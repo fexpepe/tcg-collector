@@ -24,5 +24,9 @@
  { "pasta": "cdm-2026-12-26", "prefixo": "cdm-" },
  { "pasta": "op2002-2026-12-26", "prefixo": "op2002-" },
  { "pasta": "gw-2026-12-26", "prefixo": "gw-" },
- { "pasta": "pcda-2026-12-26", "prefixo": "pcda-" }
+ { "pasta": "pcda-2026-12-26", "prefixo": "pcda-" },
+ { "pasta": "seiyatc-2026-12-26", "prefixo": "sstc-" },
+ { "pasta": "narutotc-2026-12-26", "prefixo": "ntc-" },
+ { "pasta": "mbc-2026-12-26", "prefixo": "" },
+ { "pasta": "pcd-2026-12-26", "prefixo": "pcd-" }
 ]

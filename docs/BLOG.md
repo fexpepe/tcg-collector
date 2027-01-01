@@ -192,7 +192,9 @@ página e as contas criadas depois de ler. O mesmo por **tipo** — categoria,
 jogo e assunto, com "leituras por post" pra a categoria com mais posts não
 ganhar só por volume — e **de onde veio** a visita: busca, rede social, IA,
 campanha, outro site ou direto, com o domínio de origem, o país, o aparelho e
-o idioma da versão lida.
+o idioma da versão lida. O **país** sai também por post (2026-12-31, migração
+`20261231a`): os três que mais leram na lista de posts, e todos no mapa, com um
+seletor de post. Cada leitor conta em um país só; o app das lojas não grava país.
 
 - **Como mede.** O site manda o post em `props.bp` em todo evento de uma
   página de post (`mandaEvento`, `src/shared.js`); a `admin_blog` (migração

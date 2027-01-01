@@ -1,21 +1,53 @@
 [
  {
+  "d": "2026-12-29",
+  "k": "feature",
+  "u": "/home",
+  "h": {
+   "pt": "Hoje no Sleevu: a nova página inicial",
+   "en": "Today on Sleevu: a new start page",
+   "es": "Hoy en Sleevu: la nueva página de inicio"
+  },
+  "shot": "assets/news/today.webp",
+  "pt": "Quem tem conta agora começa por aqui, no site e no aplicativo. A página mostra as cartas que mais subiram e mais caíram no dia, os próximos sets e os que acabaram de sair, as novidades do site, as cartas mais vistas da semana e os textos do blog. Os jogos da sua coleção aparecem primeiro. Está no Início do menu, também pra quem não tem conta, e o Hub continua no menu Coleção.",
+  "en": "If you have an account, you now start here, on the site and in the app. The page shows the cards that rose and fell the most in the day, the next sets and the ones just released, what's new on the site, the most viewed cards of the week and the blog. The games in your collection come first. It's under Home in the menu, also for people without an account, and the Hub is still in the Collection menu.",
+  "es": "Quien tiene cuenta ahora empieza por aquí, en el sitio y en la aplicación. La página muestra las cartas que más subieron y más bajaron en el día, los próximos sets y los que acaban de salir, las novedades del sitio, las cartas más vistas de la semana y los textos del blog. Los juegos de tu colección aparecen primero. Está en Inicio, en el menú, también para quien no tiene cuenta, y el Hub sigue en el menú Colección."
+ },
+ {
+  "d": "2026-12-28",
+  "k": "catalog",
+  "u": "/games/pokemon",
+  "h": {
+   "pt": "Pokémon chinês: três sets novos e mais 1.387 cartas com imagem",
+   "en": "Chinese Pokémon: three new sets and 1,387 more cards with a picture",
+   "es": "Pokémon chino: tres sets nuevos y 1.387 cartas más con imagen"
+  },
+  "cards": [
+   "https://assets.tcgdex.net/en/sv/sv10/202/high.webp",
+   "https://assets.tcgdex.net/en/sv/sv10.5b/172/high.webp",
+   "https://assets.tcgdex.net/en/sv/sv10.5w/173/high.webp"
+  ],
+  "pt": "Entraram o Gem Pack Vol. 7, o Black Bolt Surge e o White Flare Burst, lançados na China em novembro, e mais 185 promos. Os Gem Packs anteriores, que quase não tinham foto, agora têm. A foto é a da mesma carta em inglês ou japonês, sem o padrão do fundo chinês. As full arts que só saíram na China continuam sem imagem, e essas cartas ainda não têm preço.",
+  "en": "Gem Pack Vol. 7, Black Bolt Surge and White Flare Burst, released in China in November, are in, along with 185 more promos. The earlier Gem Packs, which had almost no pictures, now have them. The picture is the English or Japanese printing of the same card, without the Chinese background pattern. Full arts printed only in China still have no picture, and these cards have no price yet.",
+  "es": "Llegaron Gem Pack Vol. 7, Black Bolt Surge y White Flare Burst, lanzados en China en noviembre, y 185 promos más. Los Gem Packs anteriores, que casi no tenían foto, ahora la tienen. La foto es la de la misma carta en inglés o japonés, sin el patrón de fondo chino. Las full arts que solo salieron en China siguen sin imagen, y estas cartas todavía no tienen precio."
+ },
+ {
   "d": "2026-12-26",
   "k": "catalog",
   "u": "/vintage",
   "h": {
-   "pt": "Mais 3.559 cartas vintage com preço",
-   "en": "3,559 more vintage cards with a price",
-   "es": "3.559 cartas vintage más con precio"
+   "pt": "Mais 4.480 cartas vintage com preço",
+   "en": "4,480 more vintage cards with a price",
+   "es": "4.480 cartas vintage más con precio"
   },
   "cards": [
+   "https://wsrv.nl/?url=https%3A%2F%2Fpokeboon.com%2Fwp-content%2Fuploads%2F2018%2F09%2FPikachu-Green.jpg&output=webp",
    "https://wsrv.nl/?url=www.dbzcollection.fr%2F2v2%2Fcartes%2F56%2F246%2Fh3000_12895_carte.jpg&w=440&output=webp",
-   "/assets/cards/naruto/nrt-scg-nin-225.webp",
-   "https://wsrv.nl/?url=https%3A%2F%2Fcdn-ak.f.st-hatena.com%2Fimages%2Ffotolife%2Fc%2Fcotoli_piyohiko%2F20240321%2F20240321042437.jpg&cx=471&cy=658&cw=217&ch=315&precrop&output=webp"
+   "/assets/cards/naruto/nrt-scg-nin-225.webp"
   ],
-  "pt": "Doze jogos antigos do Japão ganharam preço de referência, entre eles Pokémon Anime Collection, Dragon Ball Visual Adventure e Super Battle, SD Gundam Carddass, Gundam War, Carddass Masters, Saint Seiya e Naruto Shippuden. O preço parte da última venda concluída no Yahoo! Japan Auctions ou no Mercari nos últimos 12 meses. Muitas dessas cartas venderam uma vez só: a página da carta diz quantas vendas contaram e quando foi a última.",
-  "en": "Twelve older Japanese games now have reference prices, among them Pokémon Anime Collection, Dragon Ball Visual Adventure and Super Battle, SD Gundam Carddass, Gundam War, Carddass Masters, Saint Seiya and Naruto Shippuden. The price starts from the latest completed sale on Yahoo! Japan Auctions or Mercari in the past 12 months. Many of these cards sold only once: the card page tells how many sales were used and when the last one was.",
-  "es": "Doce juegos antiguos de Japón ya tienen precio de referencia, entre ellos Pokémon Anime Collection, Dragon Ball Visual Adventure y Super Battle, SD Gundam Carddass, Gundam War, Carddass Masters, Saint Seiya y Naruto Shippuden. El precio parte de la última venta concretada en Yahoo! Japan Auctions o en Mercari en los últimos 12 meses. Muchas de estas cartas se vendieron una sola vez: la página de la carta dice cuántas ventas se usaron y cuándo fue la última."
+  "pt": "Dezesseis jogos antigos do Japão ganharam preço de referência, entre eles Pokémon Carddass, Pokémon Anime Collection, Dragon Ball Visual Adventure, SD Gundam Carddass, Gundam War, Miracle Battle, Saint Seiya e Naruto Trading Cards. O preço parte da última venda concluída no Yahoo! Japan Auctions ou no Mercari nos últimos 12 meses. Muitas dessas cartas venderam uma vez só: a página da carta diz quantas vendas contaram e quando foi a última.",
+  "en": "Sixteen older Japanese games now have reference prices, among them Pokémon Carddass, Pokémon Anime Collection, Dragon Ball Visual Adventure, SD Gundam Carddass, Gundam War, Miracle Battle, Saint Seiya and Naruto Trading Cards. The price starts from the latest completed sale on Yahoo! Japan Auctions or Mercari in the past 12 months. Many of these cards sold only once: the card page tells how many sales were used and when the last one was.",
+  "es": "Dieciséis juegos antiguos de Japón ya tienen precio de referencia, entre ellos Pokémon Carddass, Pokémon Anime Collection, Dragon Ball Visual Adventure, SD Gundam Carddass, Gundam War, Miracle Battle, Saint Seiya y Naruto Trading Cards. El precio parte de la última venta concretada en Yahoo! Japan Auctions o en Mercari en los últimos 12 meses. Muchas de estas cartas se vendieron una sola vez: la página de la carta dice cuántas ventas se usaron y cuándo fue la última."
  },
  {
   "d": "2026-12-26",

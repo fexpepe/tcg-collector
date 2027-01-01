@@ -12,7 +12,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   splitParams, templates, plain, releasePages, dataDe, codigoDoSimbolo, nomeDoSet, numeroDe,
-  nomeDaEntrada, acabamentoDaEntrada, parseSetPage, juntarSets, completarDatas, parseCardPage, desambiguacao,
+  nomeDaEntrada, acabamentoDaEntrada, parseSetPage, juntarSets, completarDatas, aindaNaoSaiu, parseCardPage, desambiguacao,
   escolherImpressao, compactarImpressoes, expandirImpressoes, raridadeRegular, categoriaDe, variantesDe, dexDe, normSet, numKey, indiceArte, arteDe, montarCarta, tipoDoSet
 } from "../scripts/lib/bulbapedia-zh.mjs";
 
@@ -78,6 +78,9 @@ test("nomeDoSet: lista única usa a página; várias fundem página e lista", ()
   assert.equal(nomeDoSet("Battle Party: Shared Dream", "Battle King Reward Pack", 2), "Battle King Reward Pack (Battle Party: Shared Dream)");
   assert.equal(nomeDoSet("Master Strategy Deck Building Sets", "Charizard ex Master Strategy Deck Building Set", 6), "Charizard ex Master Strategy Deck Building Set");
   assert.equal(nomeDoSet("Start Deck 100", "Start Deck 100 (Simplified Chinese)", 1), "Start Deck 100");
+  // Página de dois sets: cada lista com o nome da sua metade, nunca os dois iguais.
+  assert.equal(nomeDoSet("Black Bolt Surge/White Flare Burst", "Black Bolt Surge", 2), "Black Bolt Surge");
+  assert.equal(nomeDoSet("Black Bolt Surge/White Flare Burst", "White Flare Burst", 2), "White Flare Burst");
 });
 
 test("numeroDe: formatos das listas chinesas", () => {
@@ -220,6 +223,14 @@ const LEAFEON = `{{PokémoncardInfobox
 {{PokémoncardInfobox/Expansion|type=Grass|expansion={{TCG|Prismatic Evolutions}}|rarity={{rar|Double Rare}}|cardno=006/131|jpexpansion={{TCG|Terastal Fest ex}}|jprarity={{rar|RR}}|jpcardno=003/187}}
 {{PokémoncardInfobox/Expansion|type=Grass|expansion={{TCG|Prismatic Evolutions}}|rarity={{rar|Special Illustration Rare}}|cardno=144/131|jpexpansion={{TCG|Terastal Fest ex}}|jprarity={{rar|SAR}}|jpcardno=200/187}}`;
 
+test("aindaNaoSaiu: set com data futura espera; promo e set sem data não", () => {
+  assert.equal(aindaNaoSaiu({ release: "2027-01-15" }, "2026-12-28"), true);
+  assert.equal(aindaNaoSaiu({ release: "2026-12-28" }, "2026-12-28"), false);
+  assert.equal(aindaNaoSaiu({ release: "2026-11-06" }, "2026-12-28"), false);
+  assert.equal(aindaNaoSaiu({ release: "2027-01-15", promo: true }, "2026-12-28"), false);
+  assert.equal(aindaNaoSaiu({ release: "" }, "2026-12-28"), false);
+});
+
 test("parseCardPage: espécie, estágio, dex, ilustrador único e impressões (só as com set+número)", () => {
   const m = parseCardPage(MOLTRES);
   assert.deepEqual({ ...m, prints: m.prints.length }, { species: "Moltres", stage: "Basic", dexId: 146, artist: "Misa Tsutsui", prints: 1 });
@@ -245,7 +256,6 @@ test("escolherImpressao: pela raridade japonesa; especial sem casar, nada", () =
   assert.deepEqual(escolherImpressao(l, "RR"), { en: { set: "Prismatic Evolutions", number: "006" }, ja: { set: "Terastal Fest ex", number: "003" } });
   assert.deepEqual(escolherImpressao(l, "SAR"), { en: { set: "Prismatic Evolutions", number: "144" }, ja: { set: "Terastal Fest ex", number: "200" } });
   assert.equal(escolherImpressao(l, "UR"), null); // a SAR no lugar da UR seria arte errada
-  assert.equal(escolherImpressao(l, "Gem RR"), null); // Gem Pack tem arte própria
   // Uma impressão só: a página é daquela carta.
   assert.deepEqual(escolherImpressao(parseCardPage(MOLTRES).prints, "C"), { en: { set: "Lost Thunder", number: "38" }, ja: { set: "Thunderclap Spark", number: "010" } });
   assert.equal(escolherImpressao([], "C"), null);
@@ -268,6 +278,30 @@ test("escolherImpressao: regular sem casar cai na primeira impressão regular", 
   assert.equal(escolherImpressao(lapras, "", { promo: true }).en.set, "SWSH Black Star Promos");
   // Linha sem set+número não conta.
   assert.equal(escolherImpressao([P("", "", "", "VMAX Climax", "", "")], "C"), null);
+});
+
+// A raridade do Gem Pack diz o brilho, não a arte (conferido em cartas
+// chinesas em 2026-12-28).
+test("escolherImpressao: Gem Pack — comum nas C/U/R/RR, full art na RRR", () => {
+  const P = (expansion, rarity, cardno, jpexpansion, jprarity, jpcardno) => ({ expansion, rarity, cardno, jpexpansion, jprarity, jpcardno });
+  const raticate = [P("Destined Rivals", "Common", "148/182", "Glory of Team Rocket", "C", "073/098"),
+    P("Destined Rivals", "Illustration Rare", "202/182", "Glory of Team Rocket", "AR", "107/098")];
+  for (const r of ["Gem C", "Gem U", "Gem R", "Gem RR"]) assert.equal(escolherImpressao(raticate, r).en.number, "148", r);
+  assert.equal(escolherImpressao(raticate, "Gem RRR").en.number, "202");
+  // Sem Illustration Rare a full art é só da China: a comum seria outra carta.
+  assert.equal(escolherImpressao([raticate[0]], "Gem RRR"), null);
+  // VMAX: a RRR é o comum, não o arco-íris.
+  const vmax = [P("Evolving Skies", "Rare VMAX", "041/203", "Eevee Heroes", "RRR", "025/069"),
+    P("Evolving Skies", "Rare Rainbow", "208/203", "Eevee Heroes", "HR", "090/069")];
+  assert.equal(escolherImpressao(vmax, "Gem RRR").en.number, "041");
+  // Página com o Pokémon brilhante: a R pode ser ele.
+  const sprigatito = [P("Scarlet & Violet", "Common", "013/198", "Scarlet ex", "C", "008/078"),
+    P("Paldean Fates", "Shiny Rare", "", "Shiny Treasure ex", "S", "200/190")];
+  assert.equal(escolherImpressao(sprigatito, "Gem R"), null);
+  assert.equal(escolherImpressao(sprigatito, "Gem C").en.number, "013");
+  // Treinador com várias impressões: a primeira é a Poké Ball de 1999.
+  const bola = [P("Jungle", "Common", "64/64", "Pokémon Jungle", "Common", ""), P("Scarlet & Violet", "Common", "185/198", "", "", "")];
+  assert.equal(escolherImpressao(bola, "Gem RR", { pokemon: false }), null);
 });
 
 test("impressões compactas ida e volta", () => {

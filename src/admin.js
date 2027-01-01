@@ -68,7 +68,7 @@
     home: "Início", hub: "Hub", cards: "Cartas", sets: "Sets", search: "Busca", detail: "Detalhe",
     collection: "Coleção", wishlist: "Desejos", portfolio: "Portfólio", binders: "Fichários", decks: "Decks",
     "my-decks": "Meus decks", explore: "Explorar", pokedex: "Pokédex", artists: "Artistas", trainers: "Treinadores",
-    dashboard: "Painel", sales: "Vendas", graded: "Graded", badges: "Conquistas", profile: "Perfil",
+    hoje: "Hoje no Sleevu", dashboard: "Painel", sales: "Vendas", graded: "Graded", badges: "Conquistas", profile: "Perfil",
     settings: "Config.", account: "Conta", login: "Login", backup: "Backup", listas: "Listas", troca: "Trocas", sleeves: "Sleeves",
     // Ferramentas com endereço em inglês desde 2026-10-01 (/tools, /condition,
     // /centering); as chaves antigas ficam pro histórico de antes da troca.
@@ -93,7 +93,7 @@
   // a tela de set E a de carta (/games/<jogo>/<set>[/<carta>] viram a mesma
   // chave no cliente) — as duas são Catálogo.
   const AREAS = [
-    ["entrada", "Entrada e institucional", "#64748b", ["home", "about", "faq", "help", "privacy", "terms", "delete-account", "connect-ai", "parents", "404"]],
+    ["entrada", "Entrada e institucional", "#64748b", ["home", "hoje", "about", "faq", "help", "privacy", "terms", "delete-account", "connect-ai", "parents", "404"]],
     ["catalogo", "Catálogo", "#2563eb", ["cards", "sets", "detail", "search", "explore", "pokedex", "artists", "trainers", "lancamentos", "comparar", "lore", "card", "set"]],
     ["colecao", "Minha coleção", "#16a34a", ["hub", "dashboard", "collection", "wishlist", "portfolio", "binders", "pastas", "listas", "graded", "sales", "badges"]],
     ["decks", "Decks", "#7c3aed", ["decks", "my-decks", "deck"]],
@@ -152,7 +152,7 @@
     jogos: ["jogos"],
     blog: ["blog"],
     crescimento: ["growth", "notas"], parceiros: ["dash", "retention", "stores", "demand", "growth", "engagement", "users", "anuncios", "pulso", "geo", "jogos", "pago"],
-    canais: ["retention", "growth", "pago"], retencao: ["retention"], funil: ["funnel", "retention", "engagement"],
+    canais: ["retention", "growth", "pago"], retencao: ["retention"], funil: ["funnel", "retention", "engagement"], scanner: ["scanner"],
     lojas: ["stores"], demanda: ["demand"], anuncios: ["anuncios"],
     usuarios: ["users"], colecoes: ["users"], segmentos: ["users"], campanhas: ["campaigns", "anunciosutm"],
     denuncias: ["denuncias"],
@@ -174,7 +174,7 @@
     pulso: "admin_pulso", paginas: "admin_paginas", plataformas: "admin_plataformas", descartes: "admin_descartes",
     notas: "admin_notas", anunciosutm: "admin_anuncios", geo: "admin_geo", jogos: "admin_jogos",
     blog: "admin_blog", pago: "admin_pago", robos: "admin_robos",
-    denuncias: "admin_denuncias"
+    denuncias: "admin_denuncias", scanner: "admin_scanner"
   };
   // RPCs sem parâmetro: mandar { days } a elas faz o PostgREST procurar uma
   // assinatura que não existe (404) e o painel acharia que a migração falta.
@@ -205,9 +205,9 @@
   };
   // metrica = a série do gráfico principal do Resumo; pct = barras
   // empilhadas em % (participação) em vez de número; areaFiltro = a área
-  // escolhida em Todas as páginas.
+  // escolhida em Todas as páginas; blogPost = o post do mapa do Blog ("" = todos).
   const state = { tab: "geral", days: painel.dias(), cache: {}, inflight: {}, falha: {}, errors: undefined, pages: {}, names: {}, meta: {}, metaPendente: false, marca: null, aparelho: "todos", grupoErro: "todos",
-    metrica: "visitantes", pct: false, areaFiltro: "todas" };
+    metrica: "visitantes", pct: false, areaFiltro: "todas", blogPost: "" };
   const ICON = {
     prev: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>`,
     next: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>`,
@@ -400,62 +400,7 @@
   }
 
   // ── Funil de ativação (RPC admin_funnel, migração 20260919a) ──────────────
-  // As "Ações concluídas" abaixo dizem quantos TERMINARAM algo. Não dizem onde
-  // a pessoa desiste — e é a queda entre dois passos que aponta o que consertar.
-  // Cada passo é subconjunto do anterior, então a porcentagem é sempre contra o
-  // passo de cima, nunca contra o total.
-  function funilPassos(f) {
-    const sc = (f && f.scan) || {};
-    // O funil conta TENTATIVAS DE LEITURA, e começa nelas — não nas aberturas
-    // do scanner. Aberturas e tentativas não são conjuntos aninhados (uma
-    // sessão tem N leituras), então pôr as duas na mesma escada dava "428% do
-    // passo anterior" e uma barra transbordando: número que só pode confundir.
-    // As aberturas viram contexto nos cartões de cima, onde são comparáveis
-    // com pessoas e sessões.
-    const passos = [
-      ["Tentou ler uma carta", sc.tentativas || 0, "disparos da câmera"],
-      ["Leu o código", sc.leu || 0, "o OCR extraiu um código da carta"],
-      ["Achou no catálogo", sc.achou || 0, "o código casou com uma carta"],
-      ["Adicionou à coleção", sc.adicionou || 0, "virou carta na coleção"]
-    ];
-    const topo = passos[0][1] || 0;
-    const linhas = passos.map(([label, n, hint], i) => {
-      const ant = i ? passos[i - 1][1] : n;
-      const pct = ant > 0 ? Math.min(100, Math.round((n / ant) * 100)) : 0;
-      const larg = topo > 0 ? Math.min(100, Math.max(2, Math.round((n / topo) * 100))) : 0;
-      return `<div class="adm-funil-passo">
-        <div class="adm-funil-head"><span>${esc(label)}</span><strong>${esc(fmt(n))}</strong></div>
-        <div class="adm-funil-barra"><span style="width:${larg}%"></span></div>
-        <div class="adm-funil-hint">${i ? `${pct}% do passo anterior · ` : ""}${esc(hint)}</div>
-      </div>`;
-    }).join("");
-    const secas = sc.secas || 0;
-    const nota = sc.sessoes
-      ? `${fmt(sc.aberturas || 0)} aberturas do scanner por ${fmt(sc.pessoas || 0)} pessoas geraram estas ${fmt(sc.tentativas || 0)} leituras. ${fmt(secas)} de ${fmt(sc.sessoes)} sessões fecharam sem adicionar nenhuma carta (${Math.round((secas / sc.sessoes) * 100)}%).`
-      : "Nenhuma sessão de scanner no período.";
-    return `<div class="adm-funil">${linhas}</div><p class="admin-note">${esc(nota)}</p>`;
-  }
-
-  // ── Precisão do scanner (migração 20260928b) ──────────────────────────────
-  // O funil diz se a leitura ACHOU uma carta, não se era a CERTA. Quem troca o
-  // 1º resultado por outra opção, ou desiste e digita o código, está dizendo
-  // que o scanner errou — é a taxa de erro de verdade. "A foto escolheu" mede
-  // a conferência pela imagem (src/scan.js), que desempata as cartas com o
-  // mesmo código impresso (Alternate Art, Parallel, Manga). Com a RPC antiga
-  // (sem as chaves novas) fica o aviso, não um "0%" que pareceria medido.
-  function precisaoScanner(f) {
-    const sc = (f && f.scan) || {};
-    if (sc.trocou == null) return `<p class="admin-note">${esc("Aplique a migração 20260928b (supabase/migrations) pra ver a precisão do scanner.")}</p>`;
-    const pctInt = (a, b) => (b ? `${Math.round((100 * a) / b)}%` : "—");
-    const achou = sc.achou || 0;
-    return `<div class="admin-stats">
-        ${stat("1º resultado aceito", pctInt(Math.max(0, achou - (sc.trocou || 0)), achou), "leituras que acharam carta e não foram trocadas por outra opção")}
-        ${stat("Com mais de uma opção", pctInt(sc.ambiguas || 0, achou), "o mesmo código casou com várias cartas")}
-        ${stat("A foto escolheu", pctInt(sc.pela_foto || 0, sc.ambiguas || 0), "das leituras com várias opções, em quantas a imagem mudou a 1ª")}
-        ${stat("Digitou o código", fmt(sc.digitou || 0), `buscas à mão na folha de correção (${pctInt(sc.digitou || 0, sc.tentativas || 0)} das leituras)`)}
-      </div>`;
-  }
-
+  // O caminho dentro do scanner saiu daqui em 2026-12-27: é a tabScanner.
   function tabFunil(f, ret, eg) {
     const ob = (eg && eg.onboarding) || {}, ps = (eg && eg.push) || {};
     const PASSO = { carta: "1ª carta na coleção", csv: "Importou uma planilha", lista: "Criou uma lista", app: "Instalou o app" };
@@ -464,14 +409,10 @@
     const totalCartas = cad.reduce((n, x) => n + (x.cartas || 0), 0);
     const melhorRitmo = cad.reduce((m, x) => (x.cartas_min > (m ? m.cartas_min : 0) ? x : m), null);
     const j = (ret && ret.jornada) || {};
-    const t1 = f.scan_t1_ms ? `${Math.round(f.scan_t1_ms / 1000)}s` : "—";
-    const jogos = f.scan_jogos || [];
     const pctInt = (a, b) => (b ? `${Math.round((100 * a) / b)}%` : "—");
     return `
       <div class="admin-stats">
         ${stat("Ativados", fmt(f.ativados || 0), "cadastraram a 1ª carta da vida")}
-        ${stat("Abriram o scanner", fmt((f.scan || {}).pessoas || 0), `${fmt((f.scan || {}).aberturas || 0)} aberturas`)}
-        ${stat("Até a 1ª carta", t1, "mediana: câmera aberta → carta na coleção")}
         ${stat("Cartas cadastradas", fmt(totalCartas), "cartas novas, não cópias a mais")}
         ${stat("Ritmo do scanner", (() => { const r = cad.find((x) => x.via === "scan"); return r && r.cartas_min ? `${r.cartas_min}/min` : "—"; })(), "mediana de cartas por minuto")}
         ${stat("Contas novas", fmt((f.signups || []).reduce((n, x) => n + x.n, 0)), (f.signups || []).map((x) => `${x.m}: ${fmt(x.n)}`).join(" · ") || "nenhuma no período")}
@@ -485,14 +426,7 @@
         { label: "voltaram 7+ dias depois", value: j.voltaram, color: "#7c3aed", hint: `só ${fmt(j.el7)} deles chegaram há 7+ dias — é o teto deste passo` },
         { label: "criaram deck ou link", value: j.criaram, color: "#db2777", hint: "conteúdo que outras pessoas veem" }
       ]), "A porcentagem é sempre contra os visitantes novos do topo, e os passos não são uma escada: dá pra criar conta sem ter ativado. A unidade é o navegador (uuid anônimo), então quem usa celular e computador conta duas vezes.")}
-      ${section(`Funil do scanner (${f.days} dias)`, funilPassos(f),
-        "Cada passo é subconjunto do anterior. A maior queda entre dois passos é onde o produto está perdendo a pessoa.")}
-      ${section("Precisão do scanner", precisaoScanner(f),
-        "\"Aceito\" = leituras que acharam carta menos as em que a pessoa trocou o 1º resultado. Cartas/min (acima) é a régua de ritmo; esta é a de acerto.")}
-      ${section("Scanner por jogo", table(
-        [{ t: "Jogo" }, { t: "Sessões", num: true }, { t: "Leu o código", num: true }, { t: "Achou a carta", num: true }, { t: "1º aceito", num: true }, { t: "Sessões secas", num: true }],
-        jogos.map((x) => `<tr><td>${gameChip(x.game)}</td><td class="num">${esc(fmt(x.sessoes))}</td><td class="num">${esc(pctInt(x.leu, x.tentativas))}</td><td class="num">${esc(pctInt(x.achou, x.leu))}</td><td class="num">${esc(x.trocou == null ? "—" : pctInt(Math.max(0, x.achou - x.trocou), x.achou))}</td><td class="num">${esc(pctInt(x.secas, x.sessoes))}</td></tr>`)),
-        "\"Leu\" = leituras que extraíram código ÷ tentativas; \"achou\" = códigos que casaram com o catálogo ÷ lidos; \"1º aceito\" = achadas em que a pessoa não trocou o 1º resultado. Jogo com leitura boa e achou ruim é buraco no catálogo, não no OCR.")}
+      <p class="admin-note">Onde a pessoa para dentro do scanner, e como ele lê: <button type="button" class="chip adm-mini" data-tab="scanner">Engajamento › Scanner</button></p>
       ${section("Ritmo de cadastro por caminho", table(
         [{ t: "Caminho" }, { t: "Cartas", num: true }, { t: "Rajadas", num: true }, { t: "Pessoas", num: true }, { t: "Cartas/min", num: true }],
         cad.map((x) => `<tr><td>${esc(VIA[x.via] || x.via)}</td><td class="num">${esc(fmt(x.cartas))}</td><td class="num">${esc(fmt(x.rajadas))}</td><td class="num">${esc(fmt(x.pessoas))}</td><td class="num">${esc(x.cartas_min == null ? "—" : String(x.cartas_min))}</td></tr>`)),
@@ -513,6 +447,79 @@
           { label: "clicaram numa loja em até 1h", value: ps.loja_1h, color: "#16a34a" }
         ]), "Enviados vem do robô semanal do push; abertura é a visita com utm_source=push. É o caminho mais curto até uma compra — e o argumento pra alerta patrocinado.")}
       </div>`;
+  }
+
+  // ── Engajamento › Scanner (RPC admin_scanner, migração 20261227a) ─────────
+  // Só o scanner que lê pela imagem (no ar desde 23/12/2026) e só visitante: os
+  // aparelhos em que uma conta de admin já entrou ficam fora. A unidade é o USO, de
+  // abrir até fechar ou ir embora, mesmo que a pessoa saia e volte no meio.
+  // O aparelho e o jogo vêm do navegador da pessoa: vale só o que está nas listas (sem
+  // o __proto__, "constructor" acharia a função que todo objeto herda).
+  const APARELHO = { __proto__: null, ios: "iPhone", android: "Android", pc: "Computador", cel: "Celular" };
+  const DENTRO = { __proto__: null, app: "no app do Sleevu", webview: "em outro app", tiktok: "no TikTok", linkedin: "no LinkedIn", line: "no LINE" };
+  function nomeAparelho(ap) {
+    const [base, app] = String(ap).split(":"), nome = APARELHO[base] || "Sem registro";
+    return app ? `${nome}, ${DENTRO[app] || `no ${app[0].toUpperCase()}${app.slice(1)}`}` : nome;
+  }
+  // Onde parou quem não leu carta nenhuma: o rótulo e o que pode ter acontecido.
+  const PAROU = {
+    negada: ["Não liberou a câmera", "recusou, ou o app em que abriu não deixa"],
+    sem_camera: ["A câmera não abriu", "sem câmera, em uso ou navegador sem suporte"],
+    sem_resposta: ["Saiu antes de a câmera abrir", "o pedido de permissão pode ter ficado na tela"],
+    sem_jogo: ["Não escolheu o jogo", "sem ele a leitura não começa"],
+    abrindo: ["Saiu com o leitor ainda abrindo", "na 1ª vez de cada jogo ele baixa a lista de cartas"],
+    pronto: ["Estava tudo pronto e não leu", "câmera aberta, jogo escolhido e nenhuma leitura"],
+    aberta: ["A câmera abriu e não leu", "uso de antes de 27/12, sem o ponto exato"]
+  };
+  const JOGO_SCAN = new Map([["", "Não escolheu"], ["*", "Todos os jogos"], ["?", "Sem registro"]]);
+  function tabScanner(sc) {
+    const u = sc.usos || {}, S = sc.soma || {};
+    const qt = (n, um, varios) => `${fmt(n)} ${Number(n) === 1 ? um : varios}`;
+    const de = (a, b, um, varios) => `${fmt(a)} de ${qt(b, um, varios)}`;
+    const seg = (ms) => (ms > 0 ? (ms < 10000 ? `${(ms / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}s` : dur(ms)) : "—");
+    const num = (v) => `<td class="num">${esc(v)}</td>`;
+    const seis = (...c) => `<div class="adm-kpis-caixa"><div class="admin-stats adm-kpis adm-kpis-seis">${c.join("")}</div></div>`;
+    return `
+      ${seis(
+        stat("Abriram o scanner", fmt(sc.aberturas), qt(sc.pessoas, "pessoa", "pessoas")),
+        stat("A câmera abriu", pct(u.abriu, u.total), de(u.abriu, u.total, "uso", "usos")),
+        stat("Leram alguma carta", pct(u.leu, u.total), de(u.leu, u.total, "uso", "usos")),
+        stat("Leituras em dúvida", pct(S.duv, S.n), de(S.duv, S.n, "leitura", "leituras")),
+        stat("Espera por leitura", seg(S.leN > 0 ? S.leMs / S.leN : S.imgMs / S.img), S.leN > 0 ? "em média, do disparo ao resultado" : "só o reconhecimento; a espera inteira é medida desde 27/12"),
+        stat("Cartas na coleção", fmt(S.add), `postas em ${qt(u.pos, "uso", "usos")}${u.t1_ms ? `; a 1ª em ${seg(u.t1_ms)} (mediana)` : ""}`))}
+      <div class="adm-grid-2">
+        ${section("De abrir até a coleção", funnel([
+          { label: "usos do scanner", value: u.total, color: "var(--accent)" },
+          { label: "a câmera abriu", value: u.abriu, color: "#d97706" },
+          { label: "leram alguma carta", value: u.leu, color: "#2563eb" },
+          { label: "puseram carta na coleção", value: u.pos, color: "#16a34a" }
+        ]), `${de(u.total, sc.aberturas, "abertura mandou", "aberturas mandaram")} o resumo do uso, e as contas desta tela são sobre elas. Até 27/12 ele só saía quando a pessoa fechava no X; agora sai também quando ela vai embora.`)}
+        ${section("Onde parou quem não leu nenhuma carta", hbars((sc.motivos || []).map((x) => ({
+          label: (PAROU[x.motivo] || [x.motivo])[0], sub: (PAROU[x.motivo] || [])[1], value: x.n, color: "#9aa3ae"
+        }))).replace("adm-hbars", "adm-hbars adm-hbars-largo"), u.desistiu_ms ? `Metade saiu em até ${seg(u.desistiu_ms)}.` : "")}
+      </div>
+      ${section("Como as leituras terminaram", !S.n ? `<p class="admin-empty">Nenhuma leitura no período.</p>` : `${partes([
+        { label: "Com certeza", value: S.achou - S.duv, color: "#16a34a" },
+        { label: "Em dúvida: a pessoa confere", value: S.duv, color: "#d97706" },
+        { label: "Não achou carta", value: S.n - S.achou, color: "#9aa3ae" }
+      ], { aria: "Leituras por resultado" })}
+      ${seis(
+        stat("Trocaram a carta", pct(S.troca, S.achou), `a 1ª opção estava errada; buscas à mão: ${fmt(S.dig + S.nome)}`),
+        stat("Pela imagem", pct(S.nImg, S.n), "o resto saiu pelo código impresso"),
+        stat("Sem tocar no botão", pct(S.auto, S.n), "a leitura disparou sozinha"),
+        stat("Olhou de novo", pct(S.denovoOk, S.denovo), `resolveu ${de(S.denovoOk, S.denovo, "dúvida", "dúvidas")}`),
+        stat("Leu o número impresso", pct(S.numeroOk, S.numero), `decidiu ${de(S.numeroOk, S.numero, "vez", "vezes")}`),
+        stat("Pouca luz ou reflexo", pct(S.luz, S.n), `achou a carta em ${fmt(S.luzOk)} de ${fmt(S.luz)}`))}`)}
+      ${section("Por aparelho", table(
+        [{ t: "Aparelho" }, { t: "Aberturas", num: true }, { t: "Câmera abriu", num: true }, { t: "Leram carta", num: true }, { t: "Leituras", num: true }, { t: "Em dúvida", num: true }, { t: "Espera", num: true }, { t: "Na coleção", num: true }],
+        (sc.aparelhos || []).map((x) => `<tr><td class="adm-ap">${esc(nomeAparelho(x.ap))}</td>${[fmt(x.aberturas), pct(x.abriu, x.usos), pct(x.leu, x.usos), fmt(x.n), pct(x.duv, x.n), seg(x.espera / x.medidas), fmt(x.postas)].map(num).join("")}</tr>`)),
+        "\"Celular\" é uso de antes de 27/12, quando o site não gravava qual. iPhone inclui iPad.")}
+      ${section("Por jogo escolhido no scanner", table(
+        [{ t: "Jogo" }, { t: "Usos", num: true }, { t: "Leram carta", num: true }, { t: "Leituras", num: true }, { t: "Em dúvida", num: true }, { t: "Não achou", num: true }, { t: "Trocaram", num: true }, { t: "Na coleção", num: true }],
+        (sc.jogos || []).map((x) => `<tr><td>${JOGO_SCAN.has(x.jogo) ? esc(JOGO_SCAN.get(x.jogo)) : gameChip(x.jogo)}</td>${[fmt(x.usos), pct(x.leu, x.usos), fmt(x.n), pct(x.duv, x.n), pct(x.n - x.achou, x.n), pct(x.troca, x.achou), fmt(x.postas)].map(num).join("")}</tr>`)))}
+      ${section("Aberturas por dia", barrasEmpilhadas((sc.dias || []).map((x) => ({ day: x.day, leu: Math.min(x.leu, x.aberturas), nao: Math.max(0, x.aberturas - x.leu) })),
+        [{ key: "leu", label: "Leram alguma carta", color: "#2563eb" }, { key: "nao", label: "Não leram, ou o resumo não chegou", color: "#9aa3ae" }], Object.assign(CW(), { aria: "Aberturas do scanner por dia, e em quantas a pessoa leu alguma carta" })))}
+      <p class="admin-note">${esc(`Só entra o scanner novo, que lê pela imagem (no ar desde 23/12/2026). ${qt(sc.equipe, "abertura ficou", "aberturas ficaram")} de fora, de aparelhos em que uma conta de administrador já entrou.`)}</p>`;
   }
 
   function tabProduto(d) {
@@ -805,7 +812,7 @@
   // Números do CATÁLOGO: os mesmos da .lp-stats da home (index.html) e do
   // og-image (scripts/og/og-image.html e og-image-pt.html). Ao recontar, mude
   // em todos.
-  const KIT_CATALOGO = { cartas: "440 mil+", sets: "4.200+" };
+  const KIT_CATALOGO = { cartas: "420 mil+", sets: "4.200+" };
   // Logos dos jogos: o mesmo mapa do src/app.js (que o admin não carrega).
   const KIT_LOGO = {
     pokemon: "game_pokemon.webp", lorcana: "game_lorcana-v2.webp", onepiece: "game_onepiece.webp",
@@ -2237,7 +2244,7 @@ if (v === "b") { /* versão nova */ }</pre>
   // da VISITA em que foi lido, o tempo com a aba à vista, o que a pessoa fez
   // depois, e o mesmo por tipo (categoria, jogo, assunto). Sem histórico:
   // antes do deploy o evento não guardou o post.
-  const pedeBlog = (oque) => `<p class="adm-banner">${esc(oque)} precisa da migração <code>supabase/migrations/20261121a_admin_blog.sql</code> — aplique no SQL Editor. Nada se perde enquanto isso: o site já grava o post de cada leitura desde o deploy desta mudança, e aparece tudo desde então quando ela entrar.</p>`;
+  const pedeBlog = (oque) => `<p class="adm-banner">${esc(oque)} precisa da migração <code>supabase/migrations/20261231a_admin_blog_paises.sql</code> — aplique no SQL Editor. Nada se perde enquanto isso: o site já grava o post de cada leitura desde o deploy desta mudança, e aparece tudo desde então quando ela entrar.</p>`;
   // Nome das categorias: o pt do CATEGORIAS do src/blog-render.js, que o
   // /admin não carrega. tests/admin-blog.test.mjs trava as duas listas iguais.
   const BLOG_CAT = { guias: "Guias", mercado: "Mercado & Preços", lancamentos: "Lançamentos", historia: "História & Vintage", noticias: "Notícias" };
@@ -2245,6 +2252,40 @@ if (v === "b") { /* versão nova */ }</pre>
   // "(geral)" é o post sem jogo: não é um jogo, então nome e cor neutros.
   const blogJogoNome = (g) => (g === "(geral)" ? "Geral (sem jogo)" : gameName(g));
   const blogJogoChip = (g) => `<span class="adm-game" style="--g:${esc(g === "(geral)" ? "#64748b" : gameColor(g))}">${esc(blogJogoNome(g))}</span>`;
+  // De que PAÍS são os leitores, no blog inteiro ou num post só (2026-12-31,
+  // 20261231a): saber que se lê o blog nos EUA e no Brasil não diz qual post se
+  // lê em cada um, e é isso que decide o idioma e o assunto do próximo. A
+  // pergunta de cada post fica no seletor; a lista de posts leva o resumo.
+  function secaoPaisesBlog(bl) {
+    const titulo = "De que países são os leitores";
+    const porPost = Array.isArray(bl.post_paises);
+    const lidos = (bl.posts || []).filter((p) => p.leitores > 0);
+    const post = porPost ? lidos.find((p) => p.slug === state.blogPost) : null;
+    const doPost = post && bl.post_paises.find((x) => x.slug === post.slug);
+    const ps = post ? (doPost ? doPost.paises : []) : (bl.paises || []).map((x) => [x.co, x.leitores]);
+    const leitores = Number(post ? post.leitores : (bl.atual || {}).leitores) || 0;
+    const tot = ps.reduce((t, x) => t + x[1], 0), max = ps.length ? ps[0][1] : 0;
+    const opcao = (v, txt) => `<option value="${esc(v)}"${(post ? post.slug : "") === v ? " selected" : ""}>${esc(txt)}</option>`;
+    const seletor = porPost && lidos.length
+      ? `<label class="adm-post-sel"><span class="sr-only">Post do mapa</span><select class="adm-select" data-blog-post>${opcao("", "Todos os posts")}${lidos.map((p) => opcao(p.slug, `${p.title || p.slug} (${fmt(p.leitores)})`)).join("")}</select></label>` : "";
+    const falta = porPost ? "" : `<p class="adm-banner">O país por post precisa da migração <code>supabase/migrations/20261231a_admin_blog_paises.sql</code>: aplique no SQL Editor. As leituras que já aconteceram entram na conta. Até lá, o mapa é o do blog inteiro, com os 15 primeiros países.</p>`;
+    const mapa = mapaMundo(ps.map((x) => ({ co: x[0], value: x[1] })), MUNDO,
+      { ponto: NARROW() ? 26 : 12, unidade: "leitores", aria: post ? `Mapa-múndi: leitores de "${post.title || post.slug}" por país` : "Mapa-múndi: leitores do blog por país" });
+    const linhas = ps.slice(0, 8).map(([co, n]) => `<li><span class="adm-hbar-label"><span class="adm-co">${esc(co)}</span>${esc(nomePais(co))}<small>${esc(pct(n, tot))} dos leitores com país</small></span><span class="adm-hbar-track"><span class="adm-hbar-fill" style="width:${((100 * n) / max).toFixed(1)}%"></span></span><span class="adm-hbar-val">${esc(fmt(n))}</span></li>`).join("");
+    const resto = ps.slice(8);
+    // Quem ficou sem país só se conta com a 20261231a: a versão de antes cortava
+    // a lista em 15 e a sobra não seria "sem país".
+    const sem = porPost ? Math.max(0, leitores - tot) : 0;
+    const lista = ps.length
+      ? `<ul class="adm-hbars adm-hbars-pais">${linhas}</ul>${resto.length ? `<p class="admin-note">E mais ${esc(fmt(resto.length))}: ${resto.map(([co, n]) => `${esc(nomePais(co))} ${esc(fmt(n))}`).join(", ")}.</p>` : ""}`
+      : `<p class="admin-empty">${leitores ? "Nenhuma leitura com país no período." : "Nenhuma leitura no período."}</p>`;
+    return `<section class="admin-section">
+        <div class="adm-sec-head"><div><h2>${esc(titulo)}</h2><p class="adm-sec-sub">${esc(fmt(ps.length))} ${ps.length === 1 ? "país" : "países"} · ${esc(fmt(leitores))} ${leitores === 1 ? "leitor" : "leitores"}${sem ? ` · ${esc(fmt(sem))} sem país` : ""}</p></div>${seletor}</div>
+        ${falta}
+        <div class="adm-mapa-grade">${mapa}<div class="adm-mapa-lista">${lista}</div></div>
+        <p class="admin-note">Mais forte = mais leitores; cada faixa de cor é ~3× a anterior. Cada leitor conta em um país só, o das leituras dele no período. Fica sem país quem lê pelo app das lojas (de propósito) e quem a borda da rede não reconhece. Só existe a sigla do país: cidade e estado não são gravados.</p>
+      </section>`;
+  }
   const media = (a, b) => (b ? (a / b).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) : "—");
   function tabBlog(bl) {
     const n = bl.days || state.days;
@@ -2267,6 +2308,16 @@ if (v === "b") { /* versão nova */ }</pre>
     const canaisDe = Object.create(null), origensDe = Object.create(null);
     (bl.post_canal || []).forEach((x) => (canaisDe[x.slug] = canaisDe[x.slug] || []).push(x));
     (bl.post_origem || []).forEach((x) => (origensDe[x.slug] = origensDe[x.slug] || []).push(x));
+    // Os três países que mais leram cada post; o resto está no mapa.
+    const paisesDe = Object.create(null);
+    (bl.post_paises || []).forEach((x) => { paisesDe[x.slug] = x.paises; });
+    const quePais = (p) => {
+      const ps = paisesDe[p.slug] || [];
+      if (!ps.length) return "—";
+      const tot = ps.reduce((t, x) => t + x[1], 0);
+      return `${ps.slice(0, 3).map(([co, n]) => `${esc(nomePais(co))} <small>${esc(pct(n, tot))}</small>`).join("<br>")}${ps.length > 3 ? `<br><small>e mais ${esc(fmt(ps.length - 3))}</small>` : ""}`;
+    };
+    const colPais = Array.isArray(bl.post_paises);
     const deOnde = (p) => {
       const cs = (canaisDe[p.slug] || []).slice().sort((x, y) => y.n - x.n);
       if (!cs.length) return "—";
@@ -2282,6 +2333,7 @@ if (v === "b") { /* versão nova */ }</pre>
       <td class="num">${esc(taxaTxt(p.seguiram, p.leitores))} <small>${esc(fmt(p.seguiram))}</small></td>
       <td class="num">${p.cartas || p.lojas ? `${esc(fmt(p.cartas))} <small>cartas</small><br>${esc(fmt(p.lojas))} <small>lojas</small>` : "—"}</td>
       <td class="num">${p.cadastros ? esc(fmt(p.cadastros)) : "—"}</td>
+      ${colPais ? `<td class="adm-pais">${quePais(p)}</td>` : ""}
       <td>${deOnde(p)}</td></tr>`;
     const tipo = (rotulo, lista, chip) => table([{ t: rotulo }, { t: "Posts", num: true }, { t: "Leitores", num: true }, { t: "Leituras", num: true }, { t: "Leituras por post", num: true }, { t: "Seguiram pro site", num: true }],
       (lista || []).map((x) => `<tr><td>${chip(x.k)}</td><td class="num">${esc(fmt(x.posts))}</td><td class="num">${esc(fmt(x.leitores))}${dL(x.leitores, x.leitores_ant)}</td><td class="num">${esc(fmt(x.leituras))}</td><td class="num">${esc(media(x.leituras, x.posts))}</td><td class="num">${esc(taxaTxt(x.seguiram, x.leitores))}</td></tr>`));
@@ -2313,9 +2365,10 @@ if (v === "b") { /* versão nova */ }</pre>
         { key: "leituras", label: "Leituras", color: "#9aa3ae" },
         { key: "leitores", label: "Leitores", color: "var(--accent)" }
       ], Object.assign(CW(), { aria: "Leitores e leituras do blog por dia" })))}
-      ${section("Post por post", paged("blogposts", [{ t: "Post" }, { t: "Leitores", num: true }, { t: "Leituras", num: true }, { t: "Tempo de leitura", num: true }, { t: "Chegaram por ele", num: true }, { t: "Seguiram pro site", num: true }, { t: "Na página", num: true }, { t: "Contas", num: true }, { t: "De onde veio" }],
+      ${section("Post por post", paged("blogposts", [{ t: "Post" }, { t: "Leitores", num: true }, { t: "Leituras", num: true }, { t: "Tempo de leitura", num: true }, { t: "Chegaram por ele", num: true }, { t: "Seguiram pro site", num: true }, { t: "Na página", num: true }, { t: "Contas", num: true }].concat(colPais ? [{ t: "Países" }] : [], [{ t: "De onde veio" }]),
         posts.map(linha), 12),
-        "Todo post publicado, do mais lido pro menos (o zerado também é resposta). Leitores = navegadores que abriram o post; leituras = páginas (quem volta conta de novo). Tempo = mediana, entre os leitores, do tempo com a aba à vista, ao lado do tempo estimado do texto; no celular é um piso (a última página da visita às vezes não manda o tempo). Chegaram por ele = leituras que foram a 1ª página da visita: o post trouxe a pessoa (busca, rede social, link). Seguiram pro site = leitores que, na mesma visita, abriram alguma página fora do blog depois. Na página = cartas marcadas com \"Tenho\" e cliques em loja feitos no próprio post. Contas = leitores que criaram conta depois da 1ª leitura, no período. De onde veio = o canal da visita em que o post foi lido, com os sites de origem embaixo.")}
+        "Todo post publicado, do mais lido pro menos (o zerado também é resposta). Leitores = navegadores que abriram o post; leituras = páginas (quem volta conta de novo). Tempo = mediana, entre os leitores, do tempo com a aba à vista, ao lado do tempo estimado do texto; no celular é um piso (a última página da visita às vezes não manda o tempo). Chegaram por ele = leituras que foram a 1ª página da visita: o post trouxe a pessoa (busca, rede social, link). Seguiram pro site = leitores que, na mesma visita, abriram alguma página fora do blog depois. Na página = cartas marcadas com \"Tenho\" e cliques em loja feitos no próprio post. Contas = leitores que criaram conta depois da 1ª leitura, no período. Países = os que mais leram o post, em parte dos leitores com país (o mapa abaixo mostra todos). De onde veio = o canal da visita em que o post foi lido, com os sites de origem embaixo.")}
+      ${secaoPaisesBlog(bl)}
       <div class="adm-grid-2">
         ${section("Por categoria", tipo("Categoria", bl.categorias, (k) => esc(catNome(k))),
           "Que tipo de post rende: \"leituras por post\" divide as leituras pelos posts publicados da categoria, pra a que tem mais posts não ganhar só por volume. Um leitor de dois posts da mesma categoria conta uma vez.")}
@@ -2336,8 +2389,7 @@ if (v === "b") { /* versão nova */ }</pre>
         ${section("Sites e campanhas de origem", hbars((bl.origens || []).map((x) => ({ label: x.origem === "(direto)" ? "Direto (sem origem)" : x.origem, value: x.leitores, sub: `${CANAL[x.canal] || x.canal} · ${fmt(x.leituras)} leituras` }))),
           "Só o domínio de onde a visita veio, ou a etiqueta utm_source do link. Pra saber qual publicação de rede social trouxe gente, divulgue o post com ?utm_source=instagram&utm_campaign=nome-do-post.")}
       </div>
-      <div class="adm-grid-3">
-        ${section("País", hbars((bl.paises || []).map((x) => ({ label: nomePais(x.co), value: x.leitores }))), "Leitores por país (só no site; o app das lojas não grava país).")}
+      <div class="adm-grid-2">
         ${section("Aparelho", partes((bl.aparelhos || []).map((x, i) => ({ label: DEVICE[x.k] || x.k, value: x.leitores, color: colorAt(i) })), { aria: "Leitores do blog por tipo de aparelho" }))}
         ${section("Idioma da versão lida", partes((bl.versoes || []).map((x, i) => ({ label: LANG[x.lang] || x.lang, value: x.leitores, color: colorAt(i) })), { aria: "Leitores do blog por idioma da versão lida" }),
           "A versão do post que a pessoa abriu (original ou tradução), não o idioma do navegador.")}
@@ -2704,7 +2756,7 @@ if (v === "b") { /* versão nova */ }</pre>
     crescimento: (x) => tabCrescimento(x.growth, x.notas),
     parceiros: (x) => tabParceiros(x.dash, x.retention, x.stores, x.demand, x.growth, x.engagement, x.users, x.anuncios, x.pulso, x.geo, x.jogos, x.pago),
     canais: (x) => tabCanais(x.retention, x.growth, x.pago), retencao: (x) => tabRetencao(x.retention),
-    funil: (x) => tabFunil(x.funnel, x.retention, x.engagement), lojas: (x) => tabLojas(x.stores), demanda: (x) => tabDemanda(x.demand),
+    funil: (x) => tabFunil(x.funnel, x.retention, x.engagement), scanner: (x) => tabScanner(x.scanner), lojas: (x) => tabLojas(x.stores), demanda: (x) => tabDemanda(x.demand),
     anuncios: (x) => tabVitrine(x.anuncios),
     usuarios: (x) => tabUsuarios(x.users), colecoes: (x) => tabColecoes(x.users), segmentos: (x) => tabSegmentos(x.users),
     campanhas: (x) => tabCampanhas(x.campaigns, x.anunciosutm), tempo: (x) => tabTempo(x.engagement),
@@ -2785,7 +2837,7 @@ if (v === "b") { /* versão nova */ }</pre>
     if (!r) return "sem resposta";
     if (r.code === "57014") return "o banco passou do tempo-limite (57014)";
     if (r.code === "rede") return "sem conexão";
-    if (r.st === 401) return "a sessão expirou";
+    if (r.st === 401 || r.code === "sessao") return "a sessão expirou";
     return `HTTP ${r.st}${r.code ? ` · ${r.code}` : ""}${r.msg ? ` — ${String(r.msg).slice(0, 120)}` : ""}`;
   }
   const deNovo = `<button type="button" class="chip adm-mini" data-retry>Tentar de novo</button>`;
@@ -2810,14 +2862,16 @@ if (v === "b") { /* versão nova */ }</pre>
     erros: "20261003a_erros_v2.sql",
     pulso: "20261009a_admin_v3.sql", paginas: "20261009a_admin_v3.sql", plataformas: "20261009a_admin_v3.sql",
     descartes: "20261009a_admin_v3.sql", notas: "20261009a_admin_v3.sql", anunciosutm: "20261009a_admin_v3.sql",
-    geo: "20261110a_admin_geo.sql", jogos: "20261111g_admin_jogos.sql", blog: "20261121a_admin_blog.sql",
+    geo: "20261110a_admin_geo.sql", jogos: "20261111g_admin_jogos.sql", blog: "20261231a_admin_blog_paises.sql",
     pago: "20261208a_admin_pago.sql",
     robos: "20261216a_robo_raspador_sg_cn.sql e depois 20261216b_admin_robos.sql",
-    denuncias: "20261223a_denuncias_bloqueio.sql"
+    denuncias: "20261223a_denuncias_bloqueio.sql",
+    scanner: "20261227a_admin_scanner.sql"
   };
   function pendente(keys) {
     if (keys.every((k) => k === "jogos")) return pedeJogos("Esta tela");
     if (keys.every((k) => k === "blog")) return pedeBlog("Esta tela");
+    if (keys.every((k) => k === "scanner")) return `<p class="adm-banner">Esta tela precisa da migração <code>supabase/migrations/${esc(MIGRACAO.scanner)}</code>: aplique no SQL Editor. Nada se perde enquanto isso: ela lê os eventos que já chegam.</p>`;
     if (keys.every((k) => k === "denuncias")) return `<p class="adm-banner">As denúncias ainda não existem no banco: aplique <code>supabase/migrations/${esc(MIGRACAO.denuncias)}</code> no SQL Editor. Até lá, o botão Denunciar do site avisa que não deu para enviar.</p>`;
     const arqs = Array.from(new Set(keys.map((k) => MIGRACAO[k])));
     const rpcs = keys.map(rpcDe);
@@ -2959,6 +3013,12 @@ if (v === "b") { /* versão nova */ }</pre>
   function onChange(e) {
     const s = e.target;
     if (s.matches && s.matches("select[data-metrica-sel]")) { state.metrica = s.value; render(true); }
+    // O repinte troca o seletor por outro igual: o foco volta pra ele, senão quem
+    // escolhe pelo teclado cai no começo da página a cada post.
+    else if (s.matches && s.matches("select[data-blog-post]")) {
+      state.blogPost = s.value;
+      render(true).then(() => { const novo = root.querySelector("select[data-blog-post]"); if (novo) novo.focus({ preventScroll: true }); });
+    }
   }
 
   // `suave` = repinta a aba com o que já está em cache (trocar a métrica do

@@ -28,6 +28,8 @@ import { cardCode } from "./lib/card-code.mjs";
 // nome de deck com "</script>" fechava o bloco e injetava HTML no <head> (ver
 // o porquê em scripts/lib/json-ld.mjs; tests/json-ld.test.mjs confere).
 import { jsonLdSeguro } from "./lib/json-ld.mjs";
+import { resumos } from "../functions/blog/_guias.js";
+import { catalogStats, reports, reportHtml, catalogCsv, sampleSheet } from "./lib/catalog-stats.mjs";
 import { montaSitemaps, enderecosDoPost } from "./lib/sitemap.mjs";
 // Endereço de cada jogo (/games/<url>) e o nome de cada carta no endereço:
 // moram em functions/_lib porque a borda usa a mesma régua (ver lá).
@@ -168,7 +170,7 @@ const GAMES = [
 // jogo tem a sua, em /games/<jogo> (sitemap-games.xml).
 const STATIC_URLS = [
   "/", "/hub", "/vintage", "/explore", "/search", "/cards", "/pokedex", "/lore", "/games", "/artists", "/trainers",
-  "/decks", "/blog",
+  "/decks", "/blog", ...Object.values(reports),
   // Ferramentas (2026-10-01): o índice, o Guia de condição e o Centering Tool,
   // que são públicos, nos endereços em inglês (/ferramentas e /condicao são
   // 301 e não entram: sitemap só anuncia o destino). A Troca entrou em
@@ -271,7 +273,13 @@ async function arquivosDosSets(game) {
 // pra reconstruir a página do set (functions/_lib/slug-carta.js).
 async function loadGameSets(slug) {
   const byName = new Map();
-  const cards = await readGlobalVar(new URL(`../data/${slug}/cards.js`, import.meta.url), "TCG_CARDS");
+  let cards = await readGlobalVar(new URL(`../data/${slug}/cards.js`, import.meta.url), "TCG_CARDS");
+  // No checkout, os dois catálogos maiores só têm as fatias versionadas.
+  const dir = join("data", slug, "sets");
+  if (!cards && (slug === "magic" || slug === "ygo") && existsSync(dir)) {
+    cards = readdirSync(dir).filter(f => f.endsWith(".json")).sort()
+      .flatMap(f => JSON.parse(readFileSync(join(dir, f), "utf8")));
+  }
   if (!Array.isArray(cards)) return byName;
   const arquivoDo = await arquivosDosSets(slug);
   for (const card of cards) {
@@ -921,17 +929,18 @@ ${DECK_STYLE}
 // nos decks). Pokémon mora em data/, os demais em data/<jogo>/.
 const deckPriceCache = {};
 async function pricingFor(game) {
-  if (deckPriceCache[game]) return deckPriceCache[game];
-  const dir = game === "pokemon" ? "data/" : `data/${game}/`;
-  let table = {};
-  try { table = await loadPricingTable(dir); } catch { /* jogo sem pricing */ }
-  // O .generated é artefato de build: vazio no dev e em build cujo sync do jogo
-  // falhou. Cai no pricing.js versionado pra a página não sair sem preço.
-  if (!Object.keys(table).length) {
-    try { table = (await readGlobalVar(new URL(`../${dir}pricing.js`, import.meta.url), "TCG_PRICING")) || {}; } catch { /* sem preço mesmo */ }
-  }
-  deckPriceCache[game] = table;
-  return table;
+  return deckPriceCache[game] ||= await readPricing(game);
+}
+
+async function readPricing(game, { coverage = false } = {}) {
+  const dir = game === "pokemon" ? "data/" : "data/" + game + "/";
+  const table = await loadPricingTable(dir);
+  if (Object.keys(table).length) return table;
+  // O pricing.js de Pokémon é uma amostra de desenvolvimento. Não deve
+  // entrar na estatística. Uma fonte ausente também não equivale a zero.
+  if (coverage && game === "pokemon") return null;
+  const fallback = await readGlobalVar(new URL("../" + dir + "pricing.js", import.meta.url), "TCG_PRICING");
+  return fallback || (coverage ? null : {});
 }
 
 // Imagem de prévia do deck. A capa que o dono escolheu vem no payload como URL
@@ -1189,33 +1198,17 @@ async function mapaDasCartasAntigas(pages) {
 // hub, modernos primeiro e vintage por ano. Jogo sem nenhum set no catálogo
 // (ainda "em breve") fica de fora.
 // Sets e cartas de cada /games/<jogo> (o endereço é a chave).
-function setsECartasPorJogo(pages) {
-  const porUrl = new Map();
-  for (const p of pages) {
-    const e = porUrl.get(p.url) || { sets: 0, cartas: 0 };
-    e.sets++;
-    e.cartas += cardsForLang(p.cards, "pt").length;
-    porUrl.set(p.url, e);
-  }
-  return porUrl;
-}
-function contagemPorJogo(pages) {
-  const saida = {};
-  for (const [url, e] of setsECartasPorJogo(pages)) saida[url] = [e.sets, e.cartas];
-  return saida;
-}
-function paginaDosJogos(pages) {
-  const porUrl = setsECartasPorJogo(pages);
-  const jogos = JOGOS_URL.filter((j) => porUrl.has(j.url));
+function paginaDosJogos(stats) {
+  const jogos = stats.rows;
+  const summary = { n: stats.games, extra: stats.extra, sets: stats.totals.sets, cards: stats.totals.cards };
   const canonical = `${ORIGIN}/games`;
   const title = tEst("jogos.titulo");
-  const desc = tEst("jogos.desc", { n: jogos.length });
+  const desc = tEst("jogos.desc", summary);
   const item = (j) => {
-    const e = porUrl.get(j.url);
     // Caixa branca atrás do logo, como no hub: vários logos são escuros (One
     // Piece, Gundam) e sumiam no fundo do cartão no tema escuro.
     const logo = j.logo ? `<span class="pj-logo-box"><img class="pj-logo" src="/${escapeAttr(j.logo)}" alt="" loading="lazy" decoding="async"></span>` : "";
-    const v = { sets: e.sets, cartas: e.cartas };
+    const v = { sets: j.sets, cartas: j.cards };
     return `<li><a class="pj-jogo" href="/games/${escapeAttr(j.url)}">${logo}<span class="pj-nome">${escapeHtml(j.nome)}</span><span class="pj-meta"><span${MARCA("jogos.meta", v)}>${escapeHtml(tEst("jogos.meta", v))}</span>${j.vintage ? ` · ${escapeHtml(j.vintage)}` : ""}</span></a></li>`;
   };
   const modernos = jogos.filter((j) => !j.vintage);
@@ -1263,6 +1256,8 @@ function paginaDosJogos(pages) {
     <link rel="stylesheet" href="/styles.css">
 ${PR_STYLE}
     <style>
+      .pj-links { display: flex; flex-wrap: wrap; gap: 0 20px; margin-top: 10px; }
+      .pj-links a { color: inherit; font-weight: 600; text-underline-offset: 3px; padding: 12px 0; }
       .pj-grade { list-style: none; padding: 0; margin: 16px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
       .pj-jogo { display: flex; flex-direction: column; gap: 6px; min-height: 44px; padding: 14px; border: 1px solid var(--line, #2d333f); border-radius: 12px; color: inherit; text-decoration: none; background: var(--panel, #1a1c22); }
       .pj-jogo:hover { border-color: var(--accent, #e63946); }
@@ -1278,8 +1273,14 @@ ${PR_STYLE}
     <main class="pr-wrap">
       <div class="pr-hero">
         <div>
-          <h1${MARCA("nav.games")}>${escapeHtml(tEst("nav.games"))}</h1>
-          <p class="pr-sub"${MARCA("jogos.sub", { n: jogos.length })}>${escapeHtml(tEst("jogos.sub", { n: jogos.length }))}</p>
+          <h1${MARCA("jogos.h1")}>${escapeHtml(tEst("jogos.h1"))}</h1>
+          <p class="pr-sub"${MARCA("jogos.sub", summary)}>${escapeHtml(tEst("jogos.sub", summary))}</p>
+          <div class="pj-links">
+            <a href="/catalog-stats"${MARCA("jogos.stats")}>${escapeHtml(tEst("jogos.stats"))}</a>
+            <a href="/pt-br/catalogo-tcg" hreflang="pt-BR" lang="pt-BR">Catálogo em português</a>
+            <a href="/comparar">Sleevu vs Collectr</a>
+            <a href="/blog/en/alternativas-ao-collectr"${MARCA("jogos.guide")}>${escapeHtml(tEst("jogos.guide"))}</a>
+          </div>
         </div>
       </div>
       <ul class="pj-grade">${modernos.map(item).join("")}</ul>
@@ -1349,7 +1350,15 @@ async function main() {
     const base = `${ORIGIN}/games/${page.url}/${page.slug}`;
     writeFileSync(join(dir, `${page.slug}-en.html`), setPageHtml(page, `${base}-en`, others, "en"), "utf8");
   }
-  writeFileSync("games.html", paginaDosJogos(pages), "utf8");
+  const stats = await catalogStats(pages, game => readPricing(game, { coverage: true }));
+  const sample = sampleSheet(pages, stats.date);
+  writeFileSync("games.html", paginaDosJogos(stats), "utf8");
+  mkdirSync("pt-br", { recursive: true });
+  for (const [lang, path] of Object.entries(reports)) {
+    writeFileSync(path.slice(1) + ".html", reportHtml(stats, lang, sample.size), "utf8");
+  }
+  writeFileSync("catalog-stats.csv", catalogCsv(stats), "utf8");
+  writeFileSync("catalog-sample.csv", sample.csv, "utf8");
 
   escreveMapaDeSets(pages);
   escreveMapasDosJogos(pages, await mapaDasCartasAntigas(pages));
@@ -1357,7 +1366,9 @@ async function main() {
   // mostrar os números de cada linha sem baixar o índice de 16 jogos: os
   // mesmos que a página /games escreve. { "<endereço>": [sets, cartas] }.
   // DEPOIS do escreveMapasDosJogos, que apaga e recria a pasta dos mapas.
-  writeFileSync(join(MAPAS_DIR, "contagem.json"), JSON.stringify(contagemPorJogo(pages)), "utf8");
+  writeFileSync(join(MAPAS_DIR, "contagem.json"), JSON.stringify(Object.fromEntries(stats.rows.map(j => [j.url, [j.sets, j.cards]]))), "utf8");
+
+  writeFileSync(join(MAPAS_DIR, "stats.json"), JSON.stringify({ ...stats.totals, games: stats.games }), "utf8");
 
   // ── Artistas ──────────────────────────────────────────────────────────────
   // Agrupa pelo NOME do ilustrador, cruzando os jogos: o mesmo artista pode
@@ -1425,12 +1436,15 @@ async function main() {
   writeFileSync(join(MAPAS_DIR, "artistas.json"), JSON.stringify(artistPages.map((a) => [a.slug, a.name, a.cards.length]).sort(porNome)));
   writeFileSync(join(MAPAS_DIR, "decks.json"), JSON.stringify(deckPages.map((d) => [d.slug, d.nome, d.jogo]).sort(porNome)));
 
-  const blogPosts = await fetchBlogPosts();
+  const remotePosts = await fetchBlogPosts();
+  const collision = remotePosts.find(p => resumos.some(g => g.slug === p.slug));
+  if (collision) throw new Error("Guia já publicado no editor: " + collision.slug);
+  const blogPosts = [...resumos, ...remotePosts];
   // Os posts publicados, pro /llms.txt (2026-11-19). O seo-estatico.mjs roda
   // logo depois deste passo e não vai à rede: lê daqui o título e o resumo de
   // cada post (e os das traduções, em `versoes`). Medido em 19/11, dia do
   // primeiro post: o llms.txt listava os 52 jogos e nenhuma linha do blog.
-  // Regravado a cada build; com o Supabase fora fica [], como o sitemap.
+  // Com o Supabase fora, os guias locais continuam presentes.
   writeFileSync(join(MAPAS_DIR, "blog.json"), JSON.stringify(blogPosts.map((p) => ({
     slug: p.slug, lang: p.lang || "", title: p.title || "", excerpt: p.excerpt || "", versoes: p.versoes || {}
   }))));

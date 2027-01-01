@@ -52,12 +52,13 @@ test("ORÇAMENTO: escanear e cadastrar em lote não pode estourar o teto do banc
   assert.ok(porCarta > teto,
     "se o desenho por carta coubesse no teto, o resumo agregado não precisaria existir — reveja este teste");
 
-  // Desenho ATUAL: scan_open na abertura, scan_done no fechamento, e uma
-  // rajada de cadastro fechada por silêncio (no máximo ~3 por minuto, porque a
-  // rajada só fecha após RAJADA_MS de pausa).
+  // Desenho ATUAL: scan_open na abertura, scan_done no fechamento e a cada vez
+  // que a pessoa sai da página com algo novo pra contar (aqui, três vezes num
+  // minuto), e uma rajada de cadastro fechada por silêncio (no máximo ~3 por
+  // minuto, porque a rajada só fecha após RAJADA_MS de pausa).
   const rajadaMs = Number(/const RAJADA_MS = (\d+)/.exec(shared)[1]);
   const rajadasPorMin = Math.ceil(60000 / rajadaMs);
-  const agregado = 1 /* scan_open */ + 1 /* scan_done */ + rajadasPorMin + 1 /* collection_first */;
+  const agregado = 1 /* scan_open */ + 1 + 3 /* scan_done */ + rajadasPorMin + 1 /* collection_first */;
   assert.ok(agregado <= teto,
     `o desenho agregado manda ${agregado} eventos/min e o banco aceita ${teto} — passaria a descartar calado`);
   // e com folga de sobra pros pageviews da mesma navegação
@@ -65,23 +66,18 @@ test("ORÇAMENTO: escanear e cadastrar em lote não pode estourar o teto do banc
 });
 
 test("o scanner manda UM resumo, não um evento por leitura", () => {
-  // scan_done tem de ser disparado no fechar, e não dentro do laço de leitura.
-  assert.match(scan, /function fechar\(\)\s*\{[\s\S]{0,400}?logEvento\("scan_done"/,
-    "o scan_done não está no fechar() — se estiver por leitura, estoura o teto do banco");
-  const porLeitura = /function entregar\([\s\S]{0,600}?logEvento\(/.exec(scan);
-  assert.equal(porLeitura, null, "entregar() está mandando evento por leitura; ele só deve CONTAR");
+  // scan_done sai de um lugar só, o mandarResumo, chamado no fechar e na saída da
+  // página (tests/scan-resumo.test.mjs), e nunca dentro do laço de leitura.
+  assert.equal(scan.split('logEvento("scan_done"').length, 2);
+  assert.match(scan, /function mandarResumo\(\)\s*\{[\s\S]{0,300}?logEvento\("scan_done", p\)/);
+  assert.match(scan, /function fechar\(\)\s*\{\s*shared\.setOrigemCadastro\("ui"\);\s*mandarResumo\(\);/);
+  const i = scan.indexOf("function entregar("), entregar = scan.slice(i, scan.indexOf("\n    }\n", i));
+  assert.ok(entregar.length > 2000);
+  assert.doesNotMatch(entregar, /logEvento\(|mandarResumo\(/, "entregar() está mandando evento por leitura; ele só deve CONTAR");
   // os contadores existem e são somados em entregar()
   assert.match(scan, /funil\.n \+= 1/);
   assert.match(scan, /if \(codigo \|\| \(r\.imagem && achados\.length\)\) funil\.lido \+= 1/);
   assert.match(scan, /if \(achados\.length\) funil\.achou \+= 1/);
-});
-
-test("o resumo do scanner carrega o funil inteiro em props", () => {
-  const m = /logEvento\("scan_done",\s*\{([\s\S]{0,560}?)\}\)/.exec(scan);
-  assert.ok(m, "não achei o payload do scan_done");
-  for (const campo of ["n", "lido", "achou", "add", "ms", "img", "imgMs"]) {
-    assert.match(m[1], new RegExp(`\\b${campo}:`), `o scan_done não manda "${campo}" — o passo some do funil`);
-  }
 });
 
 test("a rajada de cadastro fecha por silêncio E quando a aba some", () => {

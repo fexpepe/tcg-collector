@@ -87,7 +87,7 @@ test("busca vazia: espera parar de digitar, uma vez por termo, sem e-mail/telefo
 });
 
 test("scanner manda o tempo até a 1ª carta no resumo", () => {
-  assert.match(scan, /logEvento\("scan_done",\s*\{[\s\S]{0,240}?\bt1:/);
+  assert.match(scan, /t1: Math\.max\(0, f\.t1\)/); // o resto do resumo: tests/scan-resumo.test.mjs
   assert.match(scan, /if \(!funil\.t1\) funil\.t1 =/);
 });
 

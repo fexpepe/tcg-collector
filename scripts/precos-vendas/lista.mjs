@@ -22,6 +22,7 @@
 //   node scripts/precos-vendas/lista.mjs naruto nrt- "nrt-dc-*" "nrt-nf-*" "nrt-nx-*" --nome nrtdc > lista.json   (o Data Carddass inteiro)
 //   node scripts/precos-vendas/lista.mjs gcd gcd-wd01- gcd-wd01 > lista.json   (SDガンダム カードダス 本弾, perfil "gcd")
 //   node scripts/precos-vendas/lista.mjs hxh hxh-hb- --todos-menos x --nome hxh-hb > lista.json   (HUNTER×HUNTER カードダスハイパーバトル, perfil "hxh")
+//   node scripts/precos-vendas/lista.mjs mbc "" "*" --perfil mbc --nome mbc > lista.json   (prefixo vazio: o jogo tem quatro)
 //   --nome <nome>  o nome da coleta (vira a pasta da exportação, com a data
 //                  no fim); sem ele, o setId quando é um set só.
 //
@@ -43,7 +44,9 @@ const nomeDado = iNome >= 0 ? args.splice(iNome, 2)[1] : "";
 const iPerfil = args.indexOf("--perfil");
 const perfilDado = iPerfil >= 0 ? args.splice(iPerfil, 2)[1] : "";
 const [jogo, prefixo, ...resto] = args;
-if (!jogo || !prefixo || !resto.length) {
+// Prefixo vazio (""): o jogo tem mais de um (mbc: mb-, op-mb-, hxh-mb-, nrt-mb-),
+// e a chave da carta é o id inteiro.
+if (!jogo || prefixo === undefined || !resto.length) {
   console.error("uso: node scripts/precos-vendas/lista.mjs <jogo> <prefixo> <setId...> | --todos-menos <setId...> [--nome <nome>]");
   process.exit(1);
 }
@@ -82,7 +85,7 @@ const PERFIL = perfilDado ? perfilDado : jogo === "naruto" && soDc ? "nrtdc" : {
 // Grand Line Compilation N. No dbc, a etiqueta é o código do set (h01); no
 // Naruto, o volume (s01).
 function etiqueta(setId, setJp) {
-  if (perfilDado) return setId.startsWith(prefixo) ? setId.slice(prefixo.length) : setId.replace(/^[a-z]+-/, "");
+  if (perfilDado) return prefixo && setId.startsWith(prefixo) ? setId.slice(prefixo.length) : setId.replace(/^[a-z]+-/, "");
   if (PERFIL === "dbc") return setId.replace(/^dbc-/, "");
   if (PERFIL === "gcd") return setId.replace(/^gcd-/, "");
   if (PERFIL === "hxh") return setId.replace(/^hxh-hb-/, "");

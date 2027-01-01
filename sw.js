@@ -144,7 +144,7 @@ const HASHED_ASSETS = false; /* SLEEVU_HASHED */
 // novo 5 a 6 vezes por dia em todo aparelho com o app. Visitadas uma vez, a
 // navegação guarda a cópia delas como guarda qualquer outra (navigationFast).
 const SHELL_ASSETS = [
-  "./", "index.html", "hub.html", "vintage.html", "pokedex.html", "lore.html", "sets.html", "artists.html",
+  "./", "index.html", "home.html", "hub.html", "vintage.html", "pokedex.html", "lore.html", "sets.html", "artists.html",
   "trainers.html", "collection.html", "wishlist.html", "portfolio.html", "explore.html", "dashboard.html", "badges.html",
   "backup.html", "detail.html", "binders.html", "cards.html", "sales.html", "about.html", "whats-new.html", "blog.html", "lancamentos.html", "comparar.html", "help.html", "login.html", "settings.html", "profile.html",
   "decks.html", "my-decks.html", "pastas.html", "troca.html", "tools.html", "condition.html", "centering.html", "sleeves.html", "search.html", "account.html",
@@ -152,8 +152,8 @@ const SHELL_ASSETS = [
   // Fonte da marca (auto-hospedada): precisa estar no shell pra o app abrir
   // offline com a tipografia certa, sem "trocar de fonte" ao reconectar.
   "assets/fonts/outfit-latin.woff2", "assets/fonts/outfit-latin-ext.woff2",
-  "src/theme.js", "src/game.js", "src/login-boot.js", "src/i18n.js", "src/i18n-docs.js", "src/i18n-decks.js", "src/i18n-binders.js", "src/i18n-pastas.js", "src/i18n-denuncia.js", "src/i18n-moderacao.js", "src/i18n-conecta.js", "src/i18n-links.js", "src/i18n-responsavel.js", "src/i18n-vendas.js", "src/i18n-lore.js", "src/i18n-entidades.js", "src/i18n-perfil.js", "src/i18n-novidades.js", "src/i18n-blog.js", "src/i18n-ferramentas.js", "src/i18n-centering.js", "src/i18n-vintage.js", "src/shared.js", "src/app.js", "src/collection.js", "src/publicacao.js", "src/detail.js", "src/explore.js", "src/dashboard.js", "src/primeiros-passos.js", "src/badges.js", "src/lancamentos.js", "src/goldfish.js",
-  "src/home.js", "src/news.js", "src/wishlist.js", "src/portfolio.js", "src/binders.js",
+  "src/theme.js", "src/game.js", "src/login-boot.js", "src/i18n.js", "src/i18n-docs.js", "src/i18n-decks.js", "src/i18n-binders.js", "src/i18n-pastas.js", "src/i18n-denuncia.js", "src/i18n-moderacao.js", "src/i18n-conecta.js", "src/i18n-links.js", "src/i18n-responsavel.js", "src/i18n-vendas.js", "src/i18n-lore.js", "src/i18n-entidades.js", "src/i18n-perfil.js", "src/i18n-novidades.js", "src/i18n-hoje.js", "src/i18n-blog.js", "src/i18n-ferramentas.js", "src/i18n-centering.js", "src/i18n-vintage.js", "src/shared.js", "src/app.js", "src/collection.js", "src/publicacao.js", "src/detail.js", "src/explore.js", "src/dashboard.js", "src/primeiros-passos.js", "src/badges.js", "src/lancamentos.js", "src/goldfish.js",
+  "src/home.js", "src/hoje.js", "src/news.js", "src/wishlist.js", "src/portfolio.js", "src/binders.js",
   "src/backup.js", "src/graded-ui.js", "src/cards.js", "src/sales.js", "src/login.js", "src/hub.js", "src/vintage.js", "src/settings.js", "src/profile.js",
   // Mercado do jogo: a tela de Sets carrega (sets.html) e ele não estava aqui —
   // offline a tela pedia um arquivo que o cache não tinha.
@@ -188,8 +188,9 @@ const SHELL_ASSETS = [
   "src/backup-import.js", "src/card-rescue.js", "src/facets.js",
   // Envio dos erros de JS (2026-10-03): sob demanda, no primeiro erro da página.
   "src/erros.js",
-  // Gráfico do histórico de preço (2026-11-12): sob demanda, na primeira carta
-  // com série. Offline a tela da carta segue desenhando o gráfico.
+  // Gráficos da tela da carta (o de preço em 2026-11-12; graduadas e Preço da
+  // Comunidade em 2026-12-27): sob demanda, na primeira carta com série.
+  // Offline a tela da carta segue desenhando os gráficos.
   "src/grafico-preco.js",
   "src/lojas.js",
   // Ordenar (2026-09-30): o menu e os critérios de toda grade de cartas.

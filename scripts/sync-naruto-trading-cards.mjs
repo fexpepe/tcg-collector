@@ -88,6 +88,7 @@ import { fileURLToPath } from "node:url";
 import { readGlobalVar, readSnapshot, writeSnapshot, snapshotCardCount, writeGameCatalog, preserveMissingCards, sleep } from "./lib/sync-common.mjs";
 import { baixaLista, HINOKUNIAN } from "./lib/hinokunian-lista.mjs";
 import { nomeEn } from "./lib/naruto-nomes.mjs";
+import { renovaPrecosVendas } from "./lib/precos-vendas.mjs";
 
 const ROOT = new URL("../", import.meta.url);
 const GAME = "narutotc";
@@ -240,7 +241,9 @@ async function run() {
 
   const prev = (await readGlobalVar(new URL("cards.js", OUT), "TCG_CARDS")) || [];
   const merged = cards.concat(preserveMissingCards(prev, cards));
-  await writeGameCatalog(OUT, { cards: merged, pricing: {}, webDir: `data/${GAME}/` });
+  // Preço só de vendas reais (data/vintage/precos-vendas.json, feito à mão).
+  const pricing = await renovaPrecosVendas({}, merged);
+  await writeGameCatalog(OUT, { cards: merged, pricing, webDir: `data/${GAME}/` });
   console.log(`Gravado em ${fileURLToPath(OUT)} — ${merged.length} cartas.`);
 }
 

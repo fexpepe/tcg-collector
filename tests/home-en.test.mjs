@@ -164,11 +164,11 @@ test("theme.js: quem lê em inglês não espera pacote; quem lê em português o
   assert.equal(rodaTheme({ htmlLang: "", ua: GOOGLEBOT }).sleevu, "en");
 });
 
-test("theme.js: quem já tem sessão e chega de fora na home vai pro painel", () => {
+test("theme.js: quem já tem sessão e chega de fora na home vai pro Hoje no Sleevu", () => {
   const sessao = "sleevu_session=1";
-  assert.equal(rodaTheme({ cookie: sessao }).foiPara, "/dashboard");
-  // Clicado de dentro do site, ou sem sessão, ou fora da home: fica.
-  assert.equal(rodaTheme({ cookie: sessao, referrer: "https://sleevu.app/hub" }).foiPara, null);
+  assert.equal(rodaTheme({ cookie: sessao }).foiPara, "/home");
+  // Pelo logo também (2026-12-29). Sem sessão na primeira vez, ou fora da home: fica.
+  assert.equal(rodaTheme({ cookie: sessao, referrer: "https://sleevu.app/hub" }).foiPara, "/home");
   assert.equal(rodaTheme().foiPara, null);
   assert.equal(rodaTheme({ pathname: "/hub", cookie: sessao }).foiPara, null);
 });
