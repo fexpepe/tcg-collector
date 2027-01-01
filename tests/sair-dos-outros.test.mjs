@@ -21,17 +21,17 @@ test("Sair pede ao Supabase só a sessão deste aparelho", async () => {
 });
 
 // O settings.js de verdade, numa página que só tem a linha dos outros aparelhos.
-async function configuracoes({ logado = true, chaves = [], status = {}, minha, assinatura, semPush } = {}) {
+async function configuracoes({ logado = true, chaves = [], status = {}, assinatura, semPush } = {}) {
   const no = (extra) => ({ hidden: true, disabled: false, textContent: "", className: "", addEventListener(_, f) { this.clique = f; }, ...extra });
   const botao = no(), recado = no(), outros = no({ querySelector: (s) => (s === "button" ? botao : recado) });
-  const pedidos = [], rotulos = [];
+  const pedidos = [], rotulos = [], guardado = { "sleevu-app-chave": JSON.stringify({ conta: "u1", id: "k2" }), outra: "fica" };
   const resposta = (s, corpo) => ({ ok: s < 400, status: s, json: async () => corpo });
   const TCGShared = new Proxy({
     t: (k) => k,
     getSession: () => (logado ? { user: { id: "u1" } } : null),
     async authedFetch(rota, { method }) {
       const r = rota.replace(/^\/(auth|rest)\/v1\//, "");
-      pedidos.push(`${method} ${r}`); rotulos.push([botao.disabled, recado.textContent]);
+      pedidos.push(`${method} ${r}`); rotulos.push([botao.disabled, recado.textContent, "sleevu-app-chave" in guardado]);
       const s = status[r.split("?")[0]] ?? status[r];
       if (s === "cai") throw new Error("sem rede");
       return resposta(s || 200, r === "passkeys" ? chaves.map((id) => ({ id })) : null);
@@ -41,10 +41,10 @@ async function configuracoes({ logado = true, chaves = [], status = {}, minha, a
   runInNewContext(ler("src/settings.js"), {
     window: { TCGShared, location: { search: "" }, addEventListener() {} }, URLSearchParams, setTimeout, clearTimeout, encodeURIComponent, JSON, console,
     navigator: { serviceWorker: { getRegistration: async () => registro } },
-    localStorage: { getItem: (k) => (k === "sleevu-app-chave" && minha ? JSON.stringify({ conta: "u1", id: minha }) : null), setItem() {} },
+    localStorage: { getItem: (k) => guardado[k] ?? null, setItem() {}, removeItem(k) { delete guardado[k]; } },
     document: { getElementById: (id) => ({ settingsRoot: no(), outrosAparelhos: outros })[id] || null, querySelector: () => null, querySelectorAll: () => [], addEventListener() {} }
   });
-  return { outros, botao, recado, pedidos, rotulos, async clica() { await botao.clique(); return recado.textContent; } };
+  return { outros, botao, recado, pedidos, rotulos, guardado, async clica() { await botao.clique(); return recado.textContent; } };
 }
 
 test("sair dos outros: a linha só existe com conta", async () => {
@@ -52,15 +52,20 @@ test("sair dos outros: a linha só existe com conta", async () => {
   assert.equal((await configuracoes()).outros.hidden, false);
 });
 
-test("sair dos outros: as chaves dos outros celulares saem antes das sessões, e a deste fica", async () => {
-  const c = await configuracoes({ chaves: ["k1", "k2", "k3"], minha: "k2", assinatura: "https://push.exemplo/a?b=1" });
+// Nenhuma é poupada: a anotada neste aparelho pode não estar mais nele, e sim na cópia
+// que foi para outro. Sem a anotação, o app cria outra para este na tela seguinte.
+test("sair dos outros: todas as chaves saem antes das sessões, e o app refaz a deste", async () => {
+  const c = await configuracoes({ chaves: ["k1", "k2", "k3"], assinatura: "https://push.exemplo/a?b=1" });
   assert.equal(await c.clica(), "settings.othersDone");
   assert.deepEqual(c.pedidos, [
-    "GET passkeys", "DELETE passkeys/k1", "DELETE passkeys/k3", "POST logout?scope=others",
+    "GET passkeys", "DELETE passkeys/k1", "DELETE passkeys/k2", "DELETE passkeys/k3", "POST logout?scope=others",
     `DELETE push_subs?endpoint=neq.${encodeURIComponent("https://push.exemplo/a?b=1")}`
   ]);
   assert.equal(c.recado.className, "setting-field-status is-good");
   assert.ok(c.rotulos.every(([preso, texto]) => preso && texto === "sair.titulo"), "botão preso e 'Saindo…' enquanto pede");
+  // Antes da primeira chave: se a rede cair no meio, o app não fica com uma morta por 90 dias.
+  assert.deepEqual(c.rotulos.map(([, , anotada]) => anotada), [true, false, false, false, false, false]);
+  assert.deepEqual(c.guardado, { outra: "fica" });
   assert.equal(c.botao.disabled, false);
 });
 

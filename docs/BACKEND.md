@@ -538,9 +538,10 @@ mesmo clique único sem nada disso.
 O "Sair" pede `/auth/v1/logout?scope=local`: cai só a sessão deste aparelho. **Sem o
 `scope` o Supabase derruba todas**, e até 01/01/2027 sair no computador tirava o celular
 da conta. Os outros saem em Configurações → "Sair dos outros aparelhos"
-(`saiDosOutros`, no `settings.js`): apaga as chaves do app neles (`/auth/v1/passkeys`),
-pede `scope=others` e tira as assinaturas de push. Neles a conta ainda abre por até uma
-hora, que é quanto dura o token: o banco confere a assinatura dele, não a sessão.
+(`saiDosOutros`, no `settings.js`): apaga as chaves do app (`/auth/v1/passkeys`), pede
+`scope=others` e tira as assinaturas de push. As chaves saem todas, e o app refaz a deste
+aparelho na tela seguinte. Nos outros a conta ainda abre por até uma hora, que é quanto
+dura o token: o banco confere a assinatura dele, não a sessão.
 
 ### E-mail do link mágico (SMTP próprio)
 

@@ -271,14 +271,16 @@
     const pede = (rota, method) => shared.authedFetch(rota, { method });
     try {
       // As chaves que levam a conta pro celular novo (src/app-casca.js) abrem a conta
-      // sem sessão nenhuma: saem antes, menos a deste. 404 = desligadas no Supabase, ou
-      // chave que já saiu por outro lado.
+      // sem sessão nenhuma: saem antes, e todas. A deste aparelho o app refaz na próxima
+      // tela, porque a anotação dela sai primeiro. Poupar a anotada não servia: depois de
+      // sair e entrar de novo, ela pode ser uma que não está mais aqui.
+      // 404 = desligadas no Supabase, ou chave que já saiu por outro lado.
       const foi = (r) => r.ok || r.status === 404;
       const chaves = await pede("/auth/v1/passkeys", "GET");
       if (!foi(chaves)) return false;
-      const minha = (JSON.parse(localStorage.getItem("sleevu-app-chave")) || {}).id;
+      localStorage.removeItem("sleevu-app-chave");
       for (const k of chaves.ok ? await chaves.json() : []) {
-        if (k.id !== minha && !foi(await pede(`/auth/v1/passkeys/${k.id}`, "DELETE"))) return false;
+        if (!foi(await pede(`/auth/v1/passkeys/${k.id}`, "DELETE"))) return false;
       }
       if (!(await pede("/auth/v1/logout?scope=others", "POST")).ok) return false;
     } catch (e) { return false; }
