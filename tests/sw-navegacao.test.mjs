@@ -45,7 +45,7 @@ function fakeCaches(location) {
 // hashed=true simula o deploy (o sed que vira HASHED_ASSETS e o hash-assets
 // que põe o build id no SHELL_CACHE); false é o dev local. `ajusta` mexe no
 // fonte antes de carregar (ex.: nomes com hash no SHELL_ASSETS, como no deploy).
-function carrega({ hashed, build, ajusta } = {}) {
+function carrega({ hashed, build, ajusta, ua = "", telas = [] } = {}) {
   let src = readFileSync(join(raiz, "sw.js"), "utf8");
   if (hashed) src = src.replace("const HASHED_ASSETS = false", "const HASHED_ASSETS = true");
   if (build) src = src.replace(/(const SHELL_CACHE\s*=\s*")([^"]+)(")/, `$1$2-${build}$3`);
@@ -58,7 +58,7 @@ function carrega({ hashed, build, ajusta } = {}) {
     location,
     addEventListener: (tipo, fn) => { listeners[tipo] = fn; },
     registration: { scope: ORIGEM + "/", update: async () => { updates.push(Date.now()); } },
-    clients: { claim: async () => {} },
+    clients: { claim: async () => {}, matchAll: async () => telas },
     skipWaiting: () => { skips.push(Date.now()); }
   };
   const estado = { fetch: async () => { throw new Error("sem rede"); } };
@@ -73,7 +73,7 @@ function carrega({ hashed, build, ajusta } = {}) {
     // O teto de espera do SW é de segundos; aqui encurta pra o teste não dormir.
     setTimeout: (fn, ms) => setTimeout(fn, Math.min(ms, 40)),
     clearTimeout,
-    navigator: {}
+    navigator: { userAgent: ua }
   };
   sandbox.self.navigator = sandbox.navigator;
   vm.createContext(sandbox);
@@ -730,4 +730,28 @@ test("a nova tentativa recupera a URL original para uso offline sem guardar HTML
     }
   }
   assert.equal(await sw.sandbox.caches.match(ORIGEM + "/styles.css"), undefined);
+});
+
+// A 1.0.0 do app abre em /hub, e a entrada é o /home. Trocando de página no <head>
+// (theme.js), eram dois documentos seguidos, e no Android 15+ a tela às vezes pulava
+// 49 px (2027-01-01). Aqui a troca sai antes de existir documento.
+test("app abrindo em /hub: vai pro /home sem passar por página nenhuma; o resto segue igual", async () => {
+  const app = "Mozilla/5.0 (Linux; Android 17; wv) SleevuApp/1";
+  const abre = async (path, { ua = app, telas = [], pedido = {} } = {}) => {
+    const sw = carrega({ hashed: true, build: "abc12345", ua, telas });
+    await (await sw.sandbox.caches.open(sw.SHELL)).put("hub.html", html("jogos"));
+    sw.estado.fetch = async () => html("jogos");
+    let resposta = null;
+    const ev = { ...evento(path, { pedido: { referrer: "", ...pedido }, preload: Promise.reject(new Error("offline")) }), respondWith: (r) => { resposta = r; } };
+    ev.preloadResponse.catch(() => {});
+    sw.listeners.fetch(ev);
+    const r = await resposta;
+    await Promise.all(ev.pendentes);
+    return r.status === 302 ? r.headers.get("location") : texto(r);
+  };
+  assert.equal(await abre("/hub"), ORIGEM + "/home");
+  assert.equal(await abre("/hub", { pedido: { referrer: "https://localhost/" } }), ORIGEM + "/home", "vindo do aviso de sem internet da casca");
+  assert.equal(await abre("/hub", { telas: [{}], pedido: { referrer: ORIGEM + "/home" } }), "jogos", "o Jogos da barra abre os Jogos");
+  assert.equal(await abre("/hub", { telas: [{}] }), "jogos", "link do /hub com o app já aberto");
+  assert.equal(await abre("/hub", { ua: "Mozilla/5.0 (Linux; Android 17) Chrome/149" }), "jogos", "no site o /hub é o /hub");
 });

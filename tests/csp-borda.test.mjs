@@ -38,6 +38,28 @@ test("as cinco páginas permitem o script da Cloudflare por nonce e mantêm o re
   }
 });
 
+// Mesma troca do sw.js, pra 1ª abertura do app, quando ainda não há service worker.
+test("/hub: o app abrindo recebe o /home; site, toque no Jogos e service worker recebem o /hub", async () => {
+  const { onRequestGet, onRequestHead } = await import("../functions/hub.js");
+  const pede = async (h = {}, atende = onRequestGet) => {
+    const headers = { "user-agent": "Mozilla/5.0 (Linux; Android 17; wv) SleevuApp/1", "sec-fetch-mode": "navigate", "sec-fetch-site": "none", ...h };
+    return atende({ request: new Request("https://sleevu.app/hub", { headers }), next: async () => new Response("", { status: 404 }) });
+  };
+  for (const atende of [onRequestGet, onRequestHead]) {
+    const r = await pede({}, atende);
+    assert.equal(r.status, 302);
+    assert.equal(r.headers.get("location"), "https://sleevu.app/home");
+    assert.equal(r.headers.get("cache-control"), "no-store", "o toque no Jogos não pode herdar o desvio");
+  }
+  assert.equal((await pede({ "sec-fetch-site": "cross-site" })).status, 302, "vindo do aviso de sem internet da casca");
+  for (const [quem, h] of Object.entries({
+    "o navegador": { "user-agent": "Mozilla/5.0 (Linux; Android 17) Chrome/149" },
+    "o Jogos da barra de baixo": { "sec-fetch-site": "same-origin" },
+    "o service worker baixando a página": { "sec-fetch-mode": "cors", "sec-fetch-site": "same-origin" },
+    "o pedido adiantado pro service worker": { "service-worker-navigation-preload": "true" }
+  })) assert.equal((await pede(h)).status, 404, `${quem} recebe a página, e não o desvio`);
+});
+
 test("redirecionamentos, erros, arquivos e páginas sem a política esperada passam intactos", async () => {
   const request = new Request("https://sleevu.app/help");
   for (const pagina of [

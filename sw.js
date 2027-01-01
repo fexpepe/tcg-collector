@@ -242,7 +242,8 @@ const MAX_DATA = 3000;
 // O app (Capacitor, mobile/) carrega mais um arquivo em toda página. Só ele o
 // usa, então só o precache dele o leva; o "SleevuApp" vem da casca
 // (appendUserAgent, mobile/capacitor.config.json).
-if (/\bSleevuApp\//.test(self.navigator.userAgent)) SHELL_ASSETS.push("src/app-casca.js");
+const NO_APP = /\bSleevuApp\//.test(self.navigator.userAgent);
+if (NO_APP) SHELL_ASSETS.push("src/app-casca.js");
 
 // Quantos arquivos do precache descem AO MESMO TEMPO no install. Eram todos
 // de uma vez (~150, ~0,9 MB em brotli num install do zero): o install de um
@@ -387,7 +388,7 @@ self.addEventListener("fetch", (event) => {
     // primeira navegação depois de um tempo parado. Ver navigationFast — o
     // porquê de cada lado está lá.
     if (event.request.mode === "navigate") {
-      event.respondWith(navigationFast(event));
+      event.respondWith(navegacao(event, url));
       return;
     }
     // Assets IMUTÁVEIS POR URL: o hash no nome (produção) e o rename-por-versão
@@ -725,6 +726,30 @@ async function paginaDaRede(event) {
 function pediuDeNovo(request) {
   if (request.cache === "reload" || request.cache === "no-cache" || request.cache === "no-store") return true;
   try { return !!request.referrer && new URL(request.referrer).href === new URL(request.url).href; } catch (e) { return false; }
+}
+
+// A 1.0.0 do app (mobile/) abre em /hub, e a entrada dele é o /home. Até 2027-01-01
+// quem levava era só o theme.js: o /hub entrava e, no <head>, trocava de página. No
+// Android 15+ a casca pergunta à página que acabou de aparecer se ela vai atrás das
+// barras; com duas páginas seguidas, a pergunta do /hub às vezes caía num /home
+// ainda vazio, a resposta era "não" e a tela pulava 49 px. Trocar aqui, antes de
+// existir página, deixa uma só. A casca nova já abre em /home; isto é pra quem está
+// com a da loja. Sem este SW (a 1ª abertura de todas), quem troca é a functions/hub.js.
+// "Abrindo" = sem tela do site de pé e sem ter vindo de uma: o Jogos da barra de
+// baixo também é o /hub, e esse abre normal.
+async function abrindoOApp(event, url) {
+  if (!NO_APP || !/^\/hub(?:\.html)?$/.test(url.pathname)) return false;
+  if ((event.request.referrer || "").startsWith(self.location.origin + "/")) return false;
+  try {
+    return !(await self.clients.matchAll({ type: "window", includeUncontrolled: true })).length;
+  } catch (e) { return false; } // sem resposta: o theme.js leva, como antes
+}
+async function navegacao(event, url) {
+  if (!(await abrindoOApp(event, url))) return navigationFast(event);
+  // O pedido do /hub já saiu (navigation preload) e não serve pra nada: só não pode
+  // ficar solto.
+  event.waitUntil(Promise.resolve(event.preloadResponse).catch(() => {}));
+  return Response.redirect(new URL("/home", self.location.origin).href, 302);
 }
 
 // Navegações. Dois modos, decididos por confirmadoHaPouco():
