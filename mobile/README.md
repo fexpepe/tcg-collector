@@ -31,6 +31,7 @@ não adianta. Testando no celular, espere esse tempo antes de achar que não che
 | `android/.../MainActivity.java` | Tela de abertura, "voltar" instantâneo, download, versão mínima do WebView |
 | `android/.../ClienteDoApp.java` | O que fazer sem rede e quando a página cai. Página nova precisa de `viewport-fit=cover`: o app não pergunta, conta com ele |
 | `android/.../Idade.java` | A faixa de idade que a Google Play informa |
+| `android/.../Restaura.java` | A chave que leva a conta para o celular novo |
 | `android/.../res/raw/aviso.html` | A tela "sem internet" e a "atualize o WebView" |
 | `ios/` | Projeto do iPhone. Compila no CI, ainda sem a tela de "sem rede" |
 | `web/index.html` | Exigido pelo Capacitor; não aparece |
@@ -39,9 +40,9 @@ não adianta. Testando no celular, espere esse tempo antes de achar que não che
 | `../src/app-casca.js` | A cola, do lado do site |
 | `../src/theme.js` | Reconhece o app, carrega a cola e escolhe a tela de entrada |
 
-Fora o `Idade.java`, só entram plugins oficiais do Capacitor, com versão fixa. A
-página enxerga todos os plugins do app, então plugin novo aumenta o alcance de um
-JavaScript estranho.
+Fora o `Idade.java` e o `Restaura.java`, só entram plugins oficiais do Capacitor, com
+versão fixa. A página enxerga todos os plugins do app, então plugin novo aumenta o
+alcance de um JavaScript estranho.
 
 ## O que o app faz diferente do site
 
@@ -96,7 +97,24 @@ O link do e-mail precisa ser aberto **no celular do app**. No Supabase, em
 `app.sleevu://login`. No iPhone o Google fica escondido até existir um login
 equivalente (regra 4.8 da Apple).
 
-A sessão fica fora do backup do Android (`allowBackup="false"`).
+A sessão fica fora do backup do Android (`allowBackup="false"` e `sem_backup.xml`).
+
+### A conta no celular novo
+
+Quem troca de aparelho abre o app já na conta. O Google exige isso a partir de abril de
+2027 (`docs/PLANO-APP.md`, Fase 5).
+
+- **Com a conta aberta**, o app cria uma chave no Google Play Services e o Supabase
+  guarda a metade pública, como passkey. A chave viaja na cópia do aparelho, mesmo com o
+  backup do app desligado.
+- **Na primeira abertura do celular novo**, a chave assina um desafio e o Supabase
+  devolve a conta. Quase sempre nada aparece na tela.
+- **Sair da conta**, ou entrar em outra, apaga a chave daquele aparelho e da cópia dele no
+  Google. A que já foi para outro celular continua valendo lá.
+
+Só funciona com as passkeys ligadas no Supabase para `sleevu.app` e, como origem, o site
+e as três assinaturas que a Play usa. A assinatura do APK de teste não entra: a chave dele
+é pública. Sem isso, a pessoa entra como sempre.
 
 ### Conta de revisão das lojas
 
@@ -158,13 +176,13 @@ npx cap open android
   keystore de upload `sleevu_upload` e, para o iPhone, a integração `sleevu_asc`.
   O envio para a Play é à mão; como automatizar está no `codemagic.yaml`.
 - **Google Play, conta pessoal**: app criado em 25/12/2026, com a 1.0.0 no teste
-  interno e o teste fechado enviado ao Google no mesmo dia. Antes da produção, 12
-  testadores por 14 dias seguidos. A situação está em `loja/README.md`.
+  interno e, desde 29/12/2026, no teste fechado. Antes da produção, 12 testadores por
+  14 dias seguidos. A situação está em `loja/README.md`.
 
 ## Falta
 
-1. **Sessão restaurada em celular novo** (Restore Credentials): exigida pelo
-   Google Play a partir de abril de 2027. O caminho está em `docs/PLANO-APP.md`, Fase 5.
+1. **Ligar a conta no celular novo** (acima), até abril de 2027. O código está pronto; os
+   passos estão em `docs/PLANO-APP.md`, Fase 5.
 2. **Push nativo** para a queda de preço.
 3. **iPhone**: tela de "sem rede", login equivalente ao do Google, idade informada
    pela Apple e conta Apple.

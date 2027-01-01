@@ -22,8 +22,8 @@ const espera = (ms = 20) => new Promise((r) => setTimeout(r, ms));
 const casa = (el, seletor) => [...seletor.matchAll(/\.([\w-]+)|\[([\w-]+)="([^"]*)"\]/g)].every(([, classe, nome, valor]) => (classe ? el.classes.includes(classe) : el[nome] === valor));
 
 // A página dentro do app: só o que a cola toca. `reg` guarda o que ela pediu.
-function abre({ nativo = true, href = "https://sleevu.app/hub", local = makeLocalStorage(), sessao = makeLocalStorage(), tema = "dark", recuo = { top: 24, bottom: 48 }, lancamento, sem = [], semBody = false, carta = null, idade, tempo = setTimeout, token = { ok: true, corpo: { access_token: "at", refresh_token: "rt", expires_in: 3600 } } } = {}) {
-  const reg = { ouvintes: {}, lista: {}, navegador: [], barras: [], share: [], gravou: [], token: [], foi: null, recarregou: 0, minimizou: 0, voltou: 0, click: null, pageshow: [], baixou: 0, tema: null, janelas: [], foco: null, mudancas: [], telas: new Set(), modal: () => {}, medidas: 0, recuo, filhos: new Map(), corpo: () => reg.filhos.get(ctx.document.body)(), main: {}, carta, arvore: 0 };
+function abre({ nativo = true, href = "https://sleevu.app/hub", local = makeLocalStorage(), sessao = makeLocalStorage(), tema = "dark", recuo = { top: 24, bottom: 48 }, lancamento, sem = [], semBody = false, carta = null, idade, tempo = setTimeout, token = { ok: true, corpo: { access_token: "at", refresh_token: "rt", expires_in: 3600 } }, restaura, conta, semShared = false, servidor, turnstile = "ok", turnstileNaPagina = false, entrando = false } = {}) {
+  const reg = { ouvintes: {}, lista: {}, navegador: [], barras: [], share: [], gravou: [], token: [], foi: null, recarregou: 0, minimizou: 0, voltou: 0, click: null, pageshow: [], baixou: 0, tema: null, janelas: [], foco: null, mudancas: [], telas: new Set(), modal: () => {}, medidas: 0, recuo, tirou: 0, cartao: null, baixouTurnstile: 0, soltou: 0, filhos: new Map(), corpo: () => reg.filhos.get(ctx.document.body)(), main: {}, carta, arvore: 0 };
   const u = new URL(href);
   const plugins = {
     App: { addListener: (n, fn) => { (reg.lista[n] ||= []).push(fn); reg.ouvintes[n] = fn; }, removeAllListeners: () => { reg.lista = {}; reg.ouvintes = {}; }, minimizeApp: () => { reg.minimizou++; }, getLaunchUrl: async () => (lancamento ? { url: lancamento } : undefined) },
@@ -33,6 +33,7 @@ function abre({ nativo = true, href = "https://sleevu.app/hub", local = makeLoca
     Filesystem: { writeFile: async (o) => { reg.gravou.push(o); return { uri: `file:///cache/${o.path}` }; } }
   };
   if (idade) plugins.Idade = { faixa: () => { reg.idade = (reg.idade || 0) + 1; return idade(); } };
+  if (restaura) plugins.Restaura = restaura;
   for (const n of sem) delete plugins[n];
   class Ancora {
     constructor(attrs = {}, naPagina = true) { this.attrs = attrs; this.isConnected = naPagina; }
@@ -42,7 +43,9 @@ function abre({ nativo = true, href = "https://sleevu.app/hub", local = makeLoca
     closest(s) { return s === "a[download]" && this.hasAttribute("download") ? this : null; }
     click() { reg.baixou++; }
   }
-  const html = { attrs: { "data-theme": tema }, getAttribute: (k) => html.attrs[k] ?? null, appendChild() {} };
+  // O Turnstile responde, pede um toque, falha, fica com o cartão na tela ou não diz nada.
+  const caixa = { render: (el, o) => { assert.match(o.sitekey, /^0x4/); if (turnstile === "toque" || turnstile === "ignorou") o["before-interactive-callback"](); if (turnstile === "erro") o["error-callback"](); else if (turnstile !== "ignorou" && turnstile !== "mudo") o.callback("ts-ok"); }, remove: () => { reg.soltou++; } };
+  const html = { attrs: { "data-theme": tema, ...(entrando && { "data-entering": "1" }) }, getAttribute: (k) => html.attrs[k] ?? null, appendChild() {} };
   reg.escape = () => true; // quem ouve o Escape na página: sem nada aberto, ninguém muda nada
   const urls = new Map(); let n = 0;
   class UrlFalsa extends URL {}
@@ -54,21 +57,23 @@ function abre({ nativo = true, href = "https://sleevu.app/hub", local = makeLoca
     MutationObserver: class { constructor(fn) { this.fn = fn; } observe(alvo, o) { if (!alvo) throw new TypeError("observe sem alvo"); const f = o.attributeFilter || []; if (f.includes("data-theme")) reg.tema = this.fn; else if (f.includes("aria-modal") && o.subtree) reg.modal = this.fn; else if (o.childList && !o.subtree) reg.filhos.set(alvo, this.fn); else { reg.arvore++; reg.mudancas = []; } } takeRecords() { return reg.mudancas; } disconnect() {} },
     KeyboardEvent: class { constructor(type, o) { Object.assign(this, { type }, o); } },
     navigator: {}, localStorage: local, sessionStorage: sessao,
-    location: { origin: u.origin, href: u.href, pathname: u.pathname, replace: (x) => { reg.foi = x; }, reload: () => { reg.recarregou++; } },
+    location: { origin: u.origin, href: u.href, pathname: u.pathname, search: u.search, replace: (x) => { reg.foi = x; }, reload: () => { reg.recarregou++; } },
     history: { back: () => { reg.voltou++; } },
     ResizeObserver: class { constructor(fn) { this.fn = fn; } observe() { reg.muda = (novo) => { reg.recuo = novo; this.fn(); }; } },
     document: {
-      documentElement: html, body: { nome: "página", dispatchEvent: (e) => reg.escape(ctx.document.body, e) }, get activeElement() { return reg.foco || this.body; },
+      documentElement: html, body: { nome: "página", append: (...els) => { for (const s of els) if (s.src) { assert.match(s.src, /^https:\/\/challenges\.cloudflare\.com\//); ctx.turnstile = caixa; reg.baixouTurnstile++; setTimeout(s.onload, 1); } }, dispatchEvent: (e) => reg.escape(ctx.document.body, e) }, get activeElement() { return reg.foco || this.body; },
       querySelectorAll: (q) => (q === '[aria-modal="true"]' ? reg.janelas : []),
       getElementById: (id) => (id === "cardPreviewModal" ? reg.carta : null),
       querySelector: (q) => q === "main" ? ctx.document.body && reg.main : [...reg.telas].find((el) => q.split(",").some((s) => casa(el, s))) || null,
       // A medida das barras: a altura sai dos env() que o CSS dela somar.
-      createElement: () => ({ style: {}, get offsetHeight() { reg.medidas++; return [.../(?:^|;)height:([^;]*)/.exec(this.style.cssText)[1].matchAll(/env\(safe-area-inset-(\w+)/g)].reduce((s, [, lado]) => s + (reg.recuo[lado] || 0), 0); } }), addEventListener: (t, fn) => { if (t === "click") reg.click = fn; if (t === "DOMContentLoaded") reg.pronto = fn; }
+      createElement: () => ({ style: {}, remove() { reg.tirou++; }, prepend(x) { reg.cartao = x; }, get offsetHeight() { reg.medidas++; return [.../(?:^|;)height:([^;]*)/.exec(this.style.cssText)[1].matchAll(/env\(safe-area-inset-(\w+)/g)].reduce((s, [, lado]) => s + (reg.recuo[lado] || 0), 0); } }), addEventListener: (t, fn) => { if (t === "click") reg.click = fn; if (t === "DOMContentLoaded") reg.pronto = fn; }
     },
-    addEventListener: (t, fn) => { if (t === "pageshow") reg.pageshow.push(fn); },
-    fetch: async (url, o) => { reg.token.push({ url, corpo: JSON.parse(o.body), chave: o.headers.apikey }); if (token === "rede") throw new Error("rede"); return { ok: token.ok, json: async () => token.corpo }; }
+    addEventListener: (t, fn) => { if (t === "pageshow") reg.pageshow.push(fn); if (t === "load") reg.load = fn; },
+    fetch: async (url, o) => { if (servidor) return servidor(url.split("/auth/v1/passkeys")[1], o); reg.token.push({ url, corpo: JSON.parse(o.body), chave: o.headers.apikey }); if (token === "rede") throw new Error("rede"); return { ok: token.ok, json: async () => token.corpo }; }
   };
   ctx.window = ctx;
+  if (turnstileNaPagina) ctx.turnstile = caixa;
+  if (!semShared) ctx.TCGShared = { getSession: () => conta || null, t: (k) => k };
   if (semBody) { const corpo = ctx.document.body; ctx.document.body = null; reg.chegaBody = () => { ctx.document.body = corpo; reg.pronto(); }; }
   if (nativo !== undefined) ctx.Capacitor = { isNativePlatform: () => nativo, getPlatform: () => "android", Plugins: plugins };
   vm.createContext(ctx);
@@ -149,7 +154,7 @@ test("idade da loja: menos de 13 não abre o login, sem resposta vale o de todos
   assert.equal(fora.reg.idade, undefined, "só a tela de entrar pergunta");
 
   assert.match(ler("src/login.js"), /abriu === "idade"\) \{ showMsg\(t\("login\.app\.age"\)\); return; \}/);
-  assert.match(ler("mobile/android/app/src/main/java/app/sleevu/MainActivity.java"), /registerPlugin\(Idade\.class\);\s*super\.onCreate/, "depois do super.onCreate o Capacitor já não vê o plugin");
+  assert.match(ler("mobile/android/app/src/main/java/app/sleevu/MainActivity.java"), /registerPlugin\(Idade\.class\);\s*registerPlugin\(Restaura\.class\);\s*super\.onCreate/, "depois do super.onCreate o Capacitor já não vê o plugin");
 });
 
 // As lojas pedem um login que o revisor repita, sem código nem link de e-mail.
@@ -175,6 +180,229 @@ test("revisão da loja: e-mail e senha entram dentro do app, com o anti-bot; no 
   assert.match(bloco, /id="loginRevisao"/);
   assert.match(html, /<label class="login-field login-senha" hidden>[\s\S]{0,200}id="loginSenha"[^>]*\bdisabled\b/);
   assert.match(ler("src/login.js"), /if \(noApp && form && senhaInput && revisaoBtn\)/);
+});
+
+// ── A conta que vai junto para o celular novo ───────────────────────────────
+// O Supabase e o Play Services de mentira, com o que o laboratório mediu nos de verdade
+// (2026-12-26, supabase/auth 2.200.0 e Play Services 26.32 no Android 17): uma chave por
+// app no aparelho, criar de novo troca, e o servidor só conhece a que passou pelo verify.
+const DIA = 864e5, HORA = 36e5;
+function mundo() {
+  const m = { chaves: [], pedidos: [], desafios: 0, captchas: [], recusa: {}, aparelho: null, nuvem: true, chamadas: [], cai: 0, n: 0 };
+  const resposta = (status, corpo) => ({ ok: status < 300, status, json: async () => { if (status === 204) throw new Error("sem corpo"); return corpo; } });
+  m.servidor = async (rota, o) => {
+    const conta = (o.headers.Authorization || "").replace("Bearer token-de-", ""), corpo = o.body ? JSON.parse(o.body) : null;
+    m.pedidos.push(`${o.method} ${rota}`);
+    const recusa = m.recusa[rota]; if (recusa === "rede") throw new TypeError("rede"); if (recusa) return resposta(...[].concat(recusa, {})); // 503 ou [400, { error_code }]
+    if (rota === "" && o.method === "GET") return resposta(200, m.chaves.filter((k) => k.conta === conta).map(({ id, created_at, last_used_at }) => ({ id, created_at, last_used_at })));
+    if (o.method === "DELETE") { const k = m.chaves.findIndex((x) => `/${x.id}` === rota && x.conta === conta); if (k < 0) return resposta(404, {}); m.chaves.splice(k, 1); return resposta(204); }
+    if (rota === "/registration/options") return m.chaves.filter((k) => k.conta === conta).length >= 10 ? resposta(422, {}) : resposta(200, { challenge_id: `d${++m.desafios}`, options: { challenge: "de-verdade", rp: { id: "sleevu.app" }, user: { id: conta }, excludeCredentials: [{ id: "x" }] } });
+    if (rota === "/registration/verify") { const k = { id: `k${++m.n}`, conta, cred: corpo.credential.id, created_at: new Date().toISOString() }; m.chaves.push(k); return resposta(200, { id: k.id, created_at: k.created_at }); }
+    if (rota === "/authentication/options") { m.captchas.push(corpo.gotrue_meta_security.captcha_token); return resposta(200, { challenge_id: `d${++m.desafios}`, options: { challenge: "de-verdade", rpId: "sleevu.app" } }); }
+    const k = m.chaves.find((x) => x.cred === corpo.credential.id); // /authentication/verify
+    return k ? resposta(200, { access_token: `token-de-${k.conta}`, refresh_token: "rt", expires_in: 3600 }) : resposta(400, { error_code: "webauthn_verification_failed" });
+  };
+  const chama = (nome, faz) => async (o) => { m.chamadas.push(nome); if (m.cai > 0) { m.cai--; throw new Error("20: service disconnection"); } return faz(o && JSON.parse(o.pedido)); };
+  m.restaura = {
+    cria: chama("cria", (p) => { assert.equal(p.challenge, "de-verdade"); assert.equal(p.excludeCredentials, undefined, "o Google manda não pedir a lista"); m.aparelho = `cred${++m.n}`; m.marcaNoMeio = m.marca(); return { resposta: JSON.stringify({ id: m.aparelho }), nuvem: m.nuvem }; }),
+    le: chama("le", (p) => { m.ultimoDesafio = p.challenge; assert.equal(p.rpId, "sleevu.app"); return m.aparelho ? { resposta: JSON.stringify({ id: m.aparelho }) } : {}; }),
+    apaga: chama("apaga", () => { m.aparelho = null; })
+  };
+  // Uma página do app: abre, termina de carregar e deixa a cola trabalhar. `local` e
+  // `sessao` são as do aparelho e as da abertura do app.
+  m.local = makeLocalStorage(); m.novaAbertura = () => { m.sessao = makeLocalStorage(); }; m.novaAbertura();
+  m.pagina = async (conta, op = {}) => {
+    m.pedidos = []; m.chamadas = [];
+    // As esperas da cola passam em 1 ms, e o prazo de um minuto do captcha, em 20 (ou nunca).
+    const tempo = (fn, ms) => (ms < 6e4 ? setTimeout(fn, 1) : op.semPrazo || setTimeout(fn, 20));
+    const a = abre({ restaura: m.restaura, servidor: m.servidor, local: m.local, sessao: m.sessao, tempo, conta: conta && { access_token: `token-de-${conta}`, user: { id: conta }, ts: Date.now(), ...op.sessaoDaConta }, ...op });
+    // Até a cola terminar, e não um tempo fixo: com a suíte cheia, 40 ms não bastavam.
+    const fim = a.reg.load?.();
+    if (op.semPrazo) while (!a.reg.cartao) await espera(1); else await fim;
+    return a;
+  };
+  m.marca = () => JSON.parse(m.local.getItem("sleevu-app-chave") || "null");
+  m.venceu = () => m.local.setItem("sleevu-app-chave", JSON.stringify({ ...m.marca(), volta: Date.now() - 1 }));
+  // O celular novo: a chave veio na cópia; o armazenamento e a abertura do app são outros.
+  m.celularNovo = () => { m.local = makeLocalStorage(); m.novaAbertura(); };
+  return m;
+}
+const daquiA = (m, prazo) => Math.abs(m.marca().volta - Date.now() - prazo) < 3e4;
+const LOGIN = "https://sleevu.app/login";
+
+test("conta no celular novo: quem está na conta ganha uma chave, uma vez", async () => {
+  const m = mundo();
+  await m.pagina("ana");
+  assert.deepEqual(m.pedidos, ["GET ", "POST /registration/options", "POST /registration/verify"]);
+  assert.equal(m.chaves[0].cred, m.aparelho, "a do aparelho é a que o Supabase guardou");
+  const { conta, id } = m.marca();
+  assert.deepEqual([conta, id], ["ana", m.chaves[0].id]);
+  assert.ok(daquiA(m, 90 * DIA));
+  m.novaAbertura(); await m.pagina("ana");
+  assert.deepEqual([m.pedidos, m.chamadas], [[], []], "nas outras páginas e aberturas, nenhum pedido");
+  // Aparelho sem bloqueio de tela, ou com a cópia do Google desligada: a chave não foi pra nuvem.
+  const s = mundo(); s.nuvem = false; await s.pagina("ana");
+  assert.ok(daquiA(s, 7 * DIA), "tenta de novo em uma semana");
+});
+
+test("conta no celular novo: na tela de entrar a chave não nasce, e a cortada no meio recomeça logo", async () => {
+  // Ela troca de página assim que a conta abre. Até 2027-01-01 a chave começava ali, morria no
+  // meio e só voltava no dia seguinte: 23 de 32 tempos medidos terminavam sem chave boa.
+  const m = mundo();
+  await m.pagina("ana", { href: LOGIN });
+  assert.deepEqual([m.pedidos, m.aparelho, m.marca()], [[], null, { conta: "ana" }]);
+  await m.pagina("ana"); assert.equal(m.chaves[0].cred, m.aparelho);
+  assert.ok(m.marcaNoMeio.volta - Date.now() <= 6e4, "se a tela trocar durante a criação, a próxima recomeça em um minuto");
+});
+
+test("conta no celular novo: refaz em 90 dias ou se trocar de conta, e só esquece a velha depois da nova", async () => {
+  const m = mundo();
+  await m.pagina("ana"); const [velha] = m.chaves;
+  m.venceu();
+  await m.pagina("ana");
+  assert.deepEqual(m.pedidos.slice(-2), ["POST /registration/verify", `DELETE /${velha.id}`]);
+  assert.deepEqual(m.chaves.map((k) => k.cred), [m.aparelho]);
+  // Outra conta no mesmo aparelho: a chave de lá não é dela para apagar, e tudo bem.
+  await m.pagina("bia");
+  assert.equal(m.marca().conta, "bia"); assert.equal(m.chaves.find((k) => k.cred === m.aparelho).conta, "bia");
+  assert.ok(daquiA(m, 90 * DIA), "a recusa não faz refazer a chave todo dia");
+});
+
+test("conta no celular novo: a chave de uma conta não fica no aparelho de quem entrou em outra", async () => {
+  // Senão, o próximo celular da Bia abriria na conta da Ana.
+  for (const falha of [(m) => { m.recusa[""] = 503; }, (m) => { m.recusa["/registration/options"] = "rede"; }, () => ({ href: LOGIN }), () => ({ sessaoDaConta: { ts: Date.now() - 55 * 6e4 } })]) {
+    const m = mundo(); await m.pagina("ana"); assert.ok(m.aparelho);
+    await m.pagina("bia", falha(m));
+    assert.deepEqual([m.aparelho, m.marca().conta], [null, "bia"]);
+  }
+  // A que veio na cópia não tem marca: a Bia entrou à mão no celular novo antes de ela ser usada.
+  const m = mundo(); await m.pagina("ana"); m.celularNovo(); m.recusa[""] = 503;
+  await m.pagina("bia"); assert.equal(m.aparelho, null);
+  // O Play Services não deixou apagar: a marca não muda de dono, e a próxima página tenta de novo.
+  const p = mundo(); await p.pagina("ana"); const daAna = p.aparelho; p.cai = 1;
+  await p.pagina("bia"); assert.deepEqual([p.aparelho, p.marca().conta, p.pedidos], [daAna, "ana", []]);
+  await p.pagina("bia"); assert.equal(p.chaves.find((k) => k.cred === p.aparelho).conta, "bia");
+});
+
+test("conta no celular novo: com muitas chaves na conta, saem as mais velhas e cabe a nova", async () => {
+  const m = mundo(), ha = (dias) => new Date(Date.now() - dias * DIA).toISOString();
+  for (let i = 0; i < 10; i++) m.chaves.push({ id: `a${i}`, conta: "ana", cred: `x${i}`, created_at: ha(100 + i), last_used_at: i === 9 ? ha(1) : undefined });
+  await m.pagina("ana");
+  assert.deepEqual(m.pedidos.filter((p) => p.startsWith("DELETE")).sort(), ["DELETE /a7", "DELETE /a8"], "a 9 é a mais velha, mas foi usada ontem");
+  assert.equal(m.chaves.length, 9);
+});
+
+test("conta no celular novo: se não der, a pessoa nem percebe, e a próxima tentativa é no dia seguinte", async () => {
+  for (const estraga of [(m) => { m.recusa[""] = 404; }, (m) => { m.recusa["/registration/options"] = "rede"; }, (m) => { m.cai = 3; }, (m) => { m.recusa["/registration/verify"] = 400; }]) {
+    const m = mundo(); await m.pagina("ana", { href: LOGIN }); estraga(m);
+    const a = await m.pagina("ana");
+    assert.equal(a.reg.foi, null); assert.equal(m.chaves.length, 0); assert.ok(daquiA(m, DIA));
+    m.recusa = {}; m.novaAbertura(); await m.pagina("ana");
+    assert.deepEqual([m.pedidos, m.chamadas], [[], []]);
+    m.venceu();
+    await m.pagina("ana"); assert.equal(m.chaves.length, 1);
+  }
+  const m = mundo(); await m.pagina("ana", { href: LOGIN }); m.cai = 2; await m.pagina("ana");
+  assert.deepEqual([m.chamadas, m.chaves.length], [["cria", "cria", "cria"], 1], "o Play Services reiniciou no meio: tenta de novo");
+  // Falhou justo na troca dos 90 dias: a antiga continua valendo, e sai quando a nova vier.
+  const [velha] = m.chaves;
+  m.venceu(); m.cai = 3; await m.pagina("ana"); assert.deepEqual([m.chaves, m.marca().id], [[velha], velha.id]);
+  m.venceu(); await m.pagina("ana"); assert.deepEqual(m.chaves.map((k) => k.cred), [m.aparelho]);
+});
+
+test("conta no celular novo: com o token quase vencido, olha de novo depois que o site o renova", async () => {
+  // Quem abre o app uma vez por dia chega sempre assim: desistir da página deixava sem chave
+  // quem só olha a primeira tela.
+  const m = mundo(), v = mundo(); let olhou = 0;
+  const conta = (renova) => ({ conta: { access_token: "token-de-ana", user: { id: "ana" }, get ts() { return Date.now() - (olhou++ && renova ? 0 : 55 * 6e4); } } });
+  await m.pagina("ana", conta(true));
+  for (let i = 0; i < 2000 && !m.marca().id; i++) await espera(1);
+  assert.equal(m.chaves[0].cred, m.aparelho);
+  olhou = 0; await v.pagina("ana", conta(false)); await espera(30);
+  assert.deepEqual([olhou, v.pedidos, v.marca()], [2, [], { conta: "ana" }], "sem rede ele não muda: fica pra próxima página");
+});
+
+test("conta no celular novo: saiu da conta, a chave some do aparelho e ninguém volta sozinho", async () => {
+  const m = mundo();
+  await m.pagina("ana"); const { id } = m.marca();
+  await m.pagina(null);
+  assert.deepEqual([m.chamadas, m.aparelho, m.marca()], [["apaga"], null, { id }]);
+  m.novaAbertura(); const a = await m.pagina(null);
+  assert.deepEqual([a.reg.foi, m.pedidos], [null, []]);
+  await m.pagina("ana"); // entrou de novo: o Supabase esquece a de antes
+  assert.deepEqual(m.chaves.map((k) => k.cred), [m.aparelho]);
+  // Página sem o shared.js não sabe se há conta. Não pode achar que a pessoa saiu.
+  await m.pagina(undefined, { semShared: true });
+  assert.deepEqual([m.chamadas, m.marca().conta], [[], "ana"]);
+  // Armazenamento cheio: a marca não grava, e sem marca sair não apagaria a chave. Então não há chave.
+  const c = mundo(); await c.pagina("ana"); c.celularNovo();
+  c.local.setItem = () => { throw new Error("QuotaExceededError"); };
+  assert.ok((await c.pagina(null)).reg.foi, "entrou pela que veio na cópia");
+  await c.pagina("ana"); assert.equal(c.aparelho, null);
+  c.novaAbertura(); assert.equal((await c.pagina(null)).reg.foi, null);
+});
+
+test("conta no celular novo: sem chave no aparelho, uma pergunta por abertura e nada de rede", async () => {
+  const m = mundo();
+  await m.pagina(null); assert.deepEqual([m.chamadas, m.pedidos, m.captchas], [["le"], [], []]);
+  await m.pagina(null); assert.deepEqual(m.chamadas, []);
+  await m.pagina(null, { href: LOGIN }); assert.deepEqual(m.chamadas, []);
+  const a = abre({ conta: null, sem: ["Restaura"] }); assert.equal(a.reg.load, undefined, "app mais velho ou iPhone: nada muda");
+});
+
+test("conta no celular novo: a chave veio na cópia, o app entra sozinho e depois cria a dele", async () => {
+  const m = mundo();
+  await m.pagina("ana"); const doAntigo = m.chaves[0];
+  m.celularNovo(); m.cai = 1; // o Play Services ainda está se arrumando
+  const a = await m.pagina(null, { href: "https://sleevu.app/explore?q=charizard" });
+  assert.deepEqual(m.chamadas, ["le", "le", "le"], "uma caiu; uma com desafio inventado, outra com o de verdade");
+  assert.equal(m.ultimoDesafio, "de-verdade");
+  assert.deepEqual(m.captchas, ["ts-ok"]); assert.equal(a.reg.tirou, 1, "o captcha saiu da página");
+  assert.equal(a.reg.foi.split("#")[0], "/login"); assert.equal(hashDe(a.reg.foi).get("access_token"), "token-de-ana");
+  assert.equal(m.marca(), null);
+  assert.equal(m.local.getItem("tcg-login-return"), "/explore?q=charizard", "e volta pro link que a pessoa abriu");
+  await m.pagina("ana");
+  assert.equal(m.chaves.length, 2); assert.ok(m.chaves.includes(doAntigo), "a do celular antigo continua valendo");
+});
+
+test("conta no celular novo: a tela de entrar também usa a chave, menos com um login chegando", async () => {
+  // Um link da Coleção aberto no celular novo cai nela, com o destino já guardado.
+  const m = mundo(); await m.pagina("ana"); m.celularNovo(); m.local.setItem("tcg-login-return", "/collection");
+  await m.pagina(null, { href: LOGIN, entrando: true });
+  assert.deepEqual(m.chamadas, [], "a pessoa entrou à mão, talvez em outra conta: quem manda é ela");
+  const a = await m.pagina(null, { href: LOGIN, turnstileNaPagina: true });
+  assert.equal(hashDe(a.reg.foi).get("access_token"), "token-de-ana");
+  assert.equal(a.reg.recarregou, 1, "trocar só o #hash não recarrega");
+  assert.deepEqual([a.reg.baixouTurnstile, a.reg.soltou], [0, 1], "usa o Turnstile da página e devolve: o reset() do login.js pega a última caixa viva");
+  assert.equal(m.local.getItem("tcg-login-return"), "/collection");
+});
+
+test("conta no celular novo: chave recusada sai do aparelho; rede ruim ou captcha não estragam nada", async () => {
+  const chega = async (estraga, op) => { const m = mundo(); await m.pagina("ana"); m.celularNovo(); estraga(m); return { m, a: await m.pagina(null, op) }; };
+  const apagada = await chega((m) => { m.chaves = []; });
+  assert.deepEqual([apagada.a.reg.foi, apagada.m.aparelho], [null, null]);
+  const verify = (r) => (m) => { m.recusa["/authentication/verify"] = r; };
+  for (const estraga of [verify("rede"), verify(503), verify(429), verify([400, { error_code: "webauthn_challenge_expired" }]), verify([403, { error_code: "email_not_confirmed" }]), (m) => { m.recusa["/authentication/options"] = 400; }]) {
+    const { m, a } = await chega(estraga);
+    assert.equal(a.reg.foi, null); assert.ok(m.aparelho, "a chave fica");
+    m.recusa = {}; await m.pagina(null); assert.deepEqual(m.chamadas, [], "não insiste a cada página");
+    m.novaAbertura(); assert.ok((await m.pagina(null)).reg.foi, "na próxima abertura entra");
+  }
+  const crianca = await chega(() => {}, { idade: async () => ({ min: 0, max: 12 }) });
+  assert.deepEqual([crianca.a.reg.foi, crianca.m.pedidos], [null, []], "menor de 13, segundo a loja: não entra");
+  for (const turnstile of ["erro", "mudo"]) { // o que não responde tem um minuto
+    const { m, a } = await chega(() => {}, { turnstile });
+    assert.deepEqual([a.reg.foi, !!m.aparelho, a.reg.tirou], [null, true, 1]);
+    await m.pagina(null); assert.deepEqual(m.chamadas, []);
+  }
+  const comToque = await chega(() => {}, { turnstile: "toque" });
+  assert.equal(comToque.a.reg.cartao, "login.entering", "pediu um toque: a caixa diz o que está acontecendo");
+  assert.ok(comToque.a.reg.foi);
+  const { m, a } = await chega(() => {}, { turnstile: "ignorou", semPrazo: true });
+  assert.deepEqual([a.reg.foi, a.reg.tirou], [null, 0], "o cartão espera");
+  await m.pagina(null); assert.deepEqual(m.chamadas, [], "mas não persegue a pessoa de tela em tela");
+  m.novaAbertura(); assert.equal((await m.pagina(null, { turnstile: "ignorou" })).reg.tirou, 1, "e sai da frente em um minuto");
+  m.novaAbertura(); assert.ok((await m.pagina(null)).reg.foi);
 });
 
 test("site: login pedido pelo app volta pro app (link e Google), com o desafio; sem pedido, nada muda", async () => {

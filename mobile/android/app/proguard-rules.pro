@@ -19,3 +19,8 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# A chave que leva a conta para o celular novo (Restaura.java): a biblioteca procura esta
+# classe pelo nome, escrito no manifesto dela, e não traz a própria regra. Sem isto o
+# pacote da loja não acha a classe, e nada avisa.
+-keep class androidx.credentials.playservices.CredentialProviderPlayServicesImpl { <init>(android.content.Context); }
