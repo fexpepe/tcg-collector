@@ -188,6 +188,9 @@ const SHELL_ASSETS = [
   "src/backup-import.js", "src/card-rescue.js", "src/facets.js",
   // Envio dos erros de JS (2026-10-03): sob demanda, no primeiro erro da página.
   "src/erros.js",
+  // Sair da conta e entrar com outra (2026-12-30): sob demanda. Sem rede, é ele
+  // que guarda as cartas em vez de deixá-las na tela de quem saiu.
+  "src/troca-de-conta.js",
   // Gráficos da tela da carta (o de preço em 2026-11-12; graduadas e Preço da
   // Comunidade em 2026-12-27): sob demanda, na primeira carta com série.
   // Offline a tela da carta segue desenhando os gráficos.

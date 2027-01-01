@@ -8,7 +8,11 @@
   let dataWiped = false; // após "apagar dados": não regrava nada (nem no pagehide)
   function flushWrites() {
     writeScheduled = false;
-    if (dataWiped) { pendingWrites.clear(); return; }
+    if (dataWiped || (pendingWrites.size && fechaSeVelha())) {
+      if (saiuDaConta && pendingWrites.size && ocupado()) toastSimples(t("aba.velha"));
+      pendingWrites.clear();
+      return;
+    }
     const falhas = [];
     pendingWrites.forEach((getString, key) => {
       try { localStorage.setItem(key, getString()); } catch (error) { falhas.push(key); }
@@ -24,6 +28,31 @@
   function freezeWritesUntilReload() {
     dataWiped = true;
     pendingWrites.clear();
+  }
+  // DONO do aparelho: a última conta que sincronizou aqui, ou "visitante" depois
+  // que alguém sai (ver VISITANTE). Mora no mesmo registro do que já foi visto da
+  // nuvem (gravaVisto).
+  const VISTO_KEY = "tcg-sync-visto-v1";
+  const donoDoAparelho = () => { try { return JSON.parse(localStorage.getItem(VISTO_KEY)).u; } catch (e) { return null; } };
+  // De quem são as cartas que ESTA página carregou (2026-12-30). Sair e trocar de
+  // conta tiram as cartas do aparelho, mas outra aba, ou um pedido que já estava
+  // no ar, seguia com as de antes: gravava tudo de volta, ou lia o aparelho vazio
+  // e subia o vazio por cima da conta. Mudou o dono sem ser por aqui, esta página
+  // não grava nem envia mais nada, e recarrega.
+  let donoDaPagina = donoDoAparelho();
+  let saiuDaConta = false;
+  const ocupado = () => document.documentElement.hasAttribute("data-ocupado"); // a foto do Centering Tool só existe em memória
+  // Mais forte que a trava de cima, que deixa o sync gravar.
+  function fechaAparelho() {
+    saiuDaConta = true;
+    freezeWritesUntilReload();
+  }
+  function fechaSeVelha() {
+    if (!saiuDaConta && donoDaPagina && donoDoAparelho() !== donoDaPagina) {
+      fechaAparelho();
+      if (!ocupado()) window.location.reload();
+    }
+    return saiuDaConta;
   }
   // Chaves de dado tocadas desde o último push pro servidor. O laço de sync usa
   // isto pra saber que NÃO precisa refazer o snapshot de 13 jogos quando nada
@@ -125,10 +154,12 @@
   }
   window.addEventListener("storage", (event) => {
     if (event.storageArea && event.storageArea !== localStorage) return;
+    if (fechaSeVelha()) return;
     rehydrateCrossTab(event.key || null); // key null = clear() em outra aba
   });
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") rehydrateCrossTab(null);
+    // Aba congelada não recebeu o aviso das outras: confere ao voltar.
+    if (document.visibilityState === "visible" && !fechaSeVelha()) rehydrateCrossTab(null);
   });
 
   // ── Dados POR JOGO ─────────────────────────────────────────────────────────
@@ -4650,8 +4681,11 @@
     },
     async disable() {
       try {
-        const reg = await navigator.serviceWorker.ready;
-        const sub = await reg.pushManager.getSubscription();
+        // getRegistration, e não `ready`: sem service worker (navegador que o
+        // desliga, instalação que falhou) o `ready` nunca responde, e o "Sair"
+        // da conta ficava parado pra sempre aqui (2026-12-30).
+        const reg = await navigator.serviceWorker.getRegistration();
+        const sub = reg && await reg.pushManager.getSubscription();
         if (sub) {
           await pushAuthedFetch(`/rest/v1/push_subs?endpoint=eq.${encodeURIComponent(sub.endpoint)}`, { method: "DELETE" });
           await sub.unsubscribe();
@@ -11094,6 +11128,10 @@
         const r = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
           method: "POST", headers: authHeaders(), body: JSON.stringify({ refresh_token: s.refresh_token })
         });
+        // A pessoa saiu (ou outra aba já renovou) enquanto a resposta vinha:
+        // gravar a daqui traria a sessão de volta depois do "Sair".
+        const agora = getSession();
+        if (!agora || agora.refresh_token !== s.refresh_token) return agora;
         // Só 400/401 dizem que o refresh token não vale mais (girado em outra
         // aba, revogado, conta apagada). 429/5xx é a nuvem soluçando: deslogar
         // aí jogava a pessoa pra fora por um engasgo do Supabase (2026-10-08).
@@ -11101,29 +11139,32 @@
         if (!r.ok) return s;
         const j = await r.json();
         const ns = { access_token: j.access_token, refresh_token: j.refresh_token, user: j.user, ts: Date.now() };
+        if (!getSession()) return null;
         setSession(ns);
         return ns;
       } catch (e) { return s; } // erro de rede: mantém a sessão, tenta de novo depois
     })();
     return refreshInFlight.finally(() => { refreshInFlight = null; });
   }
+  // Sair tira as cartas da conta deste aparelho, depois de conferir que a nuvem
+  // tem todas (2026-12-30). A conferência, a pergunta de quando falta subir
+  // alguma coisa e a limpeza ficam no src/troca-de-conta.js, sob demanda.
   async function authSignOut() {
-    // O que falta subir vai ANTES de a sessão cair (2026-12-21): depois dela a
-    // edição ficava só neste aparelho até a pessoa entrar de novo nele. Com
-    // prazo: rede ruim não prende ninguém, e a pendência guarda o que sobrar.
-    // Duas vezes: a 1ª pode ser um envio que já estava no meio, sem a última edição.
-    await Promise.race([syncPush(false).then(() => syncPush(false)), new Promise((r) => setTimeout(r, 5000))]).catch(() => { /* fica devendo */ });
+    if ((await injectScript("/src/troca-de-conta.js")) && window.TCGSair) return window.TCGSair();
+    // O arquivo não desceu: sai mesmo assim. As cartas ficam, com o dono anotado,
+    // e o aviso diz que elas são da conta (avisaSemConta).
+    derrubaSessao();
+    window.location.reload();
+  }
+  // A sessão daqui cai na hora; a do Supabase, no pedido devolvido, que segue
+  // mesmo se a página recarregar (keepalive) e por isso não segura ninguém.
+  function derrubaSessao() {
     const s = getSession();
-    // Remove a assinatura de push ANTES de derrubar a sessão: senão a linha em
-    // push_subs fica órfã (o robô segue notificando a wishlist da conta antiga
-    // neste navegador — e mistura contas se outra logar e ativar push aqui).
-    try { await pushWishlist.disable(); } catch (e) { /* best-effort */ }
-    if (s) { try { await fetch(`${SUPABASE_URL}/auth/v1/logout`, { method: "POST", headers: authHeaders(s.access_token) }); } catch (e) { /* ignora */ } }
     setSession(null);
     // Saiu: a marca de "entrando" não pode sobreviver ao logout (senão a página
     // de login abriria travada na tela de carregamento).
     try { sessionStorage.removeItem("sleevu-entrando"); } catch (e) { /* ignora */ }
-    window.location.reload();
+    return s && fetch(`${SUPABASE_URL}/auth/v1/logout`, { method: "POST", headers: authHeaders(s.access_token), keepalive: true }).catch(semErro);
   }
   // Volta do e-mail: tokens vêm no hash (#access_token=...&refresh_token=...).
   async function consumeAuthRedirect() {
@@ -11168,6 +11209,7 @@
   // por vista: o próximo baixa a linha e tenta gravar de novo).
   function writeSnapshot(data, game) {
     if (!data) return true;
+    if (fechaSeVelha()) return false; // não gravou: quem chama não pode dar por feito
     const keys = game ? syncKeysFor(game) : SYNC_KEYS;
     let gravou = true, naoCoube = "";
     Object.entries(keys).forEach(([k, key]) => {
@@ -11667,15 +11709,30 @@
   // keepalive: com a aba oculta ele costuma completar, e se a página fechar
   // antes, a pendência (lePendencia) leva o jogo pro próximo boot.
   const comKeepalive = (keepalive, body) => !!keepalive && body.length < 21000;
+  // Envio que troca a linha inteira. Quem sai da conta espera os que estão no ar
+  // (`vivos`) e confere se saiu outro depois (`n`): um atrasado chegava à nuvem
+  // por último, sem a carta que a conferência tinha acabado de ver lá.
+  const envios = { n: 0, vivos: new Set() };
+  function posta(token, body) {
+    envios.n++;
+    const p = fetch(`${SUPABASE_URL}/rest/v1/collections?on_conflict=user_id,game`, {
+      method: "POST",
+      headers: Object.assign(authHeaders(token), { Prefer: "resolution=merge-duplicates,return=minimal" }),
+      body
+    });
+    const fim = p.then(semErro, semErro).then(() => envios.vivos.delete(fim));
+    envios.vivos.add(fim);
+    return p;
+  }
+  // Saíram ou trocaram de conta enquanto esta página falava com a nuvem: o que
+  // ela tem em mãos já não é o que está na conta.
+  const podeSubir = (uid) => !fechaSeVelha() && ((getSession() || {}).user || {}).id === uid;
   async function pushRemote(token, uid, data, g) {
+    if (!podeSubir(uid)) return false;
     try {
       const quando = novaVersao(uid, [g]);
       const body = JSON.stringify({ user_id: uid, game: g, data, updated_at: quando });
-      const r = await fetch(`${SUPABASE_URL}/rest/v1/collections?on_conflict=user_id,game`, {
-        method: "POST",
-        headers: Object.assign(authHeaders(token), { Prefer: "resolution=merge-duplicates,return=minimal" }),
-        body
-      });
+      const r = await posta(token, body);
       recordSync("push", r.ok, r.ok ? "" : `HTTP ${r.status}`);
       if (r.ok) anotaSubida(uid, [g], quando);
       return r.ok;
@@ -11688,6 +11745,7 @@
   // "Forçar sincronização" —, que eram 12 POSTs em série. O push avulso do laço
   // de sync (uma carta mudou num jogo) segue no pushRemote acima.
   async function pushAllRemote(token, uid, byGame) {
+    if (!podeSubir(uid)) return false;
     const quando = novaVersao(uid, Object.keys(byGame));
     const linhas = Object.keys(byGame).map((game) => ({
       user_id: uid, game, data: byGame[game], updated_at: quando
@@ -11695,11 +11753,7 @@
     if (!linhas.length) return true;
     try {
       const body = JSON.stringify(linhas);
-      const r = await fetch(`${SUPABASE_URL}/rest/v1/collections?on_conflict=user_id,game`, {
-        method: "POST",
-        headers: Object.assign(authHeaders(token), { Prefer: "resolution=merge-duplicates,return=minimal" }),
-        body
-      });
+      const r = await posta(token, body);
       if (r.ok) { recordSync("push", true); anotaSubida(uid, Object.keys(byGame), quando); return true; }
       // Rede de segurança: se o upsert em lote for recusado (uma versão do
       // PostgREST que implique algo diferente do array, um limite de corpo),
@@ -12184,10 +12238,12 @@
   // já enviada e ficava só neste aparelho.
   function anotaPendencia() {
     try {
-      const s = getSession();
-      if (!s) return; // sem conta: o login mescla e sobe tudo
-      const devendo = lePendencia(s.user.id), novos = jogosDasChaves();
-      if (novos.some((g) => !devendo.includes(g))) gravaPendencia(s.user.id, devendo.concat(novos));
+      // Sessão que caiu sozinha: as cartas daqui seguem sendo da conta, e o aviso
+      // precisa saber que há edição que ela ainda não tem.
+      const s = getSession(), uid = s ? s.user.id : contaDoAparelho();
+      if (!uid) return; // sem conta: o login mescla e sobe tudo
+      const devendo = lePendencia(uid), novos = jogosDasChaves();
+      if (novos.some((g) => !devendo.includes(g))) gravaPendencia(uid, devendo.concat(novos));
     } catch (e) { /* loja que grava enquanto este arquivo ainda carrega: a próxima edição anota */ }
   }
   // Baixa do que subiu: só sai da pendência o jogo cujo disco ainda é o que foi
@@ -12199,6 +12255,7 @@
     gravaPendencia(uid, lePendencia(uid).concat(jogos).filter((g) => jsons[g] !== JSON.stringify(localSnapshot(g, cache))));
   }
   function gravaPendencia(uid, jogos) {
+    if (fechaSeVelha()) return;
     try {
       if (jogos.length) localStorage.setItem(PENDENCIA_KEY, JSON.stringify({ u: uid, g: [...new Set(jogos)] }));
       else localStorage.removeItem(PENDENCIA_KEY);
@@ -12210,7 +12267,6 @@
   // confirmado vale o updated_at que o próprio push gravou — se a nuvem
   // carimbar outro (gatilho), o próximo boot baixa a linha uma vez e se
   // acerta. Com o dono, como a pendência.
-  const VISTO_KEY = "tcg-sync-visto-v1";
   function leVisto(uid) {
     try {
       const v = JSON.parse(localStorage.getItem(VISTO_KEY) || "null");
@@ -12218,17 +12274,28 @@
     } catch (e) { return {}; }
   }
   function gravaVisto(uid, g) {
-    try { localStorage.setItem(VISTO_KEY, JSON.stringify({ u: uid, g })); } catch (e) { /* sem armazenamento: o boot baixa as linhas */ }
+    if (fechaSeVelha() || (donoDaPagina && donoDaPagina !== uid)) return;
+    try { localStorage.setItem(VISTO_KEY, JSON.stringify({ u: uid, g })); donoDaPagina = uid; } catch (e) { /* sem armazenamento: o boot baixa as linhas */ }
   }
-  // DONO do aparelho: a última conta que sincronizou aqui. Entrando outra, a
-  // pergunta "juntar as cartas?" vem antes de qualquer conversa com a nuvem
-  // (src/troca-de-conta.js, sob demanda). Mesmo dono só passa por lá se houver
-  // cartas dele guardadas de quando outra conta ocupou o aparelho.
-  const donoDoAparelho = () => { try { return JSON.parse(localStorage.getItem(VISTO_KEY)).u; } catch (e) { return null; } };
+  // Entrando uma conta que não é a dona do aparelho, a pergunta "juntar as
+  // cartas?" vem antes de qualquer conversa com a nuvem (src/troca-de-conta.js,
+  // sob demanda). Mesmo dono só passa por lá se houver cartas dele guardadas de
+  // quando outra conta ocupou o aparelho.
+  // Quem sai da conta deixa o aparelho com o "visitante" (2026-12-30): o que for
+  // marcado dali em diante não é da conta que saiu, e o próximo login pergunta
+  // antes de juntar. Aparelho em que ninguém nunca entrou não tem dono nenhum, e
+  // aí o login junta sem perguntar, como sempre.
+  const VISITANTE = "visitante";
+  const contaDoAparelho = () => { const d = donoDoAparelho(); return d === VISITANTE ? null : d; };
   const outraConta = (uid) => { const d = donoDoAparelho(); return !!d && d !== uid; };
   const trocouDeConta = (uid) => outraConta(uid) || Object.keys(localStorage).some((k) => k.startsWith(`tcg-aparte-${uid}|`));
   // O que estava aqui não foi conferido com a nuvem desta conta: deve tudo.
-  function assumeAparelho(uid) { gravaPendencia(uid, GAME_SLUGS); gravaVisto(uid, {}); }
+  function assumeAparelho(uid) {
+    if (fechaSeVelha()) return;
+    donoDaPagina = null; // a troca é por aqui
+    gravaPendencia(uid, GAME_SLUGS);
+    gravaVisto(uid, {});
+  }
   async function resolveTroca(uid) {
     const ok = (await injectScript("/src/troca-de-conta.js")) && window.TCGTroca && await window.TCGTroca(uid);
     // Sem como perguntar, não mistura: sai da conta e a pessoa entra de novo.
@@ -12744,8 +12811,7 @@
         if (!ok) { window.alert(t("auth.deleteError")); return; }
       }
       // Bloqueia qualquer regravação pendente (stores em memória / flush no pagehide).
-      dataWiped = true;
-      pendingWrites.clear();
+      fechaAparelho();
       try { Object.keys(localStorage).filter((k) => (session ? /^tcg-(?!aparte-)/ : /^tcg-/).test(k)).forEach((k) => localStorage.removeItem(k)); } catch (e) { /* ignora */ }
       try { if (window.indexedDB) indexedDB.deleteDatabase("tcg-collector"); } catch (e) { /* fotos de binder */ }
       try { await caches.delete("tcg-colecao-v1"); } catch (e) { /* cópia das cartas da coleção (src/colecao-guardada.js) */ }
@@ -12832,6 +12898,42 @@
       if (csvInp && csvInp.files && csvInp.files[0]) { window.TCGShared.importCsvFile(csvInp.files[0]); csvInp.value = ""; }
     });
 
+    // --- Aviso de quem está sem sessão e tem carta no aparelho ---
+    // Até 2026-12-30 todo mundo sem sessão lia "salvas SÓ neste aparelho", com o
+    // convite de criar conta, inclusive quem tinha acabado de sair da conta com
+    // tudo na nuvem. Agora quem manda é o dono das cartas:
+    //  - são de uma conta (a sessão venceu, ou a pessoa saiu antes desta mudança):
+    //    diz que estão nela e leva pra entrar;
+    //  - nunca foram de conta nenhuma: 20 cartas ou mais, sem backup baixado há
+    //    30 dias, convida a criar uma.
+    // "Agora não" adia 14 dias. Nunca na tela de login, que já é a resposta.
+    function avisaSemConta() {
+      try {
+        const header = document.querySelector(".app-header");
+        if (!header || /\/login(\.html)?$/.test(window.location.pathname)) return;
+        const ate = (k) => Number(localStorage.getItem(k) || 0);
+        const n = collectionCounts().distinct, conta = contaDoAparelho();
+        const ADIADO = conta ? "tcg-conta-snooze-until" : "tcg-backup-snooze-until";
+        if (n < (conta ? 1 : 20) || Date.now() < ate(ADIADO)) return;
+        if (!conta && Date.now() - ate("tcg-backup-exported-at") < 30 * 864e5) return;
+        const bar = document.createElement("div");
+        bar.className = "backup-banner";
+        bar.setAttribute("role", "status");
+        bar.innerHTML = `<span class="backup-banner-text">${escapeHtml(!conta ? t("backup.banner", { n }) : t(lePendencia(conta).length ? "aviso.devendo" : "aviso.daConta"))}</span>
+          <span class="backup-banner-actions">
+            <a class="backup-banner-btn is-primary" href="/login">${escapeHtml(t(conta ? "auth.signIn" : "conta.criar"))}</a>
+            <button type="button" class="backup-banner-later">${escapeHtml(t("pwa.invite.dismiss"))}</button>
+          </span>`;
+        header.insertAdjacentElement("afterend", bar);
+        bar.addEventListener("click", (event) => {
+          const entra = event.target.closest("a");
+          if (!entra && !event.target.closest("button")) return;
+          try { localStorage.setItem(entra ? "tcg-login-return" : ADIADO, entra ? window.location.pathname + window.location.search : Date.now() + 14 * 864e5); } catch (e) { /* ignora */ }
+          if (!entra) bar.remove();
+        });
+      } catch (e) { /* aviso é opcional: nunca quebra a página */ }
+    }
+
     (async function boot() {
       // 1) Acabou de voltar do e-mail? Cria sessão, sincroniza e recarrega.
       const fresh = await consumeAuthRedirect();
@@ -12881,12 +12983,12 @@
       // 2) Sessão existente: puxa a VERSÃO de cada linha, baixa só as que
       // mudaram desde o que este aparelho viu e mescla (recarrega se algum mudou).
       let session = getSession();
-      if (!session) { renderLoggedOut(); return; }
+      if (!session) { renderLoggedOut(); avisaSemConta(); return; }
       // Token com menos de 50 min vale como está (2026-10-08): renovar em TODA
       // navegação era um round-trip a mais antes do pull e girava o refresh
       // token a cada página. Token recusado pela nuvem (401) renova logo abaixo.
       if (Date.now() - (session.ts || 0) > 50 * 60 * 1000) session = await refreshSession() || session;
-      if (!getSession()) { renderLoggedOut(); return; }
+      if (!getSession()) { renderLoggedOut(); avisaSemConta(); return; }
       renderLoggedIn(session);
       // A página do login fechou sem resposta: pergunta aqui.
       if (trocouDeConta(session.user.id)) { await resolveTroca(session.user.id); window.location.reload(); return; }
@@ -12900,7 +13002,7 @@
       let marcas = await marcasDaNuvem(session.access_token, uid);
       if (marcas === 401) {
         const nova = await refreshSession();
-        if (!nova) { pageLoading(false); renderLoggedOut(); return; }
+        if (!nova) { pageLoading(false); renderLoggedOut(); avisaSemConta(); return; }
         session = nova;
         marcas = await marcasDaNuvem(session.access_token, uid);
         if (marcas === 401) marcas = null;
@@ -13020,56 +13122,10 @@
         return;
       }
       pageLoading(false);
-      if (changed) { if (!document.documentElement.hasAttribute("data-ocupado")) window.location.reload(); return; } // data-ocupado: a foto do Centering Tool só existe em memória
+      if (changed) { if (!ocupado()) window.location.reload(); return; }
       pullProfile(); // sincroniza o perfil (handle/visibilidade) sem bloquear
       startSyncLoop();
     })();
-
-    // --- Aviso de backup (proteção contra perda de dados do local-first) ---
-    // Coleção só neste navegador = limpar os dados apaga tudo. Banner discreto
-    // quando há >= 20 cópias, SEM conta e SEM export recente (30d). "Depois"
-    // adia 14 dias. Nunca derruba a página (try/catch em volta de tudo).
-    function maybeShowBackupBanner() {
-      try {
-        if (/login\.html$/i.test(window.location.pathname)) return; // já está resolvendo
-        if (getSession()) return; // logado = sincronizado na nuvem
-        const SNOOZE_KEY = "tcg-backup-snooze-until";
-        const EXPORT_KEY = "tcg-backup-exported-at";
-        if (Date.now() < Number(localStorage.getItem(SNOOZE_KEY) || 0)) return;
-        if (Date.now() - Number(localStorage.getItem(EXPORT_KEY) || 0) < 30 * 864e5) return;
-        let copies = 0;
-        GAME_SLUGS.forEach((g) => {
-          const raw = JSON.parse(localStorage.getItem(`tcg-collector-${g}-collection-v3`) || "{}");
-          Object.values(raw).forEach((variants) => Object.values(variants || {}).forEach((conds) => Object.values(conds || {}).forEach((q) => { copies += Number(q) || 0; })));
-        });
-        if (copies < 20) return;
-        const header = document.querySelector(".app-header");
-        if (!header) return;
-        const bar = document.createElement("div");
-        bar.className = "backup-banner";
-        bar.setAttribute("role", "status");
-        bar.innerHTML = `<span class="backup-banner-text">${escapeHtml(t("backup.banner", { n: copies }))}</span>
-          <span class="backup-banner-actions">
-            <button type="button" class="backup-banner-btn is-primary" data-backup-login>${escapeHtml(t("backup.createAccount"))}</button>
-            <button type="button" class="backup-banner-btn" data-backup-export>${escapeHtml(t("backup.export"))}</button>
-            <button type="button" class="backup-banner-later" data-backup-later>${escapeHtml(t("backup.later"))}</button>
-          </span>`;
-        header.insertAdjacentElement("afterend", bar);
-        bar.addEventListener("click", (event) => {
-          if (event.target.closest("[data-backup-login]")) {
-            try { localStorage.setItem("tcg-login-return", window.location.pathname + window.location.search); } catch (e) { /* ignora */ }
-            window.location.href = "login";
-            return;
-          }
-          if (event.target.closest("[data-backup-export]")) { exportJson(); bar.remove(); return; }
-          if (event.target.closest("[data-backup-later]")) {
-            try { localStorage.setItem(SNOOZE_KEY, String(Date.now() + 14 * 864e5)); } catch (e) { /* ignora */ }
-            bar.remove();
-          }
-        });
-      } catch (e) { /* aviso é opcional: nunca quebra a página */ }
-    }
-    maybeShowBackupBanner();
   }
 
   // Título "Procurar:" acima do campo de busca. É um <label> de verdade ligado
@@ -13294,7 +13350,7 @@
   // aqueles arquivos usavam quando ainda viviam neste closure. Montado aqui,
   // antes do boot, porque SYNC_KEYS e afins são `const` declaradas acima (TDZ
   // se fosse no export).
-  window.TCGShared._nucleo = { SYNC_KEYS, GAME_SLUGS, syncKeysFor, localSnapshot, writeSnapshot, mergeData, rehydrateCrossTab, donoDoAparelho, assumeAparelho, ligaPokemonQuery, paddedCardQuery, brSearchName, cardSearchQuery, currentGame, currentGameSlug, fetchCollectionApi, flushWrites, freezeWritesUntilReload, isUnsafeKey, mergeBinders, mergeCollection, mergeCosts, mergeDecks, mergeFolders, mergeGraded, mergeLists, mergeManual, mergePrices, mergeSales, mergeSold, mergeTags, mergeWishTargets, mergeWishlist, normalizeMeta, readObject };
+  window.TCGShared._nucleo = { SYNC_KEYS, GAME_SLUGS, syncKeysFor, localSnapshot, writeSnapshot, mergeData, rehydrateCrossTab, donoDoAparelho, contaDoAparelho, assumeAparelho, VISITANTE, fechaAparelho, lePendencia, injectScript, envios, linhasQueSobem, naNuvem, nuvemJaTem, pullAllRemote, pushAllRemote, sessaoValida, refreshSession, derrubaSessao, syncPush, ligaPokemonQuery, paddedCardQuery, brSearchName, cardSearchQuery, currentGame, currentGameSlug, fetchCollectionApi, flushWrites, freezeWritesUntilReload, isUnsafeKey, mergeBinders, mergeCollection, mergeCosts, mergeDecks, mergeFolders, mergeGraded, mergeLists, mergeManual, mergePrices, mergeSales, mergeSold, mergeTags, mergeWishTargets, mergeWishlist, normalizeMeta, readObject };
 
   // Link de carta com id APOSENTADO (?card=cel30-001, compartilhado ou salvo
   // nos dias em que o set tinha o id velho): reescreve pro id novo ANTES de

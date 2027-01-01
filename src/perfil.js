@@ -18,14 +18,17 @@
   // ── Cartão do topo ──────────────────────────────────────────────────────
   // Logado: monograma, nome, @ e e-mail, a última sincronização e os dois
   // caminhos do perfil (o seu e o público, quando existe). Deslogado: o
-  // convite pra entrar, e o aviso de que sem conta tudo fica no aparelho.
+  // convite pra entrar, e o aviso de que sem conta tudo fica no aparelho. Quem
+  // saiu da conta (ou teve a sessão vencida) lê que a coleção volta ao entrar:
+  // "entre pra não perder" era alarme falso (2026-12-30).
   function desenhaQuem() {
     const sessao = shared.getSession();
     document.querySelectorAll("[data-so-logado]").forEach((el) => { el.hidden = !sessao; });
     if (!sessao) {
       // Quem já marcou carta sem conta vê QUANTAS estão só aqui (2026-12-23).
       const n = shared.collectionCounts().distinct;
-      const aviso = !n ? t("acc.guest.local") : n === 1 ? t("acc.guest.tem1") : t("acc.guest.temN", { n });
+      const { donoDoAparelho, contaDoAparelho } = shared._nucleo;
+      const aviso = contaDoAparelho() || (!n && donoDoAparelho()) ? t("acc.guest.volta") : !n ? t("acc.guest.local") : n === 1 ? t("acc.guest.tem1") : t("acc.guest.temN", { n });
       quem.innerHTML = `<div class="acc-convite">
         <strong>${escapeHtml(t("acc.guest.title"))}</strong>
         <p>${escapeHtml(t("acc.guest.sub"))}</p>

@@ -6612,8 +6612,15 @@ html[data-login-app="ios"] .login-sep { display: none; }
   background: var(--panel); color: var(--text); cursor: pointer;
 }
 .ts-close:hover { color: var(--accent-ink); border-color: var(--accent); }
+/* 36px à vista, 44px de alvo no toque (o inset conta de dentro da borda). */
+@media (pointer: coarse) { .ts-close::after { content: ""; position: absolute; inset: -5px; } }
 .ts-panel h2 { margin: 0 8px 10px 0; font-size: 22px; }
 .ts-intro { color: var(--muted); margin: 0 0 18px; line-height: 1.6; }
+/* "Saindo…" (src/troca-de-conta.js): o foco vai pro painel enquanto não há botão
+   pra tocar, e o contorno em volta da janela inteira não diria nada. */
+.sair-espera { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+#sairModal .ts-panel:focus { outline: none; }
+#sairModal h2 { padding-right: 36px; } /* o X fica na mesma linha do título */
 .ts-hint { color: var(--subtle); font-style: italic; margin: 0 0 8px; line-height: 1.55; }
 .ts-action { width: 100%; justify-content: center; margin: 0 0 18px; }
 .ts-note { color: var(--subtle); font-size: 13px; margin: -10px 0 16px; }
@@ -11336,7 +11343,8 @@ html[data-i18n-espera] [data-i18n-placeholder]::placeholder { color: transparent
   .page-loading { bottom: calc(var(--tabbar-h) + var(--tabbar-lift) + 12px); }
 }
 
-/* Aviso de backup (local-first sem conta/export): faixa discreta sob o header. */
+/* Faixa discreta sob o header: carta no aparelho sem sessão (avisaSemConta) e
+   alteração que ainda não subiu (pintaFaixaSync). O "Entrar" é link. */
 .backup-banner {
   display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap;
   padding: 8px 16px; font-size: 13px;
@@ -11347,6 +11355,7 @@ html[data-i18n-espera] [data-i18n-placeholder]::placeholder { color: transparent
 .backup-banner-text { font-weight: 700; }
 .backup-banner-actions { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .backup-banner-btn {
+  display: inline-flex; align-items: center; text-decoration: none;
   min-height: 30px; padding: 0 12px; border-radius: 999px; cursor: pointer;
   border: 1px solid var(--line); background: var(--surface); color: var(--text);
   font-weight: 800; font-size: 12px;
