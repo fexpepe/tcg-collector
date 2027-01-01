@@ -88,6 +88,31 @@ export function herdaSeries(origem, prefixo) {
   return Object.keys(c).length ? Object.assign({}, origem, { d: origem.d.slice(), c }) : null;
 }
 
+// Carta que estava com o preço de OUTRO produto (a promo comum com o da [Staff],
+// até 2027-01-01) e foi corrigida: os pontos antigos não são dela. Sem isto a
+// correção saía como queda de 85% no gráfico, no Mercado do jogo e no aviso
+// semanal da wishlist. A série recomeça no dia em que o preço certo ENTRA (o de
+// hoje pelo menos 10% abaixo do último ponto), e não no do deploy: se a TCGCSV
+// falhar naquele build, o preço ainda é o antigo e a troca fica pro seguinte.
+// `k` marca a série já recomeçada, pra uma queda de verdade depois não apagar
+// nada. `corrigidas` = { chave: [ids] }; `hoje(id)` = [fonte, valor] ou null.
+// Roda antes de anexar o ponto do dia (`idx`), que pode já existir num rebuild.
+export function recomecaCorrigidas(hist, corrigidas, hoje, idx) {
+  let n = 0;
+  for (const [chave, ids] of Object.entries(corrigidas || {})) {
+    for (const id of ids) {
+      const c = hist.c[id], ref = hoje(id);
+      if (!c || c.k === chave || !ref || ref[0] !== c.s) continue;
+      const antes = c.p.slice(0, idx).filter((v) => v != null).pop();
+      if (!(antes > 0) || ref[1] > antes * 0.9) continue;
+      c.p = c.p.map(() => null);
+      c.k = chave;
+      n++;
+    }
+  }
+  return n;
+}
+
 // Entre várias cópias do MESMO acervo (R2, produção, cache do runner), a mais
 // ADIANTADA: última data maior; empate, mais pontos. Existe porque as cópias
 // podem divergir por um dia (uma gravação que falhou) e escolher a errada
