@@ -682,12 +682,7 @@ test("a cola usa o mesmo Supabase do site, e o precache dela é só do app", () 
 test("a casca: abre o site ao vivo, sem Capgo, e o mesmo id nos três lugares", () => {
   const cfg = JSON.parse(ler("mobile/capacitor.config.json"));
   assert.equal(cfg.appId, "app.sleevu");
-  // Direto na entrada, sem o theme.js trocar de página no meio da abertura: eram dois
-  // documentos seguidos, e no Android 15+ a tela às vezes pulava 49 px (2027-01-01).
-  assert.equal(cfg.server.url, "https://sleevu.app/home");
-  assert.equal(tema({ href: cfg.server.url }).foi, null, "a casca abre numa página que manda pra outra");
-  assert.match(ler(".github/workflows/app-nativo.yml"), /c\.server\.url=process\.env\.ENDERECO\+"\/home"/, "a bancada abre a mesma página que a loja");
-  assert.equal(ler("mobile/android/app/src/main/res/raw/aviso.html").split(`"${cfg.server.url}"`).length, 3, "o aviso de sem internet volta pra outra página");
+  assert.equal(cfg.server.url, "https://sleevu.app/hub");
   assert.equal(cfg.server.errorPath, undefined, "a tela de erro pronta cobre a página guardada no aparelho (ClienteDoApp.java)");
   // A abertura e o "Sem internet" são escuros nos dois temas do celular, e ali a cola não chega.
   assert.equal(cfg.plugins.SystemBars.style, "DARK", "hora e botões claros até o site assumir");

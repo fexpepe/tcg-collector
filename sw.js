@@ -733,8 +733,9 @@ function pediuDeNovo(request) {
 // Android 15+ a casca pergunta à página que acabou de aparecer se ela vai atrás das
 // barras; com duas páginas seguidas, a pergunta do /hub às vezes caía num /home
 // ainda vazio, a resposta era "não" e a tela pulava 49 px. Trocar aqui, antes de
-// existir página, deixa uma só. A casca nova já abre em /home; isto é pra quem está
-// com a da loja. Sem este SW (a 1ª abertura de todas), quem troca é a functions/hub.js.
+// existir página, deixa uma só. Isto é pra quem está com a 1.0.0 da loja: a casca
+// seguinte abre direto em /home. Sem este SW (a 1ª abertura de todas), quem troca é
+// a functions/hub.js.
 // "Abrindo" = sem tela do site de pé e sem ter vindo de uma: o Jogos da barra de
 // baixo também é o /hub, e esse abre normal.
 async function abrindoOApp(event, url) {

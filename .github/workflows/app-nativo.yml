@@ -99,7 +99,7 @@ jobs:
         env:
           ENDERECO: ${{ steps.site.outputs.endereco }}
         run: |
-          node -e 'const f=require("fs"),p="capacitor.config.json",c=JSON.parse(f.readFileSync(p));c.server.url=process.env.ENDERECO+"/home";f.writeFileSync(p,JSON.stringify(c))'
+          node -e 'const f=require("fs"),p="capacitor.config.json",c=JSON.parse(f.readFileSync(p));c.server.url=process.env.ENDERECO+"/hub";f.writeFileSync(p,JSON.stringify(c))'
           npx cap sync android >/dev/null
           (cd android && ./gradlew --no-daemon -q assembleDebug)
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1

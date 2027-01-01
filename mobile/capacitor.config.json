@@ -5,7 +5,7 @@
   "appendUserAgent": "SleevuApp/1",
   "backgroundColor": "#101218",
   "server": {
-    "url": "https://sleevu.app/home"
+    "url": "https://sleevu.app/hub"
   },
   "android": {
     "minWebViewVersion": 111

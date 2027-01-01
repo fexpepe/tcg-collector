@@ -45,10 +45,7 @@ JavaScript estranho.
 
 ## O que o app faz diferente do site
 
-- **Entra direto** no "Hoje no Sleevu" (`/home`), com ou sem conta. A casca abre nesse
-  endereço, e não num que mande para ele: com duas páginas seguidas na abertura, a tela
-  às vezes pulava no Android 15 em diante. A 1.0.0 da loja abre em `/hub`; o `sw.js` e a
-  `functions/hub.js` a levam ao `/home` antes de a página existir.
+- **Entra direto:** com conta no Painel, sem conta nos Jogos.
 - **Compartilhar e salvar** (CSV, imagem, backup) usam a folha do sistema, porque
   o WebView não tem `navigator.share` nem download.
 - **Botão voltar do Android** fecha primeiro a janela ou o menu que estiver aberto.
