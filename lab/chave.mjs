@@ -290,6 +290,15 @@ async function modoDeTeste() {
 }
 const bolsa = {};
 if (!LOJA) {
+// O Android 17 mais novo só aceita a cópia de teste com o Play Services 26.33.30 ou mais novo. A imagem traz o
+// 26.32.37, que se atualiza sozinho uns minutos depois de ligar (26/12/2026: no meio da rodada). Espera por ele.
+const playServices = () => (sh("dumpsys package com.google.android.gms | grep -m1 versionName").match(/versionName=(\d+)\.(\d+)\.(\d+)/) || []).slice(1).map(Number);
+const serve = ([a = 0, b = 0, c = 0]) => a * 1e6 + b * 1e3 + c >= 26033030;
+if (Number(sh("getprop ro.build.version.sdk_full")) >= 37.2 && !serve(playServices())) {
+  const t0 = Date.now(); while (!serve(playServices()) && Date.now() - t0 < 15 * 60000) await espera(10000);
+  console.log(`Play Services ${playServices().join(".")} depois de ${Math.round((Date.now() - t0) / 1000)} s`);
+  if (serve(playServices())) await espera(30000); // ele reinicia ao se atualizar
+}
 await ponto("cópia do aparelho leva a chave", async () => {
   await js("localStorage.clear(), 0"); const a = await pagina(ana.sessao); exige(a.fim === "fim", a);
   sh("input keyevent 3"); await espera(1500); // app parado à força não entra na cópia; no fundo, entra
