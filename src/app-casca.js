@@ -202,15 +202,14 @@
   // O Turnstile, que o Supabase cobra antes de dar o desafio. Quase sempre passa sozinho;
   // quando pede um toque, vira um cartão no pé da tela dizendo o que está acontecendo.
   function captcha() {
+    const cartao = document.createElement("div");
+    cartao.style.cssText = "position:fixed;left:0;right:0;bottom:calc(104px + env(safe-area-inset-bottom,0px));margin:auto;width:max-content;z-index:300";
+    document.body.append(cartao);
     return new Promise((ok, no) => {
-      const cartao = document.createElement("div");
-      cartao.style.cssText = "position:fixed;left:0;right:0;bottom:calc(104px + env(safe-area-inset-bottom,0px));margin:auto;width:max-content;z-index:300";
-      const fim = (token) => { cartao.remove(); if (token) ok(token); else no(new Error("captcha")); };
-      const nao = () => fim();
       const pede = () => window.turnstile.render(cartao, {
         sitekey: "0x4AAAAAAD5d9S3IBkZHZ2-G", action: "turnstile-spin-v2", appearance: "interaction-only",
         theme: document.documentElement.getAttribute("data-theme") || "dark",
-        callback: fim, "error-callback": nao, "timeout-callback": nao, "unsupported-callback": nao,
+        callback: ok, "error-callback": no, "timeout-callback": no, "unsupported-callback": no,
         "before-interactive-callback": () => {
           sessionStorage.setItem(CHAVE, "1"); // quem deixar o cartão pra lá não o vê de novo a cada tela
           // 300 px é a largura fixa da caixa da Cloudflare: com esta borda cabe até em 320.
@@ -218,13 +217,16 @@
           cartao.prepend(window.TCGShared.t("login.entering"));
         }
       });
-      setTimeout(nao, 6e4); // sem resposta (ou com a pessoa deixando pra lá), desiste e sai da frente
-      document.body.append(cartao);
+      setTimeout(no, 6e4); // sem resposta, ou com a pessoa deixando pra lá, desiste
       if (window.turnstile) return pede(); // a tela de entrar já o carregou
       const s = document.createElement("script");
       s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
-      s.onerror = nao; s.onload = pede;
+      s.onerror = no; s.onload = pede;
       document.body.append(s);
+    }).finally(() => {
+      // Sem avisar o Turnstile, o reset() da tela de entrar procuraria esta caixa, e não a dela.
+      if (window.turnstile) window.turnstile.remove(cartao);
+      cartao.remove();
     });
   }
 

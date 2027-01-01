@@ -293,7 +293,9 @@ if (!LOJA) {
 await ponto("cópia do aparelho leva a chave", async () => {
   await js("localStorage.clear(), 0"); const a = await pagina(ana.sessao); exige(a.fim === "fim", a);
   sh("input keyevent 3"); await espera(1500); // app parado à força não entra na cópia; no fundo, entra
-  const d = await modoDeTeste(), tentativas = [];
+  let d; const tentativas = [];
+  for (let vez = 1; vez <= 3 && !bolsa.auth_backup; vez++) {
+  d = { ...(await modoDeTeste()), vez };
   for (let i = 0; i < 4; i++) {
     d.escolhas = await escolhe(D2D); sh("settings put --user 0 secure backup_testing_flows_type 0");
     const s = sh(`bmgr --user 0 backupnow @pm@ ${PKG} --non-incremental --monitor-verbose`); tentativas.push(s, `transporte depois: ${transporte()}`); d.copia = s.split("\n").slice(-1)[0];
@@ -304,7 +306,9 @@ await ponto("cópia do aparelho leva a chave", async () => {
     const x = execFileSync("adb", ["exec-out", `content read --user 0 --uri ${URI}${n}`], { maxBuffer: 64e6, timeout: 60000 });
     if (!/^Error/.test(x.subarray(0, 40).toString())) bolsa[n] = x; d[n] = bolsa[n] ? x.length : x.toString().slice(0, 160);
   }
-  sh("settings put --user 0 secure backup_enable_testing_flows 0"); await escolhe(NUVEM).catch(() => {});
+  sh("settings put --user 0 secure backup_enable_testing_flows 0");
+  }
+  await escolhe(NUVEM).catch(() => {});
   exige(bolsa.restore_token_file?.length && bolsa.auth_backup?.length, d); return d;
 });
 await ponto("aparelho novo, sem a cópia: abre fora da conta, como hoje", async () => {
