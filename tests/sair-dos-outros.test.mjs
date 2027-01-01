@@ -70,6 +70,12 @@ test("sair dos outros: no site, e com as chaves desligadas no Supabase, funciona
   assert.deepEqual(c.pedidos, ["GET passkeys", "POST logout?scope=others", "DELETE push_subs?endpoint=neq."]);
 });
 
+test("sair dos outros: a chave que já tinha saído por outro lado não vira erro", async () => {
+  const c = await configuracoes({ chaves: ["k1", "k2"], status: { "passkeys/k1": 404 } });
+  assert.equal(await c.clica(), "settings.othersDone");
+  assert.ok(c.pedidos.includes("DELETE passkeys/k2") && c.pedidos.includes("POST logout?scope=others"));
+});
+
 // Dizer "pronto" com uma chave de pé seria pior que não ter o botão.
 test("sair dos outros: se algo não saiu, diz que não deu", async () => {
   for (const status of [{ passkeys: 500 }, { passkeys: "cai" }, { "passkeys/k1": 500 }, { logout: 500 }, { logout: "cai" }]) {
