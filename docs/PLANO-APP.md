@@ -286,12 +286,11 @@ em diante. Sem o plugin ou sem as passkeys ligadas, a pessoa entra como sempre.
 
 **Para ligar, nesta ordem:**
 
-1. **Decidir o "Sair".** Hoje ele derruba a conta em todos os aparelhos: sair no celular
-   velho, ou no computador, tira a conta e a chave do celular novo em até uma hora. O
-   recomendado é valer só para aquele aparelho (`logout?scope=local`) e a Minha conta
-   ganhar um "Sair de todos os aparelhos", que apague também as chaves. Ele faz falta
-   para um celular perdido, e porque quem roubar uma sessão poderia criar uma chave
-   própria, que sobrevive ao "Sair".
+1. **O "Sair" vale só para aquele aparelho. Feito em 01/01/2027.** Antes derrubava a conta
+   em todos: sair no celular velho, ou no computador, tiraria a conta e a chave do celular
+   novo em até uma hora. Os outros saem nas Configurações, em "Sair dos outros aparelhos",
+   que apaga também as chaves deles. Faz falta para um celular perdido, e porque quem
+   roubar uma sessão poderia criar uma chave própria, que sobrevive ao "Sair".
 2. No painel do Supabase, em Authentication, ligar as passkeys com o domínio `sleevu.app` e
    estas origens (o site e as três assinaturas que a Play usa):
 

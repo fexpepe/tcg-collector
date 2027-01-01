@@ -14399,7 +14399,7 @@ select,
    pra baixo do texto em vez de espremer a descrição. */
 .setting-danger-btn { flex: none; white-space: nowrap; }
 @media (max-width: 560px) {
-  .settings-danger .setting-row { flex-direction: column; align-items: flex-start; }
+  .settings-danger .setting-row, #outrosAparelhos { flex-direction: column; align-items: flex-start; }
   .setting-danger-btn { min-height: 44px; }
 }
 /* Link com cara de botão numa linha das Configurações (o conector de IA). */

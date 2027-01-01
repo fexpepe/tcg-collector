@@ -11161,13 +11161,16 @@
   }
   // A sessão daqui cai na hora; a do Supabase, no pedido devolvido, que segue
   // mesmo se a página recarregar (keepalive) e por isso não segura ninguém.
+  // Só a deste aparelho (scope=local): sem dizer, o Supabase derruba todas, e sair
+  // no computador tirava o celular da conta (2027-01-01). Os outros saem nas
+  // Configurações (saiDosOutros, no settings.js).
   function derrubaSessao() {
     const s = getSession();
     setSession(null);
     // Saiu: a marca de "entrando" não pode sobreviver ao logout (senão a página
     // de login abriria travada na tela de carregamento).
     try { sessionStorage.removeItem("sleevu-entrando"); } catch (e) { /* ignora */ }
-    return s && fetch(`${SUPABASE_URL}/auth/v1/logout`, { method: "POST", headers: authHeaders(s.access_token), keepalive: true }).catch(semErro);
+    return s && fetch(`${SUPABASE_URL}/auth/v1/logout?scope=local`, { method: "POST", headers: authHeaders(s.access_token), keepalive: true }).catch(semErro);
   }
   // Volta do e-mail: tokens vêm no hash (#access_token=...&refresh_token=...).
   async function consumeAuthRedirect() {
