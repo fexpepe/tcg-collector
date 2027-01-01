@@ -529,7 +529,7 @@
     grandarchive: ["Common", "Uncommon", "Rare", "Super Rare", "Ultra Rare", "Promo", "Collector Super Rare", "Collector Ultra Rare", "Collector Promo"],
     // Naruto Mythos TCG (12/11/2026): a escada do guia de coleção oficial, da
     // base ao ouro; as Mission são tipo de carta, e as Mythos, fora de coleção.
-    narutomythos: ["Common", "Uncommon", "Rare", "Rare Art", "Special", "Chibi", "Shinobi", "POP", "Secret", "Secret Variant", "Legendary", "Mission", "Mythos"],
+    narutomythos: ["Common", "Uncommon", "Rare", "Rare Art", "Special", "Kimono", "Chibi", "Shinobi", "POP", "Secret", "Secret Variant", "Legendary", "Mission", "Mythos"],
     // Naruto Kayou, edição em inglês (12/11/2026): as siglas impressas, na
     // ordem das tabelas de raridade do site oficial lidas de baixo pra cima; a
     // paralela (◇) logo depois da comum dela.
