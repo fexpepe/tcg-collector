@@ -9,6 +9,7 @@
 // é quem está entrando, ou quando há cartas guardadas à espera desta conta. O
 // shared.js (resolveTroca) espera a resposta antes de falar com a nuvem.
 //
+//   - Ninguém nunca entrou aqui: soma, sem perguntar (primeiroLogin, abaixo).
 //   - Juntar: as cartas daqui SOMAM às da conta (TCGSoma). Até 2026-12-30 valia
 //     a regra do sync, "o mais novo vence", que é pra duas cópias da mesma
 //     coleção: uma pasta feita aqui apagava todas as da conta.
@@ -42,7 +43,7 @@
 (function () {
   const S = window.TCGShared;
   if (!S || !S._nucleo) return;
-  const { syncKeysFor, localSnapshot, writeSnapshot, mergeData, rehydrateCrossTab, flushWrites, donoDoAparelho, assumeAparelho, naNuvem, pullAllRemote, refreshSession, GAME_SLUGS, VISITANTE } = S._nucleo;
+  const { syncKeysFor, localSnapshot, writeSnapshot, mergeData, rehydrateCrossTab, flushWrites, donoDoAparelho, outraConta, assumeAparelho, naNuvem, pullAllRemote, refreshSession, GAME_SLUGS, VISITANTE } = S._nucleo;
   const { t, escapeHtml } = S;
   const ls = window.localStorage;
   const prefixo = (uid) => `tcg-aparte-${uid}|`;
@@ -118,12 +119,14 @@
 
   // ── Somar duas coleções que nunca se viram ────────────────────────────────
   // As do www sem conta (src/junta-www.js) e as deste aparelho com as da conta
-  // que entra ("Juntar"). A regra do sync, o mais novo vence, perderia coisa.
+  // que entra ("Juntar" e o primeiro login). A regra do sync, o mais novo vence,
+  // perderia coisa.
   // `aqui` é o que já está no aparelho; `la`, o que chega.
   // No sync, estes blocos são cópias do MESMO bloco e o mais novo vence inteiro.
   // Aqui são dois blocos que nunca se viram, e o mais velho sumiria: soma item a
   // item (no mesmo id, fica o daqui).
   const BLOCOS = ["folders", "sales", "graded", "manual", "tags", "favorites", "dexOwned"];
+  const VALORES = [["costs", "costs"], ["wishTargets", "targets"]]; // nome no snapshot e campo dentro dele
   const id = (x) => (x && x.id) || x;
   function soma(a, b, nivel) {
     if (Array.isArray(a) && Array.isArray(b)) return a.concat(b.filter((x) => !a.some((y) => id(y) === id(x))));
@@ -134,34 +137,37 @@
   }
   // Coleção e desejos, antes do merge: a data de uma mudança lá não diz nada
   // sobre a carta daqui. Carta apagada lá não apaga a daqui, e a que está nos
-  // dois fica com a maior quantidade de cada estado (o empate do mergeData).
+  // dois fica com a maior quantidade de cada estado: é o que o mergeData faz no
+  // empate, com uma data que vence a cópia de antes, ainda na nuvem.
   function semDatas(aqui, la) {
     ["collection", "wishlist"].forEach((n) => {
       const meta = la[n + "Meta"];
       if (meta) meta.del = {};
       if (!aqui[n] || !la[n]) return;
       Object.keys(la[n]).filter((carta) => aqui[n][carta]).forEach((carta) => {
-        [aqui[n + "Meta"], meta].forEach((m) => { if (m && m.mod) delete m.mod[carta]; });
+        const datas = [aqui, la].map((lado) => { const m = lado[n + "Meta"] = lado[n + "Meta"] || {}; return (m.mod = m.mod || {}); });
+        datas[0][carta] = datas[1][carta] = depois(datas[0][carta], datas[1][carta], (aqui[n + "Meta"].del || {})[carta]);
       });
     });
     // Custo e preço-alvo: apagar é gravar zero, e o de lá apagaria o daqui.
-    [["costs", "costs"], ["wishTargets", "targets"]].forEach(([n, campo]) => {
+    VALORES.forEach(([n, campo]) => {
       const de = (la[n] || {})[campo] || {}, ja = (aqui[n] || {})[campo] || {};
-      Object.keys(de).forEach((k) => { if (ja[k] || !de[k] || !de[k].v) delete de[k]; });
+      Object.keys(de).forEach((k) => { if ((ja[k] && ja[k].v) || !de[k] || !de[k].v) delete de[k]; });
     });
     Object.values(la.prices || {}).forEach((versoes) => Object.values(versoes || {}).forEach((e) => {
       Object.keys((e && e.at) || {}).forEach((c) => { if (!(e.prices && e.prices[c] > 0)) delete e.at[c]; });
     }));
   }
+  // Carimbo mais novo que os dados, mesmo com o relógio daqui atrasado: a cópia de
+  // antes da soma ainda está na nuvem, e venceria no próximo sync.
+  const depois = (...carimbos) => Math.max(Date.now(), ...carimbos.map((c) => (Number(c) || 0) + 1));
   function depoisDeSomar(aqui, la, juntos) {
-    const updatedAt = Date.now();
-    ["collection", "wishlist"].forEach((n) => Object.keys((aqui[n] && la[n]) || {}).forEach((carta) => {
-      if (aqui[n][carta] && juntos[n][carta]) juntos[n + "Meta"].mod[carta] = updatedAt;
-    }));
     BLOCOS.forEach((n) => {
       if (!aqui[n] || !la[n]) return;
       juntos[n] = soma(aqui[n], la[n], 0);
-      if (Array.isArray(juntos[n])) juntos[n + "Meta"] = { updatedAt };
+      const lista = Array.isArray(juntos[n]), carimbo = (lado) => ((lista ? lado[n + "Meta"] : lado[n]) || {}).updatedAt;
+      const updatedAt = depois(carimbo(aqui), carimbo(la));
+      if (lista) juntos[n + "Meta"] = { updatedAt };
       else juntos[n].updatedAt = updatedAt;
     });
   }
@@ -193,9 +199,97 @@
 
   // A conta inteira, ou null. Token recusado antes da hora (a pergunta pode ter
   // ficado aberta por horas): renova uma vez, como o boot.
+  // Só quando ela RECUSA: fora do ar, o laço renovava o token a cada rodada.
   async function baixa(s) {
     const nuvem = await pullAllRemote(s.access_token, s.user.id);
-    return nuvem || ((s = await refreshSession()) ? pullAllRemote(s.access_token, s.user.id) : null);
+    return nuvem || (/ 401/.test((S.getSyncStatus() || {}).detail) && (s = await refreshSession()) ? pullAllRemote(s.access_token, s.user.id) : null);
+  }
+
+  // ── Primeiro login do aparelho (2026-12-31) ───────────────────────────────
+  // Nenhuma conta sincronizou aqui. O que houver no aparelho foi marcado sem conta
+  // e nunca viu a coleção de quem entra: soma os dois lados, sem perguntar. Até
+  // então este login caía direto na regra do sync, e uma pasta feita aqui trocava
+  // todas as da conta, com o resultado subindo pra nuvem.
+  //
+  // A soma é feita na memória e gravada por cima, de uma vez, já com o nome da
+  // conta: não há instante em que as cartas daqui só existam na página, e fechar no
+  // meio deixa ou tudo por fazer ou tudo feito. No que os dois têm, vale o da conta.
+  const [G0, G1] = GAME_SLUGS.map(syncKeysFor);
+  const GLOBAIS = Object.keys(G0).filter((n) => G0[n] === G1[n]); // pastas, vendas, listas…: as mesmas em todo jogo
+  const soGlobais = (snap) => Object.fromEntries(GLOBAIS.map((n) => [n, snap[n]]));
+  // Cartas desta mesma conta guardadas quando outra ocupou o aparelho (sobram
+  // quando essa outra apaga a conta dela, e o aparelho fica sem dono).
+  const daGaveta = (uid, g) => Object.fromEntries(Object.entries(syncKeysFor(g))
+    .map(([n, k]) => [n, ls.getItem(prefixo(uid) + k)]).filter((x) => x[1]).map(([n, v]) => [n, JSON.parse(v)]));
+  // O que foi apagado de um lado não apaga o do outro: o que sobrevive ganha data
+  // nova, senão a cópia que ainda está na nuvem o apagava no sync seguinte. Vale
+  // pra carta, custo, preço-alvo e preço anotado.
+  const semApagar = (a, b) => [[a, b], [b, a]].forEach(([de, tem]) => {
+    ["collection", "wishlist"].forEach((n) => {
+      const del = (de[n + "Meta"] || {}).del || {};
+      Object.keys(del).filter((carta) => (tem[n] || {})[carta]).forEach((carta) => {
+        const meta = tem[n + "Meta"] = tem[n + "Meta"] || {};
+        (meta.mod = meta.mod || {})[carta] = depois(del[carta]);
+      });
+    });
+    VALORES.forEach(([n, campo]) => {
+      const zeros = (de[n] || {})[campo] || {};
+      Object.entries((tem[n] || {})[campo] || {}).forEach(([k, x]) => { if (x && x.v && zeros[k] && !zeros[k].v) x.t = depois(zeros[k].t); });
+    });
+    Object.entries(tem.prices || {}).forEach(([carta, versoes]) => Object.entries(versoes || {}).forEach(([versao, e]) => {
+      const la = ((de.prices || {})[carta] || {})[versao] || {};
+      Object.keys((e && e.prices) || {}).forEach((c) => {
+        if (e.prices[c] > 0 && (la.at || {})[c] && !((la.prices || {})[c] > 0)) (e.at = e.at || {})[c] = new Date(depois(Date.parse(la.at[c]))).toISOString();
+      });
+    }));
+  });
+
+  // Devolve a conta já somada ({ jogo: snapshot }), pro login não baixar tudo de
+  // novo; true se outra aba somou antes; false se não deu (nada muda no aparelho).
+  async function primeiroLogin(uid) {
+    const daVez = () => { const s = S.getSession(); return s && s.user.id === uid ? s : null; };
+    const nuvem = daVez() && await baixa(daVez());
+    if (donoDoAparelho() === uid) return true;
+    if (!nuvem || !daVez() || !outraConta(uid)) return false;
+    migraAntigas(); // e o clique dos últimos 250 ms entra na soma
+    const gaveta = Object.fromEntries(GAME_SLUGS.map((g) => [g, daGaveta(uid, g)]));
+    const jogos = GAME_SLUGS.filter((g) => nuvem[g] || Object.keys(gaveta[g]).length);
+    // Cada linha da nuvem traz uma cópia das globais: entre elas, e com o que
+    // estava guardado, são a mesma coleção e vale a regra do sync.
+    const conta = {}, somado = {};
+    let comuns = {};
+    jogos.forEach((g) => {
+      if (nuvem[g]) naNuvem.add(g);
+      conta[g] = mergeData(mergeData(comuns, nuvem[g] || {}), gaveta[g]);
+      comuns = soGlobais(conta[g]);
+    });
+    jogos.forEach((g, i) => {
+      const daConta = { ...conta[g], ...comuns }, daqui = localSnapshot(g);
+      if (i) GLOBAIS.forEach((n) => { delete daqui[n]; }); // já entraram no primeiro jogo
+      semApagar(daConta, daqui);
+      semDatas(daConta, daqui);
+      somado[g] = mergeData(daConta, daqui);
+      depoisDeSomar(daConta, daqui, somado[g]);
+      comuns = soGlobais(somado[g]);
+    });
+    const antes = chaves().map((k) => [k, ls.getItem(k)]);
+    if (!jogos.map((g) => writeSnapshot(somado[g], g)).every(Boolean)) {
+      // Não coube: o aparelho volta a ser como era e a soma vai direto pra conta.
+      // Confirmado o envio, segue como todo aparelho cheio, com o que couber.
+      antes.forEach(([k]) => ls.removeItem(k));
+      antes.forEach(([k, v]) => { if (v != null) ls.setItem(k, v); });
+      if (!(await pushAllRemote(daVez().access_token, uid, linhasQueSobem(somado)))) return false;
+      // Mexeram enquanto subia: soma de novo, senão a pasta criada agora trocava
+      // todas as da conta no merge que vem depois.
+      flushWrites();
+      if (antes.some(([k, v]) => ls.getItem(k) !== v)) return false;
+    }
+    chaves().forEach((k) => ls.removeItem(prefixo(uid) + k));
+    devolve(uid); // as de formato antigo
+    ls.removeItem(PRE_IMPORT); // "desfazer" punha no lugar da conta o que havia aqui antes dela
+    assumeAparelho(uid);
+    rehydrateCrossTab(null);
+    return somado;
   }
 
   // `semConta`: as cartas são de quem marcou depois de sair da conta.
@@ -240,9 +334,12 @@
     });
   }
 
-  // true = o aparelho já é desta conta e o login pode seguir.
+  // true (ou a conta já somada) = o aparelho é desta conta e o login pode seguir.
   window.TCGTroca = async function (uid) {
     const dono = donoDoAparelho();
+    if (!dono && outraConta(uid)) {
+      try { return await primeiroLogin(uid); } catch (e) { return false; }
+    }
     const outra = !!dono && dono !== uid;
     let nuvem = null;
     if (outra) {
@@ -379,8 +476,9 @@
     const conta = () => (S.getSession() || {}).user;
     const uid = (conta() || {}).id || contaDoAparelho();
     // As cartas são de outra conta, ou de ninguém, enquanto a pergunta "juntar?"
-    // não for respondida. Aí só a sessão sai, e elas ficam como estavam.
-    const minhas = () => [null, uid].includes(donoDoAparelho()) && (!conta() || conta().id === uid);
+    // não for respondida, ou o primeiro login não somar. Aí só a sessão sai, e
+    // elas ficam como estavam.
+    const minhas = () => !outraConta(uid) && (!conta() || conta().id === uid);
     if (!uid || !minhas()) { derrubaSessao(); window.location.reload(); return; }
     if (document.getElementById("sairModal")) return; // segundo toque no "Sair"
     const j = janelaDeSaida(uid);

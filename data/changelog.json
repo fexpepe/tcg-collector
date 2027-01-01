@@ -18,6 +18,18 @@
   "es": "Las promos BW en inglés, de 2011 a 2013, no tenían precio y ahora lo tienen. Además, casi 150 promos de otras épocas mostraban el precio de la versión Staff, la que solo recibía el equipo de los eventos, en lugar del de la común. Ya está corregido: el Charizard SWSH066, por ejemplo, aparecía a US$ 651 y vale cerca de US$ 99. Si tienes alguna de estas cartas, el valor de tu colección puede haber cambiado, y su gráfico empieza de nuevo ahora."
  },
  {
+  "d": "2026-12-31",
+  "k": "site",
+  "h": {
+   "pt": "Entrar num aparelho novo soma as suas coleções",
+   "en": "Signing in on a new device adds your collections together",
+   "es": "Iniciar sesión en un dispositivo nuevo suma tus colecciones"
+  },
+  "pt": "Marcou cartas sem conta e depois entrou? As pastas, vendas, cartas graduadas, selados e tags do aparelho agora se somam às que já estavam na sua conta. Antes, ficava só o lado alterado por último.",
+  "en": "Marked cards without an account and then signed in? The folders, sales, graded cards, sealed products and tags on that device are now added to the ones already in your account. Before, only the side changed last was kept.",
+  "es": "¿Marcaste cartas sin cuenta y después iniciaste sesión? Las carpetas, ventas, cartas graduadas, productos sellados y etiquetas del dispositivo ahora se suman a las que ya estaban en tu cuenta. Antes solo se conservaba el lado modificado por último."
+ },
+ {
   "d": "2026-12-30",
   "k": "site",
   "h": {

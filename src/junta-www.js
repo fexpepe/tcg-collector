@@ -65,7 +65,9 @@
     // dele e chegam pelo sync: remesclar só arriscaria trazer de volta carta
     // apagada há tempo. Devendo, só entram se forem da conta daqui.
     const sessao = S.getSession(), daqui = donoDoAparelho(), conta = sessao && sessao.user && sessao.user.id;
-    if (daqui && conta && daqui !== conta) return false; // a pergunta "juntar as cartas?" vem antes
+    // A pergunta "juntar as cartas?" e a soma do primeiro login vêm antes: dar o
+    // aparelho por desta conta aqui pulava as duas.
+    if (conta && daqui !== conta) return false;
     let dono = conta || daqui, jogos = null;
     const visto = objeto(chaves[VISTO]), devendo = objeto(chaves[PENDENTE]);
     const mesmaConta = !!(visto && visto.u); // aí vale a regra do sync, com as datas
