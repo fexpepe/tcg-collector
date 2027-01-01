@@ -4,9 +4,13 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 const saida = process.argv[2] || "lab"; mkdirSync(saida, { recursive: true });
-const SITE = process.env.ENDERECO || "https://sleevu.app", RODADAS = +(process.env.RODADAS || 8);
+const NOVO = process.env.NOVO || "https://sleevu.app", SITE = process.env.ENDERECO || "https://sleevu.app", RODADAS = +(process.env.RODADAS || 8);
 const PKG = "app.sleevu.teste", TELA = `${PKG}/app.sleevu.MainActivity`;
 const TODAS = {
+  "hub-site-novo": { entrada: "/hub", site: NOVO },    // a 1.0.0 com o desvio do sw.js e da borda
+  // Link de endereço curto tocado fora do app: depois do conserto, ainda há dois documentos?
+  "link-curto": { entrada: "/home", site: NOVO, link: "/games/onepiece" },
+  "home-site-novo": { entrada: "/home", site: NOVO },  // a casca nova com o site novo
   hub: { entrada: "/hub" },                          // a 1.0.0 da loja, hoje
   home: { entrada: "/home" },                        // casca direto na entrada
   "hub-calado": { entrada: "/hub", calado: true },   // sem a pergunta do Capacitor
@@ -33,7 +37,7 @@ async function js(expression) { const r = await cdp("Runtime.evaluate", { expres
 // A mesma medida do teste "na abertura a tela não pula" (bancada.mjs).
 const mede = () => js(`new Promise((ok) => { const el = document.createElement('div'), saltos = []; el.style.cssText = 'position:fixed;visibility:hidden;width:env(safe-area-inset-top,0px)'; document.body.append(el);
   new PerformanceObserver((l) => l.getEntries().forEach((e) => (e.sources || []).forEach((s) => s.node && s.node.matches && s.node.matches('main, .mobile-tabbar') && saltos.push(s.node.nodeName + ' ' + Math.round(s.previousRect.top) + '>' + Math.round(s.currentRect.top))))).observe({ type: 'layout-shift', buffered: true });
-  setTimeout(() => { ok({ topo: el.offsetWidth, saltos, onde: location.pathname }); el.remove(); }, 250); })`);
+  setTimeout(() => { ok({ topo: el.offsetWidth, saltos, onde: location.pathname, veio: document.referrer, desvios: performance.getEntriesByType("navigation")[0].redirectCount, sw: !!navigator.serviceWorker.controller }); el.remove(); }, 250); })`);
 
 adb("root"); await espera(2500); adb("wait-for-device");
 const bloqueio = ["*.supabase.co", "*.cloudflareinsights.com", "*.googlesyndication.com"].map((h) => `MAP ${h} 0.0.0.0`).join(", ");
@@ -50,7 +54,7 @@ const linhas = [];
 async function abertura(nome, rodada, vez) {
   const v = TODAS[nome];
   sh(`am force-stop ${PKG}`); await espera(800); sh("logcat -c");
-  sh(`am start -W -n ${TELA} --es entrada ${SITE}${v.entrada} --ez calado ${!!v.calado}`);
+  sh(`am start -W -n ${TELA} --es entrada ${v.site || SITE}${v.entrada} --ez calado ${!!v.calado}${v.link ? ` -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d ${v.site || SITE}${v.link}` : ""}`);
   const r = { variante: nome, rodada, vez };
   try {
     await conecta();
@@ -59,12 +63,12 @@ async function abertura(nome, rodada, vez) {
     await espera(1200); Object.assign(r, await mede());
   } catch (e) { r.erro = e.message; }
   const log = sh("logcat -d -v epoch -s PULO:I").split("\n").filter((l) => l.includes("PULO"));
-  const t0 = parseFloat(log[0]); r.log = log.map((l) => `${Math.round((parseFloat(l) - t0) * 1000)} ${l.replace(/^.*?PULO\s*(\(\s*\d+\))?:\s*/, "").replaceAll(SITE, "")}`);
+  const t0 = parseFloat(log[0]); r.log = log.map((l) => `${Math.round((parseFloat(l) - t0) * 1000)} ${l.replace(/^.*?PULO\s*(\(\s*\d+\))?:\s*/, "").replaceAll(NOVO, "").replaceAll(SITE, "")}`);
   r.nao = r.log.filter((l) => l.includes("resposta") && !l.includes("SIM"));
   r.encolheu = r.log.some((l) => l.includes("recuo passa=false"));
   r.pulou = !!(r.saltos && r.saltos.length);
   linhas.push(r);
-  console.log(`${r.encolheu || r.pulou ? "✖" : "✔"} ${nome} ${rodada}.${vez} encolheu=${r.encolheu} pulou=${JSON.stringify(r.saltos || null)}${r.nao.length ? ` | ${r.nao.join(" ; ")}` : ""}${r.erro ? ` | ERRO ${r.erro}` : ""}`);
+  console.log(`${r.encolheu || r.pulou ? "✖" : "✔"} ${nome} ${rodada}.${vez} encolheu=${r.encolheu} pulou=${JSON.stringify(r.saltos || null)} veio=${JSON.stringify(r.veio)} sw=${r.sw}${r.nao.length ? ` | ${r.nao.join(" ; ")}` : ""}${r.erro ? ` | ERRO ${r.erro}` : ""}`);
 }
 for (let i = 1; i <= RODADAS; i++) {
   for (let k = 0; k < VARIANTES.length; k++) {
@@ -83,3 +87,4 @@ for (const r of linhas) for (const chave of [`${r.variante} (todas)`, `${r.varia
 }
 console.table(conta);
 writeFileSync(`${saida}/conta.json`, JSON.stringify(conta, null, 1));
+process.exit(0); // o WebSocket aberto segurava o processo até o teto do job

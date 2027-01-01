@@ -38,7 +38,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        maquina: [1, 2, 3, 4]
+        maquina: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
@@ -57,9 +57,10 @@ jobs:
       - name: Abre o app dezenas de vezes
         uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         env:
-          ENDERECO: https://sleevu.app
-          RODADAS: "7"
-          VARIANTES: hub,home,hub-calado
+          ENDERECO: https://claude-upbeat-fermi-p6btiy.tcg-collector.pages.dev
+          NOVO: https://claude-determined-franklin-h.tcg-collector.pages.dev
+          RODADAS: "5"
+          VARIANTES: hub,hub-site-novo
         with:
           api-level: "37.2"
           target: google_apis
