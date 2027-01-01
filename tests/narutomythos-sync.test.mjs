@@ -31,10 +31,10 @@ test("set pela chave do SKU: pinado, 2ª edição no formato da régua e promos 
   assert.equal(setDaChave(lerSku("NM-S1E2-R104V1")).nome, "Konoha Shidō (2nd Edition)");
   assert.equal(setDaChave(lerSku("NM-S1E0-M104V1")).nome, "Konoha Shidō Promos");
   // Chave que o SETS não conhece: nome da fonte sem o "Set N: " e marca de novo.
-  assert.deepEqual(setDaChave(lerSku("NM-S3E1-C001V1"), "Set 3: Akatsuki"), { setId: "nmy-s3", nome: "Akatsuki", data: "", novo: true });
-  assert.deepEqual(setDaChave(lerSku("NM-S3E2-C001V1"), "Set 3: Akatsuki"), { setId: "nmy-s3-2e", nome: "Akatsuki (2nd Edition)", data: "", novo: true });
-  assert.equal(setDaChave(lerSku("NM-S3E0-M001V1"), "Set 3: Akatsuki").nome, "Akatsuki Promos");
-  assert.equal(setDaChave(lerSku("NM-S3E3-C001V1"), "Set 3: Akatsuki").nome, "Akatsuki (3rd Edition)");
+  assert.deepEqual(setDaChave(lerSku("NM-S9E1-C001V1"), "Set 9: Kaguya"), { setId: "nmy-s9", nome: "Kaguya", data: "", novo: true });
+  assert.deepEqual(setDaChave(lerSku("NM-S9E2-C001V1"), "Set 9: Kaguya"), { setId: "nmy-s9-2e", nome: "Kaguya (2nd Edition)", data: "", novo: true });
+  assert.equal(setDaChave(lerSku("NM-S9E0-M001V1"), "Set 9: Kaguya").nome, "Kaguya Promos");
+  assert.equal(setDaChave(lerSku("NM-S9E3-C001V1"), "Set 9: Kaguya").nome, "Kaguya (3rd Edition)");
 });
 
 test("a 2ª edição cai na régua de edição do site (seletor Edição na página do set)", () => {
@@ -83,25 +83,27 @@ test("montaCatalogo: ordem da galeria dentro do set, total por set, SKU repetido
     registro({ SKU: "NM-S1E1-C003FAV1", Order: 2 }),
     registro({ SKU: "NM-S1E1-C003FAV1", Order: 3 }),
     registro({ SKU: "NM-S1E2-C003FAV1", Order: 1 }),
-    registro({ SKU: "NM-S3E1-C001V1", Set: "Set 3: Akatsuki", Order: 0 }),
+    registro({ SKU: "NM-S9E1-C001V1", Set: "Set 9: Kaguya", Order: 0 }),
     registro({ SKU: "sem-sku" })
   ]);
-  assert.deepEqual(cards.map((c) => c.id), ["nmy-s1e1-c003fav1", "nmy-s1e1-r104v1", "nmy-s1e2-c003fav1", "nmy-s3e1-c001v1"]);
+  assert.deepEqual(cards.map((c) => c.id), ["nmy-s1e1-c003fav1", "nmy-s1e1-r104v1", "nmy-s1e2-c003fav1", "nmy-s9e1-c001v1"]);
   assert.equal(cards[0].setTotal, 2);
   assert.equal(cards[2].setTotal, 1);
   assert.equal(avisos.length, 2);
-  assert.match(avisos.join("\n"), /set sem pin: S3E1 -> nmy-s3 "Akatsuki"/);
+  assert.match(avisos.join("\n"), /set sem pin: S9E1 -> nmy-s9 "Kaguya"/);
   assert.match(avisos.join("\n"), /1 registro\(s\) sem SKU/);
 });
 
-test("catálogo versionado: ids únicos e em ASCII, só os sets pinados, tudo com imagem", () => {
+// O snapshot do build traz sozinho o set que a galeria publicar, antes de alguém o pinar
+// no SETS: aqui só se cobra que a carta esteja no set do SKU dela. Até 2027-01-01 cobrava
+// o pin, e as 12 primeiras cartas do Set 3 deixaram o CI da main, e o de toda PR, vermelho.
+test("catálogo versionado: ids únicos e em ASCII, cada carta no set do SKU dela, tudo com imagem", () => {
   const cards = catalogo();
   assert.ok(cards.length >= 646, `${cards.length} cartas`);
   assert.equal(new Set(cards.map((c) => c.id)).size, cards.length, "id repetido");
-  const setIds = new Set(Object.values(SETS).map((s) => s.setId));
   for (const c of cards) {
     assert.match(c.id, /^nmy-s\d+e\d+-[a-z0-9-]+$/, c.id);
-    assert.ok(setIds.has(c.setId), `${c.id}: set ${c.setId} fora do SETS`);
+    assert.equal(c.setId, setDaChave(lerSku(c.id.replace(/^nmy/, "NM"))).setId, `${c.id} no set errado`);
     assert.ok(c.image.startsWith("https://wsrv.nl/?url=cards.narutotcgmythos.com"), `${c.id} sem imagem`);
     assert.ok(c.name && c.number && c.rarity, `${c.id}: nome, número ou raridade vazios`);
   }

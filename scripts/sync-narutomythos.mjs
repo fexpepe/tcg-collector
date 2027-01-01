@@ -34,13 +34,14 @@
 // DATAS, do site oficial: Konoha Shidō em 13/03/2026 (notícia de 11/12/2025 e
 // o roadmap); a 2ª edição em 26/06/2026, a data do Booster Display (notícia de
 // 26/03/2026; vale pra Europa, Reino Unido e Turquia); Shinobi Shiren em
-// 04/09/2026 (notícia de 17/04/2026, atualizada). As promos levam a data do
-// set delas: a fonte não diz o dia de cada evento.
+// 04/09/2026 (notícia de 17/04/2026, atualizada); Akatsuki Tōrai em 29/01/2027,
+// no mundo todo no mesmo dia (roadmap de 2027). As promos levam a data do set
+// delas: a fonte não diz o dia de cada evento.
 //
 // RARIDADE: por extenso, como o site e o guia de coleção escrevem (Common,
-// Uncommon, Rare, Rare Art, Special, Chibi, Shinobi, POP, Secret, Secret
+// Uncommon, Rare, Rare Art, Special, Kimono, Chibi, Shinobi, POP, Secret, Secret
 // Variant, Legendary, Mythos). "Mission" é o que a fonte põe no campo das
-// cartas de missão.
+// cartas de missão. A Kimono estreia no Set 3, e a fonte a escreve em maiúsculas.
 //
 // ACABAMENTO: a galeria tem UMA entrada por número nas Common e Uncommon, com
 // a arte Full Art (ou a holográfica, nos Attachments do Set 2), e o guia do
@@ -75,11 +76,13 @@ export const SETS = {
   S1E2: { setId: "nmy-s1-2e", nome: "Konoha Shidō (2nd Edition)", data: "2026-06-26" },
   S1E0: { setId: "nmy-s1-promo", nome: "Konoha Shidō Promos", data: "2026-03-13" },
   S2E1: { setId: "nmy-s2", nome: "Shinobi Shiren", data: "2026-09-04" },
-  S2E0: { setId: "nmy-s2-promo", nome: "Shinobi Shiren Promos", data: "2026-09-04" }
+  S2E0: { setId: "nmy-s2-promo", nome: "Shinobi Shiren Promos", data: "2026-09-04" },
+  S3E1: { setId: "nmy-s3", nome: "Akatsuki Tōrai", data: "2027-01-29" },
+  S3E0: { setId: "nmy-s3-promo", nome: "Akatsuki Tōrai Promos", data: "2027-01-29" }
 };
 
 export const RARIDADE = {
-  C: "Common", UC: "Uncommon", R: "Rare", RA: "Rare Art", SP: "Special", CHIBI: "Chibi", Shinobi: "Shinobi",
+  C: "Common", UC: "Uncommon", R: "Rare", RA: "Rare Art", SP: "Special", KIMONO: "Kimono", CHIBI: "Chibi", Shinobi: "Shinobi",
   POP: "POP", S: "Secret", SV: "Secret Variant", L: "Legendary", M: "Mythos", Mission: "Mission"
 };
 
