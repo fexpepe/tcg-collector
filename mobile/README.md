@@ -109,7 +109,8 @@ Quem troca de aparelho abre o app já na conta. O Google exige isso a partir de 
   backup do app desligado.
 - **Na primeira abertura do celular novo**, a chave assina um desafio e o Supabase
   devolve a conta. Quase sempre nada aparece na tela.
-- **Sair da conta** apaga a chave.
+- **Sair da conta**, ou entrar em outra, apaga a chave daquele aparelho e da cópia dele no
+  Google. A que já foi para outro celular continua valendo lá.
 
 Só funciona com as passkeys ligadas no Supabase para `sleevu.app` e, como origem, o site
 e as três assinaturas que a Play usa. A assinatura do APK de teste não entra: a chave dele
@@ -180,8 +181,8 @@ npx cap open android
 
 ## Falta
 
-1. **Sessão restaurada em celular novo** (Restore Credentials): exigida pelo
-   Google Play a partir de abril de 2027. O caminho está em `docs/PLANO-APP.md`, Fase 5.
+1. **Ligar a conta no celular novo** (acima), até abril de 2027. O código está pronto; os
+   passos estão em `docs/PLANO-APP.md`, Fase 5.
 2. **Push nativo** para a queda de preço.
 3. **iPhone**: tela de "sem rede", login equivalente ao do Google, idade informada
    pela Apple e conta Apple.

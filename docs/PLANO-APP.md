@@ -260,18 +260,21 @@ nada. Vale para login opcional, e só pela API Restore Credentials: entrar com o
 com passkey não conta, porque pede um toque. Quem não cumprir é avisado e pode perder
 visibilidade e publicação. Detalhes e exceções o Google ainda vai publicar.
 
-**Código pronto e desligado em 26/12/2026**, sem servidor nosso e sem custo. O app cria
+**Código pronto e desligado, revisado em 01/01/2027**, sem servidor nosso e sem custo. O app cria
 uma chave no Google Play Services, e ela viaja para o celular novo com a cópia do
 aparelho. O Supabase guarda a metade pública e devolve a conta: é o mesmo tipo de chave da
 "passkey", que ele oferece em beta desde maio de 2026.
 
-1. **Com a conta aberta:** o app cria a chave uma vez e a refaz a cada 90 dias. Vale
-   também para quem já estava dentro quando a versão nova chegar.
+1. **Com a conta aberta:** o app cria a chave uma vez e a refaz a cada 90 dias, ou a cada
+   7 se ela não pôde ir para a nuvem. Vale também para quem já estava dentro quando a
+   versão nova chegar.
 2. **Primeira abertura no celular novo:** se o aparelho trouxe a chave, ela assina um
-   desafio e o Supabase devolve a conta. O celular novo cria a chave dele, e a do antigo
-   continua valendo.
-3. **Saiu da conta:** a chave sai do celular na hora. A metade do Supabase sai na próxima
-   vez que alguém entrar por aquele aparelho.
+   desafio e o Supabase devolve a conta, na tela que a pessoa tinha aberto. O celular novo
+   cria a chave dele, e a do antigo continua valendo.
+3. **Saiu da conta, ou entrou em outra:** a chave sai daquele celular e da cópia dele no
+   Google. A que já foi para um celular novo continua valendo lá, como o Google recomenda.
+   A metade do Supabase sai quando a mesma conta voltar a entrar por aquele aparelho, ou
+   quando deixar de estar entre as 8 mais recentes.
 
 São duas partes: o plugin `Restaura.java`, que só chega com versão nova na loja e engorda
 o app em 0,5 MB, e a da página, em `src/app-casca.js`, que chega sozinha. Vale do Android 9
@@ -279,7 +282,13 @@ em diante. Sem o plugin ou sem as passkeys ligadas, a pessoa entra como sempre.
 
 **Para ligar, nesta ordem:**
 
-1. No painel do Supabase, em Authentication, ligar as passkeys com o domínio `sleevu.app` e
+1. **Decidir o "Sair".** Hoje ele derruba a conta em todos os aparelhos: sair no celular
+   velho, ou no computador, tira a conta e a chave do celular novo em até uma hora. O
+   recomendado é valer só para aquele aparelho (`logout?scope=local`) e a Minha conta
+   ganhar um "Sair de todos os aparelhos", que apague também as chaves. Ele faz falta
+   para um celular perdido, e porque quem roubar uma sessão poderia criar uma chave
+   própria, que sobrevive ao "Sair".
+2. No painel do Supabase, em Authentication, ligar as passkeys com o domínio `sleevu.app` e
    estas origens (o site e as três assinaturas que a Play usa):
 
    ```
@@ -291,15 +300,19 @@ em diante. Sem o plugin ou sem as passkeys ligadas, a pessoa entra como sempre.
 
    **A assinatura de teste nunca entra:** a chave dela é pública. E o domínio não muda
    depois: trocar invalida todas as chaves.
-2. Versão nova na loja.
-3. Conferir no S10 com o app da loja: entrar, sair e entrar de novo.
+3. Versão nova na loja.
+4. Conferir no S10 com o app da loja: entrar, sair e entrar de novo.
 
-**Provado em 26/12/2026**, sem encostar na produção:
+**Provado entre 26/12/2026 e 01/01/2027**, sem encostar na produção:
 
 - **Em emulador, com um Supabase de laboratório ao lado** (Android 16 e 17): criar a chave,
-  voltar para a conta, trocar aos 90 dias, sair, entrar com outra conta, conta com dez
-  chaves e chave que o Supabase não conhece mais. O pacote encolhido como o da loja
-  passou no mesmo roteiro.
+  voltar para a conta, trocar aos 90 dias, sair, entrar com outra conta (até com a criação
+  falhando), conta com dez chaves e chave que o Supabase não conhece mais. O pacote
+  encolhido como o da loja passou no mesmo roteiro.
+- **No navegador, com o site de verdade e o Supabase de mentira:** a chave nasce boa em 50
+  de 50 tempos de login. A primeira versão falhava na maioria, porque criava a chave na
+  tela de entrar, que troca de página no meio. Quem entra por cima de outra conta nunca
+  deixa a chave dela no aparelho.
 - **A troca de celular inteira:** cópia, desinstalar, instalar e abrir. A conta voltou em
   cerca de 3 s, sem toque.
 - **No S10:** o plugin criou, leu e apagou a chave, num app à parte. Falta ver com o da
@@ -313,7 +326,7 @@ branch `claude/lab-chave-1226` (não mesclar).
 
 - O desafio passa pela checagem de robô (Turnstile). O app primeiro pergunta ao aparelho se
   existe chave, e só com ela segue: quem nunca teve conta não nota nada. Quando a checagem
-  pede um toque, aparece um cartão no pé da tela.
+  pede um toque, aparece um cartão no pé da tela, que some sozinho em um minuto.
 - Cabem 10 chaves por conta no Supabase, e desinstalar deixa uma para trás. Antes de criar
   outra, o app mantém as 8 mais recentes.
 - Sem bloqueio de tela, ou com o backup do Google desligado, a chave não vai para a nuvem.
