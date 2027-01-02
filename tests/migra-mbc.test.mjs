@@ -162,11 +162,11 @@ test("o detector do shared.js só baixa a migração quando há id Miracle Battl
   const re = new Function(`return ${det[1]}`)();
   for (const id of ["op-mb-op01-23", "nrt-mb-nr01-7", "hxh-mb-hh01-3", "gcd-wd01-1", "nrt-ncg-cp-001", "dbc-sb01-6", "dbc-va06-37b", "dbc-bw04-168"]) assert.ok(re.test(`{"${id}":1}`), id);
   for (const id of ["nrt-s01-1", "op-123", "gcg-616678", "dbc-h01-1", "dbc-h24-c1a"]) assert.ok(!re.test(`{"${id}":1}`), id);
-  assert.match(src, /async function moveMiracleBattle\(subir\)/);
+  assert.match(src, /async function moveMiracleBattle\(subir, falta\)/);
   assert.match(src, /injectScript\("\/src\/migra-mbc\.js"\)/);
   // Os três ganchos: login, abertura com sessão e "Forçar sincronização".
   // Login e "Forçar" passam pelo mesclaESobe desde 2026-12-21.
-  assert.equal((src.match(/moveMiracleBattle\((mesclado|aSubir)\)/g) || []).length, 2);
-  assert.match(src.slice(src.indexOf("async function mesclaESobe")), /^[\s\S]{0,900}moveMiracleBattle\(mesclado\)/);
+  assert.equal((src.match(/moveMiracleBattle\((mesclado|aSubir), falta\)/g) || []).length, 2);
+  assert.match(src.slice(src.indexOf("async function mesclaESobe")), /^[\s\S]{0,900}moveMiracleBattle\(mesclado, falta\)/);
   assert.equal((src.match(/await mesclaESobe\(/g) || []).length, 2);
 });

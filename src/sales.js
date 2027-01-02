@@ -77,8 +77,6 @@
       if (raw && raw.sales && typeof raw.sales === "object") data = raw;
     } catch (e) { /* corrompido: começa vazio */ }
     if (!Array.isArray(data.order)) data.order = [];
-    if (!Array.isArray(data.groups)) data.groups = [];
-    shared.acompanhaDisco(KEY, data);
     const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); shared.marcaSuja(KEY); } catch (e) { shared.notifyStorageFull(); } };
     // Cada CÓPIA é um item próprio (cardId|variant|idx) com seu preço e condição —
     // assim dá pra vender 3 da mesma carta com condições diferentes (1 NM, 2 D).
@@ -104,16 +102,22 @@
     // apagada em outro aparelho — vai pra PRIMEIRA. Sem pasta nenhuma, nasce
     // "Minhas vendas" herdando o markup global antigo. É determinístico (id
     // fixo, nada de Date.now), então grava SEM bumpar updatedAt, como a
-    // migração de cima: não é edição de ninguém.
-    (function normaliza() {
-      data.groups = data.groups.filter((g) => g && g.id);
-      const ids = new Set(data.groups.map((g) => g.id));
-      const orfas = data.order.filter((k) => data.sales[k] && !ids.has(data.sales[k].g));
-      if (!orfas.length) return;
-      if (!data.groups.length) data.groups.push({ id: PADRAO, name: nomePadrao(), markup: Number(data.markup) || 0 });
-      orfas.forEach((k) => { data.sales[k].g = data.groups[0].id; });
-      persist();
-    })();
+    // migração de cima: não é edição de ninguém. O bloco que chega de outro
+    // aparelho com a tela aberta passa por aqui também (acompanhaDisco): sem a
+    // lista de pastas, a tela quebrava, e no aparelho cheio não há o recarregar
+    // que consertava (2027-01-02).
+    const normaliza = (d) => {
+      if (!Array.isArray(d.order)) d.order = [];
+      d.groups = (Array.isArray(d.groups) ? d.groups : []).filter((g) => g && g.id);
+      const ids = new Set(d.groups.map((g) => g.id));
+      const orfas = d.order.filter((k) => d.sales[k] && !ids.has(d.sales[k].g));
+      if (!orfas.length) return false;
+      if (!d.groups.length) d.groups.push({ id: PADRAO, name: nomePadrao(), markup: Number(d.markup) || 0 });
+      orfas.forEach((k) => { d.sales[k].g = d.groups[0].id; });
+      return true;
+    };
+    if (normaliza(data)) persist();
+    shared.acompanhaDisco(KEY, data, null, normaliza);
     const save = () => { data.updatedAt = Date.now(); persist(); };
     const grupo = (id) => data.groups.find((g) => g.id === id) || null;
     const limpaNome = (s) => String(s || "").replace(/\s+/g, " ").trim().slice(0, 40);
