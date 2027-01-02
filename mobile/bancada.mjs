@@ -395,6 +395,33 @@ await confere("sem rede, o que já foi visto abre do aparelho", async () => {
   rede(true);
 });
 
+// A cola tem nome com hash e chega na 1ª página antes do service worker. Medido em
+// 2027-01-01: nenhum cache dele a tinha até a 2ª abertura. Quem salva é o cache HTTP do
+// WebView, que mora na pasta de cache do app, a que o Android esvazia quando falta espaço.
+async function aberturaUnica() {
+  rede(true); await espera(3000);
+  exige(/Success/.test(sh(`pm clear ${PKG}`)), "não limpou o app");
+  await abre(); await ate(montou, "não montou", 30000);
+  await ate(() => js("!!window.SLEEVU_APP"), "a 1ª abertura veio sem a cola");
+  await ate(() => js("navigator.serviceWorker.controller?.state === 'activated'"), "o service worker não assumiu", 90000);
+  await espera(2000);
+  return js(`(async () => { const r = []; for (const n of await caches.keys()) for (const q of await (await caches.open(n)).keys()) if (/app-casca/.test(q.url)) r.push(n + ' ' + q.url); return r; })()`);
+}
+for (const [caso, limpa] of [["com o cache HTTP", false], ["sem o cache HTTP", true]]) await confere(`sem rede logo depois da 1ª abertura, ${caso}, a cola está lá`, async () => {
+  const guardada = await aberturaUnica();
+  rede(false); await espera(3000);
+  sh(`am force-stop ${PKG}`); await espera(800);
+  const pasta = sh(`ls /data/data/${PKG}/cache /data/data/${PKG}/cache/WebView/Default`);
+  if (limpa) sh(`rm -rf /data/data/${PKG}/cache/WebView`);
+  await abre();
+  await ate(async () => (await caminho()) === ENTRADA && await montou(), "a entrada não abriu do aparelho", 25000);
+  await espera(3000);
+  const r = { guardada, pasta: pasta.split("\n"), cola: await js("!!window.SLEEVU_APP"), share: await js("typeof navigator.share"), pedido: await js("performance.getEntriesByType('resource').filter((e) => /app-casca/.test(e.name)).map((e) => e.name + ' ' + e.decodedBodySize)") };
+  foto(limpa ? "15-sem-cola" : "16-com-http"); rede(true);
+  exige(r.cola, `a página abriu sem a cola ${JSON.stringify(r)}`);
+  return r;
+});
+
 await confere("na primeira tela, o botão voltar minimiza", async () => {
   await espera(3000); await abre(); await ate(montou, "não montou", 25000);
   await ate(() => js("!!window.SLEEVU_APP"), "sem a cola");
