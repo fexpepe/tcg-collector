@@ -43,7 +43,7 @@
 (function () {
   const S = window.TCGShared;
   if (!S || !S._nucleo) return;
-  const { syncKeysFor, localSnapshot, writeSnapshot, mergeData, rehydrateCrossTab, flushWrites, donoDoAparelho, outraConta, assumeAparelho, naNuvem, pullAllRemote, refreshSession, GAME_SLUGS, VISITANTE } = S._nucleo;
+  const { fechaConversa, syncKeysFor, localSnapshot, writeSnapshot, mergeData, rehydrateCrossTab, flushWrites, donoDoAparelho, outraConta, assumeAparelho, naNuvem, pullAllRemote, refreshSession, GAME_SLUGS, VISITANTE } = S._nucleo;
   const { t, escapeHtml } = S;
   const ls = window.localStorage;
   const prefixo = (uid) => `tcg-aparte-${uid}|`;
@@ -255,12 +255,13 @@
     const gaveta = Object.fromEntries(GAME_SLUGS.map((g) => [g, daGaveta(uid, g)]));
     const jogos = GAME_SLUGS.filter((g) => nuvem[g] || Object.keys(gaveta[g]).length);
     // Cada linha da nuvem traz uma cópia das globais: entre elas, e com o que
-    // estava guardado, são a mesma coleção e vale a regra do sync.
+    // estava guardado, são a mesma coleção e vale a regra do sync. A linha entra
+    // por último: é nela que o bloco guardado pela metade (src/sem-espaco.js) soma.
     const conta = {}, somado = {};
     let comuns = {};
     jogos.forEach((g) => {
       if (nuvem[g]) naNuvem.add(g);
-      conta[g] = mergeData(mergeData(comuns, nuvem[g] || {}), gaveta[g]);
+      conta[g] = mergeData(mergeData(comuns, gaveta[g]), nuvem[g] || {});
       comuns = soGlobais(conta[g]);
     });
     jogos.forEach((g, i) => {
@@ -283,6 +284,9 @@
       // todas as da conta no merge que vem depois.
       flushWrites();
       if (antes.some(([k, v]) => ls.getItem(k) !== v)) return false;
+      // O que ficou aqui é só um pedaço do que está na conta. Sem anotar isso, a
+      // pasta criada nesta mesma página trocava todas as da conta (2027-01-02).
+      fechaConversa(uid, {}, new Map(BLOCOS.map((n) => [n])));
     }
     chaves().forEach((k) => ls.removeItem(prefixo(uid) + k));
     devolve(uid); // as de formato antigo
