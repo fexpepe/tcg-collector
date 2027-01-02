@@ -412,8 +412,10 @@ async function refreshSnapshot(existing) {
   return (await readSnapshot(SNAP)) || candidate;
 }
 
-// Foto do anúncio no Suruga-ya, pelo código dele (G9002565).
-export const fotoDoSuruga = (codigo) => (codigo ? `https://wsrv.nl/?url=${encodeURIComponent(`cdn.suruga-ya.jp/database/pics/game/${codigo.toLowerCase()}.jpg`)}&w=440&output=webp` : "");
+// Foto do anúncio no Suruga-ya, pelo código dele (G9002565). Estas duas vieram
+// soltas no meio de uma folha branca: o trim do wsrv corta a margem.
+const COM_MARGEM = new Set(["G8933911", "G8933912"]);
+export const fotoDoSuruga = (codigo) => (codigo ? `https://wsrv.nl/?url=${encodeURIComponent(`cdn.suruga-ya.jp/database/pics/game/${codigo.toLowerCase()}.jpg`)}${COM_MARGEM.has(codigo) ? "&trim=10" : ""}&w=440&output=webp` : "");
 
 // Imagem CURADA do dono (mesmo mecanismo dos outros vintages); sem ela, a foto do anúncio.
 function curatedImg(id) {
