@@ -103,8 +103,9 @@
       const raw = JSON.parse(localStorage.getItem(KEY) || "null");
       if (raw && Array.isArray(raw.folders) && raw.assign && typeof raw.assign === "object") data = raw;
     } catch (e) { /* corrompido: começa vazio */ }
-    if (!data.order || typeof data.order !== "object") data.order = {}; // ordem manual por bucket (folderId|"__none__")
-    shared.acompanhaDisco(KEY, data);
+    const arruma = (d) => { if (!d.order || typeof d.order !== "object") d.order = {}; }; // ordem manual por bucket (folderId|"__none__")
+    arruma(data);
+    shared.acompanhaDisco(KEY, data, null, arruma);
     // Carimbo pra sincronização (LWW do bloco todo): toda mudança atualiza o ts.
     const save = () => { data.updatedAt = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(data)); shared.marcaSuja(KEY); } catch (e) { shared.notifyStorageFull(); } };
     const uid = () => "f_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);

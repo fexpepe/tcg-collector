@@ -109,6 +109,7 @@ Como ficou:
 - Login e "Forçar sincronização" usam a mesma função e não sobem coleção incompleta quando o armazenamento está cheio.
 - Uma revisão independente reproduziu nove casos a mais (sete já existiam na main); todos foram corrigidos e viraram teste ou ensaio no navegador.
 - Limite conhecido: pastas da coleção, anúncios, graduadas e itens manuais seguem com "vence o bloco mais novo". Dois aparelhos editando o mesmo bloco sem se ver ainda ficam com a versão do último.
+- Aparelho com o armazenamento cheio, em 02/01/2027: se o bloco da nuvem não cabe aqui, o que a pessoa edita depois **soma** ao da nuvem (`src/sem-espaco.js`). Antes o bloco velho, editado, ficava o mais novo e trocava o da conta inteiro (na bancada, de 61 pastas pra 2). Limites: num aparelho cheio, apagar uma pasta ou uma venda só vale pra conta depois que houver espaço; e, sem lugar nem pra anotação por item (uns 14 caracteres cada), o item mexido dos dois lados fica com o do bloco mais novo, e o apagado no outro aparelho pode voltar; pasta renomeada aqui e apagada lá volta, vazia; e, com o relógio do outro aparelho atrasado, o que ele mexe logo depois de uma soma daqui volta ao que era. Coleção, desejos, fichários, decks e listas são decididos item a item e ficaram como estavam: ali o risco é só do item editado.
 
 Pronto quando: os nove casos viram testes e passam, e um ensaio com dois navegadores na mesma conta de teste não perde nada.
 

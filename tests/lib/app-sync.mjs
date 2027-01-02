@@ -5,7 +5,7 @@
 //  - `nuvem`: passe a de um app pro outro e os dois falam com a mesma conta;
 //  - `store`: passe o de um app pro outro e os dois são abas do mesmo
 //    navegador (ligaAbas entrega o evento `storage` entre elas).
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import vm from "node:vm";
@@ -14,11 +14,12 @@ import vm from "node:vm";
 const raiz = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const FONTE = readFileSync(join(raiz, "src/shared.js"), "utf8");
 const TROCA = readFileSync(join(raiz, "src/troca-de-conta.js"), "utf8");
+const SEM_ESPACO = existsSync(join(raiz, "src/sem-espaco.js")) ? readFileSync(join(raiz, "src/sem-espaco.js"), "utf8") : "";
 export const PENDENCIA = "tcg-sync-pendente-v1";
 export const SESSAO = "tcg-supabase-session-v1";
 export const UID = "u-teste";
 
-export function montaApp({ seed = {}, hash = "", pullOk = true, linhas = [], pushOk = true, tokenStatus = 200, marcas401 = 0, cota = Infinity, store: storeDeFora = null, nuvem: nuvemDeFora = null, uid = UID, perfil = undefined } = {}) {
+export function montaApp({ seed = {}, hash = "", pullOk = true, linhas = [], pushOk = true, tokenStatus = 200, marcas401 = 0, cota = Infinity, cotaTotal = Infinity, store: storeDeFora = null, nuvem: nuvemDeFora = null, uid = UID, perfil = undefined } = {}) {
   const noop = () => {};
   const makeEl = (extra = {}) => new Proxy(
     Object.assign({ dataset: {}, style: {}, classList: { add: noop, remove: noop, toggle: noop, contains: () => false }, children: [], childNodes: [], options: [], attributes: [] }, extra),
@@ -59,14 +60,29 @@ export function montaApp({ seed = {}, hash = "", pullOk = true, linhas = [], pus
   // parâmetro, a leitura falha, que é a rede fora no meio do login).
   const arroba = { abriu: 0 };
   const publicados = [];
+  const pedidos = []; // quantas vezes o src/sem-espaco.js foi pedido
   const injeta = (el) => {
+    // O aparelho cheio (src/sem-espaco.js) também roda de verdade.
+    if (/sem-espaco/.test(el.src || "")) {
+      pedidos.push(el.src);
+      if (rede.semScript === "pendurado") return el; // nem chega, nem falha
+      if (rede.semScript) { el.onerror(); return el; }
+      vm.runInContext(SEM_ESPACO, sandbox, { filename: "sem-espaco.js" });
+      el.onload();
+      return el;
+    }
+    if (/migra-mbc/.test(el.src || "")) {
+      vm.runInContext(readFileSync(join(raiz, "src/migra-mbc.js"), "utf8"), sandbox, { filename: "migra-mbc.js" });
+      el.onload();
+      return el;
+    }
     if (/escolha-do-arroba/.test(el.src || "")) {
       sandbox.TCGEscolheArroba = async () => { arroba.abriu++; };
       el.onload();
       return el;
     }
     if (!/troca-de-conta/.test(el.src || "")) return el;
-    if (rede.semScript) { el.onerror(); return el; }
+    if (rede.semScript === true) { el.onerror(); return el; }
     vm.runInContext(TROCA, sandbox, { filename: "troca-de-conta.js" });
     el.onload();
     return el;
@@ -77,9 +93,13 @@ export function montaApp({ seed = {}, hash = "", pullOk = true, linhas = [], pus
   // `aoPedir` roda a cada pedido (é onde o outro aparelho mexe na linha).
   const rede = { cai: false, pushOk, aoPedir: null, recusa: marcas401 };
   // `cota`: quantos caracteres cabem por chave de coleção (simula o iPhone no teto).
+  // `cotaTotal`: quantos caracteres cabem no armazenamento inteiro, nome + valor
+  // de cada chave, como o navegador conta. rede.cotaTotal muda no meio do caminho.
+  rede.cotaTotal = cotaTotal;
+  const ocupado = (fora) => Object.keys(store).reduce((n, k) => (k === fora ? n : n + k.length + store[k].length), 0);
   const ls = new Proxy({
     getItem: (k) => (k in store ? store[k] : null),
-    setItem: (k, v) => { if (/-collection-v3$/.test(k) && String(v).length > cota) throw new Error("QuotaExceededError"); store[k] = String(v); },
+    setItem: (k, v) => { if (rede.cotaTotal !== Infinity && ocupado(k) + k.length + String(v).length > rede.cotaTotal) throw new Error("QuotaExceededError"); if (/-collection-v3$/.test(k) && String(v).length > cota) throw new Error("QuotaExceededError"); store[k] = String(v); },
     removeItem: (k) => { delete store[k]; },
     clear: () => { for (const k of Object.keys(store)) delete store[k]; }, get length() { return Object.keys(store).length; }, key: (i) => Object.keys(store)[i] ?? null
   }, { // Object.keys(localStorage) lista as chaves guardadas, como no navegador
@@ -182,7 +202,9 @@ export function montaApp({ seed = {}, hash = "", pullOk = true, linhas = [], pus
   const espera = async () => { for (let i = 0; i < 60; i++) await new Promise((r) => setImmediate(r)); };
   const dispara = (tipo, evento = {}) => (ouvintes[tipo] || []).forEach((fn) => fn({ type: tipo, ...evento }));
   const pendencia = () => { const p = ls.getItem(PENDENCIA); return p ? JSON.parse(p) : null; };
-  return { arroba, publicados, rede, faixas, perguntas, responde, saidas, naSaida, sandbox, t: sandbox.__t, ls, pushes, gets, tokens, nuvem, store, reloads, intervalos, espera, dispara, pendencia };
+  // Roda outro arquivo do site na mesma página (a loja de Vendas, as cartas do www).
+  const roda = (codigo, nome) => vm.runInContext(codigo, sandbox, { filename: nome });
+  return { roda, arroba, publicados, pedidos, rede, faixas, perguntas, responde, saidas, naSaida, sandbox, t: sandbox.__t, ls, pushes, gets, tokens, nuvem, store, reloads, intervalos, espera, dispara, pendencia };
 }
 
 export const comSessao = (extra = {}, uid = UID) => ({
