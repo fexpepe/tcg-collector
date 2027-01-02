@@ -1,5 +1,18 @@
 [
  {
+  "d": "2027-01-02",
+  "k": "site",
+  "u": "/settings",
+  "h": {
+   "pt": "Sair da conta vale só para aquele aparelho",
+   "en": "Signing out only affects that device",
+   "es": "Cerrar sesión vale solo para ese dispositivo"
+  },
+  "pt": "Antes, sair num aparelho tirava a sua conta de todos. Agora você pode sair no computador e continuar no celular. Perdeu o celular ou entrou num aparelho que não é seu? Em Configurações, na parte Seus dados, o botão Sair dos outros tira a sua conta de todos, menos do que você está usando.",
+  "en": "Signing out on one device used to sign you out everywhere. Now you can sign out on your computer and stay signed in on your phone. Lost your phone, or signed in on a device that isn't yours? In Settings, under Your data, the Sign out others button signs you out everywhere except the device you're using.",
+  "es": "Antes, cerrar sesión en un dispositivo la cerraba en todos. Ahora puedes salir en la computadora y seguir en el celular. ¿Perdiste el celular o entraste en un dispositivo que no es tuyo? En Configuración, en la parte Tus datos, el botón Salir de los otros cierra tu sesión en todos, menos en el que estás usando."
+ },
+ {
   "d": "2027-01-01",
   "k": "catalog",
   "u": "/games/pokemon/bw-black-star-promos",
