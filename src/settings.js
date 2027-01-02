@@ -265,6 +265,49 @@
   // Pessoas bloqueadas (src/denuncia.js): a seção só aparece com conta.
   if (window.TCGDenuncia) window.TCGDenuncia.lista(document.getElementById("settingsBlocked"));
 
+  // Sair dos outros aparelhos (2027-01-01): o "Sair" vale só pra este, e aqui fica a
+  // saída pro celular perdido e pro computador que não é da pessoa.
+  async function saiDosOutros() {
+    const pede = (rota, method) => shared.authedFetch(rota, { method });
+    try {
+      // As chaves que levam a conta pro celular novo (src/app-casca.js) abrem a conta
+      // sem sessão nenhuma: saem antes, e todas. A deste aparelho o app refaz na próxima
+      // tela, porque a anotação dela sai primeiro. Poupar a anotada não servia: depois de
+      // sair e entrar de novo, ela pode ser uma que não está mais aqui.
+      // 404 = desligadas no Supabase, ou chave que já saiu por outro lado.
+      const foi = (r) => r.ok || r.status === 404;
+      const chaves = await pede("/auth/v1/passkeys", "GET");
+      if (!foi(chaves)) return false;
+      localStorage.removeItem("sleevu-app-chave");
+      for (const k of chaves.ok ? await chaves.json() : []) {
+        if (!foi(await pede(`/auth/v1/passkeys/${k.id}`, "DELETE"))) return false;
+      }
+      if (!(await pede("/auth/v1/logout?scope=others", "POST")).ok) return false;
+    } catch (e) { return false; }
+    try {
+      // E o aviso de queda de preço para de chegar no celular que saiu.
+      const reg = await navigator.serviceWorker.getRegistration();
+      const aqui = reg && reg.pushManager && await reg.pushManager.getSubscription();
+      await pede(`/rest/v1/push_subs?endpoint=neq.${encodeURIComponent(aqui ? aqui.endpoint : "")}`, "DELETE");
+    } catch (e) { /* já saíram; o aviso é um por semana */ }
+    return true;
+  }
+  const outros = document.getElementById("outrosAparelhos");
+  if (outros && shared.getSession()) {
+    const botao = outros.querySelector("button");
+    const recado = outros.querySelector("[role=status]");
+    outros.hidden = false;
+    botao.addEventListener("click", async () => {
+      botao.disabled = true;
+      recado.className = "setting-field-status";
+      recado.textContent = shared.t("sair.titulo");
+      const ok = await saiDosOutros();
+      botao.disabled = false;
+      recado.className = `setting-field-status is-${ok ? "good" : "bad"}`;
+      recado.textContent = shared.t(ok ? "settings.othersDone" : "settings.othersFail");
+    });
+  }
+
   // Zona de perigo: mesmo fluxo (com confirmações) que morava no menu do usuário.
   const delBtn = document.getElementById("deleteAccountBtn");
   if (delBtn) delBtn.addEventListener("click", () => { if (shared.deleteAccountFlow) shared.deleteAccountFlow(); });
