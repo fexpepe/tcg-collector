@@ -23,31 +23,31 @@ terminando.
 <!-- MODERNOS -->
 | Jogo | Preço mudou em | Último build completo | Cartas com preço |
 | --- | --- | --- | --- |
-| Naruto Card Game (2027) | 29/12/2026 | 01/01/2027 | 3 de 3 (100%) |
-| Magic: The Gathering | 01/01/2027 | 01/01/2027 | 100.150 de 101.727 (98%) |
-| Pokémon TCG | 01/01/2027 | 01/01/2027 | 61.182 de 79.344 (77%) |
-| Yu-Gi-Oh! | 01/01/2027 | 01/01/2027 | 46.833 de 47.013 (99%) |
-| Weiß Schwarz | 01/01/2027 | 01/01/2027 | 30.243 de 32.330 (93%) |
-| Cardfight!! Vanguard | 01/01/2027 | 01/01/2027 | 27.110 de 27.511 (98%) |
-| Dragon Ball Super Card Game Masters | 01/01/2027 | 01/01/2027 | 11.348 de 11.808 (96%) |
-| Flesh and Blood | 01/01/2027 | 01/01/2027 | 10.435 de 10.903 (95%) |
-| Digimon Card Game | 01/01/2027 | 01/01/2027 | 9.523 de 9.770 (97%) |
-| Star Wars: Unlimited | 01/01/2027 | 01/01/2027 | 9.487 de 9.752 (97%) |
-| Shadowverse: Evolve | 01/01/2027 | 01/01/2027 | 7.726 de 8.009 (96%) |
-| Union Arena | 01/01/2027 | 01/01/2027 | 7.442 de 7.583 (98%) |
-| One Piece Card Game | 01/01/2027 | 01/01/2027 | 7.201 de 7.415 (97%) |
-| Grand Archive TCG | 01/01/2027 | 01/01/2027 | 5.643 de 6.066 (93%) |
-| Final Fantasy TCG | 01/01/2027 | 01/01/2027 | 5.652 de 5.709 (99%) |
-| Dragon Ball Fusion World | 01/01/2027 | 01/01/2027 | 4.547 de 4.615 (98%) |
-| Disney Lorcana | 01/01/2027 | 01/01/2027 | 3.367 de 3.519 (95%) |
-| hololive Official Card Game | 01/01/2027 | 01/01/2027 | 2.250 de 2.305 (97%) |
-| Gundam Card Game | 01/01/2027 | 01/01/2027 | 2.196 de 2.203 (99%) |
-| Riftbound | 01/01/2027 | 01/01/2027 | 1.774 de 1.821 (97%) |
-| Sorcery: Contested Realm | 01/01/2027 | 01/01/2027 | 1.802 de 1.813 (99%) |
-| Rush of Ikorr | 01/01/2027 | 01/01/2027 | 1.150 de 1.341 (85%) |
-| Godzilla Card Game | 01/01/2027 | 01/01/2027 | 1.150 de 1.233 (93%) |
-| Palworld Official Card Game | 01/01/2027 | 01/01/2027 | 739 de 744 (99%) |
-| Cyberpunk TCG | 01/01/2027 | 01/01/2027 | 525 de 557 (94%) |
+| Naruto Card Game (2027) | 29/12/2026 | 02/01/2027 | 3 de 3 (100%) |
+| Rush of Ikorr | 01/01/2027 | 02/01/2027 | 1.153 de 1.341 (85%) |
+| Magic: The Gathering | 02/01/2027 | 02/01/2027 | 100.153 de 101.727 (98%) |
+| Pokémon TCG | 02/01/2027 | 02/01/2027 | 61.276 de 79.344 (77%) |
+| Yu-Gi-Oh! | 02/01/2027 | 02/01/2027 | 46.835 de 47.013 (99%) |
+| Weiß Schwarz | 02/01/2027 | 02/01/2027 | 30.249 de 32.330 (93%) |
+| Cardfight!! Vanguard | 02/01/2027 | 02/01/2027 | 27.109 de 27.511 (98%) |
+| Dragon Ball Super Card Game Masters | 02/01/2027 | 02/01/2027 | 11.342 de 11.808 (96%) |
+| Flesh and Blood | 02/01/2027 | 02/01/2027 | 10.444 de 10.903 (95%) |
+| Digimon Card Game | 02/01/2027 | 02/01/2027 | 9.520 de 9.770 (97%) |
+| Star Wars: Unlimited | 02/01/2027 | 02/01/2027 | 9.488 de 9.752 (97%) |
+| Shadowverse: Evolve | 02/01/2027 | 02/01/2027 | 7.724 de 8.009 (96%) |
+| Union Arena | 02/01/2027 | 02/01/2027 | 7.443 de 7.583 (98%) |
+| One Piece Card Game | 02/01/2027 | 02/01/2027 | 7.201 de 7.416 (97%) |
+| Grand Archive TCG | 02/01/2027 | 02/01/2027 | 5.665 de 6.066 (93%) |
+| Final Fantasy TCG | 02/01/2027 | 02/01/2027 | 5.651 de 5.709 (98%) |
+| Dragon Ball Fusion World | 02/01/2027 | 02/01/2027 | 4.549 de 4.615 (98%) |
+| Disney Lorcana | 02/01/2027 | 02/01/2027 | 3.367 de 3.519 (95%) |
+| hololive Official Card Game | 02/01/2027 | 02/01/2027 | 2.251 de 2.305 (97%) |
+| Gundam Card Game | 02/01/2027 | 02/01/2027 | 2.193 de 2.203 (99%) |
+| Riftbound | 02/01/2027 | 02/01/2027 | 1.775 de 1.821 (97%) |
+| Sorcery: Contested Realm | 02/01/2027 | 02/01/2027 | 1.801 de 1.813 (99%) |
+| Godzilla Card Game | 02/01/2027 | 02/01/2027 | 1.148 de 1.233 (93%) |
+| Palworld Official Card Game | 02/01/2027 | 02/01/2027 | 739 de 744 (99%) |
+| Cyberpunk TCG | 02/01/2027 | 02/01/2027 | 525 de 557 (94%) |
 
 Sem fonte de preço: Duel Masters, Naruto Mythos TCG, Naruto Kayou, Marvel Hero Rush.
 <!-- /MODERNOS -->
@@ -85,7 +85,7 @@ da mais recente.
 | One Piece Carddass Hyper Battle | 674 de 788 (85%) | 786 | 04/12/2026 | 01/2026 a 12/2026 |
 | Hunter × Hunter Carddass Hyper Battle | 257 de 291 (88%) | 291 | 09/12/2026 | 02/2026 a 12/2026 |
 | Pokémon Carddass Anime Collection | 330 de 360 (91%) | 360 | 26/12/2026 | 07/2026 a 12/2026 |
-| World of Warcraft TCG | 4.454 de 4.672 (95%) | todo dia (TCGplayer) | 01/01/2027 | — |
+| World of Warcraft TCG | 4.457 de 4.672 (95%) | todo dia (TCGplayer) | 02/01/2027 | — |
 | Dragon Ball Visual Adventure | 335 de 342 (97%) | 342 | 26/12/2026 | 03/2026 a 12/2026 |
 | Pokémon Carddass | 462 de 462 (100%) | 462 | 26/12/2026 | 07/2026 a 12/2026 |
 <!-- /VINTAGE -->

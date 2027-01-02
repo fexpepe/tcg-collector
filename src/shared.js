@@ -15,12 +15,14 @@
     }
     const falhas = [];
     pendingWrites.forEach((getString, key) => {
-      try { localStorage.setItem(key, getString()); } catch (error) { falhas.push(key); }
+      try { localStorage.setItem(key, getString()); } catch (error) { if (!cabeSemMarca(key, getString())) falhas.push(key); }
     });
     if (pendingWrites.size) anotaPendencia();
     pendingWrites.clear();
     if (falhas.length) revertFailedWrites(falhas);
   }
+  // No aparelho cheio, as marcas do src/sem-espaco.js devolvem o lugar delas.
+  const cabeSemMarca = (k, v) => !!window.TCGSemEspaco && window.TCGSemEspaco.cabe(k, v);
   // Depois de uma importação/restauração que gravou direto no localStorage os
   // stores em memória ficaram PARA TRÁS do disco: qualquer flush (inclusive o
   // do pagehide que o reload dispara) regravaria o estado velho por cima do
@@ -103,11 +105,14 @@
   // `mescla` do sync, pro clique que ainda não desceu não se perder. Troca NO
   // LUGAR: a página segura referência ao bloco e ao item aberto (o deck, a
   // pasta). Só no primeiro nível: dentro dele o id é da CARTA, e repete.
-  function acompanhaDisco(key, data, mescla) {
+  // `arruma`: põe no que veio do disco o que a loja põe ao nascer (bloco antigo,
+  // ou gravado por outra tela, sem um campo que ela usa).
+  function acompanhaDisco(key, data, mescla, arruma) {
     registerCrossTabStore(key, () => {
       let novo = readObject(key);
       if (!novo) return false;
       if (mescla && pendingWrites.has(key)) novo = mescla(data, novo);
+      if (arruma) arruma(novo);
       if (JSON.stringify(novo) === JSON.stringify(data)) return false;
       trocaNoLugar(data, novo);
       return true;
@@ -11211,9 +11216,21 @@
     });
     return out;
   }
+  // BLOCOS que o mais novo leva inteiro (ver mergeFolders e mergeFavorites), todos
+  // globais. Num aparelho cheio o da nuvem não cabia, o disco ficava com o velho,
+  // e a pasta criada em cima dele dava ao velho a data mais nova: na página
+  // seguinte ele trocava o da conta, de 61 pastas pra 2 (2027-01-01). Agora fica
+  // anotado o que não coube, com a data do pedaço que está aqui. Data diferente
+  // depois = editaram aqui, e a edição SOMA ao da conta em vez de trocar. Quem faz
+  // a conta é o src/sem-espaco.js, sob demanda. Numa chave por conta: a anotação
+  // vale enquanto o pedaço existir, mesmo que outra conta passe por aqui.
+  const BLOCOS = ["folders", "sales", "graded", "tags", "manual", "favorites", "dexOwned"];
+  const dataDoBloco = (snap, n) => Number(((Array.isArray(snap[n]) ? snap[n + "Meta"] : snap[n]) || {}).updatedAt) || 0;
+  const leFalta = (uid) => readObject("tcg-sync-falta-" + uid);
   // Devolve false se alguma chave não coube (o boot não dá a versão da nuvem
   // por vista: o próximo baixa a linha e tenta gravar de novo).
-  function writeSnapshot(data, game) {
+  // `falta` (Map), só nas conversas com a nuvem: recebe cada bloco que não coube.
+  function writeSnapshot(data, game, falta) {
     if (!data) return true;
     if (fechaSeVelha()) return false; // não gravou: quem chama não pode dar por feito
     const keys = game ? syncKeysFor(game) : SYNC_KEYS;
@@ -11233,7 +11250,12 @@
       // Cota cheia (iPhone perto do teto) lançava aqui pra fora do boot: a pílula
       // "Carregando" ficava na tela e o laço de sync nunca ligava. Agora avisa e
       // segue; o push que vem logo depois leva o mesclado pra nuvem do mesmo jeito.
-      try { localStorage.setItem(key, JSON.stringify(data[k])); } catch (e) { gravou = false; naoCoube = k; notifyStorageFull(); }
+      let coube = true;
+      const texto = JSON.stringify(data[k]);
+      try { localStorage.setItem(key, texto); } catch (e) { coube = cabeSemMarca(key, texto); }
+      if (!coube) { gravou = false; naoCoube = k; notifyStorageFull(); }
+      // Cada linha traz uma cópia do bloco: quem diz se ele está inteiro aqui é a mais nova.
+      if (falta && BLOCOS.includes(k) && dataDoBloco(data, k) >= (falta.has(k) ? dataDoBloco(falta.get(k), k) : 0)) falta[coube ? "delete" : "set"](k, data);
     });
     return gravou;
   }
@@ -11581,6 +11603,7 @@
     return { favorites: Array.from(new Set([...(arrA || []), ...(arrB || [])])), meta: aMeta || bMeta };
   }
   function mergeData(localD, remoteD) {
+    const linha = remoteD; // como desceu: é por ela que o src/sem-espaco.js a reconhece
     // O blob que vem da nuvem pode ter sido gravado por um aparelho que ainda
     // não rodou a migração de id (ou de antes dela existir): sem reescrever
     // AQUI, o id aposentado voltava do remoto a cada pull e a carta migrada
@@ -11603,7 +11626,7 @@
     const wl = mergeWishlist(a.wishlist, a.wishlistMeta, b.wishlist, b.wishlistMeta);
     const fav = mergeFavorites(a.favorites, a.favoritesMeta, b.favorites, b.favoritesMeta);
     const dex = mergeFavorites(a.dexOwned, a.dexOwnedMeta, b.dexOwned, b.dexOwnedMeta); // mesma regra: lista de ids + LWW
-    return {
+    const out = {
       collection: col.collection,
       collectionMeta: col.meta,
       wishlist: wl.wishlist,
@@ -11626,6 +11649,9 @@
       dexOwnedMeta: dex.meta,
       history2: mergeHistory(a.history2, b.history2)
     };
+    // Só existe num aparelho em que um bloco não coube (ver BLOCOS e pullAllRemote).
+    if (window.TCGSemEspaco) window.TCGSemEspaco.soma(out, a, linha);
+    return out;
   }
   // Observabilidade do sync: registra o resultado de cada pull/push (no console
   // e em localStorage) para a UI mostrar e o dev diagnosticar em produção.
@@ -11661,15 +11687,27 @@
   // Devolve { jogo: dados } (jogo sem linha simplesmente não aparece, que é o
   // mesmo que o {} do pullRemote) ou null se a requisição falhou. `jogos`
   // restringe às linhas pedidas (o pull leve do boot, ver marcasDaNuvem).
-  async function pullAllRemote(token, uid, jogos) {
+  async function pullAllRemote(token, uid, jogos, deNovo) {
     try {
+      // Bloco que não coube aqui: sem quem some, a linha que descer perderia pro velho.
+      // Não baixou o arquivo = não deu pra conferir a nuvem, e nada sobe.
+      const falta = leFalta(uid), cru = JSON.stringify(falta);
+      if (falta && !window.TCGSemEspaco && !(await injectScript("/src/sem-espaco.js"))) throw new Error("sem-espaco");
       const filtro = jogos ? `&game=in.(${jogos.join(",")})` : "";
       const r = await fetch(`${SUPABASE_URL}/rest/v1/collections?user_id=eq.${uid}${filtro}&select=game,data`, { headers: authHeaders(token) });
       if (!r.ok) { recordSync("pull", false, `HTTP ${r.status}`); return null; }
       const rows = await r.json();
+      // Outra aba anotou (ou o bloco coube lá) enquanto as linhas desciam: o que
+      // desceu foi pedido com a regra errada, e a pasta posta naquela aba trocaria
+      // todas as da conta. Pede de novo, a conta inteira, uma vez só.
+      if (JSON.stringify(leFalta(uid)) !== cru) {
+        if (deNovo) throw new Error("sem-espaco");
+        return pullAllRemote(token, uid, null, true);
+      }
       recordSync("pull", true);
       const out = {};
       (rows || []).forEach((row) => { if (row && row.game) out[row.game] = row.data || {}; });
+      if (window.TCGSemEspaco) window.TCGSemEspaco.desceu(uid, out, falta);
       return out;
     } catch (e) { recordSync("pull", false, e && e.message); return null; }
   }
@@ -11700,12 +11738,16 @@
   // dbc-sb/va/bw do dbc: dbsb, dbva e dbbw). O como fica em src/migra-mbc.js, que só desce pra quem tem o que
   // mover. Roda DEPOIS do merge com a nuvem, e os jogos que mudaram entram em
   // `subir`, pro push que vem logo em seguida.
-  async function moveMiracleBattle(subir) {
+  async function moveMiracleBattle(subir, falta) {
     try {
       if (!["onepiece", "naruto", "hxh", "gundam", "dbc"].some((g) => /"((op|nrt|hxh)-mb|gcd|nrt-ncg|dbc-(sb|va|bw)\d+)-/.test(localStorage.getItem(gameKey("collection-v3", g)) + localStorage.getItem(gameKey("wishlist-v1", g))))) return false;
     } catch (e) { return false; }
     const jogos = (await injectScript("/src/migra-mbc.js")) && window.TCGMigraMbc ? window.TCGMigraMbc() : [];
-    jogos.forEach((g) => { subir[g] = localSnapshot(g); });
+    jogos.forEach((g) => {
+      subir[g] = localSnapshot(g);
+      // O bloco que não coube vai como foi mesclado: no disco só há um pedaço dele.
+      falta.forEach((v, n) => [n, n + "Meta"].forEach((k) => { subir[g][k] = v[k]; }));
+    });
     return jogos.length > 0;
   }
   // keepalive tem teto de 64 KB por corpo (especificação do Fetch): acima dele
@@ -12254,11 +12296,12 @@
   }
   // Baixa do que subiu: só sai da pendência o jogo cujo disco ainda é o que foi
   // enviado. O que esta aba ou outra gravou durante o envio continua devendo.
-  function quitaPendencia(uid, jsons, jogos) {
-    // `jogos` = os que foram enviados: entram na conta mesmo sem pendência, que
+  function quitaPendencia(uid, jsons, sobem) {
+    // `sobem` = as linhas enviadas: entram na conta mesmo sem pendência, que
     // um envio mais novo pode ter dado baixa antes de este aterrissar por cima.
     const cache = new Map();
-    gravaPendencia(uid, lePendencia(uid).concat(jogos).filter((g) => jsons[g] !== JSON.stringify(localSnapshot(g, cache))));
+    gravaPendencia(uid, lePendencia(uid).concat(Object.keys(sobem)).filter((g) => jsons[g] !== JSON.stringify(localSnapshot(g, cache))));
+    if (window.TCGSemEspaco) window.TCGSemEspaco.subiu(sobem);
   }
   function gravaPendencia(uid, jogos) {
     if (fechaSeVelha()) return;
@@ -12274,10 +12317,43 @@
   // carimbar outro (gatilho), o próximo boot baixa a linha uma vez e se
   // acerta. Com o dono, como a pendência.
   function leVisto(uid) {
+    // Com bloco que não coube, nenhuma linha conta como vista: todas descem de novo.
+    if (leFalta(uid)) return {};
     try {
       const v = JSON.parse(localStorage.getItem(VISTO_KEY) || "null");
       return v && v.u === uid && v.g && typeof v.g === "object" ? v.g : {};
     } catch (e) { return {}; }
+  }
+  // Fim de uma conversa com a nuvem. `g` é o que passa a contar como visto, e
+  // `falta` o que não coube agora: o bloco que coube sai da anotação, e o que já
+  // estava nela fica como antes, que é o que a conta conhece (só muda com o envio
+  // confirmado, ver quitaPendencia).
+  function fechaConversa(uid, g, falta) {
+    const key = "tcg-sync-falta-" + uid, antes = leFalta(uid);
+    if (!falta.size) { if (antes) localStorage.removeItem(key); gravaVisto(uid, g); return; }
+    const nota = {}, daqui = localSnapshot(), novos = [];
+    falta.forEach((v, n) => { if (antes && n in antes) nota[n] = antes[n]; else { novos.push(n); nota[n] = dataDoBloco(daqui, n); } });
+    const guarda = () => { try { localStorage.setItem(key, JSON.stringify(nota)); return true; } catch (e) { return false; } };
+    // Tem de caber até no aparelho sem folga. Com anotação o visto não vale (ver
+    // leVisto): fica só com o dono do aparelho, e o lugar do resto serve. Depois, o
+    // que se refaz sozinho: o resultado do último envio, a cotação de um dia e o
+    // carimbo da troca de versões.
+    gravaVisto(uid, {});
+    if (guarda()) return;
+    Object.keys(localStorage).forEach((k) => { if (/^tcg-(sync-status$|pricing-|collector-variantes-)/.test(k)) localStorage.removeItem(k); });
+    if (guarda()) return;
+    // Sem a anotação o defeito volta. Dá lugar o pedaço velho, que já tinha perdido
+    // pro da conta: a tela fica sem ele até haver espaço, a conta não.
+    novos.forEach((n) => { nota[n] = 0; [n, n + "Meta"].forEach((x) => { if (SYNC_KEYS[x]) localStorage.removeItem(SYNC_KEYS[x]); }); });
+    guarda();
+  }
+  // Deixa em dia o pedaço que está aqui (src/sem-espaco.js). Depois do envio: é
+  // só conforto, e não pode segurar nada.
+  async function recortaFalta(uid, falta) {
+    if (!falta.size || !(window.TCGSemEspaco || await injectScript("/src/sem-espaco.js"))) return;
+    flushWrites(); // clique na memória é edição: a data muda e o recorte não mexe
+    window.TCGSemEspaco.recorta(uid, falta);
+    rehydrateCrossTab(null);
   }
   function gravaVisto(uid, g) {
     if (fechaSeVelha() || (donoDaPagina && donoDaPagina !== uid)) return;
@@ -12346,6 +12422,7 @@
     Object.keys(byGame).forEach((g) => { if (naNuvem.has(g) || temDadoDoJogo(byGame[g])) out[g] = byGame[g]; });
     const g = GAME_SLUGS.includes(currentGame()) ? currentGame() : "pokemon";
     if (!naNuvem.size && !Object.keys(out).length && byGame[g] && Object.values(byGame[g]).some(temAlgo)) out[g] = byGame[g];
+    if (window.TCGSemEspaco) window.TCGSemEspaco.completa(out);
     return out;
   }
   // Jogos tocados pelas chaves sujas: chave de um jogo -> o jogo; chave GLOBAL
@@ -12382,7 +12459,8 @@
     if (v && typeof v === "object") return "{" + Object.keys(v).filter((k) => k !== "history2" && v[k] !== undefined).sort().map((k) => k + ":" + formaCanonica(v[k])).join() + "}";
     return JSON.stringify(v);
   }
-  const nuvemJaTem = (mesclado, remoto) => formaCanonica(mesclado) === formaCanonica(mergeData({}, remoto));
+  // A linha vai copiada: assim o src/sem-espaco.js não a completa com as outras.
+  const nuvemJaTem = (mesclado, remoto) => formaCanonica(mesclado) === formaCanonica(mergeData({}, { ...remoto }));
 
   // Traz o que mudou na nuvem desde o que ESTE aparelho viu, mesclado
   // (2026-12-21). O push troca a linha inteira do jogo: a página aberta desde
@@ -12403,17 +12481,18 @@
     const remoto = await pullAllRemote(s.access_token, uid, mudaram);
     if (!remoto) return -1;
     flushWrites(); // o clique que ainda está na memória entra na conta
-    const visto = leVisto(uid);
+    const visto = leVisto(uid), falta = new Map();
     mudaram.forEach((g) => {
       if (!remoto[g]) return;
       const mesclado = mergeData(localSnapshot(g), remoto[g]);
-      if (!writeSnapshot(mesclado, g)) { semEspaco = true; return; }
+      if (!writeSnapshot(mesclado, g, falta)) { semEspaco = true; return; }
       visto[g] = marcas[g];
       if (nuvemJaTem(mesclado, remoto[g])) lastPushedByGame[g] = JSON.stringify(localSnapshot(g));
       else gravaPendencia(uid, lePendencia(uid).concat(g));
     });
-    gravaVisto(uid, visto);
+    fechaConversa(uid, visto, falta);
     rehydrateCrossTab(null); // as lojas em memória passam a ter o que desceu
+    recortaFalta(uid, falta);
     return semEspaco ? -1 : mudaram.length;
   }
 
@@ -12423,6 +12502,7 @@
   // existe. Quem perder a vez fica devendo, e o próximo boot mescla e sobe.
   async function pushDeSaida(s, byGame) {
     const uid = s.user.id, visto = leVisto(uid);
+    if (leFalta(uid)) return false; // o bloco daqui só sobe somado ao da nuvem
     const quando = novaVersao(uid, Object.keys(byGame)), iso = (ms) => new Date(ms).toISOString();
     const url = `${SUPABASE_URL}/rest/v1/collections?select=game&`;
     const oks = await Promise.all(Object.keys(byGame).map(async (g) => {
@@ -12570,7 +12650,7 @@
       jogos.forEach((g) => { lastPushedByGame[g] = enviado[g]; });
     }
     falhas = 0;
-    quitaPendencia(uid, enviado, jogos);
+    quitaPendencia(uid, enviado, aSubir);
     // Sobrou (edição no meio do envio, desta aba ou de outra): próxima rodada.
     pushPendente = lePendencia(uid).length > 0;
     return !pushPendente;
@@ -12616,26 +12696,28 @@
   async function mesclaESobe(s, remoteAll) {
     const uid = s.user.id;
     flushWrites();
-    const mesclado = {}, naoCoube = [];
+    const mesclado = {}, naoCoube = [], falta = new Map();
     Object.keys(remoteAll).forEach((g) => { if (GAME_SLUGS.includes(g)) naNuvem.add(g); });
     for (const g of GAME_SLUGS) {
       mesclado[g] = mergeData(localSnapshot(g), remoteAll[g] || {});
-      if (!writeSnapshot(mesclado[g], g)) naoCoube.push(g);
+      if (!writeSnapshot(mesclado[g], g, falta)) naoCoube.push(g);
     }
     rehydrateCrossTab(null); // clique durante o envio não pode gravar a memória de antes
-    await moveMiracleBattle(mesclado);
+    if (falta.size || leFalta(uid)) fechaConversa(uid, leVisto(uid), falta);
+    await moveMiracleBattle(mesclado, falta);
     const sobem = linhasQueSobem(mesclado); // sem linha pra jogo sem dado
     const enviado = {};
     GAME_SLUGS.forEach((g) => { enviado[g] = JSON.stringify(localSnapshot(g)); });
     gravaPendencia(uid, Object.keys(sobem)); // antes do envio: a página pode fechar no meio
     const ok = await pushAllRemote(s.access_token, uid, sobem);
-    if (ok) quitaPendencia(uid, enviado, Object.keys(sobem));
+    if (ok) quitaPendencia(uid, enviado, sobem);
     // Não coube no aparelho: não conta como visto, senão a próxima página
     // subiria o local incompleto por cima da nuvem.
     if (naoCoube.length) {
       const v = leVisto(uid);
       naoCoube.forEach((g) => { delete v[g]; });
       gravaVisto(uid, v);
+      recortaFalta(uid, falta);
     }
     return ok;
   }
@@ -12830,7 +12912,9 @@
       }
       // Bloqueia qualquer regravação pendente (stores em memória / flush no pagehide).
       fechaAparelho();
-      try { Object.keys(localStorage).filter((k) => (session ? /^tcg-(?!aparte-)/ : /^tcg-/).test(k)).forEach((k) => localStorage.removeItem(k)); } catch (e) { /* ignora */ }
+      // As cartas guardadas de outra conta ficam, e o que se sabe delas também.
+      const daqui = new RegExp("^tcg-" + (session ? `(?!aparte-|sync-falta-(?!${session.user.id}))` : ""));
+      try { Object.keys(localStorage).filter((k) => daqui.test(k)).forEach((k) => localStorage.removeItem(k)); } catch (e) { /* ignora */ }
       try { if (window.indexedDB) indexedDB.deleteDatabase("tcg-collector"); } catch (e) { /* fotos de binder */ }
       try { await caches.delete("tcg-colecao-v1"); } catch (e) { /* cópia das cartas da coleção (src/colecao-guardada.js) */ }
       try { setSession(null); } catch (e) { /* cookie de sessão não pode sobreviver à exclusão da conta */ }
@@ -13064,6 +13148,7 @@
       // agora e couberam no aparelho (ver o writeSnapshot abaixo).
       const vistoNovo = {};
       Object.keys(marcas).forEach((g) => { if (marcas[g] === visto[g]) vistoNovo[g] = marcas[g]; });
+      const falta = new Map(), estavaCheio = leFalta(uid); // blocos que não couberam (ver fechaConversa)
       const semGravar = []; // jogos cujo mesclado não coube no aparelho (cota cheia)
       const emDia = new Set(); // a nuvem já tem o mesclado: não precisa receber de volta
       flushWrites(); // o clique dos últimos 250 ms entra no merge, em vez de ser descartado
@@ -13100,7 +13185,7 @@
         if (JSON.stringify(merged) !== base) {
           // Não coube (cota cheia): a versão não conta como vista, e o próximo
           // boot baixa a linha e tenta de novo (ver semGravar lá embaixo).
-          if (!writeSnapshot(merged, g)) { delete vistoNovo[g]; semGravar.push(g); aSubir[g] = merged; }
+          if (!writeSnapshot(merged, g, falta)) { delete vistoNovo[g]; semGravar.push(g); aSubir[g] = merged; }
           // O writeSnapshot acabou de mudar chaves GLOBAIS no localStorage; o
           // cacheBoot ainda guarda a versão pré-merge. Sem limpar, o merge do
           // jogo seguinte parte do global velho e pode regravar (e re-subir)
@@ -13114,14 +13199,16 @@
       }
       chavesSujas.clear(); // tudo o que havia está na pendência ou acabou de ser mesclado
       if (changed) rehydrateCrossTab(null); // clique entre aqui e o reload não pode gravar a memória velha
-      gravaVisto(uid, vistoNovo); // antes do push: o push confirmado sobrescreve com a versão dele
+      fechaConversa(uid, vistoNovo, falta); // antes do push: o push confirmado sobrescreve com a versão dele
       // O que ficou DEVENDO de outra página (saída sem push confirmado, pull
       // falho, login que não leu a nuvem) sobe agora, já mesclado. Sem isto o
       // laço acima carimbava o local como enviado quando a nuvem não trazia
-      // nada novo, e a edição ficava só neste aparelho.
-      lePendencia(uid).forEach((g) => { if (!aSubir[g] && !emDia.has(g)) aSubir[g] = localSnapshot(g, cacheBoot); });
+      // nada novo, e a edição ficava só neste aparelho. No aparelho cheio nem a
+      // pendência cabe, e o envio de saída não roda (ver pushDeSaida): jogo que a
+      // conta ainda não tem conta como devendo.
+      lePendencia(uid).concat(estavaCheio ? GAME_SLUGS.filter((g) => !marcas[g]) : []).forEach((g) => { if (!aSubir[g] && !emDia.has(g)) aSubir[g] = localSnapshot(g, cacheBoot); });
       // Só com o pull que deu certo: o push abaixo regrava a linha inteira.
-      if (await moveMiracleBattle(aSubir)) changed = true;
+      if (await moveMiracleBattle(aSubir, falta)) changed = true;
       // Jogo devendo que não tem dado nem linha (o login falho deixa os 22)
       // não ganha linha: sai da pendência sem subir.
       const sobem = linhasQueSobem(aSubir);
@@ -13132,9 +13219,9 @@
         // Tudo o que vai subir passa a dever ANTES do envio (a página pode
         // fechar no meio, e a versão já conta como vista) e só sai confirmado.
         gravaPendencia(uid, lePendencia(uid).concat(jogosASubir));
-        if (await pushAllRemote(session.access_token, uid, sobem)) quitaPendencia(uid, enviado, jogosASubir);
+        if (await pushAllRemote(session.access_token, uid, sobem)) quitaPendencia(uid, enviado, sobem);
         else { jogosASubir.forEach((g) => { delete lastPushedByGame[g]; }); pushPendente = true; }
-      } else quitaPendencia(uid, enviado, []);
+      } else quitaPendencia(uid, enviado, sobem);
       // COTA CHEIA: o mesclado subiu (estava em memória), mas não coube no
       // aparelho. Recarregar entraria em laço — o boot mescla de novo e de novo
       // não grava — e o laço de sync subiria o local VELHO por cima da nuvem.
@@ -13147,6 +13234,7 @@
         semEspaco = true;
         pageLoading(false);
         pintaFaixaSync();
+        recortaFalta(uid, falta);
         return;
       }
       pageLoading(false);
@@ -13378,7 +13466,7 @@
   // aqueles arquivos usavam quando ainda viviam neste closure. Montado aqui,
   // antes do boot, porque SYNC_KEYS e afins são `const` declaradas acima (TDZ
   // se fosse no export).
-  window.TCGShared._nucleo = { SYNC_KEYS, GAME_SLUGS, syncKeysFor, localSnapshot, writeSnapshot, mergeData, rehydrateCrossTab, donoDoAparelho, contaDoAparelho, outraConta, assumeAparelho, VISITANTE, fechaAparelho, lePendencia, injectScript, envios, linhasQueSobem, naNuvem, nuvemJaTem, pullAllRemote, pushAllRemote, sessaoValida, refreshSession, derrubaSessao, syncPush, ligaPokemonQuery, paddedCardQuery, brSearchName, cardSearchQuery, currentGame, currentGameSlug, fetchCollectionApi, flushWrites, freezeWritesUntilReload, isUnsafeKey, mergeBinders, mergeCollection, mergeCosts, mergeDecks, mergeFolders, mergeGraded, mergeLists, mergeManual, mergePrices, mergeSales, mergeSold, mergeTags, mergeWishTargets, mergeWishlist, normalizeMeta, readObject };
+  window.TCGShared._nucleo = { fechaConversa, SYNC_KEYS, GAME_SLUGS, syncKeysFor, localSnapshot, writeSnapshot, mergeData, rehydrateCrossTab, donoDoAparelho, contaDoAparelho, outraConta, assumeAparelho, VISITANTE, fechaAparelho, lePendencia, injectScript, envios, linhasQueSobem, naNuvem, nuvemJaTem, pullAllRemote, pushAllRemote, sessaoValida, refreshSession, derrubaSessao, syncPush, ligaPokemonQuery, paddedCardQuery, brSearchName, cardSearchQuery, currentGame, currentGameSlug, fetchCollectionApi, flushWrites, freezeWritesUntilReload, isUnsafeKey, mergeBinders, mergeCollection, mergeCosts, mergeDecks, mergeFolders, mergeGraded, mergeLists, mergeManual, mergePrices, mergeSales, mergeSold, mergeTags, mergeWishTargets, mergeWishlist, normalizeMeta, readObject };
 
   // Link de carta com id APOSENTADO (?card=cel30-001, compartilhado ou salvo
   // nos dias em que o set tinha o id velho): reescreve pro id novo ANTES de

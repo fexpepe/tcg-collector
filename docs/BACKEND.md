@@ -118,6 +118,16 @@ já é outra. O que ainda não subiu fica anotado em `tcg-sync-pendente-v1` desd
 ato da edição e só sai dali quando o disco é igual ao que foi enviado. Detalhes
 em [PLANO-ROBUSTEZ-2026-12.md](PLANO-ROBUSTEZ-2026-12.md).
 
+**Aparelho com o armazenamento cheio** (2027-01-02): bloco da nuvem que não cabe
+fica anotado em `tcg-sync-falta-<conta>`, com a data do pedaço que está aqui, uma
+marca curta por item (como a conta o conhece) e a data da última soma confirmada.
+Enquanto houver anotação, toda linha desce de novo, e o bloco editado aqui **soma**
+ao da nuvem em vez de trocá-lo: cada item fica com quem mexeu nele, e nos dois vale
+o do bloco mais novo (`src/sem-espaco.js`, baixado só nesse caso). Conta mais velha
+que a última soma confirmada é envio atrasado: soma de novo, e vale o daqui. A marca
+usa no máximo metade do lugar que sobra e sai se outra gravação precisar dele. A
+anotação some quando o bloco cabe.
+
 Fotos de binder (IndexedDB) **não** sobem: o blob leva só metadados.
 
 ---
