@@ -77,6 +77,11 @@ mais velho que o site:** confira o plugin antes de usar (`tem(...)` na cola).
 O service worker do site funciona dentro do app, então o que já foi visto abre do
 aparelho. A tela "Sem internet" só aparece quando não há nada guardado.
 
+No app, a página registra o service worker como `sw.js?app=1`, e é por essa marca que
+ele guarda também a cola. O user-agent não serve: dentro do service worker, o WebView
+não inclui o `SleevuApp` que a casca acrescenta. Ao testar num navegador do computador,
+não use `--user-agent`: ele vale também para o service worker e esconde a diferença.
+
 Não use o `server.errorPath` do Capacitor. Ele cobre a página guardada e também
 entra em qualquer 404 ou 503 do site.
 

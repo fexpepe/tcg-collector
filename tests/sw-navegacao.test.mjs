@@ -612,7 +612,7 @@ test("precache: sem as páginas raras e com todo script das páginas que ele gua
 // confere no máximo a cada 30 min.
 test("shared.js: a página pede a atualização do SW depois da carga, e a volta do app tem intervalo", () => {
   const shared = readFileSync(join(raiz, "src/shared.js"), "utf8");
-  const bloco = shared.slice(shared.indexOf('navigator.serviceWorker.register("sw.js")'), shared.indexOf('navigator.serviceWorker.addEventListener("controllerchange"'));
+  const bloco = shared.slice(shared.indexOf('navigator.serviceWorker.register('), shared.indexOf('navigator.serviceWorker.addEventListener("controllerchange"'));
   assert.ok(bloco.includes("buildDoServiceWorker().then((dele) => { if (dele !== null && dele !== buildDaPagina()) reg.update()"));
   assert.ok(/Date\.now\(\) - conferiu < 18e5\) return;/.test(bloco), "a volta do segundo plano sem intervalo pede um update (e um install) por troca de app");
   assert.ok(/requestIdleCallback\(instala/.test(shared), "o registro segue depois do load e de um respiro");

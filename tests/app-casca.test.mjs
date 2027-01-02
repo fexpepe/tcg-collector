@@ -896,15 +896,45 @@ test("o medidor do Cloudflare entra no site e fica fora do app", () => {
   assert.equal(pede(true), 0, "no app não");
 });
 
-test("a cola usa o mesmo Supabase do site, e o precache dela é só do app", () => {
+test("a cola usa o mesmo Supabase do site", () => {
   const url = (s) => /SUPABASE_URL = "([^"]+)"/.exec(s)[1], chave = (s) => /SUPABASE_KEY = "([^"]+)"/.exec(s)[1];
   const site = ler("src/shared.js"), cola = ler("src/app-casca.js");
   assert.equal(url(cola), url(site));
   assert.equal(chave(cola), chave(site));
-  const sw = ler("sw.js");
-  assert.match(sw, /if \(\/\\bSleevuApp\\\/\/\.test\(self\.navigator\.userAgent\)\) SHELL_ASSETS\.push\("src\/app-casca\.js"\);/);
-  assert.equal(sw.split("src/app-casca.js").length, 2, "quem usa o site não baixa a cola");
-  assert.match(JSON.parse(ler("mobile/capacitor.config.json")).appendUserAgent, /^SleevuApp\//);
+});
+
+// O caminho inteiro: o shared.js registra o service worker, e o sw.js se instala naquele
+// endereço. O user-agent dele é o mesmo no app e no site, o do WebView puro: foi lido num
+// Android 17 em 2027-01-01, sem o "SleevuApp" que a casca põe no da página. O teste de
+// antes conferia só o texto da linha, e por isso passou com a cola fora do cache.
+async function precache(nativo) {
+  const aoCarregar = [], ouvintes = {}, guardou = [];
+  let endereco = null, instalou;
+  loadShared("", { antes: (s) => {
+    if (nativo) s.Capacitor = { isNativePlatform: () => true, getPlatform: () => "android" };
+    s.addEventListener = (t, fn) => { if (t === "load") aoCarregar.push(fn); };
+    s.requestIdleCallback = (fn) => fn();
+    s.navigator.serviceWorker = { controller: null, addEventListener() {}, register: async (x) => { endereco = x; } };
+  } });
+  aoCarregar.forEach((fn) => fn());
+  const location = new URL(endereco, "https://sleevu.app/");
+  assert.equal(location.pathname, "/sw.js");
+  const userAgent = "Mozilla/5.0 (Linux; Android 10; K; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/149.0.0.0 Mobile Safari/537.36";
+  vm.runInNewContext(ler("sw.js"), {
+    self: { location, navigator: { userAgent }, addEventListener: (t, fn) => { ouvintes[t] = fn; }, skipWaiting() {} },
+    URL, Request: class { constructor(x) { this.url = new URL(x, location).href; } },
+    fetch: async () => ({ ok: true }), caches: { open: async () => ({ put: async (x) => { guardou.push(x); } }) }
+  });
+  ouvintes.install({ waitUntil: (p) => { instalou = p; } });
+  await instalou;
+  return guardou.sort();
+}
+
+test("o service worker guarda a cola já na instalação dentro do app, e quem usa o site não a baixa", async () => {
+  const app = await precache(true), site = await precache(false);
+  assert.ok(site.includes("src/shared.js"), "a instalação de mentira não guardou nada");
+  assert.ok(!site.includes("src/app-casca.js"), "o site baixou a cola");
+  assert.deepEqual(app.filter((x) => !site.includes(x)), ["src/app-casca.js"], "no app, o mesmo do site e mais a cola");
 });
 
 test("a casca: abre o site ao vivo, sem Capgo, e o mesmo id nos três lugares", () => {

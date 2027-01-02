@@ -13515,7 +13515,9 @@
     // e avisar ali seria mentira na primeira visita de todo mundo.
     const jaTinhaControle = !!navigator.serviceWorker.controller;
     window.addEventListener("load", () => {
-      const instala = () => navigator.serviceWorker.register("sw.js").then((reg) => {
+      // No app o endereço leva a marca: é por ela que o sw.js sabe que tem de
+      // guardar também a cola (src/app-casca.js). Ele não tem como ver sozinho.
+      const instala = () => navigator.serviceWorker.register(appNativo() ? "sw.js?app=1" : "sw.js").then((reg) => {
         if (!reg) return;
         // Página de uma leva MAIS NOVA que o SW no comando (saiu deploy): pede a
         // atualização agora, com a página carregada. Era o SW que pedia, no meio
