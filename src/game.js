@@ -63,7 +63,7 @@
     gcd: { slug: "gcd", name: "Gundam Carddass", dataDir: "data/gcd/" }, // vintage Bandai 1988–1997, uma seção por série (animecollection.fr + 80storage; nome transcrito dos scans)
     narutoboruto: { slug: "narutoboruto", name: "Naruto Boruto Card Game", dataDir: "data/narutoboruto/" }, // vintage Bandai 2019–2020, Chrono Clash System (TCGCSV cat. 60: só as Tournament Pack Cards; sem preço)
     narutotc: { slug: "narutotc", name: "Naruto Trading Cards", dataDir: "data/narutotc/" }, // vintage Amada/Ensky 2004–2005, cartas de coleção: Etching Card Collection 1–3 e 忍術大全 (lista do 火の国庵; sem imagem, sem preço)
-    gw: { slug: "gw", name: "Gundam War", dataDir: "data/gw/" }, // vintage Bandai 1999–2011, o TCG japonês (listas do site oficial; sem imagem)
+    gw: { slug: "gw", name: "Gundam War", dataDir: "data/gw/" }, // vintage Bandai 1999–2011, o TCG japonês (listas do site oficial; foto dos anúncios do Suruga-ya)
     seiya: { slug: "seiya", name: "Saint Seiya Carddass", dataDir: "data/seiya/" }, // vintage Bandai 1988–2023: Carddass, Saint Paradise e Reborn (animecollection.fr; nome transcrito dos scans)
     seiyatc: { slug: "seiyatc", name: "Saint Seiya Trading Collection", dataDir: "data/seiyatc/" }, // vintage Amada 2000–2003 (sync-saint-seiya.mjs)
     seiyacr: { slug: "seiyacr", name: "Saint Seiya Crusade", dataDir: "data/seiyacr/" }, // vintage Bandai 2012–2014, o TCG do sistema Crusade (sync-saint-seiya.mjs)

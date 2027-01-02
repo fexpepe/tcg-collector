@@ -88,7 +88,7 @@ histórico (não movemos nada).
 | `mbc` | Miracle Battle Carddass | Bandai 2009–2014, o crossover da Jump: sete séries (Dragon Ball Kai, One Piece, Toriko, Hunter × Hunter, Naruto Shippuden, Kuroko, J-Heroes), uma seção por série; tcg-db (snapshot `data/vintage/miracle-battle.json`). Até 2026-10-01 eram linhas do One Piece, do Naruto e do HxH (ids `op-mb-`/`nrt-mb-`/`hxh-mb-` mantidos; `src/migra-mbc.js` leva a coleção de quem marcou) | sem preço |
 | `cdm` | Carddass Masters | Bandai 1996–2011, a linha de cartas de coleção de várias IPs, uma seção por IP. HUNTER×HUNTER (2000–2001): número e nome pela lista impressa no verso das cartas (`scripts/data/carddass-masters-hxh.json`), scans da Hunterpedia (snapshot `data/vintage/carddass-masters-hxh.json`). 新世紀エヴァンゲリオン (1996–1997), as três CR de pachinko (2008–2010) e ヱヴァンゲリヲン新劇場版:破 第2章 (2011): listas de um colecionador e, nas CR e no 破, a frente das cartas lida nos scans (`scripts/data/carddass-masters-eva.json`), scans do animecollection.fr (snapshot `data/vintage/carddass-masters-eva.json`), menos a 第弐集, que não está lá e tem foto de anúncio do Suruga-ya nas 172. NARUTO, a coleção do filme de 2005: lista do 火の国庵 (snapshot `data/vintage/carddass-masters-naruto.json`), 33 das 63 com foto de anúncio do Suruga-ya. As fotos ficam em `assets/cards/cdm/`. 鋼の錬金術師 (2004–2005: PART 1–3, FINAL PART e a do filme de 2005): scans do animecollection.fr (snapshot `data/vintage/carddass-masters-fma.json`) e o nome pelo rótulo do subset e quem aparece, lido nos scans (`scripts/data/carddass-masters-fma.json`) | sem preço |
 | `gcd` | Gundam Carddass | Bandai 1988–1997: SD Gundam World, Gaiden, Sengokuden, Seiden e G Gundam, uma seção por série, e os prêmios de sorteio da Comic BomBom do 本弾; número, raridade e scan do animecollection.fr, sets do 80storage, nome transcrito dos scans (snapshot `data/vintage/gundam-carddass.json`). Foi linha do `gundam` por um dia (2026-11-10); `src/migra-mbc.js` leva a coleção de quem marcou | sem preço |
-| `gw` | Gundam War | Bandai 1999–2011, o TCG japonês do Gundam (vendido sob a marca Carddass Masters): número, nome, cor, tipo e raridade pelas listas do site oficial da Bandai, ainda no ar (snapshot `data/vintage/gundam-war.json`); sem imagem | sem preço |
+| `gw` | Gundam War | Bandai 1999–2011, o TCG japonês do Gundam (vendido sob a marca Carddass Masters): número, nome, cor, tipo e raridade pelas listas do site oficial da Bandai, ainda no ar (snapshot `data/vintage/gundam-war.json`); foto de anúncio do Suruga-ya em parte das cartas (de-para `data/vintage/gundam-war-imagens.json`) | sem preço |
 | `seiya` | Saint Seiya Carddass | Bandai 1988–2023: Carddass Part 1–3 (1988–89), Saint Paradise (1991–92) e Reborn Saint Paradise (2022–23), uma seção por série; número, raridade e scan do animecollection.fr (a Part 1, do saint-seiya.it), nome transcrito dos scans | sem preço |
 | `seiyatc` | Saint Seiya Trading Collection | Amada 2000–2003: as cinco coleções de cenas do anime e dos filmes, com as promos; mesma fonte e mesmo sync do `seiya` | sem preço |
 | `seiyacr` | Saint Seiya Crusade | Bandai 2012–2014, o TCG do sistema Crusade: sete boosters (clássico e Ω) e as promos; mesma fonte e mesmo sync, cor da carta medida no scan | sem preço |
@@ -552,8 +552,14 @@ o Gundam M.S. War americano e o NEX-A (2012) ficam de fora.
   nenhum set grava `setTotal`.
 - **Raridade**: a da fonte (C, U, R, AR, GR, SR, IR). A lista antiga deixa
   vazia a carta sem marca, e ela fica vazia (sem chute de "comum").
-- **Sem imagem**: as miniaturas do site (100–129 px) não passam da largura
-  útil de 440 px. Scan curado entra por `assets/cards/gw/<id>.webp`.
+- **Imagem**: a foto do anúncio da carta avulsa no Suruga-ya (o scan da frente,
+  já cortado, de 273 a 730 px), liberada pelo Fernando pra este jogo em
+  2027-01-01. O de-para carta → código do anúncio está em
+  `data/vintage/gundam-war-imagens.json`, casado por set + cor + número com o
+  nome conferido. A URL sai pelo wsrv.nl e o job do espelho copia pro R2: são
+  milhares de fotos, e em `assets/` passariam da trava de arquivos do Pages. As
+  miniaturas do site oficial (100–129 px) não servem. Scan curado em
+  `assets/cards/gw/<id>.webp` vence a foto.
 - **Faltam** (sem lista carta a carta no site): o 第24弾 e o 第25弾 (2010), a
   セレクテッドブースター「赤い彗星 シャア編」, o 入門用スターター, o
   乱世に生きる漢たち, a コラボレーションブースター2, a DXウイナーズスターター e
